@@ -114,7 +114,9 @@ public static class H5050SharedReferenceSettlement
         Require(Enumerable.Range(0,12).All(m=>Near(pre.Sum(p=>p.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m])&&Near(pre.Sum(p=>p.UsefulDhwHeatDemandKilowattHours[m]),c.UsefulDhw[m])),"reference DHW recovery does not close");
         // REF12H12: benchmark lighting vector, reference DHW recovery and the same
         // scaled RK envelope are supplied to the existing B8110 evaluator per climate.
-        MonthlyValues<EnergyKWh> Light(ZoneId id)=>V(m=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(z=>z.Id==id).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
+        MonthlyValues<EnergyKWh> Light(ZoneId id)=>design.UsesRealReferenceTransmission
+            ?run.InternalGains!.Zones.Single(x=>x.ZoneId==id).LightingGainsCooling
+            :V(m=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(z=>z.Id==id).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
         EawProject? referenceProject=null;
         if(nwg)
         {
@@ -128,7 +130,7 @@ public static class H5050SharedReferenceSettlement
         var dz=building.Zones.Select(z=>{
             var old=run.MonthlyDemand!.Zones.Single(x=>x.ZoneId==z.ZoneId);var oldPre=run.H5056DhwPreBalance!.Zones.Single(x=>x.ZoneId==z.ZoneId);
             var gain=V(m=>old.HeatGainsHeating[m]-oldPre.RecoverableDhwLossesKilowattHours[m]+pre.Single(x=>x.ZoneId==z.ZoneId).RecoverableDhwLossesKilowattHours[m]);
-            if(nwg)gain=V(m=>gain[m]-run.InternalGains!.Zones.Single(x=>x.ZoneId==z.ZoneId).LightingGainsHeating[m]+.25*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(x=>x.Id==z.ZoneId).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
+            if(nwg&&!design.UsesRealReferenceTransmission)gain=V(m=>gain[m]-run.InternalGains!.Zones.Single(x=>x.ZoneId==z.ZoneId).LightingGainsHeating[m]+.25*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(x=>x.Id==z.ZoneId).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
             var gamma=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>z.HeatTransferHeating[m]==0?0:gain[m]/z.HeatTransferHeating[m]));
             var eta=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>H5050EquationKernel.UtilizationFactor(gamma[m],z.NumericalParameterHeating[m])));
             var h=V(m=>nwg&&old.GainLossRatioHeating[m]>2?0:H5050EquationKernel.AllowableMonthlyUsefulHeating(z.HeatTransferHeating[m],gain[m],z.NumericalParameterHeating[m]));
@@ -263,7 +265,8 @@ public static class H5050SharedReferenceSettlement
     {
         var scenario=conventional.Scenario.Scenario;
         var gas=conventional.Energy;
-        Require(scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate&&
+        Require(scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate or
+            H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate&&
             !conventional.Scenario.IsComplete&&!hp.StatutoryAdmission&&
             conventional.Zones.Count==hp.Zones.Count&&conventional.Zones.Select(z=>z.Id).ToHashSet().SetEquals(hp.Zones.Select(z=>z.Id)),
             "independent mixed reference service identity and roster");
@@ -448,7 +451,10 @@ public static class H5050SharedReferenceSettlement
         var demand=hp.ReferenceDemand??throw new InvalidOperationException("Missing independently evaluated reference demand.");
         var pre=hp.ReferencePreBalance??throw new InvalidOperationException("Missing independent reference DHW prebalance.");
         var climate=actual.Climate??throw new InvalidOperationException("Missing reference replay climate.");
-        var expected=climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate;
+        var realReference=heating.Scenario is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate;
+        var expected=realReference?
+            (climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate):
+            (climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate);
         var roster=request.Project.UseZones.Select(z=>z.Id).ToHashSet();
         Require(request.CommonMonthlyHeatingSource is not null&&actual.CommonMonthlyActualEnergy is not null&&
             heating.Scenario==expected&&demand.ClimateBasis==climate.Basis&&
@@ -486,7 +492,7 @@ public static class H5050SharedReferenceSettlement
             "Zul physical comparative cooling allocation/capacity incomplete");
         var hfan=rlt.FanFinalEnergyHeating;var cfan=rlt.FanFinalEnergyCooling;
         var steamEnergy=V(m=>steam.Sum(x=>x.Electricity[m]));
-        var lighting=V(m=>project.UseZones.Sum(z=>{
+        var lighting=realReference?actual.CommonMonthlyActualEnergy!.LightingEnergyDemand:V(m=>project.UseZones.Sum(z=>{
             var p=z.ResolveUsageProfile(profiles);
             return OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*H5059LightingCatalog.BenchmarkBelEb(p.Id)*
                 z.ConditionedGrossFloorAreaSquareMetres*p.MonthlyUsageDays[m]/p.MonthlyUsageDays.AnnualSum;
@@ -502,7 +508,8 @@ public static class H5050SharedReferenceSettlement
         }).ToArray();
         var ledger=new H5050MonthlyServiceSettlement(flows).Freeze();
         var heb=V(m=>heating.HeatingEnergyDemand[m]+hfan[m]);
-        const string note="Independently evaluated Zul envelope and mixed RH/TW reference costs; fresh installed-air-characteristic comparison (in-domain negative Eq82–84 raw values retained, zero candidate); no statutory cooling sizing or full recovery admission. Eq82 annual limit separate.";
+        var note=(realReference?"Real-envelope Ref LT/LV and independent mixed RH/TW equipment; actual lighting.":"Independently evaluated Zul envelope and mixed RH/TW reference costs; benchmark lighting.")+
+            " Fresh installed-air-characteristic comparison (in-domain negative Eq82–84 raw values retained, zero candidate); no statutory cooling sizing or full recovery admission. Eq82 annual limit separate.";
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
             final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note));
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
@@ -539,7 +546,9 @@ public static class H5050SharedReferenceSettlement
                 new(H5050EnergyUse.SpaceHeating,carrier,energy.HeatingFuel,"REFERENCE/CONVENTIONAL/RH"),
                 new(H5050EnergyUse.DomesticHotWater,carrier,energy.DhwFuel,"REFERENCE/CONVENTIONAL/hypothetical DHW"),
                 new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,energy.Auxiliary,"REFERENCE/CONVENTIONAL/auxiliary")}).Freeze();
-            var benchmarkScenario=run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate;
+            var benchmarkScenario=design.UsesRealReferenceTransmission?
+                (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate):
+                (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate);
             const string note="Hypothetical conventional RH benchmark only. No mixed-service Zul energy posting.";
             var candidate=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(benchmarkScenario,benchmarkLedger,energy.Heb,
                 MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,design.GrossAreaSquareMetres,false,note));

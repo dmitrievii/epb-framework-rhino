@@ -43,6 +43,10 @@ public static class H5050SharedAllowableDesign
         public H5050SharedReferenceSettlement.Result? SiteEnergy {get;init;}
         public string? EnergyHold {get;init;}
         public bool FullReferenceEnergyAvailable=>ReferenceEnergy is not null&&SiteEnergy is not null;
+        // The allowable LT iteration is not a real-envelope design rating.
+        public double? RealReferenceDesignTransmission {get;init;}
+        public bool UsesRealReferenceTransmission=>RealReferenceDesignTransmission.HasValue;
+        public double EquipmentDesignTransmission=>RealReferenceDesignTransmission??Iteration.TransmissionConductanceWattsPerKelvin;
     }
     private static void Require(bool ok,string detail){if(!ok)throw new InvalidOperationException("REF9N-HOLD: "+detail);}
     public static bool Supports(AssessmentType assessment)=>assessment is AssessmentType.NewBuilding or AssessmentType.MajorRenovation;
@@ -124,6 +128,15 @@ public static class H5050SharedAllowableDesign
         public H5050SharedReferenceSettlement.ReferenceFanSettlement? ReferenceFan {get;init;}
         public H5050SharedReferenceSettlement.ReferenceFanSettlement? SiteFan {get;init;}
         public string? ReferenceFanHold {get;init;}
+        public RealEnvelopeReferencePair? IndependentReference {get;init;}
+        public string? IndependentReferenceHold {get;init;}
+    }
+
+    public sealed record RealEnvelopeReferencePair(Receipt Conventional,
+        H5050SharedReferenceSettlement.HeatPumpBenchmark ReferenceHp,H5050SharedReferenceSettlement.HeatPumpBenchmark SiteHp,
+        H5050SharedReferenceSettlement.MixedAllowableSettlement Reference,H5050SharedReferenceSettlement.MixedAllowableSettlement Site)
+    {
+        public bool StatutoryAdmission=>false;
     }
 
     internal static CommonMixedBenchmark CalculateCommonMixedHeatingBenchmark(EawOrchestrationResult rk,EawOrchestrationResult sk,
@@ -205,7 +218,29 @@ public static class H5050SharedAllowableDesign
                 try
                 {
                     benchmark=benchmark with{ReferenceFan=H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(rk,refRk,rkHp,profiles)};
-                    return benchmark with{SiteFan=H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(sk,refSk,skHp,profiles)};
+                    benchmark=benchmark with{SiteFan=H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(sk,refSk,skHp,profiles)};
+                    try
+                    {
+                        var realT=refRk.Transmission??throw new InvalidOperationException("Missing real reference LT");
+                        var realR=refRk.MonthlyDemand??throw new InvalidOperationException("Missing real-envelope Ref RK demand");
+                        var realS=refSk.MonthlyDemand??throw new InvalidOperationException("Missing real-envelope Ref SK demand");
+                        var realRv=refRk.Ventilation??throw new InvalidOperationException("Missing Ref RK LV");
+                        var realSv=refSk.Ventilation??throw new InvalidOperationException("Missing Ref SK LV");
+                        var real=thermal with{Transmission=realT,Rd=realR,Sd=realS,Rv=realRv,Sv=realSv,
+                            Design=thermal.Design with{ReferenceVentilationWattsPerKelvin=realRv.TotalConductanceHeating[0]}};
+                        var realGas=Settle(rk,sk,real,H5056EnergyCarrier.NaturalGas,true,null,false,commonMixed:true,realReference:true);
+                        Require(realGas.FullReferenceEnergyAvailable,"independent real-envelope conventional reference: "+realGas.EnergyHold);
+                        var rating=H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(realGas.HeatingPowerKilowatts,realGas.DhwPowerKilowatts);
+                        var realHpR=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(realGas,rk,realR,realT,realRv,profiles,hpDhw,rd,rating);
+                        var realHpS=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(realGas,sk,realS,realT,realSv,profiles,hpDhw,sd,rating);
+                        var realMixedR=H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.ReferenceEnergy!,realHpR);
+                        var realMixedS=H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.SiteEnergy!,realHpS);
+                        return benchmark with{IndependentReference=new(realGas,realHpR,realHpS,
+                            H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,realMixedR,realHpR,profiles),
+                            H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,realMixedS,realHpS,profiles))};
+                    }
+                    catch(InvalidOperationException ex){return benchmark with{IndependentReferenceHold=ex.Message};}
+                    catch(ArgumentException ex){return benchmark with{IndependentReferenceHold=ex.Message};}
                 }
                 catch(InvalidOperationException ex){return benchmark with{ReferenceFanHold=ex.Message};}
                 catch(ArgumentException ex){return benchmark with{ReferenceFanHold=ex.Message};}
@@ -253,11 +288,12 @@ public static class H5050SharedAllowableDesign
         ClimateDemand Demand(ClimateBasis c,MonthlyDemandResult d)=>new(c,Array.AsReadOnly(d.HeatingDemand.ToArray()),Array.AsReadOnly(d.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,Array.AsReadOnly(z.HeatingDemand.ToArray()))).ToArray()));
         return new(new ThermalDesign(benchmark,iteration,lv,area,Demand(ClimateBasis.Reference,rd),Demand(ClimateBasis.Site,sd)),rd,sd,t,rv,sv,profiles);
     }
-    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups,bool commonMixed=false)
+    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups,bool commonMixed=false,bool realReference=false)
     {
         var project=rk.Request.Project;var profiles=thermal.Profiles;var design=thermal.Design;
         var benchmark=design.Benchmark;var iteration=design.Iteration;var lv=design.ReferenceVentilationWattsPerKelvin;
-        var area=design.GrossAreaSquareMetres;var lt=iteration.TransmissionConductanceWattsPerKelvin;
+        var area=design.GrossAreaSquareMetres;var lt=realReference?thermal.Transmission.TotalTransmissionConductanceHeatingWattsPerKelvin:iteration.TransmissionConductanceWattsPerKelvin;
+        Require(!realReference||commonMixed,"real-envelope reference requires common mixed design");
         var p=project.UseZones.First().ResolveUsageProfile(profiles);
         var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request)||commonMixed;
         Require(project.UseZones.All(z=>{var q=z.ResolveUsageProfile(profiles);return (nwg||q.Group==UsageProfileGroup.Residential)&&q.HeatingSetpointCelsius==p.HeatingSetpointCelsius&&q.DailyDhwHeatDemandWhPerSquareMetre==p.DailyDhwHeatDemandWhPerSquareMetre;}),"common profile and design setpoint required");
@@ -283,7 +319,11 @@ public static class H5050SharedAllowableDesign
         double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
         var dimensions=new ReferenceDimensions(H(H5056PipeSection.Distribution),H(H5056PipeSection.Riser),H(H5056PipeSection.Branch),
             W(H5056DhwPipeSection.Distribution),W(H5056DhwPipeSection.Riser),W(H5056DhwPipeSection.Branch),efh?0:W(H5056DhwPipeSection.CirculationDistribution),efh?0:W(H5056DhwPipeSection.CirculationRiser),H5056DhwLossCatalog.StorageVolumeLitres(H5056DhwStorageType.IndirectPost1994,bf));
-        var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,!efh,design.Reference,design.Site,source);
+        var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,!efh,
+            realReference?new ClimateDemand(ClimateBasis.Reference,thermal.Rd.HeatingDemand.ToArray(),thermal.Rd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Reference,
+            realReference?new ClimateDemand(ClimateBasis.Site,thermal.Sd.HeatingDemand.ToArray(),thermal.Sd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Site,
+            realReference?source+"; real LT and Ref LV (not allowable LT)":source)
+            {RealReferenceDesignTransmission=realReference?lt:null};
         try {
             var rc=H5050SharedReferenceSettlement.Materialize(result,rk,profiles,commonMixed);var sc=H5050SharedReferenceSettlement.Materialize(result,sk,profiles,commonMixed);
             result=result with{ReferenceComponents=rc,SiteComponents=sc};

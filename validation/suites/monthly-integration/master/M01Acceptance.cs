@@ -283,6 +283,26 @@ public static class MasterM01Acceptance
                         "reference fan reclassification conserves actual energy purchase");
                 Console.WriteLine($"PASS H5050 {fan.Scenario} reference TW fan calendar; heating={fan.HeatingFan.AnnualSum:R}, cooling={fan.CoolingFan.AnnualSum:R} kWh/a");
             }
+            var independent=mixedBenchmark.IndependentReference??throw new InvalidOperationException("Independent real-envelope Ref: "+mixedBenchmark.IndependentReferenceHold);
+            Need(independent.Conventional.UsesRealReferenceTransmission&&
+                Near(independent.Conventional.EquipmentDesignTransmission,run.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin)&&
+                !independent.StatutoryAdmission&&independent.Conventional.FullReferenceEnergyAvailable&&
+                independent.Reference.Energy.Scenario==H5050ScenarioKind.ReferenceVentilationReferenceClimate&&
+                independent.Site.Energy.Scenario==H5050ScenarioKind.ReferenceVentilationSiteClimate,
+                "independent Ref real LT, independent gas/HP equipment, exact RK/SK states");
+            foreach(var pair in new[]{(Air:independent.Reference,Hp:independent.ReferenceHp),(Air:independent.Site,Hp:independent.SiteHp)})
+            {
+                var e=pair.Air.Energy;
+                Need(!e.IsComplete&&pair.Hp.Zones.Count==4&&pair.Hp.Energy.Intervals.Count>0&&
+                    e.Ledger.Flows.Any(f=>f.Use==H5050EnergyUse.DomesticHotWater&&f.Carrier==H5050EnergyCarrier.Electricity&&f.EnergyKilowattHours.AnnualSum>0)&&
+                    e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.DomesticHotWater).All(f=>f.Carrier==H5050EnergyCarrier.Electricity),
+                    "independent Ref mixed equipment settlement, not installed DHW");
+                for(int month=0;month<12;month++)
+                    Need(Near(e.FinalEnergyDemand[month],e.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]))&&
+                        Near(pair.Hp.Energy.RequiredDhw[month],pair.Hp.Energy.DhwDrive[month]+pair.Hp.Energy.DhwEnvironmentalHeat[month]),
+                        "Ref independent monthly carrier and HP conversion balance");
+                Console.WriteLine($"PASS independent real-envelope {e.Scenario}: EEB={e.FinalEnergyDemand.AnnualSum:R}");
+            }
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,

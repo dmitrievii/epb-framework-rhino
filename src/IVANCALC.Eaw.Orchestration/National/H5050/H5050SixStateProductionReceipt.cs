@@ -83,17 +83,21 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 referencePair.Select(e=>e.Scenario).Distinct().Count()!=referencePair.Count)
                 throw new InvalidOperationException("Invalid common reference-ventilation candidate identity or premature admission.");
             var mixed=run.CommonMonthlyMixedReferenceBenchmark;
+            var independentRef=new[]{mixed?.IndependentReference?.Reference.Energy,mixed?.IndependentReference?.Site.Energy}.OfType<H5050ScenarioResult>().ToArray();
+            if(independentRef.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))||
+                independentRef.Select(e=>e.Scenario).Distinct().Count()!=independentRef.Length)
+                throw new InvalidOperationException("Invalid independent real-envelope Ref candidate.");
             var allowablePair=new[]{mixed?.ReferenceAllowable?.Energy,mixed?.SiteAllowable?.Energy}.OfType<H5050ScenarioResult>().ToArray();
             if(allowablePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))||
                 allowablePair.Select(e=>e.Scenario).Distinct().Count()!=allowablePair.Length)
                 throw new InvalidOperationException("Invalid independent allowable comparison state identity or premature admission.");
             var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
                 var actual=commonPair.SingleOrDefault(e=>e.Scenario==kind);
-                var reference=referencePair.SingleOrDefault(e=>e.Scenario==kind);
+                var reference=independentRef.SingleOrDefault(e=>e.Scenario==kind)??referencePair.SingleOrDefault(e=>e.Scenario==kind);
                 var allowable=allowablePair.SingleOrDefault(e=>e.Scenario==kind);
                 var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
                 return new State(kind,actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
-                    actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?"Installed common equipment / reference-ventilation replay":
+                    actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?(independentRef.Contains(reference)?"Independent gas RH and A/W TW / real LT and Ref LV":"Installed common equipment / reference-ventilation replay"):
                         allowable is not null?"Independent mixed gas RH and A/W TW benchmark / allowable air comparator":null,
                     null,null,actual,null,reference??allowable,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
                         reference is not null?reference.CompletenessNote:allowable is not null?allowable.CompletenessNote:
