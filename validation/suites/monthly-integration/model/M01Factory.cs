@@ -145,7 +145,7 @@ Edit(manager,"SetNativeNetworkInventory",JsonSerializer.Serialize(networks));
 Edit(manager,"SetNativeCo2ZoneInventory",string.Join(";",ids.Select(z=>z+"|150|1.2|600|"+source)));
 var hydro=new AhuHydronicCoilDraft{Enabled=true,SupplyUaWPerK=.6,ReturnUaWPerK=.6,ExternalAmbientCelsius=25,WaterDensityKgM3=1000,DesignFlowM3h=1,DesignPressurePa=20000,PumpEfficiency=.5,MotorLossFractionToFluid=.5,MinimumGeneratorCelsius=0,MaximumGeneratorCelsius=90,ColdPipesProtected=true,HeaderEvidence=source};
 // Distinct physical and normative calendars; no H5056 dHeiz or normative humidity closure assumed.
-var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008){Hydraulics=hydro}){ElectricSteam=new(.008,15,5,6)}}).ToArray());
+var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008){Hydraulics=hydro}){ElectricSteam=new(.008,15,5,6),CoolingCatalog=a.AhuId=="AHU-A"?new(cId,H5058Refrigerant.R407C,H5058CompressorKind.PistonScroll,H5058CoolingWaterTemperaturePair.C40_45,H5058ChilledWaterTemperaturePair.C6_0,H5058PartLoadControlKind.PistonScrollMultistageII,H5058CoolingWaterOperationKind.ConstantDry,H5058HeatRejectionKind.Dry,H5058CoolingOperatingTimeKind.YearRound):null}}).ToArray());
 var persisted=ProfileBoundaries.Save(passport);
 Check(ProfileBoundaries.Save(ProfileBoundaries.Parse(persisted)!)==persisted,"physical source passport roundtrip");
 Edit(manager,"SetProfileSources",persisted);
@@ -163,7 +163,15 @@ Check(systems.PhysicalProfileSources!.Air!.All(a=>a.ActiveSections!.ElectricStea
 var invalidSteam=passport with{Air=passport.Air!.Select(a=>a with{ActiveSections=a.ActiveSections! with{ElectricSteam=new(.008,15,5,0)}}).ToArray()};
 Hold(()=>Roster.ResolveTopology(invalidSteam,ids,systems.NativeAhus),"invalid zero-power steam rejected");
 Hold(()=>Roster.Resolve(systems.PhysicalProfileSources,ids,systems.NativeAhus),"old grouped hourly trial rejects steam");
-Check(roster.Cooling[cId].NominalKw==20&&roster.Cooling[cId].Eer==3,"explicit actual chiller rating and EER");
+Check(roster.Cooling[cId].NominalKw==20&&roster.Cooling[cId].Eer==3,"explicit actual chiller rating and separate hourly EER");
+var cooling=systems.Cooling.Single().Data!.CoreDefinition;
+var machineR2=cooling.GeneratorMachines!.Single();
+Check(machineR2.Id==cId&&machineR2 is {Refrigerant:H5058Refrigerant.R407C,CompressorKind:H5058CompressorKind.PistonScroll,CoolingWaterTemperatures:H5058CoolingWaterTemperaturePair.C40_45,ChilledWaterTemperatures:H5058ChilledWaterTemperaturePair.C6_0,PartLoadControlKind:H5058PartLoadControlKind.PistonScrollMultistageII,CoolingWaterOperation:H5058CoolingWaterOperationKind.ConstantDry,RltHeatRecoveryPresent:true,DeclaredEnergyEfficiencyRatio:null,UseNormativeDefaults:true},"exact R2 catalog machine identity and selectors");
+Check(cooling is {HeatRejectionKind:H5058HeatRejectionKind.Dry,CoolingOperatingTimeKind:H5058CoolingOperatingTimeKind.YearRound,DeclaredMonthlyRatedEer:null,UseNormativeGenerationDefaults:true},"explicit dry rejection/year-round availability; no normative EER override");
+var eer7=H5058NormativeDefaults.WaterCooledEer(machineR2.Refrigerant,machineR2.CompressorKind,machineR2.CoolingWaterTemperatures,machineR2.ChilledWaterTemperatures);
+var table9=H5058GenerationCatalog.WaterCooledPartLoad(machineR2.PartLoadControlKind,true,true,machineR2.CoolingWaterOperation);
+Check(eer7==3&&table9.PartLoadFactor==1.27&&table9.HeatRejectionPartLoadFactor==.08,"Table 7/9 exact selected numerical coefficients");
+Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
 Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
 var graph=plan.CanonicalTechnicalSystems!;

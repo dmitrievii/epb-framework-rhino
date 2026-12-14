@@ -19,10 +19,16 @@ public static class AhuSourceRegistry
     {
         [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public AhuHydronicCoilDraft? Hydraulics {get;init;}
     }
+    /// <summary>One declaration per connected physical cooling machine; no rating or energy override.</summary>
+    public sealed record CoolingCharacteristics(string GeneratorId,H5058Refrigerant Refrigerant,H5058CompressorKind CompressorKind,
+        H5058CoolingWaterTemperaturePair CoolingWaterTemperatures,H5058ChilledWaterTemperaturePair ChilledWaterTemperatures,
+        H5058PartLoadControlKind PartLoadControlKind,H5058CoolingWaterOperationKind CoolingWaterOperation,
+        H5058HeatRejectionKind HeatRejectionKind,H5058CoolingOperatingTimeKind Availability);
     public sealed record ElectricSteamSection(double TargetHumidityKgKg,double FeedWaterCelsius,double MaximumWaterKgH,double ElectricalKw);
     public sealed record Sections([property:JsonRequired] HeatingSection Heating,[property:JsonRequired] CoolingSection Cooling)
     {
         [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ElectricSteamSection? ElectricSteam {get;init;}
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CoolingCharacteristics? CoolingCatalog {get;init;}
     }
     public sealed record Resolved(IReadOnlyList<Group.Branch> Branches,string HeatingGeneratorId,AhuOnlyCoolingBinding.Source Cooling);
     static void Need(bool b,string why){if(!b)throw new InvalidOperationException("HF7HF4HF1-ROSTER-HOLD: "+why);}

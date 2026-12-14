@@ -2,6 +2,7 @@ using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using J=IVANCALC.Eaw.BuildingIntegration.En16798Part51AirNetwork;
 namespace IVANCALC.Eaw.Grasshopper.Runtime;
 
@@ -183,8 +184,45 @@ public static class AhuNormativeProjection
             rlts.Add(new EawRltSystem("AHU "+a.AhuId,EawFingerprint.Of(data),false){Data=data});
         }
         var result=systems with{Ventilation=vents.ToArray(),Rlt=rlts.ToArray(),ValueFingerprint=EawFingerprint.Of(new{Base=systems.ValueFingerprint,OwnerRlt=rlts.Select(x=>x.ValueFingerprint).ToArray(),OwnerVent=vents.Select(x=>x.ValueFingerprint).ToArray()})};
+        result=BindCoolingCharacteristics(result);
         _=BindOrdinaryOwners(result);
         return result;
+    }
+    public static EawBuildingSystems BindCoolingCharacteristics(EawBuildingSystems s)
+    {
+        var air=s.PhysicalProfileSources?.Air;
+        if(air is null)return s;
+        var declared=air.Where(a=>a.ActiveSections?.CoolingCatalog is not null).Select(a=>(Owner:a,Catalog:a.ActiveSections!.CoolingCatalog!)).ToArray();
+        if(declared.Length==0)return s;
+        Require(declared.All(d=>d.Catalog.GeneratorId==d.Owner.ActiveSections!.Cooling.GeneratorId)&&
+            declared.Select(d=>d.Catalog.GeneratorId).Distinct(StringComparer.Ordinal).Count()==declared.Length,"one explicit catalog declaration per connected physical cooling source");
+        var rows=s.Cooling.ToArray();
+        foreach(var (_,x) in declared)
+        {
+            var match=rows.Select((row,i)=>(row,i)).Where(a=>!a.row.IsPlaceholder&&a.row.Data?.Generator.Machine.Id==x.GeneratorId).ToArray();
+            Require(match.Length==1,"catalog physical cooling generator not unique: "+x.GeneratorId);
+            var (entry,index)=match[0];var data=entry.Data!;var core=data.CoreDefinition;
+            var served=air.Where(a=>a.ActiveSections?.Cooling.GeneratorId==x.GeneratorId).ToArray();
+            Require(served.Length>0&&served.SelectMany(a=>a.Zones.Select(z=>z.ZoneId)).ToHashSet(StringComparer.Ordinal).SetEquals(data.ZoneIds.Select(z=>z.Value))&&
+                served.All(a=>a.SensibleRecoveryEfficiency>0)&&core.RltHeatRecoveryPresent&&core.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&core.CoolingTopology==H5058CoolingTopology.RltOnly&&
+                core.StaticPumpCircuit is null&&core.RltPumpCircuit is not null&&core.GeneratorMachines is not {Count:>1}&&core.DeclaredMonthlyRatedEer is null&&
+                data.Generator.RatedCapacityKilowatts>0&&data.RltOnlyCompressorEer is >0&&x.Refrigerant!=H5058Refrigerant.Unspecified&&x.CompressorKind!=H5058CompressorKind.Unspecified&&
+                x.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified&&x.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified&&
+                x.HeatRejectionKind==H5058HeatRejectionKind.Dry&&x.CoolingWaterOperation is H5058CoolingWaterOperationKind.ConstantDry or H5058CoolingWaterOperationKind.VariableDry&&Enum.IsDefined(x.Availability),
+                "catalog requires exact RLT-only water-cooled dry-rejection source and separate physical hourly rating");
+            // Resolve the existing tables now; unsupported/blank selectors never get published.
+            _=H5058NormativeDefaults.WaterCooledEer(x.Refrigerant,x.CompressorKind,x.CoolingWaterTemperatures,x.ChilledWaterTemperatures);
+            _=H5058GenerationCatalog.WaterCooledPartLoad(x.PartLoadControlKind,true,true,x.CoolingWaterOperation);
+            var machine=data.Generator.Machine with{Refrigerant=x.Refrigerant,CompressorKind=x.CompressorKind,CoolingWaterTemperatures=x.CoolingWaterTemperatures,
+                ChilledWaterTemperatures=x.ChilledWaterTemperatures,PartLoadControlKind=x.PartLoadControlKind,CoolingWaterOperation=x.CoolingWaterOperation,
+                RltHeatRecoveryPresent=true,DeclaredEnergyEfficiencyRatio=null,UseNormativeDefaults=true};
+            core=core with{Refrigerant=x.Refrigerant,CompressorKind=x.CompressorKind,CoolingWaterTemperatures=x.CoolingWaterTemperatures,
+                ChilledWaterTemperatures=x.ChilledWaterTemperatures,PartLoadControlKind=x.PartLoadControlKind,CoolingWaterOperation=x.CoolingWaterOperation,
+                HeatRejectionKind=x.HeatRejectionKind,CoolingOperatingTimeKind=x.Availability,UseNormativeGenerationDefaults=true,GeneratorMachines=new[]{machine}};
+            var updated=data with{CoreDefinition=core,Generator=BuildingModelComponentRuntime.GeneratorDataFromDefinition(core)};
+            rows[index]=entry with{Data=updated,ValueFingerprint=EawFingerprint.Of(updated)};
+        }
+        return s with{Cooling=rows,ValueFingerprint=EawFingerprint.Of(new{Base=s.ValueFingerprint,Catalog=rows.Select(x=>x.ValueFingerprint).ToArray()})};
     }
     public static IReadOnlyDictionary<string,EawRltSystemData> BindOrdinaryOwners(EawBuildingSystems systems)
     {
