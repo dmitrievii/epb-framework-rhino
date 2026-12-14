@@ -78,7 +78,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 !commonPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate})||
                 run.H5050FinalEnergy is not null)
                 throw new InvalidOperationException("Invalid common monthly Actual candidate pair or premature final posting.");
-            var states=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
+            var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
                 var actual=commonPair.SingleOrDefault(e=>e.Scenario==kind);
                 var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
                 return new State(kind,actual is not null?"EQUIPMENT_ONLY":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
@@ -87,7 +87,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
                         "Independent reference building and equipment calculation incomplete."}));
             }).ToArray();
-            return new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(states));
+            return new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates));
         }
         if(run.IndependentMonthlyPlantSettlement is {} groups)return H5056IndependentMonthlyPlantGroups.Report(new[]{groups});
         if(run.OrdinaryDistrictStates is {Count:4} district && run.H5050FinalEnergy is {} final)
