@@ -200,7 +200,10 @@ foreach(var owner in new[]{"AHU-A","AHU-B"})
         q.TreatmentBlockers.Contains("OFFICE_WITH_TOLERANCE_NO_INSTALLED_HUMIDIFIER_TABLE4_UNSUPPORTED"),"preserve OFFICE humidity and exact missing characteristic");
     var rating=owner=="AHU-A"?250:220;
     var sfp=owner=="AHU-A"?1500:1400;
-    Check(Near(q.AnnualFanKwh,2*rating*(sfp+900)/3600000*3766),"R1 rated physical fan electricity");
+    var expectedFan=2.0*rating*(sfp+900)/3600000.0*3766;
+    var independentlyExpected=owner=="AHU-A"?1255.3333333333333:1058.6644444444444;
+    Check(Near(expectedFan,independentlyExpected)&&Near(q.AnnualFanKwh,expectedFan),
+        $"R1 rated physical fan electricity: actual={q.AnnualFanKwh:R}, expected={independentlyExpected:R}");
     foreach(var m in q.Months)
     {
         Check(Near(m.RuntimeHours,daily*usage[m.Index])&&m.Branches.Count==2&&
