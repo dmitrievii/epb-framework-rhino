@@ -125,6 +125,14 @@ public static class AhuNormativeProjection
     /// inventing a statutory classification or settling national energy. A use
     /// branch must never cross an AHU boundary.</summary>
     // Physical hourly projection only; no statutory energy settlement.
+    private static H5057HumidifierDefinition GroupedHumidifier(Generation.ProfileBoundaries.AirUnit a)
+    {
+        if(a.ActiveSections?.ElectricSteam is null)return H5057HumidifierDefinition.None;
+        // This is the installed technology classification, not a closed common treatment receipt.
+        return new H5057HumidifierDefinition(H5057HumidifierKind.Steam,H5057HumidityRequirement.WithTolerance,
+            SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true,
+            SourceNote:Source+":"+a.AhuId+": installed physical electric steam").Validate();
+    }
     public static void ValidateGroupedNormativeHeater(Generation.ProfileBoundaries.AirUnit a)
     {
         if(a.NormativeAirHeating is not {} h)return;
@@ -171,7 +179,7 @@ public static class AhuNormativeProjection
                 vents.Add(original with{Summary="AHU "+a.AhuId+" / "+z.ZoneId,CoreVentilation=core,AirTightness=tight,ValueFingerprint=EawFingerprint.Of(new{core,tight})});
             }
             ValidateGroupedNormativeHeater(a);
-            var data=new EawRltSystemData(ids,"OWNER_KEYED_HOURLY_PROCESS",vav?H5057SystemKind.VariableVolumeProcess:H5057SystemKind.ConstantVolumeProcess,H5057ConditioningKind.HeatingHumidificationCooling,a.Zones.Sum(Design),kind,eta,moisture,H5057HumidifierDefinition.None,a.NormativeAirHeating,null,null,null,true,null,false,Source+":"+a.AhuId+": hourly physical projection; national source open") {CanonicalSharedProcessProjection=ids.Length>1,CommonCavCalendar=a.CommonCavCalendar,PhysicalAhuOwnerId=a.AhuId,NormativeCavCalendar=a.NormativeCavCalendar,MechanicalVentilatedVolumeFraction=1,SummerBypassAvailable=night,HeatingSupplyTemperatureLimitCelsius=a.ActiveSections!.Heating.TargetSupplyCelsius,CoolingSupplyTemperatureLimitCelsius=a.ActiveSections.Cooling.TargetSupplyCelsius};
+            var data=new EawRltSystemData(ids,"OWNER_KEYED_HOURLY_PROCESS",vav?H5057SystemKind.VariableVolumeProcess:H5057SystemKind.ConstantVolumeProcess,H5057ConditioningKind.HeatingHumidificationCooling,a.Zones.Sum(Design),kind,eta,moisture,GroupedHumidifier(a),a.NormativeAirHeating,null,null,null,true,null,false,Source+":"+a.AhuId+": hourly physical projection; national source open") {CanonicalSharedProcessProjection=ids.Length>1,CommonCavCalendar=a.CommonCavCalendar,PhysicalAhuOwnerId=a.AhuId,NormativeCavCalendar=a.NormativeCavCalendar,MechanicalVentilatedVolumeFraction=1,SummerBypassAvailable=night,HeatingSupplyTemperatureLimitCelsius=a.ActiveSections!.Heating.TargetSupplyCelsius,CoolingSupplyTemperatureLimitCelsius=a.ActiveSections.Cooling.TargetSupplyCelsius};
             rlts.Add(new EawRltSystem("AHU "+a.AhuId,EawFingerprint.Of(data),false){Data=data});
         }
         var result=systems with{Ventilation=vents.ToArray(),Rlt=rlts.ToArray(),ValueFingerprint=EawFingerprint.Of(new{Base=systems.ValueFingerprint,OwnerRlt=rlts.Select(x=>x.ValueFingerprint).ToArray(),OwnerVent=vents.Select(x=>x.ValueFingerprint).ToArray()})};
@@ -195,6 +203,7 @@ public static class AhuNormativeProjection
             Require(owners.Length==1,"exact RLT owner required: "+a.AhuId);
             var d=owners[0];
             ValidateGroupedNormativeHeater(a);
+            Require(a.ActiveSections?.ElectricSteam is null ? d.Humidifier is null or {Kind:H5057HumidifierKind.None} : d.Humidifier==GroupedHumidifier(a),"normative humidifier classification mismatch: "+a.AhuId);
             Require(a.NormativeAirHeating is null?d.AirHeating is null or {Topology:H5057AirHeatingTopology.None}:d.AirHeating==a.NormativeAirHeating,"normative heating classification mismatch: "+a.AhuId);
             var branches=VentilationSourceBinding.Bind(d,vents);
             var vav=a.Zones.All(z=>z.Vav is not null);

@@ -19,7 +19,11 @@ public static class AhuSourceRegistry
     {
         [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public AhuHydronicCoilDraft? Hydraulics {get;init;}
     }
-    public sealed record Sections([property:JsonRequired] HeatingSection Heating,[property:JsonRequired] CoolingSection Cooling);
+    public sealed record ElectricSteamSection(double TargetHumidityKgKg,double FeedWaterCelsius,double MaximumWaterKgH,double ElectricalKw);
+    public sealed record Sections([property:JsonRequired] HeatingSection Heating,[property:JsonRequired] CoolingSection Cooling)
+    {
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ElectricSteamSection? ElectricSteam {get;init;}
+    }
     public sealed record Resolved(IReadOnlyList<Group.Branch> Branches,string HeatingGeneratorId,AhuOnlyCoolingBinding.Source Cooling);
     static void Need(bool b,string why){if(!b)throw new InvalidOperationException("HF7HF4HF1-ROSTER-HOLD: "+why);}
     public static bool Present(ProfileBoundaries.Passport? p)=>p?.Air?.Any(a=>a?.ActiveSections is not null)==true;
@@ -41,6 +45,14 @@ public static class AhuSourceRegistry
             Need(!string.IsNullOrWhiteSpace(h.GeneratorId)&&!string.IsNullOrWhiteSpace(c.GeneratorId),"both existing generator identities required");
             var draft=new AhuPhysicalSectionsDraft{Enabled=true,HeatingGeneratorId=h.GeneratorId,HeatingMaximumKw=h.MaximumKw,HeatingApproachK=h.MinimumApproachK,Cooling=AhuPhysicalSectionsDraft.CoolingKind.Wet,CoolingGeneratorId=c.GeneratorId,CoolingMaximumKw=c.MaximumKw,CoolingWaterSupplyC=c.WaterSupplyCelsius,CoolingApproachK=c.MinimumApproachK,UaWPerK=c.UaWPerK,WaterMassFlowKgH=c.WaterMassFlowKgH,WaterSpecificHeatKwhKgK=c.WaterSpecificHeatKwhKgK,ApparatusDewPointC=c.ApparatusDewPointC,BypassFraction=c.BypassFraction,TargetHumidityRatio=c.TargetHumidityRatio,HeatingChangeover=true};
             if(c.Hydraulics is {} d)draft.CoolingHydraulics=d;
+            if(a.ActiveSections.ElectricSteam is {} steam)
+            {
+                Need(double.IsFinite(steam.TargetHumidityKgKg)&&steam.TargetHumidityKgKg>0&&steam.TargetHumidityKgKg<.1&&double.IsFinite(steam.FeedWaterCelsius)&&steam.FeedWaterCelsius>=0&&steam.FeedWaterCelsius<=100&&double.IsFinite(steam.MaximumWaterKgH)&&steam.MaximumWaterKgH>0&&double.IsFinite(steam.ElectricalKw)&&steam.ElectricalKw>0,"installed electric steam requires positive finite physical ratings and feed temperature");
+                draft.Humidification=AhuPhysicalSectionsDraft.HumidifierKind.ElectricSteam;
+                draft.HumidificationTarget=steam.TargetHumidityKgKg;draft.HumidifierFeedC=steam.FeedWaterCelsius;
+                draft.HumidifierWaterKgH=steam.MaximumWaterKgH;draft.HumidifierElectricKw=steam.ElectricalKw;
+                draft.MonthlyHumidityRequirement=IVANCALC.Eaw.Normative.At2025.H5057_1.H5057HumidityRequirement.WithTolerance;
+            }
             var (heating,cooling)=AhuAuthoring.BuildSections(a.AhuId,draft,h.TargetSupplyCelsius,c.TargetSupplyCelsius);
             return new Group.Branch(a.AhuId,a.Zones.Select(z=>z.ZoneId).ToArray(),heating!,cooling!);
         }).OrderBy(b=>b.AhuId,StringComparer.Ordinal).ToArray();
@@ -61,8 +73,10 @@ public static class AhuSourceRegistry
     }
     public static Resolved? ValidateResolved(EawBuildingSystems s,IReadOnlyCollection<string> zones)
     {
-        var branches=Resolve(s.PhysicalProfileSources,zones,s.NativeAhus);
+        var branches=ResolveTopology(s.PhysicalProfileSources,zones,s.NativeAhus);
         if(branches.Count==0)return null;
+        Need(branches.Select(b=>b.Heating.GeneratorId).Distinct(StringComparer.Ordinal).Count()==1&&branches.Select(b=>b.Cooling.GeneratorId).Distinct(StringComparer.Ordinal).Count()==1,"existing common hot/cold source required");
+        // Physical validation only. Resolve/Plan still reject steam in the old hourly trial; the Master execution guard is unchanged.
         Need(!s.PassiveAhuCoupling&&s.HeatingCoil is null&&s.CoolingCoil is null ,"competing singleton or passive admission");
         var issues=J.InspectZoneManagerInventory(s.NativeAhus,s.NativeAirNetworks,s.NativeCo2Zones,zones);
         Need(issues.Count==0,string.Join("; ",issues));

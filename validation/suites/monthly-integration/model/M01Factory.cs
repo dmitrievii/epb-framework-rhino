@@ -47,7 +47,7 @@ public static class M01Factory
     {
 var root=repositoryRoot; var output=outputDirectory; Directory.CreateDirectory(output);
 // Explicit synthetic model provenance, not measured/product or normative source closure.
-const string source="MODEL:M01-F01-R1:NEW_SYNTHETIC_PHYSICAL_MODEL";
+const string source="MODEL:M01-F01-R2:NEW_SYNTHETIC_PHYSICAL_MODEL";
 var opt=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
@@ -145,7 +145,7 @@ Edit(manager,"SetNativeNetworkInventory",JsonSerializer.Serialize(networks));
 Edit(manager,"SetNativeCo2ZoneInventory",string.Join(";",ids.Select(z=>z+"|150|1.2|600|"+source)));
 var hydro=new AhuHydronicCoilDraft{Enabled=true,SupplyUaWPerK=.6,ReturnUaWPerK=.6,ExternalAmbientCelsius=25,WaterDensityKgM3=1000,DesignFlowM3h=1,DesignPressurePa=20000,PumpEfficiency=.5,MotorLossFractionToFluid=.5,MinimumGeneratorCelsius=0,MaximumGeneratorCelsius=90,ColdPipesProtected=true,HeaderEvidence=source};
 // Distinct physical and normative calendars; no H5056 dHeiz or normative humidity closure assumed.
-var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008){Hydraulics=hydro})}).ToArray());
+var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008){Hydraulics=hydro}){ElectricSteam=new(.008,15,5,6)}}).ToArray());
 var persisted=ProfileBoundaries.Save(passport);
 Check(ProfileBoundaries.Save(ProfileBoundaries.Parse(persisted)!)==persisted,"physical source passport roundtrip");
 Edit(manager,"SetProfileSources",persisted);
@@ -158,6 +158,11 @@ Check(!plan.IsPlaceholder,"rated M01 ordinary authoring model");
 var systems=plan.Systems!;
 var roster=Roster.ValidateAuthoringResolved(systems,ids)!;
 Check(roster.Branches.Count==2&&roster.Heating.Count==1&&roster.Cooling.Count==1,"two physical AHUs, shared exact heat and cold");
+Check(roster.Branches.All(b=>b.Heating.Humidifier is {Evaporative:false,AfterHeating:true,AtomizationPump:null}),"two actual downstream electric steam sections");
+Check(systems.PhysicalProfileSources!.Air!.All(a=>a.ActiveSections!.ElectricSteam==new Roster.ElectricSteamSection(.008,15,5,6)),"exact installed electric steam physical ratings");
+var invalidSteam=passport with{Air=passport.Air!.Select(a=>a with{ActiveSections=a.ActiveSections! with{ElectricSteam=new(.008,15,5,0)}}).ToArray()};
+Hold(()=>Roster.ResolveTopology(invalidSteam,ids,systems.NativeAhus),"invalid zero-power steam rejected");
+Hold(()=>Roster.Resolve(systems.PhysicalProfileSources,ids,systems.NativeAhus),"old grouped hourly trial rejects steam");
 Check(roster.Cooling[cId].NominalKw==20&&roster.Cooling[cId].Eer==3,"explicit actual chiller rating and EER");
 Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
@@ -171,6 +176,7 @@ Check(!graph.Topology.Paths.Any(p=>p.Service==EawTechnicalService.SpaceCooling),
 Check(plan.BuildingOwnershipView is {HasOwnershipConflicts:false},"single physical equipment ownership");
 var ownerData=AhuNormativeProjection.BindOrdinaryOwners(systems);
 Check(ownerData["AHU-A"].DesignAirFlowCubicMetresPerHour==500&&ownerData["AHU-B"].DesignAirFlowCubicMetresPerHour==440,"exact physical 500/440 m3/h owner totals");
+Check(ownerData.Values.All(x=>x.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance}&&!x.SourceInputsClosed),"exact typed steam classification without common treatment closure");
 Check(ownerData.Values.All(x=>x.NormativeCavCalendar is not null&&x.CommonCavCalendar is not null&&x.NormativeCavCalendar.SourceId!=x.CommonCavCalendar.SourceId),"independent normative calendar materialized on both owners");
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 // The separate graph-only entry invokes the real EPB Model gate; Create itself must remain strict.
