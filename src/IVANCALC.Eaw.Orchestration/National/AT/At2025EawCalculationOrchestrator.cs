@@ -903,12 +903,20 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.Diagnostics.AddRange(heating.Result.Diagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 outcome.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,
                     "Calculated native grouped heating component ledger. Recovery and national source admission remain independently required.");
-                // Do not call the old exclusive-zone or AP route, or infer normative
-                // H5056/H5058/H5050 closure from the component receipt.
+                EnterStage("H 5058 common RLT-only cooling component settlement");
+                var cooling=H5058CommonRltLiveBoundary.CalculateNativeComponent(outcome);
+                if(!cooling.SourceInputsClosed||cooling.StatutoryAdmission)
+                    throw new InvalidOperationException("EAW-COMMON-MONTHLY-COOLING-HOLD: incomplete common cooling component receipt.");
+                outcome.CommonMonthlyCoolingGeneration=cooling;
+                outcome.Diagnostics.AddRange(cooling.Diagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
+                outcome.SetModuleStatus(EawNormativeModule.H5058Cooling,EawModuleExecutionState.Partial,
+                    "Native common compressor, rejection, pump and cooling-period fan component ledger verified; final state admission remains independent.");
+                // Do not call the old exclusive-zone or AP route, or infer
+                // complete H5050 admission from component receipts.
                 outcome.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,
-                    "Common monthly component calculation completed; independent state and recovery closure not established.");
+                    "Common monthly heating, ventilation and cooling components calculated; independent state and recovery closure not established.");
                 outcome.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-SETTLEMENT-HOLD",DiagnosticSeverity.Error,
-                    "Native H5057 and H5056 component calculations executed; complete recovery and independent H5058/H5050 six-state admission required."));
+                    "Native H5057, H5056 and H5058 component calculations executed; complete recovery and independent H5050 six-state admission required."));
                 return outcome;
             }
 

@@ -73,6 +73,10 @@ public sealed class EawOrchestrationResult
     public H5057SharedVvsResult? SharedVvsCoupling {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5058SharedCoolingReceipt? SharedCoolingAllocation {get;internal set;}
+    /// <summary>Verified common H5058 component ledger; not a zone-exclusive
+    /// result or a statutory carrier publication.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5058CoolingCalculator.CommonRltSourceReceipt? CommonMonthlyCoolingGeneration {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedServiceHandoff.Receipt? SharedServiceHandoff {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

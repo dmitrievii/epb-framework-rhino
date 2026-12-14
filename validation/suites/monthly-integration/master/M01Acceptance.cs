@@ -120,7 +120,7 @@ public static class MasterM01Acceptance
             componentRuns.Add(run);
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
-                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,
+                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,
                 HasFinalEnergy=run.H5050FinalEnergy is not null});
         }
         Need(EawCalculateCompleteComponent.AvailableCalculationModels(m).SequenceEqual(new[]{"MONTHLY"}),
@@ -185,6 +185,26 @@ public static class MasterM01Acceptance
             }
             else Need(Near(g.GasFuel.AnnualSum,13700.034705326303),"RK previous qualified numerical component parity");
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} combined Eq74 boiler: annual heat={g.RequiredHeat.AnnualSum:R}, gas={g.GasFuel.AnnualSum:R}; no independent physical allocation");
+            var c=run.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("M01 missing actual common H5058 component receipt");
+            Need(c.SourceInputsClosed&&!c.StatutoryAdmission&&c.GeneratorId==coldIds[0]&&
+                c.Generation.Machines.Count==1&&c.Generation.Machines[0].Id==coldIds[0]&&
+                c.PumpId==request.CoolingDefinitions.Single().IndependentPumps!.Single().Id&&
+                c.Branches.Count==4&&c.Branches.Select(b=>b.ZoneId.Value).ToHashSet().SetEquals(zones),
+                "actual common chiller and once-only physical pump roster");
+            var split=c.ServiceEnergy;
+            for(int month=0;month<12;month++)
+                Need(Near(c.Final.MonthlyCoolingEnergyDemand[month],split.CoolingElectricity[month]+split.VentilationElectricity[month])&&
+                    Near(split.VentilationElectricity[month],run.H5057Rlt!.FanFinalEnergyCooling[month])&&
+                    Near(split.CoolingElectricity[month],c.Final.MonthlyCompressionMachineElectricity[month]+
+                        c.Final.MonthlyHeatRejectionElectricity[month]+c.Final.MonthlyRltPumpElectricity[month]),
+                    "H5058 Eq61 and once-only cooling fan balance "+run.Request.ClimateBasis);
+            // The original final-posting entry point must not accept this
+            // component-only H5056 receipt as an admitted H5050 source.
+            bool strictHeld=false;
+            try{_=H5058CommonRltLiveBoundary.Calculate(run);}
+            catch(InvalidOperationException ex) when(ex.Message.Contains("actual source-closed H5056")){strictHeld=true;}
+            Need(strictHeld,"strict H5058/H5050 source admission remains held");
+            Console.WriteLine($"PASS actual {run.Request.ClimateBasis} common cooling: electricity={split.CoolingElectricity.AnnualSum:R}, cooling-period fans={split.VentilationElectricity.AnnualSum:R}; no H5050 posting");
         }
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete");

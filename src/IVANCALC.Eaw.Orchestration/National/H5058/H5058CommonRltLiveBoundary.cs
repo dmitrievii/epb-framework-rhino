@@ -16,6 +16,15 @@ public static class H5058CommonRltLiveBoundary
     private static bool Same(MonthlyValues<EnergyKWh>? a,MonthlyValues<EnergyKWh> b)=>
         a is not null&&a.ToArray().SequenceEqual(b.ToArray());
     public static H5058CoolingCalculator.CommonRltSourceReceipt Calculate(EawOrchestrationResult state)
+        =>CalculateCore(state,false);
+
+    /// <summary>Native common monthly component calculation. Only the exact
+    /// calculated H5056 receipt and independently recomputed local DHW may
+    /// enter this boundary. It cannot authorize H5050 carrier publication.</summary>
+    internal static H5058CoolingCalculator.CommonRltSourceReceipt CalculateNativeComponent(EawOrchestrationResult state)
+        =>CalculateCore(state,true);
+
+    private static H5058CoolingCalculator.CommonRltSourceReceipt CalculateCore(EawOrchestrationResult state,bool nativeComponent)
     {
         var request=state.Request;
         Need(state.Exception is null&&state.H5050FinalEnergy is null&&state.H5058Cooling is null&&
@@ -62,7 +71,37 @@ public static class H5058CommonRltLiveBoundary
                 Same(b.Branch.HeatingFan,heat.Zones.Single(z=>z.ZoneId==row.ZoneId).Ledger.VentilationFanAuxiliaryElectricity),
                 "actual closed air characteristic/fan or heat recovery mismatch: "+b.Branch.ZoneId);
         }
-        return new H5058CoolingCalculator().CalculateCommonRltSource(state.EffectiveProject!,definition,demand,rlt,heat);
+        var calculator=new H5058CoolingCalculator();
+        if(!nativeComponent)
+            return calculator.CalculateCommonRltSource(state.EffectiveProject!,definition,demand,rlt,heat);
+        var source=request.CommonMonthlyHeatingSource??throw new InvalidOperationException("H5058-LIVE-OWNER-HOLD: missing native common heating source");
+        var generators=state.CommonMonthlyHeatingGeneration;
+        Need(state.CommonMonthlyCoolingGeneration is null&&state.VerifiedSynchronizedSteamSource is not null&&
+            generators is {Count:1}&&generators[0].GeneratorId==source.GeneratorId&&
+            generators[0].CombinedInlets is not null&&!generators[0].HasIndependentServicePartition&&
+            generators[0].CapacityCompatible&&air.Owners.All(o=>o.HeatingGeneratorId==source.GeneratorId),
+            "actual combined heating component receipt and exact common AHU heat owner required");
+        var boiler=generators![0];
+        Need(boiler.CombinedInlets!.Count==heat.Zones.Count&&heat.Zones.All(h=>
+            h.NativeGeneratorIdentity?.GeneratorId==source.GeneratorId&&boiler.CombinedInlets!.Count(x=>
+                x.Owner.ZoneId==h.ZoneId&&Same(x.PreparedCombined,h.RequiredHeatingGeneratorInletKilowattHours!)&&
+                Same(x.IndirectAirReference,h.AirHeating!.IndirectSupply))==1)&&
+            Enumerable.Range(0,12).All(m=>Close(boiler.GasFuel[m],heat.Zones.Sum(h=>h.Ledger.GenerationFinalEnergyGaseousHeating[m]))),
+            "combined heating component ledger no longer matches calculated state");
+        var profiles=new IVANCALC.Eaw.Normative.At2025.UsageProfiles.At2025UsageProfileService(
+            new IVANCALC.Eaw.Normative.At2025.Climate.At2025ClimateDataRepository());
+        var local=state.EffectiveProject!.UseZones.Select(z=>{
+            var hd=request.HeatingDhwDefinitions.Single(x=>x.ZoneId==z.Id);
+            var pre=heat.PreBalance.Zones.Single(x=>x.ZoneId==z.Id);
+            var dhw=hd.DhwTopology??throw new InvalidOperationException("H5058-LIVE-OWNER-HOLD: missing local DHW topology");
+            var id=dhw.GeneratorPhysicalId??throw new InvalidOperationException("H5058-LIVE-OWNER-HOLD: missing local DHW identity");
+            var circuit=graph.Circuits.Single(x=>x.Services==EawTechnicalService.DomesticHotWater&&
+                x.ScopeReferenceId==id&&x.DetailedModelId==z.Id.Value);
+            return new H5056LocalElectricDhw.Input(z,z.ResolveUsageProfile(profiles),hd,pre.ReferenceFloorAreaSquareMetres,
+                new H5056LocalElectricDhw.Device(z.Id,id,circuit.Id,dhw.SourceId));
+        }).ToArray();
+        return calculator.CalculateCommonRltSourceWithLocalElectricDhw(state.EffectiveProject!,definition,demand,rlt,heat,
+            graph,local,climate.MonthlyOutdoorTemperatureCelsius.ToArray());
     }
 
     /// <summary>Explicit R2 Actual fixture boundary. Do not copy these physical selectors to Ref/Zul.

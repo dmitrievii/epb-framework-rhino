@@ -2,6 +2,7 @@ using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
@@ -92,6 +93,51 @@ public sealed partial class H5058CoolingCalculator
     /// Only explicitly authored YearRound is currently supported; durations cannot establish a seasonal union.</summary>
     public CommonRltSourceReceipt CalculateCommonRltSource(EawProject project,H5058CoolingDefinition d,
         MonthlyDemandResult demand,H5057RltResult rlt,H5056HeatingDhwResult heatingDhw)
+        =>CalculateCommonRltSourceCore(project,d,demand,rlt,heatingDhw,false);
+
+    /// <summary>Eq8 depends on independently verified local DHW gains, not
+    /// on the statutory admission of the space-heating generator. Recompute
+    /// the actual local-device source against the canonical graph. This is
+    /// a component calculation only; the original strict H5056 admission
+    /// remains mandatory for the H5050 posting entry point.</summary>
+    public CommonRltSourceReceipt CalculateCommonRltSourceWithLocalElectricDhw(EawProject project,H5058CoolingDefinition d,
+        MonthlyDemandResult demand,H5057RltResult rlt,H5056HeatingDhwResult heatingDhw,
+        EawTechnicalSystemModel graph,IReadOnlyList<H5056LocalElectricDhw.Input> localDhw,IReadOnlyList<double> outdoor)
+    {
+        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+        CommonNeed(localDhw.Count==project.UseZones.Count&&
+            localDhw.Select(x=>x.Zone.Id).ToHashSet().SetEquals(project.UseZones.Select(x=>x.Id))&&
+            localDhw.All(x=>{
+                var z=project.UseZones.Single(y=>y.Id==x.Zone.Id);
+                var p=z.ResolveUsageProfile(profiles);
+                return ReferenceEquals(x.Zone,z)&&x.Profile.Id==p.Id&&x.Profile.Group==p.Group&&
+                    CommonNear(x.Profile.DailyDhwHeatDemandWhPerSquareMetre,p.DailyDhwHeatDemandWhPerSquareMetre)&&
+                    CommonNear(x.Profile.DailyHeatingHours,p.DailyHeatingHours)&&
+                    CommonNear(x.Profile.HeatingSetpointCelsius,p.HeatingSetpointCelsius)&&
+                    x.Profile.MonthlyUsageDays.ToArray().SequenceEqual(p.MonthlyUsageDays.ToArray());
+            }),
+            "local DHW source must belong to this exact project and usage profile");
+        var water=H5056LocalElectricDhw.Calculate(graph,localDhw,outdoor);
+        CommonNeed(heatingDhw.PreBalance.IsCalculated&&heatingDhw.PreBalance.Zones.Count==water.Count&&
+            heatingDhw.Zones.Count==water.Count&&water.All(w=>w.SourceInputsClosed&&w.CapacityCompatible),
+            "complete verified local electric DHW roster required");
+        foreach(var w in water)
+        {
+            var pre=heatingDhw.PreBalance.Zones.Single(z=>z.ZoneId==w.Physical.ZoneId);
+            var h=heatingDhw.Zones.Single(z=>z.ZoneId==w.Physical.ZoneId);
+            CommonNeed(Enumerable.Range(0,12).All(m=>
+                CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],w.PreBalance.UsefulDhwHeatDemandKilowattHours[m])&&
+                CommonNear(pre.RecoverableDhwLossesKilowattHours[m],w.PreBalance.RecoverableDhwLossesKilowattHours[m])&&
+                CommonNear(h.UsefulDhwHeatDemandKilowattHours[m],w.PreBalance.UsefulDhwHeatDemandKilowattHours[m])&&
+                CommonNear(h.RecoverableDhwLossesKilowattHours[m],w.PreBalance.RecoverableDhwLossesKilowattHours[m])&&
+                CommonNear(h.Ledger.GenerationFinalEnergyElectricityDhw[m],w.Electricity[m])),
+                "actual Eq8 DHW recovery and electric-device calculation disagree: "+w.Physical.ZoneId.Value);
+        }
+        return CalculateCommonRltSourceCore(project,d,demand,rlt,heatingDhw,true);
+    }
+
+    private CommonRltSourceReceipt CalculateCommonRltSourceCore(EawProject project,H5058CoolingDefinition d,
+        MonthlyDemandResult demand,H5057RltResult rlt,H5056HeatingDhwResult heatingDhw,bool verifiedLocalDhw)
     {
         var ids=demand.Zones.Select(z=>z.ZoneId).ToHashSet();
         CommonNeed(ids.Count>1&&ids.Count==demand.Zones.Count&&d.ZoneIds.Count==ids.Count&&
@@ -105,7 +151,7 @@ public sealed partial class H5058CoolingCalculator
             z.MonthlyFanReceipts.Count==12&&z.EffectiveAirVolumeCubicMetres>0&&
             CommonValid(z.UsefulCoolingConditioning)&&CommonValid(z.FanFinalEnergyCooling)),
             "actual source-closed CAV cooling/period/fan receipts required");
-        CommonNeed(heatingDhw.NormativelyClosed&&heatingDhw.CompleteHeatingEnergyDemandCalculated&&
+        CommonNeed((heatingDhw.NormativelyClosed||verifiedLocalDhw)&&heatingDhw.CompleteHeatingEnergyDemandCalculated&&
             heatingDhw.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&heatingDhw.PreBalance.IsCalculated&&
             heatingDhw.Zones.Count==ids.Count&&heatingDhw.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&
             heatingDhw.PreBalance.Zones.Count==ids.Count&&heatingDhw.PreBalance.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),
