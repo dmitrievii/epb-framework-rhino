@@ -217,7 +217,15 @@ public static class H5056SharedSlidingHeatingUpstream
             Need(Near(mainShares,main)&&Near(riserShares,riser)&&Near(pumpShares,pump),"common component allocation is not conserved");
         }
         var upstream=new U.Receipt(branches.Select(b=>new U.ZoneReceipt(b.Owner.ZoneId.Value,b.CircuitId,physical.PumpId,b.SourceId,rows[b.Owner.ZoneId.Value].AsReadOnly())).ToArray());
-        Need(upstream.PartitionCompatible,"Eq74 below indirect Eq188");
+        // Keep the physical partition guard and expose every failing month.
+        // Never clip the residual or silently replace Eq74 with Eq188.
+        if(!upstream.PartitionCompatible)
+        {
+            var deficits=upstream.Zones.SelectMany(z=>z.Months.Where(m=>m.ZoneResidual< -1e-8)
+                .Select(m=>FormattableString.Invariant(
+                    $"{z.ZoneId}/month={m.MonthNumber}: Eq74={m.PreparedCombined:R}, Eq188={m.AhuPrepared:R}, residual={m.ZoneResidual:R}, dHeiz={m.HeatingDays:R}, fHeiz={m.HeatingFraction:R}, transfer={m.Transfer:R}, gains={m.BaseGains:R}, emission={m.EmissionLoss:R}, distribution={m.DistributionLoss:R}, airLoss={m.AirLoss:R}, airRecovery={m.RecoverableAir:R}, eta={m.Utilization:R}")));
+            throw new InvalidOperationException("MONTHLY-SLIDING-HEATING-HOLD: Eq74 below indirect Eq188; "+string.Join("; ",deficits));
+        }
         var localInlets=branches.Select(b=>new G.LocalInlet(b.Owner,V(m=>Math.Max(0,rows[b.Owner.ZoneId.Value][m].ZoneResidual)),
             V(m=>rows[b.Owner.ZoneId.Value][m].PumpAuxiliary),b.SourceId)).ToArray();
         var operation=physical.BoilerAvailability??new BoilerOperation(Calendar.Select(x=>(double)x).ToArray(),24,generator.CalendarSourceId);

@@ -1648,8 +1648,7 @@ public static class BuildingEnergyCalculationCoordinator
     {
         if(AhuSourceRegistry.Present(model.Systems?.PhysicalProfileSources))
         {
-            if(model.AuthoringRoute!="AT_NORMATIVE"||model.CoreProject is null||model.PhysicalResearchOnly||
-                model.NativeIso7730Coupling is not null||model.NativeEn15193Lighting is not null||model.RegulatoryPartitions.Count>1)
+            if(!AhuSourceRegistry.NativeMonthlyComponentScope(model))
                 AhuSourceRegistry.RequireExecutionReady(model.Systems?.PhysicalProfileSources);
             AhuSourceRegistry.RequireNativeMonthlyComponentInputs(model.Systems!,
                 model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,

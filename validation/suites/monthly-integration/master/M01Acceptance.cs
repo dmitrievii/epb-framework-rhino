@@ -122,6 +122,17 @@ public static class MasterM01Acceptance
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,HasFinalEnergy=run.H5050FinalEnergy is not null});
         }
+        Need(EawCalculateCompleteComponent.AvailableCalculationModels(m).SequenceEqual(new[]{"MONTHLY"}),
+            "ordinary common AHU exposes only native MONTHLY");
+        var disabled=new GH_TestDataAccess().WithInput(0,model).WithInput(1,false).WithInput(2,"MONTHLY");
+        new EawCalculateCompleteComponent().TestSolve(disabled);
+        var disabledData=(disabled.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+        Need(disabledData is {Status:"NotRun",IsComplete:false,SixStateProduction:null},"common native MONTHLY Run=false cannot calculate");
+        var wrongRoute=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"ISO52016");
+        new EawCalculateCompleteComponent().TestSolve(wrongRoute);
+        var wrongData=(wrongRoute.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+        Need(wrongData is {Status:"Failed",IsComplete:false,SixStateProduction:null},"common native MONTHLY rejects hourly fallback");
+        Console.WriteLine("PASS ordinary common AHU Calculate route, disabled execution and no hourly fallback");
         var da=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");
         new EawCalculateCompleteComponent().TestSolve(da);
         var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
@@ -132,7 +143,7 @@ public static class MasterM01Acceptance
         }
         var receipt=data.SixStateProduction;
         Save(directory,"M01-result",new{data.Status,data.IsComplete,data.SourceModelFingerprint,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
-        Need(data.SourceModelFingerprint==m.ValueFingerprint,"Calculate result belongs to a different ordinary model");
+        Need(data.SourceModelFingerprint==m.ValueFingerprint,"Calculate did not execute on the ordinary model: "+string.Join("; ",data.Diagnostics.Select(d=>d.Code+":"+d.Message)));
         foreach(var run in componentRuns)
             Need(run.Exception is null&&run.H5057Rlt is {SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
                 run.H5056HeatingDhw is {Zones.Count:4},"native component chain "+run.Request.ClimateBasis+" / "+run.Stage+

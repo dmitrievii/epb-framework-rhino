@@ -213,6 +213,33 @@ public static class AhuSourceRegistry
             "complete installed boiler and separate DHW identities required");
     }
 
+    /// <summary>Availability and route selection are based on the same
+    /// frozen component-input authority as EPB Model and native execution.
+    /// No statutory or hourly admission is implied.</summary>
+    public static bool NativeMonthlyComponentScope(EawModel model)
+    {
+        if(model.AuthoringRoute!="AT_NORMATIVE"||model.CoreProject is null||
+            !model.IsAuthoringReady||model.IsPlaceholder||model.PhysicalResearchOnly||
+            model.PhysicalEquipmentSnapshot is not null||model.RequiresHourlyTerminals||
+            model.NativeIso7730Coupling is not null||model.NativeEn15193Lighting is not null||
+            model.RegulatoryPartitions.Count>1||model.HebStudy is not null||
+            model.InstalledCatalogInputs is not null||model.InstalledPhysicalSelection is not null||
+            model.InstalledT59ApSelection is not null||model.SharedMonthlyPlan is not null||
+            model.IndependentMonthlyPlantGroups is not null||
+            model.Systems is not {} systems||!Present(systems.PhysicalProfileSources)||
+            systems.StaticEnvironmentalEquipment is not null||systems.StaticHydronicEquipment is not null||
+            systems.PassiveAhuCoupling||!AhuProfileSources.IsOrdinaryAirOnly(systems))return false;
+        try
+        {
+            RequireNativeMonthlyComponentInputs(systems,model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,
+                model.CoreProject.UseZones.Select(z=>z.Id.Value).ToArray());
+            CanonicalH505xCalculateRuntime.AssertCalculatePayload(model);
+            return true;
+        }
+        catch(InvalidOperationException){return false;}
+        catch(ArgumentException){return false;}
+    }
+
     public static void RequireExecutionReady(ProfileBoundaries.Passport? p)
     {
         Need(!Present(p),"active Multi-AHU roster is not yet admitted to ordinary or research Calculate; shared accepted-hour plant settlement must be connected");
