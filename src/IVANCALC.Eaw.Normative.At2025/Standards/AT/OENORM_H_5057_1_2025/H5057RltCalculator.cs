@@ -4,6 +4,7 @@ using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 namespace IVANCALC.Eaw.Normative.At2025.H5057_1;
 
@@ -240,6 +241,92 @@ public sealed class H5057RltCalculator
         IUsageProfileService profiles,
         IReadOnlyList<H5057OperatingPeriodSchedule>? operatingPeriods,
         bool apEquivalentKvsComparison)
+        => CompletePostBalanceCore(project,definitions,preBalance,monthlyDemand,climate,profiles,operatingPeriods,apEquivalentKvsComparison,false);
+
+    /// <summary>A fresh, independently reconciled H5057 air-side component receipt.
+    /// No generator, peak-capacity, final-energy or statutory admission is asserted.
+    /// The original shared definitions and historic diagnostic candidates remain open.
+    /// </summary>
+    public sealed class SynchronizedSteamSource
+    {
+        internal SynchronizedSteamSource(ClimateBasis climate,H5057RltResult result,
+            IReadOnlyList<H5057RltDefinition> definitions)
+        { Climate=climate;Result=result;Definitions=definitions; }
+        public ClimateBasis Climate {get;}
+        public H5057RltResult Result {get;}
+        public IReadOnlyList<H5057RltDefinition> Definitions {get;}
+        public bool StatutoryAdmission=>false;
+    }
+
+    private static void SteamNeed(bool condition,string detail)
+    {
+        if(!condition)throw new InvalidOperationException("EAW-H5057-COMMON-STEAM-SOURCE-HOLD: "+detail);
+    }
+
+    /// <summary>Use the same pre/postbalance calculator for explicit synchronized steam CAV.
+    /// Recompute the prebalance and independently verify the complete native heating-day
+    /// handoff before evaluating owner quantities. Never consume a saved diagnostic candidate.
+    /// Caller still owns exact graph, state/model identity and installed capacity admission.</summary>
+    public SynchronizedSteamSource CompleteSynchronizedSteamPostBalance(
+        EawProject project,IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult preBalance,
+        MonthlyDemandResult monthlyDemand,ClimateResult climate,IUsageProfileService profiles,
+        H5056HeatingPeriodResult nativePeriods)
+    {
+        SteamNeed(project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&
+            definitions.Count>=2&&definitions.All(d=>H5057SignedCoolingClimate.Supports(d)&&!d.SourceInputsClosed&&
+                d.SharedFanOwner!.OwnerKey.StartsWith("RLT:AHU:",StringComparison.Ordinal))&&
+            definitions.Select(d=>d.VentilationId).Distinct().Count()==definitions.Count&&
+            project.UseZones.Count==definitions.Count&&project.VentilationDefinitions.Count==definitions.Count&&
+            project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Mechanical&&v.ZoneIds.Count==1&&
+                !v.NightVentilationAvailable&&!v.SummerBypassAvailable&&v.MechanicalVentilatedVolumeFraction==1)&&
+            project.VentilationDefinitions.SelectMany(v=>v.ZoneIds).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id))&&
+            project.VentilationDefinitions.Select(v=>v.Id).ToHashSet().SetEquals(definitions.Select(d=>d.VentilationId)),
+            "exclusive grouped steam CAV project and exact zone/definition roster required");
+        var fresh=CalculatePreBalance(project,definitions,profiles);
+        SteamNeed(preBalance.IsCalculated&&fresh.IsCalculated&&preBalance.SharedFanCandidates is null&&
+            preBalance.SharedTreatmentCandidates is null&&preBalance.Zones.Count==fresh.Zones.Count&&
+            preBalance.AirChangeTransfers.Count==fresh.AirChangeTransfers.Count&&preBalance.OperatingPeriods.Count==0&&
+            fresh.Zones.All(z=>preBalance.Zones.Count(p=>p.ZoneId==z.ZoneId&&p.VentilationId==z.VentilationId&&
+                p.SystemKind==z.SystemKind&&p.Conditioning==z.Conditioning&&
+                p.HeatingAirChangeRates.ToArray().SequenceEqual(z.HeatingAirChangeRates.ToArray())&&
+                p.CoolingAirChangeRates.ToArray().SequenceEqual(z.CoolingAirChangeRates.ToArray())&&
+                p.CoverageNote==z.CoverageNote)==1)&&
+            fresh.AirChangeTransfers.All(t=>preBalance.AirChangeTransfers.Count(p=>p.VentilationId==t.VentilationId&&
+                p.HeatingAirChangeRates.ToArray().SequenceEqual(t.HeatingAirChangeRates.ToArray())&&
+                p.CoolingAirChangeRates.ToArray().SequenceEqual(t.CoolingAirChangeRates.ToArray()))==1),
+            "original prebalance does not reconcile with declared ventilation sources");
+        var independent=H5057SignedCoolingClimate.VerifyPeriods(project,monthlyDemand,climate);
+        SteamNeed(independent is not null&&nativePeriods.ExecutableHeatingPeriodClosed&&
+            nativePeriods.Zones.Count==project.UseZones.Count&&
+            nativePeriods.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)),
+            "complete native climate-specific H5056 periods required");
+        var schedules=project.UseZones.Select(zone=>{
+            var n=nativePeriods.Zones.Single(z=>z.ZoneId==zone.Id);
+            var expected=independent!.Zones.Single(z=>z.ZoneId==zone.Id);
+            SteamNeed(n.ClimateBasis==climate.Basis&&n.ExecutableHeatingPeriodClosed&&n.HeatingDaysSourceClosed&&
+                n.MonthlyHeatingDays is not null&&expected.MonthlyHeatingDays is not null&&
+                n.MonthlyHeatingDays.SequenceEqual(expected.MonthlyHeatingDays)&&
+                n.Months.Count==12&&n.Months.Select(m=>m.MonthlyMeanOutdoorTemperatureCelsius)
+                    .SequenceEqual(climate.MonthlyOutdoorTemperatureCelsius.ToArray()),
+                "native period differs from independently evaluated climate/demand: "+zone.Id.Value);
+            var p=zone.ResolveUsageProfile(profiles);
+            return new H5057OperatingPeriodSchedule(zone.Id,CalendarDays.ToArray(),p.MonthlyUsageDays.ToArray(),
+                n.MonthlyHeatingDays!,true,n.SourceNote).Validate();
+        }).ToArray();
+        // Keep the shared projection open during calculation. Only after independent
+        // owner evaluation and every other source check can branch energy be released.
+        var result=CompletePostBalanceCore(project,definitions,fresh,monthlyDemand,climate,profiles,schedules,false,true);
+        SteamNeed(result.IsCalculated&&result.SourceSurfaceClosed&&result.Zones.All(z=>z.SourceInputsClosed),
+            "incomplete common air-side result");
+        return new SynchronizedSteamSource(climate.Basis,result,Array.AsReadOnly(definitions.Select(d=>
+            d with{SourceInputsClosed=true}).ToArray()));
+    }
+
+    private H5057RltResult CompletePostBalanceCore(
+        EawProject project,IReadOnlyList<H5057RltDefinition>? definitions,H5057RltResult preBalance,
+        MonthlyDemandResult monthlyDemand,ClimateResult climate,IUsageProfileService profiles,
+        IReadOnlyList<H5057OperatingPeriodSchedule>? operatingPeriods,bool apEquivalentKvsComparison,
+        bool verifySynchronizedSteam)
     {
         ArgumentNullException.ThrowIfNull(project); ArgumentNullException.ThrowIfNull(preBalance);
         ArgumentNullException.ThrowIfNull(monthlyDemand); ArgumentNullException.ThrowIfNull(climate); ArgumentNullException.ThrowIfNull(profiles);
@@ -571,6 +658,10 @@ public sealed class H5057RltCalculator
             if (!vvsFlowSourceClosed) sourceGaps.Add("VVS_LOAD_DEPENDENT_FLOW_EQ23_24");
             if (!fanRouteClosed) sourceGaps.Add("FAN_SOURCE_OR_CAPACITY");
             if (!qCorrRouteClosed) sourceGaps.Add("NIGHT_VENTILATION_MONTHLY_USE_DAYS");
+            if(verifySynchronizedSteam)
+                SteamNeed(sourceGaps.All(g=>g=="PRE_BALANCE"||g=="TYPED_RLT_DEFINITION")&&
+                    d is not null&&H5057SignedCoolingClimate.Supports(d),
+                    "unresolved numerical branch "+pre.ZoneId.Value+": "+string.Join(",",sourceGaps));
             zones.Add(pre with
             {
                 FanFinalEnergyHeating=new MonthlyValues<EnergyKWh>(fanH), FanFinalEnergyCooling=new MonthlyValues<EnergyKWh>(fanC),
@@ -592,6 +683,45 @@ public sealed class H5057RltCalculator
             OperatingPeriods = periodResults.ToArray(),
             ExecutionProfileId = apEquivalentKvsComparison ? "REF11F-AP-COMPARISON-NONPOSTING" : H5057ExecutionProfiles.ReconciledProduction.ProfileId
         };
+        if(verifySynchronizedSteam)
+        {
+            SteamNeed(result.IsCalculated&&result.Zones.Count==defs.Count&&
+                result.Zones.Select(z=>z.VentilationId).ToHashSet().SetEquals(defs.Keys)&&
+                result.OperatingPeriods.Count==defs.Count&&result.OperatingPeriods.All(p=>p.SourceInputsClosed),
+                "complete freshly calculated branch and period roster required");
+            var settled=new List<H5057ZoneResult>();
+            bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+            foreach(var group in defs.Values.GroupBy(d=>d.SharedFanOwner!.OwnerKey,StringComparer.Ordinal))
+            {
+                var rows=group.ToArray();var owner=rows[0].SharedFanOwner!;
+                // Both kernels independently evaluate one owner from the original
+                // physical definitions and this invocation's fresh raw branch values.
+                var fan=H5057CommonFanSettlement.EvaluateSynchronizedCav(owner,project,rows,result);
+                var treatment=H5057SynchronizedSteamCav.Evaluate(owner,project,rows,result,monthlyDemand,climate,profiles);
+                SteamNeed(fan.Months.Select(m=>m.Index).SequenceEqual(Enumerable.Range(0,12))&&
+                    treatment.Months.Select(m=>m.Index).SequenceEqual(Enumerable.Range(0,12)),
+                    "12 reconciled owner months required");
+                foreach(var d in rows)
+                {
+                    var z=result.Zones.Single(x=>x.VentilationId==d.VentilationId);
+                    var f=fan.Months.Select(m=>m.Branches.Single(x=>x.VentilationId==d.VentilationId.Value)).ToArray();
+                    var t=treatment.Months.Select(m=>m.Branches.Single(x=>x.VentilationId==d.VentilationId.Value)).ToArray();
+                    SteamNeed(Enumerable.Range(0,12).All(m=>
+                        Near(f[m].HeatingKwh,z.FanFinalEnergyHeating[m])&&Near(f[m].CoolingKwh,z.FanFinalEnergyCooling[m])&&
+                        Near(t[m].HeatingKwh,z.UsefulHeatingConditioning[m])&&Near(t[m].CoolingKwh,z.UsefulCoolingConditioning[m])&&
+                        Near(t[m].SteamUsefulKwh,z.UsefulHumidification[m])&&Near(t[m].HeatingCorrectionKwh,z.AirHeatingDemandCorrection[m])&&
+                        f[m].HeatingKwh>=0&&f[m].CoolingKwh>=0&&t[m].HeatingKwh>=0&&t[m].CoolingKwh>=0&&t[m].SteamUsefulKwh>=0),
+                        "independent owner/branch energy disagreement: "+d.VentilationId.Value);
+                    // The fresh branch values have been checked against the one
+                    // physical owner. Do not copy/promote a persisted diagnostic.
+                    settled.Add(z with{SourceInputsClosed=true,CoverageNote="Synchronized steam CAV: native periods, original prebalance and independently evaluated common fan/treatment reconciled; air-side component only."});
+                }
+            }
+            SteamNeed(settled.Count==defs.Count&&settled.Select(z=>z.ZoneId).Distinct().Count()==defs.Count,
+                "complete distinct reconciled common air-side roster");
+            return result with{Zones=settled.OrderBy(z=>z.VentilationId.Value,StringComparer.Ordinal).ToArray(),
+                SourceSurfaceClosed=true,H5057_2NumericallyAccepted=false};
+        }
         return H5057CommonFanSettlement.Complete(project,defs.Values.ToArray(),result,climate,profiles,monthlyDemand);
     }
 

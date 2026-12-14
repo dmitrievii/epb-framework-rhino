@@ -290,6 +290,31 @@ foreach(var climate in new[]{rk,sk})
     var actualDefs=r2Defs.Select(d=>d with{UseLoadResolvedKvsCharacteristics=true,UseCatalogSiteClimateConversion=true}).ToArray();
     var actualWet=Execute(actualDefs);
     Check(!actualWet.SourceSurfaceClosed&&actualWet.Zones.All(z=>!z.SourceInputsClosed),"R2 shared results remain nonposting");
+    // Fresh source-bound component path, using exactly the calculated H5056 periods.
+    // The test thermal boundary is synthetic; this does not certify M01 or H5050.
+    var freshPre=calc.CalculatePreBalance(r2.Project,actualDefs,profiles);
+    var sourceBound=calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs,freshPre,demand,climate,profiles,periods);
+    Check(sourceBound.Climate==climate.Basis&&sourceBound.Result.IsCalculated&&sourceBound.Result.SourceSurfaceClosed&&
+        sourceBound.Result.Zones.All(z=>z.SourceInputsClosed)&&sourceBound.Definitions.All(d=>d.SourceInputsClosed)&&
+        !sourceBound.StatutoryAdmission&&!sourceBound.Result.H5057_2NumericallyAccepted&&actualDefs.All(d=>!d.SourceInputsClosed),
+        "R2 fresh owner-reconciled air-side component source "+climate.Basis);
+    Check(sourceBound.Result.Zones.All(z=>{
+        var d=actualDefs.Single(x=>x.VentilationId==z.VentilationId);
+        var fan=actualWet.SharedFanCandidates!.Single(x=>x.OwnerKey==d.SharedFanOwner!.OwnerKey);
+        var wet=actualWet.SharedTreatmentCandidates!.Single(x=>x.OwnerKey==d.SharedFanOwner!.OwnerKey);
+        return Enumerable.Range(0,12).All(m=>{
+            var f=fan.Months[m].Branches.Single(x=>x.VentilationId==z.VentilationId.Value);
+            var t=wet.Months[m].Branches.Single(x=>x.VentilationId==z.VentilationId.Value);
+            return Near(z.FanFinalEnergyHeating[m],f.HeatingKwh)&&Near(z.FanFinalEnergyCooling[m],f.CoolingKwh)&&
+                Near(z.UsefulHeatingConditioning[m],t.HeatingKwh)&&Near(z.UsefulCoolingConditioning[m],t.CoolingKwh)&&
+                Near(z.UsefulHumidification[m],t.SteamUsefulKwh)&&Near(z.AirHeatingDemandCorrection[m],t.HeatingCorrectionKwh);
+        });
+    }),"R2 fresh source-bound branch/owner numerical parity "+climate.Basis);
+    Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs,actualWet,demand,climate,profiles,periods),"original prebalance");
+    Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs.Take(3).ToArray(),freshPre,demand,climate,profiles,periods),"roster");
+    Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs,freshPre,demand,climate,profiles,
+        periods with{Zones=periods.Zones.Select((z,i)=>i==0?z with{HeatingDaysSourceClosed=false}:z).ToArray()}),"native");
+
     var ownerEvidence=new List<object>();
     foreach(var owner in new[]{"AHU-A","AHU-B"})
     {
