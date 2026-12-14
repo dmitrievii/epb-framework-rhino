@@ -76,6 +76,21 @@ Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff w
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0] with {Branches=[owners[0].Branches[0] with {UsefulCooling=null},owners[0].Branches[1]]},owners[1]]},dhw),"missing cooling vector rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[Definition("CHILLER",ids,3,0.01)],demand,rlt,handoff,dhw),"capacity shortfall rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def with {StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14}],demand,rlt,handoff,dhw),"invented static system rejected");
+// Explicit Eq61 service ownership is arithmetic, never promotion of a diagnostic receipt.
+var catalogFinal=catalog.Auxiliary!.Final;
+var serviceSplit=H5058CoolingCalculator.SplitRltOnly(catalogFinal);
+for(int m=0;m<12;m++){
+    Check(Near(serviceSplit.CoolingElectricity[m],catalogFinal.MonthlyCompressionMachineElectricity[m]+
+        catalogFinal.MonthlyHeatRejectionElectricity[m]+catalogFinal.MonthlyRltPumpElectricity[m]),"RLT compressor/rejection/pump cooling service month "+(m+1));
+    Check(Near(serviceSplit.VentilationElectricity[m],16)&&Near(serviceSplit.CoolingElectricity[m]+
+        serviceSplit.VentilationElectricity[m],catalogFinal.MonthlyCoolingEnergyDemand[m]),"cooling-period fan classified once as ventilation month "+(m+1));
+}
+Check(!catalog.SourceInputsClosed&&!catalogFinal.SourceInputsClosed,"service decomposition does not promote diagnostic");
+Reject(()=>H5058CoolingCalculator.SplitRltOnly(catalogFinal with {MonthlyStaticPumpElectricity=fan}),"competing static pump rejected");
+Reject(()=>H5058CoolingCalculator.SplitRltOnly(catalogFinal with {MonthlyCoolingEnergyDemand=zero}),"nonconservative service decomposition rejected");
+Reject(()=>new H5058CoolingCalculator().CalculateCommonRltSource(project,catalogDef,demand,rlt,
+    new H5056HeatingDhwResult(dhw,[],[])),"source-open synthetic H5057/H5056 cannot enter live common calculation");
+Check(Near(catalog.Auxiliary!.HeatRejectionAndRoomFans.AnnualCoolingOperatingHours,8760),"explicit operator fixture YearRound calendar (not M01 operating authority)");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");

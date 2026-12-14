@@ -1,0 +1,173 @@
+using IVANCALC.Eaw.Core.Calculation.Demand;
+using IVANCALC.Eaw.Core.Diagnostics;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+
+namespace IVANCALC.Eaw.Normative.At2025.H5058_1;
+
+public sealed partial class H5058CoolingCalculator
+{
+    public sealed record RltServiceSplit(MonthlyValues<EnergyKWh> CoolingElectricity,
+        MonthlyValues<EnergyKWh> VentilationElectricity);
+
+    /// <summary>Separate source calculation receipt; cannot be constructed from a diagnostic receipt.
+    /// H5050 state admission and exclusive owner registration remain with the orchestrator.</summary>
+    public sealed class CommonRltSourceReceipt
+    {
+        internal CommonRltSourceReceipt(string generatorId,IReadOnlyList<H5058SharedCoolingBranch> branches,
+            H5058Eq19To25GenerationLedger generation,H5058Eq26To31AuxiliaryLedger rejection,
+            H5058Eq32To60PumpLedger pumps,H5058Eq61To64FinalLedger final,
+            H5058OperatingTimeBoundary.Receipt calendar,IReadOnlyList<Diagnostic> diagnostics)
+        { GeneratorId=generatorId;Branches=branches;Generation=generation;HeatRejection=rejection;
+          Pumps=pumps;Final=final;Calendar=calendar;Diagnostics=diagnostics; }
+        public string GeneratorId {get;}
+        public IReadOnlyList<H5058SharedCoolingBranch> Branches {get;}
+        public H5058Eq19To25GenerationLedger Generation {get;}
+        public H5058Eq26To31AuxiliaryLedger HeatRejection {get;}
+        public H5058Eq32To60PumpLedger Pumps {get;}
+        public H5058Eq61To64FinalLedger Final {get;}
+        public H5058OperatingTimeBoundary.Receipt Calendar {get;}
+        public IReadOnlyList<Diagnostic> Diagnostics {get;}
+        public bool SourceInputsClosed=>Branches.Count>1&&Branches.All(x=>x.Ledger.SourceInputsClosed)&&
+            Generation.SourceInputsClosed&&HeatRejection.SourceInputsClosed&&Pumps.SourceInputsClosed&&Final.SourceInputsClosed&&
+            Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error);
+        public bool StatutoryAdmission=>false;
+        public RltServiceSplit ServiceEnergy=>SplitRltOnly(Final);
+    }
+
+    private static void CommonNeed(bool ok,string detail)
+    { if(!ok)throw new InvalidOperationException("H5058-COMMON-RLT-SOURCE-HOLD: "+detail); }
+    private static bool CommonValid(MonthlyValues<EnergyKWh> v)=>v.ToArray().All(x=>double.IsFinite(x)&&x>=0);
+    private static bool CommonNear(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+    private static MonthlyValues<EnergyKWh> CommonVector(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+
+    /// <summary>Arithmetic only: may inspect a diagnostic ledger but does not authorize posting.</summary>
+    public static RltServiceSplit SplitRltOnly(H5058Eq61To64FinalLedger final)
+    {
+        var vectors=new[]{final.MonthlyCompressionMachineElectricity,final.MonthlyHeatRejectionElectricity,
+            final.MonthlyRltPumpElectricity,final.MonthlyAirTransportCoolingElectricity,final.MonthlyCoolingEnergyDemand,
+            final.MonthlyStaticPumpElectricity,final.MonthlyRoomFanElectricity,final.MonthlyAbsorptionMachineHeat,
+            final.MonthlyDistrictCoolingEnergy,final.MonthlyNonNormativeAuxiliaryEnergyExcluded};
+        CommonNeed(vectors.All(CommonValid)&&vectors.Skip(5).All(v=>v.AnnualSum==0),"non-RLT or invalid Eq61 component");
+        var cooling=CommonVector(m=>vectors[0][m]+vectors[1][m]+vectors[2][m]);
+        var fan=vectors[3];
+        CommonNeed(Enumerable.Range(0,12).All(m=>CommonNear(cooling[m]+fan[m],vectors[4][m]))&&
+            CommonNear(cooling.AnnualSum+fan.AnnualSum,final.AnnualCoolingEnergyDemandKilowattHours),
+            "Eq61 / H5050 service decomposition does not conserve energy");
+        return new(cooling,fan);
+    }
+
+    /// <summary>Live central RLT-only compressor and one common pump.
+    /// Only explicitly authored YearRound is currently supported; durations cannot establish a seasonal union.</summary>
+    public CommonRltSourceReceipt CalculateCommonRltSource(EawProject project,H5058CoolingDefinition d,
+        MonthlyDemandResult demand,H5057RltResult rlt,H5056HeatingDhwResult heatingDhw)
+    {
+        var ids=demand.Zones.Select(z=>z.ZoneId).ToHashSet();
+        CommonNeed(ids.Count>1&&ids.Count==demand.Zones.Count&&d.ZoneIds.Count==ids.Count&&
+            d.ZoneIds.ToHashSet().SetEquals(ids)&&project.UseZones.Count==ids.Count&&
+            project.UseZones.Select(z=>z.Id).ToHashSet().SetEquals(ids)&&
+            demand.Zones.All(z=>z.ClimateBasis==demand.ClimateBasis&&CommonValid(z.CoolingDemand)),
+            "incomplete or duplicate thermal/physical roster");
+        CommonNeed(rlt.IsCalculated&&rlt.SourceSurfaceClosed&&rlt.Zones.Count==ids.Count&&
+            rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&rlt.Zones.All(z=>z.SourceInputsClosed&&
+            z.SystemKind==H5057SystemKind.ConstantVolumeProcess&&!z.ResidentialAnnualFanCalculated&&
+            z.MonthlyFanReceipts.Count==12&&z.EffectiveAirVolumeCubicMetres>0&&
+            CommonValid(z.UsefulCoolingConditioning)&&CommonValid(z.FanFinalEnergyCooling)),
+            "actual source-closed CAV cooling/period/fan receipts required");
+        CommonNeed(heatingDhw.NormativelyClosed&&heatingDhw.CompleteHeatingEnergyDemandCalculated&&
+            heatingDhw.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&heatingDhw.PreBalance.IsCalculated&&
+            heatingDhw.Zones.Count==ids.Count&&heatingDhw.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&
+            heatingDhw.PreBalance.Zones.Count==ids.Count&&heatingDhw.PreBalance.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),
+            "actual source-closed H5056 and DHW pre-balance required");
+        CommonNeed(d.SourceInputsClosed&&d.CoolingTopology==H5058CoolingTopology.RltOnly&&
+            d.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&
+            d.StaticCoolingSystem==H5058StaticCoolingSystemKind.None&&d.RoomFanKind==H5058RoomFanKind.None&&
+            d.StaticPumpCircuit is null&&d.StaticCoolingPumpEnergyRatio==0&&d.RltCoolingPumpEnergyRatio==0&&
+            d.IndependentPumps is null&&d.RltPumpCircuit is not null&&ValidPhysicalPump(d.RltPumpCircuit)&&
+            d.HeatRejectionKind!=H5058HeatRejectionKind.None&&d.FinalEnergyCarrier==H5050EnergyCarrier.Electricity&&
+            d.AnnexBSharedHeatGeneratorId is null&&d.UseNormativeGenerationDefaults&&d.DeclaredMonthlyRatedEer is null&&
+            d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&
+            d.RltCoolingMedium is not (H5058RltCoolingMediumKind.None or H5058RltCoolingMediumKind.DirectExpansion or H5058RltCoolingMediumKind.FreeCoolingTower),
+            "closed physical RLT-only electric compressor, rejection and common pump required");
+        CommonNeed(d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound,
+            "actual common Table15 operating-calendar union unresolved; no YearRound substitution");
+        if(d.GeneratorMachines is not {Count:1})throw new InvalidOperationException("H5058-COMMON-RLT-SOURCE-HOLD: one actual machine required");
+        var machine=d.GeneratorMachines[0];
+        CommonNeed(!string.IsNullOrWhiteSpace(machine.Id)&&machine.UseNormativeDefaults&&
+            machine.DeclaredEnergyEfficiencyRatio is null&&(machine.SystemKind is null||machine.SystemKind==d.SystemKind)&&
+            double.IsFinite(d.NominalCoolingCapacityKilowatts)&&d.NominalCoolingCapacityKilowatts>0&&
+            machine.NominalCoolingCapacityKilowatts==d.NominalCoolingCapacityKilowatts&&
+            (machine.Refrigerant!=H5058Refrigerant.Unspecified||d.Refrigerant!=H5058Refrigerant.Unspecified)&&
+            (machine.CompressorKind!=H5058CompressorKind.Unspecified||d.CompressorKind!=H5058CompressorKind.Unspecified)&&
+            (machine.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified||d.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified)&&
+            (machine.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified||d.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified)&&
+            (machine.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified||d.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified)&&
+            (machine.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified||d.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified),
+            "complete normative Table7/9 selectors and physical nameplate required");
+        var days=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
+        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+        foreach(var z in project.UseZones)
+        {
+            var profile=z.ResolveUsageProfile(profiles);
+            var air=rlt.Zones.Single(x=>x.ZoneId==z.Id);
+            var pre=heatingDhw.PreBalance.Zones.Single(x=>x.ZoneId==z.Id);
+            var heat=heatingDhw.Zones.Single(x=>x.ZoneId==z.Id);
+            var daily=profile.DailyRltHours??profile.DailyCoolingHours??profile.DailyUsageHours;
+            CommonNeed(air.DailyRltRuntimeHours.Count==12&&air.MonthlyUsageDays.Count==12&&
+                CommonValid(pre.UsefulDhwHeatDemandKilowattHours)&&CommonValid(pre.RecoverableDhwLossesKilowattHours)&&
+                CommonValid(heat.RecoverableDhwLossesKilowattHours)&&CommonValid(heat.UsefulDhwHeatDemandKilowattHours)&&
+                Enumerable.Range(0,12).All(m=>CommonNear(air.DailyRltRuntimeHours[m],daily)&&
+                    CommonNear(air.MonthlyUsageDays[m],profile.MonthlyUsageDays[m])&&
+                    CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],H5056EquationKernel.Eq8MonthlyUsefulDhw(
+                        profile.DailyDhwHeatDemandWhPerSquareMetre,z.ConditionedGrossFloorAreaSquareMetres,profile.MonthlyUsageDays[m]))&&
+                    CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],heat.UsefulDhwHeatDemandKilowattHours[m])&&
+                    CommonNear(pre.RecoverableDhwLossesKilowattHours[m],heat.RecoverableDhwLossesKilowattHours[m])),
+                "actual normative usage calendar/DHW recovery disagreement: "+z.Id.Value);
+            if(profile.Id.Value=="OFFICE")CommonNeed(d.RltHumidityRequirement==H5058HumidityRequirement.WithTolerance,
+                "OFFICE humidity requirement cannot be replaced by absence of humidifier");
+        }
+
+        // Calculate from live sources using the same qualified branch operator, without diagnostic overrides.
+        var rows=new List<H5058SharedCoolingBranch>();
+        var partial=CalculateCore(project,new[]{d},demand,rlt,heatingDhw,H5058ExecutionProfileKind.ReconciledProduction,
+            false,null,sharedAllocation:rows);
+        CommonNeed(rows.Count==ids.Count&&partial.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
+            rows.All(x=>x.Ledger.SourceInputsClosed&&x.Ledger.UnallocatedCorrectedCooling.AnnualSum<=1e-9&&
+                Enumerable.Range(0,12).All(m=>x.Ledger.CoolingDays[m]>1e-12||
+                    (x.Ledger.CorrectedCoolingDemand[m]<=1e-8&&x.Ledger.RltCoolingAtSite[m]<=1e-8))),
+            "Eq1–18 source, cooling allocation or normative period unresolved");
+        MonthlyValues<EnergyKWh> Sum(Func<H5058Eq1To18MonthlyLedger,MonthlyValues<EnergyKWh>> selector)=>
+            CommonVector(m=>rows.Sum(r=>selector(r.Ledger)[m]));
+        var diagnostics=partial.Diagnostics.ToList();
+        var total=Sum(x=>x.TotalGeneratorUsefulCooling);
+        var generation=BuildEq19To25GenerationLedger(d,Sum(x=>x.RltGeneratorUsefulCooling),
+            Sum(x=>x.StaticGeneratorUsefulCooling),total,rows.All(x=>x.Ledger.SourceInputsClosed),diagnostics,rows[0].ZoneId);
+        CommonNeed(generation.SourceInputsClosed&&generation.Machines.Count==1&&generation.Machines[0].Id==machine.Id,
+            "common normative generation selector failed");
+        var runtime=H5058OperatingTimeBoundary.Resolve(d,project.UseZones[0].ResolveUsageProfile(profiles),days,
+            rows.Single(x=>x.ZoneId==project.UseZones[0].Id).Ledger,rlt.Zones.Single(x=>x.ZoneId==project.UseZones[0].Id));
+        CommonNeed(Enumerable.Range(0,12).All(m=>CommonNear(runtime.OperatingHours[m],24*days[m])&&
+            total[m]<=machine.NominalCoolingCapacityKilowatts*runtime.OperatingHours[m]+1e-8),
+            "common physical calendar or monthly capacity failed");
+        var aggregate=rows[0].Ledger with{RltGeneratorUsefulCooling=Sum(x=>x.RltGeneratorUsefulCooling),
+            StaticGeneratorUsefulCooling=Sum(x=>x.StaticGeneratorUsefulCooling),TotalGeneratorUsefulCooling=total};
+        var area=project.UseZones.Sum(z=>z.ConditionedGrossFloorAreaSquareMetres);
+        var zoneId=rows[0].ZoneId;
+        var aux=BuildEq26To31AuxiliaryLedger(d,aggregate,generation,project.UseZones[0].ResolveUsageProfile(profiles),runtime,diagnostics,zoneId);
+        var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,H5058StaticCoolingSystemKind.None,d.RltCoolingMedium,diagnostics,zoneId);
+        var fan=CommonVector(m=>rlt.Zones.Sum(z=>z.FanFinalEnergyCooling[m]));
+        var final=BuildEq61To64FinalLedger(d,generation,aux,pumps,fan,MonthlyValues<EnergyKWh>.Zero,area,diagnostics,zoneId);
+        CommonNeed(aux.SourceInputsClosed&&pumps.SourceInputsClosed&&final.SourceInputsClosed&&
+            diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
+            Enumerable.Range(0,12).All(m=>CommonNear(total[m],generation.Machines[0].MonthlyAllocatedGeneratorUsefulCooling[m])&&
+                CommonNear(final.MonthlyAirTransportCoolingElectricity[m],fan[m])),
+            "common equipment or fan ledger not closed");
+        _=SplitRltOnly(final);
+        return new(machine.Id,rows.AsReadOnly(),generation,aux,pumps,final,runtime,diagnostics.AsReadOnly());
+    }
+}
