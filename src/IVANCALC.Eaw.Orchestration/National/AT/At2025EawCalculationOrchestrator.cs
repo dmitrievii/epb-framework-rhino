@@ -585,11 +585,11 @@ public sealed partial class At2025EawCalculationOrchestrator
                 // common heating owner's zone-loop prebalance. Validate the real
                 // device and its losses before the B8110 heat-gain calculation.
                 var graph=request.GroupedCanonicalGraph!;
-                var surfaces=request.Project.TransparentElements.Where(x=>x.BoundaryType==BoundaryType.OutdoorAir)
+                var commonMonthlySurfaces=request.Project.TransparentElements.Where(x=>x.BoundaryType==BoundaryType.OutdoorAir)
                     .Select(x=>new SurfaceOrientation(x.Id,x.AzimuthDegrees,x.TiltDegrees)).ToArray();
                 outcome.Climate=new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(request.ClimateBasis,
                     request.ClimateBasis==ClimateBasis.Site?request.Project.Location.CadastralCommunityNumber:null,
-                    request.ClimateBasis==ClimateBasis.Site?request.Project.Location.ElevationMetres:null,surfaces));
+                    request.ClimateBasis==ClimateBasis.Site?request.Project.Location.ElevationMetres:null,commonMonthlySurfaces));
                 if(request.SiteDesignTemperature is {} design)outcome.Climate=design.Apply(outcome.Climate);
                 var inputs=request.Project.UseZones.Select(z=>{
                     var d=request.HeatingDhwDefinitions.Single(x=>x.ZoneId==z.Id);
