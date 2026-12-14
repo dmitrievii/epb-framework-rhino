@@ -198,18 +198,18 @@ public sealed partial class At2025EawCalculationOrchestrator
             // Annual Eq84 requirement is a different quantity from the
             // monthly installed-air comparator. Use independent RH/TW costs
             // and the established NWG annual lighting and BSB conventions.
-            if(commonSelected.CommonMonthlyMixedReferenceBenchmark is {ReferenceMixedHeating:{ } mixedRk} mixed&&
+            if(commonSelected.CommonMonthlyMixedReferenceBenchmark is {ReferenceMixedHeating:{ } mixedRk,ReferenceAllowable:{ } allowableRk} mixed&&
                 commonSelected.CommonMonthlyAnnualCoolingLimit is {} annualLimit)
             {
                 var area=request.Project.Building.ConditionedGrossFloorAreaSquareMetres;
                 var light=request.Project.UseZones.Sum(z=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*
                     H5059LightingCatalog.BenchmarkBelEb(z.ResolveUsageProfile(referenceProfiles).Id)*z.ConditionedGrossFloorAreaSquareMetres)/area;
                 var bsb=new H5050OperationalElectricityCalculator().Calculate(request.Project,referenceProfiles).AnnualSum/area;
-                var heat=mixedRk.AnnualHeatingEnergyDemand/area;
+                var heat=(mixedRk.AnnualHeatingEnergyDemand+allowableRk.HeatingFan.AnnualSum)/area;
                 if(new[]{heat,light,bsb,annualLimit.SpecificAnnualLimit}.All(v=>double.IsFinite(v)&&v>=0))
                     commonSelected.CommonMonthlyMixedReferenceBenchmark=mixed with{AnnualReferenceRequirement=new(
                         heat,annualLimit.SpecificAnnualLimit,light,bsb,heat+annualLimit.SpecificAnnualLimit+light+bsb,
-                        "H5050-1 §8 Eq84 independent annual RK heating benchmark, lighting, BSB and cooling limit; no monthly or SK Eq82 allocation; comparative only")};
+                        "H5050-1 §8 Eq84 independent annual RK heating benchmark including heating-period fans, lighting, BSB and cooling limit; no monthly or SK Eq82 allocation; comparative only")};
             }
             output.Complete(commonSelected);yield break;
         }

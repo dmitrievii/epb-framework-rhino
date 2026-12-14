@@ -159,6 +159,15 @@ public static class MasterM01Acceptance
                     selected.Ledger.Flows.Count(f=>f.Use==H5050EnergyUse.SpaceHeating&&f.Carrier==H5050EnergyCarrier.GaseousFossil)==1&&
                     selected.Ledger.Flows.Count(f=>f.Use==H5050EnergyUse.DomesticHotWater&&f.Carrier==H5050EnergyCarrier.Electricity)==1,
                     "no hypothetical gas DHW or HP space heat duplicated");
+                var gasZones=(isRk?mixedBenchmark.ConventionalHeating.ReferenceEnergy:mixedBenchmark.ConventionalHeating.SiteEnergy)!.Zones;
+                var hpZones=(isRk?mixedBenchmark.ReferenceHeatPump:mixedBenchmark.SiteHeatPump)!.Zones;
+                foreach(var balances in new[]{gasZones,hpZones})
+                {
+                    Need(balances.Count==4&&balances.All(z=>z.AirHeating is not null&&z.HeatingInletWithoutAir is not null),
+                        "independent gas/HP reference Eq74 air boundary");
+                    Need(balances.Any(z=>Enumerable.Range(0,12).Any(m=>!Near(z.HeatingInlet[m],z.HeatingInletWithoutAir![m]))),
+                        "air loss/recovery must reach reference generator, not only downstream ledger");
+                }
                 for(int month=0;month<12;month++)
                 {
                     Need(Near(selected.HeatingEnergyDemand[month],gas.HeatingFuel[month]+gas.HeatingPump[month]+gas.Burner[month]+
@@ -166,7 +175,7 @@ public static class MasterM01Acceptance
                         Near(selected.HeatingEnergyDemand[month],selected.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[month])),
                         "independent mixed RH/TW monthly carrier selection");
                 }
-                Console.WriteLine($"PASS mixed reference {selected.Scenario} HEB without air services: {selected.AnnualHeatingEnergyDemand:R} kWh/a");
+                Console.WriteLine($"PASS mixed reference {selected.Scenario} HEB including indirect air losses, excluding fans: {selected.AnnualHeatingEnergyDemand:R} kWh/a");
             }
             foreach(var hp in new[]{mixedBenchmark.ReferenceHeatPump!,mixedBenchmark.SiteHeatPump!})
             {
@@ -198,12 +207,13 @@ public static class MasterM01Acceptance
             }
             Need(run.CommonMonthlyAnnualCoolingLimit is {} limit&&Near(limit.DefaultCoolingDemand,50)&&Near(limit.TechnologyFactor,.3)&&Near(limit.SpecificAnnualLimit,19.95),
                 "H5050 Eq82 OFFICE compression annual RK cooling limit");
-            Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
-                Near(annual.AnnualCoolingLimit,19.95)&&Near(annual.AnnualAllowableEeb,
-                    annual.HeatingIncludingHeatingFan+annual.AnnualCoolingLimit+annual.LightingBenchmarkComponent+annual.OperationalElectricity),
-                "independent annual RK Eq84 reference requirement");
             var zulRk=mixedBenchmark.ReferenceAllowable??throw new InvalidOperationException("Zul RK air service: "+mixedBenchmark.AllowableAirHold);
             var zulSk=mixedBenchmark.SiteAllowable??throw new InvalidOperationException("Zul SK air service: "+mixedBenchmark.AllowableAirHold);
+            Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
+                Near(annual.HeatingIncludingHeatingFan,zulRk.Energy.HeatingEnergyDemand.AnnualSum/zulRk.Energy.GrossFloorAreaSquareMetres)&&
+                Near(annual.AnnualCoolingLimit,19.95)&&Near(annual.AnnualAllowableEeb,
+                    annual.HeatingIncludingHeatingFan+annual.AnnualCoolingLimit+annual.LightingBenchmarkComponent+annual.OperationalElectricity),
+                "independent annual RK Eq84 reference requirement including heating fan");
             Need(zulRk.Energy.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&zulSk.Energy.Scenario==H5050ScenarioKind.AllowableSiteClimate,
                 "independent Zul monthly scenario identity");
             foreach(var zul in new[]{zulRk,zulSk})

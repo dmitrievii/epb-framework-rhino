@@ -42,7 +42,11 @@ public static class H5050SharedReferenceSettlement
         return new Allocation(Array.AsReadOnly(shares),"REF9P selected zone-local default reference pipe model; BF length functions; unconditioned main BF cost allocation only; comparative, not as-built");
     }
     public sealed record Components(E.Rows Equipment,H5056DhwLossDiagnostics Dhw,MonthlyValues<EnergyKWh> UsefulDhw);
-    public sealed record ZoneBalance(ZoneId Id,MonthlyValues<EnergyKWh> RecoverableDhw,MonthlyValues<EnergyKWh> RecoverableHeating,MonthlyValues<EnergyKWh> HeatingInlet);
+    public sealed record ZoneBalance(ZoneId Id,MonthlyValues<EnergyKWh> RecoverableDhw,MonthlyValues<EnergyKWh> RecoverableHeating,MonthlyValues<EnergyKWh> HeatingInlet)
+    {
+        public H5056AirHeatingCalculation? AirHeating {get;init;}
+        public MonthlyValues<EnergyKWh>? HeatingInletWithoutAir {get;init;}
+    }
     public sealed record Result(Components Components,H5056HeatingPeriodResult Period,E.Energy Energy,H5050ScenarioResult Scenario,IReadOnlyList<ZoneBalance> Zones,string Source)
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -64,7 +68,7 @@ public static class H5050SharedReferenceSettlement
     }
     private sealed record ReferenceUpstream(MonthlyDemandResult Demand,H5056HeatingPeriodResult Period,
         double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject,
-        H5056DhwPreBalanceResult PreBalance);
+        H5056DhwPreBalanceResult PreBalance,H5057RltResult? ReferenceAir);
 
     private static ReferenceUpstream PrepareReferenceUpstream(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,
         MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
@@ -142,21 +146,50 @@ public static class H5050SharedReferenceSettlement
         var buffer=c.Equipment.HeatingBuffer is {} br?H5056HeatingStorageCalculator.Calculate(br,design.Generator.NominalPowerPerSystemKilowatts,mean,hd.ToArray(),weather,room):null;
         Require(buffer is null||buffer.ConditionedMonthlyLosses.AnnualSum==0,"only independent unconditioned reference heating buffer supported");
         var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(heatPump?H5056RoomControlType.ElectronicRoomControlWithOptimization:H5056RoomControlType.ZoneRoomThermostatWithTimeControl),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(c.Equipment.Heating.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(H5056HeatingCostAccountingType.Individual));
+        // Mixed NWG reference: run H5057 on the exact envelope, gains
+        // and period of THIS hypothetical plant before Eq74, not after
+        // generation. Gas and HP have independently calculated DHW gains.
+        H5057RltResult? referenceAir=null;
+        if(commonMixed)
+        {
+            var airProject=referenceProject??throw new InvalidOperationException("Missing reference air project");
+            var calculator=new H5057RltCalculator();
+            var raw=calculator.CalculatePreBalance(airProject,run.Request.RltDefinitions,profiles);
+            referenceAir=calculator.CalculateSynchronizedSteamAllowableComparison(airProject,run.Request.RltDefinitions,raw,demand,climate,profiles,period);
+            Require(referenceAir.IsCalculated&&!referenceAir.SourceSurfaceClosed&&referenceAir.Zones.Count==roster.Count&&
+                referenceAir.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(roster)&&
+                referenceAir.Zones.All(z=>!z.SourceInputsClosed),"reference air comparison exact zone roster");
+        }
         var balances=dz.Select(z=>{
             var pr=pre.Single(x=>x.ZoneId==z.ZoneId);var sh=shares.Single(x=>x.Id==z.ZoneId);
             var emit=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,hd[m],hours,pr.ReferenceFloorAreaSquareMetres));
             var rh=V(m=>K.Eq20RecoverableHeatingLosses(emit[m],pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch,0));
-            var inlet=V(m=>{
+            H5056AirHeatingCalculation? air=null;
+            if(referenceAir is not null)
+            {
+                var branch=referenceAir.Zones.Single(x=>x.ZoneId==z.ZoneId);
+                air=H5056AirHeatingCalculator.ResolveSharedNonPosting(branch,
+                    run.Request.RltDefinitions.Single(d=>d.VentilationId==branch.VentilationId));
+            }
+            MonthlyValues<EnergyKWh> Inlet(bool includeAir)=>V(m=>{
                 var f=hd[m]>0?1d:0d;var transfer=z.HeatTransferHeating[m]*f;var baseGain=(z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m])*f;
                 Require(transfer>=0&&baseGain>=0,"unsupported signed active reference boundary");
-                var eta=K.EvaluateSystemGainUtilization(transfer,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,0,z.NumericalParameterHeating[m]).Eta;
+                var airRecovery=includeAir?(air?.RecoverableLoss[m]??0):0;
+                var airLoss=includeAir?(air?.TotalLoss[m]??0):0;
+                var eta=K.EvaluateSystemGainUtilization(transfer,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,z.NumericalParameterHeating[m]).Eta;
                 var loss=pipes[m].Main*sh.HeatingMain+pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch+(buffer?.TotalMonthlyLosses[m]??0)*sh.HeatingMain;
-                var q=K.Eq74RequiredHeatingEnergy(transfer,emit[m],loss,0,0,0,eta,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m]);
-                Require(Near(q,transfer+emit[m]+loss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m])),"clipped reference inlet cannot close Eq15");return q;
-            });return new ZoneBalance(z.ZoneId,pr.RecoverableDhwLossesKilowattHours,rh,inlet);
+                var q=K.Eq74RequiredHeatingEnergy(transfer,emit[m],loss,0,0,0,eta,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,airLoss);
+                Require(Near(q,transfer+emit[m]+loss+airLoss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m]+airRecovery)),
+                    "clipped reference inlet cannot close Eq74 including air loss and recovery");return q;
+            });
+            var inlet=Inlet(air is not null);
+            // Eq188 is a non-additive reference, exactly as for Actual;
+            // it must not be added as a second generator load.
+            return new ZoneBalance(z.ZoneId,pr.RecoverableDhwLossesKilowattHours,rh,inlet)
+                {AirHeating=air,HeatingInletWithoutAir=air is not null?Inlet(false):null};
         }).ToArray();
  
-        return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance);
+        return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance,referenceAir);
     }
 
     public sealed record HeatPumpBenchmark(H5056HeatingDistributionInput Distribution,H5056DhwLossDiagnostics Dhw,
@@ -169,6 +202,7 @@ public static class H5050SharedReferenceSettlement
         internal EawProject? ReferenceProject {get;init;}
         internal MonthlyDemandResult? ReferenceDemand {get;init;}
         internal H5056DhwPreBalanceResult? ReferencePreBalance {get;init;}
+        internal H5057RltResult? ReferenceAir {get;init;}
     }
 
     /// <summary>Separate service selection follows the existing mixed-reference
@@ -208,7 +242,7 @@ public static class H5050SharedReferenceSettlement
             Near(hp.DhwExpenditure.AllowableElectricityKwh,hp.Energy.DhwDrive.AnnualSum+twAux.AnnualSum),
             "mixed reference RH/TW selection or monthly carrier accounting does not close");
         return new(scenario,ledger,heb,heb.AnnualSum,
-            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW only; air services and source admission independent.");
+            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW includes Eq74 air losses/recovery; fan, cooling and source admission independent.");
     }
 
     internal static HeatPumpBenchmark CalculateHeatPumpBenchmark(H5050SharedAllowableDesign.Receipt gas,EawOrchestrationResult run,
@@ -242,7 +276,8 @@ public static class H5050SharedReferenceSettlement
         var expenditure=H5050ReferenceElectricityExpenditure.Calculate(H5050ReferenceElectricService.DomesticHotWater,
             useful.AnnualSum,energy.DhwDrive.AnnualSum,energy.DhwAuxiliary.AnnualSum);
         return new HeatPumpBenchmark(rows.Heating,loss,allocation,upstream.Period,Array.AsReadOnly(upstream.Balances),energy,expenditure)
-        {ReferenceProject=upstream.ReferenceProject,ReferenceDemand=upstream.Demand,ReferencePreBalance=upstream.PreBalance};
+        {ReferenceProject=upstream.ReferenceProject,ReferenceDemand=upstream.Demand,ReferencePreBalance=upstream.PreBalance,
+            ReferenceAir=upstream.ReferenceAir};
     }
 
     /// <summary>Independent monthly comparative Zul air-services calculation
@@ -276,9 +311,11 @@ public static class H5050SharedReferenceSettlement
             hp.Period.ExecutableHeatingPeriodClosed&&Enumerable.Range(0,12).All(m=>
                 Near(pre.Zones.Sum(z=>z.RecoverableDhwLossesKilowattHours[m]),hp.Dhw.RecoverableLosses[m])),
             "independent Zul thermal/DHW/climate state mismatch");
-        var calculator=new H5057RltCalculator();
-        var raw=calculator.CalculatePreBalance(project,request.RltDefinitions,profiles);
-        var rlt=calculator.CalculateSynchronizedSteamAllowableComparison(project,request.RltDefinitions,raw,demand,climate,profiles,hp.Period);
+        var rlt=hp.ReferenceAir??throw new InvalidOperationException("Missing exact HP upstream air calculation.");
+        Require(hp.Zones.All(z=>z.AirHeating is not null&&Enumerable.Range(0,12).All(m=>
+            Near(z.AirHeating.UsefulAirHeating[m],rlt.Zones.Single(a=>a.ZoneId==z.Id).UsefulHeatingConditioning[m])&&
+            Near(z.AirHeating.AirHeatingCorrection[m],rlt.Zones.Single(a=>a.ZoneId==z.Id).AirHeatingDemandCorrection[m]))),
+            "air treatment differs from the H5056 reference generator input");
         Require(rlt.IsCalculated&&!rlt.SourceSurfaceClosed&&rlt.Zones.All(z=>!z.SourceInputsClosed),
             "allowable air comparison must retain its nonposting authority");
         var steam=H5056SharedElectricSteam.CalculateOperator(rlt.Zones.Select(z=>new H5056SharedElectricSteam.Branch(
