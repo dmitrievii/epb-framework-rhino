@@ -51,7 +51,15 @@ public static class H5050SharedReferenceSettlement
     public sealed record ReferenceHeatingMonth(int Month,double HeatingDays,double HeatingFraction,
         double Transfer,double BaseGains,double Emission,double DistributionAndStorage,
         double RecoverableHeating,double RecoverableDhw,double RecoverableAir,double AirLoss,
-        double NumericalParameter,double Utilization,double UnclippedInlet,double Inlet);
+        double NumericalParameter,double Utilization,double UnclippedInlet,double Inlet)
+    {
+        public double UnrestrictedEq74Heat=>Math.Max(0,UnclippedInlet);
+        public double HeatingCalendarExcludedHeat=>UnrestrictedEq74Heat-Inlet;
+        public bool CalendarConflict=>HeatingDays==0&&HeatingCalendarExcludedHeat>1e-8;
+        public string CalendarAuthority=>CalendarConflict?
+            "H5050 no-heating month/Eq59; positive unrestricted Eq74 heat retained, nonposting comparison":
+            "Calculated Eq59 calendar; Eq60–63 fraction retained";
+    }
     public sealed record Result(Components Components,H5056HeatingPeriodResult Period,E.Energy Energy,H5050ScenarioResult Scenario,IReadOnlyList<ZoneBalance> Zones,string Source)
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -199,8 +207,20 @@ public static class H5050SharedReferenceSettlement
                 // boundary. Retain the raw balance (including any surplus)
                 // rather than fabricating a generator input to erase it.
                 Require(Near(q,commonMixed?Math.Max(0,raw):raw),"reference Eq74 including air loss and recovery");
+                // The H5050 heated-month decision owns Eq59; fH does not
+                // create additional heating days. In an inactive month the
+                // theoretical Eq74 remainder has no operating calendar.
+                // Keep it separately in the nonposting comparator rather
+                // than invent temperature-class hours or enlarge the HP.
+                var dispatched=q;
+                if(commonMixed&&hd[m]==0)
+                {
+                    Require(Near(emit[m],0)&&Near(loss,0)&&Near(rh[m],0)&&Near(airLoss,0)&&Near(airRecovery,0),
+                        "inactive reference month has nonzero heating system operation");
+                    dispatched=0;
+                }
                 return new ReferenceHeatingMonth(m+1,hd[m],f,transfer,baseGain,emit[m],loss,rh[m],
-                    pr.RecoverableDhwLossesKilowattHours[m],airRecovery,airLoss,z.NumericalParameterHeating[m],eta,raw,q);
+                    pr.RecoverableDhwLossesKilowattHours[m],airRecovery,airLoss,z.NumericalParameterHeating[m],eta,raw,dispatched);
             }
             var trace=Enumerable.Range(0,12).Select(m=>Month(m,air is not null)).ToArray();
             var inlet=V(m=>trace[m].Inlet);
@@ -264,7 +284,7 @@ public static class H5050SharedReferenceSettlement
             Near(hp.DhwExpenditure.AllowableElectricityKwh,hp.Energy.DhwDrive.AnnualSum+twAux.AnnualSum),
             "mixed reference RH/TW selection or monthly carrier accounting does not close");
         return new(scenario,ledger,heb,heb.AnnualSum,
-            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW includes Eq74 air losses/recovery; fan, cooling and source admission independent.");
+            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW includes Eq74 air losses/recovery; inactive Eq59 months retain unrestricted Eq74 residual as nonposting evidence; fan, cooling and source admission independent.");
     }
 
     internal static HeatPumpBenchmark CalculateHeatPumpBenchmark(H5050SharedAllowableDesign.Receipt gas,EawOrchestrationResult run,
@@ -292,6 +312,8 @@ public static class H5050SharedReferenceSettlement
         var allocation=MaterializeZoneBasedAllocation(project,pipeDesign,true,true);
         var upstream=PrepareReferenceUpstream(pipeDesign,run,building,transmission,ventilation,profiles,new(rows,loss,useful),allocation,true,true);
         var required=V(m=>upstream.Balances.Sum(z=>z.HeatingInlet[m]));
+        Require(Enumerable.Range(0,12).All(m=>upstream.Period.Zones[0].MonthlyHeatingDays![m]>0||required[m]==0),
+            "reference HP cannot receive a positive heating inlet without a heating calendar");
         var energy=E.SettleReferenceHeatPump(project,run.Climate!,rows.Heating,loss,bf,rating,gas.DhwPowerKilowatts,
             p.HeatingSetpointCelsius,p.DailyHeatingHours,p.MonthlyUsageDays.ToArray(),upstream.Period.Zones[0].MonthlyHeatingDays!.ToArray(),
             upstream.Flow,required,useful);

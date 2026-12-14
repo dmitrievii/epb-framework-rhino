@@ -184,8 +184,15 @@ public static class MasterM01Acceptance
                                 Near(row.BaseGains,Math.Max(0,p.BaseHeatGainsHeatingKilowattHours*row.HeatingFraction))&&
                                 Near(row.UnclippedInlet,row.Transfer+row.Emission+row.DistributionAndStorage+row.AirLoss-
                                     row.Utilization*(row.BaseGains+row.RecoverableHeating+row.RecoverableDhw+row.RecoverableAir))&&
-                                Near(row.Inlet,Math.Max(0,row.UnclippedInlet))&&Near(row.Inlet,zone.HeatingInlet[month]),
-                                "reference native Eq59–63 timebase and Eq74 recovery/inlet conservation");
+                                Near(row.UnrestrictedEq74Heat,Math.Max(0,row.UnclippedInlet))&&
+                                Near(row.Inlet,row.HeatingDays>0?row.UnrestrictedEq74Heat:0)&&
+                                Near(row.HeatingCalendarExcludedHeat,row.UnrestrictedEq74Heat-row.Inlet)&&
+                                Near(row.Inlet+row.HeatingCalendarExcludedHeat,row.UnrestrictedEq74Heat)&&
+                                Near(row.Inlet,zone.HeatingInlet[month])&&
+                                (!row.CalendarConflict||row.HeatingDays==0&&row.HeatingFraction>0&&row.HeatingCalendarExcludedHeat>0),
+                                "reference native Eq59–63 timebase, Eq74 raw balance and explicit inactive-calendar residual");
+                            if(row.CalendarConflict)
+                                Console.WriteLine($"REFERENCE CALENDAR CONFLICT {selected.Scenario}/{zone.Id.Value}/{month+1}: fH={row.HeatingFraction:R}, Eq74 unallocated={row.HeatingCalendarExcludedHeat:R} kWh; nonposting");
                         }
                     }
                 }
@@ -209,7 +216,10 @@ public static class MasterM01Acceptance
                     "independent HP joint calendar and explicit capacity sizing");
                 Console.WriteLine($"PASS HP Eq103 design={hp.Energy.DesignRatingKw:R}, joint minimum={hp.Energy.MinimumJointRatingKw:R}, executed={hp.Energy.ExecutedRatingKw:R} kW");
                 for(int month=0;month<12;month++)
-                    Need(Near(hp.Energy.RequiredHeating[month],hp.Energy.HeatingDrive[month]+hp.Energy.HeatingEnvironmentalHeat[month])&&
+                    Need((hp.Period.Zones[0].MonthlyHeatingDays![month]>0||
+                            hp.Energy.RequiredHeating[month]==0&&hp.Energy.Intervals.Where(i=>i.Month==month+1).All(i=>i.HeatingHours==0))&&
+                        Near(hp.Energy.RequiredHeating[month],hp.Zones.Sum(z=>z.HeatingInlet[month]))&&
+                        Near(hp.Energy.RequiredHeating[month],hp.Energy.HeatingDrive[month]+hp.Energy.HeatingEnvironmentalHeat[month])&&
                         Near(hp.Energy.RequiredDhw[month],hp.Energy.DhwDrive[month]+hp.Energy.DhwEnvironmentalHeat[month]),
                         "reference HP monthly service conversion closure");
                 Console.WriteLine($"PASS independent HP DHW expenditure: {hp.DhwExpenditure.AllowableElectricityKwh:R} kWh/a");
