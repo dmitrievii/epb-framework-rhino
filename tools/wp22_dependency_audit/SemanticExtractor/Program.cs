@@ -51,11 +51,13 @@ static class Audit
             .Where(IsSource).Select(Rel).OrderBy(x => x, StringComparer.Ordinal).ToArray();
         var projectPaths = Directory.GetFiles(source, "*.csproj", SearchOption.AllDirectories)
             .Where(IsSource).OrderBy(x => x, StringComparer.Ordinal).ToArray();
-        var messages = new List<string>();
+        var messages = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var projects = new List<ProjectReport>();
         var types = new Dictionary<string, TypeRow>(StringComparer.Ordinal);
         var members = new Dictionary<string, MemberRow>(StringComparer.Ordinal);
         var edges = new HashSet<Edge>();
+        var bodies = new HashSet<BodyFingerprint>();
+        var conditionalDirectives = new HashSet<Declaration>();
         var unresolved = new HashSet<Unresolved>();
         var activeFiles = new HashSet<string>(StringComparer.Ordinal);
         var physicalDeclarations = new HashSet<string>(StringComparer.Ordinal);
@@ -67,7 +69,7 @@ static class Audit
         };
         using var workspace = MSBuildWorkspace.Create(options);
         workspace.LoadMetadataForReferencedProjects = false;
-        workspace.WorkspaceFailed += (_, e) => messages.Add(e.Diagnostic.Kind + ": " + e.Diagnostic.Message);
+        workspace.WorkspaceFailed += (_, e) => messages.Enqueue(e.Diagnostic.Kind + ": " + e.Diagnostic.Message);
 
         foreach (var path in projectPaths)
         {
@@ -79,7 +81,7 @@ static class Audit
                         string.Equals(p.FilePath, path, StringComparison.OrdinalIgnoreCase)))
                     await workspace.OpenProjectAsync(path);
             }
-            catch (Exception ex) { messages.Add("Failure: " + Rel(path) + ": " + ex.Message); }
+            catch (Exception ex) { messages.Enqueue("Failure: " + Rel(path) + ": " + ex.Message); }
         }
 
         foreach (var project in workspace.CurrentSolution.Projects.OrderBy(p => p.FilePath, StringComparer.Ordinal))
@@ -88,7 +90,7 @@ static class Audit
             var compilation = await project.GetCompilationAsync();
             if (compilation is null)
             {
-                messages.Add("Failure: No compilation: " + project.Name);
+                messages.Enqueue("Failure: No compilation: " + project.Name);
                 continue;
             }
             var diagnostics = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)
@@ -104,6 +106,19 @@ static class Audit
                 var model = compilation.GetSemanticModel(tree);
                 var syntax = await tree.GetRootAsync();
                 int Line(SyntaxNode n) => n.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                foreach (var trivia in syntax.DescendantTrivia(descendIntoTrivia: true))
+                    if (trivia.GetStructure() is IfDirectiveTriviaSyntax or ElifDirectiveTriviaSyntax)
+                        conditionalDirectives.Add(new Declaration(file, trivia.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
+                foreach (var n in syntax.DescendantNodes().OfType<BaseMethodDeclarationSyntax>())
+                {
+                    if (model.GetDeclaredSymbol(n) is not IMethodSymbol method) continue;
+                    SyntaxNode? body = (SyntaxNode?)n.Body ?? n.ExpressionBody;
+                    if (body is null) continue;
+                    var tokens = body.DescendantTokens().Select(t => t.RawKind + ":" + t.Text).ToArray();
+                    if (tokens.Length < 20) continue;
+                    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(tokens))));
+                    bodies.Add(new BodyFingerprint(Id(method), file, Line(n), tokens.Length, hash));
+                }
                 void Link(string from, ISymbol? target, string kind, int line, bool dispatch = false)
                 {
                     if (target is null || target is ITypeSymbol { TypeKind: TypeKind.Error })
@@ -179,9 +194,14 @@ static class Audit
                                 TypeLink(mid, prop.Type, "property-type", at);
                                 foreach (var p in prop.Parameters) TypeLink(mid, p.Type, "parameter-type", at);
                                 if (prop.OverriddenProperty is { } op) Link(mid, op, "overrides", at);
+                                if (prop.GetMethod is { } get) Link(mid, get, "accessor", at);
+                                if (prop.SetMethod is { } set) Link(mid, set, "accessor", at);
                                 break;
                             case IEventSymbol ev:
-                                TypeLink(mid, ev.Type, "event-type", at); break;
+                                TypeLink(mid, ev.Type, "event-type", at);
+                                if (ev.AddMethod is { } add) Link(mid, add, "accessor", at);
+                                if (ev.RemoveMethod is { } remove) Link(mid, remove, "accessor", at);
+                                break;
                             case IMethodSymbol method:
                                 TypeLink(mid, method.ReturnType, "return-type", at);
                                 foreach (var p in method.Parameters) TypeLink(mid, p.Type, "parameter-type", at);
@@ -270,6 +290,8 @@ static class Audit
             uncoveredFiles = expected.Except(activeFiles, StringComparer.Ordinal).ToArray(),
             unloadedProjects = projectPaths.Select(Rel).Except(projects.Select(p => p.Path), StringComparer.Ordinal).ToArray(),
             physicalDeclarationCount = physicalDeclarations.Count,
+            bodies = bodies.OrderBy(x => x.File, StringComparer.Ordinal).ThenBy(x => x.Line),
+            conditionalDirectives = conditionalDirectives.OrderBy(x => x.File, StringComparer.Ordinal).ThenBy(x => x.Line),
             projects, workspaceDiagnostics = messages.ToArray(),
             types = types.Values.OrderBy(t => t.Id, StringComparer.Ordinal),
             members = members.Values.OrderBy(t => t.Id, StringComparer.Ordinal),
@@ -302,3 +324,5 @@ record MemberRow(string Id, string Owner, string Name, string Display, string Ki
 record Edge(string From, string To, string? TargetType, string Kind, string File, int Line, bool Dispatch);
 record Unresolved(string File, int Line, string Kind, string Text, string Caller);
 record ProjectReport(string Path, string Assembly, int SourceFiles, string[] Errors);
+
+record BodyFingerprint(string Symbol, string File, int Line, int Tokens, string Hash);

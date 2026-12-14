@@ -11,14 +11,13 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CALL = {"calls", "constructs", "symbol-bound-call", "method-reference",
-        "operator", "conversion", "contains-local-body", "property-access", "event-access"}
+        "operator", "conversion", "contains-local-body", "property-access", "event-access", "accessor"}
 HISTORICAL = re.compile(r"(?:\b|_)(?:REF\d|HF\d|Hotfix\d|Repair\d|Stage\d|Phase\d)|(?:Ref|HF)\d", re.I)
 REVIEW = re.compile(r"Replacement|Migration|Fallback|Legacy|Closure|Replay|Compatibility|Diagnostic|Admission|Candidate|Materializ", re.I)
 ROOTS = {
     "Ordinary Calculate (all statically possible branches)": ("BuildingEnergyCalculationCoordinator", {"ExecuteOrdinary", "Execute"}),
     "Native monthly": ("BuildingEnergyCalculationCoordinator", {"ExecuteNativeMonthly"}),
     "Austrian monthly core": ("At2025EawCalculationOrchestrator", {"Calculate", "CalculateMonthlyBasis"}),
-    "ISO hourly": ("BuildingEnergyCalculationCoordinator", {"Execute", "ExecuteOrdinary"}),
     "Hourly physical coupling": ("PhysicalHourlyCalculationCoordinator", None),
 }
 
@@ -108,19 +107,6 @@ def analyze(report, commit):
     for e in edges:
         if e["dispatch"] and e["kind"] in CALL:
             conservative[e["from"]].update(reach([e["to"]], implementations))
-    # Access to a property may execute either accessor. Roslyn documentation IDs
-    # distinguish these; link conservatively using the exact declaring type.
-    for m in members.values():
-        if m["kind"] != "Property":
-            continue
-        for accessor in ("get_", "set_"):
-            prefix = m["id"].replace("::P:", "::M:", 1)
-            key = prefix.rsplit(".", 1)
-            if len(key) == 2:
-                target = key[0] + "." + accessor + key[1]
-                for candidate in (target, target + "()"):
-                    if candidate in members:
-                        conservative[m["id"]].add(candidate)
     routes = []
     for label, (typename, methodnames) in ROOTS.items():
         roots = [m["id"] for m in members.values() if m["owner"] in types
@@ -140,8 +126,46 @@ def analyze(report, commit):
         if not reverse[id] and t["accessibility"] != "Public":
             flag("review", "no-internal-incoming-type-edge", id, t["file"], t["line"],
                  "Not proof of dead code: reflection, host callbacks, serialization and external consumers may use it.")
-    # Exact repeated method bodies are review candidates, not a normative-equivalence proof.
-    # This report intentionally does not infer a duplicate from similar method names.
+    # Exact source-token duplicates; compare distinct physical locations only, not linked assemblies.
+    bodygroups = collections.defaultdict(list)
+    for body in report.get("bodies", []):
+        bodygroups[body["hash"]].append(body)
+    duplicates = []
+    for hash, group in sorted(bodygroups.items()):
+        locations = {(x["file"], x["line"]) for x in group}
+        if len(locations) < 2:
+            continue
+        for body in group:
+            duplicates.append(dict(mode=mode, **body, distinctLocations=len(locations)))
+            flag("review", "identical-method-body", body["symbol"], body["file"], body["line"],
+                 "Identical syntax tokens at distinct source locations; compare semantics, units and normative applicability before consolidation.")
+    # Iterative Kosaraju on internal type dependencies. Cycles can be legitimate coupling.
+    order, seen = [], set()
+    for node in types:
+        if node in seen: continue
+        stack = [(node, False)]
+        while stack:
+            item, done = stack.pop()
+            if done:
+                order.append(item)
+            elif item not in seen:
+                seen.add(item)
+                stack.append((item, True))
+                stack.extend((n, False) for n in sorted(typeadj[item], reverse=True) if n not in seen)
+    assigned, cycles = set(), []
+    for node in reversed(order):
+        if node in assigned: continue
+        component, todo = set(), [node]
+        while todo:
+            item = todo.pop()
+            if item in assigned: continue
+            assigned.add(item)
+            component.add(item)
+            todo.extend(reverse[item] - assigned)
+        if len(component) > 1:
+            cycles.append(dict(mode=mode, size=len(component), types=sorted(component),
+                               layers=sorted({types[x]["layer"] for x in component})))
+    cycles.sort(key=lambda x: (-x["size"], x["types"]))
     # Identify equation references from declaration identifiers and retain source location.
     equation = re.compile(r"(?:Eq(?:uation)?)[_ ]?(\d+[A-Za-z]?)", re.I)
     normative = []
@@ -153,7 +177,7 @@ def analyze(report, commit):
             normative.append(dict(mode=mode, symbol=m["id"], equation=match.group(1),
                                   standard_path=m["file"].rsplit("/", 1)[0], file=m["file"],
                                   line=m["line"], status="identifier candidate; source clause requires review"))
-    return types, members, edges, violations, routes, normative
+    return types, members, edges, violations, routes, normative, duplicates, cycles
 
 def main():
     parser = argparse.ArgumentParser()
@@ -166,11 +190,15 @@ def main():
                for mode in ("managed", "native") if (out / (mode + ".json")).exists()]
     all_types, all_members, all_edges, all_violations, all_routes, all_normative = [], [], [], [], [], []
     mode_summary = []
+    all_duplicates, all_cycles, all_directives = [], [], []
     expected, active = set(), set()
     hashes = []
     for report in reports:
         mode = report["mode"]
-        types, members, edges, violations, routes, normative = analyze(report, args.commit)
+        types, members, edges, violations, routes, normative, duplicates, cycles = analyze(report, args.commit)
+        all_duplicates.extend(duplicates)
+        all_cycles.extend(cycles)
+        all_directives.extend(dict(mode=mode, **x) for x in report.get('conditionalDirectives', []))
         all_types.extend(dict(mode=mode, **x) for x in types.values())
         all_members.extend(dict(mode=mode, **x) for x in members.values())
         all_edges.extend(dict(mode=mode, **x) for x in edges)
@@ -203,6 +231,7 @@ def main():
                    coveredFiles=len(active), missingFiles=missing, contexts=mode_summary,
                    sourceHashesMatch=consistent, violationCount=sum(v["severity"]=="violation" for v in all_violations),
                    reviewCount=sum(v["severity"]=="review" for v in all_violations),
+                   duplicateBodyRows=len(all_duplicates), dependencyCycles=len(all_cycles), conditionalDirectives=len(all_directives),
                    limitation="Static semantic graph, not observed runtime routes or proof of normative equivalence.")
     (out / "SUMMARY.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     dump_csv(out / "ClassInventory.csv", all_types,
@@ -215,6 +244,9 @@ def main():
              ["mode","severity","rule","symbol","file","line","explanation"])
     dump_csv(out / "NormativeEquationCandidates.csv", all_normative,
              ["mode","symbol","equation","standard_path","file","line","status"])
+    dump_csv(out / "IdenticalMethodBodies.csv", all_duplicates, ["mode","hash","symbol","file","line","tokens","distinctLocations"])
+    dump_csv(out / "DependencyCycles.csv", all_cycles, ["mode","size","types","layers"])
+    dump_csv(out / "ConditionalDirectives.csv", all_directives, ["mode","file","line"])
     (out / "ExecutionRoutes.json").write_text(json.dumps(all_routes, separators=(",", ":")), encoding="utf-8")
     # Keep one self-contained viewer; modes switch between source configurations.
     data = dict(summary=summary, types=all_types, members=all_members, edges=all_edges,
@@ -238,7 +270,7 @@ def main():
        "| Host calculation code | Move host-independent physics into orchestration/standards without changing host contracts | Managed/native compilation, GUID/port preservation, ordinary Calculate regression |",
        "| Equation identifier candidates | Assign one owner per standard edition, clause and applicability domain | Normative source review and executable comparisons; no merge by identifier alone |",
        "", "## Admission gates", "",
-       "Review unresolved, dynamic, external callback and reflection edges; compare both configurations.",
+       "Review unresolved, dynamic, external callback and reflection edges; compare both configurations. DependencyCycles.csv identifies strongly connected type components; IdenticalMethodBodies.csv identifies exact syntax-token duplicates, not equivalent physical equations. ConditionalDirectives.csv marks configurations requiring branch-coverage review.",
        "Finish Master integration and freeze a passing baseline before edits. Preserve 44 historical cases, Actual/Reference/Zul x RK/SK, shared ownership and full H5050 service settlement. Run complete numerical and native-host regressions after every approved consolidation batch.",
        "Do not replace physical distinctions with arbitrary inheritance or collapse independent normative methods. Do not remove historical evidence.",
        "", "See ClassInventory.csv, SemanticEdges.csv and ArchitectureViewer.html for source-level review."])
