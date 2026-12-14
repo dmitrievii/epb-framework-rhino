@@ -185,18 +185,18 @@ public static class MasterM01Acceptance
             }
             else Need(Near(g.GasFuel.AnnualSum,13700.034705326303),"RK previous qualified numerical component parity");
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} combined Eq74 boiler: annual heat={g.RequiredHeat.AnnualSum:R}, gas={g.GasFuel.AnnualSum:R}; no independent physical allocation");
-            var c=run.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("M01 missing actual common H5058 component receipt");
-            Need(c.SourceInputsClosed&&!c.StatutoryAdmission&&c.GeneratorId==coldIds[0]&&
-                c.Generation.Machines.Count==1&&c.Generation.Machines[0].Id==coldIds[0]&&
-                c.PumpId==request.CoolingDefinitions.Single().IndependentPumps!.Single().Id&&
-                c.Branches.Count==4&&c.Branches.Select(b=>b.ZoneId.Value).ToHashSet().SetEquals(zones),
+            var coolingReceipt=run.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("M01 missing actual common H5058 component receipt");
+            Need(coolingReceipt.SourceInputsClosed&&!coolingReceipt.StatutoryAdmission&&coolingReceipt.GeneratorId==coldIds[0]&&
+                coolingReceipt.Generation.Machines.Count==1&&coolingReceipt.Generation.Machines[0].Id==coldIds[0]&&
+                coolingReceipt.PumpId==request.CoolingDefinitions.Single().IndependentPumps!.Single().Id&&
+                coolingReceipt.Branches.Count==4&&coolingReceipt.Branches.Select(b=>b.ZoneId.Value).ToHashSet().SetEquals(zones),
                 "actual common chiller and once-only physical pump roster");
-            var split=c.ServiceEnergy;
+            var split=coolingReceipt.ServiceEnergy;
             for(int month=0;month<12;month++)
-                Need(Near(c.Final.MonthlyCoolingEnergyDemand[month],split.CoolingElectricity[month]+split.VentilationElectricity[month])&&
+                Need(Near(coolingReceipt.Final.MonthlyCoolingEnergyDemand[month],split.CoolingElectricity[month]+split.VentilationElectricity[month])&&
                     Near(split.VentilationElectricity[month],run.H5057Rlt!.FanFinalEnergyCooling[month])&&
-                    Near(split.CoolingElectricity[month],c.Final.MonthlyCompressionMachineElectricity[month]+
-                        c.Final.MonthlyHeatRejectionElectricity[month]+c.Final.MonthlyRltPumpElectricity[month]),
+                    Near(split.CoolingElectricity[month],coolingReceipt.Final.MonthlyCompressionMachineElectricity[month]+
+                        coolingReceipt.Final.MonthlyHeatRejectionElectricity[month]+coolingReceipt.Final.MonthlyRltPumpElectricity[month]),
                     "H5058 Eq61 and once-only cooling fan balance "+run.Request.ClimateBasis);
             // The original final-posting entry point must not accept this
             // component-only H5056 receipt as an admitted H5050 source.
