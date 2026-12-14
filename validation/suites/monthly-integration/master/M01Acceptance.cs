@@ -1,5 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Reflection;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Orchestration;
 using Grasshopper.Kernel;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Grasshopper.Components;
@@ -50,7 +53,7 @@ public static class MasterM01Acceptance
         Need(project.UseZones.Count==4&&project.UseZones.Select(z=>z.Id.Value).ToHashSet(StringComparer.Ordinal).SetEquals(zones),
             "expected the four ordinary OFFICE zones");
         Need(Near(project.Building.ConditionedGrossFloorAreaSquareMetres,200),"incorrect gross floor area");
-        Need(m.ResolvedEpbModel?.IsResolved==true&&m.CalculationClimateOverride is null&&m.MonthlyEnergyNeedOverride is null,
+        Need(m.IsAuthoringReady&&!m.IsPlaceholder&&m.AuthoringRoute=="AT_NORMATIVE"&&m.CalculationClimateOverride is null&&m.MonthlyEnergyNeedOverride is null,
             "ordinary resolved model and normative climate/demand required");
         var graph=m.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph
             ??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: missing canonical graph");
@@ -76,6 +79,22 @@ public static class MasterM01Acceptance
         Need(heat.Concat(cold).All(p=>Owner(p)==expected[p.ZoneId.Value]),"incorrect AHU owner/zone assignment");
         Save(directory,"M01-input",new{Status="ORDINARY_MODEL_BEFORE_CALCULATE",m.ValueFingerprint,Zones=project.UseZones,
             Graph=graph,HeatingGeneratorId=hotIds[0],CoolingGeneratorId=coldIds[0]});
+        // Inspect both independent native component calculations on the exact
+        // ordinary EPB Model request, even while strict six-state acceptance is held.
+        // This is the same PrepareNativeRequest and Calculate used by the component.
+        var prepare=typeof(AustrianEnergyAssessmentCoordinator).GetMethod("PrepareNativeRequest",
+            BindingFlags.Static|BindingFlags.NonPublic)??throw new InvalidOperationException("Missing ordinary request boundary");
+        var request=(EawCalculationRequest)(prepare.Invoke(null,new object[]{m})??throw new InvalidOperationException("Missing native request"));
+        Need(request.CommonMonthlyHeatingSource?.ModelFingerprint==m.ValueFingerprint,"common monthly model fingerprint");
+        var componentRuns=new List<EawOrchestrationResult>();
+        foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
+        {
+            var run=new At2025EawCalculationOrchestrator().Calculate(request with{ClimateBasis=basis});
+            componentRuns.Add(run);
+            Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
+                Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
+                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,HasFinalEnergy=run.H5050FinalEnergy is not null});
+        }
         var da=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");
         new EawCalculateCompleteComponent().TestSolve(da);
         var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
@@ -87,6 +106,10 @@ public static class MasterM01Acceptance
         var receipt=data.SixStateProduction;
         Save(directory,"M01-result",new{data.Status,data.IsComplete,data.SourceModelFingerprint,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
         Need(data.SourceModelFingerprint==m.ValueFingerprint,"Calculate result belongs to a different ordinary model");
+        foreach(var run in componentRuns)
+            Need(run.Exception is null&&run.H5057Rlt is {SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
+                run.H5056HeatingDhw is {Zones.Count:4},"native component chain "+run.Request.ClimateBasis+" / "+run.Stage+
+                ": "+run.Exception?.Message+" "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete");
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");

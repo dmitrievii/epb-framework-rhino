@@ -329,7 +329,9 @@ catch(InvalidOperationException ex)
 var goo=modelDa.Data.GetValueOrDefault(0) as EawModelGoo;
 var model=goo?.Value;
 Save("M01-epb-boundary",new{Status="RETURNED",Summary=modelDa.Data.GetValueOrDefault(1),Diagnostics=(modelDa.Data.GetValueOrDefault(2) as EawDiagnosticsGoo)?.Value.Entries,Resolved=model?.ResolvedEpbModel?.IsResolved,Graph=model?.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph});
-Check(model?.ResolvedEpbModel?.IsResolved==true&&EawFingerprint.Of(model.CanonicalH505xNumericalAdapter!.GroupedCanonicalGraph)==EawFingerprint.Of(graph.CanonicalModel),"strict ordinary EPB Model transports exact graph");
+Check(model is {IsAuthoringReady:true,IsPlaceholder:false,AuthoringRoute:"AT_NORMATIVE",CoreProject:not null}&&
+    EawFingerprint.Of(model.CanonicalH505xNumericalAdapter!.GroupedCanonicalGraph)==EawFingerprint.Of(graph.CanonicalModel),
+    "strict ordinary native MONTHLY EPB Model transports exact graph");
 return goo!;
     }
 

@@ -1646,7 +1646,17 @@ public static class BuildingEnergyCalculationCoordinator
         EawHourlyTraceSettings? traceSettings,
         CancellationToken cancellationToken=default)
     {
-        RejectNativeAirNetworkOutsideHourly(model,"AT2025 native MONTHLY");
+        if(AhuSourceRegistry.Present(model.Systems?.PhysicalProfileSources))
+        {
+            if(model.AuthoringRoute!="AT_NORMATIVE"||model.CoreProject is null||model.PhysicalResearchOnly||
+                model.NativeIso7730Coupling is not null||model.NativeEn15193Lighting is not null||model.RegulatoryPartitions.Count>1)
+                AhuSourceRegistry.RequireExecutionReady(model.Systems?.PhysicalProfileSources);
+            AhuSourceRegistry.RequireNativeMonthlyComponentInputs(model.Systems!,
+                model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,
+                model.CoreProject!.UseZones.Select(z=>z.Id.Value).ToArray());
+            FanCoilAuthoring.RequireExecutionReady(model.Systems);
+        }
+        else RejectNativeAirNetworkOutsideHourly(model,"AT2025 native MONTHLY");
         CanonicalH505xCalculateRuntime.AssertCalculatePayload(model);
         using var nativeScope=EpbExecutionProfiler.Measure("Native.MonthlySystemCalculation");
         var execution=EnergyAssessmentWorker.Execute(model,cancellationToken,allowInstalledMigration:true);

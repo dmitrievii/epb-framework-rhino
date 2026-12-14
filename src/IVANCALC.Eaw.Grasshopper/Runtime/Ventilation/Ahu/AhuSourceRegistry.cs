@@ -173,6 +173,46 @@ public static class AhuSourceRegistry
         Need(ids.Distinct(StringComparer.Ordinal).Count()==ids.Length,"duplicate physical device ID across the building roster");
         return new(branches,heat,cold);
     }
+    /// <summary>Admission to the existing native MONTHLY component chain only.
+    /// The full national result still requires independently closed six-state H5050.
+    /// Incomplete, older dry, hourly and other physical topologies retain the old hold.</summary>
+    public static void RequireNativeMonthlyComponentInputs(EawBuildingSystems systems,
+        IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalSystemModel? graph,IReadOnlyCollection<string> zones)
+    {
+        if(!Present(systems.PhysicalProfileSources))return;
+        var air=systems.PhysicalProfileSources!.Air!;
+        var final=systems.ZoneManagerFinalDefinitions;
+        // An older graph-only source cannot enter the new normative component chain.
+        if(graph is null||final is null||systems.Dhw.Count!=zones.Count||
+            !systems.Dhw.All(LocalElectricDhwAuthoring.IsDeclared)||
+            air.Any(a=>a.ActiveSections?.ElectricSteam is null||a.NormativeCavCalendar is null||
+                a.NormativeAirHeating is null||a.Zones.Count<2||a.Zones.Any(z=>z.Vav is not null)||
+                a.NightPath is not null||a.MinimumOutdoorFraction!=1))
+        {
+            RequireExecutionReady(systems.PhysicalProfileSources);
+            return;
+        }
+        var roster=ValidateResolved(systems,zones)!;
+        Need(systems.PhysicalFanCoils is null&&systems.PhysicalAhuDhwConnections is null&&
+            final.Rlt.Count==zones.Count&&final.Rlt.All(d=>d.SharedFanOwner?.CommonCavCalendar is not null&&
+                d.UseLoadResolvedKvsCharacteristics&&d.UseCatalogSiteClimateConversion&&!d.SourceInputsClosed&&
+                d.SystemKind==IVANCALC.Eaw.Normative.At2025.H5057_1.H5057SystemKind.ConstantVolumeProcess&&
+                d.Conditioning==IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ConditioningKind.HeatingHumidificationCooling)&&
+            final.Cooling.Count==1&&final.Cooling[0].CoolingTopology==H5058CoolingTopology.RltOnly&&
+            final.Cooling[0].GeneratorMachines is {Count:1} machines&&machines[0].Id==roster.Cooling.GeneratorId,
+            "complete synchronized steam CAV, common RLT-only cooling and exact final definitions required");
+        _=H5058CoolingCalculator.ResolveCommonRltPump(final.Cooling[0]);
+        _=LocalElectricDhwAuthoring.ValidateRoster(systems.Dhw,zones.Select(z=>new IVANCALC.Eaw.Core.Primitives.ZoneId(z)).ToArray());
+        var network=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(systems,graph,systems.ValueFingerprint);
+        Need(network is not null&&network.GeneratorId==roster.HeatingGeneratorId&&network.Destinations.Count==zones.Count,
+            "explicit common monthly heating network required");
+        var bound=BuildingModelComponentRuntime.BindDeclaredCommonHeatingOwner(systems,graph,final.HeatingDhw);
+        Need(bound.Count==zones.Count&&bound.All(d=>d.NativeGeneratorIdentity?.GeneratorId==roster.HeatingGeneratorId&&
+            d.GeneratorClassification?.BoilerInstallation is not null&&
+            d.DhwTopology?.GeneratorConnection==IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwGeneratorConnection.IndependentDirectElectric),
+            "complete installed boiler and separate DHW identities required");
+    }
+
     public static void RequireExecutionReady(ProfileBoundaries.Passport? p)
     {
         Need(!Present(p),"active Multi-AHU roster is not yet admitted to ordinary or research Calculate; shared accepted-hour plant settlement must be connected");
