@@ -1,0 +1,9 @@
+# Canonical execution candidate
+
+Source baseline: a8adef8f2a4e621e09fe1c970274ab5def4f5b07 (Master qualification still running when frozen). Isolated branch; no merge or admission. The qualified structural refactors from audit/architecture-consolidation remain separate until rebased on a qualified Master.
+
+Implemented: existing H5050SixStateProductionReceipt owns the comparative six-state assembly and RK requirement projection for the shared and independent paths, including Actual-only independent report. Existing H5050MonthlyStateSchedule owns the shared and independent Actual climate ordering and checks state identity. Keep original state receipt, carrier ledger object, route labels, hold explanations, reference plant sizing, physical group operators and numerical equations. No new solver, no fallback, no removal of guards. One comparative result cannot become statutory simply by appearing in a six-state receipt.
+
+Remaining (not implemented): replace distinct shared/independent *numerical* topology branches with graph-driven settlement only after Master integration passes and a baseline is frozen. Migrate H5050ScenarioMaterializer conditional cross-ledger replacements into H5050MonthlyServiceSettlement only with matched source contributions, provenance, scope and row-by-row monthly parity. Preserve old public entry points if needed for compatibility; do not retain duplicate numerical authority. Never delete an unsupported-path guard merely to publish a ledger. Establish full 44-case, six-state and M01 numerical parity before production merge. Native Rhino host test remains separate.
+
+CI: targeted receipt invariants, full historical managed qualification, and integrated suites; a failure in Master baseline remains a blocker, not evidence of candidate success. No changes to frozen expected values.

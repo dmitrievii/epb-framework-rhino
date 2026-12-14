@@ -67,24 +67,24 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     {
         Require(request.IndependentMonthlyPlantGroups is not null,"group owner required");
         var frozen=request.IndependentMonthlyPlantGroups!.Freeze();
-        var runs=new List<EawOrchestrationResult>();
-        foreach(var climate in new[]{ClimateBasis.Reference,ClimateBasis.Site})
-        {
-            token.ThrowIfCancellationRequested();
+        var batch=new H5050MonthlyStateSchedule.Batch();
+        return H5050MonthlyStateSchedule.EvaluatePair(ClimateBasis.Reference,token,climate=>{
+            var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,climate);
+            batch.Claim(kind,token);
             var run=new At2025EawCalculationOrchestrator().Calculate(request with{ClimateBasis=climate,IndependentMonthlyPlantGroups=frozen,ComparisonReferenceVentilation=false},token,progress);
             if(run.Exception is not null||run.IndependentMonthlyPlantSettlement is null)throw new InvalidOperationException("REF14B5-HOLD: "+climate+": "+(run.Exception?.Message??"incomplete settlement"),run.Exception);
-            runs.Add(run);
-        }
-        return runs.AsReadOnly();
+            H5050MonthlyStateSchedule.Batch.Verify(kind,run.IndependentMonthlyPlantSettlement.Actual.Scenario,token);
+            return run;
+        });
     }
     public static H5050SixStateProductionReceipt Report(IEnumerable<Receipt> receipts)
     {
         var energies=receipts.Select(r=>r.Actual).ToDictionary(e=>e.Scenario);
         Require(energies.Count>0&&energies.Values.All(e=>!e.IsComplete&&e.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate),"invalid Actual receipt");
-        return new("IndependentMonthlyGroups",Array.AsReadOnly(Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
-            energies.TryGetValue(kind,out var energy);
-            return new H5050SixStateProductionReceipt.State(kind,energy is null?"HOLD":"COMPARATIVE_ENERGY",energy is null?null:"Independent physical groups",energy,null,null,null,null,new[]{energy is null?"Independent state not calculated or not admitted.":"Comparative Actual only; no statutory admission."});
-        }).ToArray()));
+        return H5050SixStateProductionReceipt.FromComparativeStates("IndependentMonthlyGroups",energies,
+            (kind,energy)=>energy is null?null:"Independent physical groups",
+            (kind,energy)=>energy is null?"Independent state not calculated or not admitted.":"Comparative Actual only; no statutory admission.",
+            "Invalid independent Actual state identity or admission.");
     }
     internal static Receipt Complete(IReadOnlyList<H5056SharedMonthlyPlan.Prepared> groups,EawOrchestrationResult run,IUsageProfileService profiles)
     {

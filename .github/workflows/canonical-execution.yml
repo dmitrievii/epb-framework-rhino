@@ -1,0 +1,45 @@
+name: Canonical execution candidate
+on:
+  push:
+    branches: ['audit/canonical-execution']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.423'
+      - run: dotnet run --project tools/architecture/CanonicalReceiptChecks/CanonicalReceiptChecks.csproj -c Release
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.423'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build/package.py --refresh
+      - run: python validation/compact/validate.py --full
+      - run: python build/run_integration_suites.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-execution-evidence
+          path: |
+            runs/validation/*/EVIDENCE.zip
+            runs/validation/*/SUMMARY.json
+            runs/integration/*/EVIDENCE.zip
+            runs/integration/*/SUMMARY.json
+          if-no-files-found: warn
