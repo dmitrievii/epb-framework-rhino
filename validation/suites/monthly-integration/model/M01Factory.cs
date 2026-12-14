@@ -243,7 +243,7 @@ else
     Check(full.CanonicalTechnicalSystems!.CanonicalModel.GeneratorUnits.Count==6 &&
         LocalElectricDhwAuthoring.ValidateRoster(full.Systems!.Dhw,zoneIds).Count==4,
         "integrated Stage-D host retains four distinct local DHW owners");
-    Save("M01-R2-host-graph",new{Status="HOST_MATERIALIZED_NOT_CALCULATED",Graph=full.CanonicalTechnicalSystems.CanonicalModel,Dhw=full.Systems.Dhw});
+    Save("M01-R2-host-graph",new{Status="HOST_MATERIALIZED_NOT_CALCULATED",Graph=full.CanonicalTechnicalSystems!.CanonicalModel,Dhw=full.Systems!.Dhw});
     Edit(manager,"SetDefaultDhw","NOT_INSTALLED");plan=Solve(manager,"M01-R2-graph-probe-restored");
     Check(!plan.IsPlaceholder&&EawFingerprint.Of(plan.CanonicalTechnicalSystems!.CanonicalModel)==EawFingerprint.Of(graph.CanonicalModel),"restoring graph-only probe preserves identity");
 }
