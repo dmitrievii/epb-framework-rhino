@@ -1,0 +1,21 @@
+name: Consolidation handoff qualification
+on:
+  push:
+    branches: ['audit/consolidation-handoff']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate pinned source objects and replay safety
+        run: python tools/architecture/handoff/consolidate.py self-test --repo .

@@ -1,0 +1,193 @@
+{
+  "schema": "EPB-CONSOLIDATION-HANDOFF-1",
+  "intent": "One reviewed production refactor on the merged and fully qualified Master baseline; no new solver or hotfix routes.",
+  "masterPR": 10,
+  "masterTarget": "integration/monthly",
+  "preparedAt": "2026-12-14",
+  "sourcePatches": [
+    {
+      "id": "native-dialog-compiler-correction",
+      "from": "465da9306421f923d567589009799ecea07037d4",
+      "to": "7b0a9fd70d4c593c54fa921a26da0c6385c8084d",
+      "status": "native-semantic-qualified",
+      "paths": [
+        "src/IVANCALC.Eaw.Grasshopper/Components/Systems/EnvironmentalEquipmentDialog.cs"
+      ]
+    },
+    {
+      "id": "physical-and-host-contract-consolidation",
+      "from": "7b0a9fd70d4c593c54fa921a26da0c6385c8084d",
+      "to": "31c06c00f56d80aad67e7d2697b8f66795adb0b4",
+      "status": "managed-native-semantic-and-contract-qualified",
+      "paths": [
+        "src/IVANCALC.Eaw.Core/TechnicalSystems/TechnicalSystemContracts.cs",
+        "src/IVANCALC.Eaw.Core/TechnicalSystems/TechnicalSystemValidator.cs",
+        "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/EawContractRuntime.cs"
+      ]
+    },
+    {
+      "id": "canonical-comparative-receipt-and-schedule",
+      "from": "a8adef8f2a4e621e09fe1c970274ab5def4f5b07",
+      "to": "3c9800f30414773c8d191c32a41e069b732fb5b8",
+      "status": "focused-and-full-historical-pass-integrated-fail-not-admitted",
+      "paths": [
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050SixStateProductionReceipt.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050SharedProductionExecution.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050IndependentProductionExecution.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056IndependentMonthlyPlantGroups.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056SharedMonthlyPlan.cs",
+        "tools/architecture/CanonicalReceiptChecks/CanonicalReceiptChecks.csproj",
+        "tools/architecture/CanonicalReceiptChecks/Program.cs"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "run": 49378291536,
+      "commit": "7b0a9fd70d4c593c54fa921a26da0c6385c8084d",
+      "artifact": 16803766076,
+      "status": "success",
+      "summary": {
+        "sourceFiles": 989,
+        "managedCompilationErrors": 0,
+        "nativeCompilationErrors": 0,
+        "reportedUnresolved": 0
+      }
+    },
+    {
+      "run": 49382477463,
+      "commit": "31c06c00f56d80aad67e7d2697b8f66795adb0b4",
+      "artifact": 16804637657,
+      "status": "success",
+      "summary": {
+        "sourceFiles": 989,
+        "physicalTypeLocations": 4061,
+        "typeRelationships": 70546,
+        "duplicateBodyGroups": 83,
+        "duplicateBodyLocations": 286,
+        "foundationToHostDirectEdges": 0,
+        "managedCompilationErrors": 0,
+        "nativeCompilationErrors": 0,
+        "reportedUnresolved": 0
+      }
+    },
+    {
+      "run": 49385597731,
+      "commit": "3c9800f30414773c8d191c32a41e069b732fb5b8",
+      "artifact": 16806975979,
+      "status": "failure",
+      "summary": {
+        "focusedReceiptChecks": 20,
+        "historicalManaged": "PASS",
+        "historicalConfigurations": 44,
+        "exactFullReceipts": 88,
+        "exactStateRecordsBothPaths": 528,
+        "directReportStates": 264,
+        "directReportAnnualComparisons": 1584,
+        "rkRequirementExports": 44,
+        "hourlyExportByteExact": 15,
+        "integrated": {
+          "ventilation": "PASS",
+          "cooling": "PASS",
+          "model": "PASS",
+          "heating": "FAIL_BUILD",
+          "master": "FAIL_TEST"
+        }
+      }
+    }
+  ],
+  "preservation": {
+    "historicalConfigurations": 44,
+    "expectedStateCount": 6,
+    "exactHistoricalReceipts": true,
+    "requiredIntegratedOwners": [
+      "ventilation",
+      "heating",
+      "cooling",
+      "model",
+      "master"
+    ],
+    "m01Status": "PASS_MANAGED_ORDINARY_M01",
+    "m01Acceptance": "MANAGED_M01_SIX_STATE_SOURCE_CLOSED",
+    "protectedExistingPrefixes": [
+      "validation/",
+      "tests/",
+      "specification/",
+      "audit/",
+      "history/",
+      "baselines/"
+    ],
+    "protectedFiles": [
+      "build/git_guard.py",
+      "build/check_work_package.py",
+      "build/run_integration_suites.py",
+      "build/package.py"
+    ],
+    "generatedLocks": [
+      "PACKAGE_MANIFEST.json",
+      "build/native/source-lock.json"
+    ]
+  },
+  "remainingMigration": [
+    {
+      "id": "P1-state-transaction",
+      "sources": [
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050SharedProductionExecution.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050IndependentProductionExecution.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/AT/At2025EawCalculationOrchestrator.MonthlyStates.cs",
+        "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs"
+      ],
+      "owner": "src/IVANCALC.Eaw.Orchestration/National/AT/At2025EawCalculationOrchestrator.MonthlyStates.cs",
+      "decision": "Use the existing state transaction and schedule as the sole execution authority. Reconcile final Master first; move remaining shared/independent orchestration into that transaction, retain topology-specific preparation only. Remove superseded dispatch bodies; public wrappers only if required by compatibility.",
+      "proof": "Six distinct states, exact source/climate IDs, same result objects, same independent Zul sizing, cancellation/hold/negative controls."
+    },
+    {
+      "id": "P1-equipment-ownership",
+      "sources": [
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056SharedMonthlyPlan.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056IndependentMonthlyPlantGroups.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056MonthlyHeatingGroups.cs",
+        "src/IVANCALC.Eaw.Grasshopper/Runtime/Identity/BuildingEquipmentGraph.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5058/H5058MonthlyOwnerCooling.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5058/H5058CommonRltLiveBoundary.cs"
+      ],
+      "owner": "Existing resolved physical graph and H5056/H5057/H5058 normative operators",
+      "decision": "One owner-keyed dispatch per state and service contribution; one/many zone ownership is graph topology, not a normative solver selector. Preserve existing source-closed operators and genuinely different technology methods.",
+      "proof": "Owner/branch conservation; correct distribution, storage, DHW, fan, pumps, heating/cooling coupling; independent Actual/Ref/Zul; no duplicate owner postings."
+    },
+    {
+      "id": "P1-ledger-transaction",
+      "sources": [
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050ScenarioMaterializer.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050NativeBoilerReplacement.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050NativeHeatPumpReplacement.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056UnifiedStorageAtomicClosure.cs",
+        "src/IVANCALC.Eaw.Orchestration/National/H5056/H5056UnifiedStorageSharedPlantClosure.cs"
+      ],
+      "owner": "src/IVANCALC.Eaw.Orchestration/National/H5050/H5050MonthlyServiceSettlement.cs",
+      "decision": "Migrate the exact replacement and cross-ledger rebasing behavior into the existing authoritative settlement transaction. Preserve each technology-specific proof, original source IDs, row order and ledger identity where required. Do not remove guards until their invariant is implemented and tested at the canonical boundary.",
+      "proof": "Exact 12-month vectors, full carrier/source/use/owner/provenance ledger, conversion factors and PV/export identities; no double counting or lost recoverable losses."
+    },
+    {
+      "id": "P2-normative-host-boundary",
+      "sources": [
+        "src/IVANCALC.Eaw.Grasshopper/Runtime/Standards/EN15316/"
+      ],
+      "owner": "Existing standard-specific projects or host-independent orchestration, according to actual dependencies",
+      "decision": "Move only genuinely host-independent numerical code, not host-specific adapters; preserve normative editions, clause applicability and hourly behavior.",
+      "proof": "Full historical hourly parity, native managed build, source provenance and standard-specific tests."
+    },
+    {
+      "id": "P3-historical-identifiers",
+      "sources": [
+        "src/",
+        "audit/clean_a/",
+        "audit/clean_b/",
+        "audit/clean_d/"
+      ],
+      "owner": "Existing semantic classes and migration registry",
+      "decision": "Rename active historical identifiers with one-to-one old-to-new mapping; preserve persisted keys, GUIDs, owner IDs, diagnostic meaning and archive provenance. Remove unused execution bodies only after proven reachability and regression checks.",
+      "proof": "Wire/frozen contract/diagnostic registry tests, no orphaned references or changed result admission."
+    }
+  ]
+}
