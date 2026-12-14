@@ -34,16 +34,17 @@ def source(row):
     return (d[0]["file"], d[0]["line"]) if d else ("", 0)
 
 def layer(file):
-    if file.startswith("src/EPB/Core/") or "/IVANCALC.Eaw.Core/" in file:
-        return "Core"
-    if "/Standards/" in file or "/IVANCALC.Eaw.Normative.At2025/" in file:
-        return "Normative"
-    if "/IVANCALC.Eaw.Orchestration/" in file:
-        return "Orchestration"
-    if "/IVANCALC.Eaw.BuildingIntegration/" in file:
-        return "Building integration"
-    if "/IVANCALC.Eaw.Grasshopper/" in file or "/IVANCALC.Eaw.BuildingCreator.Rhino/" in file:
+    # Physical project boundary first, including host-owned Runtime/Standards.
+    if file.startswith(("src/IVANCALC.Eaw.Grasshopper/", "src/IVANCALC.Eaw.BuildingCreator.Rhino/")):
         return "Host"
+    if file.startswith(("src/EPB/Core/", "src/IVANCALC.Eaw.Core/")):
+        return "Core"
+    if file.startswith(("src/EPB/Standards/", "src/IVANCALC.Eaw.Normative.At2025/")):
+        return "Normative"
+    if file.startswith("src/IVANCALC.Eaw.Orchestration/"):
+        return "Orchestration"
+    if file.startswith("src/IVANCALC.Eaw.BuildingIntegration/"):
+        return "Building integration"
     return "Contracts / services"
 
 def reach(roots, adjacency):
@@ -78,6 +79,9 @@ def analyze(report, commit):
         if HISTORICAL.search(t["name"]):
             flag("review", "historical-type-identifier", t["id"], f, line,
                  "Inspect actual responsibility; naming alone is not proof of duplicate implementation.")
+        if f.startswith("src/IVANCALC.Eaw.Grasshopper/Runtime/Standards/"):
+            flag("review", "host-owned-standard-runtime", t["id"], f, line,
+                 "Host-owned standard runtime: inspect whether pure physics can move to a host-independent normative project; not a foundation-to-host violation.")
         if REVIEW.search(t["name"]):
             flag("review", "historical-responsibility-candidate", t["id"], f, line,
                  "Determine whether this is a physical operator, compatibility boundary, diagnostic, or superseded execution layer.")
@@ -248,12 +252,9 @@ def main():
     dump_csv(out / "DependencyCycles.csv", all_cycles, ["mode","size","types","layers"])
     dump_csv(out / "ConditionalDirectives.csv", all_directives, ["mode","file","line"])
     (out / "ExecutionRoutes.json").write_text(json.dumps(all_routes, separators=(",", ":")), encoding="utf-8")
-    # Keep one self-contained viewer; modes switch between source configurations.
-    data = dict(summary=summary, types=all_types, members=all_members, edges=all_edges,
-                routes=all_routes, violations=all_violations)
-    template = (pathlib.Path(__file__).with_name("semantic_viewer.html")).read_text(encoding="utf-8")
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    (out / "ArchitectureViewer.html").write_text(template.replace("__AUDIT_DATA__", payload), encoding="utf-8")
+    # Compact source-level graph. Full overload-resolved evidence remains in CSV/JSON.
+    from compact_graph import build as build_compact
+    build_compact(out, summary, all_types, all_members, all_edges, all_duplicates)
     counts = collections.Counter(v["rule"] for v in all_violations)
     md = ["# Canonical implementation consolidation review", "", "Commit: " + args.commit,
           "Extraction: **" + verdict + "**.", "",
