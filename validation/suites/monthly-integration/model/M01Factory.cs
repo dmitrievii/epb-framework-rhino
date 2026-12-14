@@ -182,8 +182,10 @@ Check(cooling.RltPumpCircuit==pump&&cooling.StaticPumpCircuit is null&&cooling.I
     cooling.RltCoolingPumpEnergyRatio==0&&cooling.StaticCoolingPumpEnergyRatio==0&&
     systems.PhysicalProfileSources!.Air!.Count(a=>a.ActiveSections?.CoolingPump==coldPump)==1,
     "exact WP03 authored pump input: unique physical passport plus original component circuit; no competing pump");
-var frozenCooling=plan.CanonicalH505xNumericalAdapter!.FinalCoolingDefinitions!.Single();
-Check(EawFingerprint.Of(frozenCooling)==EawFingerprint.Of(cooling),"static numerical adapter preserves exact common pump definition");
+// The immutable authored component circuit and physical owner are WP04's
+// boundary. The combined Master host binds the final normative pump row.
+var authoredCooling=systems.Cooling.Single().Data!.CoreDefinition;
+Check(EawFingerprint.Of(authoredCooling)==EawFingerprint.Of(cooling),"ordinary authoring retains exact physical common pump input");
 Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,cooling.IndependentPumps,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
 Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
@@ -214,7 +216,10 @@ Check(ownerData.Values.All(x=>x.Humidifier is {Kind:H5057HumidifierKind.Steam,Re
 Check(ownerData.Values.All(x=>x.AirHeating==heater),"explicit indirect inside-zone heating classification");
 Check(ownerData.Values.All(x=>x.NormativeCavCalendar is not null&&x.CommonCavCalendar is not null&&x.NormativeCavCalendar.SourceId!=x.CommonCavCalendar.SourceId),"independent normative calendar materialized on both owners");
 var finalRlt=plan.CanonicalH505xNumericalAdapter!.FinalRltDefinitions!;
-Check(finalRlt.Count==4&&finalRlt.All(x=>x.UseCatalogSiteClimateConversion&&x.UseLoadResolvedKvsCharacteristics&&!x.SourceInputsClosed&&x.SharedFanOwner?.CommonCavCalendar is not null),"all four final H5057 branches select V conversion with common calendar; treatment remains source-open");
+Check(finalRlt.Count==4&&finalRlt.All(x=>!x.SourceInputsClosed&&x.SharedFanOwner?.CommonCavCalendar is not null&&
+    x.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true}&&
+    x.AirHeating is {Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,DistributionLossKind:H5057AirDistributionLossKind.InsideConditionedZone,SourceInputsClosed:true}),
+    "all four final H5057 branches retain exact typed installed inputs and independent calendar; treatment remains source-open");
 Check(finalRlt.GroupBy(x=>x.SharedFanOwner!.OwnerKey).Count()==2,"two common fan owner identities in final definitions");
 foreach(var data in ownerData.Values)
 {
@@ -223,7 +228,9 @@ foreach(var data in ownerData.Values)
     var dry=ResidentialFanBinding.Apply(data with{Humidifier=H5057HumidifierDefinition.None},branch.Ventilation,row with{Humidifier=H5057HumidifierDefinition.None,UseCatalogSiteClimateConversion=false,UseLoadResolvedKvsCharacteristics=false});
     Check(!dry.UseCatalogSiteClimateConversion&&!dry.UseLoadResolvedKvsCharacteristics&&!dry.SourceInputsClosed,"dry OFFICE cannot select installed-steam conversion: "+data.PhysicalAhuOwnerId);
 }
-Save("M01-R2-final-cross-package-inputs",new{Rlt=finalRlt,Cooling=frozenCooling,CoolingPump=coldPump,HeatingNetwork=heatNetwork,Status="TYPED_SOURCE_SELECTION_ONLY",CoolingBinding="WP03 BindAuthoredCommonPump once before calculated request fingerprint",NormativeCalculation="NOT_ADMITTED"});
+var dryPassport=passport with{Air=passport.Air!.Select(a=>a with{ActiveSections=a.ActiveSections! with{ElectricSteam=null}}).ToArray()};
+Hold(()=>AhuNormativeProjection.BindOrdinaryOwners(systems with{PhysicalProfileSources=dryPassport}),"dry physical passport cannot retain installed steam classification");
+Save("M01-R2-final-cross-package-inputs",new{Rlt=finalRlt,Cooling=authoredCooling,CoolingPump=coldPump,HeatingNetwork=heatNetwork,Status="TYPED_PHYSICAL_INPUTS_ONLY",CoolingBinding="single host/request binding before calculated request fingerprint",SteamBinding="Master host validates actual profile and selects existing V source flags",NormativeCalculation="NOT_ADMITTED"});
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 // The separate graph-only entry invokes the real EPB Model gate; Create itself must remain strict.
 // Native GH document Write/Read is compiled out of the managed API-stub build.
