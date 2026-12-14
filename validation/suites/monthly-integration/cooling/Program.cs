@@ -47,6 +47,23 @@ for(int m=0;m<12;m++){
     Check(Near(final.MonthlyCompressionMachineElectricity[m],load/3),"declared EER energy balance month "+(m+1));
     Check(Near(final.MonthlyAirTransportCoolingElectricity[m],16)&&final.MonthlyStaticPumpElectricity[m]==0&&final.MonthlyRoomFanElectricity[m]==0,"fan allocation / no static service month "+(m+1));
 }
+// Independent arithmetic targets from the existing Eq.1, 9–18 and declared EER:
+Check(shared.Branches.All(x=>x.Ledger.RltGeneratorUsefulCooling.ToArray().All(v=>Near(v,143.75))),"branch thermal balance: 125 useful + 12.5 emission + 6.25 distribution");
+Check(Near(shared.Generation.AnnualTotalGeneratorUsefulCoolingKilowattHours,6900),"annual common generator inlet 6900 kWh");
+Check(Near(final.MonthlyCompressionMachineElectricity.AnnualSum,2300),"annual declared-rating compression 2300 kWh");
+// A separate catalog-backed probe. These selectors are new fixture choices,
+// not assertions about the authored M01 machine. Table 7 gives EER=3.0;
+// Table 9 row II, RLT+WRG, constant dry gives PLV=1.27, fR=0.08.
+var catalogDef=def with {UseNormativeGenerationDefaults=true,
+    GeneratorMachines=[new("CHILLER",20,kind,H5058Refrigerant.R407C,H5058CompressorKind.PistonScroll,
+        H5058CoolingWaterTemperaturePair.C40_45,H5058ChilledWaterTemperaturePair.C6_0,
+        PartLoadControlKind:H5058PartLoadControlKind.PistonScrollMultistageII,
+        CoolingWaterOperation:H5058CoolingWaterOperationKind.ConstantDry,RltHeatRecoveryPresent:true)]};
+var catalog=H5058MonthlyOwnerCooling.Calculate(project,[catalogDef],demand,rlt,handoff,dhw).Single().Value;
+var catMachine=catalog.Generation.Machines.Single();
+Check(catMachine.EnergyEfficiencyRatio is 3.0&&Near(catMachine.PartLoadFactor,1.27)&&catMachine.HeatRejectionPartLoadFactor is 0.08,"existing Table 7/9 selectors applied");
+Check(Near(catMachine.AnnualFinalEnergyKilowattHours,6900/(3*1.27))&&!catalog.SourceInputsClosed,"catalog annual generation balance; nonposting");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[catalogDef with {GeneratorMachines=[catalogDef.GeneratorMachines![0] with {CoolingWaterOperation=H5058CoolingWaterOperationKind.Unspecified}]}],demand,rlt,handoff,dhw),"missing normative selector rejected");
 var split=handoff with {Owners=[owners[0] with {CoolingGeneratorId="A"},owners[1] with {CoolingGeneratorId="B"}]};
 var a=Definition("A",ids[..2]);var b=Definition("B",ids[2..]);
 var independent=H5058MonthlyOwnerCooling.Calculate(project,[a,b],demand,rlt,split,dhw);
@@ -60,5 +77,5 @@ Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff w
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[Definition("CHILLER",ids,3,0.01)],demand,rlt,handoff,dhw),"capacity shortfall rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def with {StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14}],demand,rlt,handoff,dhw),"invented static system rejected");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def},handoff,dhw},Shared=shared,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");

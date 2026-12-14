@@ -76,6 +76,22 @@ public static class H5058MonthlyOwnerCooling
                 d.AnnexBSharedHeatGeneratorId is null && d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound &&
                 d.HeatRejectionKind!=H5058HeatRejectionKind.None && (d.RltPumpCircuit is not null || d.IndependentPumps is not null),
                 "unsupported or incomplete RLT-only compression topology: "+group.Key);
+            var machineInput=d.GeneratorMachines![0];
+            if (d.UseNormativeGenerationDefaults && machineInput.UseNormativeDefaults)
+            {
+                Need((machineInput.Refrigerant!=H5058Refrigerant.Unspecified||d.Refrigerant!=H5058Refrigerant.Unspecified) &&
+                    (machineInput.CompressorKind!=H5058CompressorKind.Unspecified||d.CompressorKind!=H5058CompressorKind.Unspecified) &&
+                    (machineInput.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified||d.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified) &&
+                    (machineInput.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified||d.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified) &&
+                    (machineInput.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified||d.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified) &&
+                    (machineInput.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified||d.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified),
+                    "missing normative generation selector: "+group.Key);
+            }
+            else
+                Need(machineInput.DeclaredEnergyEfficiencyRatio is double declared && double.IsFinite(declared) && declared>0 &&
+                    double.IsFinite(d.PartLoadFactor)&&d.PartLoadFactor>0 &&
+                    double.IsFinite(d.HeatRejectionPartLoadFactor)&&d.HeatRejectionPartLoadFactor>0,
+                    "missing declared machine rating or part-load factor: "+group.Key);
             var ds=demand.Zones.Where(z=>zones.Contains(z.ZoneId)).ToArray();
             var h=Sum(ds.Select(z=>z.HeatingDemand));var c=Sum(ds.Select(z=>z.CoolingDemand));
             var subset=demand with {Zones=ds,HeatingDemand=h,CoolingDemand=c,
@@ -103,6 +119,13 @@ public static class H5058MonthlyOwnerCooling
                 f.MonthlyCoolingEnergyDemand};
             Need(vectors.All(Valid),"invalid final vector: "+group.Key);
             var machine=receipt.Generation.Machines.Single();
+            Need(!receipt.Diagnostics.Any(x=>x.Code=="EAW-H5058-EQ19-25-003" || x.Code=="EAW-H5058-EQ26-31-001" ||
+                x.Code=="EAW-H5058-EQ32-60-001") && machine.EnergyEfficiencyRatio is >0 &&
+                double.IsFinite(machine.EnergyEfficiencyRatio.Value) && double.IsFinite(machine.PartLoadFactor) && machine.PartLoadFactor>0 &&
+                machine.HeatRejectionPartLoadFactor is >0 && double.IsFinite(machine.HeatRejectionPartLoadFactor.Value),
+                "open machine, rejection or pump selector: "+group.Key);
+            if(machineInput.DeclaredEnergyEfficiencyRatio is double requestedEer)
+                Need(Close(requestedEer,machine.EnergyEfficiencyRatio.Value),"declared machine EER not used: "+group.Key);
             for(int m=0;m<12;m++)
             {
                 var load=receipt.Branches.Sum(x=>x.Ledger.TotalGeneratorUsefulCooling[m]);
