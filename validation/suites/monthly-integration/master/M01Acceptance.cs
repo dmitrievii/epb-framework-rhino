@@ -82,9 +82,21 @@ public static class MasterM01Acceptance
         // Inspect both independent native component calculations on the exact
         // ordinary EPB Model request, even while strict six-state acceptance is held.
         // This is the same PrepareNativeRequest and Calculate used by the component.
-        var prepare=typeof(AustrianEnergyAssessmentCoordinator).GetMethod("PrepareNativeRequest",
-            BindingFlags.Static|BindingFlags.NonPublic)??throw new InvalidOperationException("Missing ordinary request boundary");
-        var request=(EawCalculationRequest)(prepare.Invoke(null,new object[]{m})??throw new InvalidOperationException("Missing native request"));
+        var prepare=typeof(EnergyAssessmentWorker).GetMethod("PrepareNativeRequest",
+            BindingFlags.Static|BindingFlags.NonPublic,null,new[]{typeof(EawModel)},null)
+            ??throw new InvalidOperationException("Missing EnergyAssessmentWorker.PrepareNativeRequest(EawModel) boundary");
+        EawCalculationRequest request;
+        try
+        {
+            request=(EawCalculationRequest)(prepare.Invoke(null,new object[]{m})??throw new InvalidOperationException("Missing native request"));
+        }
+        catch(TargetInvocationException ex) when(ex.InnerException is not null)
+        {
+            // Preserve the actual production request failure in CI evidence.
+            Save(directory,"M01-native-request-failure",new{Status="REQUEST_PREPARATION_FAILED",Exception=ex.InnerException.ToString()});
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+            throw;
+        }
         Need(request.CommonMonthlyHeatingSource?.ModelFingerprint==m.ValueFingerprint,"common monthly model fingerprint");
         var componentRuns=new List<EawOrchestrationResult>();
         foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
