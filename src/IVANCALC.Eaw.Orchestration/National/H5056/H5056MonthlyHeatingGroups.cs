@@ -60,6 +60,9 @@ internal static class H5056MonthlyHeatingGroups
         Need(allAir.All(a=>a.State==state&&Text(a.SourceReceiptId)&&a.Definition.SharedFanOwner is not null),
             "missing or cross-state air receipt");
         // No single AHU is split across distinct generator settlements in this restricted scope.
+        Need(links.Where(x=>x.Link.Use==R.Service.AirHeating).GroupBy(x=>x.Link.OwnerId,StringComparer.Ordinal)
+            .All(g=>g.Select(x=>x.Link.GeneratorId).Distinct(StringComparer.Ordinal).Count()==1),
+            "one physical AHU cannot span multiple heating generators in this scope");
         Need(allAir.GroupBy(a=>a.Definition.SharedFanOwner!.OwnerKey,StringComparer.Ordinal).All(g=>
             g.Select(a=>a.Result.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()==g.Count()&&
             g.All(a=>a.Definition.SharedFanOwner!.ZoneIds.ToHashSet(StringComparer.Ordinal)
@@ -67,7 +70,7 @@ internal static class H5056MonthlyHeatingGroups
         var requests=new List<R.Request>();
         var receipts=new List<GroupReceipt>();
         // Phase 1: calculate upstream before binding the exact generator requests.
-        var prepared=new List<(U.Source Source,U.Receipt Upstream,G.AirInlet[] Air,string[] Owners)>();
+        var prepared=new List<(G.Source Source,U.Receipt Upstream,G.AirInlet[] Air,string[] Owners)>();
         foreach(var i in inputs.OrderBy(i=>i.Installation.GeneratorId,StringComparer.Ordinal))
         {
             var id=i.Installation.GeneratorId;
