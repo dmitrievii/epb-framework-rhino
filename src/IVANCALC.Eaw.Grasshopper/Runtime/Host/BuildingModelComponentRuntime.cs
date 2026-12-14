@@ -3,6 +3,7 @@ using Grasshopper.Kernel;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Orchestration;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.Climate;
@@ -1357,11 +1358,47 @@ public static class BuildingModelComponentRuntime
                     existing.GeneratorId!=identity.GeneratorId || existing.ZoneId!=zone || existing.Kind!=identity.Kind ||
                     existing.Carrier!=identity.Carrier || !existing.ServesHeating || existing.ServesDhw))
                     throw new InvalidOperationException("Competing installed common heating identity "+zone.Value);
+                var classification=cls with{NominalPowerKilowatts=kw,AutomaticNominalPower=false};
+                if(n.BoilerInstallation is {} installation)
+                {
+                    if(cls.BoilerInstallation is not null&&cls.BoilerInstallation!=installation)
+                        throw new InvalidOperationException("Competing common boiler installation "+zone.Value);
+                    classification=classification with{BoilerInstallation=installation};
+                    _=installation.Validate(classification);
+                }
+                var distribution=d.HeatingDistributionAuthoring;
+                if(n.CircuitControlMode is {} mode)
+                {
+                    if(distribution is null||distribution.CircuitControlMode is {} oldMode&&oldMode!=mode)
+                        throw new InvalidOperationException("Competing common heating circuit control "+zone.Value);
+                    distribution=(distribution with{CircuitControlMode=mode}).Validate();
+                }
                 rows[index]=d with{NativeGeneratorIdentity=d.NativeGeneratorIdentity??identity,
-                    GeneratorClassification=cls with{NominalPowerKilowatts=kw,AutomaticNominalPower=false}};
+                    GeneratorClassification=classification,HeatingDistributionAuthoring=distribution};
             }
         }
         return rows;
+    }
+
+    /// <summary>Transport the exact existing common network into the national
+    /// request. Missing installed facts remain a HOLD, not a normative default.</summary>
+    public static H5056CommonMonthlyHeatingSource? BindDeclaredCommonMonthlySource(
+        EawBuildingSystems? systems,EawTechnicalSystemModel? graph,string modelFingerprint)
+    {
+        var declarations=systems?.PhysicalProfileSources?.Air?.Where(a=>a.ActiveSections?.HeatingNetwork is not null)
+            .Select(a=>a.ActiveSections!.HeatingNetwork!).ToArray();
+        if(declarations is null||declarations.Length==0)return null;
+        if(systems is null||graph is null||declarations.Length!=1||string.IsNullOrWhiteSpace(modelFingerprint))
+            throw new InvalidOperationException("One explicit common heating network and model identity required");
+        CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph,systems);
+        var n=declarations[0];
+        if(n.BoilerInstallation is null||n.YearRoundAvailable!=true||n.CircuitControlMode!=H5056HeatingCircuitControlMode.Sliding||
+            n.MainMetres<=0||n.RiserMetres<=0)
+            throw new InvalidOperationException("Common monthly heating requires explicit boiler installation, year-round availability and sliding main/riser control");
+        return new H5056CommonMonthlyHeatingSource(modelFingerprint,n.GeneratorId,n.PlantId,n.PumpId,n.PumpRatedKw,
+            n.MainMetres,n.RiserMetres,n.Destinations.Select(d=>new H5056CommonMonthlyHeatingSource.Destination(
+                new ZoneId(d.ZoneId),d.CircuitId,d.LocalBranchMetres,d.MainFraction,d.RiserFraction,d.PumpRecoveryFraction)).ToArray(),
+            n.OperationAuthority,n.YearRoundAvailable.Value,"ZONE_MANAGER:COMMON_MONTHLY_HEATING:"+n.PlantId);
     }
 
     private static IReadOnlyList<H5057RltDefinition> BindCommonSteamCharacteristics(

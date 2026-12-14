@@ -14,6 +14,20 @@ using Steam=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedElectricSteam;
 
 namespace IVANCALC.Eaw.Orchestration;
 
+/// <summary>Frozen transport of the existing ordinary common heating network.
+/// No monthly demand, operating hours, pump energy or source-closure flags.
+/// The generator classification and zone definitions are independently bound
+/// to the same installed source by the host.</summary>
+public sealed record H5056CommonMonthlyHeatingSource(string ModelFingerprint,string GeneratorId,
+    string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
+    IReadOnlyList<H5056CommonMonthlyHeatingSource.Destination> Destinations,
+    string OperationAuthority,bool YearRoundAvailable,string SourceId)
+{
+    public sealed record Destination(ZoneId ZoneId,string CircuitId,double LocalMetres,
+        double MainFraction,double RiserFraction,double PumpFraction);
+}
+
+
 /// <summary>Graph-bound numerical settlement of the existing source-open, heating-only
 /// standard gas boiler operator. Each generator is evaluated once, independently of
 /// the number of AHUs. Explicit conditioned sliding network optional; separate DHW
@@ -231,6 +245,91 @@ internal static class H5056MonthlyHeatingGroups
             steam.All(s=>s.SourceInputsClosed),"native component source verification incomplete");
         return BuildR2(heating,water,steam,inputs.SelectMany(i=>i.Thermal).ToArray(),
             actual.ToDictionary(z=>z.Zone.Id,z=>z.Demand.HeatingDemand),true);
+    }
+
+    /// <summary>Build the native shared heating input from this calculated state
+    /// and the ordinary, frozen physical network. No synthetic thermal vectors
+    /// or caller-provided generator inlets. The existing R2 operator calculates
+    /// the once-only gas, DHW, steam and heating-period fan component ledger.</summary>
+    internal static R2Receipt CalculateR2FromCalculatedState(EawOrchestrationResult state,
+        IUsageProfileService profiles,H5050ScenarioKind scenario)
+    {
+        var request=state.Request;
+        var physical=request.CommonMonthlyHeatingSource??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing ordinary common heating source");
+        var graph=request.GroupedCanonicalGraph??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing canonical graph");
+        var project=state.EffectiveProject;
+        var climate=state.Climate??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing calculated climate");
+        var demand=state.MonthlyDemand??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing native demand");
+        var periods=state.H5056HeatingPeriods??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing calculated heating periods");
+        var pre=state.H5056DhwPreBalance??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing DHW prebalance");
+        var transmission=state.Transmission??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing transmission");
+        var ventilation=state.Ventilation??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing ventilation conductance");
+        var air=state.H5057Rlt??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing H5057 result");
+        var owners=state.AhuMonthlyHandoff??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing physical air owner handoff");
+        var defs=H5057OwnerMonthlyHandoff.DefinitionsForCalculatedState(state);
+        Need(state.Exception is null&&state.H5050FinalEnergy is null&&state.H5056HeatingDhw is null&&
+            state.H5058Cooling is null&&request.ClimateOverride is null&&request.MonthlyEnergyNeedOverride is null&&
+            scenario is (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)&&
+            request.ClimateBasis==climate.Basis&&demand.ClimateBasis==climate.Basis&&owners.Climate==climate.Basis&&
+            owners.SourceClosed&&owners.Owners.All(o=>o.HeatingGeneratorId==physical.GeneratorId)&&
+            periods.ExecutableHeatingPeriodClosed&&pre.IsCalculated&&physical.YearRoundAvailable&&
+            physical.OperationAuthority=="CALCULATED_H5056_HEATING_PERIOD"&&Text(physical.SourceId)&&Text(physical.ModelFingerprint),
+            "actual native common heating state, source identity and operating authority required");
+        var fingerprint=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(climate)));
+        var scope=R.Scope.ForCalculatedState(scenario,climate.Basis,physical.ModelFingerprint,fingerprint);
+        var ids=project.UseZones.Select(z=>z.Id).ToHashSet();
+        Need(ids.Count==project.UseZones.Count&&physical.Destinations.Count==ids.Count&&
+            physical.Destinations.Select(d=>d.ZoneId).ToHashSet().SetEquals(ids)&&
+            physical.Destinations.Select(d=>d.CircuitId).Distinct(StringComparer.Ordinal).Count()==ids.Count&&
+            request.HeatingDhwDefinitions.Count==ids.Count&&request.HeatingDhwDefinitions.Select(d=>d.ZoneId).ToHashSet().SetEquals(ids)&&
+            pre.Zones.Count==ids.Count&&pre.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),
+            "complete exact common heat/DHW zone roster");
+        var rows=project.UseZones.Select(zone=>new H5056NativeNwgUpstream.ZoneInput(zone,zone.ResolveUsageProfile(profiles),
+            request.HeatingDhwDefinitions.Single(d=>d.ZoneId==zone.Id),pre.Zones.Single(z=>z.ZoneId==zone.Id),
+            demand.Zones.Single(z=>z.ZoneId==zone.Id),periods.Zones.Single(z=>z.ZoneId==zone.Id),
+            transmission.Zones.Single(z=>z.ZoneId==zone.Id).TotalTransmissionConductanceHeatingWattsPerKelvin,
+            ventilation.Zones.Single(z=>z.ZoneId==zone.Id).TotalConductanceHeating,
+            air.Zones.Single(z=>z.ZoneId==zone.Id),defs.Single(d=>d.VentilationId==air.Zones.Single(z=>z.ZoneId==zone.Id).VentilationId))).ToArray();
+        var cls=rows[0].Definition.GeneratorClassification??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing physical boiler classification");
+        Need(cls.BoilerInstallation is not null&&cls.ConstructionYear.HasValue&&cls.NominalPowerKilowatts is >0&&
+            rows.All(z=>z.Definition.GeneratorClassification==cls&&z.Definition.NativeGeneratorIdentity is {} n&&
+                n.GeneratorId==physical.GeneratorId&&n.SystemId==physical.PlantId&&n.ZoneId==z.Zone.Id&&n.ServesHeating&&!n.ServesDhw),
+            "exact common boiler identity, nameplate and authored installation required");
+        _=cls.BoilerInstallation!.Validate(cls);
+        var distribution=H5056ResolvedHeatingEquipment.Distribution(rows[0].Definition);
+        var network=new S.Network(physical.PlantId,physical.PumpId,physical.SourceId,distribution,
+            physical.MainMetres,physical.RiserMetres,climate.NormalOutdoorTemperatureCelsius,physical.PumpRatedKw,true,
+            rows.Select(z=>{
+                var branch=physical.Destinations.Single(b=>b.ZoneId==z.Zone.Id);
+                return new S.Branch(z.Definition.NativeGeneratorIdentity!,branch.CircuitId,
+                    H5056ResolvedHeatingEquipment.Emission(z.Definition),branch.LocalMetres,branch.MainFraction,
+                    branch.RiserFraction,branch.PumpFraction,z.TransmissionWattsPerKelvin,z.Ventilation,z.PreBalance,
+                    physical.SourceId+":"+branch.CircuitId);
+            }).ToArray())
+        {
+            OwnerKind=S.NetworkOwnerKind.Plant,
+            BoilerAvailability=new S.BoilerOperation(new double[]{31,28,31,30,31,30,31,31,30,31,30,31},24,physical.SourceId)
+        };
+        var thermal=rows.Select(z=>new U.ZoneInput(z.Period,z.Zone.ConditionedGrossFloorAreaSquareMetres,
+            z.PreBalance.ReferenceFloorAreaSquareMetres,z.Profile.HeatingSetpointCelsius,z.Profile.DailyHeatingHours)).ToArray();
+        var airBranches=rows.Select(z=>new AirBranch(scope,"H5057:"+scope.ModelFingerprint+":"+z.Rlt!.VentilationId.Value,
+            z.Rlt!,z.RltDefinition!)).ToArray();
+        var installation=new U.DeferredSource(owners.Owners.OrderBy(o=>o.AhuId,StringComparer.Ordinal).First().AhuId,
+            physical.GeneratorId,cls,Array.Empty<U.CircuitDeclaration>(),physical.YearRoundAvailable,physical.SourceId);
+        var local=rows.Select(z=>{
+            var id=z.Definition.DhwTopology?.GeneratorPhysicalId??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing independent DHW device");
+            var circuit=graph.Circuits.Single(c=>c.Services==EawTechnicalService.DomesticHotWater&&
+                c.ScopeReferenceId==id&&c.DetailedModelId==z.Zone.Id.Value);
+            return new D.Input(z.Zone,z.Profile,z.Definition,z.PreBalance.ReferenceFloorAreaSquareMetres,
+                new D.Device(z.Zone.Id,id,circuit.Id,z.Definition.DhwTopology!.SourceId));
+        }).ToArray();
+        var result=CalculateR2(scope,graph,new[]{new Input(scope,installation,thermal,airBranches)
+            {SlidingNetwork=network,CalculatedThermal=new S.CalculatedBoundary(climate,rows)}},local,air);
+        Need(result.NativeInputsVerified&&result.Heating.Inlets.State==scope&&result.Heating.Groups.Count==1&&
+            result.Heating.Groups[0].GeneratorId==physical.GeneratorId&&result.Dhw.Count==ids.Count,
+            "native grouped heating component receipt incomplete");
+        return result;
     }
 
     // Explicit nonposting operator harness, never accepts a source-closed air

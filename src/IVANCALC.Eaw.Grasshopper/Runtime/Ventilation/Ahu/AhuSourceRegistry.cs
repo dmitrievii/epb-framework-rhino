@@ -26,7 +26,15 @@ public static class AhuSourceRegistry
         H5058HeatRejectionKind HeatRejectionKind,H5058CoolingOperatingTimeKind Availability);
     public sealed record HeatingDestination(string ZoneId,string CircuitId,double LocalBranchMetres,double MainFraction,double RiserFraction,double PumpRecoveryFraction);
     public sealed record CommonHeatingNetwork(string GeneratorId,string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
-        IReadOnlyList<HeatingDestination> Destinations,string OperationAuthority);
+        IReadOnlyList<HeatingDestination> Destinations,string OperationAuthority)
+    {
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056PhysicalBoilerInstallation? BoilerInstallation {get;init;}
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public bool? YearRoundAvailable {get;init;}
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingCircuitControlMode? CircuitControlMode {get;init;}
+    }
     public sealed record CommonCoolingPump(string GeneratorId,string PlantId,string PumpId);
     public sealed record ElectricSteamSection(double TargetHumidityKgKg,double FeedWaterCelsius,double MaximumWaterKgH,double ElectricalKw);
     public sealed record Sections([property:JsonRequired] HeatingSection Heating,[property:JsonRequired] CoolingSection Cooling)

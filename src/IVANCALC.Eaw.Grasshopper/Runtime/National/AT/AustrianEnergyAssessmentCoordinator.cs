@@ -1937,6 +1937,8 @@ public static class EnergyAssessmentWorker
           OrdinaryDistrictEvidence=model.OrdinaryDistrictEvidence?.Freeze(),
           GroupedCanonicalGraph=model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,
           GroupedNwgNetworkEvidence=model.CanonicalH505xNumericalAdapter?.GroupedNwgNetworkEvidence,
+          CommonMonthlyHeatingSource=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(model.Systems,
+              model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,model.ValueFingerprint),
           NativeR13HvacGraph=model.HvacGraph,
           NativeR13HvacSourceYears=r14GraphSources,
           NativeSharedThermalServicePlansByClimate=r14PhysicalPlans,

@@ -19,6 +19,9 @@ public sealed record EawCalculationRequest
     /// <summary>Internal explicit local-network evidence. No inference from physical hourly pump usage.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056CanonicalNwgNetwork.ExecutionEvidence? GroupedNwgNetworkEvidence {get;init;}
+    /// <summary>Frozen actual grouped CAV heating source; no independent energy input.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056CommonMonthlyHeatingSource? CommonMonthlyHeatingSource {get;init;}
 
 
     /// <summary>Source-authored common pipe destinations, exchanger rating and district carrier.

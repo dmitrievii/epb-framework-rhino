@@ -67,7 +67,7 @@ public static class H5057OwnerMonthlyHandoff
 
     /// <summary>Downstream uses the bound definitions, not an edited request
     /// or a source-open authoring projection. Recheck exact state identity.</summary>
-    internal static IReadOnlyList<H5057RltDefinition> DefinitionsForCalculatedState(EawOrchestrationResult state)
+    public static IReadOnlyList<H5057RltDefinition> DefinitionsForCalculatedState(EawOrchestrationResult state)
     {
         var request=state.Request;
         if(!request.RltDefinitions.Any(d=>d.SharedFanOwner is not null))return request.RltDefinitions;

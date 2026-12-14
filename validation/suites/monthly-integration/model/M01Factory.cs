@@ -154,7 +154,14 @@ Edit(manager,"SetNativeCo2ZoneInventory",string.Join(";",ids.Select(z=>z+"|150|1
 var heater=new H5057AirHeatingDefinition(H5057AirHeatingTopology.CentralOutdoorAirIndirect,H5057AirDistributionLossKind.InsideConditionedZone,1,.95,SourceInputsClosed:true,SourceNote:source+": explicit inside-zone duct/transfer classification");
 var roomPaths=cold.CanonicalTechnicalSystems!.Topology.Paths.Where(p=>p.Service==EawTechnicalService.SpaceHeating).ToArray();
 var heatNetwork=new Roster.CommonHeatingNetwork(hId,hId+":PLANT",hId+":COMMON-HEATING-PUMP",.10,16,4,
-    ids.Select(z=>new Roster.HeatingDestination(z,roomPaths.Single(p=>p.ZoneId.Value==z).CircuitIds.Single(),5,.25,.25,.25)).ToArray(),"CALCULATED_H5056_HEATING_PERIOD");
+    ids.Select(z=>new Roster.HeatingDestination(z,roomPaths.Single(p=>p.ZoneId.Value==z).CircuitIds.Single(),5,.25,.25,.25)).ToArray(),"CALCULATED_H5056_HEATING_PERIOD")
+    {
+        // Explicit new synthetic test-equipment choices, not normative defaults
+        // or inferred measurements of an existing boiler.
+        BoilerInstallation=new H5056PhysicalBoilerInstallation(H5056BoilerPlacement.Unconditioned,false,
+            H5056AuxiliaryBurnerFanType.GasOrOil,H5056AuxiliaryComponentAge.From2004,source+":declared synthetic boiler installation"),
+        YearRoundAvailable=true,CircuitControlMode=H5056HeatingCircuitControlMode.Sliding
+    };
 var coldPump=new Roster.CommonCoolingPump(cId,cId+":PLANT",cId+":COMMON-RLT-PUMP");
 // Distinct physical and normative calendars; no H5056 dHeiz or normative humidity closure assumed.
 var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{NormativeAirHeating=heater,ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008)){ElectricSteam=new(.008,15,5,6),CoolingCatalog=a.AhuId=="AHU-A"?new(cId,H5058Refrigerant.R407C,H5058CompressorKind.PistonScroll,H5058CoolingWaterTemperaturePair.C40_45,H5058ChilledWaterTemperaturePair.C6_0,H5058PartLoadControlKind.PistonScrollMultistageII,H5058CoolingWaterOperationKind.ConstantDry,H5058HeatRejectionKind.Dry,H5058CoolingOperatingTimeKind.YearRound):null,HeatingNetwork=a.AhuId=="AHU-A"?heatNetwork:null,CoolingPump=a.AhuId=="AHU-A"?coldPump:null}}).ToArray());
@@ -249,6 +256,14 @@ if(requireLocalDhw)
     Check(bound.Count==4&&bound.All(d=>d.NativeGeneratorIdentity is {ServesHeating:true,ServesDhw:false} h&&
         h.SystemId==heatNetwork.PlantId&&h.GeneratorId==hId&&d.GeneratorClassification is {NominalPowerKilowatts:20,AutomaticNominalPower:false}&&
         d.DhwTopology?.LossInput.DistributionAndRiserApplicable==false),"actual common boiler ID and nameplate plus independent DHW boundary");
+    var commonHeating=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(systems,graph.CanonicalModel,plan.ValueFingerprint)
+        ??throw new InvalidOperationException("Missing ordinary common monthly heating source");
+    Check(commonHeating.ModelFingerprint==plan.ValueFingerprint&&commonHeating.GeneratorId==hId&&commonHeating.PlantId==heatNetwork.PlantId&&
+        commonHeating.PumpId==heatNetwork.PumpId&&commonHeating.YearRoundAvailable&&commonHeating.Destinations.Count==4&&
+        bound.All(d=>d.GeneratorClassification?.BoilerInstallation==heatNetwork.BoilerInstallation&&
+            d.HeatingDistributionAuthoring?.CircuitControlMode==H5056HeatingCircuitControlMode.Sliding),
+        "ordinary common heating request transports explicit boiler installation and sliding control");
+    Save("M01-R2-common-heating-request",new{Status="ACTUAL_AUTHORED_NETWORK_TRANSPORT_NOT_CALCULATED",Source=commonHeating,Definitions=bound});
     var repository=new At2025ClimateDataRepository();
     var profilesService=new At2025UsageProfileService(repository);
     var climateService=new At2025ClimateService(repository);
