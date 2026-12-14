@@ -19,9 +19,9 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
 {
     public sealed record State(H5050ScenarioKind Scenario,string Status,string? PlantAuthority,H5050ScenarioResult? PublishedEnergy,IReadOnlyList<double>? HebOnly,H5050ScenarioResult? EquipmentOnly,H5050ScenarioResult? ApReporting,H5050ScenarioResult? PhysicalCandidate,IReadOnlyList<string> Holds)
     {
-        public bool SourceClosed=>PublishedEnergy?.IsComplete==true;
+        public bool SourceClosed=>MonthlyResultAdmitted&&PublishedEnergy?.IsComplete==true;
         // Admission to ordinary MONTHLY result publication is not statutory certification.
-        public bool MonthlyResultAdmitted=>PublishedEnergy is not null;
+        public bool MonthlyResultAdmitted=>PublishedEnergy is not null&&PublishedEnergy.Scenario==Scenario&&Enum.IsDefined(Scenario);
         public string MethodologyAdmission=>!MonthlyResultAdmitted?"NOT_PUBLISHED":Holds.Any(x=>x.StartsWith("REF16C_HF1_VVS_CAPACITY_LIMIT:",StringComparison.Ordinal))?"ENGINEERING_VVS_CAPACITY_LIMITED":Status switch
         {
             "AP_VALIDATED_METHOD_ACCOUNTING"=>"HISTORICALLY_VALIDATED_ACCOUNTING",
@@ -64,8 +64,12 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
     }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ProductionRequirementBinding? RkRequirement {get;init;}
-    public bool AllSixPublished=>States.Count==6&&States.All(x=>x.PublishedEnergy is not null);
-    public bool AllSixSourceClosed=>States.Count==6&&States.All(x=>x.SourceClosed);
+    // Count alone is insufficient: duplicate/missing state keys must never appear
+    // as a complete six-state assessment, even if each contains an energy ledger.
+    private bool ExactScenarioRoster=>States.Count==6&&
+        States.Select(x=>x.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>());
+    public bool AllSixPublished=>ExactScenarioRoster&&States.All(x=>x.MonthlyResultAdmitted);
+    public bool AllSixSourceClosed=>ExactScenarioRoster&&States.All(x=>x.SourceClosed);
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
         if(run.IndependentMonthlyPlantSettlement is {} groups)return H5056IndependentMonthlyPlantGroups.Report(new[]{groups});

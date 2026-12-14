@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
@@ -13,7 +14,28 @@ namespace IVANCALC.Eaw.Orchestration;
 internal static class H505xMonthlyGeneratorRequests
 {
     internal enum Service { SpaceHeating, AirHeating, DomesticHotWater, StaticCooling, AirCooling }
-    internal sealed record Scope(H5050ScenarioKind Scenario, string ModelFingerprint);
+    internal sealed record Scope(H5050ScenarioKind Scenario, string ModelFingerprint)
+    {
+        // Legacy/operator-level scopes remain valid for nonposting fixtures. The
+        // live integration path must bind the actual state-specific climate
+        // fingerprint, not the label RK/SK or an arbitrary fixture token.
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        internal string? ClimateSourceFingerprint { get; private init; }
+
+        internal static Scope ForCalculatedState(H5050ScenarioKind scenario, ClimateBasis climate,
+            string modelFingerprint, string climateSourceFingerprint)
+        {
+            Need(Enum.IsDefined(scenario)&&Enum.IsDefined(climate)&&Text(modelFingerprint)&&Text(climateSourceFingerprint),
+                "calculated state requires model and climate fingerprints");
+            var expected=scenario is H5050ScenarioKind.RealReferenceClimate or
+                H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.AllowableReferenceClimate
+                ? ClimateBasis.Reference : ClimateBasis.Site;
+            Need(climate==expected,"scenario and calculated climate disagree");
+            return new Scope(scenario,modelFingerprint){ClimateSourceFingerprint=climateSourceFingerprint};
+        }
+
+        internal bool HasCalculatedClimate=>Text(ClimateSourceFingerprint);
+    }
     internal sealed record Connection(string RequestId, string OwnerId, string GeneratorId, Service Use);
     internal sealed record Request(Scope State, Connection Link, MonthlyValues<EnergyKWh> GeneratorInlet,
         string SourceReceiptId, bool SourceInputsClosed);
