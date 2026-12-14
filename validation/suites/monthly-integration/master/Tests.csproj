@@ -2,4 +2,12 @@
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <Import Project="../../ManagedReferences.props" />
   <ItemGroup><Compile Include="../../../../src/IVANCALC.Eaw.Orchestration/National/CrossStandard/H505xMonthlyGeneratorRequests.cs" Link="H505xMonthlyGeneratorRequests.cs" /></ItemGroup>
+  <!-- Link the Model-owned ordinary recipe only when it has been delivered.
+       No fixture duplication and no synthetic request path. -->
+  <PropertyGroup Condition="Exists('../model/M01Factory.cs')">
+    <DefineConstants>$(DefineConstants);M01_FACTORY_AVAILABLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('../model/M01Factory.cs')">
+    <Compile Include="../model/M01Factory.cs" Link="M01Factory.cs" />
+  </ItemGroup>
 </Project>

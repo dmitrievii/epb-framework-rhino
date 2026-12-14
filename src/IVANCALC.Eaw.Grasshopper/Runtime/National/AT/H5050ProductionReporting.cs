@@ -52,11 +52,24 @@ public static class H5050ProductionReporting
         }
         return metrics;
     }
+    private static void ValidateRoster(H5050SixStateProductionReceipt receipt)
+    {
+        if(receipt.States.Count!=Order.Count||!receipt.States.Select(x=>x.Scenario).ToHashSet().SetEquals(Order))
+            throw new InvalidOperationException("Six-state reporting: missing, duplicate or unknown scenario");
+        foreach(var state in receipt.States)
+        {
+            if((state.PublishedEnergy is not null&&!state.MonthlyResultAdmitted)||
+                new[]{state.ApReporting,state.EquipmentOnly,state.PhysicalCandidate,state.OverCapacityAccountingCandidate}
+                    .Any(x=>x is not null&&x.Scenario!=state.Scenario))
+                throw new InvalidOperationException("Six-state reporting: mismatched energy identity "+state.Scenario);
+        }
+    }
     public static EawScenarioResultData? Select(EawCalculationResultData data,H5050ScenarioKind kind)
     {
         var mapped=data.Scenarios.SingleOrDefault(x=>x.CoreScenario==kind);
         var receipt=data.SixStateProduction;
         if(receipt is null)return mapped; // frozen legacy/other calculation mode
+        ValidateRoster(receipt);
         // A present six-state receipt is authoritative, including its HOLDs. A missing
         // state or mismatched ledger must not silently fall back to a legacy mapped row.
         var state=receipt.States.SingleOrDefault(x=>x.Scenario==kind)
@@ -92,6 +105,7 @@ public static class H5050ProductionReporting
     public static Report? Build(EawCalculationResultData data)
     {
         var receipt=data.SixStateProduction;if(receipt is null)return null;
+        ValidateRoster(receipt);
         var rows=new List<Row>();var candidates=new List<Row>();
         foreach(var kind in Order)
         {

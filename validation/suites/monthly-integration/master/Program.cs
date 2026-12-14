@@ -24,7 +24,7 @@ using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
 using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
-if(args.Length!=2)throw new ArgumentException("Expected repository root and output directory.");
+if(args.Length<2||args.Length>3||(args.Length==3&&args[2]!="--require-m01"))throw new ArgumentException("Expected repository root, output directory and optional --require-m01.");
 Directory.CreateDirectory(args[1]);
 var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
 int checks=0;
@@ -96,6 +96,12 @@ Check(!noEnergy.MonthlyResultAdmitted&&!noEnergy.SourceClosed,"missing energy is
 Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}},rows[0].Scenario),"Results/Export rejects wrong state ledger");
 Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=rows.Skip(1).ToArray()}},rows[0].Scenario),"Results/Export cannot fall back to a missing receipt state");
 Hold(()=>MasterM01Acceptance.Run(model,Path.Combine(args[1],"wrong-model-negative")),"ordinary two-zone control is not admitted as M01");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=duplicate},rows[1].Scenario),"Results/Export rejects duplicate unrelated state");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=rows.Take(5).ToArray()}},rows[0].Scenario),"Results/Export rejects incomplete roster even for a present state");
+var badCandidate=rows[0] with{PhysicalCandidate=rows[1].PublishedEnergy};
+Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt with{States=new[]{badCandidate}.Concat(rows.Skip(1)).ToArray()}}),"Results/Export rejects mismatched separate candidate");
+var extra=rows[0] with{Scenario=(H5050ScenarioKind)999};
+Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt with{States=rows.Append(extra).ToArray()}}),"Results/Export rejects extraneous scenario");
 
 var comparative=rows[0] with{PublishedEnergy=rows[0].PublishedEnergy! with{IsComplete=false}};
 Check(comparative.MonthlyResultAdmitted&&!comparative.SourceClosed,"comparative energy never source closed");
@@ -116,7 +122,29 @@ Hold(()=>R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,Clima
 Check(!new R.Scope(H5050ScenarioKind.RealReferenceClimate,"typed-fixture").HasCalculatedClimate,"legacy fixture scope not live calculated climate");
 File.WriteAllText(Path.Combine(args[1],"control-six-state.json"),JsonSerializer.Serialize(new{Status="ORDINARY_CONTROL_NOT_M01",Checks=checks,MaxEebCarrierResidualKwh=maxResidual,receipt.AllSixPublished,receipt.AllSixSourceClosed,States=receipt.States.Select(s=>new{s.Scenario,s.Status,s.SourceClosed,Energy=s.PublishedEnergy})},new JsonSerializerOptions{WriteIndented=true}));
 File.WriteAllText(Path.Combine(args[1],"control-states.csv"),H5050ProductionReporting.StateCsv(report));
-Console.WriteLine($"MASTER CONTROL PASS {checks}/{checks}; M01 NOT RUN");
+Console.WriteLine($"MASTER CONTROL PASS {checks}/{checks}");
+var m01Directory=Path.Combine(args[1],"m01");
+Directory.CreateDirectory(m01Directory);
+void M01Status(string status,string? reason=null)=>File.WriteAllText(Path.Combine(m01Directory,"execution-status.json"),
+    JsonSerializer.Serialize(new{Status=status,Reason=reason,NativeRhino="NOT_RUN"},new JsonSerializerOptions{WriteIndented=true}));
+#if M01_FACTORY_AVAILABLE
+M01Status("STARTED_ORDINARY_M01");
+try
+{
+    var m01=M01Factory.Create(args[0],m01Directory);
+    MasterM01Acceptance.Run(m01,m01Directory);
+    M01Status("PASS_MANAGED_ORDINARY_M01");
+}
+catch(Exception ex)
+{
+    M01Status("FAIL_M01",ex.ToString());
+    throw;
+}
+#else
+M01Status("NOT_RUN_MODEL_FACTORY_MISSING","Model-owned ordinary M01Factory.cs has not been integrated.");
+Console.WriteLine("M01 NOT RUN: model-owned factory missing.");
+if(args.Length==3)throw new InvalidOperationException("M01 ACCEPTANCE HOLD: model-owned factory missing.");
+#endif
 static EawConstructionAssignment BuildConstruction(BuildingModelSnapshot model, EpbSourceReference source)
 {
     var layer = new EpbMaterialLayer("L", "massive", 0.20, new EpbMaterialThermalProperty(0.20, null, source), source)

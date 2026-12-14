@@ -65,7 +65,8 @@ public static class MasterM01Acceptance
             throw new InvalidOperationException("M01 ACCEPTANCE HOLD: no ordinary Calculate result");
         }
         var receipt=data.SixStateProduction;
-        Save(directory,"M01-result",new{data.Status,data.IsComplete,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
+        Save(directory,"M01-result",new{data.Status,data.IsComplete,data.SourceModelFingerprint,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
+        Need(data.SourceModelFingerprint==m.ValueFingerprint,"Calculate result belongs to a different ordinary model");
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete");
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
