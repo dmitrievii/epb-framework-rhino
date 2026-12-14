@@ -96,7 +96,7 @@ Edit(manager,"SetSystemService","Heating","GAS_STANDARD_BOILER");Edit(manager,"S
 _=Solve(manager,"presets");
 foreach(var (key,value) in new[]{("HeatingCurveIndoor",20d),("HeatingCurveOutdoorDesign",-12d),("HeatingCurveLimit",24d),("HeatingExternalPipeAmbient",0d)})Edit(manager,"SetHeatingCircuitNumeric",key,value);
 Edit(manager,"SetHeatingPipeLocation","HeatingDistributionLocation","Conditioned");Edit(manager,"SetHeatingPipeLocation","HeatingRiserLocation","Conditioned");
-Edit(manager,"SetHeatingNumeric","HeatingGeneratorNominal",20d);Edit(manager,"SetHeatingNumeric","HeatingGeneratorMaxAvailable",20d);Edit(manager,"SetHeatingNumeric","HeatingGeneratorEfficiency",.9d);
+Edit(manager,"SetHeatingNumeric","HeatingGeneratorMaxAvailable",20d);Edit(manager,"SetHeatingNumeric","HeatingGeneratorEfficiency",.9d);
 var basePlan=Solve(manager,"heat");Check(!basePlan.IsPlaceholder,"ordinary M01 heating base");
 var hId=basePlan.Systems!.Heating.SelectMany(h=>h.Data!.ResolvedGenerationPlant!.Generators).Single().Id;
 var draft=(NormativeVentilationDraft)Edit(manager,"BuildingAhuDraft")!;
@@ -119,11 +119,15 @@ Check(ProfileBoundaries.Save(ProfileBoundaries.Parse(persisted)!)==persisted,"ph
 Edit(manager,"SetProfileSources",persisted);
 var plan=Solve(manager,"M01-managed-model");
 Check(!plan.IsPlaceholder,"M01 managed ordinary authoring model");
+Check((bool)Edit(manager,"CanEditEquipmentProperty","Generation","HeatingGeneratorNominal")!,"shared physical boiler rating editable");
+Edit(manager,"EditEquipmentProperty","Generation","HeatingGeneratorNominal",20d);
+plan=Solve(manager,"M01-rated-model");
+Check(!plan.IsPlaceholder,"rated M01 ordinary authoring model");
 var systems=plan.Systems!;
 var roster=Roster.ValidateAuthoringResolved(systems,ids)!;
 Check(roster.Branches.Count==2&&roster.Heating.Count==1&&roster.Cooling.Count==1,"two physical AHUs, shared exact heat and cold");
 Check(roster.Cooling[cId].NominalKw==20&&roster.Cooling[cId].Eer==3,"explicit actual chiller rating and EER");
-Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single().RatedThermalPowerKilowatts==20,"explicit actual gas nameplate");
+Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
 var graph=plan.CanonicalTechnicalSystems!;
 Check(graph.Topology.IsTopologicallyResolved&&graph.CanonicalModel.GeneratorUnits.Select(g=>g.Id).ToHashSet().SetEquals(new[]{hId,cId}),"canonical two physical generator identities");
