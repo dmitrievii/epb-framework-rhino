@@ -23,6 +23,7 @@ using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
+using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
 if(args.Length!=2)throw new ArgumentException("Expected repository root and output directory.");
 Directory.CreateDirectory(args[1]);
 var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
@@ -30,7 +31,7 @@ int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
-var n=2;const string profile="WG_1_2";
+var n=2;var profile="WG_1_2";
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);var climate=climateDa.Data[0]!;
     var ids=Enumerable.Range(1,n).Select(i=>$"Z{i}").ToArray();
