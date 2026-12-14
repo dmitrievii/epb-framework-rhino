@@ -127,6 +127,21 @@ public static class MasterM01Acceptance
                 x.Value.Zones.Count==4&&x.Key is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)),
                 "independent four Ref/Zul thermal baselines, no reuse of Actual energy");
             Save(directory,"M01-reference-thermal-"+basis,referenceThermal);
+            Save(directory,"M01-reference-services-"+basis,new{run.CommonMonthlyReferencePair,run.CommonMonthlyAnnualCoolingLimit,run.Diagnostics});
+            var referencePair=run.CommonMonthlyReferencePair??throw new InvalidOperationException("M01 missing reference-ventilation service calculation");
+            Need(referencePair.Count==2&&referencePair.All(e=>!e.IsComplete)&&
+                referencePair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),
+                "independent installed-equipment reference-ventilation comparison RK/SK: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+            foreach(var candidate in referencePair)
+            {
+                VerifyR2ActualServices(candidate.Ledger.Flows);
+                for(int month=0;month<12;month++)
+                    Need(Near(candidate.FinalEnergyDemand[month],candidate.Ledger.Flows.Where(f=>!f.IsExport&&f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month])),
+                        "independent Ref candidate carrier balance "+candidate.Scenario+"/"+(month+1));
+                Console.WriteLine($"PASS Ref installed-equipment comparison {candidate.Scenario}: EEB={candidate.FinalEnergyDemand.AnnualSum:R}");
+            }
+            Need(run.CommonMonthlyAnnualCoolingLimit is {} limit&&Near(limit.DefaultCoolingDemand,50)&&Near(limit.TechnologyFactor,.3)&&Near(limit.SpecificAnnualLimit,19.95),
+                "H5050 Eq82 OFFICE compression annual RK cooling limit");
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,

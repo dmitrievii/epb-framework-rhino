@@ -78,12 +78,18 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 !commonPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate})||
                 run.H5050FinalEnergy is not null)
                 throw new InvalidOperationException("Invalid common monthly Actual candidate pair or premature final posting.");
+            var referencePair=run.CommonMonthlyReferencePair??Array.Empty<H5050ScenarioResult>();
+            if(referencePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))||
+                referencePair.Select(e=>e.Scenario).Distinct().Count()!=referencePair.Count)
+                throw new InvalidOperationException("Invalid common reference-ventilation candidate identity or premature admission.");
             var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
                 var actual=commonPair.SingleOrDefault(e=>e.Scenario==kind);
+                var reference=referencePair.SingleOrDefault(e=>e.Scenario==kind);
                 var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
-                return new State(kind,actual is not null?"EQUIPMENT_ONLY":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
-                    actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:null,
-                    null,null,actual,null,null,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
+                return new State(kind,actual is not null?"EQUIPMENT_ONLY":reference is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
+                    actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?"Installed common equipment / reference-ventilation replay":null,
+                    null,null,actual,null,reference,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
+                        reference is not null?reference.CompletenessNote:
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
                         "Independent reference building and equipment calculation incomplete."}));
             }).ToArray();

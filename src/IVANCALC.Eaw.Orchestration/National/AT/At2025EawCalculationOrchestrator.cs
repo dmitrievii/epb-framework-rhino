@@ -140,6 +140,42 @@ public sealed partial class At2025EawCalculationOrchestrator
             {
                 commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-THERMAL-HOLD",DiagnosticSeverity.Error,ex.Message));
             }
+            // H5050 §7.4.2 / Eq58–67: the reference-ventilation technical
+            // calculation retains the physical usage/gain basis, not the
+            // §7.2.7 residential analogue used above for the HWB target.
+            // Recompute the installed common network under the reference
+            // conductance in both climates. The independent normative DHW
+            // and Zul plant remain separate source gates.
+            var refCandidates=new List<H5050ScenarioResult>();
+            foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var refWork=new MonthlyKernelWork(request with{ClimateBasis=basis,ComparisonReferenceVentilation=true},MonthlyKernelScope.NativeFull,progress);
+                yield return refWork;
+                var refRun=refWork.Read();
+                var expected=basis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate;
+                if(refRun.Exception is not null||refRun.CommonMonthlyReferenceEnergy is not {} refEnergy||refEnergy.Scenario!=expected||refEnergy.IsComplete)
+                {
+                    commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-SERVICE-HOLD",DiagnosticSeverity.Error,
+                        basis+" / "+refRun.Stage+": "+refRun.Exception?.Message+" "+string.Join("; ",refRun.Diagnostics.Select(d=>d.Code+":"+d.Message))));
+                    continue;
+                }
+                refCandidates.Add(refEnergy);
+            }
+            commonSelected.CommonMonthlyReferencePair=Array.AsReadOnly(refCandidates.ToArray());
+            // H5050 §8 Table 3 and Eq82: annual RK cooling requirement,
+            // not a fabricated monthly or SK carrier ledger. M01 has one
+            // compression machine and OFFICE throughout the served roster.
+            var referenceProfiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+            var cold=request.CoolingDefinitions.Single();
+            if(request.Project.UseZones.All(z=>z.IsCooled&&z.ResolveUsageProfile(referenceProfiles).Id==new UsageProfileId("OFFICE"))&&
+                cold.GeneratorMachines is {Count:1}&&cold.SystemKind is (H5058CoolingSystemKind.AirCooledRoomCompression or
+                    H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression))
+            {
+                var factor=OibRl6_2025Requirements.ReferenceCoolingEnergyRatio(OibReferenceCoolingType.Compression);
+                commonSelected.CommonMonthlyAnnualCoolingLimit=new(50,factor,50*1.33*factor,
+                    "H5050-1:2025 §8 Table 3 / Eq82; OFFICE compression, annual RK only");
+            }
             output.Complete(commonSelected);yield break;
         }
         // REF18D HF3: resolve supported automatic defaults in the ordinary MONTHLY
@@ -501,12 +537,12 @@ public sealed partial class At2025EawCalculationOrchestrator
         output.Complete(comparison);
     }
 
-    private static void ValidateNativeCommonMonthlyRequest(EawCalculationRequest request)
+    private static void ValidateNativeCommonMonthlyRequest(EawCalculationRequest request,bool internalReferenceReplay=false)
     {
         if(request.CommonMonthlyHeatingSource is null||request.GroupedCanonicalGraph is null||
             request.GroupedNwgNetworkEvidence is not null||request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding||
             request.StopAfterBuildingDemandStage!=12||request.ClimateOverride is not null||request.MonthlyEnergyNeedOverride is not null||
-            request.ComparisonReferenceVentilation||request.ApNaturalReferenceVentilation||
+            (request.ComparisonReferenceVentilation&&!internalReferenceReplay)||request.ApNaturalReferenceVentilation||
             request.ActualReferenceMethod is not null||request.ReferenceComparisonMethod is not null||
             request.InstalledCatalogInputs is not null||request.InstalledPhysicalSelection is not null||
             request.InstalledAirServiceSelection is not null||request.InstalledT59ApSelection is not null||request.InstalledChpSelection is not null||
@@ -558,7 +594,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null))
                 throw new InvalidOperationException("EAW-SITE-NAT: conflicting climate/comparison authority.");
             EawReferenceCompatibleRequestGuard.Validate(request);
-            if(request.CommonMonthlyHeatingSource is not null)ValidateNativeCommonMonthlyRequest(request);
+            if(request.CommonMonthlyHeatingSource is not null)ValidateNativeCommonMonthlyRequest(request,internalReferenceReplay:true);
             request.ReferenceComparisonMethod?.Validate(request);
             if(request.ReferenceComparisonMethod is {} hpReference && H5056ActualReferenceMethod.IsPhysicalHeatPump(request.HeatingDhwDefinitions.Single()))
             {
@@ -915,7 +951,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.SetModuleStatus(EawNormativeModule.H5057Rlt,EawModuleExecutionState.Completed,
                     "Native synchronized steam CAV air-side component source and physical owner balance verified.");
                 EnterStage("H 5056 common monthly gas, local electric DHW and steam settlement");
-                var scenario=request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate;
+                var scenario=request.ComparisonReferenceVentilation
+                    ?(request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
+                    :(request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);
                 var heating=H5056MonthlyHeatingGroups.CalculateR2FromCalculatedState(outcome,profiles,scenario);
                 outcome.H5056HeatingDhw=heating.Result;
                 outcome.CommonMonthlyHeatingGeneration=heating.Heating.Groups.Select(g=>g.Generation).ToArray();
@@ -936,7 +974,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.Diagnostics.AddRange(cooling.Diagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 outcome.SetModuleStatus(EawNormativeModule.H5058Cooling,EawModuleExecutionState.Partial,
                     "Native common compressor, rejection, pump and cooling-period fan component ledger verified; final state admission remains independent.");
-                EnterStage("H 5050 native Actual carrier settlement");
+                EnterStage(request.ComparisonReferenceVentilation?"H 5050 native reference-ventilation installed-equipment comparison":"H 5050 native Actual carrier settlement");
                 var waterHeat=heating.Result;
                 var bsb=new H5050OperationalElectricityCalculator().Calculate(project,profiles);
                 var carrierDiagnostics=new List<Diagnostic>();
@@ -951,7 +989,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var heb=Vector(m=>waterHeat.Zones.Sum(z=>z.HeatingEnergyDemandKilowattHours[m]));
                 var keb=cooling.Final.MonthlyCoolingEnergyDemand;
                 var lighting=Vector(m=>outcome.H5059Lighting?.Zones.Sum(z=>z.MonthlyLightingEnergyKilowattHours[m])??0);
-                const string candidateNote="Calculated common Actual H5056/H5057/H5058/H5059/BSB carrier accounting; recovery and independent Ref/Zul admission remain open.";
+                var candidateNote=request.ComparisonReferenceVentilation
+                    ?"Reference-ventilation technical comparison on the installed common equipment with physical OFFICE gains; independent normative DHW and Zul equipment not admitted."
+                    :"Calculated common Actual H5056/H5057/H5058/H5059/BSB carrier accounting; recovery and independent Ref/Zul admission remain open.";
                 var energy=new H5050ScenarioCalculator().Calculate(new H5050ScenarioInput(scenario,ledger,heb,keb,lighting,bsb,
                     project.Building.ConditionedGrossFloorAreaSquareMetres,false,candidateNote));
                 static bool CloseEnergy(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-10*Math.Abs(b);
@@ -974,7 +1014,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                         !CloseEnergy(energy.PrimaryEnergyDemand[m],imports.Sum(f=>f.EnergyKilowattHours[m]*H5050ConversionFactorCatalog.Resolve(f.Carrier).PrimaryTotal)))
                         throw new InvalidOperationException($"H5050 common Actual service/carrier conservation failed: {scenario}, month {m+1}");
                 }
-                outcome.CommonMonthlyActualEnergy=energy;
+                if(request.ComparisonReferenceVentilation)outcome.CommonMonthlyReferenceEnergy=energy;
+                else outcome.CommonMonthlyActualEnergy=energy;
                 outcome.Diagnostics.AddRange(carrierDiagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 // Do not call the old exclusive-zone or AP route, or infer
                 // complete H5050 admission from component receipts.

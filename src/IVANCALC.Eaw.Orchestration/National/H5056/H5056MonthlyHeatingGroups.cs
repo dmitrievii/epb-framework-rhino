@@ -279,7 +279,9 @@ internal static class H5056MonthlyHeatingGroups
         var defs=H5057OwnerMonthlyHandoff.DefinitionsForCalculatedState(state);
         Need(state.Exception is null&&state.H5050FinalEnergy is null&&state.H5056HeatingDhw is null&&
             state.H5058Cooling is null&&request.ClimateOverride is null&&request.MonthlyEnergyNeedOverride is null&&
-            scenario is (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)&&
+            scenario==(request.ComparisonReferenceVentilation
+                ?(climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
+                :(climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate))&&
             request.ClimateBasis==climate.Basis&&demand.ClimateBasis==climate.Basis&&owners.Climate==climate.Basis&&
             owners.SourceClosed&&owners.Owners.All(o=>o.HeatingGeneratorId==physical.GeneratorId)&&
             periods.ExecutableHeatingPeriodClosed&&pre.IsCalculated&&physical.YearRoundAvailable&&
