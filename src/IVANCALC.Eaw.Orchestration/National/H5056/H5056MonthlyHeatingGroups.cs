@@ -26,6 +26,7 @@ internal static class H5056MonthlyHeatingGroups
         IReadOnlyList<U.ZoneInput> Thermal,IReadOnlyList<AirBranch> Air)
     {
         public S.Network? SlidingNetwork {get;init;}
+        public S.CalculatedBoundary? CalculatedThermal {get;init;}
     }
     internal sealed record GroupReceipt(string GeneratorId,IReadOnlyList<string> AhuOwnerIds,
         U.Receipt Upstream,G.Receipt Generation,MonthlyValues<EnergyKWh> HeatingPumpRecovery)
@@ -94,6 +95,19 @@ internal static class H5056MonthlyHeatingGroups
                 i.Thermal.Count==zones.Count&&zones.SetEquals(i.Thermal.Select(x=>x.Period.ZoneId))&&
                 i.Thermal.All(x=>x.Period.ClimateBasis==climate)&&i.Air.Count==airs.Length&&
                 (i.SlidingNetwork is null?i.Installation.Circuits.Count==rooms.Length:i.Installation.Circuits.Count==0&&i.SlidingNetwork.Branches.Count==rooms.Length),"room and air generator paths must have the same unique zone roster and climate");
+            Need(i.CalculatedThermal is null||i.SlidingNetwork is not null,"native calculated thermal input requires the physical network");
+            if(i.SlidingNetwork is {} shared)
+            {
+                var generator=graph.GeneratorUnits.Single(x=>x.Id==id);
+                var ratings=generator.Capabilities.Where(c=>c.Services.HasFlag(EawTechnicalService.SpaceHeating)&&c.Services.HasFlag(EawTechnicalService.AirHeating)).ToArray();
+                Need(ratings.Length==1&&ratings[0].NominalOutputKilowatts is double kw&&Near(kw,i.Installation.Generator.NominalPowerKilowatts??double.NaN),"canonical generator rating mismatch");
+                if(shared.OwnerKind==S.NetworkOwnerKind.Plant)
+                {
+                    var plants=graph.Plants.Where(p=>p.Id==shared.CircuitId&&p.GeneratorUnitIds.Count==1&&p.GeneratorUnitIds[0]==id&&p.StorageUnitIds.Count==0).ToArray();
+                    Need(plants.Length==1&&shared.Branches.Select(b=>b.CircuitId).Distinct(StringComparer.Ordinal).Count()==rooms.Length&&
+                        shared.Branches.All(b=>b.Owner.SystemId==plants[0].Id&&plants[0].CircuitIds.Contains(b.CircuitId)),"common pipe physical plant owner/branch roster mismatch");
+                }
+            }
             var owners=airs.Select(x=>x.Link.OwnerId).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
             Need(owners.Contains(i.Installation.AhuOwnerId,StringComparer.Ordinal),"legacy anchor is not a resolved AHU owner");
             foreach(var room in rooms)
@@ -102,7 +116,7 @@ internal static class H5056MonthlyHeatingGroups
                 {
                     var bs=network.Branches.Where(b=>b.Owner.ZoneId==room.Path.ZoneId).ToArray();
                     Need(bs.Length==1&&bs[0].Owner.GeneratorId==id&&room.Path.CircuitIds.ToHashSet(StringComparer.Ordinal)
-                        .SetEquals(new[]{network.CircuitId,bs[0].CircuitId}),"common/branch circuit is not the resolved physical path");
+                        .SetEquals(network.OwnerKind==S.NetworkOwnerKind.Plant?new[]{bs[0].CircuitId}:new[]{network.CircuitId,bs[0].CircuitId}),"common/branch circuit is not the resolved physical path");
                 }
                 else
                 {
@@ -120,9 +134,11 @@ internal static class H5056MonthlyHeatingGroups
                 var b=bs[0];
                 Need(Energy(b.Result.UsefulHeatingConditioning)&&Energy(b.Result.AirHeatingDemandCorrection),
                     "invalid air thermal receipt");
-                var resolved=H5056AirHeatingCalculator.ResolveSharedNonPosting(b.Result,b.Definition);
-                Need(!resolved.SourceClosed&&Energy(resolved.IndirectSupply)&&Energy(resolved.RecoverableLoss)&&
-                    Energy(resolved.TotalLoss),"invalid source-open indirect air heating");
+                var calculated=i.CalculatedThermal is not null;
+                if(calculated)Need(b.Result.SourceInputsClosed&&b.Definition.SourceInputsClosed,"actual native AHU source remains open");
+                var resolved=calculated?H5056AirHeatingCalculator.Resolve(b.Result,b.Definition):H5056AirHeatingCalculator.ResolveSharedNonPosting(b.Result,b.Definition);
+                Need(resolved.SourceClosed==calculated&&Energy(resolved.IndirectSupply)&&Energy(resolved.RecoverableLoss)&&
+                    Energy(resolved.TotalLoss),"invalid indirect air heating source boundary");
                 air.Add(new(row.Path.ZoneId.Value,resolved));
                 requests.Add(new(state,row.Link,resolved.IndirectSupply,b.SourceReceiptId,false));
             }
@@ -132,7 +148,7 @@ internal static class H5056MonthlyHeatingGroups
             G.Source materialized;
             if(i.SlidingNetwork is {} physical)
             {
-                sliding=S.Calculate(installation,physical,i.Thermal,air);
+                sliding=i.CalculatedThermal is {} actual?S.CalculateCalculated(installation,physical,i.Thermal,air,actual):S.Calculate(installation,physical,i.Thermal,air);
                 upstream=sliding.Upstream;materialized=sliding.Generation;
             }
             else
@@ -154,7 +170,7 @@ internal static class H5056MonthlyHeatingGroups
         foreach(var p in prepared)
         {
             var group=plan.Groups.Single(g=>g.GeneratorId==p.Source.GeneratorId);
-            var generation=G.Calculate(p.Source,p.Air);
+            var generation=p.Sliding?.NativeThermalAndAirInputsVerified==true?G.CalculateWithClosedAir(p.Source,p.Air):G.Calculate(p.Source,p.Air);
             var pumpRecovery=V(m=>K.Eq22HeatingPumpRecoveredHeat(generation.LocalAuxiliary[m]));
             for(int m=0;m<12;m++)
             {

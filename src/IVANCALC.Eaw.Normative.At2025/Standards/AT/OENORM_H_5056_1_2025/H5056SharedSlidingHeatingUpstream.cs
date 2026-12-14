@@ -1,4 +1,6 @@
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.Model;
+using A=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NativeNwgUpstream;
 using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 using U=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedHeatingUpstream;
 using G=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedHeatingGeneration;
@@ -18,14 +20,24 @@ public static class H5056SharedSlidingHeatingUpstream
         H5056HeatingEmissionInput Emission,double LengthMetres,double MainFraction,double RiserFraction,
         double PumpFraction,double TransmissionWattsPerKelvin,MonthlyValues<ThermalConductanceWattsPerKelvin> Ventilation,
         H5056ZonePreBalanceResult DhwPreBalance,string SourceId);
+    public enum NetworkOwnerKind { Circuit, Plant }
     public sealed record Network(string CircuitId,string PumpId,string SourceId,H5056HeatingDistributionInput Distribution,
         double MainLengthMetres,double RiserLengthMetres,double NormalOutdoorCelsius,double PumpRatedKw,
-        bool RunsThroughoutHeatingPeriod,IReadOnlyList<Branch> Branches);
+        bool RunsThroughoutHeatingPeriod,IReadOnlyList<Branch> Branches)
+    {
+        // In the ordinary R1 graph the common physical pipe sections belong to
+        // the one plant, while its zone hydronic circuits remain distinct.
+        public NetworkOwnerKind OwnerKind {get;init;}
+        public BoilerOperation? BoilerAvailability {get;init;}
+    }
+    public sealed record BoilerOperation(IReadOnlyList<double> Days,double DailyHours,string SourceId);
+    public sealed record CalculatedBoundary(ClimateResult Climate,IReadOnlyList<A.ZoneInput> Zones);
     public sealed record CommonMonth(int MonthNumber,double HeatingDays,double MeanCircuitCelsius,double MainLoss,double RiserLoss,
         double PumpHours,double PumpAuxiliary,double PumpRecovery);
     public sealed record Receipt(Network Physical,U.Receipt Upstream,G.Source Generation,
         IReadOnlyList<CommonMonth> Common)
     {
+        public bool NativeThermalAndAirInputsVerified {get;private init;}
         public bool SourceInputsClosed=>false;
         public bool StatutoryAdmission=>false;
     }
@@ -37,11 +49,64 @@ public static class H5056SharedSlidingHeatingUpstream
     private static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
     public static Receipt Calculate(U.DeferredSource generator,Network physical,IReadOnlyList<U.ZoneInput> thermal,IReadOnlyList<G.AirInlet> air)
+        =>CalculateCore(generator,physical,thermal,air,false);
+
+    /// <summary>Bind the actual B8110/H5050 thermal state, native DHW prebalance
+    /// and source-closed indirect H5057 results. Does not authorize H5050 or
+    /// settle a separate DHW generator purchase. Exact scenario/model/climate
+    /// fingerprint and physical graph admission remain the caller's responsibility.</summary>
+    public static Receipt CalculateCalculated(U.DeferredSource generator,Network physical,IReadOnlyList<U.ZoneInput> thermal,
+        IReadOnlyList<G.AirInlet> air,CalculatedBoundary actual)
+    {
+        var climate=actual.Climate;var zones=actual.Zones;
+        Need(zones.Count==physical.Branches.Count&&zones.Select(z=>z.Zone.Id).Distinct().Count()==zones.Count&&
+            zones.Select(z=>z.Zone.Id).ToHashSet().SetEquals(physical.Branches.Select(b=>b.Owner.ZoneId))&&
+            Near(climate.NormalOutdoorTemperatureCelsius,physical.NormalOutdoorCelsius)&&physical.BoilerAvailability is not null,
+            "actual climate, complete native thermal roster and explicit boiler operation required");
+        foreach(var z in zones)
+        {
+            var b=physical.Branches.Single(x=>x.Owner.ZoneId==z.Zone.Id);var u=thermal.Single(x=>x.Period.ZoneId==z.Zone.Id);
+            var d=z.Definition;var p=z.PreBalance;
+            Need(d.ZoneId==z.Zone.Id&&d.NativeGeneratorIdentity==b.Owner&&d.GeneratorClassification==generator.Generator&&
+                p.ZoneId==z.Zone.Id&&p.UsageProfileId==z.Profile.Id&&u.Period==z.Period&&
+                Near(u.RoomCelsius,z.Profile.HeatingSetpointCelsius)&&Near(u.DailyHeatingHours,z.Profile.DailyHeatingHours)&&
+                Near(u.GrossArea,z.Zone.ConditionedGrossFloorAreaSquareMetres)&&Near(u.ReferenceArea,p.ReferenceFloorAreaSquareMetres)&&
+                Near(b.TransmissionWattsPerKelvin,z.TransmissionWattsPerKelvin)&&b.Ventilation.ToArray().SequenceEqual(z.Ventilation.ToArray()),
+                "native zone, equipment, profile or conductance mismatch");
+            Need(H5056ResolvedHeatingEquipment.Distribution(d)==physical.Distribution&&H5056ResolvedHeatingEquipment.Emission(d)==b.Emission&&
+                d.HeatingDistributionAuthoring?.BranchLengthMetres is double length&&Near(length,b.LengthMetres),
+                "actual heating row/branch length does not match physical common network");
+            Need(z.Profile.DailyDhwHeatDemandWhPerSquareMetre==0||d.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} dw&&
+                dw.GeneratorPhysicalId!=generator.GeneratorId,"positive normative DHW requires an explicitly separate installed source");
+            var pre=new H5056HeatingDhwCalculator().CalculateZonePreBalance(z.Zone,z.Profile,p.ReferenceFloorAreaSquareMetres,d);
+            bool SameDhw(H5056ZonePreBalanceResult x)=>x.ZoneId==pre.ZoneId&&x.UsageProfileId==pre.UsageProfileId&&
+                x.UsefulDhwHeatDemandKilowattHours.ToArray().SequenceEqual(pre.UsefulDhwHeatDemandKilowattHours.ToArray())&&
+                x.RecoverableDhwLossesKilowattHours.ToArray().SequenceEqual(pre.RecoverableDhwLossesKilowattHours.ToArray());
+            Need(SameDhw(p)&&SameDhw(b.DhwPreBalance),"actual DHW prebalance differs from consumed recovery");
+            H5056HeatingPeriodCalculator.RequireCanonicalPeriod(z.Demand,p,z.Period,climate);
+            for(int m=0;m<12;m++)
+            {
+                var t=z.Period.Months[m];
+                Need(Near(t.MonthlyMeanOutdoorTemperatureCelsius,climate.MonthlyOutdoorTemperatureCelsius[m])&&
+                    Near(t.HeatTransferHeatingKilowattHours,z.Demand.HeatTransferHeating[m])&&
+                    Near(t.BaseHeatGainsHeatingKilowattHours,z.Demand.HeatGainsHeating[m]-p.RecoverableDhwLossesKilowattHours[m])&&
+                    Near(t.TimeConstantHeatingHours,z.Demand.TimeConstantHeatingHours[m])&&Near(t.NumericalParameterHeating??double.NaN,z.Demand.NumericalParameterHeating[m]),
+                    "period raw thermal input does not match actual calculation");
+            }
+            Need(z.Rlt is {SourceInputsClosed:true}&&z.RltDefinition is {SourceInputsClosed:true},"actual indirect air source remains open");
+            var native=H5056AirHeatingCalculator.Resolve(z.Rlt,z.RltDefinition);var supplied=air.Single(x=>x.ZoneId==z.Zone.Id.Value).AirHeating;
+            Need(native.SourceClosed&&supplied.SourceClosed&&native.InterpretationProfileId==supplied.InterpretationProfileId&&
+                native.IndirectSupply.ToArray().SequenceEqual(supplied.IndirectSupply.ToArray())&&native.TotalLoss.ToArray().SequenceEqual(supplied.TotalLoss.ToArray())&&
+                native.RecoverableLoss.ToArray().SequenceEqual(supplied.RecoverableLoss.ToArray()),"air generator inlet/loss/recovery not derived from this native RLT state");
+        }
+        return CalculateCore(generator,physical,thermal,air,true) with{NativeThermalAndAirInputsVerified=true};
+    }
+    private static Receipt CalculateCore(U.DeferredSource generator,Network physical,IReadOnlyList<U.ZoneInput> thermal,IReadOnlyList<G.AirInlet> air,bool exactAir)
     {
         var branches=physical.Branches.OrderBy(x=>x.Owner.ZoneId.Value,StringComparer.Ordinal).ToArray();
         var ids=branches.Select(x=>x.Owner.ZoneId.Value).ToHashSet(StringComparer.Ordinal);
         var d=physical.Distribution;
-        Need(generator.Circuits.Count==0&&generator.YearRoundAvailable&&Text(generator.CalendarSourceId)&&
+        Need(generator.Circuits.Count==0&&(generator.YearRoundAvailable||physical.BoilerAvailability is not null)&&Text(generator.CalendarSourceId)&&Enum.IsDefined(physical.OwnerKind)&&
             Text(physical.SourceId)&&Text(physical.CircuitId)&&Text(physical.PumpId)&&physical.PumpId!=physical.CircuitId&&
             physical.RunsThroughoutHeatingPeriod&&P(physical.PumpRatedKw)&&P(physical.MainLengthMetres)&&P(physical.RiserLengthMetres)&&double.IsFinite(physical.NormalOutdoorCelsius),
             "explicit common conditioned network, pump operation and boiler availability required");
@@ -80,8 +145,9 @@ public static class H5056SharedSlidingHeatingUpstream
             Need(p.ZoneId==b.Owner.ZoneId&&Text(p.SourceId)&&Near(p.GrossFloorAreaSquareMetres,z.GrossArea)&&
                 Near(p.ReferenceFloorAreaSquareMetres,z.ReferenceArea)&&p.UsefulDhwHeatDemandKilowattHours.ToArray().All(N)&&
                 p.RecoverableDhwLossesKilowattHours.ToArray().All(N),"exact separate DHW prebalance required");
-            Need(!a.SourceClosed&&a.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING"&&
-                a.DirectSupply.AnnualSum==0&&a.FrostProtectionElectricity.AnnualSum==0,"source-open indirect operator boundary only");
+            Need((exactAir?a.SourceClosed&&(a.InterpretationProfileId==H5056AirHeatingCalculator.SourceExactIndirectProfileId||a.IndirectSupply.AnnualSum==0&&a.InterpretationProfileId=="AT2025-H5056-AIR-NOT-APPLICABLE"):
+                !a.SourceClosed&&a.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING")&&
+                a.DirectSupply.AnnualSum==0&&a.FrostProtectionElectricity.AnnualSum==0,"exact indirect air source status required");
         }
         var exponent=H5056HeatingDistributionCatalog.EmitterExponent(d.EmitterType);
         double Linear(H5056PipeSection section,H5056PipeInsulationRatio ins,double area)=>
@@ -151,9 +217,13 @@ public static class H5056SharedSlidingHeatingUpstream
         Need(upstream.PartitionCompatible,"Eq74 below indirect Eq188");
         var localInlets=branches.Select(b=>new G.LocalInlet(b.Owner,V(m=>Math.Max(0,rows[b.Owner.ZoneId.Value][m].ZoneResidual)),
             V(m=>rows[b.Owner.ZoneId.Value][m].PumpAuxiliary),b.SourceId)).ToArray();
+        var operation=physical.BoilerAvailability??new BoilerOperation(Calendar.Select(x=>(double)x).ToArray(),24,generator.CalendarSourceId);
+        Need(Text(operation.SourceId)&&operation.Days.Count==12&&P(operation.DailyHours)&&operation.DailyHours<=24&&
+            operation.Days.Select((d,m)=>N(d)&&d<=Calendar[m]&&d*operation.DailyHours+1e-8>=common[m].PumpHours).All(x=>x),
+            "explicit boiler availability must cover the common room operating time");
         var source=new G.Source(generator.AhuOwnerId,generator.GeneratorId,generator.Generator,localInlets,
-            Calendar.Select(x=>(double)x).ToArray(),24,common.Select(x=>x.MeanCircuitCelsius).ToArray(),outdoor,
-            reference,first.RoomCelsius,generator.CalendarSourceId);
+            operation.Days.ToArray(),operation.DailyHours,common.Select(x=>x.MeanCircuitCelsius).ToArray(),outdoor,
+            reference,first.RoomCelsius,operation.SourceId);
         return new(physical,upstream,source,common.AsReadOnly());
     }
 }

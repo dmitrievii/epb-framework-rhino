@@ -204,7 +204,14 @@ Reject(()=>Sliding(slidingInput with{SlidingNetwork=physical with{Branches=branc
 Reject(()=>Sliding(slidingInput with{Thermal=h.Thermal}),"missing DHW prebalance feedback");
 Reject(()=>Sliding(slidingInput with{SlidingNetwork=physical with{Branches=branches.Select((b,i)=>i==0?b with{TransmissionWattsPerKelvin=150}:b).ToArray()}}),"unequal sliding temperatures need authority");
 Reject(()=>H.Calculate(state,Graph(false),[slidingInput]),"unresolved common circuit path");
+var plantPhysical=physical with{CircuitId="H1:plant",OwnerKind=S.NetworkOwnerKind.Plant,Branches=branches.Select(b=>b with{CircuitId="ROOM-"+b.Owner.ZoneId.Value}).ToArray()};
+var plantInput=slidingInput with{SlidingNetwork=plantPhysical};
+var plant=H.Calculate(state,Graph(false),[plantInput]);
+Check(plant.Groups.Single().Generation.GasFuel.ToArray().SequenceEqual(sliding.Groups.Single().Generation.GasFuel.ToArray()),"ordinary distinct branch circuits under one physical plant preserve numerical balance");
+Reject(()=>H.Calculate(state,Graph(false),[plantInput with{SlidingNetwork=plantPhysical with{CircuitId="UNKNOWN"}}]),"unresolved physical common plant");
+Reject(()=>H.Calculate(state,Graph(false),[plantInput with{Installation=plantInput.Installation with{Generator=plantInput.Installation.Generator with{NominalPowerKilowatts=19}}}]),"physical boiler rating differs from canonical graph");
+Reject(()=>G.CalculateWithClosedAir(sr.Generation,sliding.Groups.Single().Generation.AirInlets),"source-open fixture cannot enter native closed air generator boundary");
 var options=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
+File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
 Console.WriteLine($"HEATING OPERATOR PASS {checks}/{checks}; M01 annual room={m01.Groups[0].Generation.ZoneHeat.AnnualSum:R}, air={m01.Groups[0].Generation.AhuHeat.AnnualSum:R}, gas={m01.Groups[0].Generation.GasFuel.AnnualSum:R}, max residual={maxResidual:R}");
