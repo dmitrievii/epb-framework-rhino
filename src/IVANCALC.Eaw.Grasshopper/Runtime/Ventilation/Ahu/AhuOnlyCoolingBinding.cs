@@ -17,12 +17,13 @@ public static class AhuOnlyCoolingBinding
         ArgumentNullException.ThrowIfNull(cooling);
         ArgumentNullException.ThrowIfNull(candidates);
         var expected = cooling.ZoneIds.ToHashSet();
-        if (expected.Count == 0 || expected.Count != cooling.ZoneIds.Count) return false;
+        if (expected.Count == 0 || expected.Count != cooling.ZoneIds.Count()) return false;
         var owners = candidates.Where(a => a.ZoneIds.Any(expected.Contains)).ToArray();
         if (owners.Length == 0 || owners.Any(a =>
             a.Conditioning != IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ConditioningKind.HeatingHumidificationCooling ||
             heatRecoveryPresent != (a.HeatRecoveryKind != IVANCALC.Eaw.Normative.At2025.H5057_1.H5057HeatRecoveryKind.None))) return false;
-        if (owners.Length == 1) return expected.All(owners[0].ZoneIds.Contains);
+        if (owners.Length == 1 && string.IsNullOrWhiteSpace(owners[0].PhysicalAhuOwnerId))
+            return expected.All(owners[0].ZoneIds.Contains);
         // Grouped owners must be explicitly identified. No inferred partition, subset
         // or duplicate AHU is accepted as evidence for one shared physical chiller.
         if (owners.Any(a => string.IsNullOrWhiteSpace(a.PhysicalAhuOwnerId)) ||
