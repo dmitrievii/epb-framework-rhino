@@ -168,7 +168,12 @@ def validate_evidence(evidence):
     need(isinstance(receipt,dict),"M01 result lacks six-state receipt")
     states=receipt.get("States",receipt.get("states",[]))
     need(len(states)==P["expectedStateCount"],"M01 state roster incomplete")
-    need(len({str(s.get("Scenario",s.get("scenario"))) for s in states})==6,"M01 state roster duplicated")
+    expected={"RealReferenceClimate","RealSiteClimate","ReferenceVentilationReferenceClimate",
+              "ReferenceVentilationSiteClimate","AllowableReferenceClimate","AllowableSiteClimate"}
+    need({str(s.get("Scenario",s.get("scenario"))) for s in states}==expected,"M01 exact state roster mismatch")
+    need(r.get("IsComplete") is True and receipt.get("AllSixPublished",receipt.get("allSixPublished")) is True
+         and receipt.get("AllSixSourceClosed",receipt.get("allSixSourceClosed")) is True,
+         "M01 receipt is not fully source closed")
     need(all(s.get("PublishedEnergy",s.get("publishedEnergy")) is not None for s in states),
          "M01 state lacks its published ledger")
     return v,i
@@ -322,7 +327,7 @@ def main():
     p.add_argument("--baseline",required=True);p.add_argument("--master-head",required=True)
     p.add_argument("--worktree",type=pathlib.Path,required=True)
     p.add_argument("--evidence",type=pathlib.Path,required=True)
-    p.add_argument("--branch",default="feature/monthly-master/consolidated")
+    p.add_argument("--branch",default="audit/consolidation-candidate")
     p=sub.add_parser("verify")
     p.add_argument("--worktree",type=pathlib.Path,required=True)
     p.add_argument("--evidence",type=pathlib.Path,required=True)
