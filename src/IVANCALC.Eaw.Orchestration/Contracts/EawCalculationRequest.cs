@@ -8,6 +8,20 @@ using IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
+/// <summary>Frozen transport of the existing ordinary common heating network.
+/// No monthly demand, operating hours, pump energy or source-closure flags.
+/// The generator classification and zone definitions are independently bound
+/// to the same installed source by the host.</summary>
+public sealed record H5056CommonMonthlyHeatingSource(string ModelFingerprint,string GeneratorId,
+    string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
+    IReadOnlyList<H5056CommonMonthlyHeatingSource.Destination> Destinations,
+    string OperationAuthority,bool YearRoundAvailable,string SourceId)
+{
+    public sealed record Destination(ZoneId ZoneId,string CircuitId,double LocalMetres,
+        double MainFraction,double RiserFraction,double PumpFraction);
+}
+
+
 /// <summary>Rhino-independent request boundary for the complete internal EAW calculation graph.</summary>
 public sealed record EawCalculationRequest
 {

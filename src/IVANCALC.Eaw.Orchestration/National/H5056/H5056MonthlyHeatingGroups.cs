@@ -14,20 +14,6 @@ using Steam=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedElectricSteam;
 
 namespace IVANCALC.Eaw.Orchestration;
 
-/// <summary>Frozen transport of the existing ordinary common heating network.
-/// No monthly demand, operating hours, pump energy or source-closure flags.
-/// The generator classification and zone definitions are independently bound
-/// to the same installed source by the host.</summary>
-public sealed record H5056CommonMonthlyHeatingSource(string ModelFingerprint,string GeneratorId,
-    string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
-    IReadOnlyList<H5056CommonMonthlyHeatingSource.Destination> Destinations,
-    string OperationAuthority,bool YearRoundAvailable,string SourceId)
-{
-    public sealed record Destination(ZoneId ZoneId,string CircuitId,double LocalMetres,
-        double MainFraction,double RiserFraction,double PumpFraction);
-}
-
-
 /// <summary>Graph-bound numerical settlement of the existing source-open, heating-only
 /// standard gas boiler operator. Each generator is evaluated once, independently of
 /// the number of AHUs. Explicit conditioned sliding network optional; separate DHW
