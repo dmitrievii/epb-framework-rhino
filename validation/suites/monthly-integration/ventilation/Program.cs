@@ -183,6 +183,51 @@ Check(H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,da,sit
 Hold(()=>H5057CommonAirTreatmentSettlement.EvaluateSynchronizedDryCav(oa,fixture.Project,da,site,sk,profiles),
     "site common treatment Eq.99");
 Check(!rk.MonthlyOutdoorTemperatureCelsius.ToArray().SequenceEqual(sk.MonthlyOutdoorTemperatureCelsius.ToArray()),"RK/SK native climate sources distinct");
+// R1 real normative duration/flow/total fan quantities. No invented dHeiz is used here.
+// The monthly equivalent interval placement is explicitly declared by the synchronized test owner.
+var r1=Build(250,220);
+var r1Evidence=new List<object>();
+foreach(var owner in new[]{"AHU-A","AHU-B"})
+{
+    var defs=Group(r1.Definitions,owner);var original=defs[0].SharedFanOwner!;
+    var calendar=H5057SynchronizedNormativeCav.BuildDeclaredSynchronizedCalendar(r1.Project,profiles,original.ZoneIds,
+        "M01-R1:DECLARED_COINCIDENT_MONTHLY_EQUIVALENT:"+owner,owner=="AHU-A"?6:8);
+    var physical=original with{CommonCavCalendar=calendar};
+    defs=defs.Select(d=>d with{SharedFanOwner=physical}).ToArray();
+    var q=H5057SynchronizedNormativeCav.Evaluate(physical,r1.Project,profiles,defs);
+    Check(Near(q.AnnualHours,3766)&&Near(q.AnnualAirVolume,416*3766)&&q.Months.Count==12,"R1 exact OFFICE annual calendar and airflow");
+    Check(string.Equals(q.HumidityRequirement,"withTolerance",StringComparison.OrdinalIgnoreCase)&&
+        q.TreatmentBlockers.Contains("OFFICE_WITH_TOLERANCE_NO_INSTALLED_HUMIDIFIER_TABLE4_UNSUPPORTED"),"preserve OFFICE humidity and exact missing characteristic");
+    var rating=owner=="AHU-A"?250:220;
+    var sfp=owner=="AHU-A"?1500:1400;
+    Check(Near(q.AnnualFanKwh,2*rating*(sfp+900)/3600000*3766),"R1 rated physical fan electricity");
+    foreach(var m in q.Months)
+    {
+        Check(Near(m.RuntimeHours,daily*usage[m.Index])&&m.Branches.Count==2&&
+            m.Branches.All(b=>Near(b.NormativeFlow,208)&&Near(b.RatedFlow,rating))&&
+            Near(m.AirVolume,m.Branches.Sum(b=>b.AirVolume))&&Near(m.SupplyKwh,m.Branches.Sum(b=>b.SupplyKwh))&&
+            Near(m.ExtractKwh,m.Branches.Sum(b=>b.ExtractKwh)),"R1 monthly owner/branch quantities");
+    }
+    var old=Group(frozen.Definitions,owner);
+    Hold(()=>H5057SynchronizedNormativeCav.Evaluate(old[0].SharedFanOwner!,frozen.Project,profiles,old),"normative process flow exceeds");
+    r1Evidence.Add(new{Owner=owner,Calendar=calendar,Quantities=q});
+    Console.WriteLine($"R1 {owner}: runtime={q.AnnualHours:R} h volume={q.AnnualAirVolume:R} m3 fan={q.AnnualFanKwh:R} kWh; treatment HOLD.");
+}
+foreach(var support in new[]{0.0,.45,.60,.75,.90})
+{
+    Hold(()=>H5057NormativeDefaults.ResolveProcessVariant(H5057HumidityRequirement.WithTolerance,H5057HumidifierKind.None,
+        support==0?H5057HeatRecoveryKind.None:H5057HeatRecoveryKind.Heat,support),"humidity requirement requires an H 5057 humidifier type");
+}
+Hold(()=>new H5057HumidifierDefinition(H5057HumidifierKind.None,H5057HumidityRequirement.WithTolerance).Validate(),"Humidity requirement requires a humidifier topology");
+var emptyOwner=new IVANCALC.Eaw.Orchestration.H5057OwnerMonthlyHandoff.Owner("empty",null,null,[]);
+var emptyReceipt=new IVANCALC.Eaw.Orchestration.H5057OwnerMonthlyHandoff.Receipt(ClimateBasis.Reference,[]);
+Check(!emptyOwner.SourceClosed&&!emptyReceipt.SourceClosed,"empty owner or receipt cannot close");
+Directory.CreateDirectory(args[1]);
+File.WriteAllText(Path.Combine(args[1],"M01-R1-normative-cav-evidence.json"),JsonSerializer.Serialize(new{
+    Scope="M01-R1: NORMATIVE MONTHLY DURATION/FLOW/FAN QUANTITIES ONLY",Owners=r1Evidence,
+    ReferenceOutdoor=rk.MonthlyOutdoorTemperatureCelsius.ToArray(),SiteOutdoor=sk.MonthlyOutdoorTemperatureCelsius.ToArray(),
+    ClimateTreatmentCalculated=false,ActualH5056PeriodCalculated=false,SourceClosed=false,StatutoryAdmission=false,
+    Blockers=new[]{"TABLE4_OFFICE_WITH_TOLERANCE_DRY_UNSUPPORTED","H5056_ACTUAL_DHEIZ_NOT_EXERCISED","COMMON_SITE_TREATMENT_EQ99_103"}},new JsonSerializerOptions{WriteIndented=true}));
 Directory.CreateDirectory(args[1]);
 File.WriteAllText(Path.Combine(args[1],"M01-operator-evidence.json"),JsonSerializer.Serialize(new{
     Scope=scope,Checks=checks,F01Ratings=new[]{200,150},OperatorFixtureRatings=new[]{220,250},RequiredFlow=208,
@@ -190,7 +235,7 @@ File.WriteAllText(Path.Combine(args[1],"M01-operator-evidence.json"),JsonSeriali
         profile.HumidityRequirement,profile.DailyDhwHeatDemandWhPerSquareMetre},
     ReferenceOutdoor=rk.MonthlyOutdoorTemperatureCelsius.ToArray(),SiteOutdoor=sk.MonthlyOutdoorTemperatureCelsius.ToArray(),
     Owners=evidence,NegativeControls=negatives,NativeRhino=false,OrdinaryCalculate=false,StatutoryAdmission=false,
-    Blockers=new[]{"F01_CAPACITY_REVISION_PENDING_MASTER","OFFICE_DRY_HUMIDITY_APPLICABILITY","H5056_ACTUAL_DHEIZ_NOT_EXERCISED",
+    Blockers=new[]{"ORIGINAL_F01_CAPACITY_SUPERSEDED_BY_R1","OFFICE_DRY_HUMIDITY_APPLICABILITY","H5056_ACTUAL_DHEIZ_NOT_EXERCISED",
         "COMMON_SITE_TREATMENT_EQ99_103","SHARED_AIR_HEATING_SOURCE_CLOSURE","MIXED_VAV_NOT_IMPLEMENTED"}},
     new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"PASS {checks} operator assertions; no ordinary/statutory admission.");

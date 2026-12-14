@@ -19,11 +19,15 @@ public static class H5057OwnerMonthlyHandoff
     public sealed record Owner(string AhuId,string? HeatingGeneratorId,string? CoolingGeneratorId,
         IReadOnlyList<Branch> Branches)
     {
-        public bool SourceClosed=>Branches.All(b=>b.SourceClosed);
+        public bool SourceClosed=>Branches.Count>0&&Branches.All(b=>b.SourceClosed)&&
+            Branches.Select(b=>b.ZoneId).Distinct(StringComparer.Ordinal).Count()==Branches.Count&&
+            Branches.Select(b=>b.VentilationId).Distinct(StringComparer.Ordinal).Count()==Branches.Count;
     }
     public sealed record Receipt(ClimateBasis Climate,IReadOnlyList<Owner> Owners)
     {
-        public bool SourceClosed=>Owners.All(o=>o.SourceClosed);
+        public bool SourceClosed=>Owners.Count>0&&Owners.All(o=>o.SourceClosed)&&
+            Owners.Select(o=>o.AhuId).Distinct(StringComparer.Ordinal).Count()==Owners.Count&&
+            Owners.SelectMany(o=>o.Branches).Select(b=>b.VentilationId).Distinct(StringComparer.Ordinal).Count()==Owners.Sum(o=>o.Branches.Count);
         public bool StatutoryAdmission=>false;
     }
     static void Need(bool condition,string message)
