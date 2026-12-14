@@ -49,6 +49,8 @@ public static class H5057SynchronizedSteamCav
             d.UseCatalogSiteClimateConversion==first.UseCatalogSiteClimateConversion),
             "incompatible common process topology or competing characteristic authority");
         var actual=first.UseLoadResolvedKvsCharacteristics&&first.UseCatalogSiteClimateConversion;
+        var signedScope=actual&&definitions.All(H5057SignedCoolingClimate.Supports);
+        var signedPeriods=signedScope?H5057SignedCoolingClimate.VerifyPeriods(project,demand,climate):null;
         Need(actual||(!first.UseLoadResolvedKvsCharacteristics&&!first.UseCatalogSiteClimateConversion&&climate.Basis==ClimateBasis.Reference),
             "actual RK/SK requires explicit load-resolved catalog conversion");
         var rows=definitions.OrderBy(d=>d.VentilationId.Value,StringComparer.Ordinal).Select(d=>
@@ -97,6 +99,11 @@ public static class H5057SynchronizedSteamCav
                 Near(x.Z.EffectiveAirVolumeCubicMetres,qm.Branches.Single(b=>b.VentilationId==x.D.VentilationId.Value).NormativeFlow/ach)),
                 "period, normative volume or fan receipt differs within owner month "+(m+1));
             var outdoor=climate.MonthlyOutdoorTemperatureCelsius[m];var indoor=profile0.HeatingSetpointCelsius;
+            var firstPeriod=signedPeriods?.Zones.SingleOrDefault(x=>x.ZoneId==rows[0].Z.ZoneId);
+            bool signedMonth=signedScope&&outdoor>indoor&&rows.All(x=>H5057SignedCoolingClimate.IsInactive(m,days,outdoor,
+                x.P,signedPeriods?.Zones.SingleOrDefault(y=>y.ZoneId==x.Z.ZoneId),x.Demand,climate.Basis));
+            // Each branch must independently prove inactive heating before the owner can use it.
+            Need(!actual||outdoor<=indoor||signedMonth,$"{climate.Basis} month {m+1}: signed Gh requires all branches to have canonical inactive heating");
             var th=first.HeatingSupplyTemperatureLimitCelsius;var tc=first.CoolingSupplyTemperatureLimitCelsius;
             if(actual)
             {
@@ -107,9 +114,12 @@ public static class H5057SynchronizedSteamCav
                 {
                     var v=flow/ach;
                     var factor=profile0.HygienicAirChangePerHour*v*p.UsageDays/days/1000;
-                    return H5057EquationKernel.SiteCharacteristicCandidate(m,indoor,outdoor,days,
-                        H5057NormativeDefaults.AirRenewalHeatingWhPerCubicMetrePerHour(m,schedule)*(1-sensible)*factor,
-                        H5057NormativeDefaults.AirRenewalCoolingWhPerCubicMetrePerHour(m,schedule)*(1-sensible)*factor,0);
+                    var leH=H5057NormativeDefaults.AirRenewalHeatingWhPerCubicMetrePerHour(m,schedule)*(1-sensible)*factor;
+                    var leC=H5057NormativeDefaults.AirRenewalCoolingWhPerCubicMetrePerHour(m,schedule)*(1-sensible)*factor;
+                    return signedMonth
+                        ? H5057SignedCoolingClimate.Evaluate(m,indoor,outdoor,days,p.UsageDays>0?leH*h/p.UsageDays:0,
+                            leC,0,0,rows[0].P,firstPeriod,rows[0].Demand,climate.Basis)
+                        : H5057EquationKernel.SiteCharacteristicCandidate(m,indoor,outdoor,days,leH,leC,0);
                 }
                 var le=Le(totalFlow);
                 Need(le.SiteHeatingEnergy.HasValue&&(c==0||le.SiteCoolingEnergy.HasValue),
@@ -138,16 +148,18 @@ public static class H5057SynchronizedSteamCav
                 var steam=H5057EquationKernel.ApplyOperatingTime(k.SteamHumidificationWhPerCubicMetrePerHour,
                     daily,h,days,H5057OperatingTimeCorrectionKind.Humidification)*flow/1000;
                 var cool=cooling.CandidateEnergy;
+                var correction=h<=0?0:H5057EquationKernel.Eq104AirHeatingDemandCorrection(flow,profile0.HygienicAirChangePerHour*flow/ach,
+                    0,0,days,daily,h,indoor,outdoor,sensible);
                 if(actual)
                 {
-                    var site=H5057EquationKernel.SiteCharacteristicCandidate(m,indoor,outdoor,days,heat,cool,steam);
+                    var site=signedMonth
+                        ? H5057SignedCoolingClimate.Evaluate(m,indoor,outdoor,days,heat,cool,steam,correction,rows[0].P,firstPeriod,rows[0].Demand,climate.Basis)
+                        : H5057EquationKernel.SiteCharacteristicCandidate(m,indoor,outdoor,days,heat,cool,steam);
                     Need(site.SiteHeatingEnergy.HasValue&&site.SiteCoolingEnergy.HasValue,
                         $"{climate.Basis} month {m+1}: unsupported Eq.99–103 process degree-hours H={site.HeatingDegreeHours:R} C={site.CoolingDegreeHours:R}");
                     heat=site.SiteHeatingEnergy!.Value;cool=site.SiteCoolingEnergy!.Value;
                     Need(Near(site.SiteSteamEnergy,steam),"Eq.101 steam must be invariant");
                 }
-                var correction=h<=0?0:H5057EquationKernel.Eq104AirHeatingDemandCorrection(flow,profile0.HygienicAirChangePerHour*flow/ach,
-                    0,0,days,daily,h,indoor,outdoor,sensible);
                 return new(id,heat,cool,steam,correction);
             }
             var common=Calculate(owner.OwnerKey,totalFlow);

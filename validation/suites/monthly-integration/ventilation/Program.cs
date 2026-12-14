@@ -297,9 +297,8 @@ foreach(var climate in new[]{rk,sk})
         var fan=H5057CommonFanSettlement.EvaluateSynchronizedCav(o,r2.Project,ds,actualWet);
         Check(Near(fan.AnnualKwh,owner=="AHU-A"?1255.3333333333333:1058.6644444444444),"R2 native climate fan conservation");
         var wet=actualWet.SharedTreatmentCandidates?.SingleOrDefault(x=>x.OwnerKey==o.OwnerKey);
-        // Require an explicit positive SK calculation; RK is an independently retained
-        // unsupported native climate under the existing Eq.102 negative-Gh guard.
-        Check(climate.Basis==ClimateBasis.Site?wet is not null:wet is null,"R2 expected actual climate authority "+climate.Basis);
+        // Both independently resolved actual climates must now produce positive treatment.
+        Check(wet is not null,"R2 actual climate treatment "+climate.Basis+": "+string.Join(";",actualWet.Diagnostics.Where(x=>x.ObjectId==o.OwnerKey).Select(x=>x.Message)));
         if(wet is not null)
         {
             Check(wet.Months.Count==12&&wet.AnnualHeatingKwh>0&&wet.AnnualCoolingKwh>0&&wet.AnnualSteamUsefulKwh>0&&!wet.SourceInputsClosed,
@@ -308,8 +307,30 @@ foreach(var climate in new[]{rk,sk})
                 Near(m.SteamUsefulKwh,m.Branches.Sum(b=>b.SteamUsefulKwh))&&Near(m.HeatingCorrectionKwh,m.Branches.Sum(b=>b.HeatingCorrectionKwh))),
                 "R2 wet owner/branch treatment conservation");
         }
-        else Check(actualWet.Diagnostics.Any(x=>x.ObjectId==o.OwnerKey&&x.Code=="HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD"&&
-            x.Message.Contains("annual Eq.99–103 transformation unsupported",StringComparison.Ordinal)&&x.Message.Contains("month 7:",StringComparison.Ordinal)&&x.Message.Contains("month 8:",StringComparison.Ordinal)),"R2 unsupported actual RK months visible");
+        if(climate.Basis==ClimateBasis.Reference)
+        {
+            foreach(var m in new[]{6,7})
+            {
+                var gh=m==6?-833.28:-416.64;
+                var gc=m==6?3407.6150639382045:2946.0947365909947;
+                Check(wet!.Months[m].HeatingKwh==0&&wet.Months[m].SteamUsefulKwh==0&&wet.Months[m].HeatingCorrectionKwh==0&&wet.Months[m].CoolingKwh>0,
+                    "R2 signed RK summer cooling-only owner");
+                foreach(var z in actualWet.Zones.Where(z=>ds.Any(d=>d.VentilationId==z.VentilationId)))
+                {
+                    var site=z.SiteCharacteristicCandidates[m];
+                    Check(Near(site.HeatingDegreeHours,gh)&&Near(site.CoolingDegreeHours,gc)&&site.SiteHeatingEnergy==0&&site.SiteSteamEnergy==0&&
+                        site.SiteCoolingEnergy>0&&z.KvsTemperatureReceipts[m] is not null,
+                        "R2 signed RK branch Eq102/103 and independently calculated KVS");
+                }
+            }
+        }
+        else
+        {
+            Check(Near(wet!.AnnualHeatingKwh,owner=="AHU-A"?5860.561112176059:5957.839762123942)&&
+                Near(wet.AnnualCoolingKwh,owner=="AHU-A"?171.515937267488:175.621736358795)&&
+                Near(wet.AnnualSteamUsefulKwh,1882.214067383513)&&Near(wet.AnnualHeatingCorrectionKwh,1519.44526916),
+                "R2 HF1 SK frozen numerical comparator unchanged");
+        }
         // Preserve the actual degree-hour and supply-temperature receipts even for held months.
         var diag=actualWet.Diagnostics.Where(x=>x.ObjectId==o.OwnerKey).ToArray();
         ownerEvidence.Add(new{Owner=owner,Fan=fan,Treatment=wet,Diagnostics=diag,
@@ -319,6 +340,45 @@ foreach(var climate in new[]{rk,sk})
     }
     if(climate.Basis==ClimateBasis.Reference)
     {
+        var native=actualWet.OperatingPeriods.Single(x=>x.ZoneId==zones[0].Id);
+        var nativeH=periods.Zones.Single(x=>x.ZoneId==zones[0].Id);
+        var building=demand.Zones.Single(x=>x.ZoneId==zones[0].Id);
+        const int july=6;
+        var outdoor=climate.MonthlyOutdoorTemperatureCelsius[july];
+        H5057SiteCharacteristicReceipt Signed(double heat=0,double cool=100,double steam=0,double correction=0,
+            H5057ZoneOperatingPeriodResult? r=null,H5056ZoneHeatingPeriodResult? h=null,ZoneMonthlyDemandResult? b=null)
+            => H5057SignedCoolingClimate.Evaluate(july,20,outdoor,31,heat,cool,steam,correction,r??native,h??nativeH,b??building,climate.Basis);
+        var ok=Signed();
+        Check(Near(ok.CoolingDegreeHours,3407.6150639382045)&&Near(ok.SiteCoolingEnergy!.Value,100*3407.6150639382045/1954)&&ok.SiteHeatingEnergy==0,
+            "signed Eq103 independent July polynomial and Table5 ratio");
+        Check(H5057EquationKernel.SiteCharacteristicCandidate(july,20,outdoor,31,0,100,0).SiteCoolingEnergy is null,"general negative Gh guard unchanged");
+        Hold(()=>H5057EquationKernel.CoolingDegreeHoursFromHeatingDegreeHours(-1),"heatingDegreeHours");
+        Check(Signed(heat:1).SiteCoolingEnergy is null&&Signed(steam:1).SiteCoolingEnergy is null&&Signed(correction:1).SiteCoolingEnergy is null,
+            "signed path rejects positive heating steam or correction");
+        Check(Signed(r:native with{SourceInputsClosed=false}).SiteCoolingEnergy is null&&Signed(h:nativeH with{HeatingDaysSourceClosed=false}).SiteCoolingEnergy is null,
+            "signed path rejects open periods");
+        var badMonths=native.Months.Select((x,i)=>i==july?x with{HeatingDays=31,RltHeatingDays=31,RltCoolingDays=0,UsageDaysHeating=x.UsageDays,UsageDaysCooling=0}:x).ToArray();
+        Check(Signed(r:native with{Months=badMonths}).SiteCoolingEnergy is null,"signed path rejects conflicting period");
+        var badDemand=building with{HeatingDemand=new MonthlyValues<EnergyKWh>(building.HeatingDemand.ToArray().Select((x,i)=>i==july?1:x))};
+        Check(Signed(b:badDemand).SiteCoolingEnergy is null,"signed path rejects positive building heat even with inactive schedule");
+        // Preserve the actual July period but evaluate a zero-denominator month at the scalar
+        // boundary using an explicit synthetic inactive period receipt. It cannot admit cooling.
+        var jan=native.Months[0] with{HeatingDays=0,RltHeatingDays=0,RltCoolingDays=31,UsageDaysHeating=0,UsageDaysCooling=native.Months[0].UsageDays};
+        var janH=nativeH.Months[0] with{HeatingDays=0,MonthlyMeanOutdoorTemperatureCelsius=outdoor,UsefulHeatingDemandForMonthStateKilowattHours=0};
+        var janR=native with{Months=native.Months.Select((x,i)=>i==0?jan:x).ToArray()};
+        var janC=nativeH with{Months=nativeH.Months.Select((x,i)=>i==0?janH:x).ToArray()};
+        var janD=building with{HeatingDemand=new MonthlyValues<EnergyKWh>(building.HeatingDemand.ToArray().Select((x,i)=>i==0?0:x))};
+        var noDenom=H5057SignedCoolingClimate.Evaluate(0,20,outdoor,31,0,100,0,0,janR,janC,janD,climate.Basis);
+        Check(noDenom.SiteCoolingEnergy is null&&noDenom.CoolingDegreeHours>0,"signed path rejects undefined Table5 denominator");
+        // One-sided limit at exactly Gh=0. Only the matching climate/period receipt is varied.
+        var almost=20+1e-10;
+        var limitH=nativeH with{Months=nativeH.Months.Select((x,i)=>i==july?x with{MonthlyMeanOutdoorTemperatureCelsius=almost}:x).ToArray()};
+        var left=H5057SignedCoolingClimate.Evaluate(july,20,almost,31,0,100,0,0,native,limitH,building,climate.Basis);
+        var zero=H5057EquationKernel.SiteCharacteristicCandidate(july,20,20,31,0,100,0);
+        var right=H5057EquationKernel.SiteCharacteristicCandidate(july,20,20-1e-10,31,0,100,0);
+        Check(Near(left.CoolingDegreeHours,zero.CoolingDegreeHours)&&Near(right.CoolingDegreeHours,zero.CoolingDegreeHours)&&
+            Near(left.SiteCoolingEnergy!.Value,zero.SiteCoolingEnergy!.Value)&&Near(right.SiteCoolingEnergy!.Value,zero.SiteCoolingEnergy!.Value),
+            "signed Eq103 continuous at Gh=0");
         // Existing fixed-supply catalog operator as an independent positive wet reference
         // comparator, explicitly not actual RK conversion or statutory posting.
         var catalogRun=Execute(r2Defs);

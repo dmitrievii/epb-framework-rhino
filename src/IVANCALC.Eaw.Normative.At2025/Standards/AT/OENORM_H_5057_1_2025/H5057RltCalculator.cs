@@ -250,6 +250,9 @@ public sealed class H5057RltCalculator
             .ToDictionary(x => x.ZoneId);
         var periodResults = new List<H5057ZoneOperatingPeriodResult>();
         var zones = new List<H5057ZoneResult>();
+        // Restricted to actual common-steam catalog conversion, never comparison routes.
+        var signedPeriods=!apEquivalentKvsComparison&&defs.Values.Any(H5057SignedCoolingClimate.Supports)
+            ? H5057SignedCoolingClimate.VerifyPeriods(project,monthlyDemand,climate):null;
 
         foreach (var pre in preBalance.Zones)
         {
@@ -291,6 +294,8 @@ public sealed class H5057RltCalculator
             // RK is a climate state as well, not the Klagenfurt/Wien worst-case catalog.
             bool useLoadResolvedKvs=d is {SystemKind:H5057SystemKind.ConstantVolumeProcess,UseCatalogSiteClimateConversion:true,UseLoadResolvedKvsCharacteristics:true};
             bool useSiteConversion=(climate.Basis==ClimateBasis.Site || useLoadResolvedKvs) && d?.UseCatalogSiteClimateConversion==true;
+            bool signedScope=!apEquivalentKvsComparison&&H5057SignedCoolingClimate.Supports(d)&&!ventilation.NightVentilationAvailable;
+            var signedPeriod=signedScope?signedPeriods?.Zones.SingleOrDefault(x=>x.ZoneId==pre.ZoneId):null;
             var kvsTemperatures = new H5057ProcessBoundaryDiagnostic.KvsTemperatureReceipt?[12];
             bool kvsTemperatureClosed=true;
             var coolingCharacteristics=new H5057CoolingCharacteristicReceipt?[12];
@@ -404,7 +409,16 @@ public sealed class H5057RltCalculator
                         var leFactor=profile.HygienicAirChangePerHour*ventilationReferenceVolume*usageDays/CalendarDays[m]/1000.0;
                         var leH=H5057NormativeDefaults.AirRenewalHeatingWhPerCubicMetrePerHour(m,sched)*(1-phiH)*(1-ewtH)*leFactor;
                         var leC=H5057NormativeDefaults.AirRenewalCoolingWhPerCubicMetrePerHour(m,sched)*(1-phiC)*(1-ewtC)*leFactor;
-                        var le=H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],leH,leC,0);
+                        var outdoor=climate.MonthlyOutdoorTemperatureCelsius[m];
+                        // Table3 contains a potential LE heat characteristic even during summer.
+                        // Only the independently verified inactive H5056 period makes its relevant
+                        // heating transfer zero; a required positive heat is never discarded.
+                        bool coolingOnly=signedScope&&outdoor>profile.HeatingSetpointCelsius&&
+                            H5057SignedCoolingClimate.IsInactive(m,CalendarDays[m],outdoor,periodResult,signedPeriod,building,climate.Basis);
+                        var le=coolingOnly
+                            ? H5057SignedCoolingClimate.Evaluate(m,profile.HeatingSetpointCelsius,outdoor,CalendarDays[m],
+                                usageDays>0?leH*heatingUsageDays/usageDays:0,leC,0,0,periodResult,signedPeriod,building,climate.Basis)
+                            : H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,outdoor,CalendarDays[m],leH,leC,0);
                         // The synchronized steam common-owner path uses actual normative transported
                         // volume, not the physical maximum fan rating, for Eq.31/32 and Eq.29/30.
                         var commonSteam=d.SharedFanOwner is not null&&d.SystemKind==H5057SystemKind.ConstantVolumeProcess&&
@@ -466,7 +480,8 @@ public sealed class H5057RltCalculator
                     if (pre.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && profile.CoolingSetpointCelsius is { } cool)
                         qc[m]=H5057EquationKernel.SensibleConditioningKilowattHours(cFlow,cHours,Math.Max(0,climate.MonthlyOutdoorTemperatureCelsius[m]-cool),phiC);
                 }
-                if ((climate.Basis != ClimateBasis.Reference || useLoadResolvedKvs) && processRows is { Count: 12 } && d?.MonthlyProcessCharacteristics is null)
+                bool characteristicCandidate=(climate.Basis != ClimateBasis.Reference || useLoadResolvedKvs) && processRows is { Count: 12 } && d?.MonthlyProcessCharacteristics is null;
+                if (characteristicCandidate && !signedScope)
                     siteCandidates.Add(H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,
                         climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],qh[m],qc[m],qst[m]));
                 if (d is null || d.SystemKind == H5057SystemKind.AirRenewal || hFlow <= 0.0 || heatingUsageDays <= 0.0)
@@ -493,6 +508,11 @@ public sealed class H5057RltCalculator
                         hFlow, hygienicFlow, nightFlow, nightDays, CalendarDays[m], dailyRlt, heatingUsageDays,
                         profile.HeatingSetpointCelsius, climate.MonthlyOutdoorTemperatureCelsius[m], phiH);
                 }
+                // Evaluate signed conversion only after the actual Eq.104 transfer is known.
+                if(characteristicCandidate&&signedScope)
+                    siteCandidates.Add(H5057SignedCoolingClimate.Evaluate(m,profile.HeatingSetpointCelsius,
+                        climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],qh[m],qc[m],qst[m],corr[m],
+                        periodResult,signedPeriod,building,climate.Basis));
             }
 
             if (!qCorrRouteClosed)

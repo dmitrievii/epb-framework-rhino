@@ -173,14 +173,27 @@ public static class H5057EquationKernel
     {
         RequireNonNegative(heatingDegreeHours, nameof(heatingDegreeHours));
         if (heatingDegreeHours > 8000.0) return 0.0;
-        var g = -5.250e-9*Math.Pow(heatingDegreeHours,3) + 1.214e-4*Math.Pow(heatingDegreeHours,2) - 9.496e-1*heatingDegreeHours + 2529.0;
+        var g = Eq103SignedPolynomial(heatingDegreeHours);
         return Math.Max(0.0, g);
     }
+
+    // The printed Eq.103 polynomial is shared; the public general route retains its original domain.
+    private static double Eq103SignedPolynomial(double gh) =>
+        -5.250e-9*Math.Pow(gh,3) + 1.214e-4*Math.Pow(gh,2) - 9.496e-1*gh + 2529.0;
 
     /// <summary>Section 8.3.4 / Table 5. A zero denominator with positive site degree-hours is not extrapolated.
     /// Negative heating degree-hours fall outside the admitted approximation; return null in that case.</summary>
     public static H5057SiteCharacteristicReceipt SiteCharacteristicCandidate(int month, double indoorTemperature,
         double outdoorTemperature, double calendarDays, double heatingEnergy, double coolingEnergy, double steamEnergy)
+        => SiteCharacteristicCore(month,indoorTemperature,outdoorTemperature,calendarDays,heatingEnergy,coolingEnergy,steamEnergy,false);
+
+    // Only the independently checked H5057SignedCoolingClimate boundary can call this route.
+    internal static H5057SiteCharacteristicReceipt SiteCharacteristicCoolingOnly(int month,double indoorTemperature,
+        double outdoorTemperature,double calendarDays,double heatingEnergy,double coolingEnergy,double steamEnergy)
+        => SiteCharacteristicCore(month,indoorTemperature,outdoorTemperature,calendarDays,heatingEnergy,coolingEnergy,steamEnergy,true);
+
+    private static H5057SiteCharacteristicReceipt SiteCharacteristicCore(int month,double indoorTemperature,
+        double outdoorTemperature,double calendarDays,double heatingEnergy,double coolingEnergy,double steamEnergy,bool signedCoolingOnly)
     {
         double[] heatingBase = {17046,12338,10093,7682,3589,1489,197,1035,3885,7102,11627,15447};
         double[] coolingBase = {0,0,0,75,200,1620,1954,2223,321,19,0,0};
@@ -190,7 +203,21 @@ public static class H5057EquationKernel
         RequireNonNegative(heatingEnergy, nameof(heatingEnergy)); RequireNonNegative(coolingEnergy, nameof(coolingEnergy));
         RequireNonNegative(steamEnergy, nameof(steamEnergy));
         var gh = (indoorTemperature-outdoorTemperature)*calendarDays*24.0;
-        if (gh < 0) return new(gh, 0, null, null, steamEnergy);
+        if (gh < 0)
+        {
+            if (!signedCoolingOnly || heatingEnergy!=0 || steamEnergy!=0 || !double.IsFinite(gh))
+                return new(gh,0,null,null,steamEnergy);
+            var signedGc=Eq103SignedPolynomial(gh);
+            if(!double.IsFinite(signedGc)||signedGc<0)
+                return new(gh,signedGc,null,null,steamEnergy);
+            // Do not infer a cooling characteristic where Table 5 has no support.
+            // Keep the existing zero-denominator guard, even for zero energy when Gc>0.
+            double? signedCool=coolingBase[month]>0
+                ? ApplySiteDegreeHourCorrection(coolingEnergy,signedGc,coolingBase[month])
+                : signedGc==0&&coolingEnergy==0?0.0:null;
+            if(signedCool.HasValue&&!double.IsFinite(signedCool.Value))signedCool=null;
+            return new(gh,signedGc,0.0,signedCool,0.0);
+        }
         var gc = CoolingDegreeHoursFromHeatingDegreeHours(gh);
         double? cooling = coolingBase[month] > 0 ? ApplySiteDegreeHourCorrection(coolingEnergy,gc,coolingBase[month])
             : gc == 0 && coolingEnergy == 0 ? 0.0 : null;
