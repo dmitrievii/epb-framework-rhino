@@ -9,6 +9,28 @@ public static class AhuOnlyCoolingBinding
 {
     public sealed record Source(string GeneratorId,double NominalKw,double Eer,IReadOnlyList<string> ServedZones);
     static void Need(bool b,string why){if(!b)throw new InvalidOperationException("HF7HF3HF2-RLT-HOLD: "+why);}
+    /// <summary>Authoring-only RLT service coverage. A shared chiller may serve several
+    /// explicitly identified air owners; each cooling zone must belong to exactly one.
+    /// The legacy single-owner rule is retained. This does not admit a numerical route.</summary>
+    public static bool MatchesAirOwners(EawCoolingSystemData cooling, IEnumerable<EawRltSystemData> candidates, bool heatRecoveryPresent)
+    {
+        ArgumentNullException.ThrowIfNull(cooling);
+        ArgumentNullException.ThrowIfNull(candidates);
+        var expected = cooling.ZoneIds.ToHashSet();
+        if (expected.Count == 0 || expected.Count != cooling.ZoneIds.Count) return false;
+        var owners = candidates.Where(a => a.ZoneIds.Any(expected.Contains)).ToArray();
+        if (owners.Length == 0 || owners.Any(a =>
+            a.Conditioning != IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ConditioningKind.HeatingHumidificationCooling ||
+            heatRecoveryPresent != (a.HeatRecoveryKind != IVANCALC.Eaw.Normative.At2025.H5057_1.H5057HeatRecoveryKind.None))) return false;
+        if (owners.Length == 1) return expected.All(owners[0].ZoneIds.Contains);
+        // Grouped owners must be explicitly identified. No inferred partition, subset
+        // or duplicate AHU is accepted as evidence for one shared physical chiller.
+        if (owners.Any(a => string.IsNullOrWhiteSpace(a.PhysicalAhuOwnerId)) ||
+            owners.Select(a => a.PhysicalAhuOwnerId).Distinct(StringComparer.Ordinal).Count() != owners.Length) return false;
+        var served = owners.SelectMany(a => a.ZoneIds).ToArray();
+        return served.Length == expected.Count && expected.SetEquals(served);
+    }
+
     public static Source? Resolve(EawBuildingSystems s)
     {
         var rows=s.Cooling.Where(c=>!c.IsPlaceholder&&c.Data?.RltOnlyCompressorEer is not null).ToArray();
