@@ -208,7 +208,9 @@ public static class MasterM01Acceptance
                 "independent Zul monthly scenario identity");
             foreach(var zul in new[]{zulRk,zulSk})
             {
-                Need(!zul.StatutoryAdmission&&!zul.Energy.IsComplete&&zul.Ventilation.SourceSurfaceClosed&&
+                Need(!zul.StatutoryAdmission&&!zul.Energy.IsComplete&&!zul.Ventilation.SourceSurfaceClosed&&
+                    zul.Ventilation.Zones.All(z=>!z.SourceInputsClosed&&z.CoolingCharacteristicReceipts.Where(x=>x is {SourceSupported:false}).All(x=>
+                        x!.RawCharacteristic<0&&double.IsFinite(x.RawCharacteristic)&&x.CandidateEnergy==0))&&
                     zul.Ventilation.Zones.Count==4&&zul.Cooling.Branches.Count==4&&zul.Steam.Count==2&&
                     !string.IsNullOrWhiteSpace(zul.PhysicalPumpId),
                     "independent Zul air owner and comparative ledger");

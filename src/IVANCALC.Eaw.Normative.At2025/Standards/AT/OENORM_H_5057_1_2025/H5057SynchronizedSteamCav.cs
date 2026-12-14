@@ -18,7 +18,7 @@ public static class H5057SynchronizedSteamCav
     // The catalog-only RK branch is retained solely as an existing qualified comparator.
     public static H5057CommonAirTreatmentSettlement.Candidate Evaluate(
         H5057SharedFanOwner owner,EawProject project,IReadOnlyList<H5057RltDefinition> definitions,
-        H5057RltResult raw,MonthlyDemandResult demand,ClimateResult climate,IUsageProfileService profiles)
+        H5057RltResult raw,MonthlyDemandResult demand,ClimateResult climate,IUsageProfileService profiles,bool allowableComparison=false)
     {
         Need(demand.ClimateBasis==climate.Basis&&demand.Zones.Count==project.UseZones.Count&&
             demand.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)),
@@ -144,7 +144,9 @@ public static class H5057SynchronizedSteamCav
                 var heat=H5057EquationKernel.ApplyOperatingTime(H5057EquationKernel.ProcessHeatingAtSupplyTemperature(k,th),
                     daily,h,days,H5057OperatingTimeCorrectionKind.Heating)*flow/1000;
                 var cooling=H5057EquationKernel.InspectCoolingCharacteristic(k,tc,daily,c,days,c>0?flow:0,H5057HumidityRequirement.WithTolerance);
-                Need(!actual||cooling.SourceSupported,$"{climate.Basis} month {m+1}: unsupported Eq.82–84 cooling characteristic {cooling.RawCharacteristic:R}");
+                Need(!actual||cooling.SourceSupported||allowableComparison&&tc>10&&tc<=28&&
+                    double.IsFinite(cooling.RawCharacteristic)&&cooling.RawCharacteristic<0&&cooling.CandidateEnergy==0,
+                    $"{climate.Basis} month {m+1}: unsupported Eq.82–84 cooling characteristic {cooling.RawCharacteristic:R}");
                 var steam=H5057EquationKernel.ApplyOperatingTime(k.SteamHumidificationWhPerCubicMetrePerHour,
                     daily,h,days,H5057OperatingTimeCorrectionKind.Humidification)*flow/1000;
                 var cool=cooling.CandidateEnergy;

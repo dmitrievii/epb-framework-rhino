@@ -278,10 +278,11 @@ public static class H5050SharedReferenceSettlement
             "independent Zul thermal/DHW/climate state mismatch");
         var calculator=new H5057RltCalculator();
         var raw=calculator.CalculatePreBalance(project,request.RltDefinitions,profiles);
-        var verified=calculator.CompleteSynchronizedSteamPostBalance(project,request.RltDefinitions,raw,demand,climate,profiles,hp.Period);
-        var rlt=verified.Result;
-        var steam=H5056SharedElectricSteam.Calculate(rlt,rlt.Zones.Select(z=>new H5056SharedElectricSteam.Branch(
-            z,verified.Definitions.Single(d=>d.VentilationId==z.VentilationId))).ToArray());
+        var rlt=calculator.CalculateSynchronizedSteamAllowableComparison(project,request.RltDefinitions,raw,demand,climate,profiles,hp.Period);
+        Require(rlt.IsCalculated&&!rlt.SourceSurfaceClosed&&rlt.Zones.All(z=>!z.SourceInputsClosed),
+            "allowable air comparison must retain its nonposting authority");
+        var steam=H5056SharedElectricSteam.CalculateOperator(rlt.Zones.Select(z=>new H5056SharedElectricSteam.Branch(
+            z,request.RltDefinitions.Single(d=>d.VentilationId==z.VentilationId))).ToArray());
         var cold=request.CoolingDefinitions.Single();
         var pump=H5058CoolingCalculator.ResolveCommonRltPump(cold);
         // Existing shared comparative operator expects one aggregate RLT circuit.
@@ -317,7 +318,7 @@ public static class H5050SharedReferenceSettlement
         }).ToArray();
         var ledger=new H5050MonthlyServiceSettlement(flows).Freeze();
         var heb=V(m=>heating.HeatingEnergyDemand[m]+hfan[m]);
-        const string note="Independently evaluated Zul envelope and mixed RH/TW reference costs; fresh installed-air-characteristic comparison; no statutory cooling sizing or full recovery admission. Eq82 annual limit separate.";
+        const string note="Independently evaluated Zul envelope and mixed RH/TW reference costs; fresh installed-air-characteristic comparison (in-domain negative Eq82–84 raw values retained, zero candidate); no statutory cooling sizing or full recovery admission. Eq82 annual limit separate.";
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
             final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note));
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
