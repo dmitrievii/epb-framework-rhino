@@ -91,7 +91,7 @@ public static class H5050SharedAllowableDesign
             (rk.Request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request))&&
             rk.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,
             "ordinary district reference requires qualified EFH or symmetric NWG default");
-        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request)||commonMixed;
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request);
         var thermal=CalculateThermal(rk,sk);
         if(nwg)
         {
@@ -161,7 +161,7 @@ public static class H5050SharedAllowableDesign
             CirculationRiserLengthMetres=W(H5056DhwPipeSection.CirculationRiser),
             StorageVolumeLitres=H5056DhwLossCatalog.StorageVolumeLitres(hpPlan.DhwStorage,bf)
         };
-        var h=gas.HeatingPowerKw;var w=gas.DhwPowerKw;
+        var h=gas.HeatingPowerKilowatts;var w=gas.DhwPowerKilowatts;
         var hpCombined=H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
         H5056DhwLossDiagnostics Loss(EawOrchestrationResult run)=>H5056DhwLossCalculator.Calculate(
             H5056HeatingDhwPreset.EfhGroundwaterHeatPump,hpDhw,gas.GrossAreaSquareMetres,bf,profile.MonthlyUsageDays.ToArray(),
@@ -218,7 +218,7 @@ public static class H5050SharedAllowableDesign
         var benchmark=design.Benchmark;var iteration=design.Iteration;var lv=design.ReferenceVentilationWattsPerKelvin;
         var area=design.GrossAreaSquareMetres;var lt=iteration.TransmissionConductanceWattsPerKelvin;
         var p=project.UseZones.First().ResolveUsageProfile(profiles);
-        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request);
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request)||commonMixed;
         Require(project.UseZones.All(z=>{var q=z.ResolveUsageProfile(profiles);return (nwg||q.Group==UsageProfileGroup.Residential)&&q.HeatingSetpointCelsius==p.HeatingSetpointCelsius&&q.DailyDhwHeatDemandWhPerSquareMetre==p.DailyDhwHeatDemandWhPerSquareMetre;}),"common profile and design setpoint required");
         // Same BF convention and Eq.43/76/103 sizing as the existing stored reference plant.
         var bf=project.UseZones.Sum(z=>0.8*z.ConditionedGrossFloorAreaSquareMetres);
