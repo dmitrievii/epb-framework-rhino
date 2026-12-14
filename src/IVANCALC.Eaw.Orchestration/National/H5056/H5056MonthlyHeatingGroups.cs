@@ -99,6 +99,7 @@ internal static class H5056MonthlyHeatingGroups
             if(i.SlidingNetwork is {} shared)
             {
                 var generator=graph.GeneratorUnits.Single(x=>x.Id==id);
+                Need(!generator.Services.HasFlag(EawTechnicalService.DomesticHotWater),"heating-only boiler cannot own DHW");
                 var ratings=generator.Capabilities.Where(c=>c.Services.HasFlag(EawTechnicalService.SpaceHeating)&&c.Services.HasFlag(EawTechnicalService.AirHeating)).ToArray();
                 Need(ratings.Length==1&&ratings[0].NominalOutputKilowatts is double kw&&Near(kw,i.Installation.Generator.NominalPowerKilowatts??double.NaN),"canonical generator rating mismatch");
                 if(shared.OwnerKind==S.NetworkOwnerKind.Plant)

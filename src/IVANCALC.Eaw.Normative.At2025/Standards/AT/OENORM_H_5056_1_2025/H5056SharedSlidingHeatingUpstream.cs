@@ -74,8 +74,10 @@ public static class H5056SharedSlidingHeatingUpstream
                 Near(u.GrossArea,z.Zone.ConditionedGrossFloorAreaSquareMetres)&&Near(u.ReferenceArea,p.ReferenceFloorAreaSquareMetres)&&
                 Near(b.TransmissionWattsPerKelvin,z.TransmissionWattsPerKelvin)&&b.Ventilation.ToArray().SequenceEqual(z.Ventilation.ToArray()),
                 "native zone, equipment, profile or conductance mismatch");
-            Need(H5056ResolvedHeatingEquipment.Distribution(d)==physical.Distribution&&H5056ResolvedHeatingEquipment.Emission(d)==b.Emission&&
-                d.HeatingDistributionAuthoring?.BranchLengthMetres is double length&&Near(length,b.LengthMetres),
+            var resolvedDistribution=H5056ResolvedHeatingEquipment.Distribution(d);
+            Need((resolvedDistribution with{Source=physical.Distribution.Source})==physical.Distribution&&H5056ResolvedHeatingEquipment.Emission(d)==b.Emission&&
+                d.HeatingDistributionAuthoring is {BranchLengthMetres:double length,DistributionLengthMetres:double main,RiserLengthMetres:double riser}&&
+                Near(length,b.LengthMetres)&&Near(main,physical.MainLengthMetres*b.MainFraction)&&Near(riser,physical.RiserLengthMetres*b.RiserFraction),
                 "actual heating row/branch length does not match physical common network");
             Need(z.Profile.DailyDhwHeatDemandWhPerSquareMetre==0||d.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} dw&&
                 dw.GeneratorPhysicalId!=generator.GeneratorId,"positive normative DHW requires an explicitly separate installed source");

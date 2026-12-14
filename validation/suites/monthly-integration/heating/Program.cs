@@ -13,6 +13,10 @@ using G=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedHeatingGeneration;
 using T=IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalService;
 using S=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedSlidingHeatingUpstream;
 using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
+using D=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056LocalElectricDhw;
+using Steam=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedElectricSteam;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 
 const string src="M01-H-OPERATOR-FIXTURE: synthetic typed thermal and air boundary; not ordinary Calculate";
 var state=new R.Scope(H5050ScenarioKind.RealReferenceClimate,"M01-H-typed-fixture-RK");
@@ -211,7 +215,68 @@ Check(plant.Groups.Single().Generation.GasFuel.ToArray().SequenceEqual(sliding.G
 Reject(()=>H.Calculate(state,Graph(false),[plantInput with{SlidingNetwork=plantPhysical with{CircuitId="UNKNOWN"}}]),"unresolved physical common plant");
 Reject(()=>H.Calculate(state,Graph(false),[plantInput with{Installation=plantInput.Installation with{Generator=plantInput.Installation.Generator with{NominalPowerKilowatts=19}}}]),"physical boiler rating differs from canonical graph");
 Reject(()=>G.CalculateWithClosedAir(sr.Generation,sliding.Groups.Single().Generation.AirInlets),"source-open fixture cannot enter native closed air generator boundary");
+// R2 typed operator qualification with the real frozen OFFICE profile, explicit
+// point-of-use water boundary, and native prebalance. Not ordinary authoring.
+var office=new At2025UsageProfileService(new At2025ClimateDataRepository()).Resolve(new UsageProfileId("OFFICE"));
+Check(office.AnnualUsageDays==269&&office.DailyDhwHeatDemandWhPerSquareMetre==9,"R2 actual frozen OFFICE profile");
+var row=new H5056DhwLossInput(H5056DhwFittingType.SingleLever,H5056DhwAccountingType.Individual,
+    H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,true,H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,true,
+    false,H5056DhwBranchMaterial.Copper,H5056DhwUsageCategory.OfficeRestaurantEducationRetail,H5056DhwStorageType.None,false,false,true,
+    H5056PipeLocation.NotApplicable,1,null,false,false,src,false){ProjectDeclaredAndValidated=true,DistributionLengthMetres=0,RiserLengthMetres=0,
+    BranchLengthMetres=0,CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,StorageVolumeLitres=0};
+var water=zones.Select(z=>{
+    var id=new ZoneId(z);var owner=h.Installation.Circuits.Single(c=>c.Owner.ZoneId==id).Owner;
+    var zone=new EawUseZone(id,z,office.Id,50,150,ConstructionMassClass.Medium,null,true,true);
+    var device=new D.Device(id,"DHW-"+z,"DHW-BOUNDARY-"+z,src);
+    var def=new H5056HeatingDhwDefinition(id,H5056HeatingDhwPreset.NwgDistrictHeating60_35,src){NativeGeneratorIdentity=owner,
+        GeneratorClassification=h.Installation.Generator,DhwTopology=new(row,H5056DhwGeneratorConnection.IndependentDirectElectric,device.GeneratorId,src)};
+    return new D.Input(zone,office,def,40,device);
+}).ToArray();
+EawTechnicalSystemModel WaterGraph(double rating=3.5)
+{
+    var graph=Graph(false);
+    var generators=graph.GeneratorUnits.ToList();var circuits=graph.Circuits.ToList();var plants=graph.Plants.ToList();var connections=graph.Connections.ToList();
+    foreach(var i in water)
+    {
+        var g=i.Physical.GeneratorId;var c=i.Physical.CircuitId;var s=T.DomesticHotWater;
+        var ep=new EawEnergyPort(g+":electric",g,EawEnergyPortDirection.Input,EawEnergyDomain.Electrical,EawEnergyPortRole.DrivingEnergy,s,EawTransferMedium.Electricity,"ELECTRICITY",SourceId:src);
+        var wp=new EawEnergyPort(g+":water",g,EawEnergyPortDirection.Output,EawEnergyDomain.Thermal,EawEnergyPortRole.UsefulService,s,EawTransferMedium.Water,SourceId:src);
+        var cp=new EawEnergyPort(c+":in",c,EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,EawEnergyPortRole.UsefulService,s,EawTransferMedium.Water,SourceId:src);
+        generators.Add(new(g,"DHW.DIRECT_ELECTRIC",s,[ep,wp],[new(s,wp.Id,rating)],src));
+        circuits.Add(new(c,"DHW.DIRECT_SERVICE_BOUNDARY",s,EawTransferMedium.Water,[cp],null,null,EawThermalQualityClass.DomesticHotWater,null,i.Zone.Id.Value,src));
+        plants.Add(new(g+":plant","DHW.LOCAL",s,[g],[],[c],null,src));
+        connections.Add(new(g+":link",wp.Id,cp.Id,s,src));
+    }
+    return graph with{GeneratorUnits=generators,Circuits=circuits,Plants=plants,Connections=connections};
+}
+var waterGraph=WaterGraph();var waterReceipts=D.Calculate(waterGraph,water,outdoor);
+Check(waterReceipts.Count==4&&waterReceipts.Select(w=>w.Physical.GeneratorId).Distinct().Count()==4,"four independent physical electric DHW devices");
+foreach(var w in waterReceipts)
+{
+    Check(Near(w.PreBalance.UsefulDhwHeatDemandKilowattHours.AnnualSum,121.05)&&w.RatingKw==3.5&&Near(w.RequiredNominalKw,2.16)&&w.CapacityCompatible&&w.Auxiliary.AnnualSum==0&&w.Losses.SourceClosed,"positive OFFICE DHW and Eq44 rating "+w.Physical.ZoneId.Value);
+    for(int m=0;m<12;m++)Check(Near(w.GenerationLoss[m],.005*w.GeneratorInlet[m])&&Near(w.Electricity[m],w.GeneratorInlet[m]+w.GenerationLoss[m])&&
+        Near(w.PreBalance.RecoverableDhwLossesKilowattHours[m],w.Losses.EmissionLosses[m])&&Near(w.RuntimeHours[m]*w.RatingKw,w.GeneratorInlet[m]),"independent Eq54/21 electric balance "+w.Physical.ZoneId.Value+" "+(m+1));
+}
+Reject(()=>D.Calculate(WaterGraph(.1),water,outdoor),"undersized local DHW");
+Reject(()=>D.Calculate(waterGraph,water.Take(3).ToArray(),outdoor),"incomplete DHW device roster");
+Reject(()=>D.Calculate(waterGraph,water.Select((w,i)=>i==0?w with{Definition=w.Definition with{DhwTopology=w.Definition.DhwTopology! with{LossInput=row with{BranchLengthMetres=1}}}}:w).ToArray(),outdoor),"nonzero local DHW pipe rejected");
+var steamBranches=h.Air.Select(a=>new Steam.Branch(a.Result with{VentilationId=new VentilationId(a.Result.ZoneId.Value),UsefulHumidification=V(m=>days[m]*.2)},
+    a.Definition with{VentilationId=new VentilationId(a.Result.ZoneId.Value),Humidifier=new H5057HumidifierDefinition(H5057HumidifierKind.Steam,
+        H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true,SourceNote:src)})).ToArray();
+var steam=Steam.CalculateOperator(steamBranches);
+Check(steam.Count==2&&steam.All(s=>!s.SourceInputsClosed&&s.Electricity.AnnualSum>0),"two electric steam purchases, operator-only");
+foreach(var st in steam)for(int m=0;m<12;m++)Check(Near(st.Electricity[m],1.16*st.Useful[m])&&Near(st.Electricity[m],st.Shares.Sum(s=>s.Electricity[m])),"Table62 owner allocation "+st.OwnerKey+" "+(m+1));
+Reject(()=>Steam.CalculateOperator(steamBranches.Take(3).ToArray()),"incomplete steam owner branch roster");
+Reject(()=>Steam.CalculateOperator(steamBranches.Select((b,i)=>i==0?b with{Definition=b.Definition with{Humidifier=H5057HumidifierDefinition.None}}:b).ToArray()),"dry OFFICE remains rejected");
+var r2Physical=plantPhysical with{MainLengthMetres=16,RiserLengthMetres=4,PumpRatedKw=.10,
+    Distribution=plantPhysical.Distribution with{DesignReturnTemperatureCelsius=35},
+    Branches=plantPhysical.Branches.Select(b=>b with{DhwPreBalance=waterReceipts.Single(w=>w.Physical.ZoneId==b.Owner.ZoneId).PreBalance}).ToArray()};
+var r2Thermal=thermal.Select(z=>z with{ReferenceArea=40,Period=z.Period with{Months=z.Period.Months.Select((m,i)=>m with{
+    RecoverableDhwLossesKilowattHours=waterReceipts.Single(w=>w.Physical.ZoneId==z.Period.ZoneId).PreBalance.RecoverableDhwLossesKilowattHours[i]}).ToArray()}}).ToArray();
+var r2=H.Calculate(state,waterGraph,[plantInput with{Thermal=r2Thermal,SlidingNetwork=r2Physical}]);
+Check(r2.Groups.Count==1&&r2.Groups[0].Generation.GasFuel.AnnualSum>0&&r2.Groups[0].Generation.LocalAuxiliary.AnnualSum>0&&
+    r2.Groups[0].SlidingNetwork!.Common.All(m=>Near(m.PumpAuxiliary,.1*m.PumpHours))&&!r2.SourceInputsClosed,"R2 common gas remains heating only and pump once");
 var options=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
+File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,R2Heating=r2,R2Dhw=waterReceipts,R2Steam=steam,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
 Console.WriteLine($"HEATING OPERATOR PASS {checks}/{checks}; M01 annual room={m01.Groups[0].Generation.ZoneHeat.AnnualSum:R}, air={m01.Groups[0].Generation.AhuHeat.AnnualSum:R}, gas={m01.Groups[0].Generation.GasFuel.AnnualSum:R}, max residual={maxResidual:R}");
