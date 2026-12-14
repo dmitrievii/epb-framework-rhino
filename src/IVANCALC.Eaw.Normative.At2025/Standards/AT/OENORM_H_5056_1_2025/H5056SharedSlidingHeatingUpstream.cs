@@ -219,22 +219,31 @@ public static class H5056SharedSlidingHeatingUpstream
         var upstream=new U.Receipt(branches.Select(b=>new U.ZoneReceipt(b.Owner.ZoneId.Value,b.CircuitId,physical.PumpId,b.SourceId,rows[b.Owner.ZoneId.Value].AsReadOnly())).ToArray());
         // Keep the physical partition guard and expose every failing month.
         // Never clip the residual or silently replace Eq74 with Eq188.
-        if(!upstream.PartitionCompatible)
+        if(!exactAir&&!upstream.PartitionCompatible)
         {
             var deficits=upstream.Zones.SelectMany(z=>z.Months.Where(m=>m.ZoneResidual< -1e-8)
                 .Select(m=>FormattableString.Invariant(
                     $"{z.ZoneId}/month={m.MonthNumber}: Eq74={m.PreparedCombined:R}, Eq188={m.AhuPrepared:R}, residual={m.ZoneResidual:R}, dHeiz={m.HeatingDays:R}, fHeiz={m.HeatingFraction:R}, transfer={m.Transfer:R}, gains={m.BaseGains:R}, emission={m.EmissionLoss:R}, distribution={m.DistributionLoss:R}, airLoss={m.AirLoss:R}, airRecovery={m.RecoverableAir:R}, eta={m.Utilization:R}")));
             throw new InvalidOperationException("MONTHLY-SLIDING-HEATING-HOLD: Eq74 below indirect Eq188; "+string.Join("; ",deficits));
         }
-        var localInlets=branches.Select(b=>new G.LocalInlet(b.Owner,V(m=>Math.Max(0,rows[b.Owner.ZoneId.Value][m].ZoneResidual)),
+        // H5056-1 §8.5.1 Eq74 is the normative inlet for the common boiler.
+        // Eq188 (§11.4.4.2) is not additive. Retain all signed accounting
+        // differences without claiming delivered room/air heat. The legacy
+        // source-open operator still requires a genuine nonnegative partition.
+        var localInlets=exactAir?Array.Empty<G.LocalInlet>():branches.Select(b=>new G.LocalInlet(b.Owner,
+            V(m=>Math.Max(0,rows[b.Owner.ZoneId.Value][m].ZoneResidual)),
             V(m=>rows[b.Owner.ZoneId.Value][m].PumpAuxiliary),b.SourceId)).ToArray();
+        var combined=exactAir?branches.Select(b=>new G.CombinedInlet(b.Owner,
+            V(m=>rows[b.Owner.ZoneId.Value][m].PreparedCombined),V(m=>rows[b.Owner.ZoneId.Value][m].AhuPrepared),
+            V(m=>rows[b.Owner.ZoneId.Value][m].PumpAuxiliary),b.SourceId)).ToArray():null;
         var operation=physical.BoilerAvailability??new BoilerOperation(Calendar.Select(x=>(double)x).ToArray(),24,generator.CalendarSourceId);
         Need(Text(operation.SourceId)&&operation.Days.Count==12&&P(operation.DailyHours)&&operation.DailyHours<=24&&
             operation.Days.Select((d,m)=>N(d)&&d<=Calendar[m]&&d*operation.DailyHours+1e-8>=common[m].PumpHours).All(x=>x),
             "explicit boiler availability must cover the common room operating time");
         var source=new G.Source(generator.AhuOwnerId,generator.GeneratorId,generator.Generator,localInlets,
             operation.Days.ToArray(),operation.DailyHours,common.Select(x=>x.MeanCircuitCelsius).ToArray(),outdoor,
-            reference,first.RoomCelsius,operation.SourceId);
+            reference,first.RoomCelsius,operation.SourceId)
+            {CombinedInlets=combined is null?null:Array.AsReadOnly(combined)};
         return new(physical,upstream,source,common.AsReadOnly());
     }
 }

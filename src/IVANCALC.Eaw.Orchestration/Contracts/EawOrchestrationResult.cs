@@ -51,6 +51,10 @@ public sealed class EawOrchestrationResult
     internal H5056HeatingPeriodResult? PreparedComparativeAirHeatingPeriods { get; set; }
     internal EawCalculationRequest? PreparedComparativeAirSourceInput { get; set; }
     public H5056HeatingDhwResult? H5056HeatingDhw { get; set; }
+    /// <summary>Combined normative generator component receipt; not physical
+    /// delivery per service and not a statutory H5050 admission.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5056SharedHeatingGeneration.Receipt>? CommonMonthlyHeatingGeneration {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056AnnexCProjectClosure? AnnexCProjectClosure {get;set;}
     public H5056AnnexAResult? H5056AnnexASurfaceHeating { get; set; }

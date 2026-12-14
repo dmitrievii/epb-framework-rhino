@@ -82,7 +82,11 @@ internal static class H5056MonthlyHeatingGroups
             g.Select(a=>a.Result.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()==g.Count()&&
             g.All(a=>a.Definition.SharedFanOwner!.ZoneIds.ToHashSet(StringComparer.Ordinal)
                 .SetEquals(g.Select(b=>b.Result.ZoneId.Value)))),"incomplete or conflicting physical AHU branch roster");
+        var nativeCombined=inputs.All(i=>i.CalculatedThermal is not null);
+        Need(nativeCombined||inputs.All(i=>i.CalculatedThermal is null),"mixed native combined and partitioned operator scope");
+        Need(!nativeCombined||state.HasCalculatedClimate,"native combined heating requires calculated state identity");
         var requests=new List<R.Request>();
+        var combinedRequests=new List<R.CombinedHeatingRequest>();
         var receipts=new List<GroupReceipt>();
         // Phase 1: calculate upstream before binding the exact generator requests.
         var prepared=new List<(G.Source Source,U.Receipt Upstream,G.AirInlet[] Air,string[] Owners,S.Receipt? Sliding)>();
@@ -143,7 +147,7 @@ internal static class H5056MonthlyHeatingGroups
                 Need(resolved.SourceClosed==calculated&&Energy(resolved.IndirectSupply)&&Energy(resolved.RecoverableLoss)&&
                     Energy(resolved.TotalLoss),"invalid indirect air heating source boundary");
                 air.Add(new(row.Path.ZoneId.Value,resolved));
-                requests.Add(new(state,row.Link,resolved.IndirectSupply,b.SourceReceiptId,false));
+                if(!nativeCombined)requests.Add(new(state,row.Link,resolved.IndirectSupply,b.SourceReceiptId,false));
             }
             var installation=i.Installation with{AhuOwnerId=CanonicalOwnerKey(i.Installation.AhuOwnerId)};
             S.Receipt? sliding=null;
@@ -162,12 +166,26 @@ internal static class H5056MonthlyHeatingGroups
             }
             foreach(var room in rooms)
             {
-                var local=materialized.LocalInlets.Single(l=>l.Owner.ZoneId==room.Path.ZoneId);
-                requests.Add(new(state,room.Link,local.PreparedZoneHeat,local.SourceId,false));
+                if(nativeCombined)
+                {
+                    Need(sliding?.NativeThermalAndAirInputsVerified==true&&materialized.CombinedInlets is not null,
+                        "native combined inlet must come from verified sliding calculation");
+                    var local=materialized.CombinedInlets!.Single(l=>l.Owner.ZoneId==room.Path.ZoneId);
+                    var airPath=airs.Single(a=>a.Path.ZoneId==room.Path.ZoneId);
+                    var airSource=i.Air.Single(a=>a.Result.ZoneId==room.Path.ZoneId);
+                    combinedRequests.Add(new(state,room.Path.ZoneId,room.Link,airPath.Link,local.PreparedCombined,
+                        local.IndirectAirReference,local.SourceId,airSource.SourceReceiptId));
+                }
+                else
+                {
+                    var local=materialized.LocalInlets.Single(l=>l.Owner.ZoneId==room.Path.ZoneId);
+                    requests.Add(new(state,room.Link,local.PreparedZoneHeat,local.SourceId,false));
+                }
             }
             prepared.Add((materialized,upstream,air.ToArray(),owners,sliding));
         }
-        var plan=R.BindGraph(state,graph,new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.AirHeating},requests);
+        var plan=nativeCombined?R.BindCombinedHeatingGraph(state,graph,combinedRequests):
+            R.BindGraph(state,graph,new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.AirHeating},requests);
         Need(!plan.SourceInputsClosed&&!plan.StatutoryAdmission,"nonposting source status must propagate");
         // Phase 2: one fuel/auxiliary settlement per physical generator, after exact roster binding.
         foreach(var p in prepared)
@@ -177,9 +195,15 @@ internal static class H5056MonthlyHeatingGroups
             var pumpRecovery=V(m=>K.Eq22HeatingPumpRecoveredHeat(generation.LocalAuxiliary[m]));
             for(int m=0;m<12;m++)
             {
-                Need(Near(generation.ZoneHeat[m],group.ByService[R.Service.SpaceHeating][m])&&
-                    Near(generation.AhuHeat[m],group.ByService[R.Service.AirHeating][m])&&
-                    Near(generation.RequiredHeat[m],p.Upstream.Zones.Sum(z=>z.Months[m].PreparedCombined))&&
+                var bound=nativeCombined
+                    ?group.CombinedHeatingRequests is {} pairs&&!generation.HasIndependentServicePartition&&group.Requests.Count==0&&group.ByService.Count==0&&
+                        Near(generation.RequiredHeat[m],pairs.Sum(x=>x.RequiredHeat[m]))&&
+                        Near(generation.AhuHeat[m],pairs.Sum(x=>x.IndirectAirReference[m]))&&
+                        Near(generation.ZoneHeat[m],pairs.Sum(x=>x.SignedRoomBalance[m]))
+                    :generation.HasIndependentServicePartition&&
+                        Near(generation.ZoneHeat[m],group.ByService[R.Service.SpaceHeating][m])&&
+                        Near(generation.AhuHeat[m],group.ByService[R.Service.AirHeating][m]);
+                Need(bound&&Near(generation.RequiredHeat[m],p.Upstream.Zones.Sum(z=>z.Months[m].PreparedCombined))&&
                     Near(generation.GasFuel[m],generation.RequiredHeat[m]+generation.GenerationLoss[m])&&
                     Near(generation.LocalAuxiliary[m],p.Upstream.Zones.Sum(z=>z.Months[m].PumpAuxiliary))&&
                     generation.MinimumShortfall[m]<=1e-8,"monthly generator, service or auxiliary balance failed");

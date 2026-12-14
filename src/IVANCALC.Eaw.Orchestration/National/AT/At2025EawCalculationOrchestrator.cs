@@ -893,6 +893,13 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var scenario=request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate;
                 var heating=H5056MonthlyHeatingGroups.CalculateR2FromCalculatedState(outcome,profiles,scenario);
                 outcome.H5056HeatingDhw=heating.Result;
+                outcome.CommonMonthlyHeatingGeneration=heating.Heating.Groups.Select(g=>g.Generation).ToArray();
+                var signedDifferences=heating.Heating.Groups.SelectMany(g=>g.Upstream.Zones)
+                    .SelectMany(z=>z.Months.Where(m=>m.ZoneResidual< -1e-8).Select(m=>FormattableString.Invariant(
+                        $"{z.ZoneId}/month={m.MonthNumber}: Eq74={m.PreparedCombined:R}, Eq188={m.AhuPrepared:R}, signed balance={m.ZoneResidual:R}"))).ToArray();
+                if(signedDifferences.Length>0)
+                    outcome.Diagnostics.Add(new Diagnostic("EAW-H5056-COMBINED-HEAT-ALLOCATION",DiagnosticSeverity.Warning,
+                        "One common boiler uses Eq74 once. Eq188 is a non-additive reference, not a physical service delivery. Signed differences retained: "+string.Join("; ",signedDifferences)));
                 outcome.Diagnostics.AddRange(heating.Result.Diagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 outcome.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,
                     "Calculated native grouped heating component ledger. Recovery and national source admission remain independently required.");

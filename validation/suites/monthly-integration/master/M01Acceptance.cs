@@ -120,7 +120,8 @@ public static class MasterM01Acceptance
             componentRuns.Add(run);
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
-                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,HasFinalEnergy=run.H5050FinalEnergy is not null});
+                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,
+                HasFinalEnergy=run.H5050FinalEnergy is not null});
         }
         Need(EawCalculateCompleteComponent.AvailableCalculationModels(m).SequenceEqual(new[]{"MONTHLY"}),
             "ordinary common AHU exposes only native MONTHLY");
@@ -148,6 +149,43 @@ public static class MasterM01Acceptance
             Need(run.Exception is null&&run.H5057Rlt is {SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
                 run.H5056HeatingDhw is {Zones.Count:4},"native component chain "+run.Request.ClimateBasis+" / "+run.Stage+
                 ": "+run.Exception?.Message+" "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+        foreach(var run in componentRuns)
+        {
+            var g=run.CommonMonthlyHeatingGeneration?.Single()??throw new InvalidOperationException("M01 missing combined generator receipt");
+            var combined=g.CombinedInlets??throw new InvalidOperationException("M01 missing combined Eq74 inlets");
+            var hs=run.H5056HeatingDhw!.Zones;
+            Need(g.GeneratorId==hotIds[0]&&g.LocalInlets.Count==0&&!g.HasIndependentServicePartition&&
+                !g.StatutoryAdmission&&combined.Count==4&&combined.Select(c=>c.Owner.ZoneId.Value).ToHashSet().SetEquals(zones),
+                "one combined boiler with no fabricated physical service allocation");
+            foreach(var c in combined)
+            {
+                var z=hs.Single(x=>x.ZoneId==c.Owner.ZoneId);
+                for(int month=0;month<12;month++)
+                    Need(Near(c.PreparedCombined[month],z.RequiredHeatingGeneratorInletKilowattHours![month])&&
+                        Near(c.IndirectAirReference[month],z.AirHeating!.IndirectSupply[month])&&
+                        Near(c.SignedRoomBalance[month],c.PreparedCombined[month]-c.IndirectAirReference[month]),
+                        "exact native Eq74/Eq188 accounting difference "+run.Request.ClimateBasis);
+            }
+            for(int month=0;month<12;month++)
+                Need(Near(g.RequiredHeat[month],combined.Sum(x=>x.PreparedCombined[month]))&&
+                    Near(g.AhuHeat[month],combined.Sum(x=>x.IndirectAirReference[month]))&&
+                    Near(g.ZoneHeat[month]+g.AhuHeat[month],g.RequiredHeat[month])&&
+                    Near(g.GasFuel[month],g.RequiredHeat[month]+g.GenerationLoss[month])&&
+                    Near(g.GasFuel[month],hs.Sum(x=>x.Ledger.GenerationFinalEnergyGaseousHeating[month]))&&
+                    Near(g.LocalAuxiliary[month],combined.Sum(x=>x.LocalAuxiliary[month])),
+                    "one common boiler normative heat/fuel/auxiliary conservation "+run.Request.ClimateBasis);
+            if(run.Request.ClimateBasis==ClimateBasis.Site)
+            {
+                var deficits=combined.SelectMany(c=>Enumerable.Range(0,12).Where(month=>c.SignedRoomBalance[month]< -1e-8)
+                    .Select(month=>(Zone:c.Owner.ZoneId.Value,Month:month,Row:c))).ToArray();
+                Need(deficits.Length==2&&deficits.Select(x=>x.Zone).ToHashSet().SetEquals(new[]{"Z1","Z2"})&&
+                    deficits.All(x=>x.Month==6&&Near(x.Row.PreparedCombined[6],55.78403261640137)&&
+                        Near(x.Row.IndirectAirReference[6],81.76067086391885)&&Near(x.Row.SignedRoomBalance[6],-25.976638247517478)),
+                    "SK July regression: preserve original calculated Eq74, Eq188 and signed difference");
+            }
+            else Need(Near(g.GasFuel.AnnualSum,13700.034705326303),"RK previous qualified numerical component parity");
+            Console.WriteLine($"PASS actual {run.Request.ClimateBasis} combined Eq74 boiler: annual heat={g.RequiredHeat.AnnualSum:R}, gas={g.GasFuel.AnnualSum:R}; no independent physical allocation");
+        }
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete");
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
