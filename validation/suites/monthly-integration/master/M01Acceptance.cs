@@ -121,10 +121,12 @@ public static class MasterM01Acceptance
             Need(run.CommonMonthlyActualPair is {Count:2}&&run.CommonMonthlyActualPair.All(e=>!e.IsComplete)&&
                 run.CommonMonthlyActualPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate}),
                 "one ordinary transaction calculates both distinct Actual climate candidates");
-            Need(run.CommonMonthlyReferenceThermal is {Count:4}&&run.CommonMonthlyReferenceThermal.All(x=>
+            var referenceThermal=run.CommonMonthlyReferenceThermal??throw new InvalidOperationException(
+                "M01 missing independent Ref/Zul thermal baselines: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+            Need(referenceThermal.Count==4&&referenceThermal.All(x=>
                 x.Value.Zones.Count==4&&x.Key is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)),
                 "independent four Ref/Zul thermal baselines, no reuse of Actual energy");
-            Save(directory,"M01-reference-thermal-"+basis,run.CommonMonthlyReferenceThermal);
+            Save(directory,"M01-reference-thermal-"+basis,referenceThermal);
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,
