@@ -134,7 +134,7 @@ Edit(manager,"SetHeatingNumeric","HeatingGeneratorMaxAvailable",20d);Edit(manage
 var basePlan=Solve(manager,"heat");Check(!basePlan.IsPlaceholder,"ordinary M01 heating base");
 var hId=basePlan.Systems!.Heating.SelectMany(h=>h.Data!.ResolvedGenerationPlant!.Generators).Single().Id;
 var draft=(NormativeVentilationDraft)Edit(manager,"BuildingAhuDraft")!;
-draft.SystemKind=H5057SystemKind.ConstantVolumeProcess;draft.AirTreatmentMode=NormativeVentilationDraft.AirTreatmentModeChoice.HEATING_HUMIDIFICATION_COOLING;draft.AirflowMode=NormativeVentilationDraft.AirflowModeChoice.CUSTOM;draft.DesignAirFlowCubicMetresPerHour=940;draft.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.SENSIBLE;draft.HeatRecoveryTemperatureEfficiency=.5;draft.HeatRecoveryMoistureEfficiency=0;
+draft.SystemKind=H5057SystemKind.ConstantVolumeProcess;draft.AirTreatmentMode=NormativeVentilationDraft.AirTreatmentModeChoice.HEATING_HUMIDIFICATION_COOLING;draft.AirflowMode=NormativeVentilationDraft.AirflowModeChoice.CUSTOM;draft.DesignAirFlowCubicMetresPerHour=940;draft.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.SENSIBLE;draft.HeatRecoveryTemperatureEfficiency=.5;draft.HeatRecoveryMoistureEfficiency=0;draft.SummerBypassAvailable=false;draft.NightVentilationAvailable=false;
 Edit(manager,"SaveBuildingAhu",draft);_=Solve(manager,"air-template");
 var pump=new H5058PumpCircuitDefinition(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler);
 var equipment=new EawCoolingPhysicalEquipment(20){RltOnlyBranch=new(H5058RltCoolingMediumKind.ChilledWater6_12,H5058HumidityRequirement.WithTolerance,H5058AirDistributionKind.InsideConditionedInsulated,H5058DistributionLocation.InsideBuilding,true,pump){HourlyCompressorEer=3}};
@@ -210,6 +210,7 @@ RejectCommonPump(cooling with{RltCoolingPumpEnergyRatio=.01},"competing ratio-ba
 Check(roster.Branches.All(b=>b.Cooling.Hydronic is null),"one common cooling pump; no competing local coil circulators");
 Check(heatNetwork.Destinations.Sum(d=>d.MainFraction*heatNetwork.MainMetres)==16&&heatNetwork.Destinations.Sum(d=>d.RiserFraction*heatNetwork.RiserMetres)==4&&heatNetwork.Destinations.Sum(d=>d.PumpRecoveryFraction)==1,"conserved common main/riser lengths and pump destination shares");
 Save("M01-R2-common-network",new{Heating=heatNetwork,Cooling=coldPump,Status="PHYSICAL_AUTHORED_NETWORK_ONLY",Runtime="CALCULATED_H5056_H5058_PERIODS_REQUIRED",NoEnergyVector=true});
+Check(systems.Ventilation.Count==4&&systems.Ventilation.All(v=>v.CoreVentilation is {SummerBypassAvailable:false,NightVentilationAvailable:false}),"R2 exact explicit no summer-bypass/night operation across all four normative branches");
 var ownerData=AhuNormativeProjection.BindOrdinaryOwners(systems);
 Check(ownerData["AHU-A"].DesignAirFlowCubicMetresPerHour==500&&ownerData["AHU-B"].DesignAirFlowCubicMetresPerHour==440,"exact physical 500/440 m3/h owner totals");
 Check(ownerData.Values.All(x=>x.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance}&&!x.SourceInputsClosed),"exact typed steam classification without common treatment closure");
