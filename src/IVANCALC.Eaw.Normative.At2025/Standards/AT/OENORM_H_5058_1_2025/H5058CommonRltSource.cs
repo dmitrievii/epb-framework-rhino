@@ -123,7 +123,7 @@ public sealed partial class H5058CoolingCalculator
                 CommonValid(heat.RecoverableDhwLossesKilowattHours)&&CommonValid(heat.UsefulDhwHeatDemandKilowattHours)&&
                 Enumerable.Range(0,12).All(m=>CommonNear(air.DailyRltRuntimeHours[m],daily)&&
                     CommonNear(air.MonthlyUsageDays[m],profile.MonthlyUsageDays[m])&&
-                    CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],H5056EquationKernel.Eq8MonthlyUsefulDhw(
+                    CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],H5056NormativeEquationKernel.Eq8MonthlyUsefulDhw(
                         profile.DailyDhwHeatDemandWhPerSquareMetre,z.ConditionedGrossFloorAreaSquareMetres,profile.MonthlyUsageDays[m]))&&
                     CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],heat.UsefulDhwHeatDemandKilowattHours[m])&&
                     CommonNear(pre.RecoverableDhwLossesKilowattHours[m],heat.RecoverableDhwLossesKilowattHours[m])),
