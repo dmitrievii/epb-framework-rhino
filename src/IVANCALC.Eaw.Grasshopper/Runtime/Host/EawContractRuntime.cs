@@ -28,65 +28,53 @@ public static class EawContractRuntime
         _ => GH_Exposure.hidden,
     };
 
-    internal static void RegisterContractInputs(GH_Component.GH_InputParamManager manager, string contractId)
+    // Grasshopper's manager types are protected SDK members. Only the derived
+    // components can access them. Keep the SDK calls at that boundary and share
+    // all contract selection, ordering and registration policy through delegates.
+    internal static void RegisterContractParameters(
+        string contractId, bool inputs,
+        Func<IGH_Param, string, string, string, GH_ParamAccess, int> addTyped,
+        Func<string, string, string, GH_ParamAccess, int> addGeneric,
+        Func<string, string, string, GH_ParamAccess, int> addInteger,
+        Func<string, string, string, GH_ParamAccess, int> addNumber,
+        Func<string, string, string, GH_ParamAccess, int> addBoolean,
+        Func<string, string, string, GH_ParamAccess, int> addBrep,
+        Func<string, string, string, GH_ParamAccess, int> addSurface,
+        Func<string, string, string, GH_ParamAccess, int> addText,
+        Action<int, bool>? setOptional = null)
     {
-        foreach (var parameter in EawContractRuntime.Component(contractId).Inputs.OrderBy(x => x.Slot))
+        var contract = Component(contractId);
+        foreach (var p in (inputs ? contract.Inputs : contract.Outputs).OrderBy(x => x.Slot))
         {
-            var index = RegisterContractInput(manager, parameter);
-            manager[index].Optional = !parameter.Required;
+            var access = Access(p.Access);
+            int index;
+            if (p.DataType == "Goo")
+            {
+                if (p.AcceptedGooTypeIds is { Count: > 1 })
+                    index = addGeneric(p.Name, p.Nickname, p.Description, access);
+                else
+                {
+                    var typeId = p.GooTypeId ?? p.AcceptedGooTypeIds?.FirstOrDefault()
+                        ?? throw new InvalidOperationException($"Goo parameter {p.Name} has no canonical type ID.");
+                    index = addTyped(EawParameterFactory.Create(typeId), p.Name, p.Nickname, p.Description, access);
+                }
+            }
+            else
+            {
+                var add = p.DataType switch
+                {
+                    "Generic" => addGeneric,
+                    "Integer" => addInteger,
+                    "Number" or "NumberTree" => addNumber,
+                    "Boolean" => addBoolean,
+                    "Brep" => addBrep,
+                    "Surface" => addSurface,
+                    _ => addText,
+                };
+                index = add(p.Name, p.Nickname, p.Description, access);
+            }
+            if (inputs) setOptional!(index, !p.Required);
         }
-    }
-
-    internal static void RegisterContractOutputs(GH_Component.GH_OutputParamManager manager, string contractId)
-    {
-        foreach (var parameter in EawContractRuntime.Component(contractId).Outputs.OrderBy(x => x.Slot))
-            RegisterContractOutput(manager, parameter);
-    }
-
-    private static int RegisterContractInput(GH_Component.GH_InputParamManager manager, ParameterContract p)
-    {
-        var access = EawContractRuntime.Access(p.Access);
-        if (p.DataType == "Goo")
-        {
-            if (p.AcceptedGooTypeIds is { Count: > 1 })
-                return manager.AddGenericParameter(p.Name, p.Nickname, p.Description, access);
-            var typeId = p.GooTypeId ?? p.AcceptedGooTypeIds?.FirstOrDefault()
-                ?? throw new InvalidOperationException($"Goo parameter {p.Name} has no canonical type ID.");
-            return manager.AddParameter(EawParameterFactory.Create(typeId), p.Name, p.Nickname, p.Description, access);
-        }
-        return p.DataType switch
-        {
-            "Generic" => manager.AddGenericParameter(p.Name, p.Nickname, p.Description, access),
-            "Integer" => manager.AddIntegerParameter(p.Name, p.Nickname, p.Description, access),
-            "Number" or "NumberTree" => manager.AddNumberParameter(p.Name, p.Nickname, p.Description, access),
-            "Boolean" => manager.AddBooleanParameter(p.Name, p.Nickname, p.Description, access),
-            "Brep" => manager.AddBrepParameter(p.Name, p.Nickname, p.Description, access),
-            "Surface" => manager.AddSurfaceParameter(p.Name, p.Nickname, p.Description, access),
-            _ => manager.AddTextParameter(p.Name, p.Nickname, p.Description, access),
-        };
-    }
-
-    private static int RegisterContractOutput(GH_Component.GH_OutputParamManager manager, ParameterContract p)
-    {
-        var access = EawContractRuntime.Access(p.Access);
-        if (p.DataType == "Goo")
-        {
-            if (p.AcceptedGooTypeIds is { Count: > 1 })
-                return manager.AddGenericParameter(p.Name, p.Nickname, p.Description, access);
-            var typeId = p.GooTypeId ?? p.AcceptedGooTypeIds?.FirstOrDefault()
-                ?? throw new InvalidOperationException($"Goo parameter {p.Name} has no canonical type ID.");
-            return manager.AddParameter(EawParameterFactory.Create(typeId), p.Name, p.Nickname, p.Description, access);
-        }
-        return p.DataType switch
-        {
-            "Generic" => manager.AddGenericParameter(p.Name, p.Nickname, p.Description, access),
-            "Integer" => manager.AddIntegerParameter(p.Name, p.Nickname, p.Description, access),
-            "Number" or "NumberTree" => manager.AddNumberParameter(p.Name, p.Nickname, p.Description, access),
-            "Boolean" => manager.AddBooleanParameter(p.Name, p.Nickname, p.Description, access),
-            "Brep" => manager.AddBrepParameter(p.Name, p.Nickname, p.Description, access),
-            "Surface" => manager.AddSurfaceParameter(p.Name, p.Nickname, p.Description, access),
-            _ => manager.AddTextParameter(p.Name, p.Nickname, p.Description, access),
-        };
     }
 }
 
@@ -115,10 +103,27 @@ public abstract class EawTaskContractComponent<TResult> : GH_TaskCapableComponen
     }
 
     protected static void RegisterContractInputs(GH_InputParamManager manager, string contractId) =>
-        EawContractRuntime.RegisterContractInputs(manager, contractId);
+        EawContractRuntime.RegisterContractParameters(contractId, true,
+            (p, n, nn, d, access) => manager.AddParameter(p, n, nn, d, access),
+            (n, nn, d, access) => manager.AddGenericParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddIntegerParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddNumberParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBooleanParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBrepParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddSurfaceParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddTextParameter(n, nn, d, access),
+            (index, optional) => manager[index].Optional = optional);
 
     protected static void RegisterContractOutputs(GH_OutputParamManager manager, string contractId) =>
-        EawContractRuntime.RegisterContractOutputs(manager, contractId);
+        EawContractRuntime.RegisterContractParameters(contractId, false,
+            (p, n, nn, d, access) => manager.AddParameter(p, n, nn, d, access),
+            (n, nn, d, access) => manager.AddGenericParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddIntegerParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddNumberParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBooleanParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBrepParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddSurfaceParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddTextParameter(n, nn, d, access));
 }
 
 public abstract class EawContractComponent : GH_Component
@@ -147,10 +152,27 @@ public abstract class EawContractComponent : GH_Component
 
 
     protected static void RegisterContractInputs(GH_InputParamManager manager, string contractId) =>
-        EawContractRuntime.RegisterContractInputs(manager, contractId);
+        EawContractRuntime.RegisterContractParameters(contractId, true,
+            (p, n, nn, d, access) => manager.AddParameter(p, n, nn, d, access),
+            (n, nn, d, access) => manager.AddGenericParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddIntegerParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddNumberParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBooleanParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBrepParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddSurfaceParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddTextParameter(n, nn, d, access),
+            (index, optional) => manager[index].Optional = optional);
 
     protected static void RegisterContractOutputs(GH_OutputParamManager manager, string contractId) =>
-        EawContractRuntime.RegisterContractOutputs(manager, contractId);
+        EawContractRuntime.RegisterContractParameters(contractId, false,
+            (p, n, nn, d, access) => manager.AddParameter(p, n, nn, d, access),
+            (n, nn, d, access) => manager.AddGenericParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddIntegerParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddNumberParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBooleanParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddBrepParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddSurfaceParameter(n, nn, d, access),
+            (n, nn, d, access) => manager.AddTextParameter(n, nn, d, access));
 
     protected void SolveShell(IGH_DataAccess da)
     {
