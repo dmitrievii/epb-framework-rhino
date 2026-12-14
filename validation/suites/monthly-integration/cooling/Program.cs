@@ -1,0 +1,64 @@
+using System.Text.Json;
+using IVANCALC.Eaw.Core.Calculation.Demand;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using IVANCALC.Eaw.Orchestration;
+
+const string note="M01 operator-level declared inputs; not ordinary Calculate or statutory evidence";
+var ids=Enumerable.Range(1,4).Select(i=>new ZoneId("Z"+i)).ToArray();
+var zero=MonthlyValues<EnergyKWh>.Zero;
+MonthlyValues<T> V<T>(double value)=>new(Enumerable.Repeat(value,12));
+var q=V<EnergyKWh>(100);var fan=V<EnergyKWh>(4);var f=V<DimensionlessFraction>(2);var time=V<TimeConstantHours>(10);
+var climate=default(ClimateBasis);
+var use=new UsageProfileId("OFFICE");
+var zones=ids.Select(z=>new EawUseZone(z,z.Value,use,50,150,ConstructionMassClass.Medium,null,true,true)).ToArray();
+var project=new EawProject(default,default,null!,new("AT","ST",default,"2025",new DateOnly(2025,10,1),AssessmentType.NewBuilding,BuildingCategory.NonResidentialBuilding),null!,new("B",200,600,80,1),zones,null,null,null,null,null,null,null);
+var dz=ids.Select(z=>new ZoneMonthlyDemandResult(z,climate,zero,V<EnergyKWh>(10),zero,V<EnergyKWh>(200),time,time,f,f,f,f,f,f,f,zero,q,0,1200,new string[12],new string[12])).ToArray();
+var demand=new MonthlyDemandResult(BuildingCategory.NonResidentialBuilding,climate,CoolingDemandBalancePolicy.Iso52016Reconciled,Equation95ZeroPolicy.RejectUndefined,zero,V<EnergyKWh>(400),0,4800,dz,null!);
+// Explicit synthetic upstream DHW receipt: installed service, zero recoverable losses.
+// The real M01 heating-only route requires the physical H5056 receipt from H/Master.
+var dhw=new H5056DhwPreBalanceResult(ids.Select(z=>new H5056ZonePreBalanceResult(z,use,default,50,40,V<EnergyKWh>(10),zero,null!,note)).ToArray(),[]);
+var owners=Enumerable.Range(0,2).Select(i=>new H5057OwnerMonthlyHandoff.Owner("AHU-"+(i==0?"A":"B"),null,"CHILLER",
+    ids.Skip(i*2).Take(2).Select(z=>new H5057OwnerMonthlyHandoff.Branch(z.Value,"VENT-"+z.Value,zero,fan,zero,V<EnergyKWh>(125),zero,null,false,[note])).ToArray())).ToArray();
+var handoff=new H5057OwnerMonthlyHandoff.Receipt(climate,owners);
+var rlt=new H5057RltResult(ids.Select(z=>new H5057ZoneResult(z,new VentilationId("VENT-"+z.Value),H5057SystemKind.ConstantVolumeProcess,H5057ConditioningKind.HeatingHumidificationCooling,MonthlyValues<AirChangeRatePerHour>.Zero,MonthlyValues<AirChangeRatePerHour>.Zero,zero,zero,zero,zero,zero,zero,false,note)).ToArray(),[],[],false,false);
+var kind=H5058CoolingSystemKind.WaterCooledCentralCompression;
+H5058CoolingDefinition Definition(string id,ZoneId[] zoneIds,double eer=3,double kw=20)=>new(zoneIds,kind,note,
+    GenerationEnergyEfficiencyRatio:eer,AuxiliaryFraction:0,PartLoadFactor:1,HeatRejectionKind:H5058HeatRejectionKind.Dry,
+    HeatRejectionPartLoadFactor:1,CoolingTopology:H5058CoolingTopology.RltOnly,RltCoolingMedium:H5058RltCoolingMediumKind.ChilledWater6_12,
+    NominalCoolingCapacityKilowatts:kw,GeneratorMachines:[new(id,kw,kind,DeclaredEnergyEfficiencyRatio:eer,UseNormativeDefaults:false)],
+    CoolingOperatingTimeKind:H5058CoolingOperatingTimeKind.YearRound,
+    RltPumpCircuit:new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ContinuousThrottleAuthority04,H5058PumpComponent.CentralAirCooler,
+        DeclaredNominalElectricalPowerKilowatts:0.2,DeclaredDesignPressurePascal:20000,DeclaredDesignVolumeFlowCubicMetresPerSecond:0.001));
+var def=Definition("CHILLER",ids);
+var checks=0;
+void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.WriteLine("PASS "+s);checks++;}
+bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+void Reject(Action a,string label){try{a();}catch(InvalidOperationException){Check(true,label);return;}throw new Exception("Expected rejection: "+label);}
+var shared=H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff,dhw).Single().Value;
+var final=shared.Auxiliary!.Final;
+Check(shared.Branches.Count==4&&shared.Generation.Machines.Count==1&&shared.GeneratorId=="CHILLER","one physical machine for four branches/two AHUs");
+Check(!shared.SourceInputsClosed&&final.MonthlyCompressionMachineElectricity.AnnualSum>0&&final.MonthlyRltPumpElectricity.AnnualSum>0&&final.MonthlyHeatRejectionElectricity.AnnualSum>0,"positive real operator values; nonposting");
+for(int m=0;m<12;m++){
+    var load=shared.Branches.Sum(x=>x.Ledger.TotalGeneratorUsefulCooling[m]);
+    Check(Near(final.MonthlyCompressionMachineElectricity[m],load/3),"declared EER energy balance month "+(m+1));
+    Check(Near(final.MonthlyAirTransportCoolingElectricity[m],16)&&final.MonthlyStaticPumpElectricity[m]==0&&final.MonthlyRoomFanElectricity[m]==0,"fan allocation / no static service month "+(m+1));
+}
+var split=handoff with {Owners=[owners[0] with {CoolingGeneratorId="A"},owners[1] with {CoolingGeneratorId="B"}]};
+var a=Definition("A",ids[..2]);var b=Definition("B",ids[2..]);
+var independent=H5058MonthlyOwnerCooling.Calculate(project,[a,b],demand,rlt,split,dhw);
+var changed=H5058MonthlyOwnerCooling.Calculate(project,[Definition("A",ids[..2],6),b],demand,rlt,split,dhw);
+Check(independent.Count==2&&Near(independent["A"].Generation.MonthlyGenerationFinalEnergy.AnnualSum,2*changed["A"].Generation.MonthlyGenerationFinalEnergy.AnnualSum)&&
+    independent["B"].Generation.MonthlyGenerationFinalEnergy.ToArray().SequenceEqual(changed["B"].Generation.MonthlyGenerationFinalEnergy.ToArray()),"independent machine EER perturbation isolated");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff,null),"missing DHW authority rejected");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0],owners[0]]},dhw),"duplicate AHU rejected");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0] with {CoolingGeneratorId="MISSING"},owners[1]]},dhw),"unresolved physical machine rejected");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0] with {Branches=[owners[0].Branches[0] with {UsefulCooling=null},owners[0].Branches[1]]},owners[1]]},dhw),"missing cooling vector rejected");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[Definition("CHILLER",ids,3,0.01)],demand,rlt,handoff,dhw),"capacity shortfall rejected");
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def with {StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14}],demand,rlt,handoff,dhw),"invented static system rejected");
+Directory.CreateDirectory(args[1]);
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def},handoff,dhw},Shared=shared,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+Console.WriteLine($"Cooling operator suite: {checks} checks passed.");
