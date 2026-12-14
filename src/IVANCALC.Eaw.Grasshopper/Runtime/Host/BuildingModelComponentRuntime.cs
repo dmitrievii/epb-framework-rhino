@@ -114,6 +114,21 @@ public static class BuildingModelComponentRuntime
         foreach(var item in systems.Rlt.Where(x=>!x.IsPlaceholder&&x.Data is not null)) ResidentialFanBinding.ValidateUsage(item.Data!,zones);
         var rlt = BindRltDefinitions(systems.Rlt, ventilationDefinitions, diagnostics);
         var cooling = systems.Cooling.Where(x => !x.IsPlaceholder && x.Data is not null).Select(x => x.Data!.CoreDefinition).ToList();
+        // Preserve the authoring passport as the owner of physical identity. Only
+        // the immutable normative definitions receive the monthly operator inputs.
+        // No source-closed result is inferred by this projection.
+        if (AhuSourceRegistry.Present(systems.PhysicalProfileSources))
+        {
+            try
+            {
+                rlt = BindCommonSteamCharacteristics(systems, ventilationDefinitions, zones, rlt);
+                BindCommonCoolingPumpOwners(systems, cooling);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GROUPED-MONTHLY-SOURCE-HOLD", ex.Message));
+            }
+        }
 
         foreach (var zone in zones)
         {
@@ -1295,6 +1310,78 @@ public static class BuildingModelComponentRuntime
         foreach (var group in result.GroupBy(x => x.VentilationId).Where(x => x.Count() > 1))
             diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GH-RLT-432", $"Ventilation '{group.Key.Value}' is assigned to more than one H 5057 RLT definition."));
         return result;
+    }
+
+    private static IReadOnlyList<H5057RltDefinition> BindCommonSteamCharacteristics(
+        EawBuildingSystems systems, IReadOnlyList<VentilationDefinition> ventilation,
+        IReadOnlyList<EawUseZone> zones, IReadOnlyList<H5057RltDefinition> definitions)
+    {
+        var air = systems.PhysicalProfileSources?.Air;
+        if (air is null) return definitions;
+        var rows = definitions.ToArray();
+        foreach (var owner in air.Where(a => a.ActiveSections?.ElectricSteam is not null &&
+                     a.NormativeCavCalendar is not null && a.NormativeAirHeating is not null))
+        {
+            // A mixed/VAV, night or different humidity class remains outside this
+            // synchronized CAV source path. Do not select an unqualified equation.
+            if (owner.Zones.Any(z => z.Vav is not null) || owner.NightPath is not null ||
+                owner.Zones.Count < 2 || owner.MinimumOutdoorFraction != 1 ||
+                owner.SensibleRecoveryEfficiency <= 0 || owner.MoistureRecoveryEfficiency != 0)
+                continue;
+            var ids = owner.Zones.Select(z => z.ZoneId).ToHashSet(StringComparer.Ordinal);
+            var use = zones.Where(z => ids.Contains(z.Id.Value)).ToArray();
+            if (use.Length != ids.Count || use.Any(z => z.ProfileOverrides is {HasAny:true} ||
+                !string.Equals(Convert.ToString(z.ResolveUsageProfile(UsageProfiles).HumidityRequirement,
+                    CultureInfo.InvariantCulture), "withTolerance", StringComparison.OrdinalIgnoreCase)))
+                continue;
+            var key = "RLT:AHU:" + Uri.EscapeDataString(owner.AhuId);
+            var matched = rows.Select((row, i) => (row, i)).Where(x => x.row.SharedFanOwner?.OwnerKey == key).ToArray();
+            if (matched.Length != ids.Count || matched.Any(x =>
+                    x.row.SystemKind != H5057SystemKind.ConstantVolumeProcess ||
+                    x.row.Conditioning != H5057ConditioningKind.HeatingHumidificationCooling ||
+                    x.row.Humidifier is not {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                        SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true} ||
+                    x.row.AirHeating is not {Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true} ||
+                    x.row.SharedFanOwner?.CommonCavCalendar is null))
+                throw new InvalidOperationException("Incomplete common CAV steam characteristic owner " + owner.AhuId);
+            var actual = matched.Select(x => ventilation.Single(v => v.Id == x.row.VentilationId)).ToArray();
+            if (actual.Any(v => v.ZoneIds.Count != 1 || v.NightVentilationAvailable || v.SummerBypassAvailable) ||
+                !actual.Select(v => v.ZoneIds[0].Value).ToHashSet(StringComparer.Ordinal).SetEquals(ids))
+                throw new InvalidOperationException("Common CAV steam ventilation owner mismatch " + owner.AhuId);
+            foreach (var (row, i) in matched)
+                rows[i] = row with {UseLoadResolvedKvsCharacteristics=true,UseCatalogSiteClimateConversion=true};
+        }
+        return rows;
+    }
+
+    private static void BindCommonCoolingPumpOwners(EawBuildingSystems systems,List<H5058CoolingDefinition> cooling)
+    {
+        var air = systems.PhysicalProfileSources?.Air;
+        if (air is null) return;
+        var declared = air.Where(a => a.ActiveSections?.CoolingPump is not null)
+            .Select(a => a.ActiveSections!.CoolingPump!).ToArray();
+        if (declared.Length == 0) return;
+        if (declared.Select(p=>p.GeneratorId).Distinct(StringComparer.Ordinal).Count()!=declared.Length ||
+            declared.Select(p=>p.PumpId).Distinct(StringComparer.Ordinal).Count()!=declared.Length)
+            throw new InvalidOperationException("Duplicate common cooling pump owner");
+        foreach (var pump in declared)
+        {
+            var match = cooling.Select((d,i)=>(d,i)).Where(x =>
+                x.d.GeneratorMachines is {Count:1} machines && machines[0].Id==pump.GeneratorId).ToArray();
+            var served = air.Where(a => a.ActiveSections?.Cooling.GeneratorId==pump.GeneratorId).ToArray();
+            if (match.Length!=1 || string.IsNullOrWhiteSpace(pump.PlantId) || string.IsNullOrWhiteSpace(pump.PumpId) ||
+                served.Length==0 || served.Any(a=>a.ActiveSections!.Cooling.Hydraulics is not null))
+                throw new InvalidOperationException("Missing physical common cooling owner or competing local pump " + pump.PumpId);
+            var (d,index)=match[0];
+            if (d.CoolingTopology!=H5058CoolingTopology.RltOnly || d.RltPumpCircuit is null ||
+                d.StaticPumpCircuit is not null || d.IndependentPumps is {Count:>0} ||
+                !served.SelectMany(a=>a.Zones.Select(z=>z.ZoneId)).ToHashSet(StringComparer.Ordinal)
+                    .SetEquals(d.ZoneIds.Select(z=>z.Value)))
+                throw new InvalidOperationException("Common cooling pump cannot be bound to exact RLT roster " + pump.PumpId);
+            var bound = d with {RltPumpCircuit=null,IndependentPumps=new[]{new H5058IndependentPumpDefinition(pump.PumpId,null,d.RltPumpCircuit)}};
+            _=H5058CoolingCalculator.ResolveCommonRltPump(bound);
+            cooling[index]=bound;
+        }
     }
 
     private static void ApplyRenewableRoutes(

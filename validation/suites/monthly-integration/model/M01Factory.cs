@@ -179,6 +179,14 @@ var eer7=H5058NormativeDefaults.WaterCooledEer(machineR2.Refrigerant,machineR2.C
 var table9=H5058GenerationCatalog.WaterCooledPartLoad(machineR2.PartLoadControlKind,true,true,machineR2.CoolingWaterOperation);
 Check(eer7==3&&table9.PartLoadFactor==1.27&&table9.HeatRejectionPartLoadFactor==.08,"Table 7/9 exact selected numerical coefficients");
 Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
+var staticFinal=systems.ZoneManagerFinalDefinitions!;
+var boundPump=H5058CoolingCalculator.ResolveCommonRltPump(staticFinal.Cooling.Single());
+Check(boundPump.Id==coldPump.PumpId&&boundPump.ZoneId is null&&boundPump.Circuit==cooling.RltPumpCircuit&&staticFinal.Cooling.Single().RltPumpCircuit is null,
+    "ordinary immutable H5058 definition binds exactly one physical common pump without duplicate circuit");
+Check(staticFinal.Rlt.Count==4&&staticFinal.Rlt.All(r=>r.UseLoadResolvedKvsCharacteristics&&r.UseCatalogSiteClimateConversion&&
+    r.SharedFanOwner?.CommonCavCalendar is not null&&!r.SourceInputsClosed),
+    "ordinary immutable H5057 definition selects actual climate characteristics without promoting shared source closure");
+Save("M01-R2-monthly-source-bindings",new{Status="STATIC_BINDINGS_NOT_SETTLEMENT",Pump=boundPump,Rlt=staticFinal.Rlt});
 Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
 var graph=plan.CanonicalTechnicalSystems!;
