@@ -40,7 +40,8 @@ using IVANCALC.Eaw.Orchestration;
 
 if (args.Length != 2) throw new ArgumentException("Expected repository root and output directory.");
 var root=args[0]; var output=args[1]; Directory.CreateDirectory(output);
-const string source="ENGINEERING:M01-F01:NEW_PHYSICAL_MODEL";
+// Explicit synthetic model provenance, not measured/product or normative source closure.
+const string source="MODEL:M01-F01:NEW_SYNTHETIC_PHYSICAL_MODEL";
 var opt=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
