@@ -7,6 +7,10 @@ using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Core.Calculation.Transmission;
+using IVANCALC.Eaw.Orchestration;
+using T=IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalService;
 
 const string scope="OPERATOR_FIXTURE:M01_CAPACITY_SUFFICIENT_NOT_F01_ADMISSION";
 var repository=new At2025ClimateDataRepository();
@@ -273,6 +277,46 @@ MonthlyDemandResult R2Demand(ClimateResult climate)
     return new(BuildingCategory.NonResidentialBuilding,climate.Basis,CoolingDemandBalancePolicy.Iso52016Reconciled,
         Equation95ZeroPolicy.RejectUndefined,qhs,qcs,qhs.AnnualSum,qcs.AnnualSum,rz,new CalculationTrace(Array.Empty<CalculationTraceEntry>()));
 }
+// Explicit physical owner graph for the cross-package operator qualification.
+// This is not the ordinary M01 graph or a statutory calculation.
+EawTechnicalSystemModel AirOwnerGraph()
+{
+    EawEnergyPort Port(string id,string owner,EawEnergyPortDirection direction,T service,EawTransferMedium medium)=>
+        new(id,owner,direction,EawEnergyDomain.Thermal,EawEnergyPortRole.UsefulService,service,medium,SourceId:scope);
+    var generators=new List<EawGeneratorUnit>();var circuits=new List<EawDistributionCircuit>();
+    var emissions=new List<EawEmissionSystem>();var assignments=new List<EawZoneEmissionAssignment>();
+    var plants=new List<EawPlant>();var links=new List<EawSystemConnection>();
+    foreach(var service in new[]{T.AirHeating,T.AirCooling})
+    {
+        var generator=service==T.AirHeating?"HOT":"COLD";
+        generators.Add(new(generator,"TEST.PHYSICAL_OWNER",service,
+            [Port(generator+":OUT",generator,EawEnergyPortDirection.Output,service,EawTransferMedium.Water)],
+            [new(service,generator+":OUT",20)],scope));
+        var memberIds=new List<string>();
+        foreach(var owner in new[]{"AHU-A","AHU-B"})
+        {
+            var circuit=generator+":"+owner;
+            circuits.Add(new(circuit,"AHU.WATER_TO_AIR_COIL",service,EawTransferMedium.Water,
+                [Port(circuit+":IN",circuit,EawEnergyPortDirection.Input,service,EawTransferMedium.Water),
+                 Port(circuit+":OUT",circuit,EawEnergyPortDirection.Output,service,EawTransferMedium.Air)],
+                null,null,EawThermalQualityClass.Unspecified,null,owner,scope));
+            memberIds.Add(circuit);
+            links.Add(new("LINK:"+circuit,generator+":OUT",circuit+":IN",service,scope));
+            foreach(var d in Group(r2Defs,owner))
+            {
+                var zone=r2.Project.VentilationDefinitions.Single(x=>x.Id==d.VentilationId).ZoneIds.Single();
+                var emitter=circuit+":"+zone.Value;
+                emissions.Add(new(emitter,"TEST.AIR_EMISSION",service,EawEmissionSupplyMode.AirSystem,
+                    [Port(emitter+":IN",emitter,EawEnergyPortDirection.Input,service,EawTransferMedium.Air)],scope));
+                assignments.Add(new(zone,emitter,service,EawEmissionAllocationMode.FullService,null,null,scope));
+                links.Add(new("LINK:"+emitter,circuit+":OUT",emitter+":IN",service,scope));
+            }
+        }
+        plants.Add(new(generator+":PLANT","TEST.PLANT",service,[generator],[],memberIds,null,scope));
+    }
+    return new("1",emissions,assignments,circuits,generators,[],plants,links,[],scope);
+}
+var ownerGraph=AirOwnerGraph();
 var r2Evidence=new List<object>();
 foreach(var climate in new[]{rk,sk})
 {
@@ -310,6 +354,28 @@ foreach(var climate in new[]{rk,sk})
                 Near(z.UsefulHumidification[m],t.SteamUsefulKwh)&&Near(z.AirHeatingDemandCorrection[m],t.HeatingCorrectionKwh);
         });
     }),"R2 fresh source-bound branch/owner numerical parity "+climate.Basis);
+    var request=new EawCalculationRequest(r2.Project,climate.Basis,null,null,null,null,
+        EawCalculationPolicies.Production(default),rltDefinitions:actualDefs){GroupedCanonicalGraph=ownerGraph};
+    EawOrchestrationResult AirState(EawCalculationRequest req,ClimateResult climateRow)=>new(){
+        Request=req,EffectiveProject=r2.Project,Climate=climateRow,MonthlyDemand=demand,H5056HeatingPeriods=periods,H5057Rlt=freshPre};
+    var state=AirState(request,climate);
+    var handoff=H5057OwnerMonthlyHandoff.BindCalculatedSynchronizedSteam(state,sourceBound);
+    Check(handoff.SourceClosed&&!handoff.StatutoryAdmission&&handoff.Owners.Count==2&&
+        handoff.Owners.All(o=>o.HeatingGeneratorId=="HOT"&&o.CoolingGeneratorId=="COLD"&&o.Branches.Count==2&&
+            o.Branches.All(b=>b.AirHeating is {SourceClosed:true}&&b.UsefulSteam!.AnnualSum>0))&&
+        ReferenceEquals(state.H5057Rlt,sourceBound.Result)&&ReferenceEquals(state.AhuMonthlyHandoff,handoff),
+        "R2 H5057 to actual graph-bound H5056 indirect-air handoff "+climate.Basis);
+    Check(Near(handoff.Owners.SelectMany(o=>o.Branches).Sum(b=>b.HeatingFan!.AnnualSum+b.CoolingFan!.AnnualSum),
+        sourceBound.Result.FanFinalEnergyHeating.AnnualSum+sourceBound.Result.FanFinalEnergyCooling.AnnualSum),
+        "R2 graph-bound fan allocation conserved "+climate.Basis);
+    Hold(()=>H5057OwnerMonthlyHandoff.BindCalculatedSynchronizedSteam(state,sourceBound),"already settled");
+    Hold(()=>H5057OwnerMonthlyHandoff.BindCalculatedSynchronizedSteam(AirState(request,climate.Basis==ClimateBasis.Site?rk:sk),sourceBound),"different");
+    var legacy=H5057OwnerMonthlyHandoff.Calculate(request with{RltDefinitions=sourceBound.Definitions},sourceBound.Result);
+    Check(!legacy.SourceClosed,"closed flags alone cannot authorize a shared graph handoff");
+    var absentGraph=AirState(request with{GroupedCanonicalGraph=null},climate);
+    Hold(()=>H5057OwnerMonthlyHandoff.BindCalculatedSynchronizedSteam(absentGraph,sourceBound),"Canonical graph required");
+    Check(absentGraph.AhuMonthlyHandoff is null&&ReferenceEquals(absentGraph.H5057Rlt,freshPre),
+        "failed graph binding cannot mutate calculated state");
     Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs,actualWet,demand,climate,profiles,periods),"original prebalance");
     Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs.Take(3).ToArray(),freshPre,demand,climate,profiles,periods),"roster");
     Hold(()=>calc.CompleteSynchronizedSteamPostBalance(r2.Project,actualDefs,freshPre,demand,climate,profiles,

@@ -59,6 +59,9 @@ public sealed class EawOrchestrationResult
     /// <summary>Physical owner air-side handoff; not final energy or a statutory posting.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public H5057OwnerMonthlyHandoff.Receipt? AhuMonthlyHandoff { get; internal set; }
+    // Fresh runtime-only authority; never reconstructed from serialized diagnostics.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal H5057RltCalculator.SynchronizedSteamSource? VerifiedSynchronizedSteamSource {get;set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5057MixedNwgBoundary.Receipt? GroupedRltDiagnostic {get;internal set;}
     /// <summary>Shared reference VVS receipt; not a statutory carrier result.</summary>

@@ -49,10 +49,11 @@ public static class H5058CommonRltLiveBoundary
             air.Owners.All(o=>o.CoolingGeneratorId==machine.Id)&&links.All(l=>l.Link.GeneratorId==machine.Id&&
                 branches.Count(b=>b.Owner.AhuId==l.Link.OwnerId&&b.Branch.ZoneId==l.Path.ZoneId.Value)==1),
             "canonical generator/AHU/zone ownership mismatch");
+        var boundDefinitions=H5057OwnerMonthlyHandoff.DefinitionsForCalculatedState(state);
         foreach(var b in branches)
         {
             var row=rlt.Zones.Single(z=>z.ZoneId.Value==b.Branch.ZoneId&&z.VentilationId.Value==b.Branch.VentilationId);
-            var physical=request.RltDefinitions.Single(d=>d.VentilationId==row.VentilationId);
+            var physical=boundDefinitions.Single(d=>d.VentilationId==row.VentilationId);
             Need(b.Branch.SourceClosed&&b.Branch.Blockers.Count==0&&physical.SourceInputsClosed&&
                 physical.SystemKind==H5057SystemKind.ConstantVolumeProcess&&
                 (physical.HeatRecoveryKind!=H5057HeatRecoveryKind.None)==(machine.RltHeatRecoveryPresent??definition.RltHeatRecoveryPresent)&&
@@ -77,9 +78,10 @@ public static class H5058CommonRltLiveBoundary
         Need(air.Owners.Count==2&&air.Owners.All(o=>o.Branches.Count==2&&
             o.Branches.Sum(b=>b.UsefulSteam?.AnnualSum??0)>0),"R2 two installed steam owners and positive actual steam required");
         var dhwIds=new HashSet<string>(StringComparer.Ordinal);
+        var boundDefinitions=H5057OwnerMonthlyHandoff.DefinitionsForCalculatedState(state);
         foreach(var b in air.Owners.SelectMany(o=>o.Branches))
         {
-            var def=request.RltDefinitions.Single(d=>d.VentilationId.Value==b.VentilationId);
+            var def=boundDefinitions.Single(d=>d.VentilationId.Value==b.VentilationId);
             Need(def.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
                 SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true}&&
                 def.HeatRecoveryKind==H5057HeatRecoveryKind.Heat&&def.HeatRecoveryFraction is double phi&&Math.Abs(phi-0.50)<=1e-9,

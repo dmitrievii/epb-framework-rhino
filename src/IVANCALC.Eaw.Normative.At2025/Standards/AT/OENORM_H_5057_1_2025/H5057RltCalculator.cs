@@ -249,13 +249,29 @@ public sealed class H5057RltCalculator
     /// </summary>
     public sealed class SynchronizedSteamSource
     {
-        internal SynchronizedSteamSource(ClimateBasis climate,H5057RltResult result,
-            IReadOnlyList<H5057RltDefinition> definitions)
-        { Climate=climate;Result=result;Definitions=definitions; }
-        public ClimateBasis Climate {get;}
+        private readonly EawProject project;
+        private readonly MonthlyDemandResult demand;
+        private readonly ClimateResult climate;
+        private readonly H5056HeatingPeriodResult periods;
+        private readonly IReadOnlyList<H5057RltDefinition> original;
+        internal SynchronizedSteamSource(EawProject project,MonthlyDemandResult demand,ClimateResult climate,
+            H5056HeatingPeriodResult periods,IReadOnlyList<H5057RltDefinition> original,
+            H5057RltResult result,IReadOnlyList<H5057RltDefinition> definitions)
+        {
+            this.project=project;this.demand=demand;this.climate=climate;this.periods=periods;
+            this.original=Array.AsReadOnly(original.ToArray());Result=result;Definitions=definitions;
+        }
+        public ClimateBasis Climate=>climate.Basis;
         public H5057RltResult Result {get;}
         public IReadOnlyList<H5057RltDefinition> Definitions {get;}
         public bool StatutoryAdmission=>false;
+        // Only the actual invocation's calculated state is eligible. A different
+        // month vector, project or climate object cannot borrow a closed receipt.
+        public bool Matches(EawProject project,MonthlyDemandResult? demand,ClimateResult? climate,
+            H5056HeatingPeriodResult? periods,IReadOnlyList<H5057RltDefinition> definitions)
+            =>ReferenceEquals(this.project,project)&&ReferenceEquals(this.demand,demand)&&
+              ReferenceEquals(this.climate,climate)&&ReferenceEquals(this.periods,periods)&&
+              original.SequenceEqual(definitions);
     }
 
     private static void SteamNeed(bool condition,string detail)
@@ -318,8 +334,8 @@ public sealed class H5057RltCalculator
         var result=CompletePostBalanceCore(project,definitions,fresh,monthlyDemand,climate,profiles,schedules,false,true);
         SteamNeed(result.IsCalculated&&result.SourceSurfaceClosed&&result.Zones.All(z=>z.SourceInputsClosed),
             "incomplete common air-side result");
-        return new SynchronizedSteamSource(climate.Basis,result,Array.AsReadOnly(definitions.Select(d=>
-            d with{SourceInputsClosed=true}).ToArray()));
+        return new SynchronizedSteamSource(project,monthlyDemand,climate,nativePeriods,definitions,result,
+            Array.AsReadOnly(definitions.Select(d=>d with{SourceInputsClosed=true}).ToArray()));
     }
 
     private H5057RltResult CompletePostBalanceCore(

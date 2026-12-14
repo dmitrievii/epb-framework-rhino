@@ -37,6 +37,50 @@ public static class H5057OwnerMonthlyHandoff
     static bool Close(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
 
     public static Receipt Calculate(EawCalculationRequest request,H5057RltResult result)
+        =>CalculateCore(request,result,null);
+
+    /// <summary>Bind the actual, freshly calculated common steam air result to
+    /// resolved physical heating/cooling generator paths. This cannot turn a
+    /// saved diagnostic, a forged closed flag or a different climate into a
+    /// downstream source. No energy is posted here.</summary>
+    public static Receipt BindCalculatedSynchronizedSteam(EawOrchestrationResult state,
+        H5057RltCalculator.SynchronizedSteamSource source)
+    {
+        ArgumentNullException.ThrowIfNull(state);ArgumentNullException.ThrowIfNull(source);
+        var request=state.Request;
+        Need(state.Exception is null&&state.H5050FinalEnergy is null&&state.H5056HeatingDhw is null&&
+            state.H5058Cooling is null&&state.AhuMonthlyHandoff is null&&state.VerifiedSynchronizedSteamSource is null&&
+            state.Climate is not null&&source.Climate==request.ClimateBasis&&
+            request.ClimateOverride is null&&request.MonthlyEnergyNeedOverride is null&&
+            !request.EnableApEquivalentRltCoolingComparison&&!request.EnableApEquivalentH5050Settlement&&
+            source.Matches(state.EffectiveProject,state.MonthlyDemand,state.Climate,state.H5056HeatingPeriods,request.RltDefinitions),
+            "different or already settled calculated air state");
+        var receipt=CalculateCore(request,source.Result,source);
+        Need(receipt.SourceClosed&&receipt.Owners.All(o=>o.HeatingGeneratorId is not null&&o.CoolingGeneratorId is not null),
+            "verified synchronized steam requires complete physical heat and cold owner connections");
+        // Commit atomically only after every physical branch is verified.
+        state.H5057Rlt=source.Result;
+        state.AhuMonthlyHandoff=receipt;
+        state.VerifiedSynchronizedSteamSource=source;
+        return receipt;
+    }
+
+    /// <summary>Downstream uses the bound definitions, not an edited request
+    /// or a source-open authoring projection. Recheck exact state identity.</summary>
+    internal static IReadOnlyList<H5057RltDefinition> DefinitionsForCalculatedState(EawOrchestrationResult state)
+    {
+        var request=state.Request;
+        if(!request.RltDefinitions.Any(d=>d.SharedFanOwner is not null))return request.RltDefinitions;
+        var source=state.VerifiedSynchronizedSteamSource;
+        Need(source is not null&&ReferenceEquals(source.Result,state.H5057Rlt)&&
+            source.Climate==request.ClimateBasis&&state.AhuMonthlyHandoff is {SourceClosed:true}&&
+            source.Matches(state.EffectiveProject,state.MonthlyDemand,state.Climate,state.H5056HeatingPeriods,request.RltDefinitions),
+            "shared downstream state has no verified common air source");
+        return source!.Definitions;
+    }
+
+    private static Receipt CalculateCore(EawCalculationRequest request,H5057RltResult result,
+        H5057RltCalculator.SynchronizedSteamSource? verified)
     {
         var graph=request.GroupedCanonicalGraph??throw new InvalidOperationException("Canonical graph required for AHU monthly handoff.");
         var services=new[]{EawTechnicalService.AirHeating,EawTechnicalService.AirCooling}
@@ -80,14 +124,27 @@ public static class H5057OwnerMonthlyHandoff
             {
                 var id=new VentilationId("AHU:VENT:"+Uri.EscapeDataString(owner)+":"+Uri.EscapeDataString(zone.Value));
                 var v=request.Project.VentilationDefinitions.Single(x=>x.Id==id);
-                var d=request.RltDefinitions.Single(x=>x.VentilationId==id);
+                var d=(verified?.Definitions??request.RltDefinitions).Single(x=>x.VentilationId==id);
                 var z=result.Zones.Single(x=>x.VentilationId==id&&x.ZoneId==zone);
                 Need(expected.Add(id)&&seenZones.Add(zone)&&v.ZoneIds.Count==1&&v.ZoneIds[0]==zone&&z.SystemKind==d.SystemKind&&z.Conditioning==d.Conditioning,"owner/branch mismatch: "+id.Value);
                 Need(shared?d.SharedFanOwner is {} f&&f.OwnerKey==key&&f.ZoneIds.ToHashSet(StringComparer.Ordinal).SetEquals(zones.Select(q=>q.Value)):d.SharedFanOwner is null,"fan ownership mismatch: "+id.Value);
                 var blockers=new List<string>();
                 MonthlyValues<EnergyKWh>? fh=null,fc=null,qh=null,qc=null,qs=null;
                 H5056AirHeatingCalculation? air=null;
-                if(shared)
+                if(shared&&verified is not null)
+                {
+                    Need(result.SourceSurfaceClosed&&result.IsCalculated&&ReferenceEquals(result,verified.Result)&&
+                        z.SourceInputsClosed&&d.SourceInputsClosed&&fan is null&&treatment is null&&
+                        result.OperatingPeriods.Count(p=>p.ZoneId==zone&&p.SourceInputsClosed)==1&&
+                        d.SystemKind==H5057SystemKind.ConstantVolumeProcess&&
+                        d.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                            SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true},
+                        "unverified synchronized steam branch "+id.Value);
+                    fh=z.FanFinalEnergyHeating;fc=z.FanFinalEnergyCooling;qh=z.UsefulHeatingConditioning;
+                    qc=z.UsefulCoolingConditioning;qs=z.UsefulHumidification;
+                    if(heating is not null)air=H5056AirHeatingCalculator.Resolve(z,d);
+                }
+                else if(shared)
                 {
                     if(fan is null)blockers.Add("COMMON_FAN_CANDIDATE_UNAVAILABLE");
                     else {var allocations=fan.Months.Select(m=>m.Branches.Single(b=>b.VentilationId==id.Value)).ToArray();fh=Vector(allocations.Select(b=>b.HeatingKwh));fc=Vector(allocations.Select(b=>b.CoolingKwh));}
@@ -115,7 +172,7 @@ public static class H5057OwnerMonthlyHandoff
                 foreach(var value in new[]{fh,fc,qh,qc,qs})Need(value is null||Nonnegative(value),"negative service vector: "+id.Value);
                 Need(heating is not null||qh is null||qh.AnnualSum==0,"positive heating without physical source: "+id.Value);
                 Need(cooling is not null||qc is null||qc.AnnualSum==0,"positive cooling without physical source: "+id.Value);
-                var closed=!shared&&blockers.Count==0&&z.SourceInputsClosed&&d.SourceInputsClosed&&(heating is null||air is {SourceClosed:true})&&request.ClimateOverride is null&&request.MonthlyEnergyNeedOverride is null;
+                var closed=(!shared||verified is not null)&&blockers.Count==0&&z.SourceInputsClosed&&d.SourceInputsClosed&&(heating is null||air is {SourceClosed:true})&&request.ClimateOverride is null&&request.MonthlyEnergyNeedOverride is null;
                 if(!closed&&blockers.Count==0)blockers.Add("CLIMATE_OR_DEMAND_SOURCE_OPEN");
                 branches.Add(new(zone.Value,id.Value,fh,fc,qh,qc,qs,air,closed,blockers.AsReadOnly()));
             }
