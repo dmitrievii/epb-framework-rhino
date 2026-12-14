@@ -198,6 +198,28 @@ public static class MasterM01Acceptance
             }
             Need(run.CommonMonthlyAnnualCoolingLimit is {} limit&&Near(limit.DefaultCoolingDemand,50)&&Near(limit.TechnologyFactor,.3)&&Near(limit.SpecificAnnualLimit,19.95),
                 "H5050 Eq82 OFFICE compression annual RK cooling limit");
+            Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
+                Near(annual.AnnualCoolingLimit,19.95)&&Near(annual.AnnualAllowableEeb,
+                    annual.HeatingIncludingHeatingFan+annual.AnnualCoolingLimit+annual.LightingBenchmarkComponent+annual.OperationalElectricity),
+                "independent annual RK Eq84 reference requirement");
+            var zulRk=mixedBenchmark.ReferenceAllowable??throw new InvalidOperationException("Zul RK air service: "+mixedBenchmark.AllowableAirHold);
+            var zulSk=mixedBenchmark.SiteAllowable??throw new InvalidOperationException("Zul SK air service: "+mixedBenchmark.AllowableAirHold);
+            Need(zulRk.Energy.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&zulSk.Energy.Scenario==H5050ScenarioKind.AllowableSiteClimate,
+                "independent Zul monthly scenario identity");
+            foreach(var zul in new[]{zulRk,zulSk})
+            {
+                Need(!zul.StatutoryAdmission&&!zul.Energy.IsComplete&&zul.Ventilation.SourceSurfaceClosed&&
+                    zul.Ventilation.Zones.Count==4&&zul.Cooling.Branches.Count==4&&zul.Steam.Count==2&&
+                    !string.IsNullOrWhiteSpace(zul.PhysicalPumpId),
+                    "independent Zul air owner and comparative ledger");
+                for(int month=0;month<12;month++)
+                {
+                    Need(Near(zul.Energy.FinalEnergyDemand[month],zul.Energy.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]))&&
+                        Near(zul.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[month]),zul.HeatingFan[month]+zul.CoolingFan[month]),
+                        "Zul monthly service and once-only air transport settlement");
+                }
+                Console.WriteLine($"PASS independent Zul monthly comparison {zul.Energy.Scenario}: EEB={zul.Energy.FinalEnergyDemand.AnnualSum:R}");
+            }
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,

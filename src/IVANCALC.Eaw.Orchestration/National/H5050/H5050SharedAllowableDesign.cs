@@ -117,6 +117,10 @@ public static class H5050SharedAllowableDesign
         public H5050SharedReferenceSettlement.MixedHeatingSettlement? ReferenceMixedHeating {get;init;}
         public H5050SharedReferenceSettlement.MixedHeatingSettlement? SiteMixedHeating {get;init;}
         public string? HeatPumpHold {get;init;}
+        public H5050SharedReferenceSettlement.MixedAllowableSettlement? ReferenceAllowable {get;init;}
+        public H5050SharedReferenceSettlement.MixedAllowableSettlement? SiteAllowable {get;init;}
+        public string? AllowableAirHold {get;init;}
+        public H5050ApEquivalentServiceSettlement.NwgAnnualEq84? AnnualReferenceRequirement {get;init;}
     }
 
     internal static CommonMixedBenchmark CalculateCommonMixedHeatingBenchmark(EawOrchestrationResult rk,EawOrchestrationResult sk,
@@ -190,7 +194,14 @@ public static class H5050SharedAllowableDesign
             benchmark=benchmark with{SiteHeatPump=skHp};
             var skMixed=H5050SharedReferenceSettlement.SelectMixedHeatingServices(
                 gas.SiteEnergy??throw new InvalidOperationException("Missing conventional SK service settlement"),skHp);
-            return benchmark with{SiteMixedHeating=skMixed};
+            benchmark=benchmark with{SiteMixedHeating=skMixed};
+            try
+            {
+                benchmark=benchmark with{ReferenceAllowable=H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,rkMixed,rkHp,profiles)};
+                return benchmark with{SiteAllowable=H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,skMixed,skHp,profiles)};
+            }
+            catch(InvalidOperationException ex){return benchmark with{AllowableAirHold=ex.Message};}
+            catch(ArgumentException ex){return benchmark with{AllowableAirHold=ex.Message};}
         }
         catch(InvalidOperationException ex){return benchmark with{HeatPumpHold=ex.Message};}
         catch(ArgumentException ex){return benchmark with{HeatPumpHold=ex.Message};}
