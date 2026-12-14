@@ -147,6 +147,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             // conductance in both climates. The independent normative DHW
             // and Zul plant remain separate source gates.
             var refCandidates=new List<H5050ScenarioResult>();
+            var refRuns=new List<EawOrchestrationResult>();
             foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -161,8 +162,26 @@ public sealed partial class At2025EawCalculationOrchestrator
                     continue;
                 }
                 refCandidates.Add(refEnergy);
+                refRuns.Add(refRun);
             }
             commonSelected.CommonMonthlyReferencePair=Array.AsReadOnly(refCandidates.ToArray());
+            if(refRuns.Count==2)
+            {
+                try
+                {
+                    commonSelected.CommonMonthlyMixedReferenceBenchmark=H5050SharedAllowableDesign.CalculateCommonMixedHeatingBenchmark(
+                        rkCommon,skCommon,refRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference),
+                        refRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site));
+                }
+                catch(InvalidOperationException ex)
+                {
+                    commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-MIXED-REFERENCE-HOLD",DiagnosticSeverity.Error,ex.Message));
+                }
+                catch(ArgumentException ex)
+                {
+                    commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-MIXED-REFERENCE-HOLD",DiagnosticSeverity.Error,ex.Message));
+                }
+            }
             // H5050 §8 Table 3 and Eq82: annual RK cooling requirement,
             // not a fabricated monthly or SK carrier ledger. M01 has one
             // compression machine and OFFICE throughout the served roster.

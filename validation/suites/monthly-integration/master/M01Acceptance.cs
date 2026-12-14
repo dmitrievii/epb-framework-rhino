@@ -128,6 +128,18 @@ public static class MasterM01Acceptance
                 "independent four Ref/Zul thermal baselines, no reuse of Actual energy");
             Save(directory,"M01-reference-thermal-"+basis,referenceThermal);
             Save(directory,"M01-reference-services-"+basis,new{run.CommonMonthlyReferencePair,run.CommonMonthlyAnnualCoolingLimit,run.Diagnostics});
+            Save(directory,"M01-mixed-reference-benchmark-"+basis,new{run.CommonMonthlyMixedReferenceBenchmark,run.Diagnostics});
+            var mixedBenchmark=run.CommonMonthlyMixedReferenceBenchmark??throw new InvalidOperationException(
+                "M01 missing independent mixed reference benchmarks: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+            Need(!mixedBenchmark.StatutoryAdmission&&mixedBenchmark.HeatPumpDhwTopology.HasCirculation&&
+                mixedBenchmark.ReferenceDhw.SystemUnitCount==1&&mixedBenchmark.SiteDhw.SystemUnitCount==1&&
+                Near(mixedBenchmark.ReferenceDhw.StorageVolumePerSystemLitres,mixedBenchmark.SiteDhw.StorageVolumePerSystemLitres)&&
+                mixedBenchmark.HeatPumpCombinedRatingKw>0&&mixedBenchmark.ReferenceDhw.RecoverableLosses.AnnualSum>0&&
+                mixedBenchmark.SiteDhw.RecoverableLosses.AnnualSum>0,"independent direct-electric DHW reference topology and RK/SK recovery");
+            Need(mixedBenchmark.ConventionalHeating.ReferenceEnergy is {Scenario.IsComplete:false}&&
+                mixedBenchmark.ConventionalHeating.SiteEnergy is {Scenario.IsComplete:false},
+                "independently settled conventional RH benchmark pair: "+mixedBenchmark.ConventionalHeating.EnergyHold);
+            Console.WriteLine("PASS independent conventional RH benchmark and separate HP DHW prebalance; no mixed Zul posting");
             var referencePair=run.CommonMonthlyReferencePair??throw new InvalidOperationException("M01 missing reference-ventilation service calculation");
             Need(referencePair.Count==2&&referencePair.All(e=>!e.IsComplete)&&
                 referencePair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),

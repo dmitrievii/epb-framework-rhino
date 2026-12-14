@@ -28,13 +28,13 @@ public static class H5050SharedReferenceSettlement
     /// Existing linear default length functions applied to each zone BF. Common unconditioned
     /// heating main is allocated by BF for cost/inlet only; it creates no zone heat gains.
     /// No assertion about as-built geometry or a normative rule for zoning pipe runs.</summary>
-    public static Allocation MaterializeZoneBasedAllocation(EawProject project,H5050SharedAllowableDesign.Receipt design)
+    public static Allocation MaterializeZoneBasedAllocation(EawProject project,H5050SharedAllowableDesign.Receipt design,bool commonMixed=false)
     {
-        Require((project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary&&design.CategoryCirculation)&&project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,"automatic reference topology currently EFH or NWG district new-building only");
+        Require((project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&(design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary||commonMixed&&design.Generator is {Route:H5056HeatingGenerationRoute.CombinedBoiler,Fuel:H5056BoilerFuel.Gas})&&design.CategoryCirculation)&&project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,"automatic reference topology currently EFH or NWG district new-building only");
         var zs=project.UseZones;var dims=design.Dimensions;
         Require(zs.Count>1&&zs.Select(z=>z.Id).Distinct().Count()==zs.Count&&zs.All(z=>z.IsHeated&&double.IsFinite(z.ConditionedGrossFloorAreaSquareMetres)&&z.ConditionedGrossFloorAreaSquareMetres>0)&&Near(zs.Sum(z=>.8*z.ConditionedGrossFloorAreaSquareMetres),design.ReferenceAreaSquareMetres),"invalid reference zone area roster");
         double H(double b,H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(b,1,H5056EmitterType.RadiatorOrIndividualHeater,section,false);
-        double W(double b,H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(b,section,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
+        double W(double b,H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(b,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
         Require(new[]{dims.HeatingRiserMetres,dims.HeatingBranchMetres,dims.DhwRiserMetres,dims.DhwBranchMetres}.All(x=>double.IsFinite(x)&&x>0),"invalid reference length totals");
         var shares=zs.Select(z=>{var b=.8*z.ConditionedGrossFloorAreaSquareMetres;return new ZonePipes(z.Id,b/design.ReferenceAreaSquareMetres,H(b,H5056PipeSection.Riser)/dims.HeatingRiserMetres,H(b,H5056PipeSection.Branch)/dims.HeatingBranchMetres,W(b,H5056DhwPipeSection.Riser)/dims.DhwRiserMetres,W(b,H5056DhwPipeSection.Branch)/dims.DhwBranchMetres);}).ToArray();
         foreach(var f in new Func<ZonePipes,double>[] {x=>x.HeatingMain,x=>x.HeatingRiser,x=>x.HeatingBranch,x=>x.DhwRiser,x=>x.DhwBranch})Require(Near(shares.Sum(f),1),"reference zone default lengths do not reconstruct the building totals");
@@ -51,19 +51,24 @@ public static class H5050SharedReferenceSettlement
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
     private static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-12*Math.Max(Math.Abs(a),Math.Abs(b));
     private static void Require(bool ok,string s){if(!ok)throw new InvalidOperationException("REF9O-HOLD: "+s);}
-    public static Components Materialize(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,IUsageProfileService profiles)
+    public static Components Materialize(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,IUsageProfileService profiles,bool commonMixed=false)
     {
         var p=run.Request.Project.UseZones.First().ResolveUsageProfile(profiles);var d=design.Dimensions;
         var rows=E.Materialize(!design.CategoryCirculation,design.ReferenceAreaSquareMetres,design.DesignFlowCelsius,design.DesignReturnCelsius,d.HeatingDistributionMetres,d.HeatingRiserMetres,d.HeatingBranchMetres,d.DhwDistributionMetres,d.DhwRiserMetres,d.DhwBranchMetres,d.DhwCirculationDistributionMetres,d.DhwCirculationRiserMetres,d.StorageLitres,design.Generator.Fuel==H5056BoilerFuel.Solid);
+        if(commonMixed)rows=rows with{Dhw=rows.Dhw with{UsageCategory=H5056DhwUsageCategory.OfficeRestaurantEducationRetail}};
         if(design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary) rows=E.MaterializeDistrict(rows,run.Request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding);
         var dhw=E.Dhw(rows,design.GrossAreaSquareMetres,design.ReferenceAreaSquareMetres,p.MonthlyUsageDays.ToArray(),p.DailyHeatingHours,run.Climate!.MonthlyOutdoorTemperatureCelsius.ToArray(),p.HeatingSetpointCelsius);
         var useful=V(m=>K.Eq8MonthlyUsefulDhw(p.DailyDhwHeatDemandWhPerSquareMetre,design.GrossAreaSquareMetres,p.MonthlyUsageDays[m]));
         return new(rows,dhw,useful);
     }
-    public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation)
+    public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed=false)
     {
         var project=run.Request.Project;var climate=run.Climate!;
-        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(run.Request);
+        if(commonMixed)Require(run.Request.CommonMonthlyHeatingSource is not null&&run.CommonMonthlyActualEnergy is not null&&
+            project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&
+            design.Generator is {Route:H5056HeatingGenerationRoute.CombinedBoiler,Fuel:H5056BoilerFuel.Gas},
+            "exclusive common mixed OFFICE gas benchmark only");
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(run.Request)||commonMixed;
         Require((project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||nwg)&&project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,"full comparative reference settlement currently EFH or scoped NWG district new-building only");
         var roster=project.UseZones.Select(z=>z.Id).ToHashSet();var shares=allocation.Zones;
         Require(!string.IsNullOrWhiteSpace(allocation.Source)&&shares.Count==roster.Count&&shares.Select(x=>x.Id).ToHashSet().SetEquals(roster),"complete unique reference pipe zone roster required");
@@ -80,7 +85,7 @@ public static class H5050SharedReferenceSettlement
             var branchPower=dd.BranchLengthPerSystemMetres*dd.BranchTemperatureChangeLossWattsPerMetre*sh.DhwBranch;
             var conditionedPower=dd.ConditionedDistributionLosses.AnnualSum*1000/(days.Sum()*hours)*sh.DhwRiser;
             var breakdown=new H5056RecoverableDhwBreakdown(b,emissionPower,branchPower,conditionedPower,0,emissionPower+branchPower+conditionedPower,dd.StorageMeanTemperatureCelsius,hours,w.RiserInsulation.ToString(),w.BranchMaterial.ToString(),dd.BranchTemperatureChangeLossWattsPerMetre,dd.RiserPipeHeatEmissionWattsPerMetreKelvin,dd.RiserEquivalentLengthFactor);
-            return new H5056ZonePreBalanceResult(z.Id,profile.Id,nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,c.Equipment.Heating.Source+"; "+allocation.Source);
+            return new H5056ZonePreBalanceResult(z.Id,profile.Id,commonMixed?H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999:nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,c.Equipment.Heating.Source+"; "+allocation.Source);
         }).ToArray();
         Require(Enumerable.Range(0,12).All(m=>Near(pre.Sum(p=>p.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m])&&Near(pre.Sum(p=>p.UsefulDhwHeatDemandKilowattHours[m]),c.UsefulDhw[m])),"reference DHW recovery does not close");
         // REF12H12: benchmark lighting vector, reference DHW recovery and the same
@@ -143,6 +148,22 @@ public static class H5050SharedReferenceSettlement
         var energy=(district?E.SettleDistrict(c.Equipment,design.Generator,dd,bf,profile.DailyDhwHeatDemandWhPerSquareMetre,room,hours,days,hd,weather,mean,heatInlet,c.UsefulDhw):
             E.Settle(c.Equipment,design.Generator,dd,bf,profile.DailyDhwHeatDemandWhPerSquareMetre,room,hours,days,hd,weather,mean,heatInlet,c.UsefulDhw)) with{HeatingBuffer=buffer};
         var carrier=district?H5050EnergyCarrier.DistrictHeatNonRenewable:design.Generator.Fuel==H5056BoilerFuel.Solid?H5050EnergyCarrier.SolidBiogenic:H5050EnergyCarrier.GaseousFossil;
+        if(commonMixed)
+        {
+            // The complete hypothetical gas benchmark is retained for RH
+            // service selection. Its DHW fuel is NOT the electric DHW benchmark.
+            var benchmarkLedger=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.SpaceHeating,carrier,energy.HeatingFuel,"REFERENCE/CONVENTIONAL/RH"),
+                new(H5050EnergyUse.DomesticHotWater,carrier,energy.DhwFuel,"REFERENCE/CONVENTIONAL/hypothetical DHW"),
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,energy.Auxiliary,"REFERENCE/CONVENTIONAL/auxiliary")}).Freeze();
+            var benchmarkScenario=run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate;
+            const string note="Hypothetical conventional RH benchmark only. No mixed-service Zul energy posting.";
+            var candidate=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(benchmarkScenario,benchmarkLedger,energy.Heb,
+                MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,design.GrossAreaSquareMetres,false,note));
+            Require(Enumerable.Range(0,12).All(m=>Near(candidate.FinalEnergyDemand[m],energy.Heb[m])&&
+                Near(candidate.FinalEnergyDemand[m],benchmarkLedger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),"conventional reference gas carrier balance");
+            return new(c,period,energy,candidate,Array.AsReadOnly(balances),note);
+        }
         if(nwg)
         {
             var installed=run.OrdinaryDistrictStates!.Single().SharedCooling!.Generation.Machines.Single();

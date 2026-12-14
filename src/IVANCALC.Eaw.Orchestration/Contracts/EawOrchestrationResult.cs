@@ -89,6 +89,8 @@ public sealed class EawOrchestrationResult
     public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyReferencePair {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ApEquivalentServiceSettlement.NwgAnnualCoolingLimit? CommonMonthlyAnnualCoolingLimit {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050SharedAllowableDesign.CommonMixedBenchmark? CommonMonthlyMixedReferenceBenchmark {get;internal set;}
     /// <summary>Independent B8110/H5050 building-demand baseline, never final energy or a plant receipt.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult>? CommonMonthlyReferenceThermal {get;internal set;}

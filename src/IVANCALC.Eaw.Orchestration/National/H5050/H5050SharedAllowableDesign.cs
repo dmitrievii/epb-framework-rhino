@@ -91,7 +91,7 @@ public static class H5050SharedAllowableDesign
             (rk.Request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request))&&
             rk.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,
             "ordinary district reference requires qualified EFH or symmetric NWG default");
-        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request);
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request)||commonMixed;
         var thermal=CalculateThermal(rk,sk);
         if(nwg)
         {
@@ -103,13 +103,86 @@ public static class H5050SharedAllowableDesign
         return Settle(rk,sk,thermal,H5056EnergyCarrier.DistrictHeat,true,null,false);
     }
 
-    private static ThermalContext CalculateThermal(EawOrchestrationResult rk,EawOrchestrationResult sk)
+    /// <summary>Separate mixed-service reference benchmarks. The conventional
+    /// combined gas comparator supplies the heating-service boundary only;
+    /// the direct-electric DHW comparator is a separately sized air/water HP.
+    /// Neither the combined gas DHW nor a source-open HP is a Zul posting.</summary>
+    public sealed record CommonMixedBenchmark(Receipt ConventionalHeating,
+        H5056DhwLossInput HeatPumpDhwTopology,double HeatPumpHeatingRatingKw,double HeatPumpDhwRatingKw,
+        double HeatPumpCombinedRatingKw,H5056DhwLossDiagnostics ReferenceDhw,H5056DhwLossDiagnostics SiteDhw)
+    {
+        public bool StatutoryAdmission=>false;
+    }
+
+    internal static CommonMixedBenchmark CalculateCommonMixedHeatingBenchmark(EawOrchestrationResult rk,EawOrchestrationResult sk,
+        EawOrchestrationResult refRk,EawOrchestrationResult refSk)
+    {
+        var request=rk.Request;var project=request.Project;
+        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+        Require(request.CommonMonthlyHeatingSource is not null&&sk.Request.CommonMonthlyHeatingSource==request.CommonMonthlyHeatingSource&&
+            refRk.Request.CommonMonthlyHeatingSource==request.CommonMonthlyHeatingSource&&refSk.Request.CommonMonthlyHeatingSource==request.CommonMonthlyHeatingSource&&
+            ReferenceEquals(project,sk.Request.Project)&&ReferenceEquals(project,refRk.Request.Project)&&ReferenceEquals(project,refSk.Request.Project)&&
+            rk.CommonMonthlyActualEnergy?.Scenario==H5050ScenarioKind.RealReferenceClimate&&sk.CommonMonthlyActualEnergy?.Scenario==H5050ScenarioKind.RealSiteClimate&&
+            refRk.CommonMonthlyReferenceEnergy?.Scenario==H5050ScenarioKind.ReferenceVentilationReferenceClimate&&
+            refSk.CommonMonthlyReferenceEnergy?.Scenario==H5050ScenarioKind.ReferenceVentilationSiteClimate&&
+            project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&project.UseZones.Count>1&&
+            project.UseZones.All(z=>z.ResolveUsageProfile(profiles).Id==new UsageProfileId("OFFICE"))&&
+            request.HeatingDhwDefinitions.Count==project.UseZones.Count&&request.HeatingDhwDefinitions.All(d=>
+                d.GeneratorClassification is {GeneratorKind:H5056GeneratorKind.Boiler,Fuel:H5056EnergyCarrier.NaturalGas,IndependentProductionGenerator:true}&&
+                d.DhwTopology?.GeneratorConnection==H5056DhwGeneratorConnection.IndependentDirectElectric),
+            "common mixed gas heating and separate direct-electric OFFICE DHW benchmark scope required");
+        var category=project.RegulatoryContext.BuildingCategory;
+        foreach(var d in request.HeatingDhwDefinitions)
+        {
+            var mixed=H5050ReferenceEquipmentPlanner.Resolve(d,category);
+            // Resolve the conventional hypothetical reference independently of
+            // the actual electric DHW connection. This is a plan projection,
+            // not a mutation of the actual graph or a combined Actual boiler.
+            var conventional=H5050ReferenceEquipmentPlanner.Resolve(d with{DhwTopology=null},category);
+            Require(mixed.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true,Circulation:true}&&
+                conventional.ReferenceGenerator==H5050ReferenceGenerator.GasCondensing,
+                "OIB section 8.2.3 / 8.3 separate service plans required");
+        }
+        var thermal=CalculateThermal(refRk,refSk,commonMixed:true);
+        var gas=Settle(rk,sk,thermal,H5056EnergyCarrier.NaturalGas,true,null,false,commonMixed:true);
+        var profile=project.UseZones[0].ResolveUsageProfile(profiles);
+        var bf=gas.ReferenceAreaSquareMetres;
+        var hpPlan=H5050ReferenceEquipmentPlanner.Resolve(request.HeatingDhwDefinitions[0],category).DirectElectricBenchmark!;
+        const string hpSource="OIB RL6 section 8.3 direct-electric DHW comparator, one independently sized circulating A/W reference; H5056 Tables 4–17; component-only";
+        double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,H5056DhwUsageCategory.OfficeRestaurantEducationRetail);
+        var hpDhw=new H5056DhwLossInput(H5056DhwFittingType.TwoHandle,H5056DhwAccountingType.Individual,
+            H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,hpPlan.Circulation,
+            H5056DhwBranchMaterial.Plastic,H5056DhwUsageCategory.OfficeRestaurantEducationRetail,hpPlan.DhwStorage,
+            false,false,true,H5056PipeLocation.Unconditioned,1,null,false,false,hpSource)
+        {
+            DistributionLengthMetres=W(H5056DhwPipeSection.Distribution),RiserLengthMetres=W(H5056DhwPipeSection.Riser),
+            BranchLengthMetres=W(H5056DhwPipeSection.Branch),CirculationDistributionLengthMetres=W(H5056DhwPipeSection.CirculationDistribution),
+            CirculationRiserLengthMetres=W(H5056DhwPipeSection.CirculationRiser),
+            StorageVolumeLitres=H5056DhwLossCatalog.StorageVolumeLitres(hpPlan.DhwStorage,bf)
+        };
+        var h=gas.HeatingPowerKw;var w=gas.DhwPowerKw;
+        var hpCombined=H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
+        H5056DhwLossDiagnostics Loss(EawOrchestrationResult run)=>H5056DhwLossCalculator.Calculate(
+            H5056HeatingDhwPreset.EfhGroundwaterHeatPump,hpDhw,gas.GrossAreaSquareMetres,bf,profile.MonthlyUsageDays.ToArray(),
+            profile.DailyHeatingHours,run.Climate!.MonthlyOutdoorTemperatureCelsius.ToArray(),profile.HeatingSetpointCelsius);
+        var rd=Loss(rk);var sd=Loss(sk);
+        Require(rd.SystemUnitCount==1&&sd.SystemUnitCount==1&&rd.StorageVolumePerSystemLitres==sd.StorageVolumePerSystemLitres&&
+            rd.ConditionedStorageLosses.AnnualSum==0&&sd.ConditionedStorageLosses.AnnualSum==0&&
+            new[]{rd,sd}.All(d=>Enumerable.Range(0,12).All(m=>
+                Math.Abs(d.RecoverableLosses[m]-H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(d.EmissionLosses[m],
+                    d.ConditionedDistributionLosses[m],0,d.BranchTemperatureChangeLosses[m]))<=1e-8)),
+            "independent heat-pump reference DHW recovery does not close");
+        return new(gas,hpDhw,h,w,hpCombined,rd,sd);
+    }
+
+    private static ThermalContext CalculateThermal(EawOrchestrationResult rk,EawOrchestrationResult sk,bool commonMixed=false)
     {
         var request=rk.Request;var project=request.Project;
         Require(rk.Exception is null&&sk.Exception is null&&rk.Climate?.Basis==ClimateBasis.Reference&&sk.Climate?.Basis==ClimateBasis.Site&&
             request.ComparisonReferenceVentilation&&sk.Request.ComparisonReferenceVentilation&&ReferenceEquals(project,sk.Request.Project)&&request.Policies==sk.Request.Policies,
             "paired native RK/SK reference ventilation runs from the same project required");
-        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(request);
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(request)||commonMixed;
         Require(project.UseZones.Count>1&&(nwg||project.RegulatoryContext.BuildingCategory is BuildingCategory.SingleFamilyHouse or BuildingCategory.MultiFamilyHouse)&&Supports(project.RegulatoryContext.AssessmentType)&&
             rk.Geometry is not null&&rk.Transmission is not null&&sk.Transmission is not null&&rk.Ventilation is not null&&sk.Ventilation is not null,
             "supported residential building design boundary required");
@@ -139,7 +212,7 @@ public static class H5050SharedAllowableDesign
         ClimateDemand Demand(ClimateBasis c,MonthlyDemandResult d)=>new(c,Array.AsReadOnly(d.HeatingDemand.ToArray()),Array.AsReadOnly(d.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,Array.AsReadOnly(z.HeatingDemand.ToArray()))).ToArray()));
         return new(new ThermalDesign(benchmark,iteration,lv,area,Demand(ClimateBasis.Reference,rd),Demand(ClimateBasis.Site,sd)),rd,sd,t,rv,sv,profiles);
     }
-    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups)
+    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups,bool commonMixed=false)
     {
         var project=rk.Request.Project;var profiles=thermal.Profiles;var design=thermal.Design;
         var benchmark=design.Benchmark;var iteration=design.Iteration;var lv=design.ReferenceVentilationWattsPerKelvin;
@@ -156,6 +229,7 @@ public static class H5050SharedAllowableDesign
         var efh=project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse;
         var pellet=carrier==H5056EnergyCarrier.Biomass;
         var source=pellet?"REF9P: native H5050 allowable building design; existing REF7/B9 stored pellet reference coefficients, independent heating buffer and category circulation; comparative only":"REF9N: native H5050 allowable building design; REF7 stored gas reference coefficients and category circulation; Eq43/76/103 + existing H5056 pipe and storage default catalogs; no reference energy posting";
+        if(commonMixed)source="OIB section 8.2.3 independent combined gas reference benchmark for RH selection only; separate direct-electric DHW reference required; comparative only";
         if(independentGroups)source+="; REF14B6 common building-wide reference plant; homogeneous installed carrier only, independent of installed groups; comparative only";
         var district=carrier==H5056EnergyCarrier.DistrictHeat;
         if(district)source=nwg?"HF5 NWG B9 residential-analogue reference LT, independent stored circulating network, comparative only":"REF18B HF4: B9/REF7 district combined-rating and stored-service comparison; REF9O/P independently materialized reference network; comparative only";
@@ -165,19 +239,19 @@ public static class H5050SharedAllowableDesign
         }:new H5056HeatingGenerationInput(H5056HeatingGenerationRoute.CombinedBoiler,1,combined,true,H5056BoilerPlacement.Unconditioned,pellet?H5056BoilerFuel.Solid:H5056BoilerFuel.Gas,
             coefficients!.A,coefficients.B,coefficients.C,coefficients.D,coefficients.E,coefficients.F,0,true,false,H5056CombinedBoilerDhwTemperatureBasis.StorageMeanTemperatureTable16,source+"; "+coefficients.Source);
         double H(H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(bf,1,H5056EmitterType.RadiatorOrIndividualHeater,section,false);
-        double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
+        double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
         var dimensions=new ReferenceDimensions(H(H5056PipeSection.Distribution),H(H5056PipeSection.Riser),H(H5056PipeSection.Branch),
             W(H5056DhwPipeSection.Distribution),W(H5056DhwPipeSection.Riser),W(H5056DhwPipeSection.Branch),efh?0:W(H5056DhwPipeSection.CirculationDistribution),efh?0:W(H5056DhwPipeSection.CirculationRiser),H5056DhwLossCatalog.StorageVolumeLitres(H5056DhwStorageType.IndirectPost1994,bf));
         var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,!efh,design.Reference,design.Site,source);
         try {
-            var rc=H5050SharedReferenceSettlement.Materialize(result,rk,profiles);var sc=H5050SharedReferenceSettlement.Materialize(result,sk,profiles);
+            var rc=H5050SharedReferenceSettlement.Materialize(result,rk,profiles,commonMixed);var sc=H5050SharedReferenceSettlement.Materialize(result,sk,profiles,commonMixed);
             result=result with{ReferenceComponents=rc,SiteComponents=sc};
-            var allocation=autoTopology?H5050SharedReferenceSettlement.MaterializeZoneBasedAllocation(project,result):explicitAllocation;
+            var allocation=autoTopology?H5050SharedReferenceSettlement.MaterializeZoneBasedAllocation(project,result,commonMixed):explicitAllocation;
             if(allocation is null)return result with{EnergyHold="Independent reference pipe location/length fractions not authored."};
             result=result with{ResolvedPipeAllocation=allocation.Freeze()};
-            var re=H5050SharedReferenceSettlement.Calculate(result,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,rc,allocation);
-            var se=H5050SharedReferenceSettlement.Calculate(result,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,sc,allocation);
-            return result with{ReferenceEnergy=re,SiteEnergy=se};
+            var re=H5050SharedReferenceSettlement.Calculate(result,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,rc,allocation,commonMixed);
+            var se=H5050SharedReferenceSettlement.Calculate(result,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,sc,allocation,commonMixed);
+            return result with{ReferenceEnergy=re,SiteEnergy=se,EnergyHold=commonMixed?"Combined gas RH benchmark only; do not post gas DHW. Independent HP DHW and air-service settlement remain required.":null};
         } catch(InvalidOperationException ex) {return result with{EnergyHold=ex.Message};}
         catch(ArgumentException ex) {return result with{EnergyHold=ex.Message};}
     }
