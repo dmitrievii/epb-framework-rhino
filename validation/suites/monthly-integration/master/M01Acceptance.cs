@@ -1,0 +1,105 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Grasshopper.Kernel;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Grasshopper.Components;
+using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.Eaw.Grasshopper.Runtime;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+
+/// <summary>Strict executable acceptance entry for the actual four-zone M01-F01-R1
+/// EPB Model produced by ordinary authoring. The model work package supplies this
+/// object; this test deliberately does not create another model or a calculation route.
+/// The two-zone control exercises the wrong-model negative until M01 is materialized.
+/// A caller must invoke Run with the real model to qualify M01; compilation is not admission.</summary>
+public static class MasterM01Acceptance
+{
+    static void Need(bool condition,string message)
+    { if(!condition)throw new InvalidOperationException("M01 ACCEPTANCE HOLD: "+message); }
+    static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+    static JsonSerializerOptions Options()=>new(){WriteIndented=true,Converters={new JsonStringEnumConverter()}};
+    static void Save(string directory,string name,object value)
+    {Directory.CreateDirectory(directory);File.WriteAllText(Path.Combine(directory,name+".json"),JsonSerializer.Serialize(value,Options()));}
+
+    public static void Run(EawModelGoo model,string directory)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        var m=model.Value;
+        var project=m.CoreProject??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: missing ordinary core project");
+        var zones=new[]{"Z1","Z2","Z3","Z4"};
+        Need(project.UseZones.Count==4&&project.UseZones.Select(z=>z.Id.Value).ToHashSet(StringComparer.Ordinal).SetEquals(zones),
+            "expected the four ordinary OFFICE zones");
+        Need(Near(project.Building.ConditionedGrossFloorAreaSquareMetres,200),"incorrect gross floor area");
+        Need(m.ResolvedEpbModel?.IsResolved==true&&m.CalculationClimateOverride is null&&m.MonthlyEnergyNeedOverride is null,
+            "ordinary resolved model and normative climate/demand required");
+        var graph=m.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph
+            ??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: missing canonical graph");
+        var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+        Need(topology.IsTopologicallyResolved&&topology.Paths.All(p=>p.IsComplete&&p.GeneratorUnitIds.Count==1),
+            "unresolved or competing physical service source");
+        var heat=topology.Paths.Where(p=>p.Service==EawTechnicalService.AirHeating).ToArray();
+        var cold=topology.Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).ToArray();
+        var rooms=topology.Paths.Where(p=>p.Service==EawTechnicalService.SpaceHeating).ToArray();
+        Need(new[]{heat,cold,rooms}.All(rows=>rows.Length==4&&rows.Select(p=>p.ZoneId.Value).ToHashSet(StringComparer.Ordinal).SetEquals(zones)),
+            "incomplete room/air service roster");
+        Need(!topology.Paths.Any(p=>p.Service==EawTechnicalService.SpaceCooling),"M01 RLT-only must have no static cooler");
+        var hotIds=heat.Concat(rooms).SelectMany(p=>p.GeneratorUnitIds).Distinct(StringComparer.Ordinal).ToArray();
+        var coldIds=cold.SelectMany(p=>p.GeneratorUnitIds).Distinct(StringComparer.Ordinal).ToArray();
+        Need(hotIds.Length==1&&coldIds.Length==1&&hotIds[0]!=coldIds[0],"one shared hot and one shared cold source required");
+        string Owner(EawResolvedTechnicalServicePath p)
+        {
+            var c=graph.Circuits.Where(x=>p.CircuitIds.Contains(x.Id)&&x.Services.HasFlag(p.Service)&&!string.IsNullOrWhiteSpace(x.ScopeReferenceId)).ToArray();
+            Need(c.Length==1,"one explicit AHU circuit owner required");
+            return c[0].ScopeReferenceId!;
+        }
+        var expected=new Dictionary<string,string>{{"Z1","AHU-A"},{"Z2","AHU-A"},{"Z3","AHU-B"},{"Z4","AHU-B"}};
+        Need(heat.Concat(cold).All(p=>Owner(p)==expected[p.ZoneId.Value]),"incorrect AHU owner/zone assignment");
+        Save(directory,"M01-input",new{Status="ORDINARY_MODEL_BEFORE_CALCULATE",m.ValueFingerprint,Zones=project.UseZones,
+            Graph=graph,HeatingGeneratorId=hotIds[0],CoolingGeneratorId=coldIds[0]});
+        var da=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");
+        new EawCalculateCompleteComponent().TestSolve(da);
+        var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+        if(data is null)
+        {
+            Save(directory,"M01-result",new{Status="NO_CALCULATE_RESULT"});
+            throw new InvalidOperationException("M01 ACCEPTANCE HOLD: no ordinary Calculate result");
+        }
+        var receipt=data.SixStateProduction;
+        Save(directory,"M01-result",new{data.Status,data.IsComplete,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
+        Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
+            "ordinary Calculate or exact six-state source closure incomplete");
+        var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
+        var ledgers=receipt!.States.Select(s=>s.PublishedEnergy!).ToArray();
+        double maximumResidual=0;
+        foreach(var state in receipt.States)
+        {
+            var e=state.PublishedEnergy!;
+            Need(e.Scenario==state.Scenario&&!string.IsNullOrWhiteSpace(state.PlantAuthority),
+                "state identity or independently materialized plant authority missing: "+state.Scenario);
+            Need(e.Ledger.Flows.All(f=>!f.IsExport&&f.EnergyKilowattHours.ToArray().Length==12&&f.EnergyKilowattHours.ToArray().All(v=>double.IsFinite(v)&&v>=0)),
+                "invalid carrier ledger or unexpected export: "+state.Scenario);
+            for(int month=0;month<12;month++)
+            {
+                var total=e.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[month]);
+                maximumResidual=Math.Max(maximumResidual,Math.Abs(total-e.FinalEnergyDemand[month]));
+                Need(Near(total,e.FinalEnergyDemand[month]),"monthly EEB reconciliation: "+state.Scenario+"/"+(month+1));
+            }
+            var projected=report.States.Single(x=>x.State==H5050ProductionReporting.Label(state.Scenario));
+            Need(projected.Eeb is double ee&&Near(ee,e.FinalEnergyKilowattHoursPerSquareMetreYear),
+                "Results/Export mismatch: "+state.Scenario);
+            if(state.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)
+            {
+                Need(e.HeatingEnergyDemand.AnnualSum>0&&e.CoolingEnergyDemand.AnnualSum>0,
+                    "positive actual heating and RLT cooling required");
+                Need(e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,
+                    "positive actual ventilation fan electricity required");
+                Need(e.Ledger.Flows.Where(f=>f.Use is H5050EnergyUse.DomesticHotWater or H5050EnergyUse.SharedHeatingDhwPlant).Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,
+                    "OFFICE DHW cannot be silently omitted");
+            }
+        }
+        Need(ledgers.Select(e=>e.Scenario).Distinct().Count()==6,"six distinct state ledgers required");
+        File.WriteAllText(Path.Combine(directory,"M01-states.csv"),H5050ProductionReporting.StateCsv(report));
+        Save(directory,"M01-acceptance",new{Status="MANAGED_M01_SIX_STATE_SOURCE_CLOSED",MaximumMonthlyCarrierResidualKwh=maximumResidual,
+            receipt.AllSixPublished,receipt.AllSixSourceClosed,NativeRhino="NOT_RUN"});
+    }
+}

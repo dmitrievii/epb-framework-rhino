@@ -55,8 +55,16 @@ public static class H5050ProductionReporting
     public static EawScenarioResultData? Select(EawCalculationResultData data,H5050ScenarioKind kind)
     {
         var mapped=data.Scenarios.SingleOrDefault(x=>x.CoreScenario==kind);
-        var state=data.SixStateProduction?.States.SingleOrDefault(x=>x.Scenario==kind);
-        if(state is null)return mapped; // frozen legacy/other calculation mode
+        var receipt=data.SixStateProduction;
+        if(receipt is null)return mapped; // frozen legacy/other calculation mode
+        // A present six-state receipt is authoritative, including its HOLDs. A missing
+        // state or mismatched ledger must not silently fall back to a legacy mapped row.
+        var state=receipt.States.SingleOrDefault(x=>x.Scenario==kind)
+            ?? throw new InvalidOperationException("Six-state reporting: missing scenario "+kind);
+        if((state.PublishedEnergy is not null&&!state.MonthlyResultAdmitted)||
+            (state.ApReporting is not null&&state.ApReporting.Scenario!=kind)||
+            (state.EquipmentOnly is not null&&state.EquipmentOnly.Scenario!=kind))
+            throw new InvalidOperationException("Six-state reporting: competing or mismatched energy identity "+kind);
         var e=state.PublishedEnergy??state.ApReporting??state.EquipmentOnly;
         if(e is not null)
         {

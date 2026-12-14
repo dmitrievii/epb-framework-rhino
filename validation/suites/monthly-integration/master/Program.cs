@@ -93,6 +93,10 @@ Check(!wrong.MonthlyResultAdmitted&&!wrong.SourceClosed,"wrong scenario ledger c
 Check(!(receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}).AllSixPublished,"mismatched energy state rejected");
 var noEnergy=rows[0] with{PublishedEnergy=null};
 Check(!noEnergy.MonthlyResultAdmitted&&!noEnergy.SourceClosed,"missing energy is not zero or published");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}},rows[0].Scenario),"Results/Export rejects wrong state ledger");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=rows.Skip(1).ToArray()}},rows[0].Scenario),"Results/Export cannot fall back to a missing receipt state");
+Hold(()=>MasterM01Acceptance.Run(model,Path.Combine(args[1],"wrong-model-negative")),"ordinary two-zone control is not admitted as M01");
+
 var comparative=rows[0] with{PublishedEnergy=rows[0].PublishedEnergy! with{IsComplete=false}};
 Check(comparative.MonthlyResultAdmitted&&!comparative.SourceClosed,"comparative energy never source closed");
 // Routing identity controls, synthetic inlet vectors, never production energy.
