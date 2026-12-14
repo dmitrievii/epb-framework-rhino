@@ -219,13 +219,26 @@ public sealed partial class H5058CoolingCalculator
         var rows=new List<H5058SharedCoolingBranch>();
         var partial=CalculateCore(project,new[]{d},demand,rlt,heatingDhw,H5058ExecutionProfileKind.ReconciledProduction,
             false,null,sharedAllocation:rows);
-        // Preserve the original admission conditions. Report the exact source
-        // terms on failure so a period discrepancy can be distinguished from
-        // a real RLT-only cooling shortfall without inventing static cooling.
-        var allocationClosed=rows.Count==ids.Count&&partial.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
-            rows.All(x=>x.Ledger.SourceInputsClosed&&x.Ledger.UnallocatedCorrectedCooling.AnnualSum<=1e-9&&
-                Enumerable.Range(0,12).All(m=>x.Ledger.CoolingDays[m]>1e-12||
-                    (x.Ledger.CorrectedCoolingDemand[m]<=1e-8&&x.Ledger.RltCoolingAtSite[m]<=1e-8)));
+        // H5058-1:2025 §§5.2.1, 5.2.3 and 5.4 distinguish an air-only
+        // system from a combined system. Eq2/3 determine the static share
+        // only for combined systems; a residual B8110 demand is not an
+        // instruction to invent an absent static system. Eq9 explicitly
+        // makes the RLT room contribution zero outside the Eq4–8 period.
+        // Preserve both residual and original H5057 site vector in the
+        // component ledger; do not infer thermal coverage or H5050 admission.
+        // The pre-existing strict posting route remains unchanged.
+        var allocationClosed=rows.Count==ids.Count&&rows.Select(x=>x.ZoneId).ToHashSet().SetEquals(ids)&&
+            partial.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
+            rows.All(x=>x.Ledger.SourceInputsClosed&&Enumerable.Range(0,12).All(m=>{
+                var l=x.Ledger;
+                var upstream=rlt.Zones.Single(z=>z.ZoneId==x.ZoneId).UsefulCoolingConditioning[m];
+                return CommonNear(l.RltCoolingAtSite[m],upstream)&&
+                    CommonNear(l.RltRoomCooling[m],H5058EquationKernel.Eq9To10RltRoomCooling(upstream,l.CoolingDays[m]))&&
+                    CommonNear(l.StaticUsefulCooling[m],0)&&
+                    CommonNear(l.UnallocatedCorrectedCooling[m],Math.Max(0,l.CorrectedCoolingDemand[m]-l.RltRoomCooling[m]))&&
+                    (verifiedLocalDhw||(l.UnallocatedCorrectedCooling.AnnualSum<=1e-9&&
+                        (l.CoolingDays[m]>1e-12||(l.CorrectedCoolingDemand[m]<=1e-8&&l.RltCoolingAtSite[m]<=1e-8))));
+            }));
         if(!allocationClosed)
         {
             var details=new List<string>();
