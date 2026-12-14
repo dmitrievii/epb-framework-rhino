@@ -1,0 +1,196 @@
+using System.Text.Json;
+using IVANCALC.Eaw.Core.Calculation.Demand;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.Trace;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+const string scope="OPERATOR_FIXTURE:M01_CAPACITY_SUFFICIENT_NOT_F01_ADMISSION";
+var repository=new At2025ClimateDataRepository();
+var profiles=new At2025UsageProfileService(repository);
+var profile=profiles.Resolve(new UsageProfileId("OFFICE"));
+var climateService=new At2025ClimateService(repository);
+var rk=climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Reference,67612,750));
+var sk=climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Site,67612,750));
+var days=Enumerable.Range(1,12).Select(m=>(double)DateTime.DaysInMonth(2025,m)).ToArray();
+var usage=profile.MonthlyUsageDays.ToArray();
+var daily=profile.DailyRltHours!.Value;
+var ids=new[]{"Z1","Z2","Z3","Z4"};
+var zones=ids.Select(id=>new EawUseZone(new ZoneId(id),id,profile.Id,50,150,ConstructionMassClass.Medium,null,true,true)).ToArray();
+int checks=0;
+void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;}
+bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+var negatives=new List<string>();
+void Hold(Action a,string expected)
+{
+    try{a();}
+    catch(Exception e) when(e is InvalidOperationException or ArgumentException)
+    {
+        Check(e.Message.Contains(expected,StringComparison.Ordinal),"wrong hold: "+e.Message);
+        negatives.Add(e.Message);return;
+    }
+    throw new InvalidOperationException("missing hold: "+expected);
+}
+(EawProject Project,H5057RltDefinition[] Definitions,H5057OperatingPeriodSchedule[] Schedules) Build(
+    double ratingA,double ratingB,double recoveryA=.5,double sfpA=1500)
+{
+    var vents=new List<VentilationDefinition>();var definitions=new List<H5057RltDefinition>();var schedules=new List<H5057OperatingPeriodSchedule>();
+    for(int i=0;i<2;i++)
+    {
+        var owner=i==0?"AHU-A":"AHU-B";var zoneIds=ids.Skip(2*i).Take(2).ToArray();
+        var rating=i==0?ratingA:ratingB;var recovery=i==0?recoveryA:.5;
+        var start=i==0?6d:8d;
+        IReadOnlyList<IReadOnlyList<H5057CavOperatingInterval>> intervals=usage.Select(n=>
+            (IReadOnlyList<H5057CavOperatingInterval>)Enumerable.Range(0,(int)n)
+            .Select(d=>new H5057CavOperatingInterval(d*24+start,d*24+start+daily)).ToArray()).ToArray();
+        var calendar=new H5057CommonCavCalendar(scope+":DECLARED_NORMATIVE_INTERVALS:"+owner,
+            zoneIds.Select(z=>new H5057CavBranchCalendar(z,intervals)).ToArray());
+        var shared=new H5057SharedFanOwner("RLT:AHU:"+owner,2*rating,zoneIds){CommonCavCalendar=calendar};
+        var heater=new H5057AirHeatingDefinition(H5057AirHeatingTopology.CentralOutdoorAirIndirect,
+            H5057AirDistributionLossKind.InsideConditionedZone,1,.95,SourceInputsClosed:true,
+            SourceNote:scope+":DECLARED_INDIRECT_HEATER");
+        // Test-only declared upstream dHeiz (not a calculated H5056 period).
+        // Different monthly shares between owners, identical within each owner.
+        var heating=i==0?new double[]{31,28,31,15,0,0,0,0,10,31,30,31}:
+            new double[]{31,28,20,10,0,0,0,0,5,20,30,31};
+        foreach(var zoneId in zoneIds)
+        {
+            var id=new VentilationId("AHU:VENT:"+owner+":"+zoneId);
+            vents.Add(new VentilationDefinition(id,new[]{new ZoneId(zoneId)},VentilationMode.Mechanical,
+                profile.HygienicAirChangePerHour,rating,recovery,false,false,EvidenceType.UserDeclared,
+                heatRecoveryMoistureEfficiency:0,mechanicalVentilatedVolumeFraction:1));
+            definitions.Add(new H5057RltDefinition(id,H5057SystemKind.ConstantVolumeProcess,
+                H5057ConditioningKind.HeatingHumidificationCooling,scope+":DECLARED_PHYSICAL_BRANCH",rating,
+                i==0?sfpA:1400,900,Humidifier:H5057HumidifierDefinition.None,
+                HeatRecoveryKind:H5057HeatRecoveryKind.Heat,HeatRecoveryFraction:recovery,MoistureRecoveryFraction:0)
+                {SharedFanOwner=shared,AirHeating=heater});
+            schedules.Add(new H5057OperatingPeriodSchedule(new ZoneId(zoneId),days,usage,heating,true,
+                scope+":EXPLICIT_TYPED_DHEIZ_TEST_INPUT_NOT_CALCULATED_H5056").Validate());
+        }
+    }
+    var project=new EawProject(EawProjectSchema.Current,new ProjectId("M01-VENTILATION-OPERATOR"),
+        new ProjectMetadata(scope,null,null,new DateTimeOffset(2026,12,14,0,0,0,TimeSpan.Zero)),
+        new RegulatoryContext("AT","ST",new NormativeProfileId("AT-OIB6-2025"),"2025",new DateOnly(2026,12,14),
+            AssessmentType.NewBuilding,BuildingCategory.NonResidentialBuilding),
+        new ClimateLocation("M01",null,750,ClimateRegion.SouthEastSouth,67612),
+        new BuildingDefinition("B",200,600,80,1),zones,null,null,null,null,null,vents,null);
+    return(project,definitions.ToArray(),schedules.ToArray());
+}
+H5057RltResult Run((EawProject Project,H5057RltDefinition[] Definitions,H5057OperatingPeriodSchedule[] Schedules) f,ClimateResult climate)
+{
+    // Fixed supply-temperature characteristic route never consumes building demand.
+    // These are test-only unused B8110 placeholders, not ordinary Calculate or native qualification.
+    var e=MonthlyValues<EnergyKWh>.Zero;var t=MonthlyValues<TimeConstantHours>.Zero;var g=MonthlyValues<DimensionlessFraction>.Zero;
+    var labels=Enumerable.Repeat("NOT_CALCULATED_OPERATOR_FIXTURE",12).ToArray();
+    var demandRows=f.Project.UseZones.Select(z=>new ZoneMonthlyDemandResult(z.Id,climate.Basis,
+        e,e,e,e,t,t,g,g,g,g,g,g,g,e,e,0,0,labels,labels)).ToArray();
+    var demand=new MonthlyDemandResult(BuildingCategory.NonResidentialBuilding,climate.Basis,
+        CoolingDemandBalancePolicy.Iso52016Reconciled,Equation95ZeroPolicy.RejectUndefined,e,e,0,0,
+        demandRows,new CalculationTrace(Array.Empty<CalculationTraceEntry>()));
+    var calc=new H5057RltCalculator();
+    return calc.CompletePostBalance(f.Project,f.Definitions,calc.CalculatePreBalance(f.Project,f.Definitions,profiles),
+        demand,climate,profiles,f.Schedules);
+}
+H5057RltDefinition[] Group(H5057RltDefinition[] definitions,string owner)=>definitions
+    .Where(d=>d.SharedFanOwner!.OwnerKey=="RLT:AHU:"+owner).ToArray();
+(H5057CommonFanSettlement.Candidate Fan,H5057CommonAirTreatmentSettlement.Candidate Treatment) Settle(
+    (EawProject Project,H5057RltDefinition[] Definitions,H5057OperatingPeriodSchedule[] Schedules) f,H5057RltResult result,string owner)
+{
+    var d=Group(f.Definitions,owner);var o=d[0].SharedFanOwner!;
+    return(H5057CommonFanSettlement.EvaluateSynchronizedCav(o,f.Project,d,result),
+        H5057CommonAirTreatmentSettlement.EvaluateSynchronizedDryCav(o,f.Project,d,result,rk,profiles));
+}
+Check(Near(profile.RltAirChangePerHour!.Value,2)&&Near(daily,14)&&Near(50*.8*2.6*profile.RltAirChangePerHour.Value,208),"frozen OFFICE flow derivation");
+var frozen=Build(200,150);var frozenRlt=Run(frozen,rk);
+foreach(var owner in new[]{"AHU-A","AHU-B"})
+{
+    var d=Group(frozen.Definitions,owner);var o=d[0].SharedFanOwner!;
+    Check(H5057CommonFanSettlement.EvaluateSynchronizedCav(o,frozen.Project,d,frozenRlt).AnnualKwh>0,"rated fan independently calculable "+owner);
+    Hold(()=>H5057CommonAirTreatmentSettlement.EvaluateSynchronizedDryCav(o,frozen.Project,d,frozenRlt,rk,profiles),
+        "normative process flow exceeds physical branch rating");
+}
+var fixture=Build(220,250);var actual=Run(fixture,rk);
+var a=Settle(fixture,actual,"AHU-A");var b=Settle(fixture,actual,"AHU-B");
+var evidence=new List<object>();
+foreach(var owner in new[]{"AHU-A","AHU-B"})
+{
+    var x=owner=="AHU-A"?a:b;
+    Check(x.Fan.Months.Count==12&&x.Treatment.Months.Count==12&&x.Fan.AnnualKwh>0&&
+        x.Treatment.AnnualHeatingKwh>0&&x.Treatment.AnnualCoolingKwh>0&&x.Treatment.AnnualSteamUsefulKwh==0,
+        "positive new owner results "+owner);
+    Check(!x.Fan.SourceInputsClosed&&!x.Treatment.SourceInputsClosed&&!actual.SourceSurfaceClosed,"no statutory source promotion");
+    var residuals=Enumerable.Range(0,12).Select(m=>
+    {
+        var fan=x.Fan.Months[m];var q=x.Treatment.Months[m];
+        var fr=fan.SupplyKwh+fan.ExtractKwh-fan.Branches.Sum(y=>y.HeatingKwh+y.CoolingKwh);
+        var hr=q.HeatingKwh-q.Branches.Sum(y=>y.HeatingKwh);
+        var cr=q.CoolingKwh-q.Branches.Sum(y=>y.CoolingKwh);
+        var qr=q.HeatingCorrectionKwh-q.Branches.Sum(y=>y.HeatingCorrectionKwh);
+        Check(Near(fr,0)&&Near(hr,0)&&Near(cr,0)&&Near(qr,0),"monthly owner/branch balances");
+        return new{Month=m+1,Fan=fr,Heating=hr,Cooling=cr,Correction=qr};
+    }).ToArray();
+    var handoff=Group(fixture.Definitions,owner).Select(d=>
+    {
+        var z=actual.Zones.Single(y=>y.VentilationId==d.VentilationId);
+        var rows=x.Treatment.Months.Select(m=>m.Branches.Single(y=>y.VentilationId==d.VentilationId.Value)).ToArray();
+        var air=H5056AirHeatingCalculator.ResolveSharedNonPosting(z with{
+            UsefulHeatingConditioning=new MonthlyValues<EnergyKWh>(rows.Select(y=>y.HeatingKwh)),
+            AirHeatingDemandCorrection=new MonthlyValues<EnergyKWh>(rows.Select(y=>y.HeatingCorrectionKwh))},d);
+        Check(!air.SourceClosed&&air.DirectSupply.AnnualSum==0,"indirect handoff remains nonposting");
+        var r=Enumerable.Range(0,12).Select(m=>air.IndirectSupply[m]-air.UsefulAirHeating[m]-
+            air.EmissionLoss[m]-air.DistributionLoss[m]-air.TransferLoss[m]).ToArray();
+        Check(r.All(y=>Near(y,0)),"Eq188 correction cancellation; no double counting");
+        return new{Zone=z.ZoneId.Value,Ventilation=d.VentilationId.Value,Indirect=air.IndirectSupply.ToArray(),
+            Correction=air.AirHeatingCorrection.ToArray(),Recoverable=air.RecoverableLoss.ToArray(),Residuals=r};
+    }).ToArray();
+    evidence.Add(new{Owner=owner,Fan=x.Fan,Treatment=x.Treatment,Residuals=residuals,IndirectHeating=handoff});
+    Console.WriteLine($"{owner}: fan={x.Fan.AnnualKwh:R} kWh heat={x.Treatment.AnnualHeatingKwh:R} kWh cool={x.Treatment.AnnualCoolingKwh:R} kWh");
+}
+string Fingerprint((H5057CommonFanSettlement.Candidate Fan,H5057CommonAirTreatmentSettlement.Candidate Treatment) x)=>JsonSerializer.Serialize(new{x.Fan,x.Treatment});
+var changed=Build(220,250,.60,1600);var changedResult=Run(changed,rk);
+var aa=Settle(changed,changedResult,"AHU-A");var bb=Settle(changed,changedResult,"AHU-B");
+Check(Fingerprint(b)==Fingerprint(bb)&&aa.Fan.AnnualKwh>a.Fan.AnnualKwh&&
+    !Near(aa.Treatment.AnnualHeatingKwh,a.Treatment.AnnualHeatingKwh),"independent owner perturbation");
+var reverse=(fixture.Project with{UseZones=fixture.Project.UseZones.Reverse().ToArray(),
+    VentilationDefinitions=fixture.Project.VentilationDefinitions.Reverse().ToArray()},
+    fixture.Definitions.Reverse().ToArray(),fixture.Schedules.Reverse().ToArray());
+var reversed=Run(reverse,rk);
+Check(Fingerprint(a)==Fingerprint(Settle(reverse,reversed,"AHU-A"))&&
+    Fingerprint(b)==Fingerprint(Settle(reverse,reversed,"AHU-B")),"permutation stable");
+var da=Group(fixture.Definitions,"AHU-A");var oa=da[0].SharedFanOwner!;
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(oa with{CommonCavCalendar=null},fixture.Project,da,actual),
+    "explicit interval rows");
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,new[]{da[0],da[0]},actual),
+    "exact disjoint definition roster");
+var noSfp=da.Select(d=>d with{SupplySpecificFanPowerWattsPerCubicMetrePerSecond=null}).ToArray();
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,noSfp,actual),"missing common fan SFP");
+var badPeriod=actual with{OperatingPeriods=actual.OperatingPeriods.Select(p=>p.ZoneId.Value=="Z1"?p with{SourceInputsClosed=false}:p).ToArray()};
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,da,badPeriod),"typed H5056 operating period");
+var badFan=actual with{Zones=actual.Zones.Select(z=>z.ZoneId.Value=="Z1"?z with{
+    MonthlyFanReceipts=z.MonthlyFanReceipts.Select((m,i)=>i==0?m with{SupplyEnergy=m.SupplyEnergy+1}:m).ToArray()}:z).ToArray()};
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,da,badFan),"branch rated fan receipt inconsistent");
+var badCalendar=oa.CommonCavCalendar! with{Branches=oa.CommonCavCalendar!.Branches.Select((z,i)=>i==0?z:z with{
+    Months=z.Months.Select(m=>(IReadOnlyList<H5057CavOperatingInterval>)m.Select(t=>new H5057CavOperatingInterval(t.StartHour+1,t.EndHour+1)).ToArray()).ToArray()}).ToArray()};
+var asyncOwner=oa with{CommonCavCalendar=badCalendar};
+var asyncDefs=da.Select(d=>d with{SharedFanOwner=asyncOwner}).ToArray();
+Hold(()=>H5057CommonFanSettlement.EvaluateSynchronizedCav(asyncOwner,fixture.Project,asyncDefs,actual),"common CAV duration");
+var site=Run(fixture,sk);
+Check(H5057CommonFanSettlement.EvaluateSynchronizedCav(oa,fixture.Project,da,site).AnnualKwh>0,
+    "independent native site climate fan calculation");
+Hold(()=>H5057CommonAirTreatmentSettlement.EvaluateSynchronizedDryCav(oa,fixture.Project,da,site,sk,profiles),
+    "site common treatment Eq.99");
+Check(!rk.MonthlyOutdoorTemperatureCelsius.ToArray().SequenceEqual(sk.MonthlyOutdoorTemperatureCelsius.ToArray()),"RK/SK native climate sources distinct");
+Directory.CreateDirectory(args[1]);
+File.WriteAllText(Path.Combine(args[1],"M01-operator-evidence.json"),JsonSerializer.Serialize(new{
+    Scope=scope,Checks=checks,F01Ratings=new[]{200,150},OperatorFixtureRatings=new[]{220,250},RequiredFlow=208,
+    Profile=new{Id=profile.Id.Value,Dataset=profile.DatasetId.Value,DailyRlt=daily,UsageDays=usage,
+        profile.HumidityRequirement,profile.DailyDhwHeatDemandWhPerSquareMetre},
+    ReferenceOutdoor=rk.MonthlyOutdoorTemperatureCelsius.ToArray(),SiteOutdoor=sk.MonthlyOutdoorTemperatureCelsius.ToArray(),
+    Owners=evidence,NegativeControls=negatives,NativeRhino=false,OrdinaryCalculate=false,StatutoryAdmission=false,
+    Blockers=new[]{"F01_CAPACITY_REVISION_PENDING_MASTER","OFFICE_DRY_HUMIDITY_APPLICABILITY","H5056_ACTUAL_DHEIZ_NOT_EXERCISED",
+        "COMMON_SITE_TREATMENT_EQ99_103","SHARED_AIR_HEATING_SOURCE_CLOSURE","MIXED_VAV_NOT_IMPLEMENTED"}},
+    new JsonSerializerOptions{WriteIndented=true}));
+Console.WriteLine($"PASS {checks} operator assertions; no ordinary/statutory admission.");
