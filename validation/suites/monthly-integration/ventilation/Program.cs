@@ -232,6 +232,107 @@ File.WriteAllText(Path.Combine(args[1],"M01-R1-normative-cav-evidence.json"),Jso
     ClimateTreatmentCalculated=false,ActualH5056PeriodCalculated=false,SourceClosed=false,StatutoryAdmission=false,
     Blockers=new[]{"TABLE4_OFFICE_WITH_TOLERANCE_DRY_UNSUPPORTED","H5056_ACTUAL_DHEIZ_NOT_EXERCISED","COMMON_SITE_TREATMENT_EQ99_103"}},new JsonSerializerOptions{WriteIndented=true}));
 Directory.CreateDirectory(args[1]);
+// R2: installed electric steam with authoritative OFFICE requirement; old dry R1
+// remains a negative. Use a climate-specific calculated H5056 period, not the R1
+// manually supplied dHeiz. Thermal inputs below are explicitly synthetic operator
+// boundary inputs, not the ordinary M01 building envelope or final DHW balance.
+var r2=Build(250,220);
+var r2Defs=r2.Definitions.Select(d=>d with{
+    SourceId="M01-R2:DECLARED_TYPED_ELECTRIC_STEAM_OPERATOR:"+d.VentilationId.Value,
+    Humidifier=new H5057HumidifierDefinition(H5057HumidifierKind.Steam,H5057HumidityRequirement.WithTolerance,
+        SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true,
+        SourceNote:"M01-R2 explicit installed electric steam test topology")}).ToArray();
+Check(H5057NormativeDefaults.ResolveProcessVariant(H5057HumidityRequirement.WithTolerance,H5057HumidifierKind.Steam,H5057HeatRecoveryKind.Heat,.45)==25&&
+    H5057NormativeDefaults.ResolveProcessVariant(H5057HumidityRequirement.WithTolerance,H5057HumidifierKind.Steam,H5057HeatRecoveryKind.Heat,.60)==26,
+    "R2 normative Table4 support variants 25/26");
+MonthlyDemandResult R2Demand(ClimateResult climate)
+{
+    var t=new MonthlyValues<TimeConstantHours>(days.Select(_=>30d));
+    var param=new MonthlyValues<DimensionlessFraction>(days.Select(_=>3d));
+    var loss=new MonthlyValues<EnergyKWh>(days.Select((d,m)=>0.12*d*24*(profile.HeatingSetpointCelsius-climate.MonthlyOutdoorTemperatureCelsius[m])));
+    var lossC=new MonthlyValues<EnergyKWh>(days.Select((d,m)=>0.12*d*24*(profile.CoolingSetpointCelsius!.Value-climate.MonthlyOutdoorTemperatureCelsius[m])));
+    var gains=new MonthlyValues<EnergyKWh>(days.Select(_=>250d));
+    var gainsC=new MonthlyValues<EnergyKWh>(days.Select(_=>350d));
+    var gamma=new MonthlyValues<DimensionlessFraction>(days.Select((_,m)=>gains[m]/loss[m]));
+    var gammaC=new MonthlyValues<DimensionlessFraction>(days.Select((_,m)=>gainsC[m]/lossC[m]));
+    var h=days.Select((_,m)=>IVANCALC.Epb.Iso52016.Iso52016MonthlyBalanceKernel.CalculateHeating(
+        loss[m],gains[m],gamma[m],3,IVANCALC.Epb.Iso52016.Iso52016MonthlyBalanceKernel.HeatingGammaZeroPolicy.RejectUndefined,1e-12)).ToArray();
+    var c=days.Select((_,m)=>IVANCALC.Epb.Iso52016.Iso52016MonthlyBalanceKernel.CalculateCoolingUnadjusted(
+        lossC[m],gainsC[m],gammaC[m],3,1e-12)).ToArray();
+    var qh=new MonthlyValues<EnergyKWh>(h.Select(x=>x.NeedKilowattHours));
+    // Explicit synthetic cooling demand input to the H5057 boundary; not calibrated B8110 f_corr.
+    var qc=new MonthlyValues<EnergyKWh>(c.Select((x,m)=>x.IsZeroDemandBranch?0:Math.Max(0,gainsC[m]-x.UtilizationFactor*lossC[m])));
+    var etah=new MonthlyValues<DimensionlessFraction>(h.Select(x=>x.UtilizationFactor));
+    var etac=new MonthlyValues<DimensionlessFraction>(c.Select(x=>x.UtilizationFactor));
+    var unit=new MonthlyValues<DimensionlessFraction>(days.Select(_=>1d));
+    var labels=Enumerable.Repeat("SYNTHETIC_CLIMATE_SPECIFIC_OPERATOR_BOUNDARY",12).ToArray();
+    var rz=r2.Project.UseZones.Select(z=>new ZoneMonthlyDemandResult(z.Id,climate.Basis,
+        loss,lossC,gains,gainsC,t,t,gamma,gammaC,param,param,etah,etac,unit,qh,qc,qh.AnnualSum,qc.AnnualSum,labels,labels)).ToArray();
+    var qhs=new MonthlyValues<EnergyKWh>(qh.ToArray().Select(v=>v*rz.Length));var qcs=new MonthlyValues<EnergyKWh>(qc.ToArray().Select(v=>v*rz.Length));
+    return new(BuildingCategory.NonResidentialBuilding,climate.Basis,CoolingDemandBalancePolicy.Iso52016Reconciled,
+        Equation95ZeroPolicy.RejectUndefined,qhs,qcs,qhs.AnnualSum,qcs.AnnualSum,rz,new CalculationTrace(Array.Empty<CalculationTraceEntry>()));
+}
+var r2Evidence=new List<object>();
+foreach(var climate in new[]{rk,sk})
+{
+    var demand=R2Demand(climate);
+    var periods=new H5056HeatingPeriodCalculator().Calculate(r2.Project,null,demand,climate);
+    Check(periods.Zones.Count==4&&periods.Zones.All(x=>x.ExecutableHeatingPeriodClosed&&x.ClimateBasis==climate.Basis),
+        "R2 calculated native H5056 period "+climate.Basis);
+    var schedules=periods.Zones.Select(z=>new H5057OperatingPeriodSchedule(z.ZoneId,days,usage,z.MonthlyHeatingDays!,
+        z.HeatingDaysSourceClosed,"R2 computed Eq59–63 from synthetic thermal boundary: "+z.SourceNote).Validate()).ToArray();
+    var calc=new H5057RltCalculator();
+    H5057RltResult Execute(H5057RltDefinition[] defs)=>calc.CompletePostBalance(r2.Project,defs,
+        calc.CalculatePreBalance(r2.Project,defs,profiles),demand,climate,profiles,schedules);
+    var actualDefs=r2Defs.Select(d=>d with{UseLoadResolvedKvsCharacteristics=true,UseCatalogSiteClimateConversion=true}).ToArray();
+    var actualWet=Execute(actualDefs);
+    Check(!actualWet.SourceSurfaceClosed&&actualWet.Zones.All(z=>!z.SourceInputsClosed),"R2 shared results remain nonposting");
+    var ownerEvidence=new List<object>();
+    foreach(var owner in new[]{"AHU-A","AHU-B"})
+    {
+        var ds=Group(actualDefs,owner);var o=ds[0].SharedFanOwner!;
+        var fan=H5057CommonFanSettlement.EvaluateSynchronizedCav(o,r2.Project,ds,actualWet);
+        Check(Near(fan.AnnualKwh,owner=="AHU-A"?1255.3333333333333:1058.6644444444444),"R2 native climate fan conservation");
+        var wet=actualWet.SharedTreatmentCandidates?.SingleOrDefault(x=>x.OwnerKey==o.OwnerKey);
+        if(wet is not null)
+        {
+            Check(wet.Months.Count==12&&wet.AnnualHeatingKwh>0&&wet.AnnualCoolingKwh>0&&wet.AnnualSteamUsefulKwh>0&&!wet.SourceInputsClosed,
+                "R2 positive actual climate wet treatment");
+            Check(wet.Months.All(m=>Near(m.HeatingKwh,m.Branches.Sum(b=>b.HeatingKwh))&&Near(m.CoolingKwh,m.Branches.Sum(b=>b.CoolingKwh))&&
+                Near(m.SteamUsefulKwh,m.Branches.Sum(b=>b.SteamUsefulKwh))&&Near(m.HeatingCorrectionKwh,m.Branches.Sum(b=>b.HeatingCorrectionKwh))),
+                "R2 wet owner/branch treatment conservation");
+        }
+        else Check(actualWet.Diagnostics.Any(x=>x.ObjectId==o.OwnerKey&&x.Code=="HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD"&&
+            x.Message.Contains("EAW-H5057-COMMON-STEAM",StringComparison.Ordinal)),"R2 unsupported actual climate visible");
+        // Preserve the actual degree-hour and supply-temperature receipts even for held months.
+        var diag=actualWet.Diagnostics.Where(x=>x.ObjectId==o.OwnerKey).ToArray();
+        ownerEvidence.Add(new{Owner=owner,Fan=fan,Treatment=wet,Diagnostics=diag,
+            Branches=actualWet.Zones.Where(z=>ds.Any(d=>d.VentilationId==z.VentilationId)).Select(z=>new{
+                z.ZoneId,z.SiteCharacteristicCandidates,z.KvsTemperatureReceipts,z.CoolingCharacteristicReceipts,z.CoverageNote})});
+        Console.WriteLine($"R2 {climate.Basis} {owner}: fan={fan.AnnualKwh:R}, treatment={(wet is null?string.Join(";",diag.Select(x=>x.Message)):$"heat={wet.AnnualHeatingKwh:R} cooling={wet.AnnualCoolingKwh:R} steam={wet.AnnualSteamUsefulKwh:R}")}");
+    }
+    if(climate.Basis==ClimateBasis.Reference)
+    {
+        // Existing fixed-supply catalog operator as an independent positive wet reference
+        // comparator, explicitly not actual RK conversion or statutory posting.
+        var catalogRun=Execute(r2Defs);
+        foreach(var owner in new[]{"AHU-A","AHU-B"})
+        {
+            var ds=Group(r2Defs,owner);
+            var wet=H5057SynchronizedSteamCav.Evaluate(ds[0].SharedFanOwner!,r2.Project,ds,catalogRun,demand,climate,profiles);
+            Check(wet.AnnualHeatingKwh>0&&wet.AnnualSteamUsefulKwh>0&&wet.AnnualCoolingKwh>0&&!wet.SourceInputsClosed,
+                "R2 existing wet catalog numerical comparator");
+            ownerEvidence.Add(new{Owner=owner,Scope="WORST_CASE_CATALOG_COMPARATOR_NOT_ACTUAL_RK",Treatment=wet});
+            Console.WriteLine($"R2 catalog {owner}: H={wet.AnnualHeatingKwh:R} C={wet.AnnualCoolingKwh:R} steam={wet.AnnualSteamUsefulKwh:R}");
+        }
+    }
+    r2Evidence.Add(new{climate.Basis,Outdoor=climate.MonthlyOutdoorTemperatureCelsius.ToArray(),Periods=periods.Zones,Owners=ownerEvidence});
+}
+File.WriteAllText(Path.Combine(args[1],"M01-R2-wet-cav-evidence.json"),JsonSerializer.Serialize(new{
+    Scope="R2 typed steam / calculated H5056 periods, synthetic thermal boundary; no ordinary M01 or actual DHW prebalance",
+    PhysicalDesign=new{TargetHumidityKgKg=.008,FeedWaterC=15,WaterCapacityKgH=5,ElectricRatingKw=6,PhysicalCapacityQualification=false},
+    Climates=r2Evidence,OrdinaryCalculate=false,StatutoryAdmission=false},new JsonSerializerOptions{WriteIndented=true}));
+
 File.WriteAllText(Path.Combine(args[1],"M01-operator-evidence.json"),JsonSerializer.Serialize(new{
     Scope=scope,Checks=checks,F01Ratings=new[]{200,150},OperatorFixtureRatings=new[]{220,250},RequiredFlow=208,
     Profile=new{Id=profile.Id.Value,Dataset=profile.DatasetId.Value,DailyRlt=daily,UsageDays=usage,

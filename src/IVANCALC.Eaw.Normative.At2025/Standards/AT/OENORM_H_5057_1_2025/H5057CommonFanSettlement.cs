@@ -160,7 +160,7 @@ public static class H5057CommonFanSettlement
         return candidate;
     }
 
-    internal static H5057RltResult Complete(EawProject project,IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult raw,ClimateBasis basis)
+    internal static H5057RltResult Complete(EawProject project,IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult raw,ClimateResult climate,IUsageProfileService profiles,IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult demand)
     {
         var shared=definitions.Where(d=>d.SharedFanOwner is not null).ToArray();
         if(shared.Length==0)return raw;
@@ -169,7 +169,16 @@ public static class H5057CommonFanSettlement
         {
             try{
                 var fan=Evaluate(g.First().SharedFanOwner!,project,g.ToArray(),raw);candidates.Add(fan);
-                try{treatment.Add(H5057CommonAirTreatmentSettlement.Evaluate(fan,g.ToArray(),raw,basis));}
+                try{
+                    var definitionsForOwner=g.ToArray();
+                    var first=definitionsForOwner[0];
+                    if(first.SystemKind==H5057SystemKind.ConstantVolumeProcess&&first.Humidifier is
+                        {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                         SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true}&&
+                        first.SharedFanOwner!.CommonCavCalendar is not null&&first.UseLoadResolvedKvsCharacteristics&&first.UseCatalogSiteClimateConversion)
+                        treatment.Add(H5057SynchronizedSteamCav.Evaluate(first.SharedFanOwner!,project,definitionsForOwner,raw,demand,climate,profiles));
+                    else treatment.Add(H5057CommonAirTreatmentSettlement.Evaluate(fan,definitionsForOwner,raw,climate.Basis));
+                }
                 catch(InvalidOperationException ex){diagnostics.Add(new("HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD",DiagnosticSeverity.Warning,ex.Message,g.Key));}
                 catch(ArgumentException ex){diagnostics.Add(new("HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD",DiagnosticSeverity.Warning,ex.Message,g.Key));}
             }

@@ -405,7 +405,13 @@ public sealed class H5057RltCalculator
                         var leH=H5057NormativeDefaults.AirRenewalHeatingWhPerCubicMetrePerHour(m,sched)*(1-phiH)*(1-ewtH)*leFactor;
                         var leC=H5057NormativeDefaults.AirRenewalCoolingWhPerCubicMetrePerHour(m,sched)*(1-phiC)*(1-ewtC)*leFactor;
                         var le=H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],leH,leC,0);
-                        var ordinary=fullFlow*dailyRlt*usageDays/(24*CalendarDays[m]);
+                        // The synchronized steam common-owner path uses actual normative transported
+                        // volume, not the physical maximum fan rating, for Eq.31/32 and Eq.29/30.
+                        var commonSteam=d.SharedFanOwner is not null&&d.SystemKind==H5057SystemKind.ConstantVolumeProcess&&
+                            d.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                                SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true};
+                        var ordinary=commonSteam?(receipt.IntegratedVolume-receipt.NightVolume)/(24*CalendarDays[m]):
+                            fullFlow*dailyRlt*usageDays/(24*CalendarDays[m]);
                         var total=ordinary+receipt.NightVolume/(24*CalendarDays[m]);
                         bool needsC=d.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && coolingUsageDays>0;
                         if(ordinary>0 && le.SiteHeatingEnergy.HasValue && (!needsC || le.SiteCoolingEnergy.HasValue) && profile.CoolingSetpointCelsius.HasValue)
@@ -566,7 +572,7 @@ public sealed class H5057RltCalculator
             OperatingPeriods = periodResults.ToArray(),
             ExecutionProfileId = apEquivalentKvsComparison ? "REF11F-AP-COMPARISON-NONPOSTING" : H5057ExecutionProfiles.ReconciledProduction.ProfileId
         };
-        return H5057CommonFanSettlement.Complete(project,defs.Values.ToArray(),result,climate.Basis);
+        return H5057CommonFanSettlement.Complete(project,defs.Values.ToArray(),result,climate,profiles,monthlyDemand);
     }
 
     private static H5057ZoneOperatingPeriodResult BuildOperatingPeriodResult(H5057OperatingPeriodSchedule schedule)
