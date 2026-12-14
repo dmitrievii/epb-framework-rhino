@@ -30,7 +30,18 @@ public static class ResidentialFanBinding
             // Existing non-grouped CAV definitions retain their previously qualified authority.
             var calendar=grouped?data.NormativeCavCalendar:data.CommonCavCalendar;
             var key=grouped?"RLT:AHU:"+Uri.EscapeDataString(data.PhysicalAhuOwnerId!):"RLT:"+EawFingerprint.Of(ids);
-            return definition with {SharedFanOwner=new H5057SharedFanOwner(key,q,ids){CommonCavCalendar=calendar},SourceInputsClosed=false};
+            // Exact installed owner-keyed steam + indirect water heater and independent
+            // CAV calendar select the existing V treatment inputs. This is not a
+            // source-closed common receipt; calculated period and climate still required.
+            var installedSteam=grouped&&data.SystemKind==H5057SystemKind.ConstantVolumeProcess&&calendar is not null&&
+                data.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling&&
+                data.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                    SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true} steam&&
+                steam.SourceNote=="ZONE_MANAGER:AHU:CANONICAL_H5057_PROJECTION:"+data.PhysicalAhuOwnerId+": installed physical electric steam"&&
+                data.AirHeating is {Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,DistributionLossKind:H5057AirDistributionLossKind.InsideConditionedZone,SourceInputsClosed:true};
+            return definition with {SharedFanOwner=new H5057SharedFanOwner(key,q,ids){CommonCavCalendar=calendar},
+                UseCatalogSiteClimateConversion=definition.UseCatalogSiteClimateConversion||installedSteam,
+                UseLoadResolvedKvsCharacteristics=definition.UseLoadResolvedKvsCharacteristics||installedSteam,SourceInputsClosed=false};
         }
         if(!IsHeatingOnly(data.FanDefinitionMode))return definition;
         if(ventilation.Mode!=VentilationMode.Mechanical || ventilation.MechanicalVentilatedVolumeFraction!=1 ||

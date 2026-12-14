@@ -178,7 +178,12 @@ Check(cooling is {HeatRejectionKind:H5058HeatRejectionKind.Dry,CoolingOperatingT
 var eer7=H5058NormativeDefaults.WaterCooledEer(machineR2.Refrigerant,machineR2.CompressorKind,machineR2.CoolingWaterTemperatures,machineR2.ChilledWaterTemperatures);
 var table9=H5058GenerationCatalog.WaterCooledPartLoad(machineR2.PartLoadControlKind,true,true,machineR2.CoolingWaterOperation);
 Check(eer7==3&&table9.PartLoadFactor==1.27&&table9.HeatRejectionPartLoadFactor==.08,"Table 7/9 exact selected numerical coefficients");
-Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
+Check(cooling.RltPumpCircuit is null&&cooling.StaticPumpCircuit is null&&cooling.IndependentPumps is {Count:1}&&
+    cooling.IndependentPumps[0].Id==coldPump.PumpId&&cooling.IndependentPumps[0].ZoneId is null&&
+    cooling.IndependentPumps[0].Circuit==pump,"exact existing H5058 independent common pump contract, same component circuit");
+var frozenCooling=plan.CanonicalH505xNumericalAdapter!.FinalCoolingDefinitions!.Single();
+Check(EawFingerprint.Of(frozenCooling)==EawFingerprint.Of(cooling),"static numerical adapter preserves exact common pump definition");
+Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,cooling.IndependentPumps,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
 Check(systems.Heating.Single().Data!.ResolvedGenerationPlant!.Generators.Single() is {RatedThermalPowerKilowatts:20,DeclaredAvailablePowerAtDesignPointKilowatts:20,ConversionEfficiency:.9},"explicit actual gas nameplate, availability and efficiency");
 Check(systems.PhysicalFanCoils is null,"no static terminal authored");
 var graph=plan.CanonicalTechnicalSystems!;
@@ -190,6 +195,16 @@ Check(graph.Topology.Paths.Where(p=>p.Service==EawTechnicalService.AirHeating||p
 Check(!graph.Topology.Paths.Any(p=>p.Service==EawTechnicalService.SpaceCooling),"no static cooling path");
 Check(plan.BuildingOwnershipView is {HasOwnershipConflicts:false},"single physical equipment ownership");
 CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph.CanonicalModel,systems);
+void RejectCommonPump(H5058CoolingDefinition invalid,string label)
+{
+    var original=systems.Cooling.Single();
+    var modified=original with{Data=original.Data! with{CoreDefinition=invalid}};
+    Hold(()=>CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph.CanonicalModel,systems with{Cooling=new[]{modified}}),label);
+}
+RejectCommonPump(cooling with{IndependentPumps=null},"missing exact common cooling pump rejected");
+RejectCommonPump(cooling with{RltPumpCircuit=pump},"competing aggregate cooling circuit rejected");
+RejectCommonPump(cooling with{IndependentPumps=new[]{cooling.IndependentPumps![0],cooling.IndependentPumps[0]}},"duplicate physical common cooling pump rejected");
+RejectCommonPump(cooling with{IndependentPumps=new[]{cooling.IndependentPumps![0] with{ZoneId=zoneIds[0]}}},"zone-local pump cannot claim common cooling owner");
 Check(roster.Branches.All(b=>b.Cooling.Hydronic is null),"one common cooling pump; no competing local coil circulators");
 Check(heatNetwork.Destinations.Sum(d=>d.MainFraction*heatNetwork.MainMetres)==16&&heatNetwork.Destinations.Sum(d=>d.RiserFraction*heatNetwork.RiserMetres)==4&&heatNetwork.Destinations.Sum(d=>d.PumpRecoveryFraction)==1,"conserved common main/riser lengths and pump destination shares");
 Save("M01-R2-common-network",new{Heating=heatNetwork,Cooling=coldPump,Status="PHYSICAL_AUTHORED_NETWORK_ONLY",Runtime="CALCULATED_H5056_H5058_PERIODS_REQUIRED",NoEnergyVector=true});
@@ -198,6 +213,17 @@ Check(ownerData["AHU-A"].DesignAirFlowCubicMetresPerHour==500&&ownerData["AHU-B"
 Check(ownerData.Values.All(x=>x.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance}&&!x.SourceInputsClosed),"exact typed steam classification without common treatment closure");
 Check(ownerData.Values.All(x=>x.AirHeating==heater),"explicit indirect inside-zone heating classification");
 Check(ownerData.Values.All(x=>x.NormativeCavCalendar is not null&&x.CommonCavCalendar is not null&&x.NormativeCavCalendar.SourceId!=x.CommonCavCalendar.SourceId),"independent normative calendar materialized on both owners");
+var finalRlt=plan.CanonicalH505xNumericalAdapter!.FinalRltDefinitions!;
+Check(finalRlt.Count==4&&finalRlt.All(x=>x.UseCatalogSiteClimateConversion&&x.UseLoadResolvedKvsCharacteristics&&!x.SourceInputsClosed&&x.SharedFanOwner?.CommonCavCalendar is not null),"all four final H5057 branches select V conversion with common calendar; treatment remains source-open");
+Check(finalRlt.GroupBy(x=>x.SharedFanOwner!.OwnerId).Count()==2,"two common fan owner identities in final definitions");
+foreach(var data in ownerData.Values)
+{
+    var branch=VentilationSourceBinding.Bind(data,systems.Ventilation.Select(x=>x.CoreVentilation!).ToArray()).First();
+    var row=finalRlt.Single(x=>x.VentilationId==branch.Ventilation.Id);
+    var dry=ResidentialFanBinding.Apply(data with{Humidifier=H5057HumidifierDefinition.None},branch.Ventilation,row with{Humidifier=H5057HumidifierDefinition.None,UseCatalogSiteClimateConversion=false,UseLoadResolvedKvsCharacteristics=false});
+    Check(!dry.UseCatalogSiteClimateConversion&&!dry.UseLoadResolvedKvsCharacteristics&&!dry.SourceInputsClosed,"dry OFFICE cannot select installed-steam conversion: "+data.PhysicalAhuOwnerId);
+}
+Save("M01-R2-final-cross-package-inputs",new{Rlt=finalRlt,Cooling=frozenCooling,HeatingNetwork=heatNetwork,Status="TYPED_SOURCE_SELECTION_ONLY",NormativeCalculation="NOT_ADMITTED"});
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 // The separate graph-only entry invokes the real EPB Model gate; Create itself must remain strict.
 // Native GH document Write/Read is compiled out of the managed API-stub build.
