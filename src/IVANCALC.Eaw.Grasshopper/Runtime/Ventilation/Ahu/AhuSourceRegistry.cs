@@ -24,11 +24,17 @@ public static class AhuSourceRegistry
         H5058CoolingWaterTemperaturePair CoolingWaterTemperatures,H5058ChilledWaterTemperaturePair ChilledWaterTemperatures,
         H5058PartLoadControlKind PartLoadControlKind,H5058CoolingWaterOperationKind CoolingWaterOperation,
         H5058HeatRejectionKind HeatRejectionKind,H5058CoolingOperatingTimeKind Availability);
+    public sealed record HeatingDestination(string ZoneId,string CircuitId,double LocalBranchMetres,double MainFraction,double RiserFraction,double PumpRecoveryFraction);
+    public sealed record CommonHeatingNetwork(string GeneratorId,string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
+        IReadOnlyList<HeatingDestination> Destinations,string OperationAuthority);
+    public sealed record CommonCoolingPump(string GeneratorId,string PlantId,string PumpId);
     public sealed record ElectricSteamSection(double TargetHumidityKgKg,double FeedWaterCelsius,double MaximumWaterKgH,double ElectricalKw);
     public sealed record Sections([property:JsonRequired] HeatingSection Heating,[property:JsonRequired] CoolingSection Cooling)
     {
         [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ElectricSteamSection? ElectricSteam {get;init;}
         [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CoolingCharacteristics? CoolingCatalog {get;init;}
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CommonHeatingNetwork? HeatingNetwork {get;init;}
+        [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CommonCoolingPump? CoolingPump {get;init;}
     }
     public sealed record Resolved(IReadOnlyList<Group.Branch> Branches,string HeatingGeneratorId,AhuOnlyCoolingBinding.Source Cooling);
     static void Need(bool b,string why){if(!b)throw new InvalidOperationException("HF7HF4HF1-ROSTER-HOLD: "+why);}

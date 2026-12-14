@@ -16,6 +16,45 @@ public static class CanonicalGroupGraph
     const string Source="ZONE_MANAGER:REF15B4:RC2:HF7:GROUP_OWNER";
     static void Need(bool condition,string reason){if(!condition)throw new InvalidOperationException("HF7-CANONICAL-GRAPH-HOLD: "+reason);}
     static string[] Sorted(IEnumerable<string> xs)=>xs.Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+    /// <summary>Validate declared common-network physical IDs against the actual canonical model.
+    /// No operating hours, pump energy, or recovered heat are manufactured here.</summary>
+    public static void ValidateDeclaredCommonNetworks(EawTechnicalSystemModel graph,EawBuildingSystems systems)
+    {
+        var air=systems.PhysicalProfileSources?.Air;
+        if(air is null)return;
+        var heat=air.Where(a=>a.ActiveSections?.HeatingNetwork is not null).Select(a=>(a,a.ActiveSections!.HeatingNetwork!)).ToArray();
+        var cold=air.Where(a=>a.ActiveSections?.CoolingPump is not null).Select(a=>(a,a.ActiveSections!.CoolingPump!)).ToArray();
+        Need(heat.Select(x=>x.Item2.GeneratorId).Distinct(StringComparer.Ordinal).Count()==heat.Length&&cold.Select(x=>x.Item2.GeneratorId).Distinct(StringComparer.Ordinal).Count()==cold.Length,"duplicate common network declaration");
+        var pumps=heat.Select(x=>x.Item2.PumpId).Concat(cold.Select(x=>x.Item2.PumpId)).ToArray();
+        Need(pumps.All(p=>!string.IsNullOrWhiteSpace(p))&&pumps.Distinct(StringComparer.Ordinal).Count()==pumps.Length&&!pumps.Any(p=>graph.GeneratorUnits.Any(g=>g.Id==p)||graph.Circuits.Any(c=>c.Id==p)),"distinct physical pump identities required");
+        foreach(var (a,h) in heat)
+        {
+            Need(a.ActiveSections!.Heating.GeneratorId==h.GeneratorId&&h.OperationAuthority=="CALCULATED_H5056_HEATING_PERIOD"&&double.IsFinite(h.PumpRatedKw)&&h.PumpRatedKw>0&&double.IsFinite(h.MainMetres)&&h.MainMetres>=0&&double.IsFinite(h.RiserMetres)&&h.RiserMetres>=0,"explicit heating network owner, rating, lengths and calculated operation authority required");
+            var plants=graph.Plants.Where(p=>p.Id==h.PlantId&&p.GeneratorUnitIds.SequenceEqual(new[]{h.GeneratorId})).ToArray();
+            Need(plants.Length==1&&h.Destinations is {Count:>0},"actual common heating plant required");
+            var rows=systems.Heating.Single(x=>x.Data!.ResolvedGenerationPlant!.Generators.Any(g=>g.Id==h.GeneratorId)).Data!.CoreDefinitions;
+            var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+            var room=topology.Paths.Where(p=>p.Service==S.SpaceHeating&&p.GeneratorUnitIds.SequenceEqual(new[]{h.GeneratorId})).ToArray();
+            Need(h.Destinations.Count==rows.Count&&h.Destinations.Select(d=>d.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(rows.Select(r=>r.ZoneId.Value))&&
+                h.Destinations.Select(d=>d.CircuitId).Distinct(StringComparer.Ordinal).Count()==rows.Count&&h.Destinations.All(d=>room.Count(p=>p.ZoneId.Value==d.ZoneId&&p.CircuitIds.SequenceEqual(new[]{d.CircuitId}))==1),"exact local room circuit roster required");
+            bool Fraction(double f)=>double.IsFinite(f)&&f>=0&&f<=1;
+            Need(h.Destinations.All(d=>Fraction(d.MainFraction)&&Fraction(d.RiserFraction)&&Fraction(d.PumpRecoveryFraction)&&double.IsFinite(d.LocalBranchMetres)&&d.LocalBranchMetres>=0)&&
+                Math.Abs(h.Destinations.Sum(d=>d.MainFraction)-1)<1e-10&&Math.Abs(h.Destinations.Sum(d=>d.RiserFraction)-1)<1e-10&&Math.Abs(h.Destinations.Sum(d=>d.PumpRecoveryFraction)-1)<1e-10,"common network allocations must conserve exactly once");
+            foreach(var d in h.Destinations)
+            {
+                var x=rows.Single(r=>r.ZoneId.Value==d.ZoneId).HeatingDistributionAuthoring;
+                Need(x is not null&&x.DistributionLengthMetres==h.MainMetres*d.MainFraction&&x.RiserLengthMetres==h.RiserMetres*d.RiserFraction&&x.BranchLengthMetres==d.LocalBranchMetres,"allocated lengths differ from ordinary heating circuit authoring");
+            }
+        }
+        foreach(var (a,p) in cold)
+        {
+            Need(a.ActiveSections!.Cooling.GeneratorId==p.GeneratorId&&graph.Plants.Count(x=>x.Id==p.PlantId&&x.GeneratorUnitIds.SequenceEqual(new[]{p.GeneratorId}))==1,"actual common cooling plant required");
+            var served=air.Where(x=>x.ActiveSections?.Cooling.GeneratorId==p.GeneratorId).ToArray();
+            Need(served.Length>0&&served.All(x=>x.ActiveSections!.Cooling.Hydraulics is null),"common water pump cannot compete with branch-local pumps");
+            var d=systems.Cooling.Single(x=>x.Data!.Generator.Machine.Id==p.GeneratorId).Data!.CoreDefinition;
+            Need(d.CoolingTopology==IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingTopology.RltOnly&&d.RltPumpCircuit is not null&&d.StaticPumpCircuit is null,"one actual normative RLT pump circuit required");
+        }
+    }
     static EawEnergyPort Port(string id,bool output,S service,M medium)=>new(id+(output?".OUT":".IN"),id,output?EawEnergyPortDirection.Output:EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,output?EawEnergyPortRole.UsefulService:EawEnergyPortRole.SourceEnergy,service,medium,"THERMAL",SourceId:Source);
     public static EawTechnicalSystemProductionResolution Resolve(EawZoneAssignmentPlan plan,EawBuildingSystems systems)
     {
@@ -142,6 +181,7 @@ public static class CanonicalGroupGraph
         EawDispatchPolicy Dispatch(string id,S service)=>new(id+":DISPATCH",EawDispatchMode.SingleGenerator,Array.Empty<EawDispatchServicePriority>(),new[]{new EawGeneratorDispatchPriority(id,service,1)},Array.Empty<EawDispatchConstraint>(),Source,"Topology only; existing physical dispatch remains authoritative.");
         var graph=old with{Emissions=emissions.ToArray(),ZoneEmissionAssignments=assignments.ToArray(),Circuits=circuits.ToArray(),GeneratorUnits=generators.ToArray(),Plants=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,HeatServices(id),heatCircuits[id])).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,cs,coldCircuits[id]))).Concat(localCircuits.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,S.DomesticHotWater,localCircuits[id]))).ToArray(),Connections=connections.ToArray(),DispatchPolicies=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,HeatServices(id))).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,cs))).Concat(localCircuits.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,S.DomesticHotWater))).ToArray()};
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+        ValidateDeclaredCommonNetworks(graph,systems);
         Need(topology.IsTopologicallyResolved,"reconciled graph is not resolved: "+string.Join("; ",topology.Findings.Select(f=>f.Message)));
         var ownership=prior.ZoneServices.Where(o=>localDhw.Count==0||o.AuthoringService!="DHW").Select(o=>{
             if(o.AuthoringService=="Ventilation")return o with{CircuitIds=ventByZone[o.ZoneId.Value],EmissionIds=Array.Empty<string>(),GeneratorUnitIds=Array.Empty<string>(),PlantIds=Array.Empty<string>(),ConnectionIds=Array.Empty<string>()};

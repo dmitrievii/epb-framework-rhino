@@ -145,9 +145,14 @@ Check(cold.Systems.Cooling.Single().Data!.CoreDefinition.CoolingTopology==H5058C
 Edit(manager,"SetNativeAhuInventory",string.Join(";",networks.Select(n=>n.AhuId+"|"+n.EquipmentSource+"|"+string.Join(",",byAhu[n.AhuId])+"|1.2|.000279|.68|500|300|.7|.65|.8|1|false|SOURCE_VERIFIED|1000|800|1|-3|SOURCE_VERIFIED|"+source+"|true")));
 Edit(manager,"SetNativeNetworkInventory",JsonSerializer.Serialize(networks));
 Edit(manager,"SetNativeCo2ZoneInventory",string.Join(";",ids.Select(z=>z+"|150|1.2|600|"+source)));
-var hydro=new AhuHydronicCoilDraft{Enabled=true,SupplyUaWPerK=.6,ReturnUaWPerK=.6,ExternalAmbientCelsius=25,WaterDensityKgM3=1000,DesignFlowM3h=1,DesignPressurePa=20000,PumpEfficiency=.5,MotorLossFractionToFluid=.5,MinimumGeneratorCelsius=0,MaximumGeneratorCelsius=90,ColdPipesProtected=true,HeaderEvidence=source};
+// R2 one common chilled-water pump, not per-AHU local circulators. Water-side coil rating remains explicit.
+var heater=new H5057AirHeatingDefinition(H5057AirHeatingTopology.CentralOutdoorAirIndirect,H5057AirDistributionLossKind.InsideConditionedZone,1,.95,SourceInputsClosed:true,SourceNote:source+": explicit inside-zone duct/transfer classification");
+var roomPaths=cold.CanonicalTechnicalSystems!.Topology.Paths.Where(p=>p.Service==EawTechnicalService.SpaceHeating).ToArray();
+var heatNetwork=new Roster.CommonHeatingNetwork(hId,hId+":PLANT",hId+":COMMON-HEATING-PUMP",.10,16,4,
+    ids.Select(z=>new Roster.HeatingDestination(z,roomPaths.Single(p=>p.ZoneId.Value==z).CircuitIds.Single(),5,.25,.25,.25)).ToArray(),"CALCULATED_H5056_HEATING_PERIOD");
+var coldPump=new Roster.CommonCoolingPump(cId,cId+":PLANT",cId+":COMMON-RLT-PUMP");
 // Distinct physical and normative calendars; no H5056 dHeiz or normative humidity closure assumed.
-var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008){Hydraulics=hydro}){ElectricSteam=new(.008,15,5,6),CoolingCatalog=a.AhuId=="AHU-A"?new(cId,H5058Refrigerant.R407C,H5058CompressorKind.PistonScroll,H5058CoolingWaterTemperaturePair.C40_45,H5058ChilledWaterTemperaturePair.C6_0,H5058PartLoadControlKind.PistonScrollMultistageII,H5058CoolingWaterOperationKind.ConstantDry,H5058HeatRejectionKind.Dry,H5058CoolingOperatingTimeKind.YearRound):null}}).ToArray());
+var passport=new ProfileBoundaries.Passport(air.Select(a=>a with{NormativeAirHeating=heater,ActiveSections=new(new(hId,21,6,2),new(cId,22,6,7,2,800,1000,.001163,10,.15,.008)){ElectricSteam=new(.008,15,5,6),CoolingCatalog=a.AhuId=="AHU-A"?new(cId,H5058Refrigerant.R407C,H5058CompressorKind.PistonScroll,H5058CoolingWaterTemperaturePair.C40_45,H5058ChilledWaterTemperaturePair.C6_0,H5058PartLoadControlKind.PistonScrollMultistageII,H5058CoolingWaterOperationKind.ConstantDry,H5058HeatRejectionKind.Dry,H5058CoolingOperatingTimeKind.YearRound):null,HeatingNetwork=a.AhuId=="AHU-A"?heatNetwork:null,CoolingPump=a.AhuId=="AHU-A"?coldPump:null}}).ToArray());
 var persisted=ProfileBoundaries.Save(passport);
 Check(ProfileBoundaries.Save(ProfileBoundaries.Parse(persisted)!)==persisted,"physical source passport roundtrip");
 Edit(manager,"SetProfileSources",persisted);
@@ -184,9 +189,14 @@ Check(graph.Topology.Paths.Count(p=>p.Service==EawTechnicalService.AirHeating)==
 Check(graph.Topology.Paths.Where(p=>p.Service==EawTechnicalService.AirHeating||p.Service==EawTechnicalService.SpaceHeating).All(p=>p.GeneratorUnitIds.Single()==hId)&&graph.Topology.Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).All(p=>p.GeneratorUnitIds.Single()==cId),"exact hot/cold physical identities");
 Check(!graph.Topology.Paths.Any(p=>p.Service==EawTechnicalService.SpaceCooling),"no static cooling path");
 Check(plan.BuildingOwnershipView is {HasOwnershipConflicts:false},"single physical equipment ownership");
+CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph.CanonicalModel,systems);
+Check(roster.Branches.All(b=>b.Cooling.Hydronic is null),"one common cooling pump; no competing local coil circulators");
+Check(heatNetwork.Destinations.Sum(d=>d.MainFraction*heatNetwork.MainMetres)==16&&heatNetwork.Destinations.Sum(d=>d.RiserFraction*heatNetwork.RiserMetres)==4&&heatNetwork.Destinations.Sum(d=>d.PumpRecoveryFraction)==1,"conserved common main/riser lengths and pump destination shares");
+Save("M01-R2-common-network",new{Heating=heatNetwork,Cooling=coldPump,Status="PHYSICAL_AUTHORED_NETWORK_ONLY",Runtime="CALCULATED_H5056_H5058_PERIODS_REQUIRED",NoEnergyVector=true});
 var ownerData=AhuNormativeProjection.BindOrdinaryOwners(systems);
 Check(ownerData["AHU-A"].DesignAirFlowCubicMetresPerHour==500&&ownerData["AHU-B"].DesignAirFlowCubicMetresPerHour==440,"exact physical 500/440 m3/h owner totals");
 Check(ownerData.Values.All(x=>x.Humidifier is {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance}&&!x.SourceInputsClosed),"exact typed steam classification without common treatment closure");
+Check(ownerData.Values.All(x=>x.AirHeating==heater),"explicit indirect inside-zone heating classification");
 Check(ownerData.Values.All(x=>x.NormativeCavCalendar is not null&&x.CommonCavCalendar is not null&&x.NormativeCavCalendar.SourceId!=x.CommonCavCalendar.SourceId),"independent normative calendar materialized on both owners");
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 // The separate graph-only entry invokes the real EPB Model gate; Create itself must remain strict.
