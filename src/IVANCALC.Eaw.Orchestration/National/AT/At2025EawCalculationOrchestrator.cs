@@ -593,8 +593,11 @@ public sealed partial class At2025EawCalculationOrchestrator
             if (request.SiteDesignTemperature is not null && (request.ClimateOverride is not null ||
                 request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null))
                 throw new InvalidOperationException("EAW-SITE-NAT: conflicting climate/comparison authority.");
-            EawReferenceCompatibleRequestGuard.Validate(request);
+            // Validate the exclusive common owner before admitting its internal
+            // reference-ventilation replay to the legacy compatibility guard.
             if(request.CommonMonthlyHeatingSource is not null)ValidateNativeCommonMonthlyRequest(request,internalReferenceReplay:true);
+            EawReferenceCompatibleRequestGuard.Validate(request,
+                verifiedCommonReferenceReplay:request.CommonMonthlyHeatingSource is not null&&request.ComparisonReferenceVentilation);
             request.ReferenceComparisonMethod?.Validate(request);
             if(request.ReferenceComparisonMethod is {} hpReference && H5056ActualReferenceMethod.IsPhysicalHeatPump(request.HeatingDhwDefinitions.Single()))
             {

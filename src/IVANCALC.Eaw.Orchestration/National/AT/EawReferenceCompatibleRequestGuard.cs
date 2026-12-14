@@ -5,9 +5,20 @@ namespace IVANCALC.Eaw.Orchestration;
 internal static class EawReferenceCompatibleRequestGuard
 {
     private static bool H5056_1PhysicalBoiler(EawCalculationRequest r)=>IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ActualReferenceMethod.IsPhysicalActualPlant(r.HeatingDhwDefinitions.Single());
-    public static void Validate(EawCalculationRequest r)
+    public static void Validate(EawCalculationRequest r,bool verifiedCommonReferenceReplay=false)
     {
-        if(r.ComparisonReferenceVentilation && r.OrdinaryDistrictEvidence is not null)
+        if(verifiedCommonReferenceReplay)
+        {
+            // Only the native orchestrator, after its exclusive common-owner
+            // request validation, can select this internal component replay.
+            // This does not admit a source-closed or statutory H5050 state.
+            if(!r.ComparisonReferenceVentilation||r.CommonMonthlyHeatingSource is null||
+                r.GroupedCanonicalGraph is null||r.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding||
+                r.ActualReferenceMethod is not null||r.ReferenceComparisonMethod is not null||
+                r.OrdinaryDistrictEvidence is not null||r.IndependentMonthlyPlantGroups is not null||r.SharedMonthlyPlan is not null)
+                throw new InvalidOperationException("Common reference ventilation replay requires the validated exclusive NWG owner.");
+        }
+        else if(r.ComparisonReferenceVentilation && r.OrdinaryDistrictEvidence is not null)
             H5050OrdinaryDistrictProduction.Validate(r);
         else if(r.ComparisonReferenceVentilation && r.IndependentMonthlyPlantGroups is {} groups)
         {
