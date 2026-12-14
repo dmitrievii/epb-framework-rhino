@@ -113,9 +113,9 @@ public static class H5056SharedSlidingHeatingUpstream
                 var tm=K.Eq2MeanHeatingCircuitTemperature(
                     K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignFlowTemperatureCelsius,z.RoomCelsius,z.RoomCelsius),
                     K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignReturnTemperatureCelsius,z.RoomCelsius,z.RoomCelsius));
-                Need((days is null||Near(days.Value,t.HeatingDays.Value))&&(mean is null||Near(mean.Value,tm)),
+                Need((days is null||Near(days.Value,t.HeatingDays!.Value))&&(mean is null||Near(mean.Value,tm)),
                     "unequal zone calendars/curve temperatures require actual common control authority");
-                days=t.HeatingDays.Value;mean=tm;
+                days=t.HeatingDays!.Value;mean=tm;
             }
             var runDays=days!.Value;var temperature=mean!.Value;
             var delta=K.Eq69HeatingTemperatureDifferenceConditioned(temperature,first.RoomCelsius);
