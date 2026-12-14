@@ -911,6 +911,46 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.Diagnostics.AddRange(cooling.Diagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 outcome.SetModuleStatus(EawNormativeModule.H5058Cooling,EawModuleExecutionState.Partial,
                     "Native common compressor, rejection, pump and cooling-period fan component ledger verified; final state admission remains independent.");
+                EnterStage("H 5050 native Actual carrier settlement");
+                var waterHeat=heating.Result;
+                var bsb=new H5050OperationalElectricityCalculator().Calculate(project,profiles);
+                var carrierDiagnostics=new List<Diagnostic>();
+                var baseLedger=H5050EnergyFlowFactory.Build(project,waterHeat,outcome.H5059Lighting,
+                    new H5050ExternalSystemEnergy(HouseholdOrOperationalElectricity:bsb,NwgBsbSourceClosed:true),
+                    new double[]{31,28,31,30,31,30,31,31,30,31,30,31},carrierDiagnostics);
+                if(carrierDiagnostics.Any(d=>d.Severity==DiagnosticSeverity.Error))
+                    throw new InvalidOperationException("H5050 common Actual base ledger: "+string.Join("; ",carrierDiagnostics.Select(d=>d.Code+":"+d.Message)));
+                var contribution=H5058CommonRltLiveBoundary.AppendNativeComponentContribution(outcome,baseLedger.Flows);
+                var ledger=baseLedger with{Flows=contribution.Flows};
+                MonthlyValues<EnergyKWh> Vector(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+                var heb=Vector(m=>waterHeat.Zones.Sum(z=>z.HeatingEnergyDemandKilowattHours[m]));
+                var keb=cooling.Final.MonthlyCoolingEnergyDemand;
+                var lighting=Vector(m=>outcome.H5059Lighting?.Zones.Sum(z=>z.MonthlyLightingEnergyKilowattHours[m])??0);
+                const string candidateNote="Calculated common Actual H5056/H5057/H5058/H5059/BSB carrier accounting; recovery and independent Ref/Zul admission remain open.";
+                var energy=new H5050ScenarioCalculator().Calculate(new H5050ScenarioInput(scenario,ledger,heb,keb,lighting,bsb,
+                    project.Building.ConditionedGrossFloorAreaSquareMetres,false,candidateNote));
+                static bool CloseEnergy(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-10*Math.Abs(b);
+                var boiler=outcome.CommonMonthlyHeatingGeneration!.Single();
+                for(int m=0;m<12;m++)
+                {
+                    double Service(H5050EnergyUse use)=>ledger.Flows.Where(f=>f.Use==use&&!f.IsExport).Sum(f=>f.EnergyKilowattHours[m]);
+                    var steam=waterHeat.Zones.Sum(z=>z.Ledger.HumidificationFinalEnergyElectricity[m]);
+                    var imports=ledger.Flows.Where(f=>!f.IsExport).ToArray();
+                    if(ledger.Flows.Any(f=>f.IsExport||f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
+                        !CloseEnergy(Service(H5050EnergyUse.SpaceHeating),boiler.GasFuel[m])||
+                        !CloseEnergy(Service(H5050EnergyUse.DomesticHotWater),waterHeat.Zones.Sum(z=>z.Ledger.GenerationFinalEnergyElectricityDhw[m]))||
+                        !CloseEnergy(Service(H5050EnergyUse.HeatingAuxiliary),waterHeat.Zones.Sum(z=>z.Ledger.AuxiliaryEnergyHeating[m]+z.Ledger.AuxiliaryEnergyDhw[m]-z.Ledger.VentilationFanAuxiliaryElectricity[m]))||
+                        !CloseEnergy(Service(H5050EnergyUse.Ventilation),outcome.H5057Rlt!.FanFinalEnergyHeating[m]+outcome.H5057Rlt.FanFinalEnergyCooling[m])||
+                        !CloseEnergy(Service(H5050EnergyUse.Humidification),steam)||
+                        !CloseEnergy(Service(H5050EnergyUse.Cooling),cooling.ServiceEnergy.CoolingElectricity[m])||
+                        !CloseEnergy(Service(H5050EnergyUse.Lighting),lighting[m])||!CloseEnergy(Service(H5050EnergyUse.OperationalElectricity),bsb[m])||
+                        !CloseEnergy(energy.FinalEnergyDemand[m],heb[m]+keb[m]+lighting[m]+bsb[m])||
+                        !CloseEnergy(energy.FinalEnergyDemand[m],imports.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m]))||
+                        !CloseEnergy(energy.PrimaryEnergyDemand[m],imports.Sum(f=>f.EnergyKilowattHours[m]*H5050ConversionFactorCatalog.Resolve(f.Carrier).PrimaryTotal)))
+                        throw new InvalidOperationException($"H5050 common Actual service/carrier conservation failed: {scenario}, month {m+1}");
+                }
+                outcome.CommonMonthlyActualEnergy=energy;
+                outcome.Diagnostics.AddRange(carrierDiagnostics.Where(d=>!outcome.Diagnostics.Contains(d)));
                 // Do not call the old exclusive-zone or AP route, or infer
                 // complete H5050 admission from component receipts.
                 outcome.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,

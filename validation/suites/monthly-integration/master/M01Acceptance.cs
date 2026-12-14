@@ -121,7 +121,7 @@ public static class MasterM01Acceptance
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,
-                HasFinalEnergy=run.H5050FinalEnergy is not null});
+                run.CommonMonthlyActualEnergy,HasFinalEnergy=run.H5050FinalEnergy is not null});
         }
         Need(EawCalculateCompleteComponent.AvailableCalculationModels(m).SequenceEqual(new[]{"MONTHLY"}),
             "ordinary common AHU exposes only native MONTHLY");
@@ -198,6 +198,18 @@ public static class MasterM01Acceptance
                     Near(split.CoolingElectricity[month],coolingReceipt.Final.MonthlyCompressionMachineElectricity[month]+
                         coolingReceipt.Final.MonthlyHeatRejectionElectricity[month]+coolingReceipt.Final.MonthlyRltPumpElectricity[month]),
                     "H5058 Eq61 and once-only cooling fan balance "+run.Request.ClimateBasis);
+            var actual=run.CommonMonthlyActualEnergy??throw new InvalidOperationException("M01 missing calculated Actual H5050 carrier ledger");
+            Need(!actual.IsComplete&&actual.Scenario==(run.Request.ClimateBasis==ClimateBasis.Reference?
+                H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate),"actual carrier candidate has exact climate/state and no premature admission");
+            VerifyR2ActualServices(actual.Ledger.Flows);
+            for(int month=0;month<12;month++)
+            {
+                var imports=actual.Ledger.Flows.Where(f=>!f.IsExport).ToArray();
+                Need(Near(actual.FinalEnergyDemand[month],imports.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]))&&
+                    Near(actual.PrimaryEnergyDemand[month],imports.Sum(f=>f.EnergyKilowattHours[month]*H5050ConversionFactorCatalog.Resolve(f.Carrier).PrimaryTotal)),
+                    "actual monthly H5050 EEB excludes steam, PEB includes steam "+run.Request.ClimateBasis);
+            }
+            Console.WriteLine($"PASS actual {run.Request.ClimateBasis} H5050 candidate EEB={actual.FinalEnergyDemand.AnnualSum:R}; PEB={actual.PrimaryEnergyDemand.AnnualSum:R}");
             // The original final-posting entry point must not accept this
             // component-only H5056 receipt as an admitted H5050 source.
             bool strictHeld=false;
@@ -220,7 +232,9 @@ public static class MasterM01Acceptance
                 "invalid carrier ledger or unexpected export: "+state.Scenario);
             for(int month=0;month<12;month++)
             {
-                var total=e.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[month]);
+                // H5050-1 Eq78/81/83 excludes humidification from EEB;
+                // it is an imported carrier and remains in PEB and CO2.
+                var total=e.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]);
                 maximumResidual=Math.Max(maximumResidual,Math.Abs(total-e.FinalEnergyDemand[month]));
                 Need(Near(total,e.FinalEnergyDemand[month]),"monthly EEB reconciliation: "+state.Scenario+"/"+(month+1));
             }

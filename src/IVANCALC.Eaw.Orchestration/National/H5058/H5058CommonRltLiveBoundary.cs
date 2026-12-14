@@ -192,6 +192,25 @@ public static class H5058CommonRltLiveBoundary
         IReadOnlyList<H5050MonthlyEnergyFlow> priorRows,bool requireR2Actual=false)
     {
         var c=requireR2Actual?CalculateR2Actual(state):Calculate(state);
+        return AppendCarrierContribution(state,priorRows,c);
+    }
+
+    // For the calculated native component chain only: form a candidate
+    // carrier ledger without granting statutory or six-state admission.
+    internal static CarrierContribution AppendNativeComponentContribution(EawOrchestrationResult state,
+        IReadOnlyList<H5050MonthlyEnergyFlow> priorRows)
+    {
+        var c=state.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("Missing native common cooling receipt");
+        Need(state.Exception is null&&state.H5050FinalEnergy is null&&state.VerifiedSynchronizedSteamSource is not null&&
+            state.CommonMonthlyHeatingGeneration is {Count:1}&&state.AhuMonthlyHandoff is {SourceClosed:true}&&
+            !c.StatutoryAdmission&&state.Request.CommonMonthlyHeatingSource is not null,
+            "native component accounting only; exact calculated state required");
+        return AppendCarrierContribution(state,priorRows,c);
+    }
+
+    private static CarrierContribution AppendCarrierContribution(EawOrchestrationResult state,
+        IReadOnlyList<H5050MonthlyEnergyFlow> priorRows,H5058CoolingCalculator.CommonRltSourceReceipt c)
+    {
         Need(c.SourceInputsClosed,"live H5058 source closure required");
         var rlt=state.H5057Rlt!;
         VerifyPriorCarrierRows(priorRows,rlt.FanFinalEnergyHeating);

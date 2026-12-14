@@ -77,6 +77,10 @@ public sealed class EawOrchestrationResult
     /// result or a statutory carrier publication.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5058CoolingCalculator.CommonRltSourceReceipt? CommonMonthlyCoolingGeneration {get;internal set;}
+
+    /// <summary>Actual native common-equipment carrier calculation, not six-state admission.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050ScenarioResult? CommonMonthlyActualEnergy {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedServiceHandoff.Receipt? SharedServiceHandoff {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
