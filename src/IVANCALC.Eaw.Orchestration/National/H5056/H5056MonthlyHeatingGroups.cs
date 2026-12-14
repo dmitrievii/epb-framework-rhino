@@ -191,6 +191,121 @@ internal static class H5056MonthlyHeatingGroups
         return new(plan,receipts.AsReadOnly());
     }
 
+    // Host projects the persisted M declaration without referencing Grasshopper
+    // from the numerical assembly. No runtime/energy vector may be authored here.
+    internal sealed record HeatingDestination(string ZoneId,string CircuitId,double LocalBranchMetres,
+        double MainFraction,double RiserFraction,double PumpRecoveryFraction);
+    internal sealed record HeatingNetworkDeclaration(string GeneratorId,string PlantId,string PumpId,double PumpRatedKw,
+        double MainMetres,double RiserMetres,IReadOnlyList<HeatingDestination> Destinations,string OperationAuthority,string SourceId);
+    internal sealed record DhwDeviceDeclaration(string ZoneId,string GeneratorId,double NominalKw,
+        H5056DhwFittingType Fitting,H5056DhwAccountingType Accounting,string SourceId);
+    internal sealed record BoundR2Inputs(IReadOnlyList<Input> Heating,IReadOnlyList<D.Input> Dhw);
+
+    /// <summary>Bind the actual host's persisted common-network and local DHW declarations
+    /// to the already calculated thermal state. No new energy operator. Boiler availability
+    /// is an independent explicit operating authority; the common heating pump uses the
+    /// calculated H5056 heating period in the existing sliding-network operator.
+    /// The caller owns the exact Scope.ForCalculatedState identity and the final admission.</summary>
+    internal static BoundR2Inputs BindR2Inputs(R.Scope state,EawTechnicalSystemModel graph,
+        S.CalculatedBoundary actual,HeatingNetworkDeclaration network,
+        IReadOnlyList<DhwDeviceDeclaration> devices,S.BoilerOperation boilerAvailability)
+    {
+        Need(Text(network.SourceId)&&network.OperationAuthority=="CALCULATED_H5056_HEATING_PERIOD"&&
+            Text(network.PumpId)&&Text(network.PlantId)&&Text(network.GeneratorId)&&
+            double.IsFinite(network.PumpRatedKw)&&network.PumpRatedKw>0&&
+            double.IsFinite(network.MainMetres)&&network.MainMetres>0&&double.IsFinite(network.RiserMetres)&&network.RiserMetres>0&&
+            !graph.GeneratorUnits.Any(g=>g.Id==network.PumpId)&&!graph.Circuits.Any(c=>c.Id==network.PumpId)&&
+            !graph.Plants.Any(p=>p.Id==network.PumpId),"explicit persisted common heating-network/pump identity required");
+        Need(Text(boilerAvailability.SourceId)&&boilerAvailability.Days.Count==12&&
+            double.IsFinite(boilerAvailability.DailyHours)&&boilerAvailability.DailyHours>0&&boilerAvailability.DailyHours<=24,
+            "explicit independent boiler availability authority required");
+        var zones=actual.Zones.OrderBy(z=>z.Zone.Id.Value,StringComparer.Ordinal).ToArray();
+        var ids=zones.Select(z=>z.Zone.Id.Value).ToHashSet(StringComparer.Ordinal);
+        Need(zones.Length>=2&&ids.Count==zones.Length&&network.Destinations.Count==zones.Length&&devices.Count==zones.Length&&
+            network.Destinations.Select(d=>d.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(ids)&&
+            devices.Select(d=>d.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(ids)&&
+            devices.Select(d=>d.GeneratorId).Distinct(StringComparer.Ordinal).Count()==zones.Length&&
+            network.Destinations.Select(d=>d.CircuitId).Distinct(StringComparer.Ordinal).Count()==zones.Length,
+            "exact persisted room and DHW device rosters required");
+        bool Fraction(double v)=>double.IsFinite(v)&&v>=0&&v<=1;
+        Need(network.Destinations.All(d=>Fraction(d.MainFraction)&&Fraction(d.RiserFraction)&&Fraction(d.PumpRecoveryFraction)&&
+            double.IsFinite(d.LocalBranchMetres)&&d.LocalBranchMetres>=0)&&
+            Near(network.Destinations.Sum(d=>d.MainFraction),1)&&Near(network.Destinations.Sum(d=>d.RiserFraction),1)&&
+            Near(network.Destinations.Sum(d=>d.PumpRecoveryFraction),1),"persisted physical destination fractions must conserve");
+        var plant=graph.Plants.SingleOrDefault(p=>p.Id==network.PlantId);
+        Need(plant is not null&&plant.GeneratorUnitIds.SequenceEqual(new[]{network.GeneratorId})&&plant.StorageUnitIds.Count==0&&
+            network.Destinations.All(d=>plant.CircuitIds.Contains(d.CircuitId)),"persisted common network does not match canonical plant");
+        var links=R.ResolveGraphConnections(graph,new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.AirHeating});
+        Need(links.All(l=>l.Link.GeneratorId==network.GeneratorId)&&links.Count==2*zones.Length&&
+            links.Where(l=>l.Link.Use==R.Service.SpaceHeating).Select(l=>l.Path.ZoneId.Value).ToHashSet(StringComparer.Ordinal).SetEquals(ids)&&
+            links.Where(l=>l.Link.Use==R.Service.AirHeating).Select(l=>l.Path.ZoneId.Value).ToHashSet(StringComparer.Ordinal).SetEquals(ids),
+            "one actual heating-only generator with full room/AHU graph required");
+        var thermal=new List<U.ZoneInput>();var branches=new List<S.Branch>();var air=new List<AirBranch>();var water=new List<D.Input>();
+        var first=zones[0].Definition;
+        var generator=first.GeneratorClassification??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: native generator classification missing");
+        var distribution=H5056ResolvedHeatingEquipment.Distribution(first);
+        var rated=graph.GeneratorUnits.Single(g=>g.Id==network.GeneratorId);
+        Need(!rated.Services.HasFlag(EawTechnicalService.DomesticHotWater)&&generator is
+            {GeneratorKind:H5056GeneratorKind.Boiler,Fuel:H5056EnergyCarrier.NaturalGas,IndependentProductionGenerator:true,
+                AutomaticNominalPower:false,NominalPowerKilowatts:>0,BoilerInstallation:not null}&&
+            rated.Capabilities.Count==1&&Near(rated.Capabilities[0].NominalOutputKilowatts??double.NaN,generator.NominalPowerKilowatts!.Value),
+            "actual host must materialize the rated heating-only gas classification and installation before binding");
+        foreach(var z in zones)
+        {
+            var id=z.Zone.Id;var d=z.Definition;var dest=network.Destinations.Single(x=>x.ZoneId==id.Value);
+            var device=devices.Single(x=>x.ZoneId==id.Value);var pre=z.PreBalance;
+            var owner=d.NativeGeneratorIdentity??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: native heating identity missing");
+            owner.Validate();
+            Need(owner.ZoneId==id&&owner.GeneratorId==network.GeneratorId&&owner.SystemId==network.PlantId&&owner.ServesHeating&&!owner.ServesDhw&&
+                d.ZoneId==id&&d.GeneratorClassification==generator&&pre.ZoneId==id&&z.Period.ZoneId==id&&
+                z.Demand.ZoneId==id&&pre.UsageProfileId==z.Profile.Id,"native zone/plant/period mismatch");
+            var room=links.Single(l=>l.Link.Use==R.Service.SpaceHeating&&l.Path.ZoneId==id);
+            Need(room.Path.CircuitIds.SequenceEqual(new[]{dest.CircuitId})&&
+                d.HeatingDistributionAuthoring is {DistributionLengthMetres:double main,RiserLengthMetres:double riser,BranchLengthMetres:double branch}&&
+                Near(main,network.MainMetres*dest.MainFraction)&&Near(riser,network.RiserMetres*dest.RiserFraction)&&Near(branch,dest.LocalBranchMetres)&&
+                (H5056ResolvedHeatingEquipment.Distribution(d) with{Source=distribution.Source})==distribution,
+                "persisted common and local lengths/characteristics disagree with actual authored room circuit");
+            var airPath=links.Single(l=>l.Link.Use==R.Service.AirHeating&&l.Path.ZoneId==id);
+            var result=z.Rlt??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing actual H5057 zone result");
+            var definition=z.RltDefinition??throw new InvalidOperationException("MONTHLY-HEATING-GROUP-HOLD: missing actual H5057 definition");
+            Need(result.ZoneId==id&&result.VentilationId==definition.VentilationId&&
+                definition.SharedFanOwner?.OwnerKey==CanonicalOwnerKey(airPath.Link.OwnerId),"actual H5057 branch is not the graph AHU owner");
+            // IDs are derived from actual resolved path and persisted source, not a second registry.
+            var source=network.SourceId+":"+Uri.EscapeDataString(dest.CircuitId);
+            branches.Add(new(owner,dest.CircuitId,H5056ResolvedHeatingEquipment.Emission(d),dest.LocalBranchMetres,
+                dest.MainFraction,dest.RiserFraction,dest.PumpRecoveryFraction,z.TransmissionWattsPerKelvin,z.Ventilation,pre,source));
+            thermal.Add(new(z.Period,z.Zone.ConditionedGrossFloorAreaSquareMetres,pre.ReferenceFloorAreaSquareMetres,
+                z.Profile.HeatingSetpointCelsius,z.Profile.DailyHeatingHours));
+            air.Add(new(state,definition.SourceId+":"+airPath.Link.RequestId,result,definition));
+            water.Add(BindR2DhwDevice(graph,z.Zone,z.Profile,d,pre.ReferenceFloorAreaSquareMetres,device));
+        }
+        var anchor=links.Where(l=>l.Link.Use==R.Service.AirHeating).Select(l=>l.Link.OwnerId).OrderBy(x=>x,StringComparer.Ordinal).First();
+        var physical=new S.Network(network.PlantId,network.PumpId,network.SourceId,distribution,network.MainMetres,network.RiserMetres,
+            actual.Climate.NormalOutdoorTemperatureCelsius,network.PumpRatedKw,true,branches.AsReadOnly())
+            {OwnerKind=S.NetworkOwnerKind.Plant,BoilerAvailability=boilerAvailability};
+        var installation=new U.DeferredSource(anchor,network.GeneratorId,generator,[],false,boilerAvailability.SourceId);
+        var input=new Input(state,installation,thermal.AsReadOnly(),air.AsReadOnly()){SlidingNetwork=physical,CalculatedThermal=actual};
+        return new(new[]{input},water.AsReadOnly());
+    }
+
+    internal static D.Input BindR2DhwDevice(EawTechnicalSystemModel graph,EawUseZone zone,ResolvedUsageProfile profile,
+        H5056HeatingDhwDefinition definition,double referenceArea,DhwDeviceDeclaration device)
+    {
+        Need(device.ZoneId==zone.Id.Value&&definition.ZoneId==zone.Id&&Text(device.SourceId)&&Text(device.GeneratorId)&&
+            definition.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} topology&&
+            topology.GeneratorPhysicalId==device.GeneratorId&&topology.LossInput.FittingType==device.Fitting&&
+            topology.LossInput.AccountingType==device.Accounting,"persisted local DHW device and actual definition disagree");
+        var generator=graph.GeneratorUnits.SingleOrDefault(g=>g.Id==device.GeneratorId);
+        Need(generator is not null&&generator.Services==EawTechnicalService.DomesticHotWater&&generator.Capabilities.Count==1&&
+            Near(generator.Capabilities[0].NominalOutputKilowatts??double.NaN,device.NominalKw),"persisted DHW rating differs from canonical generator");
+        var plants=graph.Plants.Where(p=>p.GeneratorUnitIds.Contains(device.GeneratorId)).ToArray();
+        Need(plants.Length==1&&plants[0].CircuitIds.Count==1,"unique local DHW plant/terminal-free boundary required");
+        var circuit=graph.Circuits.Single(c=>c.Id==plants[0].CircuitIds[0]);
+        Need(circuit.ScopeReferenceId==zone.Id.Value&&circuit.Services==EawTechnicalService.DomesticHotWater,
+            "local DHW circuit does not belong to actual zone");
+        return new(zone,profile,definition,referenceArea,new(zone.Id,device.GeneratorId,circuit.Id,device.SourceId));
+    }
+
     // Actual R2 handoff to C and Master. The native source check is separate from
     // national recertification and the Master-owned exact calculated Scope gate.
     internal sealed record R2Receipt(Receipt Heating,IReadOnlyList<D.Receipt> Dhw,IReadOnlyList<Steam.Owner> SteamOwners,

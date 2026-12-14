@@ -260,6 +260,26 @@ foreach(var w in waterReceipts)
 Reject(()=>D.Calculate(WaterGraph(.1),water,outdoor),"undersized local DHW");
 Reject(()=>D.Calculate(waterGraph,water.Take(3).ToArray(),outdoor),"incomplete DHW device roster");
 Reject(()=>D.Calculate(waterGraph,water.Select((w,i)=>i==0?w with{Definition=w.Definition with{DhwTopology=w.Definition.DhwTopology! with{LossInput=row with{BranchLengthMetres=1}}}}:w).ToArray(),outdoor),"nonzero local DHW pipe rejected");
+// Exact M R2 zero-pipe row shape (applicability default true), actual
+// declared flat-rate fitting/accounting and persisted graph identities.
+var mRow=row with{AccountingType=H5056DhwAccountingType.FlatRate,DistributionAndRiserApplicable=true,
+    DistributionLocation=H5056PipeLocation.Conditioned,RiserLocation=H5056PipeLocation.Conditioned,
+    DistributionInsulation=H5056PipeInsulationRatio.OneThird,RiserInsulation=H5056PipeInsulationRatio.OneThird,
+    StorageLocation=H5056PipeLocation.Conditioned,StorageConnectionsInsulated=false};
+var mDevices=water.Select(w=>new H.DhwDeviceDeclaration(w.Zone.Id.Value,w.Physical.GeneratorId,3.5,
+    mRow.FittingType,mRow.AccountingType,"ZONE_MANAGER:LOCAL_ELECTRIC_DHW")).ToArray();
+var mBound=water.Select(w=>H.BindR2DhwDevice(waterGraph,w.Zone,w.Profile,
+    w.Definition with{DhwTopology=w.Definition.DhwTopology! with{LossInput=mRow}},w.ReferenceArea,
+    mDevices.Single(d=>d.ZoneId==w.Zone.Id.Value))).ToArray();
+var mDhw=D.Calculate(waterGraph,mBound,outdoor);
+Check(mDhw.Count==4&&mDhw.All(w=>w.CapacityCompatible&&w.Losses.DistributionLosses.AnnualSum==0&&w.Losses.StorageLosses.AnnualSum==0&&w.Electricity.AnnualSum>0),
+    "M persisted local DHW row binds zero actual pipes and positive electric purchase");
+Reject(()=>H.BindR2DhwDevice(waterGraph,mBound[0].Zone,mBound[0].Profile,mBound[0].Definition,mBound[0].ReferenceArea,
+    mDevices[0] with{NominalKw=3}),"persisted DHW rating mismatch");
+Reject(()=>H.BindR2DhwDevice(waterGraph,mBound[0].Zone,mBound[0].Profile,mBound[0].Definition,mBound[0].ReferenceArea,
+    mDevices[0] with{Accounting=H5056DhwAccountingType.Individual}),"persisted DHW accounting mismatch");
+Reject(()=>D.Calculate(waterGraph,mBound.Select((w,i)=>i==0?w with{Definition=w.Definition with{DhwTopology=w.Definition.DhwTopology! with{LossInput=mRow with{BranchLengthMetres=null}}}}:w).ToArray(),outdoor),
+    "missing exact zero pipe dimension remains rejected");
 var steamBranches=h.Air.Select(a=>new Steam.Branch(a.Result with{VentilationId=new VentilationId(a.Result.ZoneId.Value),UsefulHumidification=V(m=>days[m]*.2)},
     a.Definition with{VentilationId=new VentilationId(a.Result.ZoneId.Value),Humidifier=new H5057HumidifierDefinition(H5057HumidifierKind.Steam,
         H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true,SourceNote:src)})).ToArray();
@@ -290,5 +310,5 @@ for(int m=0;m<12;m++)
 Check(!r2Result.SourceInputsClosed&&!r2Result.Result.NormativelyClosed&&!r2Result.NativeInputsVerified&&r2Result.Result.HeatingPeriods!.ExecutableHeatingPeriodClosed,"R2 ledger is executable operator evidence, not native state admission");
 var options=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,R2Heating=r2,R2Dhw=waterReceipts,R2Steam=steam,R2Result=r2Result.Result,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
+File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,R2Heating=r2,R2Dhw=waterReceipts,ModelDhwBinding=mDhw,R2Steam=steam,R2Result=r2Result.Result,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
 Console.WriteLine($"HEATING OPERATOR PASS {checks}/{checks}; M01 annual room={m01.Groups[0].Generation.ZoneHeat.AnnualSum:R}, air={m01.Groups[0].Generation.AhuHeat.AnnualSum:R}, gas={m01.Groups[0].Generation.GasFuel.AnnualSum:R}, max residual={maxResidual:R}");
