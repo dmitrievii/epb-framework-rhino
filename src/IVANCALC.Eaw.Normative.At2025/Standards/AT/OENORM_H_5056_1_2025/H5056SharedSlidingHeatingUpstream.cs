@@ -38,6 +38,7 @@ public static class H5056SharedSlidingHeatingUpstream
         IReadOnlyList<CommonMonth> Common)
     {
         public bool NativeThermalAndAirInputsVerified {get;private init;}
+        internal static Receipt Verified(Receipt receipt)=>receipt with{NativeThermalAndAirInputsVerified=true};
         public bool SourceInputsClosed=>false;
         public bool StatutoryAdmission=>false;
     }
@@ -99,7 +100,7 @@ public static class H5056SharedSlidingHeatingUpstream
                 native.IndirectSupply.ToArray().SequenceEqual(supplied.IndirectSupply.ToArray())&&native.TotalLoss.ToArray().SequenceEqual(supplied.TotalLoss.ToArray())&&
                 native.RecoverableLoss.ToArray().SequenceEqual(supplied.RecoverableLoss.ToArray()),"air generator inlet/loss/recovery not derived from this native RLT state");
         }
-        return CalculateCore(generator,physical,thermal,air,true) with{NativeThermalAndAirInputsVerified=true};
+        return Receipt.Verified(CalculateCore(generator,physical,thermal,air,true));
     }
     private static Receipt CalculateCore(U.DeferredSource generator,Network physical,IReadOnlyList<U.ZoneInput> thermal,IReadOnlyList<G.AirInlet> air,bool exactAir)
     {
