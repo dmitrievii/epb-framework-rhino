@@ -3,6 +3,7 @@ using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
@@ -120,6 +121,27 @@ foreach(var row in actualCatalog.Branches){
         "actual DHW prebalance carried into Eq8 "+row.ZoneId.Value+"/"+(m+1));
 }
 Check(!actualCatalog.SourceInputsClosed,"actual normative upstream DHW probe remains nonposting without real shared air/plant");
+// R2 physical input contract: one real owner row (fixture ID is not a production ID).
+var r2=actualCatalogDef with {RltPumpCircuit=null,IndependentPumps=[new("R2-FIXTURE-COMMON-PUMP",null,actualCatalogDef.RltPumpCircuit!)]};
+H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2);
+Check(H5058CoolingCalculator.ResolveCommonRltPump(r2).Id=="R2-FIXTURE-COMMON-PUMP","R2 approved physical selectors and one common pump owner");
+Reject(()=>H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2 with {CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled}),"R2 nonauthored Table15 calendar rejected");
+Reject(()=>H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2 with {RltHumidityRequirement=H5058HumidityRequirement.None}),"R2 dry OFFICE substitution rejected");
+Reject(()=>H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2 with {DeclaredMonthlyRatedEer=3}),"R2 DX rating override rejected");
+Reject(()=>H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2 with {GeneratorMachines=[r2.GeneratorMachines![0] with {Refrigerant=H5058Refrigerant.Unspecified}]}),"R2 unsupported refrigerant rejected");
+Reject(()=>H5058CoolingCalculator.ResolveCommonRltPump(r2 with {IndependentPumps=null}),"unowned common pump rejected");
+Reject(()=>H5058CoolingCalculator.ResolveCommonRltPump(r2 with {IndependentPumps=[r2.IndependentPumps![0],r2.IndependentPumps[0]]}),"duplicate common pump rejected");
+Reject(()=>H5058CoolingCalculator.ResolveCommonRltPump(r2 with {RltPumpCircuit=actualCatalogDef.RltPumpCircuit}),"competing aggregate pump rejected");
+Reject(()=>H5058CoolingCalculator.ResolveCommonRltPump(r2 with {IndependentPumps=[r2.IndependentPumps![0] with {ZoneId=ids[0]}]}),"zone pump cannot claim common physical owner");
+Reject(()=>H5058CoolingCalculator.ResolveCommonRltPump(r2 with {IndependentPumps=[r2.IndependentPumps![0] with {Id="CHILLER"}]}),"generator ID cannot be invented as pump ID");
+var heatingFan=V<EnergyKWh>(7);
+var prior=new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,heatingFan,"H5056 fixture heating-period fan");
+H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior],heatingFan);
+Check(true,"H5056 prior heating fan preserved");
+var summer=new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,serviceSplit.VentilationElectricity,"H5057 fixture cooling-period fan");
+Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior,summer],heatingFan),"duplicate summer fan rejected");
+Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior,summer with {Use=H5050EnergyUse.Cooling}],heatingFan),"competing cooling row rejected");
+Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior with {NativeAuxiliaryComponents=H5050NativeAuxiliaryProvenance.SingleAggregate("H5057","Z1","COOLING_AIR_TRANSPORT","VENTILATION",heatingFan,"incorrect prior fan provenance")}],heatingFan),"summer fan disguised as heating-period row rejected");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},R2PhysicalInput=r2,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");

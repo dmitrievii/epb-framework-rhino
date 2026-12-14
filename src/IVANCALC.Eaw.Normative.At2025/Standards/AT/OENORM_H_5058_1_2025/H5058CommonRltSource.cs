@@ -19,13 +19,14 @@ public sealed partial class H5058CoolingCalculator
     /// H5050 state admission and exclusive owner registration remain with the orchestrator.</summary>
     public sealed class CommonRltSourceReceipt
     {
-        internal CommonRltSourceReceipt(string generatorId,IReadOnlyList<H5058SharedCoolingBranch> branches,
+        internal CommonRltSourceReceipt(string generatorId,string pumpId,IReadOnlyList<H5058SharedCoolingBranch> branches,
             H5058Eq19To25GenerationLedger generation,H5058Eq26To31AuxiliaryLedger rejection,
             H5058Eq32To60PumpLedger pumps,H5058Eq61To64FinalLedger final,
             H5058OperatingTimeBoundary.Receipt calendar,IReadOnlyList<Diagnostic> diagnostics)
-        { GeneratorId=generatorId;Branches=branches;Generation=generation;HeatRejection=rejection;
+        { GeneratorId=generatorId;PumpId=pumpId;Branches=branches;Generation=generation;HeatRejection=rejection;
           Pumps=pumps;Final=final;Calendar=calendar;Diagnostics=diagnostics; }
         public string GeneratorId {get;}
+        public string PumpId {get;}
         public IReadOnlyList<H5058SharedCoolingBranch> Branches {get;}
         public H5058Eq19To25GenerationLedger Generation {get;}
         public H5058Eq26To31AuxiliaryLedger HeatRejection {get;}
@@ -33,7 +34,7 @@ public sealed partial class H5058CoolingCalculator
         public H5058Eq61To64FinalLedger Final {get;}
         public H5058OperatingTimeBoundary.Receipt Calendar {get;}
         public IReadOnlyList<Diagnostic> Diagnostics {get;}
-        public bool SourceInputsClosed=>Branches.Count>1&&Branches.All(x=>x.Ledger.SourceInputsClosed)&&
+        public bool SourceInputsClosed=>!string.IsNullOrWhiteSpace(PumpId)&&Branches.Count>1&&Branches.All(x=>x.Ledger.SourceInputsClosed)&&
             Generation.SourceInputsClosed&&HeatRejection.SourceInputsClosed&&Pumps.SourceInputsClosed&&Final.SourceInputsClosed&&
             Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error);
         public bool StatutoryAdmission=>false;
@@ -73,6 +74,20 @@ public sealed partial class H5058CoolingCalculator
         (ValidPhysicalPump(c)||(c.DeclaredNominalElectricalPowerKilowatts is null&&
             c.DeclaredDesignPressurePascal is null&&c.DeclaredDesignVolumeFlowCubicMetresPerSecond is null));
 
+    /// <summary>Resolve the one physical common pump from the existing typed owner roster.
+    /// No generator-ID-derived pump, duplicate AHU pumps, or unowned aggregate pump is accepted.</summary>
+    public static H5058IndependentPumpDefinition ResolveCommonRltPump(H5058CoolingDefinition definition)
+    {
+        if(definition.IndependentPumps is not {Count:1} roster)
+            throw new InvalidOperationException("H5058-COMMON-RLT-SOURCE-HOLD: exactly one physical common RLT pump ID is required");
+        var p=roster[0];
+        CommonNeed(p.ZoneId is null&&!string.IsNullOrWhiteSpace(p.Id)&&
+            definition.RltPumpCircuit is null&&definition.StaticPumpCircuit is null&&
+            definition.GeneratorMachines is {Count:1} machines&&machines[0].Id!=p.Id&&CommonPumpInputsValid(p.Circuit),
+            "common RLT pump ownership, physical components or duplicate circuit mismatch");
+        return p;
+    }
+
     /// <summary>Live central RLT-only compressor and one common pump.
     /// Only explicitly authored YearRound is currently supported; durations cannot establish a seasonal union.</summary>
     public CommonRltSourceReceipt CalculateCommonRltSource(EawProject project,H5058CoolingDefinition d,
@@ -99,7 +114,7 @@ public sealed partial class H5058CoolingCalculator
             d.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&
             d.StaticCoolingSystem==H5058StaticCoolingSystemKind.None&&d.RoomFanKind==H5058RoomFanKind.None&&
             d.StaticPumpCircuit is null&&d.StaticCoolingPumpEnergyRatio==0&&d.RltCoolingPumpEnergyRatio==0&&
-            d.IndependentPumps is null&&d.RltPumpCircuit is not null&&CommonPumpInputsValid(d.RltPumpCircuit)&&
+            d.RltPumpCircuit is null&&d.IndependentPumps is {Count:1}&&
             d.HeatRejectionKind!=H5058HeatRejectionKind.None&&d.FinalEnergyCarrier==H5050EnergyCarrier.Electricity&&
             d.AnnexBSharedHeatGeneratorId is null&&d.UseNormativeGenerationDefaults&&d.DeclaredMonthlyRatedEer is null&&
             d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&
@@ -120,7 +135,14 @@ public sealed partial class H5058CoolingCalculator
             (machine.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified||d.PartLoadControlKind!=H5058PartLoadControlKind.Unspecified)&&
             (machine.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified||d.CoolingWaterOperation!=H5058CoolingWaterOperationKind.Unspecified),
             "complete normative Table7/9 selectors and physical nameplate required");
+        var pumpSource=ResolveCommonRltPump(d);
+        // Keep the explicit owner separately and execute Eq32–60 once on its physical
+        // circuit. This is a new live calculation, not conversion of IndependentPumpSettlement.
+        d=d with {RltPumpCircuit=pumpSource.Circuit,IndependentPumps=null};
         var days=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
+        CommonNeed(rlt.OperatingPeriods.Count==ids.Count&&rlt.OperatingPeriods.Select(p=>p.ZoneId).ToHashSet().SetEquals(ids)&&
+            rlt.OperatingPeriods.All(p=>p.SourceInputsClosed&&p.Months.Count==12),
+            "actual H5056/H5057 operating-period authority required");
         var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
         foreach(var z in project.UseZones)
         {
@@ -129,11 +151,15 @@ public sealed partial class H5058CoolingCalculator
             var pre=heatingDhw.PreBalance.Zones.Single(x=>x.ZoneId==z.Id);
             var heat=heatingDhw.Zones.Single(x=>x.ZoneId==z.Id);
             var daily=profile.DailyRltHours??profile.DailyCoolingHours??profile.DailyUsageHours;
+            var periods=rlt.OperatingPeriods.Single(p=>p.ZoneId==z.Id);
             CommonNeed(air.DailyRltRuntimeHours.Count==12&&air.MonthlyUsageDays.Count==12&&
                 CommonValid(pre.UsefulDhwHeatDemandKilowattHours)&&CommonValid(pre.RecoverableDhwLossesKilowattHours)&&
                 CommonValid(heat.RecoverableDhwLossesKilowattHours)&&CommonValid(heat.UsefulDhwHeatDemandKilowattHours)&&
                 Enumerable.Range(0,12).All(m=>CommonNear(air.DailyRltRuntimeHours[m],daily)&&
                     CommonNear(air.MonthlyUsageDays[m],profile.MonthlyUsageDays[m])&&
+                    CommonNear(periods.Months[m].CalendarDays,days[m])&&CommonNear(periods.Months[m].UsageDays,profile.MonthlyUsageDays[m])&&
+                    periods.Months[m].UsageDaysHeating is double uh&&periods.Months[m].UsageDaysCooling is double uc&&
+                    uh>=0&&uc>=0&&CommonNear(uh+uc,profile.MonthlyUsageDays[m])&&
                     CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],H5056NormativeEquationKernel.Eq8MonthlyUsefulDhw(
                         profile.DailyDhwHeatDemandWhPerSquareMetre,z.ConditionedGrossFloorAreaSquareMetres,profile.MonthlyUsageDays[m]))&&
                     CommonNear(pre.UsefulDhwHeatDemandKilowattHours[m],heat.UsefulDhwHeatDemandKilowattHours[m])&&
@@ -187,6 +213,6 @@ public sealed partial class H5058CoolingCalculator
                 CommonNear(aux.MonthlyCoolingOperatingHours[m],runtime.OperatingHours[m])),
             "physical common pump and heat-rejection calendar mismatch");
         _=SplitRltOnly(final);
-        return new(machine.Id,rows.AsReadOnly(),generation,aux,pumps,final,runtime,diagnostics.AsReadOnly());
+        return new(machine.Id,pumpSource.Id,rows.AsReadOnly(),generation,aux,pumps,final,runtime,diagnostics.AsReadOnly());
     }
 }
