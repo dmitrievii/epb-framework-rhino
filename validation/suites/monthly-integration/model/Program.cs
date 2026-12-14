@@ -137,10 +137,14 @@ Check(ownerData["AHU-A"].DesignAirFlowCubicMetresPerHour==400&&ownerData["AHU-B"
 Check(ownerData.Values.All(x=>!x.SourceInputsClosed&&x.NormativeCavCalendar is null),"normative duration and statutory closure remain explicitly open");
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 Hold(()=>Roster.RequireExecutionReady(systems.PhysicalProfileSources),"existing execution guard preserved");
-var chunk=new GH_Chunk();Check(manager.Write(chunk),"Zone Manager persistence write");
-var restored=new ZoneManagerComponent();Check(restored.Read(chunk),"Zone Manager persistence read");
-var roundtrip=Solve(restored,"M01-roundtrip");
-Check(!roundtrip.IsPlaceholder&&EawFingerprint.Of(roundtrip.CanonicalTechnicalSystems!.CanonicalModel)==EawFingerprint.Of(graph.CanonicalModel),"exact graph persistence roundtrip");
+// Native GH document Write/Read is compiled out of the managed API-stub build.
+// Exercise the actual persisted passport codec and the ordinary editor rebind;
+// native document persistence remains a separate Windows/Rhino acceptance test.
+var roundtripPassport=ProfileBoundaries.Save(ProfileBoundaries.Parse(ProfileBoundaries.Save(systems.PhysicalProfileSources!))!);
+Check(roundtripPassport==persisted,"resolved physical passport persisted without mutation");
+Edit(manager,"SetProfileSources",roundtripPassport);
+var roundtrip=Solve(manager,"M01-roundtrip");
+Check(!roundtrip.IsPlaceholder&&EawFingerprint.Of(roundtrip.CanonicalTechnicalSystems!.CanonicalModel)==EawFingerprint.Of(graph.CanonicalModel),"exact graph after managed passport roundtrip and ordinary rebind");
 var src=new EpbSourceReference("M01-F01","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"New reduced physical geometry; no normative result expected.");
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);
