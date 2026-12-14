@@ -167,6 +167,27 @@ public static class MasterM01Acceptance
                         "independent gas/HP reference Eq74 air boundary");
                     Need(balances.Any(z=>Enumerable.Range(0,12).Any(m=>!Near(z.HeatingInlet[m],z.HeatingInletWithoutAir![m]))),
                         "air loss/recovery must reach reference generator, not only downstream ledger");
+                    var period=ReferenceEquals(balances,gasZones)?
+                        (isRk?mixedBenchmark.ConventionalHeating.ReferenceEnergy:mixedBenchmark.ConventionalHeating.SiteEnergy)!.Period:
+                        (isRk?mixedBenchmark.ReferenceHeatPump:mixedBenchmark.SiteHeatPump)!.Period;
+                    foreach(var zone in balances)
+                    {
+                        var trace=zone.HeatingBalance??throw new InvalidOperationException("Missing native reference Eq74 monthly trace.");
+                        var calculated=period.Zones.Single(p=>p.ZoneId==zone.Id);
+                        Need(trace.Count==12,"reference Eq74 exact twelve month trace");
+                        for(int month=0;month<12;month++)
+                        {
+                            var row=trace[month];var p=calculated.Months[month];
+                            Need(row.Month==month+1&&Near(row.HeatingDays,p.HeatingDays!.Value)&&
+                                Near(row.HeatingFraction,p.HeatingFraction!.Value)&&
+                                Near(row.Transfer,Math.Max(0,p.HeatTransferHeatingKilowattHours*row.HeatingFraction))&&
+                                Near(row.BaseGains,Math.Max(0,p.BaseHeatGainsHeatingKilowattHours*row.HeatingFraction))&&
+                                Near(row.UnclippedInlet,row.Transfer+row.Emission+row.DistributionAndStorage+row.AirLoss-
+                                    row.Utilization*(row.BaseGains+row.RecoverableHeating+row.RecoverableDhw+row.RecoverableAir))&&
+                                Near(row.Inlet,Math.Max(0,row.UnclippedInlet))&&Near(row.Inlet,zone.HeatingInlet[month]),
+                                "reference native Eq59–63 timebase and Eq74 recovery/inlet conservation");
+                        }
+                    }
                 }
                 for(int month=0;month<12;month++)
                 {

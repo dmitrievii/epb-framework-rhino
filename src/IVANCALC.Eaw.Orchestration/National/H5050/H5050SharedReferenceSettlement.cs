@@ -46,7 +46,12 @@ public static class H5050SharedReferenceSettlement
     {
         public H5056AirHeatingCalculation? AirHeating {get;init;}
         public MonthlyValues<EnergyKWh>? HeatingInletWithoutAir {get;init;}
+        public IReadOnlyList<ReferenceHeatingMonth>? HeatingBalance {get;init;}
     }
+    public sealed record ReferenceHeatingMonth(int Month,double HeatingDays,double HeatingFraction,
+        double Transfer,double BaseGains,double Emission,double DistributionAndStorage,
+        double RecoverableHeating,double RecoverableDhw,double RecoverableAir,double AirLoss,
+        double NumericalParameter,double Utilization,double UnclippedInlet,double Inlet);
     public sealed record Result(Components Components,H5056HeatingPeriodResult Period,E.Energy Energy,H5050ScenarioResult Scenario,IReadOnlyList<ZoneBalance> Zones,string Source)
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -171,22 +176,39 @@ public static class H5050SharedReferenceSettlement
                 air=H5056AirHeatingCalculator.ResolveSharedNonPosting(branch,
                     run.Request.RltDefinitions.Single(d=>d.VentilationId==branch.VentilationId));
             }
-            MonthlyValues<EnergyKWh> Inlet(bool includeAir)=>V(m=>{
-                var f=hd[m]>0?1d:0d;var transfer=z.HeatTransferHeating[m]*f;var baseGain=(z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m])*f;
+            var zonePeriod=period.Zones.Single(p=>p.ZoneId==z.ZoneId);
+            ReferenceHeatingMonth Month(int m,bool includeAir)
+            {
+                // In the native common monthly route Eq59 dHeiz defines pipe/
+                // emission operation; Eq60–63 fH independently weights the
+                // building transfer and base gains in Eq74/127. Preserve the
+                // historical full-active-month comparator for other routes.
+                var pm=zonePeriod.Months[m];
+                var f=commonMixed?(pm.HeatingFraction??throw new InvalidOperationException("Missing calculated reference fH")):(hd[m]>0?1d:0d);
+                Require(double.IsFinite(f)&&f>=0&&f<=1,"invalid reference heating fraction");
+                var transfer=commonMixed?Math.Max(0,pm.HeatTransferHeatingKilowattHours*f):z.HeatTransferHeating[m]*f;
+                var baseGain=commonMixed?Math.Max(0,pm.BaseHeatGainsHeatingKilowattHours*f):(z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m])*f;
                 Require(transfer>=0&&baseGain>=0,"unsupported signed active reference boundary");
                 var airRecovery=includeAir?(air?.RecoverableLoss[m]??0):0;
                 var airLoss=includeAir?(air?.TotalLoss[m]??0):0;
                 var eta=K.EvaluateSystemGainUtilization(transfer,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,z.NumericalParameterHeating[m]).Eta;
                 var loss=pipes[m].Main*sh.HeatingMain+pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch+(buffer?.TotalMonthlyLosses[m]??0)*sh.HeatingMain;
                 var q=K.Eq74RequiredHeatingEnergy(transfer,emit[m],loss,0,0,0,eta,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,airLoss);
-                Require(Near(q,transfer+emit[m]+loss+airLoss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m]+airRecovery)),
-                    "clipped reference inlet cannot close Eq74 including air loss and recovery");return q;
-            });
-            var inlet=Inlet(air is not null);
+                var raw=transfer+emit[m]+loss+airLoss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m]+airRecovery);
+                // The native Eq74 kernel uses a nonnegative required heat
+                // boundary. Retain the raw balance (including any surplus)
+                // rather than fabricating a generator input to erase it.
+                Require(Near(q,commonMixed?Math.Max(0,raw):raw),"reference Eq74 including air loss and recovery");
+                return new ReferenceHeatingMonth(m+1,hd[m],f,transfer,baseGain,emit[m],loss,rh[m],
+                    pr.RecoverableDhwLossesKilowattHours[m],airRecovery,airLoss,z.NumericalParameterHeating[m],eta,raw,q);
+            }
+            var trace=Enumerable.Range(0,12).Select(m=>Month(m,air is not null)).ToArray();
+            var inlet=V(m=>trace[m].Inlet);
             // Eq188 is a non-additive reference, exactly as for Actual;
             // it must not be added as a second generator load.
             return new ZoneBalance(z.ZoneId,pr.RecoverableDhwLossesKilowattHours,rh,inlet)
-                {AirHeating=air,HeatingInletWithoutAir=air is not null?Inlet(false):null};
+                {AirHeating=air,HeatingInletWithoutAir=air is not null?V(m=>Month(m,false).Inlet):null,
+                    HeatingBalance=commonMixed?Array.AsReadOnly(trace):null};
         }).ToArray();
  
         return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance,referenceAir);
