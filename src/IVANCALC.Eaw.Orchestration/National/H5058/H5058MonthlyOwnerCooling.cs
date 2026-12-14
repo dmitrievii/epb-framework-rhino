@@ -125,7 +125,7 @@ public static class H5058MonthlyOwnerCooling
                 machine.HeatRejectionPartLoadFactor is >0 && double.IsFinite(machine.HeatRejectionPartLoadFactor.Value),
                 "open machine, rejection or pump selector: "+group.Key);
             if(machineInput.DeclaredEnergyEfficiencyRatio is double requestedEer)
-                Need(Close(requestedEer,machine.EnergyEfficiencyRatio.Value),"declared machine EER not used: "+group.Key);
+                Need(machine.EnergyEfficiencyRatio is double actualEer && Close(requestedEer,actualEer),"declared machine EER not used: "+group.Key);
             for(int m=0;m<12;m++)
             {
                 var load=receipt.Branches.Sum(x=>x.Ledger.TotalGeneratorUsefulCooling[m]);
