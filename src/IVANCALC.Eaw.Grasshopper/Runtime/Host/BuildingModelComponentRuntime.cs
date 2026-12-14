@@ -2,6 +2,7 @@ using System.Globalization;
 using Grasshopper.Kernel;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.Climate;
@@ -1310,6 +1311,57 @@ public static class BuildingModelComponentRuntime
         foreach (var group in result.GroupBy(x => x.VentilationId).Where(x => x.Count() > 1))
             diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GH-RLT-432", $"Ventilation '{group.Key.Value}' is assigned to more than one H 5057 RLT definition."));
         return result;
+    }
+
+    /// <summary>Bind the installed common heating owner to the final, graph-bound
+    /// request. The static per-zone service template is not the physical generator
+    /// identity or nominal rating. No boiler installation facts or closure are inferred.</summary>
+    public static IReadOnlyList<H5056HeatingDhwDefinition> BindDeclaredCommonHeatingOwner(
+        EawBuildingSystems? systems,EawTechnicalSystemModel? graph,IReadOnlyList<H5056HeatingDhwDefinition> definitions)
+    {
+        var declarations=systems?.PhysicalProfileSources?.Air?.Where(a=>a.ActiveSections?.HeatingNetwork is not null)
+            .Select(a=>a.ActiveSections!.HeatingNetwork!).ToArray();
+        if(declarations is null || declarations.Length==0)return definitions;
+        if(graph is null || systems is null)throw new InvalidOperationException("Common heating source requires the exact canonical graph");
+        CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph,systems);
+        var rows=definitions.ToArray();
+        var seen=new HashSet<ZoneId>();
+        foreach(var n in declarations)
+        {
+            var installed=systems.Heating.Where(h=>!h.IsPlaceholder&&h.Data?.ResolvedGenerationPlant?.Generators.Any(g=>g.Id==n.GeneratorId)==true).ToArray();
+            if(installed.Length!=1 || installed[0].Data!.ResolvedGenerationPlant is not {Control.Mode:"Single",Generators.Count:1} plant)
+                throw new InvalidOperationException("No unique physical common heating plant "+n.PlantId);
+            var g=plant.Generators[0];
+            var canonical=graph.GeneratorUnits.Single(x=>x.Id==n.GeneratorId);
+            if(g.Kind!=H5056GeneratorKind.Boiler || g.Carrier!=H5056EnergyCarrier.NaturalGas || !g.ServesHeating || g.ServesDhw ||
+                g.RatedThermalPowerKilowatts is not double kw || !double.IsFinite(kw) || kw<=0 ||
+                canonical.Services!=(EawTechnicalService.SpaceHeating|EawTechnicalService.AirHeating) ||
+                canonical.Capabilities.Count!=1 || canonical.Capabilities[0].NominalOutputKilowatts!=kw)
+                throw new InvalidOperationException("Common heating-only gas owner rating/technology mismatch "+n.GeneratorId);
+            foreach(var destination in n.Destinations)
+            {
+                var zone=new ZoneId(destination.ZoneId);
+                var index=Array.FindIndex(rows,d=>d.ZoneId==zone);
+                if(index<0 || rows.Count(d=>d.ZoneId==zone)!=1 || !seen.Add(zone))
+                    throw new InvalidOperationException("Missing or repeated common heating definition "+zone.Value);
+                var d=rows[index];
+                var cls=d.GeneratorClassification;
+                if(cls is not {GeneratorKind:H5056GeneratorKind.Boiler,Fuel:H5056EnergyCarrier.NaturalGas,IndependentProductionGenerator:true,Section18BoilerFamily:H5056Section18BoilerFamily.Standard} ||
+                    (cls.NominalPowerKilowatts is double oldRating && oldRating!=kw && !cls.AutomaticNominalPower) ||
+                    (d.Overrides?.NominalHeatingPowerKilowatts is double overrideRating && overrideRating!=kw))
+                    throw new InvalidOperationException("Competing common gas heating classification "+zone.Value);
+                var identity=new H5056NativeGeneratorIdentity(n.PlantId,n.GeneratorId,zone,g.Kind,g.Carrier,true,false,
+                    "ZONE_MANAGER:COMMON_HEATING:"+n.PlantId);
+                identity.Validate();
+                if(d.NativeGeneratorIdentity is {} existing && (existing.SystemId!=identity.SystemId ||
+                    existing.GeneratorId!=identity.GeneratorId || existing.ZoneId!=zone || existing.Kind!=identity.Kind ||
+                    existing.Carrier!=identity.Carrier || !existing.ServesHeating || existing.ServesDhw))
+                    throw new InvalidOperationException("Competing installed common heating identity "+zone.Value);
+                rows[index]=d with{NativeGeneratorIdentity=d.NativeGeneratorIdentity??identity,
+                    GeneratorClassification=cls with{NominalPowerKilowatts=kw,AutomaticNominalPower=false}};
+            }
+        }
+        return rows;
     }
 
     private static IReadOnlyList<H5057RltDefinition> BindCommonSteamCharacteristics(

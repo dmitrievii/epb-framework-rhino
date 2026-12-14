@@ -39,7 +39,7 @@ public static class LocalElectricDhwAuthoring
                 H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.OneThird,true,false,H5056DhwBranchMaterial.Copper,
                 H5056DhwUsageCategory.OfficeRestaurantEducationRetail,H5056DhwStorageType.None,false,false,false,H5056PipeLocation.Conditioned,
                 1,null,false,false,Source+":"+d.GeneratorId)
-                {ProjectDeclaredAndValidated=true,DistributionLengthMetres=0,RiserLengthMetres=0,BranchLengthMetres=0,CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,StorageVolumeLitres=0};
+                {ProjectDeclaredAndValidated=true,DistributionAndRiserApplicable=false,DistributionLengthMetres=0,RiserLengthMetres=0,BranchLengthMetres=0,CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,StorageVolumeLitres=0};
             _=new H5056DhwPhysicalTopology(loss,H5056DhwGeneratorConnection.IndependentDirectElectric,d.GeneratorId,Source).Validate();
             var generator=new EawHeatGeneratorData(H5056GeneratorKind.DirectElectric,H5056EnergyCarrier.Electricity,d.NominalKw,false,Technology,
                 null,null,null,null,null,null,null,null,new H5056SystemOverrides(),true,Source)
@@ -56,7 +56,7 @@ public static class LocalElectricDhwAuthoring
         Need(data.All(d=>d.ZoneIds.Count==1&&!d.Circulation&&d.Distribution is null&&d.Storage is null&&d.ResolvedHourlyDirectDhw is null&&
             d.Generator is {GeneratorKind:H5056GeneratorKind.DirectElectric,EnergyCarrier:H5056EnergyCarrier.Electricity,CombinedDhw:false,RatedPowerKilowatts:>0,PhysicalOwnerId:not null,DeclaredHeatConversionEfficiency:1}&&
             double.IsFinite(d.Generator.RatedPowerKilowatts!.Value)&&d.Generator.MaximumAvailableThermalPowerKilowatts==d.Generator.RatedPowerKilowatts&&d.Generator.AbsoluteThermalPowerLimitKilowatts==d.Generator.RatedPowerKilowatts&&
-            d.AuthoredLossInput is {ProjectDeclaredAndValidated:true,SourceTranscribed:false,HasCirculation:false,StorageType:H5056DhwStorageType.None,SystemUnitCount:1,
+            d.AuthoredLossInput is {ProjectDeclaredAndValidated:true,SourceTranscribed:false,DistributionAndRiserApplicable:false,HasCirculation:false,StorageType:H5056DhwStorageType.None,SystemUnitCount:1,
                 DistributionLengthMetres:0,RiserLengthMetres:0,BranchLengthMetres:0,CirculationDistributionLengthMetres:0,CirculationRiserLengthMetres:0,StorageVolumeLitres:0}),
             "only explicitly rated instantaneous electric point-of-use with zero pipes/no storage or circulation is admitted");
         Need(data.Select(d=>d.ZoneIds.Single()).ToHashSet().SetEquals(zones)&&data.Select(d=>d.Generator.PhysicalOwnerId).Distinct(StringComparer.Ordinal).Count()==data.Length,"duplicate device or zone scope mismatch");

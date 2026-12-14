@@ -1928,7 +1928,8 @@ public static class EnergyAssessmentWorker
         }
         var request = new EawCalculationRequest(
             model.CoreProject!, model.ClimateBasis, model.OpaqueSolarInputs, null,
-            model.LightingDefinitions, nativeH5056.Definitions,
+            model.LightingDefinitions, BuildingModelComponentRuntime.BindDeclaredCommonHeatingOwner(model.Systems,
+                model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,nativeH5056.Definitions),
             EawCalculationPolicies.Production(model.ThermalBridgeMethod),
             12, null, model.RltDefinitions, model.CoolingDefinitions, photovoltaicDefinitions,
             model.CalculationClimateOverride, model.MonthlyEnergyNeedOverride)

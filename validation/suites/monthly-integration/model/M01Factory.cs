@@ -14,6 +14,8 @@ using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using Roster=IVANCALC.Eaw.Grasshopper.Runtime.AhuSourceRegistry;
@@ -239,6 +241,38 @@ if(requireLocalDhw)
     plan=full;systems=plan.Systems!;graph=plan.CanonicalTechnicalSystems!;
     var exactDhw=LocalElectricDhwAuthoring.ValidateRoster(systems.Dhw,zoneIds);
     Check(exactDhw.Count==4&&graph.CanonicalModel.GeneratorUnits.Count==6&&exactDhw.All(kv=>graph.CanonicalModel.GeneratorUnits.Any(g=>g.Id==kv.Value.Generator.PhysicalOwnerId&&g.Services==EawTechnicalService.DomesticHotWater)),"four dedicated DHW generator identities in real ordinary graph");
+    // Exercise the same physical-owner binding used by PrepareNativeRequest and
+    // the existing DHW operator on actual ordinary graph/definitions, not a
+    // synthetic generator graph. This is a component prebalance, not M01 Calculate.
+    var bound=BuildingModelComponentRuntime.BindDeclaredCommonHeatingOwner(systems,graph.CanonicalModel,
+        systems.ZoneManagerFinalDefinitions!.HeatingDhw);
+    Check(bound.Count==4&&bound.All(d=>d.NativeGeneratorIdentity is {ServesHeating:true,ServesDhw:false} h&&
+        h.SystemId==heatNetwork.PlantId&&h.GeneratorId==hId&&d.GeneratorClassification is {NominalPowerKilowatts:20,AutomaticNominalPower:false}&&
+        d.DhwTopology?.LossInput.DistributionAndRiserApplicable==false),"actual common boiler ID and nameplate plus independent DHW boundary");
+    var repository=new At2025ClimateDataRepository();
+    var profilesService=new At2025UsageProfileService(repository);
+    var climateService=new At2025ClimateService(repository);
+    var waterInputs=building.Zones.Select(z=>{
+        var u=plan.IndoorConditionsByZoneId[z.ZoneId];
+        var zone=new EawUseZone(new ZoneId(z.ZoneId),z.ZoneId,new UsageProfileId(u.ProfileId),
+            z.FloorAreaM2,z.VolumeM3,ConstructionMassClass.ExplicitHeatCapacity,null,true,true){ProfileOverrides=u.ProfileOverrides};
+        var definition=bound.Single(d=>d.ZoneId==zone.Id);
+        var device=exactDhw[zone.Id];
+        var physicalId=device.Generator.PhysicalOwnerId!;
+        var circuit=graph.CanonicalModel.Circuits.Single(c=>c.Services==EawTechnicalService.DomesticHotWater&&c.ScopeReferenceId==z.ZoneId);
+        return new H5056LocalElectricDhw.Input(zone,zone.ResolveUsageProfile(profilesService),definition,
+            IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry.B8110ReferenceGeometryConventions.ReferenceFloorAreaFromGrossFloorArea(z.FloorAreaM2),
+            new(zone.Id,physicalId,circuit.Id,device.SourceNote));
+    }).ToArray();
+    foreach(var climate in new[]{climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Reference,null,null)),
+        climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Site,67612,750))})
+    {
+        var water=H5056LocalElectricDhw.Calculate(graph.CanonicalModel,waterInputs,climate.MonthlyOutdoorTemperatureCelsius.ToArray());
+        Check(water.Count==4&&water.All(w=>w.SourceInputsClosed&&w.CapacityCompatible&&w.Electricity.AnnualSum>0&&
+            w.Losses.DistributionLosses.AnnualSum==0&&w.Losses.StorageLosses.AnnualSum==0),
+            "actual ordinary local electric DHW calculation "+climate.Basis);
+        Save("M01-R2-local-dhw-"+climate.Basis,new{Status="ORDINARY_PHYSICAL_GRAPH_COMPONENT_CALCULATION_NOT_M01",Climate=climate.Basis,Rows=water});
+    }
 }
 else
 {
