@@ -30,7 +30,11 @@ public static class H5056SharedHeatingGeneration
     private static bool Energy(MonthlyValues<EnergyKWh> x)=>x is not null&&x.ToArray().All(v=>double.IsFinite(v)&&v>=0);
     private static bool Text(string? x)=>!string.IsNullOrWhiteSpace(x);
     private static MonthlyValues<EnergyKWh> M(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
-    public static Receipt Calculate(Source s,IReadOnlyList<AirInlet> air)
+    public static Receipt Calculate(Source s,IReadOnlyList<AirInlet> air)=>CalculateCore(s,air,false);
+    /// <summary>Same qualified generator equations for native, source-closed indirect air input.
+    /// This method does not establish closure of the upstream physical network or H5050 state.</summary>
+    public static Receipt CalculateWithClosedAir(Source s,IReadOnlyList<AirInlet> air)=>CalculateCore(s,air,true);
+    private static Receipt CalculateCore(Source s,IReadOnlyList<AirInlet> air,bool exactAir)
     {
         ArgumentNullException.ThrowIfNull(s);ArgumentNullException.ThrowIfNull(air);
         var c=s.Generator??throw new InvalidOperationException("HF2C HF1 missing generator");
@@ -50,7 +54,8 @@ public static class H5056SharedHeatingGeneration
             a.Select(x=>x.ZoneId).Distinct().Count()==a.Length&&a.Select(x=>x.ZoneId).ToHashSet().SetEquals(local.Select(x=>x.Owner.ZoneId.Value))&&
             local.Select(x=>x.SourceId).Distinct().Count()==local.Length&&local.Select(x=>x.Owner.SystemId).Distinct().Count()==1,"complete unique shared zone roster and local source identities required");
         foreach(var l in local){l.Owner.Validate();Require(l.Owner.GeneratorId==s.GeneratorId&&l.Owner.Kind==c.GeneratorKind&&l.Owner.Carrier==c.Fuel&&l.Owner.ServesHeating&&!l.Owner.ServesDhw&&Text(l.SourceId)&&Energy(l.PreparedZoneHeat)&&Energy(l.LocalAuxiliary),"conflicting owner or invalid post-local inlet");}
-        foreach(var b in a)Require(b.AirHeating.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING"&&Energy(b.AirHeating.IndirectSupply)&&b.AirHeating.DirectSupply.AnnualSum==0&&b.AirHeating.FrostProtectionElectricity.AnnualSum==0,"only existing indirect Eq188 boundary; no mixed/direct/frost substitution");
+        foreach(var b in a)Require((exactAir?b.AirHeating.SourceClosed&&(b.AirHeating.InterpretationProfileId==H5056AirHeatingCalculator.SourceExactIndirectProfileId||b.AirHeating.IndirectSupply.AnnualSum==0&&b.AirHeating.InterpretationProfileId=="AT2025-H5056-AIR-NOT-APPLICABLE"):
+            !b.AirHeating.SourceClosed&&b.AirHeating.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING")&&Energy(b.AirHeating.IndirectSupply)&&b.AirHeating.DirectSupply.AnnualSum==0&&b.AirHeating.FrostProtectionElectricity.AnnualSum==0,"only existing indirect Eq188 boundary; no mixed/direct/frost substitution");
         var days=s.HeatingDays.ToArray();var circuit=s.CircuitMeanCelsius.ToArray();var outdoor=s.OutdoorCelsius.ToArray();
         var calendar=new[]{31,28,31,30,31,30,31,31,30,31,30,31};
         Require(Positive(s.ReferenceAreaSquareMetres)&&Positive(s.DailyHeatingHours)&&s.DailyHeatingHours<=24&&double.IsFinite(s.RoomCelsius)&&

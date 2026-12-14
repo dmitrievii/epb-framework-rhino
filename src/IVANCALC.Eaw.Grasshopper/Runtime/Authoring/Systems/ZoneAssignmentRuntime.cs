@@ -195,8 +195,8 @@ public static class ZoneAssignmentRuntime
             {
                 var d=installed.Data!;
                 var air=rltSystems.Where(x=>x.Data is {} r && r.ZoneIds.Any(d.ZoneIds.Contains)).Select(x=>x.Data!).ToArray();
-                if(air.Length!=1 || !d.ZoneIds.All(air[0].ZoneIds.Contains) || air[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling || branch.HeatRecoveryPresent!=(air[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))
-                    diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.AhuOnlyCoolingOwnerInvalid,"Declared AHU-only cooling needs one matching cooling-capable RLT owner and consistent heat recovery; no alternate cooling circuit is generated."));
+                if(!AhuOnlyCoolingBinding.MatchesAirOwners(d,air,branch.HeatRecoveryPresent))
+                    diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.AhuOnlyCoolingOwnerInvalid,"Declared AHU-only cooling needs exact cooling-capable RLT ownership and consistent heat recovery; no alternate cooling circuit is generated."));
             }
         }
 
@@ -316,8 +316,9 @@ public static class ZoneAssignmentRuntime
 
         // Template capability is not a connected DHW consumer. Reconcile explicit OFF
         // only for ordinary frozen circuits; preserve shared/active DHW and legacy paths.
-        if(defaultSelections?.Dhw.Mode==EawSubsystemAuthoringMode.NotInstalled &&
-           !dhwSystems.Any(x=>!x.IsPlaceholder&&x.Data is not null))
+        if((defaultSelections?.Dhw.Mode==EawSubsystemAuthoringMode.NotInstalled &&
+           !dhwSystems.Any(x=>!x.IsPlaceholder&&x.Data is not null))||
+           (dhwSystems.Count>0&&dhwSystems.All(LocalElectricDhwAuthoring.IsDeclared)))
         {
             heatingSystems=heatingSystems.Select(h=>
             {

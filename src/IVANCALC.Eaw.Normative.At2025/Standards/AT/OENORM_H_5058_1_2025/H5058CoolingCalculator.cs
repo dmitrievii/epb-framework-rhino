@@ -16,7 +16,7 @@ namespace IVANCALC.Eaw.Normative.At2025.H5058_1;
 /// Phase 3.24 materializes the source-exact H 5058-1:2025-10 Eq. (1)-(64) route as typed monthly/annual ledgers.
 /// H 5058-2 target vectors remain validation-only and are never used by production calculations.
 /// </summary>
-public sealed class H5058CoolingCalculator
+public sealed partial class H5058CoolingCalculator
 {
     public const string Eq1To18InterpretationProfile = "AT2025-H5058-EQ1-18-SOURCE-EXACT-v2";
     public const string Eq19To25InterpretationProfile = "AT2025-H5058-EQ19-25-SOURCE-EXACT-v1";

@@ -248,6 +248,26 @@ public static class BuildingModelComponentRuntime
             return heatingDefinitions;
         }
 
+        // Explicit local electric point-of-use equipment is a separate physical
+        // service. The helper validates the exact gas-heating and DHW rosters;
+        // it does not calculate energy or admit the monthly execution route.
+        if (dhwSystems.Any(LocalElectricDhwAuthoring.IsDeclared))
+        {
+            if (selections.Heating.IsExplicitNotInstalled || selections.Dhw.IsExplicitNotInstalled)
+                return heatingDefinitions; // existing conflict diagnostics above remain authoritative
+            try
+            {
+                if (LocalElectricDhwAuthoring.TryBindDefinitions(heatingSystems, dhwSystems, out var localDefinitions))
+                    return localDefinitions;
+                throw new InvalidOperationException("Declared local electric DHW roster did not bind.");
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                diagnostics.Add(EawDiagnosticsFactory.Error("EAW-LOCAL-ELECTRIC-DHW-HOLD", ex.Message));
+                return heatingDefinitions;
+            }
+        }
+
         var usedDhw = new HashSet<EawDhwSystem>();
         var merged = new List<H5056HeatingDhwDefinition>();
         foreach (var heating in heatingSystems)

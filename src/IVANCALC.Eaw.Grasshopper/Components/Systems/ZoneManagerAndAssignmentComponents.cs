@@ -1336,7 +1336,7 @@ public sealed class ZoneManagerComponent : GH_Component
         {defaultAhuProjectionInvalid=true;diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.AhuCanonicalAuthoringFailed,e.Message));}
         // Dormant Default DHW properties must not resurrect an explicitly absent service.
         // Retain authoring values for later reactivation; independent explicit service modes still resolve normally.
-        var defaultDp=(defaultState.Dhw=="NOT_INSTALLED"&&defaultState.DhwMode=="INHERIT"||defaultState.Dhw==IndependentDhwSystems.Mode)?null:DhwCustomization(defaultState);
+        var defaultDp=(defaultState.Dhw=="NOT_INSTALLED"&&defaultState.DhwMode=="INHERIT"||defaultState.Dhw==IndependentDhwSystems.Mode||defaultState.Dhw==LocalElectricDhwAuthoring.Mode)?null:DhwCustomization(defaultState);
         var defaultLp=LightingCustomization(defaultState);
         if(defaultHp is not null||defaultCp is not null||defaultVp is not null||defaultDp is not null||defaultLp is not null)
         {
@@ -1788,6 +1788,7 @@ public sealed class ZoneManagerComponent : GH_Component
         var c=DefaultSelection("Cooling",state.Cooling);
         var v=DefaultSelection("Ventilation",state.Ventilation);
         var d=DefaultDhwSelection(state.Dhw);
+        var localDhw=state.Dhw==LocalElectricDhwAuthoring.Mode?LocalElectricDhwAuthoring.Materialize(state.DirectDhwInventoryJson,EnvironmentZoneChoices()):Array.Empty<EawDhwSystem>();
         var selections=new EawSystemsSelectionSet(h,c,v,d);
         var result=new EawBuildingSystems(
             $"Zone Manager Systems > Default: Heating={SystemPresetCatalog.DisplayName(state.Heating)}; Cooling={SystemPresetCatalog.DisplayName(state.Cooling)}; Ventilation={SystemPresetCatalog.DisplayName(state.Ventilation)}; DHW={SystemPresetCatalog.DisplayName(state.Dhw)}; SolarThermal={solarThermal.Count}; PV={photovoltaic.Count}",
@@ -1814,9 +1815,11 @@ public sealed class ZoneManagerComponent : GH_Component
                 state.PhysicalDeviceInventoryJson,state.StableId),
             PhysicalHeatBasisPolicy=state.PhysicalHeatBasisPolicy,
             TechnicalSystemSelections=selections,
+            Dhw=localDhw,
             SolarThermal=solarThermal,
             Photovoltaic=photovoltaic
         };
+        if(localDhw.Count>0)result=result with{ValueFingerprint=EawFingerprint.Of(new{Base=result.ValueFingerprint,LocalDhw=localDhw.Select(x=>x.ValueFingerprint).ToArray()})};
         if(result.PhysicalProfileSources is not null)result=result with {ValueFingerprint=EawFingerprint.Of(new{Base=result.ValueFingerprint,FingerprintPhysicalProfileSources = result.PhysicalProfileSources})};
         if(result.StaticHydronicEquipment is not null)result=result with {ValueFingerprint=EawFingerprint.Of(new{Base=result.ValueFingerprint,FingerprintStaticHydronicEquipment = result.StaticHydronicEquipment})};
         return result.StaticEnvironmentalEquipment is null?result:result with {ValueFingerprint=EawFingerprint.Of(new{Base=result.ValueFingerprint,FingerprintStaticEnvironmentalEquipment = result.StaticEnvironmentalEquipment})};
@@ -1824,6 +1827,7 @@ public sealed class ZoneManagerComponent : GH_Component
     private static EawSubsystemSelection DefaultDhwSelection(string token)
     {
         token=SystemPresetCatalog.Normalize(token);
+        if(token==LocalElectricDhwAuthoring.Mode)return new EawSubsystemSelection("DHW",EawSubsystemAuthoringMode.Custom,null,null,null,LocalElectricDhwAuthoring.Source);
         if(token==IndependentDhwSystems.Mode)return new EawSubsystemSelection("DHW",EawSubsystemAuthoringMode.NotInstalled,null,null,null,"ZONE_MANAGER_DEFAULT:INDEPENDENT_PHYSICAL_PENDING");
         if(SystemPresetCatalog.IsNotInstalled(token))return new EawSubsystemSelection("DHW",EawSubsystemAuthoringMode.NotInstalled,null,null,null,"ZONE_MANAGER_DEFAULT");
         if(token is "SAME_AS_HEATING" or "SHARED_HEATING_GENERATOR")return new EawSubsystemSelection("DHW",EawSubsystemAuthoringMode.PresetReference,DefaultDhwCanonical,null,null,"ZONE_MANAGER_DEFAULT:SAME_AS_HEATING");
@@ -2751,7 +2755,7 @@ public sealed class ZoneManagerComponent : GH_Component
         var e=draft.Build();
         if(token!=a.Cooling && (e!=null||a.CoolingEquipment!=null))throw new InvalidOperationException("Clear existing overrides and save the new technology first; resolve its equipment before editing capacity or pumps.");
         if(e!=null){var c=_plan!.Systems!.Cooling.Where(x=>x.Data!=null).Select(x=>x.Data!).ToArray();if(c.Length!=1)throw new InvalidOperationException("Resolve one existing cooling installation before overriding its equipment.");
-            if(e.RltOnlyBranch is {} branch){var air=_plan.Systems.Rlt.Where(x=>x.Data!=null&&x.Data.ZoneIds.Any(c[0].ZoneIds.Contains)).Select(x=>x.Data!).ToArray();if(air.Length!=1||air[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling||!c[0].ZoneIds.All(air[0].ZoneIds.Contains)||branch.HeatRecoveryPresent!=(air[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))throw new InvalidOperationException("RLT-only cooling requires matching cooling-capable AHU and recovery.");}
+            if(e.RltOnlyBranch is {} branch){var air=_plan.Systems.Rlt.Where(x=>x.Data!=null&&x.Data.ZoneIds.Any(c[0].ZoneIds.Contains)).Select(x=>x.Data!).ToArray();if(!AhuOnlyCoolingBinding.MatchesAirOwners(c[0],air,branch.HeatRecoveryPresent))throw new InvalidOperationException("RLT-only cooling requires matching cooling-capable AHU and recovery.");}
             _=e.Apply(c[0].CoreDefinition);
         }
         _=DefaultSelection("Cooling",token);a.Cooling=token;a.CoolingEquipment=e;RefreshSelection();
@@ -3697,8 +3701,7 @@ public sealed class ZoneManagerComponent : GH_Component
         {
             var cooling=ActiveCoolingData().Single();
             var air=ActiveRltData().Where(x=>x.ZoneIds.Any(cooling.ZoneIds.Contains)).ToArray();
-            if(air.Length!=1 || air[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling ||
-                !cooling.ZoneIds.All(air[0].ZoneIds.Contains) || branch.HeatRecoveryPresent!=(air[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))
+            if(!AhuOnlyCoolingBinding.MatchesAirOwners(cooling,air,branch.HeatRecoveryPresent))
                 throw new InvalidOperationException("RLT-only cooling requires the matching installed, cooling-capable AHU and consistent heat recovery.");
         }
         if(equipment?.RltOnlyBranch is not null || equipment?.AbsorptionHeatCarrier is not null || equipment?.DxCompressorEer is not null || equipment?.MonthlyRatedEer is not null || equipment?.HydronicHourly is not null)_=equipment.Apply(ActiveCoolingData().Single().CoreDefinition);
@@ -3810,6 +3813,13 @@ public sealed class ZoneManagerComponent : GH_Component
     }
 
     internal string? DhwText()=>ActiveSystemState()?.DirectDhwInventoryJson;
+    internal void SetLocalElectricDhw(string raw)
+    {
+        var a=ActiveSystemState();
+        if(a is not {IsDefault:true}||a.Heating!="GAS_STANDARD_BOILER")throw new InvalidOperationException("Local electric DHW requires the ordinary standard gas heating owner.");
+        _=LocalElectricDhwAuthoring.Materialize(raw,EnvironmentZoneChoices());
+        a.Dhw=LocalElectricDhwAuthoring.Mode;a.DhwMode="INHERIT";a.DirectDhwInventoryJson=raw;RefreshSelection();
+    }
     internal void SetDhw(string? raw)
     {
         var a=ActiveSystemState();if(a is not {IsDefault:true}||a.Dhw is not ("SAME_AS_HEATING" or IndependentDhwSystems.Mode))throw new InvalidOperationException("Select ordinary DHW in Default first.");
@@ -6369,7 +6379,7 @@ public sealed class ZoneManagerComponent : GH_Component
             };
         return Array.Empty<(string,string)>();
     }
-    internal void SetDefaultDhw(string token){var a=ActiveSystemState();if(a is null||!a.IsDefault)return;token=SystemPresetCatalog.Normalize(token);_=DefaultDhwSelection(token);if(token is ("SAME_AS_HEATING" or IndependentDhwSystems.Mode)&&SystemPresetCatalog.IsNotInstalled(a.Heating))return;if((token==IndependentDhwSystems.Mode)!=(a.Dhw==IndependentDhwSystems.Mode))a.DirectDhwInventoryJson=null;a.Dhw=token;RefreshSelection();}
+    internal void SetDefaultDhw(string token){var a=ActiveSystemState();if(a is null||!a.IsDefault)return;token=SystemPresetCatalog.Normalize(token);_=DefaultDhwSelection(token);if(token is ("SAME_AS_HEATING" or IndependentDhwSystems.Mode)&&SystemPresetCatalog.IsNotInstalled(a.Heating))return;if(token==LocalElectricDhwAuthoring.Mode)throw new InvalidOperationException("Use the explicit local electric DHW device editor.");if((token==IndependentDhwSystems.Mode)!=(a.Dhw==IndependentDhwSystems.Mode)||a.Dhw==LocalElectricDhwAuthoring.Mode)a.DirectDhwInventoryJson=null;a.Dhw=token;RefreshSelection();}
     // UI navigation must never invalidate the numerical authoring graph. Only
     // a real edit may call RefreshSelection(), which expires downstream Calculate.
     private void RefreshEditorViewOnly()
@@ -10273,7 +10283,7 @@ public sealed class ZoneManagerComponent : GH_Component
         private void EditRltOnlyCoolingBranch()
         {
             var a=_owner.ActiveSystemState();var rows=_owner.ActiveCoolingData();var airs=_owner.ActiveRltData();
-            if(a is null||rows.Length!=1||airs.Length!=1||airs[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling)return;
+            if(a is null||rows.Length!=1||airs.Length==0||!AhuOnlyCoolingBinding.MatchesAirOwners(rows[0],airs,airs[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))return;
             var eq=a.CoolingEquipment??new EawCoolingPhysicalEquipment();var old=eq.RltOnlyBranch;
             if(!AskAirEnum("AHU cooling coil","Chilled-water medium",old?.Medium??H5058RltCoolingMediumKind.ChilledWater6_12,out H5058RltCoolingMediumKind medium)||
                 medium is not (H5058RltCoolingMediumKind.ChilledWater6_12 or H5058RltCoolingMediumKind.ChilledWater14_18 or H5058RltCoolingMediumKind.ChilledWater18_20)||
@@ -10671,6 +10681,10 @@ public sealed class ZoneManagerComponent : GH_Component
             {
                 ShowMenu(new[]{("✓ Same as heating · H5056 shared generator",(Action)(()=>_owner.SetDefaultDhw("SAME_AS_HEATING"))),
                     ("Independent electric · physical hourly only",(Action)(()=>_owner.SetDefaultDhw(IndependentDhwSystems.Mode))),
+                    ("Local instantaneous electric · explicit zone devices",(Action)(()=>{
+                        var raw=Prompt("Local electric DHW","One row per zone: ZoneID|GeneratorID|nominal kW|SingleLever or TwoHandle or Thermostatic|Individual or FlatRate. Separate rows with ;. Zero pipe lengths, no storage/circulation.",_owner.DhwText()??"");
+                        if(raw is not null)try{_owner.SetLocalElectricDhw(raw);}catch(Exception e){MessageBox.Show(e.Message,"Local electric DHW",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+                    })),
                     ("Not installed",(Action)(()=>_owner.SetDefaultDhw("NOT_INSTALLED")))});
                 return;
             }
