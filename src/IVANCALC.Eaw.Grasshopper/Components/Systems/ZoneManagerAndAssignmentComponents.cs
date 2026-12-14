@@ -2751,7 +2751,7 @@ public sealed class ZoneManagerComponent : GH_Component
         var e=draft.Build();
         if(token!=a.Cooling && (e!=null||a.CoolingEquipment!=null))throw new InvalidOperationException("Clear existing overrides and save the new technology first; resolve its equipment before editing capacity or pumps.");
         if(e!=null){var c=_plan!.Systems!.Cooling.Where(x=>x.Data!=null).Select(x=>x.Data!).ToArray();if(c.Length!=1)throw new InvalidOperationException("Resolve one existing cooling installation before overriding its equipment.");
-            if(e.RltOnlyBranch is {} branch){var air=_plan.Systems.Rlt.Where(x=>x.Data!=null&&x.Data.ZoneIds.Any(c[0].ZoneIds.Contains)).Select(x=>x.Data!).ToArray();if(air.Length!=1||air[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling||!c[0].ZoneIds.All(air[0].ZoneIds.Contains)||branch.HeatRecoveryPresent!=(air[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))throw new InvalidOperationException("RLT-only cooling requires matching cooling-capable AHU and recovery.");}
+            if(e.RltOnlyBranch is {} branch){var air=_plan.Systems.Rlt.Where(x=>x.Data!=null&&x.Data.ZoneIds.Any(c[0].ZoneIds.Contains)).Select(x=>x.Data!).ToArray();if(!AhuOnlyCoolingBinding.MatchesAirOwners(c[0],air,branch.HeatRecoveryPresent))throw new InvalidOperationException("RLT-only cooling requires matching cooling-capable AHU and recovery.");}
             _=e.Apply(c[0].CoreDefinition);
         }
         _=DefaultSelection("Cooling",token);a.Cooling=token;a.CoolingEquipment=e;RefreshSelection();
@@ -3697,8 +3697,7 @@ public sealed class ZoneManagerComponent : GH_Component
         {
             var cooling=ActiveCoolingData().Single();
             var air=ActiveRltData().Where(x=>x.ZoneIds.Any(cooling.ZoneIds.Contains)).ToArray();
-            if(air.Length!=1 || air[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling ||
-                !cooling.ZoneIds.All(air[0].ZoneIds.Contains) || branch.HeatRecoveryPresent!=(air[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))
+            if(!AhuOnlyCoolingBinding.MatchesAirOwners(cooling,air,branch.HeatRecoveryPresent))
                 throw new InvalidOperationException("RLT-only cooling requires the matching installed, cooling-capable AHU and consistent heat recovery.");
         }
         if(equipment?.RltOnlyBranch is not null || equipment?.AbsorptionHeatCarrier is not null || equipment?.DxCompressorEer is not null || equipment?.MonthlyRatedEer is not null || equipment?.HydronicHourly is not null)_=equipment.Apply(ActiveCoolingData().Single().CoreDefinition);
@@ -10273,7 +10272,7 @@ public sealed class ZoneManagerComponent : GH_Component
         private void EditRltOnlyCoolingBranch()
         {
             var a=_owner.ActiveSystemState();var rows=_owner.ActiveCoolingData();var airs=_owner.ActiveRltData();
-            if(a is null||rows.Length!=1||airs.Length!=1||airs[0].Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling)return;
+            if(a is null||rows.Length!=1||airs.Length==0||!AhuOnlyCoolingBinding.MatchesAirOwners(rows[0],airs,airs[0].HeatRecoveryKind!=H5057HeatRecoveryKind.None))return;
             var eq=a.CoolingEquipment??new EawCoolingPhysicalEquipment();var old=eq.RltOnlyBranch;
             if(!AskAirEnum("AHU cooling coil","Chilled-water medium",old?.Medium??H5058RltCoolingMediumKind.ChilledWater6_12,out H5058RltCoolingMediumKind medium)||
                 medium is not (H5058RltCoolingMediumKind.ChilledWater6_12 or H5058RltCoolingMediumKind.ChilledWater14_18 or H5058RltCoolingMediumKind.ChilledWater18_20)||
