@@ -7,7 +7,7 @@ using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Runtime;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
-/// <summary>Strict executable acceptance entry for the actual four-zone M01-F01-R1
+/// <summary>Strict executable acceptance entry for the actual four-zone M01-F01-R2
 /// EPB Model produced by ordinary authoring. The model work package supplies this
 /// object; this test deliberately does not create another model or a calculation route.
 /// The two-zone control exercises the wrong-model negative until M01 is materialized.
@@ -20,6 +20,26 @@ public static class MasterM01Acceptance
     static JsonSerializerOptions Options()=>new(){WriteIndented=true,Converters={new JsonStringEnumConverter()}};
     static void Save(string directory,string name,object value)
     {Directory.CreateDirectory(directory);File.WriteAllText(Path.Combine(directory,name+".json"),JsonSerializer.Serialize(value,Options()));}
+
+    // R2 installed service choices. This does not assign energy or infer a normative
+    // service from a preset; it checks the actual published ledger. Ref/Zul may
+    // independently select different normative equipment.
+    internal static void VerifyR2ActualServices(IReadOnlyList<H5050MonthlyEnergyFlow> flows)
+    {
+        foreach(var use in new[]{H5050EnergyUse.DomesticHotWater,H5050EnergyUse.Humidification})
+        {
+            var rows=flows.Where(f=>f.Use==use&&!f.IsExport).ToArray();
+            Need(rows.Length>0&&rows.Sum(f=>f.EnergyKilowattHours.AnnualSum)>0&&
+                rows.All(f=>f.Carrier==H5050EnergyCarrier.Electricity&&
+                    f.EnergyKilowattHours.ToArray().All(v=>double.IsFinite(v)&&v>=0)),
+                "R2 requires actual positive electric "+use+" without competing carrier");
+        }
+        Need(!flows.Any(f=>f.Use==H5050EnergyUse.SharedHeatingDhwPlant),
+            "R2 independent electric DHW must not be posted as shared gas heating/DHW");
+        foreach(var use in new[]{H5050EnergyUse.Lighting,H5050EnergyUse.OperationalElectricity})
+            Need(flows.Where(f=>f.Use==use&&!f.IsExport&&f.Carrier==H5050EnergyCarrier.Electricity)
+                .Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,"R2 OFFICE requires positive "+use);
+    }
 
     public static void Run(EawModelGoo model,string directory)
     {
@@ -94,8 +114,7 @@ public static class MasterM01Acceptance
                     "positive actual heating and RLT cooling required");
                 Need(e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,
                     "positive actual ventilation fan electricity required");
-                Need(e.Ledger.Flows.Where(f=>f.Use is H5050EnergyUse.DomesticHotWater or H5050EnergyUse.SharedHeatingDhwPlant).Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,
-                    "OFFICE DHW cannot be silently omitted");
+                VerifyR2ActualServices(e.Ledger.Flows);
             }
         }
         Need(ledgers.Select(e=>e.Scenario).Distinct().Count()==6,"six distinct state ledgers required");

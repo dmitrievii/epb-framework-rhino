@@ -103,6 +103,18 @@ Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt wit
 var extra=rows[0] with{Scenario=(H5050ScenarioKind)999};
 Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt with{States=rows.Append(extra).ToArray()}}),"Results/Export rejects extraneous scenario");
 
+// R2 acceptance-policy unit controls only; no fixture values are used in a real calculation.
+var r2Services=new[]{H5050EnergyUse.DomesticHotWater,H5050EnergyUse.Humidification,H5050EnergyUse.Lighting,H5050EnergyUse.OperationalElectricity}
+    .Select(u=>new H5050MonthlyEnergyFlow(u,H5050EnergyCarrier.Electricity,
+        new MonthlyValues<EnergyKWh>(Enumerable.Repeat(1.0,12)),"test-only-R2:"+u)).ToArray();
+MasterM01Acceptance.VerifyR2ActualServices(r2Services);
+Check(true,"R2 exact positive independent electric services accepted by ledger policy");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.DomesticHotWater).ToArray()),"R2 missing DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.Humidification).ToArray()),"R2 missing steam rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Select(f=>f.Use==H5050EnergyUse.DomesticHotWater?f with{Carrier=H5050EnergyCarrier.GaseousFossil}:f).ToArray()),"R2 gas DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Append(r2Services[0] with{Use=H5050EnergyUse.SharedHeatingDhwPlant}).ToArray()),"R2 competing combined gas DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.OperationalElectricity).ToArray()),"R2 missing OFFICE electricity rejected");
+
 var comparative=rows[0] with{PublishedEnergy=rows[0].PublishedEnergy! with{IsComplete=false}};
 Check(comparative.MonthlyResultAdmitted&&!comparative.SourceClosed,"comparative energy never source closed");
 // Routing identity controls, synthetic inlet vectors, never production energy.
