@@ -135,6 +135,9 @@ var basePlan=Solve(manager,"heat");Check(!basePlan.IsPlaceholder,"ordinary M01 h
 var hId=basePlan.Systems!.Heating.SelectMany(h=>h.Data!.ResolvedGenerationPlant!.Generators).Single().Id;
 var draft=(NormativeVentilationDraft)Edit(manager,"BuildingAhuDraft")!;
 draft.SystemKind=H5057SystemKind.ConstantVolumeProcess;draft.AirTreatmentMode=NormativeVentilationDraft.AirTreatmentModeChoice.HEATING_HUMIDIFICATION_COOLING;draft.AirflowMode=NormativeVentilationDraft.AirflowModeChoice.CUSTOM;draft.DesignAirFlowCubicMetresPerHour=940;draft.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.SENSIBLE;draft.HeatRecoveryTemperatureEfficiency=.5;draft.HeatRecoveryMoistureEfficiency=0;
+// Explicit physical choices for the synchronized common CAV source domain.
+// The generic mechanical ventilation preset inherits summer bypass otherwise.
+draft.SummerBypassAvailable=false;
 Edit(manager,"SaveBuildingAhu",draft);_=Solve(manager,"air-template");
 var pump=new H5058PumpCircuitDefinition(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler);
 var equipment=new EawCoolingPhysicalEquipment(20){RltOnlyBranch=new(H5058RltCoolingMediumKind.ChilledWater6_12,H5058HumidityRequirement.WithTolerance,H5058AirDistributionKind.InsideConditionedInsulated,H5058DistributionLocation.InsideBuilding,true,pump){HourlyCompressorEer=3}};
@@ -163,6 +166,8 @@ Edit(manager,"EditEquipmentProperty","Generation","HeatingGeneratorNominal",20d)
 plan=Solve(manager,"M01-rated-model");
 Check(!plan.IsPlaceholder,"rated M01 ordinary authoring model");
 var systems=plan.Systems!;
+Check(systems.Ventilation.Count==4&&systems.Ventilation.All(v=>v.CoreVentilation is {SummerBypassAvailable:false,NightVentilationAvailable:false}),
+    "all four ordinary ventilation branches preserve explicit no-bypass and no-night physical configuration");
 var roster=Roster.ValidateAuthoringResolved(systems,ids)!;
 Check(roster.Branches.Count==2&&roster.Heating.Count==1&&roster.Cooling.Count==1,"two physical AHUs, shared exact heat and cold");
 Check(roster.Branches.All(b=>b.Heating.Humidifier is {Evaporative:false,AfterHeating:true,AtomizationPump:null}),"two actual downstream electric steam sections");
