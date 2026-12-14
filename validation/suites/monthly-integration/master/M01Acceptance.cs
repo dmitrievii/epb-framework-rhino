@@ -142,6 +142,32 @@ public static class MasterM01Acceptance
             Console.WriteLine("PASS independent conventional RH benchmark and separate HP DHW prebalance; no mixed Zul posting");
             Need(mixedBenchmark.ReferenceHeatPump is {StatutoryAdmission:false}&&mixedBenchmark.SiteHeatPump is {StatutoryAdmission:false},
                 "independent reference HP generation RK/SK: "+mixedBenchmark.HeatPumpHold);
+            var selectedReference=mixedBenchmark.ReferenceMixedHeating??throw new InvalidOperationException(
+                "Missing RK mixed-service selection: "+mixedBenchmark.HeatPumpHold);
+            var selectedSite=mixedBenchmark.SiteMixedHeating??throw new InvalidOperationException(
+                "Missing SK mixed-service selection: "+mixedBenchmark.HeatPumpHold);
+            Need(selectedReference.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&
+                selectedSite.Scenario==H5050ScenarioKind.AllowableSiteClimate,
+                "independent mixed reference heating/DHW scenario identity");
+            foreach(var selected in new[]{selectedReference,selectedSite})
+            {
+                var isRk=selected.Scenario==H5050ScenarioKind.AllowableReferenceClimate;
+                var gas=(isRk?mixedBenchmark.ConventionalHeating.ReferenceEnergy:mixedBenchmark.ConventionalHeating.SiteEnergy)!.Energy;
+                var hpEnergy=(isRk?mixedBenchmark.ReferenceHeatPump:mixedBenchmark.SiteHeatPump)!.Energy;
+                Need(!selected.StatutoryAdmission&&selected.Ledger.Flows.Count==4&&
+                    selected.Ledger.Flows.All(f=>!f.IsExport)&&
+                    selected.Ledger.Flows.Count(f=>f.Use==H5050EnergyUse.SpaceHeating&&f.Carrier==H5050EnergyCarrier.GaseousFossil)==1&&
+                    selected.Ledger.Flows.Count(f=>f.Use==H5050EnergyUse.DomesticHotWater&&f.Carrier==H5050EnergyCarrier.Electricity)==1,
+                    "no hypothetical gas DHW or HP space heat duplicated");
+                for(int month=0;month<12;month++)
+                {
+                    Need(Near(selected.HeatingEnergyDemand[month],gas.HeatingFuel[month]+gas.HeatingPump[month]+gas.Burner[month]+
+                        gas.HeatingBufferPump[month]+gas.BiomassBlower[month]+hpEnergy.DhwDrive[month]+hpEnergy.DhwAuxiliary[month])&&
+                        Near(selected.HeatingEnergyDemand[month],selected.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[month])),
+                        "independent mixed RH/TW monthly carrier selection");
+                }
+                Console.WriteLine($"PASS mixed reference {selected.Scenario} HEB without air services: {selected.AnnualHeatingEnergyDemand:R} kWh/a");
+            }
             foreach(var hp in new[]{mixedBenchmark.ReferenceHeatPump!,mixedBenchmark.SiteHeatPump!})
             {
                 Need(hp.Zones.Count==4&&hp.Energy.Intervals.Count>0&&hp.DhwExpenditure.UsefulDemandKwh>0&&

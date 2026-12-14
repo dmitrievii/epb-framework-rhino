@@ -114,6 +114,8 @@ public static class H5050SharedAllowableDesign
         public bool StatutoryAdmission=>false;
         public H5050SharedReferenceSettlement.HeatPumpBenchmark? ReferenceHeatPump {get;init;}
         public H5050SharedReferenceSettlement.HeatPumpBenchmark? SiteHeatPump {get;init;}
+        public H5050SharedReferenceSettlement.MixedHeatingSettlement? ReferenceMixedHeating {get;init;}
+        public H5050SharedReferenceSettlement.MixedHeatingSettlement? SiteMixedHeating {get;init;}
         public string? HeatPumpHold {get;init;}
     }
 
@@ -181,8 +183,14 @@ public static class H5050SharedAllowableDesign
         {
             var rkHp=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(gas,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,hpDhw,rd,hpCombined);
             benchmark=benchmark with{ReferenceHeatPump=rkHp};
+            var rkMixed=H5050SharedReferenceSettlement.SelectMixedHeatingServices(
+                gas.ReferenceEnergy??throw new InvalidOperationException("Missing conventional RK service settlement"),rkHp);
+            benchmark=benchmark with{ReferenceMixedHeating=rkMixed};
             var skHp=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(gas,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,hpDhw,sd,hpCombined);
-            return benchmark with{SiteHeatPump=skHp};
+            benchmark=benchmark with{SiteHeatPump=skHp};
+            var skMixed=H5050SharedReferenceSettlement.SelectMixedHeatingServices(
+                gas.SiteEnergy??throw new InvalidOperationException("Missing conventional SK service settlement"),skHp);
+            return benchmark with{SiteMixedHeating=skMixed};
         }
         catch(InvalidOperationException ex){return benchmark with{HeatPumpHold=ex.Message};}
         catch(ArgumentException ex){return benchmark with{HeatPumpHold=ex.Message};}

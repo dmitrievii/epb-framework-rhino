@@ -62,7 +62,8 @@ public static class H5050SharedReferenceSettlement
         return new(rows,dhw,useful);
     }
     private sealed record ReferenceUpstream(MonthlyDemandResult Demand,H5056HeatingPeriodResult Period,
-        double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject);
+        double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject,
+        H5056DhwPreBalanceResult PreBalance);
 
     private static ReferenceUpstream PrepareReferenceUpstream(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,
         MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
@@ -116,7 +117,8 @@ public static class H5050SharedReferenceSettlement
             return z with{HeatGainsHeating=gain,GainLossRatioHeating=gamma,UtilizationFactorHeating=eta,HeatingDemand=h,AnnualHeatingDemandKilowattHours=h.AnnualSum,HeatingBranchByMonth=Enumerable.Range(0,12).Select(m=>h[m]>1e-12?"B9 reference heat balance":"B9 inactive").ToArray()};
         }).ToArray();
         var demand=building with{Zones=dz,HeatingDemand=V(m=>dz.Sum(z=>z.HeatingDemand[m])),AnnualHeatingDemandKilowattHours=dz.Sum(z=>z.AnnualHeatingDemandKilowattHours)};
-        var period=new H5056HeatingPeriodCalculator().Calculate(project,new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>()),demand,climate);
+        var preBalance=new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>());
+        var period=new H5056HeatingPeriodCalculator().Calculate(project,preBalance,demand,climate);
         Require(period.ExecutableHeatingPeriodClosed,"reference heating period not closed");
         var hd=period.Zones[0].MonthlyHeatingDays!;
         Require(dz.All(z=>Enumerable.Range(0,12).All(m=>hd[m]>0||z.HeatingDemand[m]<=1e-12)),"positive reference heat with zero common heating days requires explicit timebase qualification");
@@ -153,13 +155,53 @@ public static class H5050SharedReferenceSettlement
             });return new ZoneBalance(z.ZoneId,pr.RecoverableDhwLossesKilowattHours,rh,inlet);
         }).ToArray();
  
-        return new(demand,period,mean,flow,balances,buffer,referenceProject);
+        return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance);
     }
 
     public sealed record HeatPumpBenchmark(H5056HeatingDistributionInput Distribution,H5056DhwLossDiagnostics Dhw,
         Allocation PipeAllocation,H5056HeatingPeriodResult Period,IReadOnlyList<ZoneBalance> Zones,
         E.HeatPumpEnergy Energy,H5050ReferenceElectricityExpenditureReceipt DhwExpenditure)
     { public bool StatutoryAdmission=>false; }
+
+    /// <summary>Separate service selection follows the existing mixed-reference
+    /// witness (conventional RH plus A/W TW), not addition of two full systems.
+    /// The historical combined-boiler comparison assigns its shared hydronic
+    /// pump and burner to RH, and circulation/storage pump to TW. Keep that
+    /// accounting convention explicit; it is not a new physical partition.</summary>
+    public sealed record MixedHeatingSettlement(H5050ScenarioKind Scenario,H5050EnergyCarrierLedger Ledger,
+        MonthlyValues<EnergyKWh> HeatingEnergyDemand,double AnnualHeatingEnergyDemand,
+        string Source)
+    {
+        public bool StatutoryAdmission=>false;
+    }
+
+    internal static MixedHeatingSettlement SelectMixedHeatingServices(Result conventional,HeatPumpBenchmark hp)
+    {
+        var scenario=conventional.Scenario.Scenario;
+        var gas=conventional.Energy;
+        Require(scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate&&
+            !conventional.Scenario.IsComplete&&!hp.StatutoryAdmission&&
+            conventional.Zones.Count==hp.Zones.Count&&conventional.Zones.Select(z=>z.Id).ToHashSet().SetEquals(hp.Zones.Select(z=>z.Id)),
+            "independent mixed reference service identity and roster");
+        var rhAux=V(m=>gas.HeatingPump[m]+gas.Burner[m]+gas.HeatingBufferPump[m]+gas.BiomassBlower[m]);
+        var twAux=hp.Energy.DhwAuxiliary;
+        var ledger=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{
+            new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,gas.HeatingFuel,"ZUL/reference conventional RH"),
+            new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,hp.Energy.DhwDrive,"ZUL/reference A/W TW"),
+            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,rhAux,"ZUL/reference conventional RH auxiliary"),
+            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,twAux,"ZUL/reference A/W TW auxiliary")
+        }).Freeze();
+        var heb=V(m=>gas.HeatingFuel[m]+rhAux[m]+hp.Energy.DhwDrive[m]+twAux[m]);
+        Require(Enumerable.Range(0,12).All(m=>
+            Near(gas.Auxiliary[m],rhAux[m]+gas.CirculationPump[m]+gas.StoragePump[m])&&
+            Near(gas.Heb[m],gas.HeatingFuel[m]+gas.DhwFuel[m]+gas.Auxiliary[m])&&
+            Near(heb[m],ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))&&
+            ledger.Flows.All(f=>!f.IsExport&&double.IsFinite(f.EnergyKilowattHours[m])&&f.EnergyKilowattHours[m]>=0))&&
+            Near(hp.DhwExpenditure.AllowableElectricityKwh,hp.Energy.DhwDrive.AnnualSum+twAux.AnnualSum),
+            "mixed reference RH/TW selection or monthly carrier accounting does not close");
+        return new(scenario,ledger,heb,heb.AnnualSum,
+            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW only; air services and source admission independent.");
+    }
 
     internal static HeatPumpBenchmark CalculateHeatPumpBenchmark(H5050SharedAllowableDesign.Receipt gas,EawOrchestrationResult run,
         MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
@@ -232,7 +274,7 @@ public static class H5050SharedReferenceSettlement
             var cdef=run.Request.CoolingDefinitions.Single();
             var fixedDx=cdef with{CapacityResolutionMode=H5058CoolingCapacityResolutionMode.Declared,NominalCoolingCapacityKilowatts=installed.NominalCoolingCapacityKilowatts,
                 GeneratorMachines=new[]{new H5058GeneratorMachineDefinition(installed.Id,installed.NominalCoolingCapacityKilowatts,cdef.SystemKind)}};
-            var dx=new H5058CoolingCalculator().CalculateSharedDxComparison(referenceProject!,fixedDx,demand,new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>()));
+            var dx=new H5058CoolingCalculator().CalculateSharedDxComparison(referenceProject!,fixedDx,demand,upstream.PreBalance);
             Require(dx.Auxiliary is not null&&dx.PeriodChecks.All(x=>Math.Abs(x.UnallocatedKwh)<1e-7)&&dx.CapacityChecks.All(x=>x.MinimumShortfallKwh<1e-7)&&dx.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error),"HF5 Zul installed-capacity comparative DX service incomplete");
             var cooling=dx.Auxiliary!.Final.MonthlyCoolingEnergyDemand;
             var lighting=V(m=>project.UseZones.Sum(z=>Light(z.Id)[m]));
