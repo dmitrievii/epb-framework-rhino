@@ -69,6 +69,18 @@ public static class H5057SynchronizedSteamCav
             x.Profile.CoolingSetpointCelsius==profile0.CoolingSetpointCelsius&&
             x.Profile.HygienicAirChangePerHour==profile0.HygienicAirChangePerHour&&
             x.Profile.RltAirChangePerHour==profile0.RltAirChangePerHour),"different profiles or climate demand");
+        // The native branch commits Eq.99–103 as a complete annual transformation.
+        // Check that exact authority before comparing any month with the unconverted raw
+        // vectors. A single undefined month must never create a partially converted owner.
+        if(actual)
+        {
+            Need(rows.All(x=>x.Z.SiteCharacteristicCandidates.Count==12),"missing annual native climate transformation receipt");
+            var unavailable=rows.SelectMany(x=>x.Z.SiteCharacteristicCandidates.Select((s,i)=>(Month:i+1,Site:s))
+                .Where(x=>!x.Site.SiteHeatingEnergy.HasValue||!x.Site.SiteCoolingEnergy.HasValue))
+                .Select(x=>$"month {x.Month}: Gh={x.Site.HeatingDegreeHours:R}, Gc={x.Site.CoolingDegreeHours:R}")
+                .Distinct(StringComparer.Ordinal).ToArray();
+            Need(unavailable.Length==0,$"{climate.Basis} annual Eq.99–103 transformation unsupported: "+string.Join("; ",unavailable));
+        }
         var catalog=H5057RltCalculator.ResolveProcessCharacteristics(first);
         Need(catalog is {Count:12},"missing monthly steam characteristic");
         var ach=profile0.RltAirChangePerHour!.Value;var daily=profile0.DailyRltHours!.Value;
