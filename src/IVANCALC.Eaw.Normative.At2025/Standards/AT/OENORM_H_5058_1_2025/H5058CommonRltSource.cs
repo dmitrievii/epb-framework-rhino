@@ -62,6 +62,17 @@ public sealed partial class H5058CoolingCalculator
         return new(cooling,fan);
     }
 
+    // A real, typed component-based circuit can use the existing normative Eq41/44/60
+    // sizing path. No fabricated pressure, flow, power or partial declared triplet.
+    private static bool CommonPumpInputsValid(H5058PumpCircuitDefinition c)=>
+        (c.GeneratorHeatExchanger is H5058PumpComponent.PlateEvaporator or H5058PumpComponent.TubeEvaporator)&&
+        c.ConsumerHeatExchanger==H5058PumpComponent.CentralAirCooler&&
+        c.ControlValve!=H5058PumpValveKind.None&&Enum.IsDefined(c.ControlValve)&&
+        Enum.IsDefined(c.PumpControl)&&Enum.IsDefined(c.Adaptation)&&
+        c.OverflowLoadFactor is null&&c.MinimumFlowCubicMetresPerSecond is null&&
+        (ValidPhysicalPump(c)||(c.DeclaredNominalElectricalPowerKilowatts is null&&
+            c.DeclaredDesignPressurePascal is null&&c.DeclaredDesignVolumeFlowCubicMetresPerSecond is null));
+
     /// <summary>Live central RLT-only compressor and one common pump.
     /// Only explicitly authored YearRound is currently supported; durations cannot establish a seasonal union.</summary>
     public CommonRltSourceReceipt CalculateCommonRltSource(EawProject project,H5058CoolingDefinition d,
@@ -88,7 +99,7 @@ public sealed partial class H5058CoolingCalculator
             d.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&
             d.StaticCoolingSystem==H5058StaticCoolingSystemKind.None&&d.RoomFanKind==H5058RoomFanKind.None&&
             d.StaticPumpCircuit is null&&d.StaticCoolingPumpEnergyRatio==0&&d.RltCoolingPumpEnergyRatio==0&&
-            d.IndependentPumps is null&&d.RltPumpCircuit is not null&&ValidPhysicalPump(d.RltPumpCircuit)&&
+            d.IndependentPumps is null&&d.RltPumpCircuit is not null&&CommonPumpInputsValid(d.RltPumpCircuit)&&
             d.HeatRejectionKind!=H5058HeatRejectionKind.None&&d.FinalEnergyCarrier==H5050EnergyCarrier.Electricity&&
             d.AnnexBSharedHeatGeneratorId is null&&d.UseNormativeGenerationDefaults&&d.DeclaredMonthlyRatedEer is null&&
             d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&
@@ -167,6 +178,14 @@ public sealed partial class H5058CoolingCalculator
             Enumerable.Range(0,12).All(m=>CommonNear(total[m],generation.Machines[0].MonthlyAllocatedGeneratorUsefulCooling[m])&&
                 CommonNear(final.MonthlyAirTransportCoolingElectricity[m],fan[m])),
             "common equipment or fan ledger not closed");
+        var pump=pumps.RltCircuit;
+        CommonNeed(pump.Enabled&&double.IsFinite(pump.DesignPressurePascal)&&pump.DesignPressurePascal>0&&
+            (total.AnnualSum==0||(pump.DesignVolumeFlowCubicMetresPerSecond>0&&pump.HydraulicPowerKilowatts>0&&
+                pump.PumpEfficiencyFactor>0))&&
+            CommonValid(pump.MonthlyPumpElectricity)&&Enumerable.Range(0,12).All(m=>
+                CommonNear(pump.MonthlyOperatingHours[m],runtime.OperatingHours[m])&&
+                CommonNear(aux.MonthlyCoolingOperatingHours[m],runtime.OperatingHours[m])),
+            "physical common pump and heat-rejection calendar mismatch");
         _=SplitRltOnly(final);
         return new(machine.Id,rows.AsReadOnly(),generation,aux,pumps,final,runtime,diagnostics.AsReadOnly());
     }

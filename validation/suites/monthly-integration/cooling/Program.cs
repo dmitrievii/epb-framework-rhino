@@ -3,6 +3,8 @@ using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using IVANCALC.Eaw.Orchestration;
@@ -91,6 +93,33 @@ Reject(()=>H5058CoolingCalculator.SplitRltOnly(catalogFinal with {MonthlyCooling
 Reject(()=>new H5058CoolingCalculator().CalculateCommonRltSource(project,catalogDef,demand,rlt,
     new H5056HeatingDhwResult(dhw,[],[])),"source-open synthetic H5057/H5056 cannot enter live common calculation");
 Check(Near(catalog.Auxiliary!.HeatRejectionAndRoomFans.AnnualCoolingOperatingHours,8760),"explicit operator fixture YearRound calendar (not M01 operating authority)");
+// Use the actual installed OFFICE catalog and existing H5056 prebalance operator.
+// The separate NWG service fixture is deliberately NOT the unmaterialized R1 shared DHW plant.
+var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+var office=zones[0].ResolveUsageProfile(profiles);
+Check(office.Id==use&&office.DailyRltHours==14&&Near(office.MonthlyUsageDays.AnnualSum,269),
+    "OFFICE authoritative normative RLT usage calendar");
+Check(Near(office.DailyDhwHeatDemandWhPerSquareMetre,9),"OFFICE positive normative DHW authority");
+var preCalc=new H5056HeatingDhwCalculator();
+var actualPre=new H5056DhwPreBalanceResult(zones.Select(z=>preCalc.CalculateZonePreBalance(z,
+    z.ResolveUsageProfile(profiles),40,new H5056HeatingDhwDefinition(z.Id,
+        H5056HeatingDhwPreset.NwgDistrictHeating60_35,"distinct existing NWG DHW operator fixture"))).ToArray(),[]);
+Check(actualPre.IsCalculated&&Near(actualPre.AnnualUsefulDhwHeatDemandKilowattHours,4*50*9*269/1000.0)&&
+    actualPre.AnnualRecoverableDhwLossesKilowattHours>0,"actual H5056 OFFICE useful DHW and recovery calculated");
+var actualCatalogDef=catalogDef with {RltHumidityRequirement=H5058HumidityRequirement.WithTolerance,
+    RltPumpCircuit=new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler)};
+var actualCatalog=H5058MonthlyOwnerCooling.Calculate(project,[actualCatalogDef],demand,rlt,handoff,actualPre).Single().Value;
+var actualPump=actualCatalog.Auxiliary!.Pumps.RltCircuit;
+Check(actualPump.DesignPressurePascal>0&&actualPump.DesignVolumeFlowCubicMetresPerSecond>0&&
+    actualPump.AnnualPumpElectricityKilowattHours>0&&!actualPump.UsedDeclaredNominalElectricalPower,
+    "common pump calculated from normative physical component selectors without invented measured values");
+foreach(var row in actualCatalog.Branches){
+    var pre=actualPre.Zones.Single(z=>z.ZoneId==row.ZoneId);
+    for(int m=0;m<12;m++)Check(Near(row.Ledger.RecoverableDhwGains[m],pre.RecoverableDhwLossesKilowattHours[m])&&
+        Near(row.Ledger.ModifiedCoolingGains[m],row.Ledger.RawCoolingGains[m]+pre.RecoverableDhwLossesKilowattHours[m]),
+        "actual DHW prebalance carried into Eq8 "+row.ZoneId.Value+"/"+(m+1));
+}
+Check(!actualCatalog.SourceInputsClosed,"actual normative upstream DHW probe remains nonposting without real shared air/plant");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");
