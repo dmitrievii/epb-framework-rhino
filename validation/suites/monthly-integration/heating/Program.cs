@@ -243,7 +243,7 @@ EawTechnicalSystemModel WaterGraph(double rating=3.5)
         var wp=new EawEnergyPort(g+":water",g,EawEnergyPortDirection.Output,EawEnergyDomain.Thermal,EawEnergyPortRole.UsefulService,s,EawTransferMedium.Water,SourceId:src);
         var cp=new EawEnergyPort(c+":in",c,EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,EawEnergyPortRole.UsefulService,s,EawTransferMedium.Water,SourceId:src);
         generators.Add(new(g,"DHW.DIRECT_ELECTRIC",s,[ep,wp],[new(s,wp.Id,rating)],src));
-        circuits.Add(new(c,"DHW.DIRECT_SERVICE_BOUNDARY",s,EawTransferMedium.Water,[cp],null,null,EawThermalQualityClass.DomesticHotWater,null,i.Zone.Id.Value,src));
+        circuits.Add(new(c,"DHW.DIRECT_SERVICE_BOUNDARY",s,EawTransferMedium.Water,[cp],null,null,EawThermalQualityClass.DomesticHotWater,i.Zone.Id.Value,g,src));
         plants.Add(new(g+":plant","DHW.LOCAL",s,[g],[],[c],null,src));
         connections.Add(new(g+":link",wp.Id,cp.Id,s,src));
     }
@@ -259,6 +259,13 @@ foreach(var w in waterReceipts)
 }
 Reject(()=>D.Calculate(WaterGraph(.1),water,outdoor),"undersized local DHW");
 Reject(()=>D.Calculate(waterGraph,water.Take(3).ToArray(),outdoor),"incomplete DHW device roster");
+var firstWater=water[0].Physical;
+Reject(()=>D.Calculate(waterGraph with{Circuits=waterGraph.Circuits.Select(c=>c.Id==firstWater.CircuitId?
+    c with{DetailedModelId=water[1].Zone.Id.Value}:c).ToArray()},water,outdoor),"foreign local DHW zone rejected");
+Reject(()=>D.Calculate(waterGraph with{Circuits=waterGraph.Circuits.Select(c=>c.Id==firstWater.CircuitId?
+    c with{ScopeReferenceId=water[1].Physical.GeneratorId}:c).ToArray()},water,outdoor),"foreign local DHW generator scope rejected");
+Reject(()=>D.Calculate(waterGraph with{Circuits=waterGraph.Circuits.Select(c=>c.Id==firstWater.CircuitId?
+    c with{DetailedModelId=null,ScopeReferenceId=firstWater.ZoneId.Value}:c).ToArray()},water,outdoor),"legacy zone-only scope cannot establish actual generator ownership");
 Reject(()=>D.Calculate(waterGraph,water.Select((w,i)=>i==0?w with{Definition=w.Definition with{DhwTopology=w.Definition.DhwTopology! with{LossInput=row with{BranchLengthMetres=1}}}}:w).ToArray(),outdoor),"nonzero local DHW pipe rejected");
 var steamBranches=h.Air.Select(a=>new Steam.Branch(a.Result with{VentilationId=new VentilationId(a.Result.ZoneId.Value),UsefulHumidification=V(m=>days[m]*.2)},
     a.Definition with{VentilationId=new VentilationId(a.Result.ZoneId.Value),Humidifier=new H5057HumidifierDefinition(H5057HumidifierKind.Steam,

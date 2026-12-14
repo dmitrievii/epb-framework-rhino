@@ -78,9 +78,13 @@ public static class H5056LocalElectricDhw
             Need(plants.Length==1&&plants[0].Services==T.DomesticHotWater&&plants[0].GeneratorUnitIds.Count==1&&
                 plants[0].StorageUnitIds.Count==0&&plants[0].CircuitIds.Count==1&&plants[0].CircuitIds[0]==owner.CircuitId,"one local DHW plant/physical service boundary required");
             var c=graph.Circuits.SingleOrDefault(c=>c.Id==owner.CircuitId);
-            Need(c is not null&&c.Services==T.DomesticHotWater&&c.Medium==EawTransferMedium.Water&&
-                c.ScopeReferenceId==zone.Id.Value&&c.Ports.Count==1&&c.Ports[0].Direction==EawEnergyPortDirection.Input,
-                "direct draw service boundary must bind the actual zone without dummy emitter");
+            // The ordinary canonical graph stores the physical generator scope and
+            // detailed zone separately. Both must match the declared local device.
+            Need(c is not null&&c.TechnologyId=="DHW.DIRECT_SERVICE_BOUNDARY"&&
+                c.Services==T.DomesticHotWater&&c.Medium==EawTransferMedium.Water&&
+                c.ScopeReferenceId==owner.GeneratorId&&c.DetailedModelId==zone.Id.Value&&
+                c.Ports.Count==1&&c.Ports[0].Direction==EawEnergyPortDirection.Input,
+                "direct draw service boundary must bind the actual generator and zone without dummy emitter");
             var circuit=c!;
             Need(gen.Ports.Count(p=>p.Id==cap.OutputPortId&&p.Direction==EawEnergyPortDirection.Output&&p.Medium==EawTransferMedium.Water&&p.Services==T.DomesticHotWater)==1&&
                 graph.Connections.Count(e=>e.ToPortId==circuit.Ports[0].Id)==1&&

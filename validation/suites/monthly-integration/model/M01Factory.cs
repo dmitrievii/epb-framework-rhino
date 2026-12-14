@@ -259,7 +259,12 @@ if(requireLocalDhw)
         var definition=bound.Single(d=>d.ZoneId==zone.Id);
         var device=exactDhw[zone.Id];
         var physicalId=device.Generator.PhysicalOwnerId!;
-        var circuit=graph.CanonicalModel.Circuits.Single(c=>c.Services==EawTechnicalService.DomesticHotWater&&c.ScopeReferenceId==z.ZoneId);
+        // Resolve via the actual declared physical device, not the zone in the
+        // generator-scope field. The independent zone field is checked as well.
+        var circuit=graph.CanonicalModel.Circuits.SingleOrDefault(c=>
+            c.Id==LocalElectricDhwAuthoring.CircuitId(physicalId)&&
+            c.Services==EawTechnicalService.DomesticHotWater&&c.ScopeReferenceId==physicalId&&c.DetailedModelId==z.ZoneId)
+            ??throw new InvalidOperationException("Missing exact ordinary local DHW generator/zone boundary: "+physicalId+" / "+z.ZoneId);
         return new H5056LocalElectricDhw.Input(zone,zone.ResolveUsageProfile(profilesService),definition,
             IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry.B8110ReferenceGeometryConventions.ReferenceFloorAreaFromGrossFloorArea(z.FloorAreaM2),
             new(zone.Id,physicalId,circuit.Id,device.SourceNote));
@@ -271,6 +276,8 @@ if(requireLocalDhw)
         Check(water.Count==4&&water.All(w=>w.SourceInputsClosed&&w.CapacityCompatible&&w.Electricity.AnnualSum>0&&
             w.Losses.DistributionLosses.AnnualSum==0&&w.Losses.StorageLosses.AnnualSum==0),
             "actual ordinary local electric DHW calculation "+climate.Basis);
+        Check(Math.Abs(water.Sum(w=>w.PreBalance.UsefulDhwHeatDemandKilowattHours.AnnualSum)-484.2)<1e-8,
+            "actual four-zone OFFICE useful DHW reference-area/timebase "+climate.Basis);
         Save("M01-R2-local-dhw-"+climate.Basis,new{Status="ORDINARY_PHYSICAL_GRAPH_COMPONENT_CALCULATION_NOT_M01",Climate=climate.Basis,Rows=water});
     }
 }
