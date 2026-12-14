@@ -215,7 +215,7 @@ Check(ownerData.Values.All(x=>x.AirHeating==heater),"explicit indirect inside-zo
 Check(ownerData.Values.All(x=>x.NormativeCavCalendar is not null&&x.CommonCavCalendar is not null&&x.NormativeCavCalendar.SourceId!=x.CommonCavCalendar.SourceId),"independent normative calendar materialized on both owners");
 var finalRlt=plan.CanonicalH505xNumericalAdapter!.FinalRltDefinitions!;
 Check(finalRlt.Count==4&&finalRlt.All(x=>x.UseCatalogSiteClimateConversion&&x.UseLoadResolvedKvsCharacteristics&&!x.SourceInputsClosed&&x.SharedFanOwner?.CommonCavCalendar is not null),"all four final H5057 branches select V conversion with common calendar; treatment remains source-open");
-Check(finalRlt.GroupBy(x=>x.SharedFanOwner!.OwnerId).Count()==2,"two common fan owner identities in final definitions");
+Check(finalRlt.GroupBy(x=>x.SharedFanOwner!.OwnerKey).Count()==2,"two common fan owner identities in final definitions");
 foreach(var data in ownerData.Values)
 {
     var branch=VentilationSourceBinding.Bind(data,systems.Ventilation.Select(x=>x.CoreVentilation!).ToArray()).First();
