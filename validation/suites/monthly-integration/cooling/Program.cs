@@ -10,12 +10,12 @@ using IVANCALC.Eaw.Orchestration;
 const string note="M01 operator-level declared inputs; not ordinary Calculate or statutory evidence";
 var ids=Enumerable.Range(1,4).Select(i=>new ZoneId("Z"+i)).ToArray();
 var zero=MonthlyValues<EnergyKWh>.Zero;
-MonthlyValues<T> V<T>(double value)=>new(Enumerable.Repeat(value,12));
+MonthlyValues<T> V<T>(double value) where T : struct, IMonthlyUnit =>new(Enumerable.Repeat(value,12));
 var q=V<EnergyKWh>(100);var fan=V<EnergyKWh>(4);var f=V<DimensionlessFraction>(2);var time=V<TimeConstantHours>(10);
 var climate=default(ClimateBasis);
 var use=new UsageProfileId("OFFICE");
 var zones=ids.Select(z=>new EawUseZone(z,z.Value,use,50,150,ConstructionMassClass.Medium,null,true,true)).ToArray();
-var project=new EawProject(default,default,null!,new("AT","ST",default,"2025",new DateOnly(2025,10,1),AssessmentType.NewBuilding,BuildingCategory.NonResidentialBuilding),null!,new("B",200,600,80,1),zones,null,null,null,null,null,null,null);
+var project=new EawProject(new SchemaVersion("1"),new ProjectId("M01-C-OPERATOR"),null!,new("AT","ST",default,"2025",new DateOnly(2025,10,1),AssessmentType.NewBuilding,BuildingCategory.NonResidentialBuilding),null!,new("B",200,600,80,1),zones,null,null,null,null,null,null,null);
 var dz=ids.Select(z=>new ZoneMonthlyDemandResult(z,climate,zero,V<EnergyKWh>(10),zero,V<EnergyKWh>(200),time,time,f,f,f,f,f,f,f,zero,q,0,1200,new string[12],new string[12])).ToArray();
 var demand=new MonthlyDemandResult(BuildingCategory.NonResidentialBuilding,climate,CoolingDemandBalancePolicy.Iso52016Reconciled,Equation95ZeroPolicy.RejectUndefined,zero,V<EnergyKWh>(400),0,4800,dz,null!);
 // Explicit synthetic upstream DHW receipt: installed service, zero recoverable losses.

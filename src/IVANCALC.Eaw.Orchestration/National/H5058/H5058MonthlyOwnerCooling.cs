@@ -92,7 +92,7 @@ public static class H5058MonthlyOwnerCooling
             Need(receipt.GeneratorId==group.Key && receipt.Generation.Machines.Count==1 &&
                 receipt.Generation.Machines[0].Id==group.Key && receipt.Branches.Count==zones.Count &&
                 receipt.Branches.Select(x=>x.ZoneId).ToHashSet().SetEquals(zones) && final is not null &&
-                receipt.AuxiliaryHold is null && receipt.CapacityChecks.Count==12 &&
+                receipt.AuxiliaryHold is null && receipt.Diagnostics.All(x=>x.Severity!=IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error) && receipt.CapacityChecks.Count==12 &&
                 receipt.CapacityChecks.All(x=>double.IsFinite(x.RequiredKwh)&&double.IsFinite(x.FullCalendarMaximumKwh)&&x.MinimumShortfallKwh<=1e-8) &&
                 receipt.PeriodChecks.Count==12*zones.Count && !receipt.PeriodChecks.Any(x=>x.PositiveLoadWithoutPeriod),
                 "incomplete owner settlement, cooling period or capacity: "+group.Key);
