@@ -4,7 +4,7 @@ Objective: trace the architecture from physical abstractions to normative implem
 
 ## Reproducible scope
 
-Use the exact Master integration commit, with audit-only changes. No files under src/, validation/, baselines/ or history/ are modified. The existing syntax-only WP22 tool is retained for historical reproducibility; the semantic extractor is its successor for this audit.
+Use the exact Master integration commit, with audit-only changes. The audit initially modified no production files. The native semantic compilation subsequently exposed pre-existing CS0136 in EnvironmentalEquipmentDialog.EditDraft (local text shadows the parameter); the audit branch includes only the behavior-neutral local rename to cellText as a source correction. No numerical code, validation/, baselines/ or history/ is modified. The existing syntax-only WP22 tool is retained for historical reproducibility; the semantic extractor is its successor for this audit.
 
 Run on Windows with .NET SDK 8.0.423 and Python:
 

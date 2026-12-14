@@ -99,6 +99,7 @@ static class Audit
             projects.Add(new ProjectReport(Rel(project.FilePath), compilation.AssemblyName ?? project.Name,
                 trees.Length, diagnostics));
             Console.WriteLine(mode + " " + project.Name + ": " + trees.Length + " files, " + diagnostics.Length + " errors");
+            foreach (var diagnostic in diagnostics) Console.Error.WriteLine(diagnostic);
             foreach (var tree in trees)
             {
                 var file = Rel(tree.FilePath);
@@ -250,6 +251,15 @@ static class Audit
                     var op = model.GetOperation(node);
                     switch (op)
                     {
+                        case INameOfOperation:
+                            // nameof is compile-time metadata, not an unresolved runtime invocation.
+                            break;
+                        case IDelegateCreationOperation del:
+                            // Delegate construction has no ordinary constructor target; preserve
+                            // the method reference or anonymous body as a potential callback.
+                            if (del.Target is IMethodReferenceOperation targetRef)
+                                Link(from, targetRef.Method, "method-reference", line, targetRef.IsVirtual);
+                            break;
                         case IInvocationOperation inv:
                             if (inv.TargetMethod.MethodKind == MethodKind.LocalFunction)
                                 edges.Add(new Edge(from, LocalId(inv.TargetMethod, file), Owner(inv.TargetMethod),
