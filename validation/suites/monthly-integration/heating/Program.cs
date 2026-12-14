@@ -273,10 +273,22 @@ var r2Physical=plantPhysical with{MainLengthMetres=16,RiserLengthMetres=4,PumpRa
     Branches=plantPhysical.Branches.Select(b=>b with{DhwPreBalance=waterReceipts.Single(w=>w.Physical.ZoneId==b.Owner.ZoneId).PreBalance}).ToArray()};
 var r2Thermal=thermal.Select(z=>z with{ReferenceArea=40,Period=z.Period with{Months=z.Period.Months.Select((m,i)=>m with{
     RecoverableDhwLossesKilowattHours=waterReceipts.Single(w=>w.Physical.ZoneId==z.Period.ZoneId).PreBalance.RecoverableDhwLossesKilowattHours[i]}).ToArray()}}).ToArray();
-var r2=H.Calculate(state,waterGraph,[plantInput with{Thermal=r2Thermal,SlidingNetwork=r2Physical}]);
+var r2Air=h.Air.Select(a=>{var b=steamBranches.Single(x=>x.Result.ZoneId==a.Result.ZoneId);return a with{Result=b.Result,Definition=b.Definition};}).ToArray();
+var r2Input=plantInput with{Thermal=r2Thermal,SlidingNetwork=r2Physical,Air=r2Air};
+var r2Result=H.CalculateR2Operator(state,waterGraph,[r2Input],water,outdoor,zones.ToDictionary(z=>new ZoneId(z),z=>V(m=>days[m]*10)));
+var r2=r2Result.Heating;
 Check(r2.Groups.Count==1&&r2.Groups[0].Generation.GasFuel.AnnualSum>0&&r2.Groups[0].Generation.LocalAuxiliary.AnnualSum>0&&
     r2.Groups[0].SlidingNetwork!.Common.All(m=>Near(m.PumpAuxiliary,.1*m.PumpHours))&&!r2.SourceInputsClosed,"R2 common gas remains heating only and pump once");
+for(int m=0;m<12;m++)
+{
+    var result=r2Result.Result.Zones;
+    Check(Near(result.Sum(z=>z.Ledger.GenerationFinalEnergyGaseousHeating[m]),r2.Groups[0].Generation.GasFuel[m])&&result.All(z=>z.Ledger.GenerationFinalEnergyGaseousDhw[m]==0)&&
+        Near(result.Sum(z=>z.Ledger.GenerationFinalEnergyElectricityDhw[m]),waterReceipts.Sum(w=>w.Electricity[m]))&&
+        Near(result.Sum(z=>z.Ledger.HumidificationFinalEnergyElectricity[m]),steam.Sum(s=>s.Electricity[m]))&&
+        Near(result.Sum(z=>z.HeatingEnergyDemandKilowattHours[m]),r2.Groups[0].Generation.GasFuel[m]+waterReceipts.Sum(w=>w.Electricity[m])+r2.Groups[0].Generation.BurnerAuxiliary[m]+r2.Groups[0].Generation.LocalAuxiliary[m]),"R2 H5056 result carrier once-only "+(m+1));
+}
+Check(!r2Result.SourceInputsClosed&&!r2Result.Result.NormativelyClosed&&!r2Result.NativeInputsVerified&&r2Result.Result.HeatingPeriods!.ExecutableHeatingPeriodClosed,"R2 ledger is executable operator evidence, not native state admission");
 var options=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,R2Heating=r2,R2Dhw=waterReceipts,R2Steam=steam,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
+File.WriteAllText(Path.Combine(args[1],"heating.json"),JsonSerializer.Serialize(new{Scope=src,Status="OPERATOR_LEVEL_NONPOSTING",Inputs=input,M01=m01,M02=independent,SlidingOperator=sliding,SlidingInput=slidingInput,PlantOwnedNetwork=plant,R2Heating=r2,R2Dhw=waterReceipts,R2Steam=steam,R2Result=r2Result.Result,RecoverySensitivity=longer,MaxBalanceResidualKWh=maxResidual,Checks=checks},options));
 Console.WriteLine($"HEATING OPERATOR PASS {checks}/{checks}; M01 annual room={m01.Groups[0].Generation.ZoneHeat.AnnualSum:R}, air={m01.Groups[0].Generation.AhuHeat.AnnualSum:R}, gas={m01.Groups[0].Generation.GasFuel.AnnualSum:R}, max residual={maxResidual:R}");
