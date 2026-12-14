@@ -28,12 +28,12 @@ public static class H5050SharedReferenceSettlement
     /// Existing linear default length functions applied to each zone BF. Common unconditioned
     /// heating main is allocated by BF for cost/inlet only; it creates no zone heat gains.
     /// No assertion about as-built geometry or a normative rule for zoning pipe runs.</summary>
-    public static Allocation MaterializeZoneBasedAllocation(EawProject project,H5050SharedAllowableDesign.Receipt design,bool commonMixed=false)
+    public static Allocation MaterializeZoneBasedAllocation(EawProject project,H5050SharedAllowableDesign.Receipt design,bool commonMixed=false,bool surfaceHeating=false)
     {
         Require((project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse||project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&(design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary||commonMixed&&design.Generator is {Route:H5056HeatingGenerationRoute.CombinedBoiler,Fuel:H5056BoilerFuel.Gas})&&design.CategoryCirculation)&&project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,"automatic reference topology currently EFH or NWG district new-building only");
         var zs=project.UseZones;var dims=design.Dimensions;
         Require(zs.Count>1&&zs.Select(z=>z.Id).Distinct().Count()==zs.Count&&zs.All(z=>z.IsHeated&&double.IsFinite(z.ConditionedGrossFloorAreaSquareMetres)&&z.ConditionedGrossFloorAreaSquareMetres>0)&&Near(zs.Sum(z=>.8*z.ConditionedGrossFloorAreaSquareMetres),design.ReferenceAreaSquareMetres),"invalid reference zone area roster");
-        double H(double b,H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(b,1,H5056EmitterType.RadiatorOrIndividualHeater,section,false);
+        double H(double b,H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(b,1,surfaceHeating?H5056EmitterType.SurfaceHeating:H5056EmitterType.RadiatorOrIndividualHeater,section,false);
         double W(double b,H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(b,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
         Require(new[]{dims.HeatingRiserMetres,dims.HeatingBranchMetres,dims.DhwRiserMetres,dims.DhwBranchMetres}.All(x=>double.IsFinite(x)&&x>0),"invalid reference length totals");
         var shares=zs.Select(z=>{var b=.8*z.ConditionedGrossFloorAreaSquareMetres;return new ZonePipes(z.Id,b/design.ReferenceAreaSquareMetres,H(b,H5056PipeSection.Riser)/dims.HeatingRiserMetres,H(b,H5056PipeSection.Branch)/dims.HeatingBranchMetres,W(b,H5056DhwPipeSection.Riser)/dims.DhwRiserMetres,W(b,H5056DhwPipeSection.Branch)/dims.DhwBranchMetres);}).ToArray();
@@ -61,7 +61,12 @@ public static class H5050SharedReferenceSettlement
         var useful=V(m=>K.Eq8MonthlyUsefulDhw(p.DailyDhwHeatDemandWhPerSquareMetre,design.GrossAreaSquareMetres,p.MonthlyUsageDays[m]));
         return new(rows,dhw,useful);
     }
-    public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed=false)
+    private sealed record ReferenceUpstream(MonthlyDemandResult Demand,H5056HeatingPeriodResult Period,
+        double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject);
+
+    private static ReferenceUpstream PrepareReferenceUpstream(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,
+        MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
+        IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed,bool heatPump=false)
     {
         var project=run.Request.Project;var climate=run.Climate!;
         if(commonMixed)Require(run.Request.CommonMonthlyHeatingSource is not null&&run.CommonMonthlyActualEnergy is not null&&
@@ -85,7 +90,7 @@ public static class H5050SharedReferenceSettlement
             var branchPower=dd.BranchLengthPerSystemMetres*dd.BranchTemperatureChangeLossWattsPerMetre*sh.DhwBranch;
             var conditionedPower=dd.ConditionedDistributionLosses.AnnualSum*1000/(days.Sum()*hours)*sh.DhwRiser;
             var breakdown=new H5056RecoverableDhwBreakdown(b,emissionPower,branchPower,conditionedPower,0,emissionPower+branchPower+conditionedPower,dd.StorageMeanTemperatureCelsius,hours,w.RiserInsulation.ToString(),w.BranchMaterial.ToString(),dd.BranchTemperatureChangeLossWattsPerMetre,dd.RiserPipeHeatEmissionWattsPerMetreKelvin,dd.RiserEquivalentLengthFactor);
-            return new H5056ZonePreBalanceResult(z.Id,profile.Id,commonMixed?H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999:nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,c.Equipment.Heating.Source+"; "+allocation.Source);
+            return new H5056ZonePreBalanceResult(z.Id,profile.Id,heatPump?H5056HeatingDhwPreset.EfhGroundwaterHeatPump:commonMixed?H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999:nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,c.Equipment.Heating.Source+"; "+allocation.Source);
         }).ToArray();
         Require(Enumerable.Range(0,12).All(m=>Near(pre.Sum(p=>p.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m])&&Near(pre.Sum(p=>p.UsefulDhwHeatDemandKilowattHours[m]),c.UsefulDhw[m])),"reference DHW recovery does not close");
         // REF12H12: benchmark lighting vector, reference DHW recovery and the same
@@ -122,14 +127,18 @@ public static class H5050SharedReferenceSettlement
             return Enumerable.Range(0,12).Select(m=>{
                 var limit=K.Eq6HeatingLimitTemperature(room,z.TimeConstantHeatingHours[m],Math.Max(0,z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m]),pr.RecoverableDhwLossesKilowattHours[m],lt+lv[m],Days[m]);
                 var load=K.Eq5HeatingCircuitLoad(limit,weather[m],climate.NormalOutdoorTemperatureCelsius);var exponent=H5056HeatingDistributionCatalog.EmitterExponent(c.Equipment.Heating.EmitterType);
-                return K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,exponent,design.DesignFlowCelsius,room,room),K.Eq3Or4SlidingCircuitTemperature(load,exponent,design.DesignReturnCelsius,room,room));
+                var flow=K.Eq3Or4SlidingCircuitTemperature(load,exponent,c.Equipment.Heating.DesignFlowTemperatureCelsius,room,room);
+                var ret=K.Eq3Or4SlidingCircuitTemperature(load,exponent,c.Equipment.Heating.DesignReturnTemperatureCelsius,room,room);
+                return (Mean:K.Eq2MeanHeatingCircuitTemperature(flow,ret),Flow:flow);
             }).ToArray();
         }).ToArray();
-        var mean=meanByZone[0];Require(meanByZone.All(z=>Enumerable.Range(0,12).All(m=>hd[m]==0||Near(z[m],mean[m]))),"different reference zone circuit temperatures need shared dispatch qualification");
+        var mean=meanByZone[0].Select(x=>x.Mean).ToArray();
+        var flow=meanByZone[0].Select(x=>x.Flow).ToArray();
+        Require(meanByZone.All(z=>Enumerable.Range(0,12).All(m=>hd[m]==0||Near(z[m].Mean,mean[m])&&Near(z[m].Flow,flow[m]))),"different reference zone circuit temperatures need shared dispatch qualification");
         var pipes=Enumerable.Range(0,12).Select(m=>E.HeatingLoss(c.Equipment,design.GrossAreaSquareMetres,mean[m],weather[m],room,hd[m],hours)).ToArray();
         var buffer=c.Equipment.HeatingBuffer is {} br?H5056HeatingStorageCalculator.Calculate(br,design.Generator.NominalPowerPerSystemKilowatts,mean,hd.ToArray(),weather,room):null;
         Require(buffer is null||buffer.ConditionedMonthlyLosses.AnnualSum==0,"only independent unconditioned reference heating buffer supported");
-        var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(H5056RoomControlType.ZoneRoomThermostatWithTimeControl),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(H5056EmitterType.RadiatorOrIndividualHeater),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(H5056HeatingCostAccountingType.Individual));
+        var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(heatPump?H5056RoomControlType.ElectronicRoomControlWithOptimization:H5056RoomControlType.ZoneRoomThermostatWithTimeControl),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(c.Equipment.Heating.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(H5056HeatingCostAccountingType.Individual));
         var balances=dz.Select(z=>{
             var pr=pre.Single(x=>x.ZoneId==z.ZoneId);var sh=shares.Single(x=>x.Id==z.ZoneId);
             var emit=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,hd[m],hours,pr.ReferenceFloorAreaSquareMetres));
@@ -143,6 +152,59 @@ public static class H5050SharedReferenceSettlement
                 Require(Near(q,transfer+emit[m]+loss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m])),"clipped reference inlet cannot close Eq15");return q;
             });return new ZoneBalance(z.ZoneId,pr.RecoverableDhwLossesKilowattHours,rh,inlet);
         }).ToArray();
+ 
+        return new(demand,period,mean,flow,balances,buffer,referenceProject);
+    }
+
+    public sealed record HeatPumpBenchmark(H5056HeatingDistributionInput Distribution,H5056DhwLossDiagnostics Dhw,
+        Allocation PipeAllocation,H5056HeatingPeriodResult Period,IReadOnlyList<ZoneBalance> Zones,
+        E.HeatPumpEnergy Energy,H5050ReferenceElectricityExpenditureReceipt DhwExpenditure)
+    { public bool StatutoryAdmission=>false; }
+
+    internal static HeatPumpBenchmark CalculateHeatPumpBenchmark(H5050SharedAllowableDesign.Receipt gas,EawOrchestrationResult run,
+        MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
+        IUsageProfileService profiles,H5056DhwLossInput hpDhw,H5056DhwLossDiagnostics loss,double rating)
+    {
+        var project=run.Request.Project;
+        Require(run.Request.CommonMonthlyHeatingSource is not null&&gas.FullReferenceEnergyAvailable&&
+            hpDhw.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994&&hpDhw.HasCirculation&&rating>0,
+            "independent mixed reference HP benchmark requires complete conventional reference geometry and independent DHW losses");
+        var bf=gas.ReferenceAreaSquareMetres;
+        double H(H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(bf,1,H5056EmitterType.SurfaceHeating,section,false);
+        var dimensions=gas.Dimensions with{HeatingDistributionMetres=H(H5056PipeSection.Distribution),
+            HeatingRiserMetres=H(H5056PipeSection.Riser),HeatingBranchMetres=H(H5056PipeSection.Branch),
+            StorageLitres=loss.StorageVolumePerSystemLitres};
+        // This projection supplies only geometry/pipe dimensions to the shared
+        // upstream routine. No conventional gas generator is executed here.
+        var pipeDesign=gas with{Dimensions=dimensions,DesignFlowCelsius=40,DesignReturnCelsius=30};
+        var rows=E.Materialize(false,bf,40,30,dimensions.HeatingDistributionMetres,dimensions.HeatingRiserMetres,
+            dimensions.HeatingBranchMetres,dimensions.DhwDistributionMetres,dimensions.DhwRiserMetres,
+            dimensions.DhwBranchMetres,dimensions.DhwCirculationDistributionMetres,dimensions.DhwCirculationRiserMetres,dimensions.StorageLitres);
+        rows=rows with{Heating=rows.Heating with{EmitterType=H5056EmitterType.SurfaceHeating,Source="OIB section 8.3 A/W 40/30 reference"},Dhw=hpDhw};
+        var p=project.UseZones.First().ResolveUsageProfile(profiles);
+        var useful=V(m=>K.Eq8MonthlyUsefulDhw(p.DailyDhwHeatDemandWhPerSquareMetre,gas.GrossAreaSquareMetres,p.MonthlyUsageDays[m]));
+        var allocation=MaterializeZoneBasedAllocation(project,pipeDesign,true,true);
+        var upstream=PrepareReferenceUpstream(pipeDesign,run,building,transmission,ventilation,profiles,new(rows,loss,useful),allocation,true,true);
+        var required=V(m=>upstream.Balances.Sum(z=>z.HeatingInlet[m]));
+        var energy=E.SettleReferenceHeatPump(project,run.Climate!,rows.Heating,loss,bf,rating,gas.DhwPowerKilowatts,
+            p.HeatingSetpointCelsius,p.DailyHeatingHours,p.MonthlyUsageDays.ToArray(),upstream.Period.Zones[0].MonthlyHeatingDays!.ToArray(),
+            upstream.Flow,required,useful);
+        var expenditure=H5050ReferenceElectricityExpenditure.Calculate(H5050ReferenceElectricService.DomesticHotWater,
+            useful.AnnualSum,energy.DhwDrive.AnnualSum,energy.DhwAuxiliary.AnnualSum);
+        return new(rows.Heating,loss,allocation,upstream.Period,Array.AsReadOnly(upstream.Balances),energy,expenditure);
+    }
+
+    public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed=false)
+    {
+        var upstream=PrepareReferenceUpstream(design,run,building,transmission,ventilation,profiles,c,allocation,commonMixed);
+        var project=run.Request.Project;var climate=run.Climate!;
+        var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(run.Request)||commonMixed;
+        var profile=project.UseZones.First().ResolveUsageProfile(profiles);
+        var room=profile.HeatingSetpointCelsius;var days=profile.MonthlyUsageDays.ToArray();var hours=profile.DailyHeatingHours;
+        var weather=climate.MonthlyOutdoorTemperatureCelsius.ToArray();var dd=c.Dhw;var bf=design.ReferenceAreaSquareMetres;
+        var period=upstream.Period;var hd=period.Zones[0].MonthlyHeatingDays!;var mean=upstream.Mean;
+        var balances=upstream.Balances;var buffer=upstream.Buffer;var demand=upstream.Demand;var referenceProject=upstream.ReferenceProject;
+        MonthlyValues<EnergyKWh> Light(ZoneId id)=>V(m=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(z=>z.Id==id).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
         var district=design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary;
         var heatInlet=V(m=>balances.Sum(z=>z.HeatingInlet[m]));
         var energy=(district?E.SettleDistrict(c.Equipment,design.Generator,dd,bf,profile.DailyDhwHeatDemandWhPerSquareMetre,room,hours,days,hd,weather,mean,heatInlet,c.UsefulDhw):

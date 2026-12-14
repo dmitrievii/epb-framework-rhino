@@ -448,6 +448,33 @@ internal static class H5056HeatPumpGenerationCalculator
         return new BivalentLogWoodBoilerLosses(heatingLosses, dhwLosses);
     }
 
+    // Shared reference plant adapter: use the SAME interval operation,
+    // capacity, COP and joint compressor runtime as ordinary H5056.
+    internal static IReadOnlyList<H5056ReferenceHeatPumpIntervalReceipt> CalculateSharedReferenceIntervals(
+        EawProject project,ClimateResult climate,IReadOnlyList<double> heatingDays,double dailyHeatingHours,
+        double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
+        IReadOnlyList<double> heating,IReadOnlyList<double> dhw)
+    {
+        ValidateTwelve(heatingDays,nameof(heatingDays));ValidateTwelve(flow,nameof(flow));
+        ValidateTwelve(heating,nameof(heating));ValidateTwelve(dhw,nameof(dhw));
+        if(!double.IsFinite(nominal)||nominal<=0||!double.IsFinite(dailyHeatingHours)||dailyHeatingHours<=0||dailyHeatingHours>24||
+            !double.IsFinite(room)||!double.IsFinite(dhwSink)||dhwSink<=room||
+            flow.Any(v=>!double.IsFinite(v)||v<room)||heating.Concat(dhw).Any(v=>!double.IsFinite(v)||v<0))
+            throw new InvalidOperationException("Invalid independent combined reference HP input.");
+        var frequency=H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate);
+        var bins=BuildTemperatureBins(climate,frequency,heatingDays);
+        var intervals=new List<H5056ReferenceHeatPumpIntervalReceipt>();
+        for(int m=0;m<12;m++)
+        {
+            _=CalculateElectricalHeatPumpMonth(heating[m],dhw[m],bins[m],flow[m],dhwSink,room,
+                H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,.36,nominal,heatingDays[m],dailyHeatingHours,
+                storageVolumeLitres:0,modulating:false,bivalentAlternative:false,bivalenceTemperatureCelsius:0,
+                validationOnlyCombinedSeparateService:false,sharedHeatingDhwGenerator:true,referenceIntervals:intervals,
+                monthIndex:m,largeAreaEmission:true);
+        }
+        return intervals.AsReadOnly();
+    }
+
     private static ElectricalHeatPumpMonth CalculateElectricalHeatPumpMonth(
         double requiredHeating,
         double requiredDhw,

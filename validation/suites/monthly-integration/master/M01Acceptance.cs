@@ -140,6 +140,19 @@ public static class MasterM01Acceptance
                 mixedBenchmark.ConventionalHeating.SiteEnergy is {Scenario.IsComplete:false},
                 "independently settled conventional RH benchmark pair: "+mixedBenchmark.ConventionalHeating.EnergyHold);
             Console.WriteLine("PASS independent conventional RH benchmark and separate HP DHW prebalance; no mixed Zul posting");
+            Need(mixedBenchmark.ReferenceHeatPump is {StatutoryAdmission:false}&&mixedBenchmark.SiteHeatPump is {StatutoryAdmission:false},
+                "independent reference HP generation RK/SK: "+mixedBenchmark.HeatPumpHold);
+            foreach(var hp in new[]{mixedBenchmark.ReferenceHeatPump!,mixedBenchmark.SiteHeatPump!})
+            {
+                Need(hp.Zones.Count==4&&hp.Energy.Intervals.Count>0&&hp.DhwExpenditure.UsefulDemandKwh>0&&
+                    hp.DhwExpenditure.ReferenceFinalEnergyKwh>0&&hp.DhwExpenditure.ReferenceAuxiliaryKwh>0,
+                    "independent reference HP four-zone upstream, interval conversion and DHW expenditure");
+                for(int month=0;month<12;month++)
+                    Need(Near(hp.Energy.RequiredHeating[month],hp.Energy.HeatingDrive[month]+hp.Energy.HeatingEnvironmentalHeat[month])&&
+                        Near(hp.Energy.RequiredDhw[month],hp.Energy.DhwDrive[month]+hp.Energy.DhwEnvironmentalHeat[month]),
+                        "reference HP monthly service conversion closure");
+                Console.WriteLine($"PASS independent HP DHW expenditure: {hp.DhwExpenditure.AllowableElectricityKwh:R} kWh/a");
+            }
             var referencePair=run.CommonMonthlyReferencePair??throw new InvalidOperationException("M01 missing reference-ventilation service calculation");
             Need(referencePair.Count==2&&referencePair.All(e=>!e.IsComplete)&&
                 referencePair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),

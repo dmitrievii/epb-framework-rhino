@@ -112,6 +112,9 @@ public static class H5050SharedAllowableDesign
         double HeatPumpCombinedRatingKw,H5056DhwLossDiagnostics ReferenceDhw,H5056DhwLossDiagnostics SiteDhw)
     {
         public bool StatutoryAdmission=>false;
+        public H5050SharedReferenceSettlement.HeatPumpBenchmark? ReferenceHeatPump {get;init;}
+        public H5050SharedReferenceSettlement.HeatPumpBenchmark? SiteHeatPump {get;init;}
+        public string? HeatPumpHold {get;init;}
     }
 
     internal static CommonMixedBenchmark CalculateCommonMixedHeatingBenchmark(EawOrchestrationResult rk,EawOrchestrationResult sk,
@@ -173,7 +176,16 @@ public static class H5050SharedAllowableDesign
                 Math.Abs(d.RecoverableLosses[m]-H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(d.EmissionLosses[m],
                     d.ConditionedDistributionLosses[m],0,d.BranchTemperatureChangeLosses[m]))<=1e-8)),
             "independent heat-pump reference DHW recovery does not close");
-        return new(gas,hpDhw,h,w,hpCombined,rd,sd);
+        var benchmark=new CommonMixedBenchmark(gas,hpDhw,h,w,hpCombined,rd,sd);
+        try
+        {
+            var rkHp=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(gas,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,hpDhw,rd,hpCombined);
+            benchmark=benchmark with{ReferenceHeatPump=rkHp};
+            var skHp=H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(gas,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,hpDhw,sd,hpCombined);
+            return benchmark with{SiteHeatPump=skHp};
+        }
+        catch(InvalidOperationException ex){return benchmark with{HeatPumpHold=ex.Message};}
+        catch(ArgumentException ex){return benchmark with{HeatPumpHold=ex.Message};}
     }
 
     private static ThermalContext CalculateThermal(EawOrchestrationResult rk,EawOrchestrationResult sk,bool commonMixed=false)

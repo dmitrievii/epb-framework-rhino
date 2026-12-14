@@ -1,4 +1,6 @@
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Normative.At2025.Climate;
 using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
@@ -89,6 +91,44 @@ public static class H5056SharedReferenceEquipment
         var branch=K.Eq67ConditionedHeatingPipeEquivalentPower(deltaC,0,qm,fm,0,qr,fr,rows.HeatingBranchMetres,qb,fb);
         return new(K.Eq66MonthlyHeatingDistributionLoss(0,main,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(riser,0,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(branch,0,heatingDays,dailyHours));
     }
+    public sealed record HeatPumpEnergy(MonthlyValues<EnergyKWh> RequiredHeating,MonthlyValues<EnergyKWh> RequiredDhw,
+        MonthlyValues<EnergyKWh> HeatingDrive,MonthlyValues<EnergyKWh> DhwDrive,
+        MonthlyValues<EnergyKWh> HeatingEnvironmentalHeat,MonthlyValues<EnergyKWh> DhwEnvironmentalHeat,
+        MonthlyValues<EnergyKWh> HeatingPump,MonthlyValues<EnergyKWh> CirculationPump,MonthlyValues<EnergyKWh> StoragePump,
+        IReadOnlyList<H5056ReferenceHeatPumpIntervalReceipt> Intervals)
+    {
+        public MonthlyValues<EnergyKWh> DhwAuxiliary=>V(m=>CirculationPump[m]+StoragePump[m]);
+        public bool StatutoryAdmission=>false;
+        public string Source=>"H5056 Eq38, Eq123–145, Tables43–45, Eq226–228, Eq243; shared nonmodulating A/W interval capacity reconciliation, Table58 water/brine pump absent; external air-side auxiliary boundary remains open.";
+    }
+
+    public static HeatPumpEnergy SettleReferenceHeatPump(EawProject project,ClimateResult climate,H5056HeatingDistributionInput heating,
+        H5056DhwLossDiagnostics dhw,double bf,double nominal,double dhwRating,double room,double hours,
+        IReadOnlyList<double> usageDays,IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,
+        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> usefulDhw)
+    {
+        Require(heating is {EmitterType:H5056EmitterType.SurfaceHeating,DesignFlowTemperatureCelsius:40,DesignReturnTemperatureCelsius:30}&&
+            bf>0&&nominal>0&&dhwRating>0&&dhwRating<=nominal&&dhw.StorageVolumePerSystemLitres>0&&
+            dhw.ConditionedStorageLosses.AnnualSum==0&&dhw.SystemUnitCount==1&&usageDays.Count==12,
+            "independent combined A/W reference service boundary");
+        var circulation=V(m=>K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]));
+        var charging=V(m=>K.Eq227DhwStorageChargingPumpAuxiliary(bf,K.Eq228Or230DhwDailyChargingRuntime(usefulDhw[m],usageDays[m],dhwRating),usageDays[m]));
+        var requiredDhw=V(m=>K.Eq38RequiredDhwEnergy(usefulDhw[m],dhw.EmissionLosses[m],dhw.DistributionLosses[m],dhw.StorageLosses[m],0,0,circulation[m]));
+        var intervals=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(project,climate,heatingDays,hours,
+            room,nominal,dhw.StorageMeanTemperatureCelsius,flow,requiredHeating.ToArray(),requiredDhw.ToArray());
+        var eh=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingDrive));
+        var ew=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwDrive));
+        var envH=V(m=>requiredHeating[m]-eh[m]);var envW=V(m=>requiredDhw[m]-ew[m]);
+        var pumpPower=K.Table56HydronicPumpPowerKilowatts(bf,40,30,H5056EmitterType.SurfaceHeating,nominal);
+        var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(pumpPower,intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingRuntime)));
+        Require(Enumerable.Range(0,12).All(m=>
+            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingHeat)-requiredHeating[m])<=1e-7&&
+            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwHeat)-requiredDhw[m])<=1e-7&&
+            new[]{eh[m],ew[m],envH[m],envW[m],pump[m],circulation[m],charging[m]}.All(v=>double.IsFinite(v)&&v>=0)),
+            "independent reference HP monthly heat/drive/environmental energy closure");
+        return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals);
+    }
+
     public static Energy Settle(Rows rows,H5056HeatingGenerationInput generator,H5056DhwLossDiagnostics dhw,double bf,double dailyDhwWh,double room,double dailyHours,
         IReadOnlyList<double> usageDays,IReadOnlyList<double> heatingDays,IReadOnlyList<double> outdoor,IReadOnlyList<double> mean,
         MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> usefulDhw)
