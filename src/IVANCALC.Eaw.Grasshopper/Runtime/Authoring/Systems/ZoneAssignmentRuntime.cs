@@ -316,8 +316,9 @@ public static class ZoneAssignmentRuntime
 
         // Template capability is not a connected DHW consumer. Reconcile explicit OFF
         // only for ordinary frozen circuits; preserve shared/active DHW and legacy paths.
-        if(defaultSelections?.Dhw.Mode==EawSubsystemAuthoringMode.NotInstalled &&
-           !dhwSystems.Any(x=>!x.IsPlaceholder&&x.Data is not null))
+        if((defaultSelections?.Dhw.Mode==EawSubsystemAuthoringMode.NotInstalled &&
+           !dhwSystems.Any(x=>!x.IsPlaceholder&&x.Data is not null))||
+           (dhwSystems.Count>0&&dhwSystems.All(LocalElectricDhwAuthoring.IsDeclared)))
         {
             heatingSystems=heatingSystems.Select(h=>
             {
