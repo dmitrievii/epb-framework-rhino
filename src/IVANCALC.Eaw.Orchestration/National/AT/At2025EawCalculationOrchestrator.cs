@@ -113,9 +113,34 @@ public sealed partial class At2025EawCalculationOrchestrator
             ValidateNativeCommonMonthlyRequest(request);
             // Use the ordinary native kernel; never select the catalogue/AP or
             // exclusive-zone generation owner for the same shared equipment.
-            var nativeCommonWork=new MonthlyKernelWork(request,MonthlyKernelScope.NativeFull,progress);
-            yield return nativeCommonWork;
-            output.Complete(nativeCommonWork.Read());yield break;
+            var commonRuns=new List<EawOrchestrationResult>();
+            foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var nativeCommonWork=new MonthlyKernelWork(request with{ClimateBasis=basis},MonthlyKernelScope.NativeFull,progress);
+                yield return nativeCommonWork;
+                var commonRun=nativeCommonWork.Read();
+                if(commonRun.Exception is not null||commonRun.CommonMonthlyActualEnergy is null)
+                {output.Complete(commonRun);yield break;}
+                commonRuns.Add(commonRun);
+            }
+            var commonSelected=commonRuns.Single(r=>r.Request.ClimateBasis==request.ClimateBasis);
+            var rkCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference);
+            var skCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site);
+            commonSelected.CommonMonthlyActualPair=Array.AsReadOnly(commonRuns.Select(r=>r.CommonMonthlyActualEnergy!).ToArray());
+            try
+            {
+                commonSelected.CommonMonthlyReferenceThermal=H5050ScenarioMaterializer.PrepareCommonMonthlyReferenceThermal(rkCommon,skCommon);
+            }
+            catch(InvalidOperationException ex)
+            {
+                commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-THERMAL-HOLD",DiagnosticSeverity.Error,ex.Message));
+            }
+            catch(ArgumentException ex)
+            {
+                commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-THERMAL-HOLD",DiagnosticSeverity.Error,ex.Message));
+            }
+            output.Complete(commonSelected);yield break;
         }
         // REF18D HF3: resolve supported automatic defaults in the ordinary MONTHLY
         // transaction before selecting the existing shared equipment owner.

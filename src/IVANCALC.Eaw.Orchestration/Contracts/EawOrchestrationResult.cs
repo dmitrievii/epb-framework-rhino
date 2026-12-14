@@ -82,6 +82,11 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ScenarioResult? CommonMonthlyActualEnergy {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyActualPair {get;internal set;}
+    /// <summary>Independent B8110/H5050 building-demand baseline, never final energy or a plant receipt.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult>? CommonMonthlyReferenceThermal {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedServiceHandoff.Receipt? SharedServiceHandoff {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedRecoveryFeedback.Receipt? SharedRecoveryFeedback {get;internal set;}
