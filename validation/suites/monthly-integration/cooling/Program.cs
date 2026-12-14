@@ -142,6 +142,58 @@ var summer=new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarr
 Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior,summer],heatingFan),"duplicate summer fan rejected");
 Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior,summer with {Use=H5050EnergyUse.Cooling}],heatingFan),"competing cooling row rejected");
 Reject(()=>H5058CommonRltLiveBoundary.VerifyPriorCarrierRows([prior with {NativeAuxiliaryComponents=H5050NativeAuxiliaryProvenance.SingleAggregate("H5057","Z1","COOLING_AIR_TRANSPORT","VENTILATION",heatingFan,"incorrect prior fan provenance")}],heatingFan),"summer fan disguised as heating-period row rejected");
+// R2-specific numerical prebalance, not the previous NWG district loss topology.
+// Explicit fixture fitting/accounting selection: single-lever + individual accounting.
+// H5056 prebalance calculates useful demand and recoverable losses from physical inputs.
+var r2Loss=new H5056DhwLossInput(H5056DhwFittingType.SingleLever,H5056DhwAccountingType.Individual,
+    H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.ThreeThirds,true,
+    H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.ThreeThirds,true,false,
+    H5056DhwBranchMaterial.Copper,H5056DhwUsageCategory.OfficeRestaurantEducationRetail,H5056DhwStorageType.None,
+    false,false,true,H5056PipeLocation.NotApplicable,1,null,false,false,"R2 explicit point-of-use fixture",
+    DistributionAndRiserApplicable:false)
+    {ProjectDeclaredAndValidated=true,DistributionLengthMetres=0,RiserLengthMetres=0,BranchLengthMetres=0,
+     CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,StorageVolumeLitres=0};
+var r2DhwDefs=zones.Select(z=>new H5056HeatingDhwDefinition(z.Id,H5056HeatingDhwPreset.NwgDistrictHeating60_35,
+    "R2 local electric prebalance fixture (NWG profile family, not district heat dispatch)")
+    {DhwTopology=new(r2Loss,H5056DhwGeneratorConnection.IndependentDirectElectric,"R2-FIXTURE-DHW-"+z.Id.Value,"R2 fixture physical ID")}).ToArray();
+var r2Pre=preCalc.CalculatePreBalance(project,r2DhwDefs,profiles);
+Check(r2Pre.IsCalculated&&r2Pre.Zones.Count==4&&Near(r2Pre.AnnualUsefulDhwHeatDemandKilowattHours,484.2),
+    "R2 four distinct point-of-use OFFICE DHW prebalances, positive demand");
+var climateService=new At2025ClimateService(new At2025ClimateDataRepository());
+var rk=climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Reference,null,null));
+var sk=climateService.Resolve(new ClimateServiceRequest(ClimateBasis.Site,67612,750));
+Check(rk.Basis==ClimateBasis.Reference&&sk.Basis==ClimateBasis.Site&&
+    !rk.MonthlyOutdoorTemperatureCelsius.ToArray().SequenceEqual(sk.MonthlyOutdoorTemperatureCelsius.ToArray()),
+    "actual independent normative RK and SK climate packages resolved");
+var r2Losses=new[]{rk,sk}.Select(c=>new {Climate=c.Basis,Loss=H5056DhwLossCalculator.Calculate(
+    H5056HeatingDhwPreset.NwgDistrictHeating60_35,r2Loss,50,40,office.MonthlyUsageDays.ToArray(),
+    office.DailyHeatingHours,c.MonthlyOutdoorTemperatureCelsius.ToArray(),office.HeatingSetpointCelsius)}).ToArray();
+foreach(var x in r2Losses){
+    Check(x.Loss.SourceClosed&&x.Loss.DistributionLosses.AnnualSum==0&&x.Loss.StorageLosses.AnnualSum==0&&
+        x.Loss.EmissionLosses.AnnualSum>0,"R2 no distribution/storage loss; explicit local fitting recovery "+x.Climate);
+    for(int m=0;m<12;m++)Check(r2Pre.Zones.All(z=>Near(z.RecoverableDhwLossesKilowattHours[m],x.Loss.RecoverableLosses[m])),
+        "R2 local DHW gain is source-exact in "+x.Climate+"/"+(m+1));
+}
+var r2Electric=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>r2Pre.Zones.Sum(z=>{
+    var required=z.UsefulDhwHeatDemandKilowattHours[m]+r2Losses[0].Loss.EmissionLosses[m];
+    return required+H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(required);
+})));
+Check(r2Electric.AnnualSum>484.2&&Enumerable.Range(0,12).All(m=>r2Electric[m]<=4*3.5*office.MonthlyUsageDays[m]*office.DailyHeatingHours),
+    "R2 direct-electric Eq54 local service energy/capacity operator probe");
+var r2Operator=H5058MonthlyOwnerCooling.Calculate(project,[actualCatalogDef],demand,rlt,handoff,r2Pre).Single().Value;
+var r2Final=r2Operator.Auxiliary!.Final;
+var r2Split=H5058CoolingCalculator.SplitRltOnly(r2Final);
+Check(r2Operator.Generation.Machines.Count==1&&r2Operator.Branches.Count==4&&
+    r2Operator.Generation.Machines[0].EnergyEfficiencyRatio==3&&
+    Near(r2Operator.Generation.Machines[0].PartLoadFactor,1.27),"R2 common catalog machine executes once");
+for(int m=0;m<12;m++){
+    Check(r2Operator.Branches.All(b=>Near(b.Ledger.RecoverableDhwGains[m],r2Pre.Zones.Single(z=>z.ZoneId==b.ZoneId).RecoverableDhwLossesKilowattHours[m])),
+        "R2 actual point-of-use recovery in H5058 Eq8 month "+(m+1));
+    Check(Near(r2Final.MonthlyCompressionMachineElectricity[m],r2Operator.Branches.Sum(b=>b.Ledger.TotalGeneratorUsefulCooling[m])/(3*1.27))&&
+        Near(r2Split.CoolingElectricity[m]+r2Split.VentilationElectricity[m],r2Final.MonthlyCoolingEnergyDemand[m]),
+        "R2 common compressor and Eq61 balance month "+(m+1));
+}
+Check(!r2Operator.SourceInputsClosed&&!r2Final.SourceInputsClosed,"R2 operator remains nonposting until real common steam and heating receipts");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},R2PhysicalInput=r2,Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},R2PhysicalInput=r2,R2NumericalProbe=new{EvidenceScope="Normative climate and local electric DHW operators; declared B8110 and air vectors, not ordinary M01",Climate=new[]{rk,sk},DhwDefinitions=r2DhwDefs,PreBalance=r2Pre,Losses=r2Losses,Electricity=r2Electric,Cooling=r2Operator,ServiceSplit=r2Split},Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");

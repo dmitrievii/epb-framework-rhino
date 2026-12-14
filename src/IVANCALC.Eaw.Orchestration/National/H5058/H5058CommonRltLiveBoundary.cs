@@ -94,7 +94,7 @@ public static class H5058CommonRltLiveBoundary
                     CirculationDistributionLengthMetres:0,CirculationRiserLengthMetres:0}&&
                 h.UsefulDhwHeatDemandKilowattHours.AnnualSum>0&&h.Ledger.GenerationFinalEnergyElectricityDhw.AnnualSum>0&&
                 h.Ledger.GenerationFinalEnergyGaseousDhw.AnnualSum==0&&h.Ledger.GenerationFinalEnergySolidBiogenicDhw.AnnualSum==0&&
-                h.Ledger.GenerationFinalEnergyLiquidFossilDhw.AnnualSum==0,
+                h.Ledger.GenerationFinalEnergyLiquidFossilDhw.AnnualSum==0&&h.Ledger.GenerationFinalEnergyHydrogenDhw.AnnualSum==0,
                 "R2 actual independent point-of-use electric DHW source required: "+b.ZoneId);
         }
         Need(heat.Zones.Sum(z=>z.Ledger.HumidificationFinalEnergyElectricity.AnnualSum)>0&&
