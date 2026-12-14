@@ -27,6 +27,10 @@ public static class CanonicalGroupGraph
         var heatRows=roster.Heating;
         var coldRows=roster.Cooling;
         var dhw=systems.PhysicalAhuDhwConnections;
+        var localDhw=systems.Dhw.Any(LocalElectricDhwAuthoring.IsDeclared)?
+            LocalElectricDhwAuthoring.ValidateRoster(systems.Dhw,zones.Select(z=>new ZoneId(z)).ToArray()):
+            new Dictionary<ZoneId,EawDhwSystemData>();
+        Need(localDhw.Count==0||dhw is null&&localDhw.Values.All(d=>!heatRows.ContainsKey(d.Generator.PhysicalOwnerId!)&&!coldRows.ContainsKey(d.Generator.PhysicalOwnerId!)),"local electric DHW must be independent of common heating/cooling sources");
         var dhwGen=heatRows.Values.SelectMany(h=>h.ResolvedGenerationPlant!.Generators).Where(g=>g.ServesDhw).ToArray();
         Need(dhwGen.Length==(dhw is null?0:1),"DHW source roster mismatch");
         if(dhw is not null)_=SharedDhw.Resolve(systems,heatRows[dhwGen[0].Id]);
@@ -124,12 +128,22 @@ public static class CanonicalGroupGraph
             circuits.Add(new(directId,"DHW.DIRECT_SERVICE_BOUNDARY",S.DomesticHotWater,M.Water,new[]{Port(directId,false,S.DomesticHotWater,M.Water)},null,null,EawThermalQualityClass.DomesticHotWater,null,g.Id,Source,"One direct building draw group. No pipe, storage or circulation inferred."));
             heatCircuits[g.Id].Add(directId);Connect(g.Id+".OUT",directId+".IN",S.DomesticHotWater);
         }
+        var localCircuits=new Dictionary<string,List<string>>(StringComparer.Ordinal);
+        foreach(var (zone,d) in localDhw.OrderBy(x=>x.Key.Value,StringComparer.Ordinal))
+        {
+            var id=d.Generator.PhysicalOwnerId!;var circuit=LocalElectricDhwAuthoring.CircuitId(id);
+            generators.Add(new(id,LocalElectricDhwAuthoring.Technology,S.DomesticHotWater,new[]{
+                new EawEnergyPort(id+".IN",id,EawEnergyPortDirection.Input,EawEnergyDomain.Electrical,EawEnergyPortRole.DrivingEnergy,S.DomesticHotWater,M.Electricity,"ELECTRICITY",SourceId:LocalElectricDhwAuthoring.Source),
+                Port(id,true,S.DomesticHotWater,M.Water)},new[]{new EawGeneratorCapability(S.DomesticHotWater,id+".OUT",d.Generator.RatedPowerKilowatts)},LocalElectricDhwAuthoring.Source));
+            circuits.Add(new(circuit,"DHW.DIRECT_SERVICE_BOUNDARY",S.DomesticHotWater,M.Water,new[]{Port(circuit,false,S.DomesticHotWater,M.Water)},null,null,EawThermalQualityClass.DomesticHotWater,zone.Value,id,LocalElectricDhwAuthoring.Source,"Integrated instantaneous point-of-use; no distribution or emitter device."));
+            localCircuits.Add(id,new(){circuit});Connect(id+".OUT",circuit+".IN",S.DomesticHotWater);
+        }
         EawPlant Plant(string id,S service,List<string> members)=>new(id+":PLANT","PHYSICAL.SINGLE_GENERATOR",service,new[]{id},Array.Empty<string>(),Sorted(members),id+":DISPATCH",Source);
         EawDispatchPolicy Dispatch(string id,S service)=>new(id+":DISPATCH",EawDispatchMode.SingleGenerator,Array.Empty<EawDispatchServicePriority>(),new[]{new EawGeneratorDispatchPriority(id,service,1)},Array.Empty<EawDispatchConstraint>(),Source,"Topology only; existing physical dispatch remains authoritative.");
-        var graph=old with{Emissions=emissions.ToArray(),ZoneEmissionAssignments=assignments.ToArray(),Circuits=circuits.ToArray(),GeneratorUnits=generators.ToArray(),Plants=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,HeatServices(id),heatCircuits[id])).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,cs,coldCircuits[id]))).ToArray(),Connections=connections.ToArray(),DispatchPolicies=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,HeatServices(id))).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,cs))).ToArray()};
+        var graph=old with{Emissions=emissions.ToArray(),ZoneEmissionAssignments=assignments.ToArray(),Circuits=circuits.ToArray(),GeneratorUnits=generators.ToArray(),Plants=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,HeatServices(id),heatCircuits[id])).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,cs,coldCircuits[id]))).Concat(localCircuits.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Plant(id,S.DomesticHotWater,localCircuits[id]))).ToArray(),Connections=connections.ToArray(),DispatchPolicies=heatRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,HeatServices(id))).Concat(coldRows.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,cs))).Concat(localCircuits.Keys.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>Dispatch(id,S.DomesticHotWater))).ToArray()};
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
         Need(topology.IsTopologicallyResolved,"reconciled graph is not resolved: "+string.Join("; ",topology.Findings.Select(f=>f.Message)));
-        var ownership=prior.ZoneServices.Select(o=>{
+        var ownership=prior.ZoneServices.Where(o=>localDhw.Count==0||o.AuthoringService!="DHW").Select(o=>{
             if(o.AuthoringService=="Ventilation")return o with{CircuitIds=ventByZone[o.ZoneId.Value],EmissionIds=Array.Empty<string>(),GeneratorUnitIds=Array.Empty<string>(),PlantIds=Array.Empty<string>(),ConnectionIds=Array.Empty<string>()};
             var paths=topology.Paths.Where(p=>p.ZoneId==o.ZoneId&&(p.Service&o.CanonicalServices)!=0).ToArray();
             Need(paths.Length>0&&paths.All(p=>p.IsComplete),"missing canonical conditioning path "+o.ZoneId.Value+"/"+o.AuthoringService);
@@ -139,6 +153,11 @@ public static class CanonicalGroupGraph
         {
             var g=dhwGen.Single();
             ownership.Add(new(new ZoneId(row.ZoneId),"DHW",S.DomesticHotWater,EawTechnicalSystemAuthoringState.ProviderOnly,"SHARED_HEATING_GENERATOR",Source,Array.Empty<string>(),new[]{directId},Array.Empty<string>(),new[]{g.Id},new[]{g.Id+":PLANT"},new[]{"HF7:"+g.Id+".OUT=>"+directId+".IN"},prior.NumericalProviderId,Source));
+        }
+        foreach(var (zone,d) in localDhw)
+        {
+            var id=d.Generator.PhysicalOwnerId!;var circuit=LocalElectricDhwAuthoring.CircuitId(id);
+            ownership.Add(new(zone,"DHW",S.DomesticHotWater,EawTechnicalSystemAuthoringState.ProviderOnly,LocalElectricDhwAuthoring.Mode,LocalElectricDhwAuthoring.Source,Array.Empty<string>(),new[]{circuit},Array.Empty<string>(),new[]{id},new[]{id+":PLANT"},new[]{"HF7:"+id+".OUT=>"+circuit+".IN"},prior.NumericalProviderId,LocalElectricDhwAuthoring.Source));
         }
         var findings=prior.Findings.Where(f=>!f.Code.StartsWith("EAW-TSR-",StringComparison.Ordinal)&&f.Code!="EAW-TSA-020"&&f.Code!="EAW-TSA-100").Concat(topology.Findings.Select(f=>new EawTechnicalSystemAuthoringFinding(f.Code,f.Severity==EawTopologyResolutionSeverity.Error?EawTechnicalSystemAuthoringFindingSeverity.Error:f.Severity==EawTopologyResolutionSeverity.Warning?EawTechnicalSystemAuthoringFindingSeverity.Warning:EawTechnicalSystemAuthoringFindingSeverity.Information,f.Message,f.SourceId??Source,f.ZoneId))).Append(new(DiagnosticCodes.AhuPhysicalNormativeGraphReconciled,EawTechnicalSystemAuthoringFindingSeverity.Information,"Shared physical generator and section IDs reconciled; normative network lengths, runtime and national admission remain unresolved.",Source)).ToArray();
         return prior with{CanonicalModel=graph,Topology=topology,ZoneServices=ownership.ToArray(),Findings=findings};

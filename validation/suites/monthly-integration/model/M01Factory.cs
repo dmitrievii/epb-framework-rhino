@@ -43,7 +43,9 @@ using IVANCALC.Eaw.Orchestration;
 public static class M01Factory
 {
     public const string FrozenGate="HF7HF4HF1-ROSTER-HOLD: active Multi-AHU roster is not yet admitted to ordinary or research Calculate; shared accepted-hour plant settlement must be connected";
-    public static EawModelGoo Create(string repositoryRoot,string outputDirectory)
+    public static EawModelGoo Create(string repositoryRoot,string outputDirectory)=>Build(repositoryRoot,outputDirectory,true);
+    public static EawModelGoo CreateGraphProbe(string repositoryRoot,string outputDirectory)=>Build(repositoryRoot,outputDirectory,false);
+    private static EawModelGoo Build(string repositoryRoot,string outputDirectory,bool requireLocalDhw)
     {
 var root=repositoryRoot; var output=outputDirectory; Directory.CreateDirectory(output);
 // Explicit synthetic model provenance, not measured/product or normative source closure.
@@ -196,6 +198,32 @@ Check(roundtripPassport==persisted,"resolved physical passport persisted without
 Edit(manager,"SetProfileSources",roundtripPassport);
 var roundtrip=Solve(manager,"M01-roundtrip");
 Check(!roundtrip.IsPlaceholder&&EawFingerprint.Of(roundtrip.CanonicalTechnicalSystems!.CanonicalModel)==EawFingerprint.Of(graph.CanonicalModel),"exact graph after managed passport roundtrip and ordinary rebind");
+// Local DHW exact inputs; validate on actual ordinary gas heating rows before the shared host boundary.
+var localRaw=string.Join(";",ids.Select(z=>z+"|DHW-"+z+"|3.5|SingleLever|FlatRate"));
+var localDhw=LocalElectricDhwAuthoring.Materialize(localRaw,ids);
+var localRoster=LocalElectricDhwAuthoring.ValidateRoster(localDhw,zoneIds);
+Check(localRoster.Count==4&&localRoster.Values.All(w=>w.Generator.RatedPowerKilowatts==3.5&&w.AuthoredLossInput!.DistributionLengthMetres==0),"four distinct explicit local instantaneous electric DHW declarations");
+Check(LocalElectricDhwAuthoring.TryBindDefinitions(systems.Heating,localDhw,out var localDefinitions)&&localDefinitions.Count==4&&localDefinitions.All(d=>d.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric}),"exact local DHW typed H5056 definition binding on ordinary gas heating");
+Hold(()=>LocalElectricDhwAuthoring.Materialize(localRaw.Replace("DHW-Z2","DHW-Z1"),ids),"duplicate local DHW device rejected");
+Hold(()=>LocalElectricDhwAuthoring.Materialize(localRaw.Replace("|3.5|","|0|"),ids),"zero DHW rating rejected");
+Hold(()=>LocalElectricDhwAuthoring.Materialize(string.Join(";",localRaw.Split(';').Take(3)),ids),"missing DHW zone rejected");
+Save("M01-R2-local-dhw-declarations",new{Status="TYPED_PHYSICAL_DECLARATION_ONLY",Rows=localDhw,Definitions=localDefinitions,OfficeDhwWhPerM2Day=dhwWh,NoStatutoryResult=true});
+Edit(manager,"SetLocalElectricDhw",localRaw);
+var full=Solve(manager,"M01-R2-DHW-ordinary-attempt");
+if(requireLocalDhw)
+{
+    Check(!full.IsPlaceholder,"strict R2 ordinary model including independent local electric DHW must resolve");
+    plan=full;systems=plan.Systems!;graph=plan.CanonicalTechnicalSystems!;
+    var exactDhw=LocalElectricDhwAuthoring.ValidateRoster(systems.Dhw,zoneIds);
+    Check(exactDhw.Count==4&&graph.CanonicalModel.GeneratorUnits.Count==6&&exactDhw.All(kv=>graph.CanonicalModel.GeneratorUnits.Any(g=>g.Id==kv.Value.Generator.PhysicalOwnerId&&g.Services==EawTechnicalService.DomesticHotWater)),"four dedicated DHW generator identities in real ordinary graph");
+}
+else
+{
+    // Frozen branch negative: existing Master-owned Stage-D host has no gas + local-electric pairing.
+    Check(full.IsPlaceholder,"frozen unsupported gas/local electric DHW host boundary remains fail-closed");
+    Edit(manager,"SetDefaultDhw","NOT_INSTALLED");plan=Solve(manager,"M01-R2-graph-probe-restored");
+    Check(!plan.IsPlaceholder&&EawFingerprint.Of(plan.CanonicalTechnicalSystems!.CanonicalModel)==EawFingerprint.Of(graph.CanonicalModel),"restoring graph-only probe preserves identity");
+}
 var src=new EpbSourceReference("M01-F01","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"New reduced physical geometry; no normative result expected.");
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);
@@ -205,7 +233,7 @@ var modelDa=new GH_TestDataAccess().WithInput(0,climateDa.Data[0]!).WithInput(1,
 Check(plan.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph is not null &&
     EawFingerprint.Of(plan.CanonicalH505xNumericalAdapter.GroupedCanonicalGraph)==EawFingerprint.Of(graph.CanonicalModel),
     "ordinary Zone Manager numerical adapter transports exact grouped graph");
-Save("M01-materialized-inputs",new{Status="ORDINARY_ZONE_MANAGER",Building=building,Plan=plan,HeatingGeneratorId=hId,CoolingGeneratorId=cId,NormativeBranchFlowM3H=required,OfficeDhwWhPerM2Day=dhwWh,NativeRhino="NOT_RUN"});
+Save("M01-materialized-inputs",new{Status=requireLocalDhw?"ORDINARY_R2_ZONE_MANAGER":"R2_GRAPH_PROBE_DHW_HOST_HOLD",Building=building,Plan=plan,HeatingGeneratorId=hId,CoolingGeneratorId=cId,NormativeBranchFlowM3H=required,OfficeDhwWhPerM2Day=dhwWh,NativeRhino="NOT_RUN"});
 try{new EpbModelComponent().TestSolve(modelDa);}
 catch(InvalidOperationException ex)
 {
