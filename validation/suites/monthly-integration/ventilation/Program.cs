@@ -280,7 +280,7 @@ foreach(var climate in new[]{rk,sk})
     var periods=new H5056HeatingPeriodCalculator().Calculate(r2.Project,null,demand,climate);
     Check(periods.Zones.Count==4&&periods.Zones.All(x=>x.ExecutableHeatingPeriodClosed&&x.ClimateBasis==climate.Basis),
         "R2 calculated native H5056 period "+climate.Basis);
-    Check(periods.Zones.All(z=>z.MonthlyHeatingDays!.Sum()>0&&z.MonthlyHeatingDays.Sum()<days.Sum()),
+    Check(periods.Zones.All(z=>z.MonthlyHeatingDays!.Sum()>0&&z.MonthlyHeatingDays!.Sum()<days.Sum()),
         "R2 computed heating and cooling periods both exercised "+climate.Basis);
     var schedules=periods.Zones.Select(z=>new H5057OperatingPeriodSchedule(z.ZoneId,days,usage,z.MonthlyHeatingDays!,
         z.HeatingDaysSourceClosed,"R2 computed Eq59–63 from synthetic thermal boundary: "+z.SourceNote).Validate()).ToArray();
@@ -317,9 +317,9 @@ foreach(var climate in new[]{rk,sk})
                     "R2 signed RK summer cooling-only owner");
                 foreach(var z in actualWet.Zones.Where(z=>ds.Any(d=>d.VentilationId==z.VentilationId)))
                 {
-                    var site=z.SiteCharacteristicCandidates[m];
-                    Check(Near(site.HeatingDegreeHours,gh)&&Near(site.CoolingDegreeHours,gc)&&site.SiteHeatingEnergy==0&&site.SiteSteamEnergy==0&&
-                        site.SiteCoolingEnergy>0&&z.KvsTemperatureReceipts[m] is not null,
+                    var signedClimate=z.SiteCharacteristicCandidates[m];
+                    Check(Near(signedClimate.HeatingDegreeHours,gh)&&Near(signedClimate.CoolingDegreeHours,gc)&&signedClimate.SiteHeatingEnergy==0&&signedClimate.SiteSteamEnergy==0&&
+                        signedClimate.SiteCoolingEnergy>0&&z.KvsTemperatureReceipts[m] is not null,
                         "R2 signed RK branch Eq102/103 and independently calculated KVS");
                 }
             }
