@@ -121,6 +121,9 @@ public static class H5050SharedAllowableDesign
         public H5050SharedReferenceSettlement.MixedAllowableSettlement? SiteAllowable {get;init;}
         public string? AllowableAirHold {get;init;}
         public H5050ApEquivalentServiceSettlement.NwgAnnualEq84? AnnualReferenceRequirement {get;init;}
+        public H5050SharedReferenceSettlement.ReferenceFanSettlement? ReferenceFan {get;init;}
+        public H5050SharedReferenceSettlement.ReferenceFanSettlement? SiteFan {get;init;}
+        public string? ReferenceFanHold {get;init;}
     }
 
     internal static CommonMixedBenchmark CalculateCommonMixedHeatingBenchmark(EawOrchestrationResult rk,EawOrchestrationResult sk,
@@ -198,7 +201,14 @@ public static class H5050SharedAllowableDesign
             try
             {
                 benchmark=benchmark with{ReferenceAllowable=H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,rkMixed,rkHp,profiles)};
-                return benchmark with{SiteAllowable=H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,skMixed,skHp,profiles)};
+                benchmark=benchmark with{SiteAllowable=H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,skMixed,skHp,profiles)};
+                try
+                {
+                    benchmark=benchmark with{ReferenceFan=H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(rk,refRk,rkHp,profiles)};
+                    return benchmark with{SiteFan=H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(sk,refSk,skHp,profiles)};
+                }
+                catch(InvalidOperationException ex){return benchmark with{ReferenceFanHold=ex.Message};}
+                catch(ArgumentException ex){return benchmark with{ReferenceFanHold=ex.Message};}
             }
             catch(InvalidOperationException ex){return benchmark with{AllowableAirHold=ex.Message};}
             catch(ArgumentException ex){return benchmark with{AllowableAirHold=ex.Message};}

@@ -232,6 +232,26 @@ public static class MasterM01Acceptance
                 }
                 Console.WriteLine($"PASS independent Zul monthly comparison {zul.Energy.Scenario}: EEB={zul.Energy.FinalEnergyDemand.AnnualSum:R}");
             }
+            var rkFan=mixedBenchmark.ReferenceFan??throw new InvalidOperationException("Missing reference RK fan boundary: "+mixedBenchmark.ReferenceFanHold);
+            var skFan=mixedBenchmark.SiteFan??throw new InvalidOperationException("Missing reference SK fan boundary: "+mixedBenchmark.ReferenceFanHold);
+            Need(rkFan.Scenario==H5050ScenarioKind.ReferenceVentilationReferenceClimate&&skFan.Scenario==H5050ScenarioKind.ReferenceVentilationSiteClimate,
+                "H5050 Eq58–67 independent RK/SK reference fan identity");
+            foreach(var fan in new[]{rkFan,skFan})
+            {
+                var physical=(run.CommonMonthlyActualPair??throw new InvalidOperationException("Missing actual pair")).Single(e=>e.Scenario==fan.ActualWithReferenceFanClassification.Scenario);
+                Need(!fan.StatutoryAdmission&&!fan.ActualWithReferenceFanClassification.IsComplete&&fan.Zones.Count==4&&fan.Period.ExecutableHeatingPeriodClosed,
+                    "independent reference DHW gain and reference fan calendar");
+                foreach(var zone in fan.Zones)
+                    for(int month=0;month<12;month++)
+                        Need(Near(fan.Demand.Zones.Single(z=>z.ZoneId==zone.Id).HeatGainsHeating[month],zone.RealBaseGains[month]+zone.ReferenceDhwRecovery[month]),
+                            "Eq60 real gain plus independent TW recovery");
+                for(int month=0;month<12;month++)
+                    Need(Near(fan.HeatingFan[month]+fan.CoolingFan[month],physical.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[month]))&&
+                        Near(fan.ActualWithReferenceFanClassification.FinalEnergyDemand[month],physical.FinalEnergyDemand[month])&&
+                        Near(fan.ActualWithReferenceFanClassification.PrimaryEnergyDemand[month],physical.PrimaryEnergyDemand[month]),
+                        "reference fan reclassification conserves actual energy purchase");
+                Console.WriteLine($"PASS H5050 {fan.Scenario} reference TW fan calendar; heating={fan.HeatingFan.AnnualSum:R}, cooling={fan.CoolingFan.AnnualSum:R} kWh/a");
+            }
             Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
                 Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
                 run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,
