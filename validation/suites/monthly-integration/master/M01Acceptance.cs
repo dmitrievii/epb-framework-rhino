@@ -173,6 +173,11 @@ public static class MasterM01Acceptance
                 Need(hp.Zones.Count==4&&hp.Energy.Intervals.Count>0&&hp.DhwExpenditure.UsefulDemandKwh>0&&
                     hp.DhwExpenditure.ReferenceFinalEnergyKwh>0&&hp.DhwExpenditure.ReferenceAuxiliaryKwh>0,
                     "independent reference HP four-zone upstream, interval conversion and DHW expenditure");
+                Need(Near(hp.Energy.DesignRatingKw,mixedBenchmark.HeatPumpCombinedRatingKw)&&
+                    hp.Energy.ExecutedRatingKw>=hp.Energy.DesignRatingKw&&hp.Energy.ExecutedRatingKw>hp.Energy.MinimumJointRatingKw&&
+                    hp.Energy.Intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8),
+                    "independent HP joint calendar and explicit capacity sizing");
+                Console.WriteLine($"PASS HP Eq103 design={hp.Energy.DesignRatingKw:R}, joint minimum={hp.Energy.MinimumJointRatingKw:R}, executed={hp.Energy.ExecutedRatingKw:R} kW");
                 for(int month=0;month<12;month++)
                     Need(Near(hp.Energy.RequiredHeating[month],hp.Energy.HeatingDrive[month]+hp.Energy.HeatingEnvironmentalHeat[month])&&
                         Near(hp.Energy.RequiredDhw[month],hp.Energy.DhwDrive[month]+hp.Energy.DhwEnvironmentalHeat[month]),

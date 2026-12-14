@@ -95,11 +95,11 @@ public static class H5056SharedReferenceEquipment
         MonthlyValues<EnergyKWh> HeatingDrive,MonthlyValues<EnergyKWh> DhwDrive,
         MonthlyValues<EnergyKWh> HeatingEnvironmentalHeat,MonthlyValues<EnergyKWh> DhwEnvironmentalHeat,
         MonthlyValues<EnergyKWh> HeatingPump,MonthlyValues<EnergyKWh> CirculationPump,MonthlyValues<EnergyKWh> StoragePump,
-        IReadOnlyList<H5056ReferenceHeatPumpIntervalReceipt> Intervals)
+        IReadOnlyList<H5056CrossClassReceipt> Intervals,double DesignRatingKw,double MinimumJointRatingKw,double ExecutedRatingKw)
     {
         public MonthlyValues<EnergyKWh> DhwAuxiliary=>V(m=>CirculationPump[m]+StoragePump[m]);
         public bool StatutoryAdmission=>false;
-        public string Source=>"H5056 Eq38, Eq123–145, Tables43–45, Eq226–228, Eq243; shared nonmodulating A/W interval capacity reconciliation, Table58 water/brine pump absent; external air-side auxiliary boundary remains open.";
+        public string Source=>"H5056 Eq38, Eq123–145, Tables43–45, Eq226–228, Eq243; shared nonmodulating A/W joint daily/hourly capacity-sized comparison (Eq103 design retained), Table58 water/brine pump absent; external air-side auxiliary boundary remains open.";
     }
 
     public static HeatPumpEnergy SettleReferenceHeatPump(EawProject project,ClimateResult climate,H5056HeatingDistributionInput heating,
@@ -114,19 +114,24 @@ public static class H5056SharedReferenceEquipment
         var circulation=V(m=>K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]));
         var charging=V(m=>K.Eq227DhwStorageChargingPumpAuxiliary(bf,K.Eq228Or230DhwDailyChargingRuntime(usefulDhw[m],usageDays[m],dhwRating),usageDays[m]));
         var requiredDhw=V(m=>K.Eq38RequiredDhwEnergy(usefulDhw[m],dhw.EmissionLosses[m],dhw.DistributionLosses[m],dhw.StorageLosses[m],0,0,circulation[m]));
-        var intervals=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(project,climate,heatingDays,hours,
+        var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(project,climate,heatingDays,hours,
             room,nominal,dhw.StorageMeanTemperatureCelsius,flow,requiredHeating.ToArray(),requiredDhw.ToArray());
+        var intervals=execution.Intervals;
         var eh=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingDrive));
         var ew=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwDrive));
         var envH=V(m=>requiredHeating[m]-eh[m]);var envW=V(m=>requiredDhw[m]-ew[m]);
-        var pumpPower=K.Table56HydronicPumpPowerKilowatts(bf,40,30,H5056EmitterType.SurfaceHeating,nominal);
-        var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(pumpPower,intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingRuntime)));
+        var pumpPower=K.Table56HydronicPumpPowerKilowatts(bf,40,30,H5056EmitterType.SurfaceHeating,execution.ExecutedRatingKw);
+        var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(pumpPower,intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingHours)));
         Require(Enumerable.Range(0,12).All(m=>
-            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingHeat)-requiredHeating[m])<=1e-7&&
-            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwHeat)-requiredDhw[m])<=1e-7&&
+            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.Heat)-requiredHeating[m])<=1e-7&&
+            Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.Dhw)-requiredDhw[m])<=1e-7&&
             new[]{eh[m],ew[m],envH[m],envW[m],pump[m],circulation[m],charging[m]}.All(v=>double.IsFinite(v)&&v>=0)),
             "independent reference HP monthly heat/drive/environmental energy closure");
-        return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals);
+        Require(intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8)&&
+            execution.ExecutedRatingKw>=execution.DesignRatingKw&&execution.ExecutedRatingKw>execution.MinimumJointRatingKw,
+            "reference joint compressor capacity and rating closure");
+        return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals,
+            execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw);
     }
 
     public static Energy Settle(Rows rows,H5056HeatingGenerationInput generator,H5056DhwLossDiagnostics dhw,double bf,double dailyDhwWh,double room,double dailyHours,
