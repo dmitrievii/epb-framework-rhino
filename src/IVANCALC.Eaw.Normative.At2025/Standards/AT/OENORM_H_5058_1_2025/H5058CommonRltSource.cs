@@ -219,11 +219,31 @@ public sealed partial class H5058CoolingCalculator
         var rows=new List<H5058SharedCoolingBranch>();
         var partial=CalculateCore(project,new[]{d},demand,rlt,heatingDhw,H5058ExecutionProfileKind.ReconciledProduction,
             false,null,sharedAllocation:rows);
-        CommonNeed(rows.Count==ids.Count&&partial.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
+        // Preserve the original admission conditions. Report the exact source
+        // terms on failure so a period discrepancy can be distinguished from
+        // a real RLT-only cooling shortfall without inventing static cooling.
+        var allocationClosed=rows.Count==ids.Count&&partial.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
             rows.All(x=>x.Ledger.SourceInputsClosed&&x.Ledger.UnallocatedCorrectedCooling.AnnualSum<=1e-9&&
                 Enumerable.Range(0,12).All(m=>x.Ledger.CoolingDays[m]>1e-12||
-                    (x.Ledger.CorrectedCoolingDemand[m]<=1e-8&&x.Ledger.RltCoolingAtSite[m]<=1e-8))),
-            "Eq1–18 source, cooling allocation or normative period unresolved");
+                    (x.Ledger.CorrectedCoolingDemand[m]<=1e-8&&x.Ledger.RltCoolingAtSite[m]<=1e-8)));
+        if(!allocationClosed)
+        {
+            var details=new List<string>();
+            details.Add($"climate={demand.ClimateBasis}; rows={rows.Count}/{ids.Count}");
+            details.AddRange(partial.Diagnostics.Select(x=>x.Code+":"+x.Message));
+            foreach(var row in rows)
+            {
+                var l=row.Ledger;
+                details.Add(FormattableString.Invariant($"zone={row.ZoneId.Value}; sourceClosed={l.SourceInputsClosed}; annualUnallocated={l.UnallocatedCorrectedCooling.AnnualSum:R} kWh"));
+                for(int m=0;m<12;m++)
+                {
+                    if(l.UnallocatedCorrectedCooling[m]<=0&&
+                       (l.CoolingDays[m]>1e-12||(l.CorrectedCoolingDemand[m]<=1e-8&&l.RltCoolingAtSite[m]<=1e-8))&&l.SourceInputsClosed) continue;
+                    details.Add(FormattableString.Invariant($"zone={row.ZoneId.Value}; month={m+1}; dK={l.CoolingDays[m]:R}; corrected={l.CorrectedCoolingDemand[m]:R}; RLTsite={l.RltCoolingAtSite[m]:R}; RLTroom={l.RltRoomCooling[m]:R}; static={l.StaticUsefulCooling[m]:R}; unallocated={l.UnallocatedCorrectedCooling[m]:R} kWh"));
+                }
+            }
+            CommonNeed(false,"Eq1–18 source, cooling allocation or normative period unresolved: "+string.Join(" | ",details));
+        }
         MonthlyValues<EnergyKWh> Sum(Func<H5058Eq1To18MonthlyLedger,MonthlyValues<EnergyKWh>> selector)=>
             CommonVector(m=>rows.Sum(r=>selector(r.Ledger)[m]));
         var diagnostics=partial.Diagnostics.ToList();
