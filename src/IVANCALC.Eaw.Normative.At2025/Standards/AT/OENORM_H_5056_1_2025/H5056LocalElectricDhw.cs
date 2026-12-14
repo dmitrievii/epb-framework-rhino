@@ -40,7 +40,7 @@ public static class H5056LocalElectricDhw
         Need(graph.GeneratorUnits.Where(g=>g.Services.HasFlag(T.DomesticHotWater)).Select(g=>g.Id).ToHashSet(StringComparer.Ordinal).SetEquals(expected),
             "all DHW sources must be independent local electric devices");
         Need(graph.StorageUnits.All(s=>!s.Services.HasFlag(T.DomesticHotWater))&&
-            graph.EmissionSystems.All(e=>!e.Services.HasFlag(T.DomesticHotWater)),
+            graph.Emissions.All(e=>!e.Services.HasFlag(T.DomesticHotWater)),
             "no store or dummy DHW emission path admitted");
         var rows=new List<Receipt>();
         foreach(var i in inputs.OrderBy(i=>i.Zone.Id.Value,StringComparer.Ordinal))
