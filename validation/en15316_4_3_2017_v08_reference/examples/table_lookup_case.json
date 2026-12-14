@@ -1,0 +1,10 @@
+{
+  "case_id": "table_lookup_b19",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "table_lookup",
+  "inputs": {
+    "section": "B",
+    "table_number": 19
+  }
+}

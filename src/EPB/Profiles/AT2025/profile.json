@@ -1,0 +1,90 @@
+{
+  "schema": "ivancalc-epb-profile-descriptor-1.0",
+  "id": "AT2025",
+  "displayName": "Austria OIB RL6 / ÖNORM 2025 validated national specialization",
+  "currentValidatedKernelAssembly": "IVANCALC.Eaw.Normative.At2025",
+  "currentOrchestrationAssembly": "IVANCALC.Eaw.Orchestration",
+  "supportedTimeBases": [
+    "Monthly"
+  ],
+  "explicitNonGoal": "Phase 7.9 integrates a country-neutral EN ISO 52016-1 hourly/monthly engine beside AT2025; it does not replace or silently activate an hourly AT2025 national production path.",
+  "productionStandards": [
+    {
+      "id": "OENORM_B_8110_5_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_B_8110_5_2025",
+      "epbResponsibilities": [
+        "M1 external/operating conditions",
+        "M2 input conditions/internal-gain data"
+      ]
+    },
+    {
+      "id": "OENORM_B_8110_6_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_B_8110_6_1_2025",
+      "epbResponsibilities": [
+        "M2"
+      ]
+    },
+    {
+      "id": "OENORM_H_5050_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5050_1_2025",
+      "epbResponsibilities": [
+        "M1 aggregation"
+      ]
+    },
+    {
+      "id": "OENORM_H_5056_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025",
+      "epbResponsibilities": [
+        "M3",
+        "M8",
+        "M11 interactions"
+      ]
+    },
+    {
+      "id": "OENORM_H_5057_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5057_1_2025",
+      "epbResponsibilities": [
+        "M5",
+        "M6",
+        "M7"
+      ]
+    },
+    {
+      "id": "OENORM_H_5058_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025",
+      "epbResponsibilities": [
+        "M4"
+      ]
+    },
+    {
+      "id": "OENORM_H_5059_1_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5059_1_2025",
+      "epbResponsibilities": [
+        "M9"
+      ]
+    }
+  ],
+  "regulations": [
+    {
+      "id": "OIB_RL6_2025",
+      "folder": "src/IVANCALC.Eaw.Normative.At2025/Regulations/AT/OIB_RL6_2025"
+    }
+  ],
+  "validationPolicy": "Existing AT2025 Part-2 fixtures remain validation oracles; no production formula source is moved into generic EPB core.",
+  "monthlyMethodSpecialization": {
+    "parentMethod": "EN ISO 52016-1 monthly utilization-factor method",
+    "sharedKernel": "IVANCALC.Epb.Iso52016.Iso52016MonthlyBalanceKernel",
+    "nationalOwner": "ÖNORM B 8110-6-1:2025-10",
+    "heatingIntermittency": "B 8110-6-1 10.1.4: partial-heating/night-setback savings are not credited in useful heating need",
+    "coolingBalance": "EN ISO 52016-1 Eq. (101)-reconciled gains-minus-utilized-heat-transfer form",
+    "coolingNationalAdjustment": "B 8110-6-1 Eqs. (89)/(92) f_corr(tau), applied outside the ISO parent kernel",
+    "isoIntermittentCoolingReduction": "not additionally applied by the B 8110 monthly route; f_corr is not aliased to a_C,red",
+    "nationalPreprocessors": [
+      "B 8110-5 climate/use profiles",
+      "B 8110-6-1 zoning/transmission/ventilation/internal+solar gains/storage",
+      "reference/site climate branches"
+    ],
+    "longUnoccupiedIsoBranch": "not imported into AT2025; generic ISO facade remains fail-closed until Clause 6.6.11.5 is fully materialized"
+  },
+  "componentPolicy": "Do not expose separate full-weight ISO52016-Monthly and B8110-Monthly Grasshopper calculators. AT2025 remains one Complete Calculation component. A future generic public building-energy component shall select profile/time-basis and route to the shared monthly kernel or hourly engine without duplicating the monthly equations."
+}

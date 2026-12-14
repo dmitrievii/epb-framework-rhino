@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "3.0",
+  "release": "v0.6.0-alpha.11",
+  "integrationSurfaceClosed": true,
+  "coolingPeriodSection55Closed": true,
+  "partLoadCurveCatalogClosed": true,
+  "partLoadCurveCount": 14,
+  "partLoadBinCount": 10,
+  "fullSourceSurfaceClosed": true,
+  "validationVariantsRegistered": 4,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 4,
+  "validationFinalTargetSetsExpected": 8,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.11 closes the revised H 5058-1:2025 section 5.5 cooling-period kernel and all A-G/I-VII ten-bin part-load curves. Full H 5058-2 numerical acceptance remains fail-closed because four revised 2025 final target tables are not available in the current extraction and no .NET compiled execution has been run."
+}

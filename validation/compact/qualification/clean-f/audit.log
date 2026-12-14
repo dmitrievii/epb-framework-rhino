@@ -1,0 +1,72 @@
+{
+  "status": "PASS_PACKAGE_INTEGRITY",
+  "productVersion": "0.7.23-alpha.44",
+  "entries": 5322,
+  "manifest_verified": 5321,
+  "native_source_lock_verified": 2320,
+  "nativeRhino": "NOT_RUN"
+}
+{
+  "status": "PASS_DEFINED_D_STATIC_SCOPE",
+  "diagnostic_codes": 309,
+  "remaining_historical_direct_factory_codes": 0,
+  "ui_keys": 57,
+  "ui_sites": 181,
+  "removed_private_methods": 4,
+  "duplicate_report_aliases": 4,
+  "native_lock_records": 2320
+}
+{
+  "status": "PASS_DEFINED_D2_STATIC_SCOPE",
+  "ordinary_routes": [
+    "AustrianMonthly",
+    "AustrianMonthlyFromEpw",
+    "SiaMonthly",
+    "Iso13790",
+    "Iso52016"
+  ],
+  "ordinary_route_decisions": 1,
+  "redundant_host_ahu_guard_removed": 1,
+  "calculation_operators_removed": 0,
+  "inventory_kind": "lexical references including declarations; not whole-program reachability",
+  "retained": [
+    "native AT monthly",
+    "SIA canonical monthly",
+    "ISO13790",
+    "ISO52016",
+    "non-AT hourly aggregation for regression",
+    "research and reference comparison",
+    "owner validation and downstream H5050 settlement"
+  ],
+  "lexical_reference_sites": 98,
+  "native_lock_records": 2320
+}
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:12.72
+files=977 types=4014 public_api=18585 gh_guid_declarations=184 serialization_calls=1461 parse_errors=0
+files=977 types=3985 public_api=18482 gh_guid_declarations=184 serialization_calls=817 parse_errors=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.04
+5 historical token occurrences, 0 edited
+{
+  "status": "PASS_DEFINED_MIGRATION_SCOPE",
+  "campaign_complete": false,
+  "guid_preserved": 184,
+  "port_definitions_preserved": 876,
+  "numerical_baseline_files_preserved": 90,
+  "remaining_identifier_names": [
+    "ScrewSlideSingleStageV"
+  ],
+  "additional_R7C_F_types": [],
+  "historical_identifier_occurrences": 0,
+  "physical_term_occurrences": 5,
+  "native_runtime": "NOT_RUN"
+}

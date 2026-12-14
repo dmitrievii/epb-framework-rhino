@@ -1,0 +1,36 @@
+{
+  "stage": "Stage 7 — Integrated Physical Audit & Ownership Hardening",
+  "status": "PARTIAL_PHYSICAL_LEDGER_CLOSURE__NOT_FULL_EN15316_NORMATIVE_ACCEPTANCE",
+  "baseline": "IVANCALC_Eaw_EPB_EN15316_4_10_STAGE6G3R1_AUSTRIAN_WIND_HOURLY_DISPATCH_FULL_SOURCE.zip",
+  "baseline_sha256": "518a2578073b22460718c1aeebdefd332d6fd283e365f1d48bdda1025d2d16a5",
+  "baseline_files": 3041,
+  "new_tests": {
+    "Stage7": "26/26 PASS",
+    "Stage6C7": "37/37 PASS",
+    "Stage6C9": "31/31 PASS",
+    "Stage6G3R1": "34/34 PASS",
+    "Stage6G3": "29/29 PASS",
+    "Stage6G2": "419/419 PASS",
+    "Stage6F2": "749/749 PASS",
+    "Stage6F4R3": "18/18 PASS"
+  },
+  "monolithic_stub": {
+    "build": "0 errors 0 warnings",
+    "coldload": "PASS",
+    "gh_components": 135,
+    "source_types": 2391,
+    "external_ivancalc_dlls": 0
+  },
+  "outstanding": [
+    "mixed-service H5056 source carrier allocation",
+    "wind national H5050 credit",
+    "authenticated PV/CHP device lineage",
+    "EN15316-3 cross-zone feedback",
+    "real Windows Rhino 8 acceptance",
+    "whole-system source audit",
+    "independent complete-year measured verification"
+  ],
+  "national_H5050_changed": false,
+  "rhino8_native_tested": false,
+  "audit": "reports/stage7/EN15316_STAGE7_INTEGRATED_PHYSICAL_AUDIT.md"
+}

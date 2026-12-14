@@ -1,0 +1,1 @@
+WP014-R1 DAYLIGHT CLOSED LOOP PASS=38; shade=201.25lx; no-dim=1; dim=0.598; staged=0.5

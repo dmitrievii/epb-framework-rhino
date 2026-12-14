@@ -1,0 +1,20 @@
+{
+  "package_version": "v0.60_hourly_energy_need_postprocessing_clause_6_5_4_2_6_5_15",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.4.2 and 6.5.15",
+  "scope": "Postprocess controlled hourly sensible heating/cooling load outputs into hourly, monthly, and annual sensible energy needs.",
+  "implemented_items": [
+    "explicit W to kWh conversion using caller-supplied time_interval_h",
+    "signed combined load split into heating and cooling magnitudes",
+    "monthly aggregation by explicit month_index_series",
+    "annual sensible heating and cooling energy-need totals",
+    "runner-facing JSON/Markdown report output"
+  ],
+  "release_gates": [
+    "Clause 7.2 verification cases are still not runnable in this release.",
+    "No BESTEST-style tolerance policy is claimed in this release.",
+    "Latent/moisture load integration remains separate from sensible energy-need postprocessing."
+  ],
+  "copyright_note": "Metadata only; no copyrighted formula/table body is reproduced."
+}

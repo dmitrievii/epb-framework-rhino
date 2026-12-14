@@ -1,0 +1,5 @@
+element_family,state_extension_number,table18_dimension_id,extension_description,slat_angle_deg,source_reference,notes
+external_or_integrated_roller_or_chromogenic,1,primary,no secondary state variation,,Annex C text after Table C.1,"For shutters, roller blinds and chromogenic glazings, no secondary states are used."
+external_or_integrated_venetian,1,secondary_option_1,slats open,0,Annex C text after Table C.1,"External or integrated venetian-blind scenario; internal manual exception is outside Tables C.3 and C.5."
+external_or_integrated_venetian,2,secondary_option_1,slats half open,45,Annex C text after Table C.1,"External or integrated venetian-blind scenario; internal manual exception is outside Tables C.3 and C.5."
+external_or_integrated_venetian,3,secondary_option_1,slats closed,80,Annex C text after Table C.1,"State-extension number used by Annex C Tables C.3 and C.5."

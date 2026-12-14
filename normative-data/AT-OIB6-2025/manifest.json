@@ -1,0 +1,101 @@
+{
+  "profileId": "AT-OIB6-2025-ONORM-2025-10",
+  "schemaVersion": "1.5.0",
+  "release": "v0.4.0-beta.4",
+  "documents": [
+    {
+      "id": "OIB_RL6_2025_PACKAGE",
+      "edition": "2025-09",
+      "sha256": "e36272d382ca16e6308ec7a59106a3ac65a02c96394c5997af4efe1d7176604f"
+    },
+    {
+      "id": "ONORM_B_8110_5_2025_10",
+      "edition": "2025-10-15",
+      "sha256": "5ecde4bbcde35cdb6c65b27c4bef73b0ffd2c7f83ccc8af5c787df0e28d0bb10"
+    },
+    {
+      "id": "ONORM_B_8110_6_1_2025_10",
+      "edition": "2025-10-15",
+      "sha256": "2393c63d1a1914c88f89352ff70fb1da5f4c5fe2373e633f92f9291fc0260dcf"
+    },
+    {
+      "id": "ONORM_B_8110_6_2_2025_10",
+      "edition": "2025-10-15",
+      "sha256": "efb7a36edcdd7f6692270166dcd6b3754fb8e73e1db3d5a059eec1de4df4b6de"
+    }
+  ],
+  "sourceWorkbooks": [
+    {
+      "id": "OIB_NAT_2008_1",
+      "fileName": "excel-tool_normaussentemperatur_2008-1.xls",
+      "sha256": "6b1df5e219f58f29099eb9b10948997044272ae6cf7ab9f7f8228a68f021c85e"
+    },
+    {
+      "id": "OIB_NAT_T13_2009_1",
+      "fileName": "excel-tool-zur-berechnung-der-aussentemperatur-mit-einer-durchschnittlichen-ueberschreitungshaeufigkeit-von-13-tagen_2009-1.xls",
+      "sha256": "901a9f99880ab2a79b0e7e267b06974613fa53a7f7bb8cd4fec56c75b4b27775"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "OIB_LOCATION_CLIMATE_INDEX_NAT_AND_T13",
+      "fileName": "location-climate-index.json",
+      "runtimeStatus": "CompiledSourceReconstructionCandidate",
+      "sha256": "96ff1bb281fc3567aa5865e5f867433bb9decc9f42f5168946e4375411f4608a"
+    },
+    {
+      "id": "B8110_5_REFERENCE_CLIMATE_2025",
+      "fileName": "reference-climate.json",
+      "runtimeStatus": "CompiledValidated",
+      "sha256": "27bd040022931198cf5d57a6d2e77b283cfc9a7087337302572cd38643e360c7"
+    },
+    {
+      "id": "B8110_5_TEMPERATURE_REGRESSION_2025",
+      "fileName": "temperature-regression-coefficients.json",
+      "runtimeStatus": "CompiledValidated",
+      "sha256": "3247cf10c66933fa1308bc24df9c1283a69de76b77ca0484e5f6257edd4c7288"
+    },
+    {
+      "id": "B8110_5_SEMI_SYNTHETIC_CLIMATE_AMPLITUDES_2025",
+      "fileName": "semi-synthetic-climate-amplitudes.json",
+      "runtimeStatus": "CompiledValidated",
+      "sha256": "d7f8a6575e1d7bd8dc7cc324e1cf356cac2ce493b0aa7b3a15c47045ce4d9f5e"
+    },
+    {
+      "id": "B8110_5_GLOBAL_IRRADIATION_REGRESSION_2025",
+      "fileName": "global-irradiation-regression-coefficients.json",
+      "runtimeStatus": "CompiledValidated",
+      "sha256": "9dde99500d9bfae2255774a04acf6f887988e1e3004504efff33ed2469b176a9"
+    },
+    {
+      "id": "B8110_5_TRANSPOSITION_FACTORS_2025",
+      "fileName": "transposition-factors.json",
+      "runtimeStatus": "CompiledValidated",
+      "sha256": "f49f3ad4facaa2cc490fc7d00b891f8700e6561a7fee7e064333d857790509e7"
+    },
+    {
+      "id": "B8110_5_USAGE_PROFILES_2025",
+      "fileName": "usage_profiles_b8110_5_2025.json",
+      "runtimeStatus": "ServiceValidated",
+      "sha256": "d58d4155fe7daaab047924557b80393e05d6e576fe441a6eef1d5be55c545c09"
+    },
+    {
+      "id": "B8110_6_1_SELECTED_DEFAULTS_2025",
+      "fileName": "b8110_6_1_selected_defaults.json",
+      "runtimeStatus": "RetainedValidated",
+      "sha256": "d753998aa6ec95991c5de7bda188fdc550db3069307bf47b463c24d84ee1aa02"
+    },
+    {
+      "id": "B8110_6_1_SOLAR_FACTORS_2025",
+      "fileName": "b8110-6-1-solar-factors.json",
+      "runtimeStatus": "StaticAuditValidated",
+      "sha256": "2ec8ad2bee45887593e9ce84a03128ef227fda92ac5fc6f460006be2f1f2ff1a"
+    }
+  ],
+  "equationTranscription": {
+    "count": 116,
+    "csv": "specification/equation_transcription.csv",
+    "embeddedResource": "equation-specification.json",
+    "status": "Complete"
+  }
+}

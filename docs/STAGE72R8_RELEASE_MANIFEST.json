@@ -1,0 +1,43 @@
+{
+  "stage": "7.2R8",
+  "date": "2026-11-01",
+  "baseline": "Stage72R7",
+  "classification": "PARTIAL SOURCE-VALIDATED — PRODUCTION H5050 CLOSURE HOLD",
+  "normative_strategy": "ONE EN15316+ÖNORM H505x effective engine; no parallel ledgers",
+  "root_scripts": [
+    "build.bat",
+    "install.bat"
+  ],
+  "new_sources": [
+    "src/IVANCALC.Eaw.Orchestration/Stage72R8NativeHourlyHydraulicSolver.cs",
+    "tests/IVANCALC.Eaw.Stage72R8.NativeHourlyHydraulicSolver.Tests/Program.cs"
+  ],
+  "applies_to": "explicit calibrated quadratic network + constant deltaT + full-hour variable speed only",
+  "native_hourly_shared_circuits_automatically_supplied_by_ordinary_GH_Calculate": false,
+  "native_thermal_feedback_auto_injected": false,
+  "native_H5050_electric_components_verified_for_all_devices": false,
+  "independent_national_numerical_validation": false,
+  "source_generated_native_hourly_hydraulics_when_complete_input_provided": true,
+  "tests": {
+    "R8": "18/18 PASS",
+    "R7": "23/23 PASS",
+    "R6": "27/27 PASS",
+    "R5": "33/33 PASS",
+    "R4": "21/21 PASS",
+    "R3": "1357/1357 PASS",
+    "R2": "398/398 PASS",
+    "SharedThermal": "22/22 PASS",
+    "Stage7Integrated": "26/26 PASS",
+    "EN15316Part3": "28/28 PASS",
+    "H5057H5058": "105/105 PASS",
+    "EN15316Part5Stage6C9": "31/31 PASS"
+  },
+  "grasshopper_initial_stub_build": "0 errors, 0 warnings",
+  "grasshopper_initial_coldload": "PASS, 135 GH components, 2434 source-defined types, 0 external IVANCALC DLL",
+  "grasshopper_final_rebuild": "PASS from clean ZIP, strict stub, 0 errors 0 warnings",
+  "windows_Rhino8": "NOT TESTED",
+  "status": "PARTIAL — HOLD",
+  "grasshopper_final_clean_coldload": "PASS 135 GH components, 2434 source-defined types, 0 external IVANCALC DLL",
+  "clean_zip_R8_tests": "18/18 PASS",
+  "clean_build_dependency_mode": "offline NuGet, .NET SDK 8.0.423"
+}

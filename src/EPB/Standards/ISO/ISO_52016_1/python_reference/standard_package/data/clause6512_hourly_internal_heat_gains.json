@@ -1,0 +1,44 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.12",
+  "title": "Internal heat gains",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_64",
+      "equation": "64",
+      "function": "overall_internal_heat_gains_without_unconditioned_zones_64_w",
+      "short_description": "Overall hourly internal heat gains into a thermally conditioned zone without adjacent internal thermally unconditioned-zone gain attribution.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_65",
+      "equation": "65",
+      "function": "overall_internal_heat_gains_with_unconditioned_zones_65_w",
+      "short_description": "Overall hourly internal heat gains into a thermally conditioned zone including explicit attributed gains from adjacent internal thermally unconditioned zones.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_66",
+      "equation": "66",
+      "function": "direct_internal_heat_gain_sources_66_w",
+      "short_description": "Direct hourly internal heat gains from occupants, appliances, lighting, water systems, HVAC, and processes/goods specific heat-flow rates multiplied by useful floor area.",
+      "status": "implemented"
+    }
+  ],
+  "input_dependency_metadata": {
+    "table_18": "Hourly internal heat-gain and recoverable-loss input fields are inventoried as Table 18 metadata in data/materials_and_boundary_conditions_tables_13_19.json.",
+    "external_epb_modules": ["M1-6", "M9-1", "M3-1", "M4-1", "M5-1", "M8-1"],
+    "dependency_status": "external input values remain explicit; external EPB modules are not implemented in this package version"
+  },
+  "unit_convention": {
+    "specific_heat_flow": "W/m²",
+    "useful_floor_area": "m²",
+    "heat_flow_result": "W"
+  },
+  "sign_convention": {
+    "positive": "heat added to the zone",
+    "negative": "cold source or heat extraction"
+  },
+  "copyright_note": "This metadata contains only short descriptions, identifiers, and traceability information; it does not reproduce the standard text."
+}

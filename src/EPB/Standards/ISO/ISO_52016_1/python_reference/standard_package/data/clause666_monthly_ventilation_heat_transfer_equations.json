@@ -1,0 +1,33 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.6",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_113",
+      "equation": "113",
+      "description": "Monthly heat transfer by ventilation for heating/cooling",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_114",
+      "equation": "114",
+      "description": "Method A overall ventilation heat-transfer coefficient",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_115",
+      "equation": "115",
+      "description": "Ventilation temperature adjustment factor",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_116",
+      "equation": "116",
+      "description": "Ventilation factor from adjacent unconditioned zone equals b_ztu",
+      "status": "implemented"
+    }
+  ],
+  "unit_note": "Equation (113) is reported as kWh. The implementation uses explicit W*h-to-kWh conversion because the coefficient is W/K and duration is hours.",
+  "method_b_status": "external_reference_required"
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Annex F auxiliary smoke case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "annex_f_auxiliary_smoke"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "motor_power_w",
+        "controller_power_w",
+        "control_mode_code"
+      ],
+      "properties": {
+        "motor_power_w": {
+          "type": "number"
+        },
+        "controller_power_w": {
+          "type": "number"
+        },
+        "control_mode_code": {
+          "enum": [
+            "on_off",
+            "three_or_more_steps",
+            "continuous"
+          ]
+        }
+      }
+    }
+  }
+}

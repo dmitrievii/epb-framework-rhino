@@ -1,0 +1,27 @@
+table,clause,description,stage6e1_status,runtime_policy,source
+Table 1,1,Modular position,no_code_explanatory,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table 2,4,Symbols and units,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table 3,4,Subscripts,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table 4,5.2,"Output indicators fP, fCO2, RER, WHR, CHR",implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.1,A.2,References to M1-7 and M3-6,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.2,A.3,Heat weighting factors,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.3,A.3,Fuel weighting factors,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.4,A.3,Electricity weighting factors,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.5,A.3,Renewable/waste ratios for multi-output sources,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.6,A.4,Distribution system combination conditions,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.7,A.4,Distribution network subdivision conditions,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.8,A.4,District network losses and auxiliaries,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.9,A.5,Reference efficiency for CHP,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.10,A.5,External reference electric / thermal efficiency,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table A.11,A.6,CHP weighting-factor method selection,implemented_as_validation_reference,No numerical execution in Stage 6E.1,BS EN 15316-4-5:2017
+Table B.1,B.2,References to M1-7 and M3-6,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.2,B.3,Heat weighting factors,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.3,B.3,Fuel weighting factors,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.4,B.3,Electricity weighting factors,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.5,B.3,Renewable/waste ratios for multi-output sources,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.6,B.4,Distribution system combination conditions,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.7,B.4,Distribution network subdivision conditions,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.8,B.4,District network losses and auxiliaries,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.9,B.5,Reference efficiency for CHP,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.10,B.5,External reference electric / thermal efficiency,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017
+Table B.11,B.6,CHP weighting-factor method selection,implemented_as_data_reference_only,Annex B informative; explicit user selection and provenance only; not auto-populated,BS EN 15316-4-5:2017

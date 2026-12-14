@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "profile": "AT2025-Reconciled-Interpretation-Profile/1.1-phase1",
+  "contracts": [
+    {
+      "id": "P1-C01",
+      "source": "B 8110-5",
+      "target": "B 8110-6-1/H5050/H5056/H5057/H5059",
+      "quantity": "usage time",
+      "energyLevel": null,
+      "policy": "AT25-X-001",
+      "status": "IMPLEMENTED",
+      "rule": "t = monthly usage days × daily usage hours; calendar hours audit-only"
+    },
+    {
+      "id": "P1-C02",
+      "source": "B 8110-5",
+      "target": "H 5050-1 Eq.9",
+      "quantity": "nL,Ref + standardized reference volume",
+      "energyLevel": null,
+      "policy": "AT25-X-002",
+      "status": "IMPLEMENTED",
+      "rule": "WG_3_9 for BGF<=1000 else WG_10_PLUS; 2025 nL,Ref=0.38 1/h; VRef=BGF×2.6×0.8"
+    },
+    {
+      "id": "P1-C03",
+      "source": "H 5056-1",
+      "target": "H 5057-1",
+      "quantity": "dHeiz",
+      "energyLevel": null,
+      "policy": "AT25-X-003",
+      "status": "IMPLEMENTED",
+      "rule": "dHeiz=d in a materialized heating month; fH remains a separate Eq.60-63 quantity"
+    },
+    {
+      "id": "P1-C04",
+      "source": "H 5057-1",
+      "target": "H 5056-1",
+      "quantity": "QH,RLT",
+      "energyLevel": "USEFUL",
+      "policy": "AT25-X-004",
+      "status": "TYPED_BOUNDARY_ONLY",
+      "rule": "QH,RLT,SO remains useful air-heating energy; H5056 Eq.178 maps Qlh=QH,RLT,SO. It is not added to B8110 room-heating demand; exact H5056 §11 air-heating losses are deferred."
+    },
+    {
+      "id": "P1-C05",
+      "source": "H 5057-1",
+      "target": "H 5056-1",
+      "quantity": "QLF,h",
+      "energyLevel": "AUX_ELECTRICITY",
+      "policy": "AT25-X-004",
+      "status": "IMPLEMENTED",
+      "rule": "H5056 Eq.244 maps QLF,h to heating auxiliary electricity; it contributes to Qges,HE/QHEB/QHTEB while remaining AUX_ELECTRICITY, never useful heat."
+    },
+    {
+      "id": "P1-C06",
+      "source": "H 5057-1",
+      "target": "H 5056-1",
+      "quantity": "QSt,RLT",
+      "energyLevel": "USEFUL",
+      "policy": "AT25-X-004",
+      "status": "PARTIAL_FAIL_VISIBLE",
+      "rule": "energy level resolved as useful; final-energy conversion/Eq.258 airflow basis remains open (AT25-H56-006)"
+    },
+    {
+      "id": "P1-C07",
+      "source": "H 5057-1",
+      "target": "H 5058-1",
+      "quantity": "QC,RLT,SO",
+      "energyLevel": "USEFUL",
+      "policy": "AT25-H58-004",
+      "status": "TYPED_BOUNDARY_ONLY",
+      "rule": "typed useful-cooling transfer exists; H5058 formula reconstruction deferred"
+    },
+    {
+      "id": "P1-C08",
+      "source": "H 5050-1",
+      "target": "H 5050 scenario orchestration",
+      "quantity": "real/reference/allowable × RK/SK state identity",
+      "energyLevel": null,
+      "policy": "AT2025 state identity",
+      "status": "IMPLEMENTED",
+      "rule": "scenario climate/transmission/ventilation state is explicit and independent of list position; Ref/zul gain-state identities carry GainStateSourceResolved=false with AT25-H50-001/002 rather than silently choosing one conflicting source variable family"
+    },
+    {
+      "id": "P1-C09",
+      "source": "AT2025 immutable Part-2 corpus",
+      "target": "production src",
+      "quantity": "oracle isolation",
+      "energyLevel": null,
+      "policy": "AT25-VAL-002",
+      "status": "IMPLEMENTED_STATIC_GATE",
+      "rule": "production sources may not reference immutable oracle files/targets"
+    }
+  ]
+}

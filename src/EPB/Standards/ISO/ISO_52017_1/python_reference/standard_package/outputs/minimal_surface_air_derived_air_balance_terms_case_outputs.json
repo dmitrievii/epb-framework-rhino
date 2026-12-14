@@ -1,0 +1,133 @@
+{
+  "case_id": "minimal_surface_air_derived_air_balance_terms_case",
+  "model": "surface_air_derived_air_balance_terms_builder_demo",
+  "status": "completed_surface_air_derived_air_balance_terms_builder_demo",
+  "outputs": {
+    "derived_air_terms": {
+      "known_heat_flow_to_air_w": 980.0,
+      "additional_air_temperature_coefficient_w_k": -49.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "components": {
+        "ventilation_terms": [
+          {
+            "known_heat_flow_to_air_w": 500.0,
+            "air_temperature_coefficient_w_k": -50.0,
+            "heat_flow_at_reference_w": -500.0,
+            "source_audit_id": "EQ-52017-032",
+            "notes": [
+              "Formula (32) expanded into H_V*theta_sup_a - H_V*theta_int_a for Formula (3) assembly."
+            ]
+          }
+        ],
+        "thermal_bridge_terms": [
+          {
+            "known_heat_flow_to_air_w": -0.0,
+            "air_temperature_coefficient_w_k": 1.0,
+            "heat_flow_at_reference_w": 20.0,
+            "source_audit_id": "EQ-52017-017;EQ-52017-018",
+            "notes": [
+              "Formulae (17)-(18) expanded as H_tb*theta_int_a - H_tb*theta_e_a for Formula (3) assembly."
+            ]
+          }
+        ],
+        "convective_internal_gain_w": 300.0,
+        "solar_to_air_heat_flow_w": 100.0,
+        "ventilated_air_layer_heat_flow_w": 0.0,
+        "convective_sensible_load_w": 80.0,
+        "air_capacity_heat_flow_w": 0.0
+      },
+      "notes": [
+        "Formula (3) air terms derived before calling the generic surface-air coefficient builder.",
+        "Application-specific quantities such as airflow rates, gain schedules and load split are explicit inputs.",
+        "The aggregate known and linear air terms are selected to produce a transparent 20 degC solved state."
+      ]
+    },
+    "derived_air_balance_input": {
+      "known_heat_flow_to_air_w": 980.0,
+      "additional_air_temperature_coefficient_w_k": -49.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "Derived by standard_core.air_balance_terms from Formula (3) component terms."
+    },
+    "system": {
+      "number_of_internal_surfaces": 2,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_is_2_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          3.0,
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          2.0,
+          -2.0
+        ],
+        [
+          30.0,
+          30.0,
+          -109.0
+        ]
+      ],
+      "known_terms": [
+        -0.0,
+        -0.0,
+        -980.0
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Simple surface-air coupling row for v0.12 derived-air-terms demonstration.",
+        "Second simple surface-air coupling row for v0.12 derived-air-terms demonstration.",
+        "Derived by standard_core.air_balance_terms from Formula (3) component terms."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "derived_air_notes": [
+      "Derived Formula (3) air terms were passed to the Formula (10) surface-air coefficient builder."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_is_2_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      20.0,
+      20.0,
+      20.0
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 20.0,
+      "theta_is_2_c": 20.0,
+      "theta_int_a_c": 20.0
+    },
+    "residuals": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_abs_residual": 0.0,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_derived_air_balance_terms_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_derived_air_balance_terms_case_outputs.json"
+  }
+}

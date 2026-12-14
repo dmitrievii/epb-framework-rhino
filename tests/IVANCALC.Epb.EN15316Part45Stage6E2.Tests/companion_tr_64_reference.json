@@ -1,0 +1,1157 @@
+{
+  "source": "PD CEN/TR 15316-6-8:2017",
+  "cases": [
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B1-FPNREN",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.1, Tables B.1-B.2, printed pp.27-28",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.1",
+      "calculated_value": 1.344,
+      "reference_value": 1.344,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); external carrier factors supplied by the TR input table."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B1-FPTOT",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.1, Tables B.1-B.2, printed pp.27-28",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.1",
+      "calculated_value": 1.3460869565217393,
+      "reference_value": 1.346,
+      "unit": "dimensionless",
+      "absolute_error": 8.695652173917878e-05,
+      "relative_error": 6.46036565669976e-05,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); external carrier factors supplied by the TR input table."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B1-FCO2",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.1, Tables B.1-B.2, printed pp.27-28",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.1",
+      "calculated_value": 0.09722086956521737,
+      "reference_value": 0.097,
+      "unit": "kg/MJ",
+      "absolute_error": 0.00022086956521737144,
+      "relative_error": 0.0022770058269832106,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) applied to emission factors, as shown in Table B.2."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B2-FPNREN",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.2, Tables B.3-B.4, printed pp.29-30",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.2",
+      "calculated_value": 0.9415019733333333,
+      "reference_value": 0.94,
+      "unit": "dimensionless",
+      "absolute_error": 0.0015019733333333507,
+      "relative_error": 0.0015978439716312243,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (2); oil volume is converted exactly as shown in the TR before applying the exported-electricity bonus."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B2-FCO2",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.2, Tables B.3-B.4, printed pp.29-30",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.2",
+      "calculated_value": 194.49142933333331,
+      "reference_value": 194.0,
+      "unit": "g/kWh",
+      "absolute_error": 0.49142933333331484,
+      "relative_error": 0.002533140893470695,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 0
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (2) with emission coefficients and exported-electricity bonus."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B3A-FPNREN",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.3, Tables B.5-B.8, printed pp.31-32",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.3",
+      "calculated_value": 0.9892,
+      "reference_value": 0.99,
+      "unit": "dimensionless",
+      "absolute_error": 0.0008000000000000229,
+      "relative_error": 0.0008080808080808313,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); weighting factors are explicit inputs from the companion TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B3A-FPTOT",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.3, Tables B.5-B.8, printed pp.31-32",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.3",
+      "calculated_value": 4.76,
+      "reference_value": 4.76,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); weighting factors are explicit inputs from the companion TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B3A-FCO2",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.3, Tables B.5-B.8, printed pp.31-32",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.3",
+      "calculated_value": 0.05341799999999999,
+      "reference_value": 0.053,
+      "unit": "kg/MJ",
+      "absolute_error": 0.00041799999999999476,
+      "relative_error": 0.00788679245283009,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); weighting factors are explicit inputs from the companion TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B3B-FPNREN",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.3, Tables B.5-B.8, printed pp.31-32",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.3",
+      "calculated_value": 1.04,
+      "reference_value": 1.04,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); weighting factors are explicit inputs from the companion TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B3B-FPTOT",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.3, Tables B.5-B.8, printed pp.31-32",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.3",
+      "calculated_value": 3.6399999999999997,
+      "reference_value": 3.64,
+      "unit": "dimensionless",
+      "absolute_error": 4.440892098500626e-16,
+      "relative_error": 1.2200253017858862e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1); weighting factors are explicit inputs from the companion TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B4-ETA-CHP-TOT",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.4, Tables B.9-B.10, printed pp.32-33",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.4",
+      "calculated_value": 0.5182186234817814,
+      "reference_value": 0.52,
+      "unit": "dimensionless",
+      "absolute_error": 0.0017813765182186359,
+      "relative_error": 0.0034257240734973764,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (5)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B4-EEL-CM",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.4, Tables B.9-B.10, printed pp.32-33",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.4",
+      "calculated_value": 3.402,
+      "reference_value": 3.402,
+      "unit": "PJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (6)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B4-EEL-NCM",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.4, Tables B.9-B.10, printed pp.32-33",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.4",
+      "calculated_value": 16.798,
+      "reference_value": 16.798,
+      "unit": "PJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (7)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B4-EIN-CM",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.4, Tables B.9-B.10, printed pp.32-33",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.4",
+      "calculated_value": 9.404761904761905,
+      "reference_value": 9.4,
+      "unit": "PJ",
+      "absolute_error": 0.004761904761904745,
+      "relative_error": 0.0005065856129685899,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (8)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-BONUS-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": -0.7,
+      "reference_value": -0.7,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (2), raw calculated value before any separate non-negative default convention."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-BONUS-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.2999999999999998,
+      "reference_value": 1.3,
+      "unit": "dimensionless",
+      "absolute_error": 2.220446049250313e-16,
+      "relative_error": 1.7080354225002407e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (2)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-PLS-DELTA-EEL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.15000000000000002,
+      "reference_value": 0.15,
+      "unit": "TJ",
+      "absolute_error": 2.7755575615628914e-17,
+      "relative_error": 1.8503717077085943e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (9)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-PLS-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.37500000000000006,
+      "reference_value": 0.375,
+      "unit": "dimensionless",
+      "absolute_error": 5.551115123125783e-17,
+      "relative_error": 1.4802973661668753e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Power-loss-simple term integrated in Formula (1)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-PLS-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.37500000000000006,
+      "reference_value": 0.375,
+      "unit": "dimensionless",
+      "absolute_error": 5.551115123125783e-17,
+      "relative_error": 1.4802973661668753e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Power-loss-simple term integrated in Formula (1)."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-ALPHA-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.20000000000000004,
+      "reference_value": 0.2,
+      "unit": "dimensionless",
+      "absolute_error": 2.7755575615628914e-17,
+      "relative_error": 1.3877787807814457e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Allocation factor equation; compared at the precision printed in the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-EIN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.4,
+      "reference_value": 0.4,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (10) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.16000000000000003,
+      "reference_value": 0.16,
+      "unit": "dimensionless",
+      "absolute_error": 2.7755575615628914e-17,
+      "relative_error": 1.734723475976807e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.5599999999999999,
+      "reference_value": 0.56,
+      "unit": "dimensionless",
+      "absolute_error": 1.1102230246251565e-16,
+      "relative_error": 1.982541115402065e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-EIN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.6,
+      "reference_value": 1.6,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (11) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-FPNREN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.0666666666666669,
+      "reference_value": 1.07,
+      "unit": "dimensionless",
+      "absolute_error": 0.0033333333333331883,
+      "relative_error": 0.0031152647975076523,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-FPTOT-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 3.733333333333333,
+      "reference_value": 3.73,
+      "unit": "dimensionless",
+      "absolute_error": 0.0033333333333329662,
+      "relative_error": 0.0008936550491509292,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-ALPHA-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.25106082036775107,
+      "reference_value": 0.25,
+      "unit": "dimensionless",
+      "absolute_error": 0.0010608203677510697,
+      "relative_error": 0.004243281471004279,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Allocation factor equation; compared at the precision printed in the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-EIN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.5,
+      "reference_value": 0.5,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (10) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.2,
+      "reference_value": 0.2,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.7,
+      "reference_value": 0.7,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-EIN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.5,
+      "reference_value": 1.5,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (11) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-FPNREN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.0000000000000002,
+      "reference_value": 1.0,
+      "unit": "dimensionless",
+      "absolute_error": 2.220446049250313e-16,
+      "relative_error": 2.220446049250313e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 0
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-CARNOT-FPTOT-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 3.4999999999999996,
+      "reference_value": 3.5,
+      "unit": "dimensionless",
+      "absolute_error": 4.440892098500626e-16,
+      "relative_error": 1.2688263138573217e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-ALPHA-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.4255319148936171,
+      "reference_value": 0.43,
+      "unit": "dimensionless",
+      "absolute_error": 0.004468085106382913,
+      "relative_error": 0.010390895596239333,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Allocation factor equation; compared at the precision printed in the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-EIN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.86,
+      "reference_value": 0.86,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (10) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.34400000000000003,
+      "reference_value": 0.34,
+      "unit": "dimensionless",
+      "absolute_error": 0.0040000000000000036,
+      "relative_error": 0.011764705882352951,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.204,
+      "reference_value": 1.2,
+      "unit": "dimensionless",
+      "absolute_error": 0.0040000000000000036,
+      "relative_error": 0.0033333333333333366,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-EIN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.1400000000000001,
+      "reference_value": 1.14,
+      "unit": "TJ",
+      "absolute_error": 2.220446049250313e-16,
+      "relative_error": 1.9477596923248362e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (11) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-FPNREN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.7600000000000001,
+      "reference_value": 0.76,
+      "unit": "dimensionless",
+      "absolute_error": 1.1102230246251565e-16,
+      "relative_error": 1.4608197692436271e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-ALT-PROD-FPTOT-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 2.66,
+      "reference_value": 2.66,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-ALPHA-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.2500000000000001,
+      "reference_value": 0.25,
+      "unit": "dimensionless",
+      "absolute_error": 1.1102230246251565e-16,
+      "relative_error": 4.440892098500626e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Allocation factor equation; compared at the precision printed in the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-EIN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.5,
+      "reference_value": 0.5,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (10) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.2,
+      "reference_value": 0.2,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.7,
+      "reference_value": 0.7,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-EIN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.5,
+      "reference_value": 1.5,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (11) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-FPNREN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.0000000000000002,
+      "reference_value": 1.0,
+      "unit": "dimensionless",
+      "absolute_error": 2.220446049250313e-16,
+      "relative_error": 2.220446049250313e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 0
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-RESIDUAL-FPTOT-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 3.4999999999999996,
+      "reference_value": 3.5,
+      "unit": "dimensionless",
+      "absolute_error": 4.440892098500626e-16,
+      "relative_error": 1.2688263138573217e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 1
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-ALPHA-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.18750000000000003,
+      "reference_value": 0.19,
+      "unit": "dimensionless",
+      "absolute_error": 0.0024999999999999745,
+      "relative_error": 0.013157894736841971,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Allocation factor equation; compared at the precision printed in the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-EIN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.38,
+      "reference_value": 0.38,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (10) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-FPNREN-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.15200000000000002,
+      "reference_value": 0.15,
+      "unit": "dimensionless",
+      "absolute_error": 0.0020000000000000295,
+      "relative_error": 0.01333333333333353,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-FPTOT-T",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 0.5319999999999999,
+      "reference_value": 0.53,
+      "unit": "dimensionless",
+      "absolute_error": 0.0019999999999998908,
+      "relative_error": 0.003773584905660171,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) using the displayed intermediate allocation from the TR."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-EIN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.62,
+      "reference_value": 1.62,
+      "unit": "TJ",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Downstream Formula (11) using the TR's displayed rounded alpha_T."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-FPNREN-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 1.0800000000000003,
+      "reference_value": 1.08,
+      "unit": "dimensionless",
+      "absolute_error": 2.220446049250313e-16,
+      "relative_error": 2.05596856412066e-16,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B5-POWER-LOSS-REF-FPTOT-EL",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.5, Tables B.11-B.12, printed pp.34-37",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.5",
+      "calculated_value": 3.78,
+      "reference_value": 3.78,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formula (1) for electricity using the displayed intermediate allocation."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B6-RER-MIG",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.6, Table B.13, printed pp.37-39",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.6",
+      "calculated_value": 0.3857142857142858,
+      "reference_value": 0.39,
+      "unit": "dimensionless",
+      "absolute_error": 0.004285714285714226,
+      "relative_error": 0.010989010989010835,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formulae (18)-(21); source ratios/factors are explicit fixture inputs."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B6-RER-DH",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.6, Table B.13, printed pp.37-39",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.6",
+      "calculated_value": 0.4125051759834369,
+      "reference_value": 0.41,
+      "unit": "dimensionless",
+      "absolute_error": 0.0025051759834369136,
+      "relative_error": 0.006110185325455887,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formulae (18)-(21); source ratios/factors are explicit fixture inputs."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B6-WHR-MIG",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.6, Table B.13, printed pp.37-39",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.6",
+      "calculated_value": 0.4285714285714286,
+      "reference_value": 0.43,
+      "unit": "dimensionless",
+      "absolute_error": 0.0014285714285713902,
+      "relative_error": 0.0033222591362125353,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formulae (18)-(21); source ratios/factors are explicit fixture inputs."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B6-WHR-DH",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.6, Table B.13, printed pp.37-39",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.6",
+      "calculated_value": 0.529192546583851,
+      "reference_value": 0.53,
+      "unit": "dimensionless",
+      "absolute_error": 0.0008074534161490732,
+      "relative_error": 0.0015234970116020249,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Formulae (18)-(21); source ratios/factors are explicit fixture inputs."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-FPNREN",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 0.7152631578947368,
+      "reference_value": 0.715,
+      "unit": "dimensionless",
+      "absolute_error": 0.000263157894736854,
+      "relative_error": 0.0003680529996319637,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Replayed from Table B.15 using the corresponding EN 15316-4-5 equation kernel."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-FPTOT",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 1.0657894736842106,
+      "reference_value": 1.066,
+      "unit": "dimensionless",
+      "absolute_error": 0.0002105263157894388,
+      "relative_error": 0.000197491853461012,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Replayed from Table B.15 using the corresponding EN 15316-4-5 equation kernel."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-FCO2",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 0.0519,
+      "reference_value": 0.052,
+      "unit": "kg/MJ",
+      "absolute_error": 9.999999999999593e-05,
+      "relative_error": 0.001923076923076845,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 3
+      },
+      "pass_fail": "PASS",
+      "comments": "Replayed from Table B.15 using the corresponding EN 15316-4-5 equation kernel."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-RER",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 0.32400000000000007,
+      "reference_value": 0.32,
+      "unit": "dimensionless",
+      "absolute_error": 0.004000000000000059,
+      "relative_error": 0.012500000000000185,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Replayed from Table B.15 using the corresponding EN 15316-4-5 equation kernel."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-CHR",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 0.34,
+      "reference_value": 0.34,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": 0.0,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 2
+      },
+      "pass_fail": "PASS",
+      "comments": "Replayed from Table B.15 using the corresponding EN 15316-4-5 equation kernel."
+    },
+    {
+      "validation_case_id": "CEN-TR-15316-6-8-B7-WHR",
+      "standard_reference": "CEN/TR 15316-6-8:2017 Annex B.7, Tables B.14-B.15, printed pp.39-42",
+      "input_file": "data/cen_tr_15316_6_8_validation_source.json#B.7",
+      "calculated_value": 0.0,
+      "reference_value": 0.0,
+      "unit": "dimensionless",
+      "absolute_error": 0.0,
+      "relative_error": null,
+      "tolerance": {
+        "source_specified_numeric_tolerance": null,
+        "source_specified": false,
+        "comparison_rule": "ROUND_HALF_UP to the decimal precision printed for the reference value",
+        "reference_decimal_places": 0
+      },
+      "pass_fail": "PASS",
+      "comments": "The TR explicitly states that no waste heat is present in this example."
+    }
+  ]
+}

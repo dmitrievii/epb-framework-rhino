@@ -1,0 +1,14 @@
+# REF7X — temperature-resolved generator conversion and separate solar reference comparison
+
+Status: PARTIAL PASS, comparative only; default production admission unchanged.
+
+## Implementation
+- Opt-in energy-weighted mean water temperature during accepted charging, for the existing homogeneous direct-connected tank controller. It is an engineering sensitivity proxy, not refrigerant condensing temperature or the normative flow temperature. The source-temperature class operator is unchanged; monthly mean water temperatures are not individual hourly/class sink temperatures.
+- Optional explicitly authored room-heat fraction of actual charging-pump electricity, separately accounted by charging purpose. It enters the existing coupled heat-gain iteration, bounded by the committed pump electricity. No extra electricity is posted for the recovered heat. Pump heat entering the water, boiler auxiliaries and other source auxiliaries are not covered. The caller must establish that any replaced legacy charging-pump recovery is not already in the supplied building boundary; general legacy auxiliary replacement is still open.
+- Independent no-solar allowable building/equipment calculations for RK and SK (fixed reference rating from RK); existing Method 2 solar operator then calculates a separate horizontal DHW preheat candidate for those allowable loads. No precomputed Real solar postings accepted. The explicit product and independent solar store are inherited only as a comparison assumption; the installed definition is used for identity validation, not for the load. The solar candidate is not posted to H5050 and does not qualify a complete solar Zul result.
+
+## Primary-source limits
+ÖNORM H 5056-1:2025-10-15 §9.2 Eq. (136) uses heating circuit flow temperature. §9.3 following Eq. (145) sets a constant DHW sink temperature by Table 16. The mean charging water temperature therefore cannot replace these by default. OIB RL6:2025 §8 inherits unspecified equipment characteristics, while §8.1 and §8.2.6–9 prescribe specific reference emitter/HP/storage characteristics. The rule does not independently establish a shared multi-source solar storage topology. Method 2 follows the existing restricted horizontal separate-storage route. No new normative coefficients were introduced.
+
+## Reproduction
+From clean source root with .NET 8 SDK on PATH, run `bash scripts/VERIFY_REF7X.sh /absolute/path/to/output`. The historical recertification and census tools deliberately return nonzero codes for unresolved statutory cases (2 and 1, respectively). Grasshopper stubs are used; CHP requires MonolithicGhaBuild=true for the whole graph. The additional markers are 476 temperature/room recovery and 78 separate solar checks. Synthetic hourly profiles, explicitly supplied control setpoints, pump schedules and a test recovery fraction of 0.5 are not field evidence. No new AP/GEQ/Rhino runtime. Strict admission and fGEE remain open.

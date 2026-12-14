@@ -1,0 +1,549 @@
+using IVANCALC.Eaw.Core.Calculation.Demand;
+using IVANCALC.Eaw.Core.Calculation.Transmission;
+using IVANCALC.Eaw.Core.Calculation.Ventilation;
+using IVANCALC.Eaw.Core.Diagnostics;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+
+namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+/// <summary>
+/// H 5056-1:2025 facade. Alpha.5 executes the registered source branches using typed H 5056-1
+/// defaults/overrides. Published H 5056-2 expected values are never inserted into production code;
+/// numerical validation remains an independent acceptance layer.
+/// </summary>
+public sealed class H5056HeatingDhwCalculator
+{
+    private const double GrossFloorAreaReferenceFactor = 0.8;
+    private const double ConditionedRoomTemperatureCelsius = 20.0;
+
+    // Existing monthly zone loop is an exclusive-equipment path. Explicitly shared
+    // physical IDs must go through a building-level settlement instead of repeating
+    // the same generator or cylinder loss in independent zone calls.
+    public static void RequireExclusivePhysicalOwners(IReadOnlyList<H5056HeatingDhwDefinition> definitions)
+    {
+        var claims=new List<(string Kind,string Id,ZoneId Zone)>();
+        void Claim(string kind,string? id,ZoneId zone)
+        { if(!string.IsNullOrWhiteSpace(id)) claims.Add((kind,id,zone)); }
+        foreach(var d in definitions)
+        {
+            Claim("Generator",d.NativeGeneratorIdentity?.GeneratorId,d.ZoneId);
+            Claim("Generator",d.DhwTopology?.GeneratorPhysicalId,d.ZoneId);
+            foreach(var tank in d.StorageTopology) Claim("Storage",tank.PhysicalStorageId,d.ZoneId);
+            Claim("Storage",d.HeatingStorageAuthoring?.PhysicalStorageId,d.ZoneId);
+        }
+        var conflict=claims.GroupBy(x=>(x.Kind,x.Id)).FirstOrDefault(g=>g.Select(x=>x.Zone).Distinct().Count()>1);
+        if(conflict is not null) throw new InvalidOperationException($"REF9I-HOLD: {conflict.Key.Kind} '{conflict.Key.Id}' has several zone owners. The exclusive-zone monthly solver must not duplicate shared equipment; building-level settlement is required.");
+    }
+
+    public H5056DhwPreBalanceResult CalculatePreBalance(
+        EawProject project, IReadOnlyList<H5056HeatingDhwDefinition>? definitions, IUsageProfileService usageProfiles)
+        => CalculatePreBalance(project, definitions, usageProfiles, null);
+
+    public H5056DhwPreBalanceResult CalculatePreBalance(
+        EawProject project,
+        IReadOnlyList<H5056HeatingDhwDefinition>? definitions,
+        IUsageProfileService usageProfiles,
+        H5056ExecutionContext? executionContext)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(usageProfiles);
+        executionContext = (executionContext ?? H5056ExecutionContext.Production).Validate();
+        var input = (definitions ?? Array.Empty<H5056HeatingDhwDefinition>()).ToArray();
+        var diagnostics = new List<Diagnostic>();
+        var results = new List<H5056ZonePreBalanceResult>();
+        try { RequireExclusivePhysicalOwners(input); }
+        catch(InvalidOperationException ex)
+        {
+            diagnostics.Add(Error("EAW-H5056-REF9I-OWNER",ex.Message,input[0].ZoneId));
+            return new H5056DhwPreBalanceResult(results,Order(diagnostics));
+        }
+
+        foreach (var duplicate in input.GroupBy(x => x.ZoneId).Where(x => x.Count() > 1))
+            diagnostics.Add(Error("EAW-H5056-DEF-001", "Only one EAW Heating & DHW definition may be assigned to a zone.", duplicate.Key));
+
+        foreach (var definition in input)
+        {
+            var zone = project.UseZones.FirstOrDefault(x => x.Id == definition.ZoneId);
+            if (zone is null)
+            {
+                diagnostics.Add(Error("EAW-H5056-DEF-002", "Heating & DHW definition references an unknown EAW zone.", definition.ZoneId));
+                continue;
+            }
+
+            var profile = zone.ResolveUsageProfile(usageProfiles);
+            var metadata = H5056HeatingDhwCatalog.Metadata(definition.Preset);
+            // A registered H 5056-2 case supplies a source-backed service topology.  The
+            // production usage quantities, schedules and DHW demand remain those of the actual
+            // zone profile resolved above.  Therefore an exact profile-id equality is not a
+            // legitimate production guard: it made every same-family profile except the one used
+            // by the validation fixture fail with EAW-H5056-DEF-003.  What must remain forbidden
+            // is cross-family reuse (residential <-> non-residential), because those branches use
+            // materially different normative semantics/default rows.
+            if (profile.Group != metadata.IntendedUsageGroup)
+            {
+                diagnostics.Add(Error("EAW-H5056-DEF-003",
+                    $"Preset '{metadata.DisplayName}' belongs to usage group '{metadata.IntendedUsageGroup}', but zone '{zone.Name}' uses profile '{profile.Id.Value}' from group '{profile.Group}'. Cross-family reuse is rejected.",
+                    zone.Id));
+                continue;
+            }
+
+            var referenceArea = ResolveZoneReferenceArea(project, zone);
+            try
+            {
+                var annex = H5056AnnexD.ResolveUnitCount(definition.Preset, project.Building, definition.DwellingUnitContext, zone.ConditionedGrossFloorAreaSquareMetres);
+                results.Add(CalculateZonePreBalance(zone, profile, referenceArea, definition, annex.Applies ? annex.UnitCount : null, executionContext));
+            }
+            catch (InvalidOperationException ex)
+            {
+                diagnostics.Add(Error("EAW-H5056-PRE-051", ex.Message, zone.Id));
+            }
+        }
+
+        return new H5056DhwPreBalanceResult(results, Order(diagnostics));
+    }
+
+    public H5056ZonePreBalanceResult CalculateZonePreBalance(
+        EawUseZone zone, ResolvedUsageProfile profile, double referenceFloorAreaSquareMetres,
+        H5056HeatingDhwDefinition definition, double? annexDUnitCount = null)
+        => CalculateZonePreBalance(zone, profile, referenceFloorAreaSquareMetres, definition, annexDUnitCount, null);
+
+    public H5056ZonePreBalanceResult CalculateZonePreBalance(
+        EawUseZone zone,
+        ResolvedUsageProfile profile,
+        double referenceFloorAreaSquareMetres,
+        H5056HeatingDhwDefinition definition,
+        double? annexDUnitCount,
+        H5056ExecutionContext? executionContext)
+    {
+        ArgumentNullException.ThrowIfNull(zone);
+        ArgumentNullException.ThrowIfNull(profile);
+        if (zone.Id != definition.ZoneId)
+            throw new ArgumentException("H 5056 definition ZoneId does not match the supplied zone.", nameof(definition));
+        if (!double.IsFinite(referenceFloorAreaSquareMetres) || referenceFloorAreaSquareMetres <= 0.0)
+            throw new ArgumentOutOfRangeException(nameof(referenceFloorAreaSquareMetres), "Reference floor area must be finite and > 0 m².");
+
+        var metadata = H5056HeatingDhwCatalog.Metadata(definition.Preset);
+        if (profile.Group != metadata.IntendedUsageGroup)
+            throw new InvalidOperationException($"Preset '{metadata.DisplayName}' belongs to usage group '{metadata.IntendedUsageGroup}', not '{profile.Group}'.");
+
+        executionContext = (executionContext ?? H5056ExecutionContext.Production).Validate();
+        if(definition.AnnexCProjectPlant is {} plant)
+        {
+            plant.Validate(definition);
+            if(!executionContext.ValidationOnlyContext || executionContext.SourceNote!=H5056AnnexCProjectPlant.ProfileId || annexDUnitCount.HasValue)
+                throw new InvalidOperationException("REF8D: project prebalance is a seed for the guarded coupled route only.");
+        }
+        if(definition.DirectEquipmentRows is not null && !executionContext.ValidationOnlyContext)
+            throw new InvalidOperationException("REF9E: direct equipment rows require the existing nonstatutory execution contract.");
+        executionContext.RequireB8DDefinition(definition, annexDUnitCount);
+        executionContext.RequireB9Definition(definition, annexDUnitCount);
+        executionContext.RequireB11GDefinition(definition, annexDUnitCount);
+        var qtw = new MonthlyValues<EnergyKWh>(profile.MonthlyUsageDays.ToArray().Select(days =>
+            H5056NormativeEquationKernel.Eq8MonthlyUsefulDhw(
+                profile.DailyDhwHeatDemandWhPerSquareMetre,
+                zone.ConditionedGrossFloorAreaSquareMetres,
+                days)));
+
+        H5056RecoverableDhwBreakdown breakdown;
+        MonthlyValues<EnergyKWh> monthlyRecoverable;
+        if (definition.DhwTopology is not null || H5056ResolvedHeatingEquipment.TryDhw(definition, out _))
+        {
+            var dhwRow = H5056ResolvedHeatingEquipment.Dhw(definition, executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology);
+            // Match full Annex-D mean-unit topology before injecting gains into B8110.
+            // A fractional virtual dwelling count is an aggregation factor, not an equipment count.
+            var scale = annexDUnitCount ?? 1.0;
+            if (!double.IsFinite(scale) || scale <= 0) throw new InvalidOperationException("EAW-H5056-PRE-ANNEXD: invalid dwelling count.");
+            if (annexDUnitCount.HasValue)
+                dhwRow = dhwRow with { SystemUnitCount = 1, GrossFloorAreaPerSystemSquareMetres = zone.ConditionedGrossFloorAreaSquareMetres / scale };
+            var exactDhw = H5056DhwLossCalculator.Calculate(
+                definition.Preset, dhwRow, zone.ConditionedGrossFloorAreaSquareMetres / scale, referenceFloorAreaSquareMetres / scale,
+                profile.MonthlyUsageDays.ToArray(), profile.DailyHeatingHours,
+                Enumerable.Repeat(0.0, 12).ToArray(), profile.HeatingSetpointCelsius);
+            monthlyRecoverable = H5056AnnexD.Scale(exactDhw.RecoverableLosses, scale);
+            var annualOperatingHours = profile.MonthlyUsageDays.AnnualSum * profile.DailyHeatingHours;
+            var emissionPower = (H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(dhwRow.FittingType)
+                                 + H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(dhwRow.AccountingType))
+                                * exactDhw.TotalReferenceFloorAreaSquareMetres * scale;
+            var branchPower = exactDhw.SystemUnitCount * exactDhw.BranchLengthPerSystemMetres
+                              * exactDhw.BranchTemperatureChangeLossWattsPerMetre * scale;
+            var conditionedPower = annualOperatingHours > 0.0
+                ? exactDhw.ConditionedDistributionLosses.AnnualSum * scale * 1000.0 / annualOperatingHours
+                : 0.0;
+            var storageEquivalentPower = annualOperatingHours > 0.0
+                ? exactDhw.ConditionedStorageLosses.AnnualSum * scale * 1000.0 / annualOperatingHours
+                : 0.0;
+            breakdown = new H5056RecoverableDhwBreakdown(
+                exactDhw.TotalReferenceFloorAreaSquareMetres * scale, emissionPower, branchPower, conditionedPower,
+                exactDhw.ConditionedStorageLosses.AnnualSum * scale, emissionPower + branchPower + conditionedPower + storageEquivalentPower,
+                exactDhw.StorageMeanTemperatureCelsius, profile.DailyHeatingHours,
+                $"distribution={dhwRow.DistributionInsulation}; riser={dhwRow.RiserInsulation}",
+                dhwRow.BranchMaterial.ToString(), exactDhw.BranchTemperatureChangeLossWattsPerMetre,
+                dhwRow.RiserLocation == H5056PipeLocation.Conditioned && dhwRow.DistributionLocation != H5056PipeLocation.Conditioned
+                    ? exactDhw.RiserPipeHeatEmissionWattsPerMetreKelvin : exactDhw.DistributionPipeHeatEmissionWattsPerMetreKelvin,
+                dhwRow.RiserLocation == H5056PipeLocation.Conditioned && dhwRow.DistributionLocation != H5056PipeLocation.Conditioned
+                    ? exactDhw.RiserEquivalentLengthFactor : exactDhw.DistributionEquivalentLengthFactor)
+            {
+                DistributionPipeSource = new(dhwRow.DistributionInsulation, dhwRow.DistributionLocation,
+                    exactDhw.DistributionPipeHeatEmissionWattsPerMetreKelvin, exactDhw.DistributionEquivalentLengthFactor,
+                    dhwRow.Source, definition.DhwTopology is not null && dhwRow.ProjectDeclaredAndValidated),
+                RiserPipeSource = new(dhwRow.RiserInsulation, dhwRow.RiserLocation,
+                    exactDhw.RiserPipeHeatEmissionWattsPerMetreKelvin, exactDhw.RiserEquivalentLengthFactor,
+                    dhwRow.Source, definition.DhwTopology is not null && dhwRow.ProjectDeclaredAndValidated),
+                PipeSourceOwnership = executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology
+                    ? "B8D validation only: branch-only DHW topology; source adjudication open"
+                    : definition.DhwTopology is null
+                    ? "Preset catalog selection; fixture installation era not independently established"
+                    : $"Explicit DHW topology: {definition.DhwTopology.SourceId}; use individual pipe receipts for mixed segments"
+            };
+        }
+        else
+        {
+            if (!H5056HeatingDhwCatalog.TryResolve(definition.Preset, out var parameters) || parameters is null)
+                throw new InvalidOperationException(
+                    $"Preset '{metadata.DisplayName}' has no independently transcribed H 5056 pre-balance topology. " +
+                    "Phase 5.1 blocks the former generalized fallback; use a source-closed preset or wait for the dedicated repair wave.");
+
+            var emissionPower =
+                (H5056HeatingDhwCatalog.DhwEmissionControlLossWattsPerSquareMetre +
+                 H5056HeatingDhwCatalog.IndividualDhwAccountingLossWattsPerSquareMetre) * referenceFloorAreaSquareMetres;
+            var branchPower = parameters.BranchLengthPerReferenceFloorArea * referenceFloorAreaSquareMetres * parameters.BranchPipeHeatEmissionWattsPerMetre;
+            var conditionedPower = 0.0;
+            if (parameters.HasConditionedDistributionAndRiser)
+            {
+                var deltaTheta = parameters.DhwMeanTemperatureCelsius - ConditionedRoomTemperatureCelsius;
+                conditionedPower = deltaTheta * (
+                    parameters.ConditionedDistributionLengthPerReferenceFloorArea * referenceFloorAreaSquareMetres * parameters.PipeHeatEmissionWattsPerMetreKelvin * parameters.ConditionedPipeEquivalentLengthFactor +
+                    parameters.ConditionedRiserLengthPerReferenceFloorArea * referenceFloorAreaSquareMetres * parameters.PipeHeatEmissionWattsPerMetreKelvin * parameters.ConditionedPipeEquivalentLengthFactor);
+            }
+
+            var equivalentPower = emissionPower + branchPower + conditionedPower;
+            monthlyRecoverable = new MonthlyValues<EnergyKWh>(profile.MonthlyUsageDays.ToArray().Select(days =>
+                H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(
+                    emissionPower * days * parameters.DhwOperatingHoursPerUsageDay / 1000.0,
+                    (branchPower + conditionedPower) * days * parameters.DhwOperatingHoursPerUsageDay / 1000.0,
+                    0.0,
+                    0.0)));
+
+            breakdown = new H5056RecoverableDhwBreakdown(
+                referenceFloorAreaSquareMetres, emissionPower, branchPower, conditionedPower, 0.0, equivalentPower,
+                parameters.DhwMeanTemperatureCelsius, parameters.DhwOperatingHoursPerUsageDay, parameters.PipeInsulationClass,
+                "Steel", parameters.BranchPipeHeatEmissionWattsPerMetre, parameters.PipeHeatEmissionWattsPerMetreKelvin,
+                parameters.ConditionedPipeEquivalentLengthFactor);
+        }
+
+        return new H5056ZonePreBalanceResult(
+            zone.Id,
+            zone.UsageProfileId,
+            definition.Preset,
+            zone.ConditionedGrossFloorAreaSquareMetres,
+            referenceFloorAreaSquareMetres,
+            qtw,
+            monthlyRecoverable,
+            breakdown,
+            string.IsNullOrWhiteSpace(definition.SourceId) ? metadata.NormativeSource : definition.SourceId.Trim());
+    }
+
+    /// <summary>
+    /// Alpha.5 complete H 5056-1 post-balance entry point.  The building demand, climate and physical
+    /// system definition stay typed and internal to orchestration; no GH transport component exists.
+    /// CompleteHeatingEnergyDemandCalculated means the H 5056-1 calculation branch executed.  The
+    /// independent H 5056-2 numerical-acceptance flag remains separate.
+    /// </summary>
+    public H5056HeatingDhwResult CompleteSystemCalculation(
+        EawProject project,
+        IReadOnlyList<H5056HeatingDhwDefinition>? definitions,
+        H5056DhwPreBalanceResult preBalance,
+        MonthlyDemandResult monthlyDemand,
+        ClimateResult climate,
+        IUsageProfileService usageProfiles,
+        H5056HeatingPeriodResult? heatingPeriods = null,
+        TransmissionConductanceResult? transmission = null,
+        VentilationConductanceResult? ventilation = null,
+        H5056ExecutionContext? executionContext = null,
+        H5057RltResult? rlt = null,
+        IReadOnlyList<H5057RltDefinition>? rltDefinitions = null,
+        IReadOnlyDictionary<ZoneId, MonthlyValues<EnergyKWh>>? annexBAdditionalGenerationHeat = null,
+        IReadOnlyDictionary<ZoneId, H5056En15316Part43NativePosting.Posting>? renewablePostings = null,
+        IReadOnlyDictionary<ZoneId, H5056En48NativeGenerationSource>? en48GenerationSources = null)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(preBalance);
+        ArgumentNullException.ThrowIfNull(monthlyDemand);
+        ArgumentNullException.ThrowIfNull(climate);
+        ArgumentNullException.ThrowIfNull(usageProfiles);
+        executionContext = (executionContext ?? H5056ExecutionContext.Production).Validate();
+        if(executionContext.ApEquivalentAirHeatingComparison && (rlt is not null &&
+            (rlt.ExecutionProfileId!="REF11F-AP-COMPARISON-NONPOSTING" || rlt.SourceSurfaceClosed || rlt.H5057_2NumericallyAccepted || rlt.Zones.Any(z=>z.SourceInputsClosed))))
+            throw new InvalidOperationException("REF11H: only explicit nonposting AP RLT receipt is eligible for the comparative air-heating handoff.");
+
+        if(executionContext.ApEquivalentAirHeatingComparison && executionContext.DiagnosticMaximumReferenceEquipment &&
+            (project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding || project.UseZones.Count!=1 ||
+             definitions is not {Count:1} || definitions[0].Preset!=H5056HeatingDhwPreset.NwgDistrictHeating60_35 ||
+             rlt is not {Zones.Count:1} || rltDefinitions is not {Count:1}))
+            throw new InvalidOperationException("REF12H12: coupled B9 context restricted to single-zone NWG district-heating with independent nonposting RLT evidence.");
+        if(executionContext.ApEquivalentAirHeatingComparison && executionContext.DiagnosticOfficeMaximumExchangerRating &&
+            (project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding || project.UseZones.Count!=1 ||
+             definitions is not {Count:1} || !H5056ActualReferenceMethod.IsCoupledNwgSecondary(definitions[0]) ||
+             (rlt is not null && (rlt.Zones.Count!=1 || rltDefinitions is not {Count:1}))))
+            throw new InvalidOperationException("REF12H20: coupled office context requires one compatible physical secondary-exchanger owner.");
+        RequireExclusivePhysicalOwners(definitions ?? Array.Empty<H5056HeatingDhwDefinition>());
+        heatingPeriods ??= new H5056HeatingPeriodCalculator().Calculate(project, preBalance, monthlyDemand, climate);
+        var periodByZone = heatingPeriods.Zones.ToDictionary(x => x.ZoneId);
+        var defs = (definitions ?? Array.Empty<H5056HeatingDhwDefinition>()).ToDictionary(x => x.ZoneId);
+        if (renewablePostings is not null)
+            foreach (var entry in renewablePostings)
+                if (!defs.ContainsKey(entry.Key) ||
+                    !preBalance.Zones.Any(z => z.ZoneId == entry.Key) ||
+                    entry.Value is null || entry.Value.ZoneId != entry.Key.Value)
+                    throw new InvalidOperationException("EN43-6C4-ZONE-CLAIM: renewable posting has an unknown, duplicate or mismatched H5056 zone owner");
+        if(en48GenerationSources is not null)
+        {
+            foreach(var source in en48GenerationSources)
+            {
+                if(!defs.TryGetValue(source.Key,out var sourceDef) ||
+                   !preBalance.Zones.Any(z=>z.ZoneId==source.Key) || source.Value is null)
+                    throw new InvalidOperationException("EN48-6F4R2-UNKNOWN_SOURCE_ZONE");
+                source.Value.Validate(sourceDef,preBalance.Zones.Single(z=>z.ZoneId==source.Key));
+            }
+        }
+        var rltByZone = (rlt?.Zones ?? Array.Empty<H5057ZoneResult>()).ToDictionary(x => x.ZoneId);
+        var rltDefsByVentilation = (rltDefinitions ?? Array.Empty<H5057RltDefinition>()).ToDictionary(x => x.VentilationId);
+        var diagnostics = preBalance.Diagnostics.Concat(heatingPeriods.Diagnostics).ToList();
+        var zones = new List<H5056ZoneHeatingDhwSystemResult>();
+        var fullCalculator = new H5056FullSystemCalculator();
+        var requiresHeatPumpFrequency = defs.Values.Any(x =>
+            x.Preset is H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler ||
+            x.GeneratorClassification is { IndependentProductionGenerator: true, GeneratorKind: H5056GeneratorKind.HeatPump, HeatPumpSourceSinkFamily: not null });
+        var heatPumpTemperatureFrequency = requiresHeatPumpFrequency
+            ? ResolveHeatPumpTemperatureFrequency(project, climate, executionContext.DiagnosticBivalentSiteFrequency || executionContext.DiagnosticReferenceHeatPumpSiteFrequency, executionContext.DiagnosticReferenceHeatPumpSiteFrequency, executionContext.DiagnosticReferenceHeatPumpMeanCentered)
+            : null;
+
+        foreach (var pre in preBalance.Zones)
+        {
+            if (!defs.TryGetValue(pre.ZoneId, out var definition))
+            {
+                diagnostics.Add(Error("EAW-H5056-POST-002", "The H 5056 physical system definition is missing during post-balance calculation.", pre.ZoneId));
+                continue;
+            }
+            var projectZone = project.UseZones.FirstOrDefault(x => x.Id == pre.ZoneId);
+            var buildingZone = monthlyDemand.Zones.FirstOrDefault(x => x.ZoneId == pre.ZoneId);
+            if (projectZone is null || buildingZone is null)
+            {
+                diagnostics.Add(Error("EAW-H5056-POST-001", "B 8110 useful heating demand or project zone is missing for the H 5056 zone.", pre.ZoneId));
+                continue;
+            }
+
+            if (!periodByZone.TryGetValue(pre.ZoneId, out var heatingPeriod))
+            {
+                diagnostics.Add(Error("EAW-H5056-PERIOD-005", "Typed H 5056 heating-period result is missing for the zone.", pre.ZoneId));
+                continue;
+            }
+
+            try
+            {
+                // B10A: validate supplied period against the original whole-zone state before
+                // Annex D reduction. A validation-only context can deliberately run historical ablations.
+                if (!executionContext.ValidationOnlyContext)
+                    H5056HeatingPeriodCalculator.RequireCanonicalPeriod(buildingZone, pre, heatingPeriod, climate);
+                var profile = projectZone.ResolveUsageProfile(usageProfiles);
+                var zoneTransmission = transmission?.Zones.FirstOrDefault(x => x.ZoneId == pre.ZoneId);
+                var zoneVentilation = ventilation?.Zones.FirstOrDefault(x => x.ZoneId == pre.ZoneId);
+                rltByZone.TryGetValue(pre.ZoneId, out var rltZone);
+                H5057RltDefinition? rltDefinition = null;
+                if (rltZone is not null) rltDefsByVentilation.TryGetValue(rltZone.VentilationId, out rltDefinition);
+                var airHeating = H5056AirHeatingCalculator.Resolve(rltZone, rltDefinition, executionContext.ApEquivalentAirHeatingComparison);
+                if(executionContext.ApProcessAirRecoveryCalendarComparison)
+                {
+                    if(rltDefinition is not {AirHeating:{Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true}} ||
+                        rltDefinition.SystemKind is not (H5057SystemKind.ConstantVolumeProcess or H5057SystemKind.VariableVolumeProcess))
+                        throw new InvalidOperationException("REF12H33 requires typed central indirect process-air heating.");
+                    airHeating=airHeating with {RecoverableLoss=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>airHeating.RecoverableLoss[m]+airHeating.TransferLoss[m])),
+                        Source=airHeating.Source+" REF12H33 AP comparative transfer-loss recovery; Eq.26 production unchanged."};
+                }
+                MonthlyValues<EnergyKWh>? annexBZoneHeat = null;
+                if (annexBAdditionalGenerationHeat is not null)
+                    annexBAdditionalGenerationHeat.TryGetValue(pre.ZoneId, out annexBZoneHeat);
+                var annexDResolution = H5056AnnexD.ResolveUnitCount(pre.Preset, project.Building, definition.DwellingUnitContext, pre.GrossFloorAreaSquareMetres);
+                var annexDUnits = annexDResolution.UnitCount;
+                H5056En15316Part43NativePosting.Posting? renewablePosting = null;
+                renewablePostings?.TryGetValue(pre.ZoneId, out renewablePosting);
+                H5056En48NativeGenerationSource? en48Source = null;
+                en48GenerationSources?.TryGetValue(pre.ZoneId,out en48Source);
+                if(en48Source is not null && (renewablePosting is not null || annexBZoneHeat is not null ||
+                    annexDResolution.Applies && Math.Abs(annexDUnits-1)>1e-12))
+                    throw new InvalidOperationException("EN48-6F4R2-OVERLAPPING_GENERATOR_TOPOLOGY");
+                if (renewablePosting is not null && annexDResolution.Applies && Math.Abs(annexDUnits-1.0)>1e-12)
+                    throw new InvalidOperationException("EN43-6C4-ANNEX-D: source/storage monthly settlement cannot be divided across virtual dwelling units without a device-specific distribution ledger");
+                H5056FullSystemCalculation full;
+                H5056AnnexDAggregationDiagnostics? annexD = null;
+                if (annexDResolution.Applies)
+                {
+                    var unitPre = H5056AnnexD.ToMeanUnit(pre, annexDUnits);
+                    var unitBuilding = H5056AnnexD.ToMeanUnit(buildingZone, annexDUnits);
+                    var unitTransmission = zoneTransmission?.TotalTransmissionConductanceHeatingWattsPerKelvin / annexDUnits;
+                    var unitVentilation = zoneVentilation is null
+                        ? null
+                        : H5056AnnexD.Scale(zoneVentilation.TotalConductanceHeating, 1.0 / annexDUnits);
+                    var unitFull = fullCalculator.Calculate(
+                        unitPre, unitBuilding, definition, climate, profile, heatingPeriod,
+                        heatPumpTemperatureFrequency, unitTransmission, unitVentilation, 1, executionContext, annexDUnits,
+                        H5056AirHeatingCalculator.Scale(airHeating, 1.0 / annexDUnits),
+                        annexBZoneHeat is null ? null : H5056AnnexD.Scale(annexBZoneHeat, 1.0 / annexDUnits));
+                    full = H5056AnnexD.Aggregate(unitFull, annexDUnits, annexDResolution.EquipmentMultiplicity);
+                    var maxIdentity = Enumerable.Range(0, 12)
+                        .Max(i => Math.Abs(full.HeatingEnergyDemand[i] - annexDUnits * unitFull.HeatingEnergyDemand[i]));
+                    annexD = new H5056AnnexDAggregationDiagnostics(
+                        annexDUnits,
+                        $"{annexDResolution.UnitCountBasis}; {H5056AnnexDProfiles.ActualOrVirtualDwellingUnitCount}",
+                        pre.GrossFloorAreaSquareMetres,
+                        unitPre.GrossFloorAreaSquareMetres,
+                        pre.ReferenceFloorAreaSquareMetres,
+                        unitPre.ReferenceFloorAreaSquareMetres,
+                        buildingZone.HeatingDemand,
+                        unitBuilding.HeatingDemand,
+                        pre.UsefulDhwHeatDemandKilowattHours,
+                        unitPre.UsefulDhwHeatDemandKilowattHours,
+                        unitFull.HeatingEnergyDemand,
+                        full.HeatingEnergyDemand,
+                        maxIdentity,
+                        $"H 5056-1:2025 Annex D a)-c); {H5056AnnexD.InterpretationId}")
+                    {
+                        EquipmentMultiplicity = annexDResolution.EquipmentMultiplicity
+                    };
+                }
+                else
+                {
+                    full = fullCalculator.Calculate(
+                        pre, buildingZone, definition, climate, profile, heatingPeriod,
+                        heatPumpTemperatureFrequency,
+                        zoneTransmission?.TotalTransmissionConductanceHeatingWattsPerKelvin,
+                        zoneVentilation?.TotalConductanceHeating, null, executionContext, null, airHeating, annexBZoneHeat,
+                        renewablePosting, en48Source);
+                }
+                var metadata = H5056HeatingDhwCatalog.Metadata(pre.Preset);
+                zones.Add(new H5056ZoneHeatingDhwSystemResult(
+                    pre.ZoneId,
+                    pre.Preset,
+                    buildingZone.HeatingDemand,
+                    pre.UsefulDhwHeatDemandKilowattHours,
+                    full.DhwLosses?.RecoverableLosses ?? pre.RecoverableDhwLossesKilowattHours,
+                    full.HeatingEnergyDemand,
+                    full.HeatingTechnologyEnergyDemand,
+                    full.Ledger,
+                    full.SourceInputsClosed && !executionContext.ApEquivalentAirHeatingComparison,
+                    metadata.H5056_2NumericallyAccepted && full.SourceInputsClosed && !executionContext.ValidationOnlyContext,
+                    full.CoverageNote)
+                {
+                    RuntimeSourceEvidence = full.RuntimeSourceEvidence,
+                    Readiness = metadata.Readiness.WithRuntimeEvidence(full.SourceInputsClosed, executionContext.ValidationOnlyContext),
+                    ExecutionProfileId = executionContext.ValidationOnlyContext
+                        ? H5056ExecutionProfiles.ValidationOnlyExecutionProfileId
+                        : H5056ExecutionProfiles.ReconciledProduction.ProfileId,
+                    HeatingPeriod = heatingPeriod,
+                    HeatingGeneration = full.HeatingGeneration,
+                    RequiredHeatingGeneratorInletKilowattHours = full.RequiredHeatingGeneratorInletKilowattHours,
+                    ReferenceHeatPumpIntervals = full.ReferenceHeatPumpIntervals,
+                    ReferenceHeatPumpCrossClassCells = full.ReferenceHeatPumpCrossClassCells,
+                    BivalentJointCells = full.BivalentJointCells,
+                    BivalentDispatchTrace = full.BivalentDispatchTrace,
+                    PhysicalBackupMonths=full.PhysicalBackupMonths,
+                    PhysicalSecondaryBoiler=full.PhysicalSecondaryBoiler,
+                    HourlyDiagnosticMonths = full.HourlyDiagnosticMonths,
+                    DhwLosses = full.DhwLosses,
+                    AuxiliaryEnergy = full.AuxiliaryEnergy,
+                    FinalBalance = full.FinalBalance,
+                    HeatingDistribution = full.HeatingDistribution,
+                    HeatingStorage = full.HeatingStorage,
+                    AnnexDAggregation = annexD,
+                    AirHeating = full.AirHeating,
+                    Section17Indicators = full.Section17Indicators,
+                    GeneratorClassification = definition.GeneratorClassification,
+                    NativeGeneratorIdentity = definition.NativeGeneratorIdentity,
+                    En48NativeGenerationSource = en48Source
+                });
+            }
+            catch (Exception ex)
+            {
+                diagnostics.Add(Error("EAW-H5056-POST-003", $"H 5056-1 full system calculation failed: {ex.Message}", pre.ZoneId));
+            }
+        }
+
+        return new H5056HeatingDhwResult(preBalance, zones, Order(diagnostics))
+        {
+            HeatingPeriods = heatingPeriods
+        };
+    }
+
+    internal static H5056HeatPumpTemperatureFrequencyInput ResolveHeatPumpTemperatureFrequency(
+        EawProject project,
+        ClimateResult calculationClimate, bool diagnosticSiteFrequency = false, bool referenceSiteFrequency = false, bool meanCentered = false)
+    {
+        if (calculationClimate.MonthlyDailyTemperatureAmplitudeKelvin is not null &&
+            calculationClimate.MonthlyTemperatureAmplitudeKelvin is not null)
+        {
+            return new H5056HeatPumpTemperatureFrequencyInput(
+                calculationClimate.MonthlyDailyTemperatureAmplitudeKelvin,
+                calculationClimate.MonthlyTemperatureAmplitudeKelvin,
+                calculationClimate.ClimateRegionCode,
+                UsesReferenceMonthlyClimateWithSiteAnnexCFrequency: false,
+                H5056HeatPumpGenerationCalculator.InterpretationProfileId,
+                $"H 5056-1 §9.1 and B 8110-5 Annex C: site-climate temperature-frequency distribution for region {calculationClimate.ClimateRegionCode}.") { DiagnosticMeanCentered = meanCentered };
+        }
+
+        // H 5056-1 §9.1 requires the temperature-frequency distribution at the building site and
+        // permits the B 8110-5 Annex-C semi-synthetic model when measured values are unavailable.
+        // In an H 5050 reference-climate branch, the monthly reference temperatures remain unchanged;
+        // only the Annex-C amplitudes are resolved from the physical building location.  This mixed
+        // contract is explicit and profile-bound rather than silently replacing missing RK amplitudes by zero.
+        if (!double.IsFinite(project.Location.ElevationMetres))
+            throw new InvalidOperationException(
+                "EAW-H5056-HP-CLIMATE-002: reference-climate heat-pump frequency materialization requires a finite physical building elevation.");
+
+        var cadastral = project.Location.CadastralCommunityNumber;
+        var repository = new At2025ClimateDataRepository();
+        if (!cadastral.HasValue && !string.IsNullOrWhiteSpace(project.Location.Municipality))
+        {
+            var elevation = project.Location.ElevationMetres;
+            var matches = repository.FindLocationsByName(project.Location.Municipality)
+                .Where(x => elevation >= x.ElevationMinimumMetres && elevation <= x.ElevationMaximumMetres)
+                .ToArray();
+            if (matches.Length == 1) cadastral = matches[0].CadastralCommunityNumber;
+        }
+        if (!cadastral.HasValue)
+            throw new InvalidOperationException(
+                "EAW-H5056-HP-CLIMATE-003: reference-climate heat-pump frequency materialization could not resolve a unique cadastral location.");
+
+        var siteClimate = new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(
+            ClimateBasis.Site, cadastral, project.Location.ElevationMetres, Array.Empty<SurfaceOrientation>()));
+        if (siteClimate.MonthlyDailyTemperatureAmplitudeKelvin is null || siteClimate.MonthlyTemperatureAmplitudeKelvin is null)
+            throw new InvalidOperationException(
+                "EAW-H5056-HP-CLIMATE-004: B 8110-5 Annex-C amplitude rows are unavailable for the resolved building location.");
+
+        return new H5056HeatPumpTemperatureFrequencyInput(
+            siteClimate.MonthlyDailyTemperatureAmplitudeKelvin,
+            siteClimate.MonthlyTemperatureAmplitudeKelvin,
+            siteClimate.ClimateRegionCode,
+            UsesReferenceMonthlyClimateWithSiteAnnexCFrequency: !diagnosticSiteFrequency,
+            diagnosticSiteFrequency ? (referenceSiteFrequency ? "AT2025-H5056-B12U-REFERENCE-SITE-FREQUENCY-DIAGNOSTIC-v1" : "AT2025-H5056-B11L-SITE-FREQUENCY-ONLY-DIAGNOSTIC-v1") : H5056HeatPumpGenerationCalculator.ReferenceFrequencyInterpretationProfileId,
+            diagnosticSiteFrequency ? $"{(referenceSiteFrequency ? "B12U" : "B11L")} validation only: H 5056-1 §9.1 site-frequency means and Annex C amplitudes for {siteClimate.ClimateRegionCode}; RK building climate unchanged; source admission HOLD." : $"H 5056-1 §9.1 temperature-frequency-at-building-site contract with B 8110-5 Annex C amplitudes for region {siteClimate.ClimateRegionCode}; H 5050 reference monthly temperatures are retained. Profile {H5056HeatPumpGenerationCalculator.ReferenceFrequencyInterpretationProfileId}.")
+        { DiagnosticFrequencyMonthlyMeans = diagnosticSiteFrequency ? siteClimate.MonthlyOutdoorTemperatureCelsius : null, DiagnosticMeanCentered = meanCentered };
+    }
+
+    public static double ResolveZoneReferenceArea(EawProject project, EawUseZone zone)
+    {
+        if (project.RegulatoryContext.BuildingCategory == BuildingCategory.NonResidentialBuilding &&
+            zone.ConditionedNetFloorAreaSquareMetres is { } ngf && ngf > 0.0)
+            return ngf;
+
+        return GrossFloorAreaReferenceFactor * zone.ConditionedGrossFloorAreaSquareMetres;
+    }
+
+    private static Diagnostic Error(string code, string message, ZoneId zoneId) =>
+        new(code, DiagnosticSeverity.Error, message, zoneId.Value);
+
+    private static IReadOnlyList<Diagnostic> Order(IEnumerable<Diagnostic> diagnostics) =>
+        diagnostics.OrderBy(x => x.Severity).ThenBy(x => x.Code, StringComparer.Ordinal).ThenBy(x => x.ObjectId, StringComparer.Ordinal).ToArray();
+}

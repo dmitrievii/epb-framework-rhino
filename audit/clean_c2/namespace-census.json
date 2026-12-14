@@ -1,0 +1,234 @@
+{
+  "scope": "Grasshopper Runtime source declarations; counts declarations, not types",
+  "namespaces": {
+    "IVANCALC.Eaw.Grasshopper.Runtime": 223,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Physics": 1,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Emission": 2,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Diagnostics": 1,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Storage": 5,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Authoring": 2,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Generation": 38,
+    "IVANCALC.Eaw.Grasshopper.Runtime.National": 1,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Coupling": 2,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Hydronics": 1,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Identity": 3,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical": 8,
+    "IVANCALC.Eaw.Grasshopper.Runtime.Storage.Physical": 3
+  },
+  "byFolder": [
+    {
+      "folder": "Authoring",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 36
+    },
+    {
+      "folder": "Authoring",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Authoring",
+      "files": 2
+    },
+    {
+      "folder": "Building",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 15
+    },
+    {
+      "folder": "Building",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 4
+    },
+    {
+      "folder": "Cooling",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 6
+    },
+    {
+      "folder": "Coupling",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 13
+    },
+    {
+      "folder": "Coupling",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Coupling",
+      "files": 2
+    },
+    {
+      "folder": "Coupling",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 16
+    },
+    {
+      "folder": "Diagnostics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 1
+    },
+    {
+      "folder": "Diagnostics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Diagnostics",
+      "files": 1
+    },
+    {
+      "folder": "DomesticHotWater",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 12
+    },
+    {
+      "folder": "Emission",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 5
+    },
+    {
+      "folder": "Emission",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Emission",
+      "files": 2
+    },
+    {
+      "folder": "Generation",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 9
+    },
+    {
+      "folder": "Generation",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 6
+    },
+    {
+      "folder": "Generation",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical",
+      "files": 8
+    },
+    {
+      "folder": "Heating",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 3
+    },
+    {
+      "folder": "Host",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 6
+    },
+    {
+      "folder": "Hydronics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 9
+    },
+    {
+      "folder": "Hydronics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 4
+    },
+    {
+      "folder": "Hydronics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Hydronics",
+      "files": 1
+    },
+    {
+      "folder": "Identity",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 8
+    },
+    {
+      "folder": "Identity",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 6
+    },
+    {
+      "folder": "Identity",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Identity",
+      "files": 3
+    },
+    {
+      "folder": "National",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 19
+    },
+    {
+      "folder": "National",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "files": 2
+    },
+    {
+      "folder": "National",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.National",
+      "files": 1
+    },
+    {
+      "folder": "Physics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 4
+    },
+    {
+      "folder": "Physics",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Physics",
+      "files": 1
+    },
+    {
+      "folder": "Reporting",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 6
+    },
+    {
+      "folder": "Standards",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 31
+    },
+    {
+      "folder": "Storage",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 14
+    },
+    {
+      "folder": "Storage",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Storage",
+      "files": 5
+    },
+    {
+      "folder": "Storage",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Storage.Physical",
+      "files": 3
+    },
+    {
+      "folder": "Validation",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 1
+    },
+    {
+      "folder": "Ventilation",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime",
+      "files": 25
+    }
+  ],
+  "historicalUiActionKeyCandidates": 30,
+  "uiActionLiteralOccurrences": 84,
+  "uiActionKeyCandidates": {
+    "R7F2:": 4,
+    "R7F2:Admission": 3,
+    "R7F2:Circuit:": 5,
+    "R7F2:CircuitAdd": 2,
+    "R7F2:Terminal:": 4,
+    "R7F2:TerminalAdd": 3,
+    "R7F3:Admission": 7,
+    "R7H1: canonical graph inventory (read-only). Connection authoring and hourly plant dispatch follow in R7H2\u2013R7H6.": 1,
+    "R7H2:": 1,
+    "R7H2:AddCircuit:": 3,
+    "R7H2:BuildingGenerationInfo": 1,
+    "R7H2:CircuitReference": 1,
+    "R7H2:DistributionInfo": 1,
+    "R7H2:MigrationHold": 1,
+    "R7H2:NewGroup": 2,
+    "R7H2:Plant:": 3,
+    "REF14B:": 6,
+    "REF14B:AHU": 1,
+    "REF14C:": 6,
+    "REF14C:CapacityReceipt:": 1,
+    "REF14C:CoolingTerminalType:": 1,
+    "REF14C:Hourly": 2,
+    "REF14C:HourlyCoolingCapacity:": 1,
+    "REF14C:HourlyHeatingCapacity:": 1,
+    "REF14C:HourlyTerminalFlow:": 2,
+    "REF14D2:": 5,
+    "REF14D:HeatingCurve": 4,
+    "REF14E:": 7,
+    "REF17:": 2,
+    "REF18:": 3
+  }
+}

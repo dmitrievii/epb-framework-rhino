@@ -1,0 +1,40 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IVANCALC.Eaw.Grasshopper.Contracts -> /tmp/a45/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.Core -> /tmp/a45/src/IVANCALC.Eaw.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /tmp/a45/src/EPB/Core/IVANCALC.Epb.Core/bin/amd64/Release/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Epb.Iso10077 -> /tmp/a45/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso52010 -> /tmp/a45/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso14683 -> /tmp/a45/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso52017 -> /tmp/a45/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.En16798 -> /tmp/a45/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/amd64/Release/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52022 -> /tmp/a45/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.Iso6946 -> /tmp/a45/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /tmp/a45/src/IVANCALC.Eaw.BuildingCreator.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso13370 -> /tmp/a45/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso13786 -> /tmp/a45/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /tmp/a45/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Serialization -> /tmp/a45/src/IVANCALC.Eaw.Serialization/bin/amd64/Release/net8.0/IVANCALC.Eaw.Serialization.dll
+  IVANCALC.Epb.Iso13789 -> /tmp/a45/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13789.dll
+  Ivancalc.Epb.En15193 -> /tmp/a45/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/amd64/Release/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso7730 -> /tmp/a45/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso7730.dll
+  IVANCALC.Epb.Iso52016 -> /tmp/a45/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Epb.Iso13790 -> /tmp/a45/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Eaw.Normative.At2025 -> /tmp/a45/src/IVANCALC.Eaw.Normative.At2025/bin/amd64/Release/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Epb.Iso52016Part3 -> /tmp/a45/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.Orchestration -> /tmp/a45/src/IVANCALC.Eaw.Orchestration/bin/amd64/Release/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingIntegration -> /tmp/a45/src/IVANCALC.Eaw.BuildingIntegration/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Eaw.Grasshopper -> /tmp/a45/src/IVANCALC.Eaw.Grasshopper/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:33.31
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.84
+{"status": "PASS", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "scope": "managed dependency closure", "assemblies": 25, "negative_checks": 3, "details": [{"status": "PASS", "name": "IVANCALC.Eaw.BuildingCreator.Core", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.BuildingIntegration", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.6.0.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Core", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Grasshopper.ApiStubs", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Grasshopper.Contracts", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Grasshopper", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.6.0.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Normative.At2025", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Orchestration", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Eaw.Serialization", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Core", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.En15193", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.En16798", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso10077", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso13370", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso13786", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso13789", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso13790", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso14683", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso52010", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso52016", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso52016Part3", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso52017", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso52022", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso6946", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}, {"status": "PASS", "name": "IVANCALC.Epb.Iso7730", "productVersion": "0.7.23-alpha.45", "fileVersion": "0.7.23.45", "assemblyVersion": "0.7.22.0"}]}

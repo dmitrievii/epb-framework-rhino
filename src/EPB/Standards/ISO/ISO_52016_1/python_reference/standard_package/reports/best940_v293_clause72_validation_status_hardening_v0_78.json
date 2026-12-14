@@ -1,0 +1,368 @@
+{
+  "package_version": "v0.78_best940_v293_clause72_reference_tables_report_and_validation_status_hardening",
+  "workbook_source": {
+    "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+    "case_id": "BESTEST940",
+    "workbook_version": "v2.93",
+    "role": "single_macro_calculation_workbook_with_inputs_and_cached_outputs",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only",
+    "input_file_copied_into_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+    "climate_file_copied_into_workbook": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "input_copied_at": "2025-08-12 // 22:28:20",
+    "calculation_started_at": "12-8-2025 23:20:53",
+    "calculation_ended_at": "12-8-2025 23:22:58"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_outputs_used_as_reference_targets": true
+  },
+  "hardened_status_statement": "BESTEST940 v2.93 cached-workbook equivalence is passed for Output_t and selected Output_details node temperatures. The comparison to digitized ISO 52016-1 Clause 7.2 reference tables is screening-only and is not a pass/fail validation claim. Final multi-case Clause 7.2 validation remains blocked until all required cases are executed with an approved tolerance policy.",
+  "cached_output_t_equivalence": {
+    "comparison_basis": "cached_excel_output_t_from_same_v2_93_workbook_no_vba_rerun",
+    "numeric_equivalence_to_cached_output_t": true,
+    "criteria": "internal regression tolerance: annual <= 0.01 kWh, hourly load max <= 0.1 W, hourly operative temperature max <= 1e-4 K",
+    "passed": true
+  },
+  "cached_output_details_equivalence": {
+    "passed": true,
+    "criterion": "max_abs_node_temperature_difference_k <= 1e-6"
+  },
+  "clause72_reference_table_screening": {
+    "status": "screening_only_not_final_pass_fail_validation",
+    "screening_basis": "cached Excel v2.93 BESTEST940 workbook values compared with digitized ISO 52016-1 Clause 7.2 reference table values",
+    "not_pass_fail_reason": "The package has not yet executed all Clause 7.2 cases, Excel VBA was not re-executed, and this is a single-case cached-workbook screening.",
+    "annual_heating_kwh": {
+      "excel": 1289.1894698920553,
+      "reference": 1303,
+      "difference": -13.810530107944714,
+      "relative_difference_percent": -1.0599025409013596
+    },
+    "annual_cooling_kwh": {
+      "excel": 3216.7755731418215,
+      "reference": 3261,
+      "difference": -44.224426858178504,
+      "relative_difference_percent": -1.35616151052372
+    },
+    "annual_average_operative_temperature_c": {
+      "excel": 23.8641838665977,
+      "reference": 23.8,
+      "difference": 0.06418386659769837
+    },
+    "peak_heating_kw_equivalent": {
+      "excel_kwh_equivalent": 8.95445510127396,
+      "reference_kwh": 9.793,
+      "difference": -0.83854489872604
+    },
+    "peak_cooling_kw_equivalent_magnitude": {
+      "excel_kwh_equivalent_magnitude": 3.8663903668606974,
+      "reference_kwh": 4.047,
+      "difference": -0.18060963313930234
+    },
+    "max_abs_monthly_heating_difference": {
+      "month_or_hour": 4,
+      "excel": 63.394839,
+      "reference": 69,
+      "difference": -5.605161,
+      "relative_difference_percent": -8.123422
+    },
+    "max_abs_monthly_cooling_difference": {
+      "month_or_hour": 10,
+      "excel": 384.767216,
+      "reference": 412,
+      "difference": -27.232784,
+      "relative_difference_percent": -6.609899
+    },
+    "max_abs_monthly_operative_temperature_difference": {
+      "month_or_hour": 5,
+      "excel": 24.63975,
+      "reference": 24.4,
+      "difference": 0.23975,
+      "relative_difference_percent": 0.98258
+    },
+    "max_abs_january_4_hourly_load_difference_w": {
+      "month_or_hour": 24,
+      "excel": 3143.87831,
+      "reference": 0,
+      "difference": 3143.87831,
+      "relative_difference_percent": null
+    },
+    "full_comparison_available_in": "data/best940_v293_single_workbook_cached_validation_v073.json"
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "source_policy",
+      "status": "locked",
+      "evidence": "Only Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm is used for this BEST940 route; Code.txt is ignored.",
+      "claim_allowed": true,
+      "claim_text": "The validation source for this route is the single v2.93 BEST940 workbook containing inputs and cached outputs."
+    },
+    {
+      "validation_layer": "cached_Output_t_equivalence",
+      "status": "passed_single_case_cached_workbook_equivalence",
+      "evidence": {
+        "annual_heating_difference_kwh": 1.0945371968773543e-05,
+        "annual_cooling_difference_kwh": -2.7215637601329945e-05,
+        "max_hourly_signed_load_difference_w": 4.717006166288229e-05,
+        "max_operative_temperature_difference_k": 5.5959663569637996e-08
+      },
+      "claim_allowed": true,
+      "claim_text": "The package hourly time-loop reproduces cached Excel Output_t for BESTEST940 v2.93 within internal regression tolerance."
+    },
+    {
+      "validation_layer": "cached_Output_details_node_temperature_equivalence",
+      "status": "passed_single_case_cached_workbook_equivalence",
+      "evidence": {
+        "periods_compared": 2,
+        "hours_compared": 48,
+        "nodes_compared_per_hour": 33,
+        "node_temperature_values_compared": 1584,
+        "max_absolute_node_temperature_difference_k": 2.349439753857041e-08,
+        "mean_absolute_node_temperature_difference_k": 2.3122217664713483e-09,
+        "max_difference_location": {
+          "period_id": "period_1_january_4",
+          "hour_in_period": 14,
+          "excel_timestep_1_based": 830,
+          "state_vector_index": 0,
+          "output_details_node_number": 1,
+          "absolute_difference_k": 2.349439753857041e-08,
+          "signed_difference_k": -2.349439753857041e-08,
+          "package_temperature_c": 20.696098042454818,
+          "cached_excel_temperature_c": 20.696098065949215
+        }
+      },
+      "claim_allowed": true,
+      "claim_text": "The package selected state vectors reproduce cached Excel Output_details node temperatures for January 4 and July 27."
+    },
+    {
+      "validation_layer": "Clause_7_2_reference_table_screening",
+      "status": "screening_only_no_pass_fail_claim",
+      "evidence": {
+        "status": "screening_only_not_final_pass_fail_validation",
+        "screening_basis": "cached Excel v2.93 BESTEST940 workbook values compared with digitized ISO 52016-1 Clause 7.2 reference table values",
+        "not_pass_fail_reason": "The package has not yet executed all Clause 7.2 cases, Excel VBA was not re-executed, and this is a single-case cached-workbook screening.",
+        "annual_heating_kwh": {
+          "excel": 1289.1894698920553,
+          "reference": 1303,
+          "difference": -13.810530107944714,
+          "relative_difference_percent": -1.0599025409013596
+        },
+        "annual_cooling_kwh": {
+          "excel": 3216.7755731418215,
+          "reference": 3261,
+          "difference": -44.224426858178504,
+          "relative_difference_percent": -1.35616151052372
+        },
+        "annual_average_operative_temperature_c": {
+          "excel": 23.8641838665977,
+          "reference": 23.8,
+          "difference": 0.06418386659769837
+        },
+        "peak_heating_kw_equivalent": {
+          "excel_kwh_equivalent": 8.95445510127396,
+          "reference_kwh": 9.793,
+          "difference": -0.83854489872604
+        },
+        "peak_cooling_kw_equivalent_magnitude": {
+          "excel_kwh_equivalent_magnitude": 3.8663903668606974,
+          "reference_kwh": 4.047,
+          "difference": -0.18060963313930234
+        },
+        "max_abs_monthly_heating_difference": {
+          "month_or_hour": 4,
+          "excel": 63.394839,
+          "reference": 69,
+          "difference": -5.605161,
+          "relative_difference_percent": -8.123422
+        },
+        "max_abs_monthly_cooling_difference": {
+          "month_or_hour": 10,
+          "excel": 384.767216,
+          "reference": 412,
+          "difference": -27.232784,
+          "relative_difference_percent": -6.609899
+        },
+        "max_abs_monthly_operative_temperature_difference": {
+          "month_or_hour": 5,
+          "excel": 24.63975,
+          "reference": 24.4,
+          "difference": 0.23975,
+          "relative_difference_percent": 0.98258
+        },
+        "max_abs_january_4_hourly_load_difference_w": {
+          "month_or_hour": 24,
+          "excel": 3143.87831,
+          "reference": 0,
+          "difference": 3143.87831,
+          "relative_difference_percent": null
+        },
+        "full_comparison_available_in": "data/best940_v293_single_workbook_cached_validation_v073.json"
+      },
+      "claim_allowed": false,
+      "claim_text": "The BESTEST940 cached workbook result can be compared with digitized Clause 7.2 reference tables as screening evidence only."
+    },
+    {
+      "validation_layer": "Excel_VBA_macro_execution",
+      "status": "not_executed",
+      "evidence": "The uploaded workbook cached values are used; VBA macros are not executed inside the package environment.",
+      "claim_allowed": false,
+      "claim_text": "No claim is made that the package re-ran Excel VBA."
+    },
+    {
+      "validation_layer": "multi_case_Clause_7_2_validation",
+      "status": "blocked_pending_cases_and_tolerance_policy",
+      "evidence": {
+        "completed_cached_equivalence_cases": [
+          "BESTEST940 v2.93"
+        ],
+        "pending_cases": [
+          "BESTEST600",
+          "BESTEST640",
+          "BESTEST900",
+          "BESTEST600FF",
+          "BESTEST900FF"
+        ],
+        "pending_requirements": [
+          "case-specific full input extraction",
+          "package time-loop execution",
+          "Output_t/Output_m/Output_details comparison where available",
+          "approved final tolerance policy"
+        ]
+      },
+      "claim_allowed": false,
+      "claim_text": "Final ISO 52016-1 Clause 7.2 verification is not claimed."
+    },
+    {
+      "validation_layer": "legal_or_compliance_certification",
+      "status": "not_claimed",
+      "evidence": "The package is a traceable audit/validation artifact, not a legal certification tool.",
+      "claim_allowed": false,
+      "claim_text": "No legal compliance/certification is claimed."
+    }
+  ],
+  "claim_gates": {
+    "cached_workbook_equivalence_claim_allowed": true,
+    "single_case_BESTEST940_validation_support_claim_allowed": true,
+    "Clause_7_2_reference_table_pass_fail_claim_allowed": false,
+    "final_multi_case_Clause_7_2_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false,
+    "blocking_items": [
+      {
+        "validation_layer": "Clause_7_2_reference_table_screening",
+        "status": "screening_only_no_pass_fail_claim",
+        "evidence": {
+          "status": "screening_only_not_final_pass_fail_validation",
+          "screening_basis": "cached Excel v2.93 BESTEST940 workbook values compared with digitized ISO 52016-1 Clause 7.2 reference table values",
+          "not_pass_fail_reason": "The package has not yet executed all Clause 7.2 cases, Excel VBA was not re-executed, and this is a single-case cached-workbook screening.",
+          "annual_heating_kwh": {
+            "excel": 1289.1894698920553,
+            "reference": 1303,
+            "difference": -13.810530107944714,
+            "relative_difference_percent": -1.0599025409013596
+          },
+          "annual_cooling_kwh": {
+            "excel": 3216.7755731418215,
+            "reference": 3261,
+            "difference": -44.224426858178504,
+            "relative_difference_percent": -1.35616151052372
+          },
+          "annual_average_operative_temperature_c": {
+            "excel": 23.8641838665977,
+            "reference": 23.8,
+            "difference": 0.06418386659769837
+          },
+          "peak_heating_kw_equivalent": {
+            "excel_kwh_equivalent": 8.95445510127396,
+            "reference_kwh": 9.793,
+            "difference": -0.83854489872604
+          },
+          "peak_cooling_kw_equivalent_magnitude": {
+            "excel_kwh_equivalent_magnitude": 3.8663903668606974,
+            "reference_kwh": 4.047,
+            "difference": -0.18060963313930234
+          },
+          "max_abs_monthly_heating_difference": {
+            "month_or_hour": 4,
+            "excel": 63.394839,
+            "reference": 69,
+            "difference": -5.605161,
+            "relative_difference_percent": -8.123422
+          },
+          "max_abs_monthly_cooling_difference": {
+            "month_or_hour": 10,
+            "excel": 384.767216,
+            "reference": 412,
+            "difference": -27.232784,
+            "relative_difference_percent": -6.609899
+          },
+          "max_abs_monthly_operative_temperature_difference": {
+            "month_or_hour": 5,
+            "excel": 24.63975,
+            "reference": 24.4,
+            "difference": 0.23975,
+            "relative_difference_percent": 0.98258
+          },
+          "max_abs_january_4_hourly_load_difference_w": {
+            "month_or_hour": 24,
+            "excel": 3143.87831,
+            "reference": 0,
+            "difference": 3143.87831,
+            "relative_difference_percent": null
+          },
+          "full_comparison_available_in": "data/best940_v293_single_workbook_cached_validation_v073.json"
+        },
+        "claim_allowed": false,
+        "claim_text": "The BESTEST940 cached workbook result can be compared with digitized Clause 7.2 reference tables as screening evidence only."
+      },
+      {
+        "validation_layer": "Excel_VBA_macro_execution",
+        "status": "not_executed",
+        "evidence": "The uploaded workbook cached values are used; VBA macros are not executed inside the package environment.",
+        "claim_allowed": false,
+        "claim_text": "No claim is made that the package re-ran Excel VBA."
+      },
+      {
+        "validation_layer": "multi_case_Clause_7_2_validation",
+        "status": "blocked_pending_cases_and_tolerance_policy",
+        "evidence": {
+          "completed_cached_equivalence_cases": [
+            "BESTEST940 v2.93"
+          ],
+          "pending_cases": [
+            "BESTEST600",
+            "BESTEST640",
+            "BESTEST900",
+            "BESTEST600FF",
+            "BESTEST900FF"
+          ],
+          "pending_requirements": [
+            "case-specific full input extraction",
+            "package time-loop execution",
+            "Output_t/Output_m/Output_details comparison where available",
+            "approved final tolerance policy"
+          ]
+        },
+        "claim_allowed": false,
+        "claim_text": "Final ISO 52016-1 Clause 7.2 verification is not claimed."
+      }
+    ]
+  },
+  "claims": {
+    "cached_workbook_equivalence_claimed": true,
+    "clause72_reference_table_pass_fail_claimed": false,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification_claimed": false,
+    "code_txt_used_for_validation": false
+  },
+  "known_limitations": [
+    "Only BESTEST940 v2.93 has package time-loop equivalence evidence in this version.",
+    "Excel VBA was not re-executed; cached workbook outputs are used as reference targets.",
+    "Clause 7.2 reference-table comparison is screening-only, not final pass/fail validation.",
+    "Remaining Clause 7.2 cases are not yet executed in the same hardened route.",
+    "No legal compliance/certification is claimed."
+  ],
+  "next_step": "v0.79_best600_v293_single_workbook_or_v230_input_plus_calculation_workbook_route"
+}

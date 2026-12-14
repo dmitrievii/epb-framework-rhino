@@ -1,0 +1,32 @@
+{
+  "stage": "Stage 7.2R1",
+  "name": "Unified EN 15316 + OENORM H 505x Complementary Calculation / Single Energy Ledger",
+  "classification": "PARTIAL_UNIFIED_METHOD; FULL_NORMATIVE_CLAUSE_MERGE_OPEN",
+  "baseline_sha256": "128a9b0a85a218d55a98881b6e5fa79746665e39308af1115ce4630af8342094",
+  "baseline_members": 3069,
+  "source_build_environment": ".NET 8.0.423 Linux Grasshopper monolithic API-stubs",
+  "tests_working": {
+    "Stage72R1": 24,
+    "Stage72": 22,
+    "Stage7": 26,
+    "Stage71": 343,
+    "Stage6C9": 31,
+    "Stage6F4R3": 18,
+    "Stage6G3R1": 34
+  },
+  "grasshopper": {
+    "errors": 0,
+    "warnings": 0,
+    "components": 135,
+    "source_types": 2405,
+    "assembly_types": 4051,
+    "source_types_sha256": "6357ba2346722b333e9f3987bbf5abc23c760b08ee9d938a996371f8074143cd",
+    "external_ivancalc_references": 0
+  },
+  "native_rhino8": "UNTESTED",
+  "source_exact_effective_national_formula_merge": "NOT_COMPLETED",
+  "single_physical_service_receipt": "IMPLEMENTED",
+  "non_additive_native_indicator_binding": "IMPLEMENTED",
+  "climate_cross_contamination_guard": "IMPLEMENTED",
+  "native_carrier_authoritative_h5050": "UNCHANGED"
+}

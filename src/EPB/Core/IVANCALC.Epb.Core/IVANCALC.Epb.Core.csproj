@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Epb.Core</AssemblyName>
+    <RootNamespace>IVANCALC.Epb.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

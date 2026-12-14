@@ -1,0 +1,23 @@
+{
+  "dataset_id": "BESTEST_EXTERNAL_REFERENCE_TEMPLATE_USER_SUPPLIED",
+  "source_reference": "external_reference_required",
+  "comments": "Fillable external-reference template only. This file intentionally contains null reference values and null tolerances; it is not an official BESTEST dataset and does not reproduce BESTEST case text.",
+  "targets": [
+    {
+      "target_id": "annual_sensible_heating_load",
+      "reference_value": null,
+      "tolerance_abs": null,
+      "tolerance_rel": null,
+      "source_reference": "external_reference_required",
+      "comments": "Supply an authorized external BESTEST reference value and tolerance here."
+    },
+    {
+      "target_id": "annual_sensible_cooling_load",
+      "reference_value": null,
+      "tolerance_abs": null,
+      "tolerance_rel": null,
+      "source_reference": "external_reference_required",
+      "comments": "Supply an authorized external BESTEST reference value and tolerance here."
+    }
+  ]
+}

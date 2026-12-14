@@ -1,0 +1,1029 @@
+{
+  "audit_id": "ISO52016_DATA_7_2_TABLES_23_26_28_34_DIGITIZED",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.2",
+  "source_note": "Digitized numerical verification input/reference data; table prose is not reproduced.",
+  "digitized_tables": [
+    "23",
+    "24",
+    "25",
+    "26",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34"
+  ],
+  "input_tables": {
+    "23": {
+      "table_number": "23",
+      "short_title": "lightweight opaque components",
+      "units": {
+        "thickness_m": "m",
+        "conductivity_w_mk": "W/(m·K)",
+        "resistance_m2k_w": "m²·K/W",
+        "areal_heat_capacity_j_m2k": "J/(m²·K)",
+        "density_kg_m3": "kg/m³",
+        "specific_heat_j_kgk": "J/(kg·K)"
+      },
+      "construction_type": "lightweight",
+      "components": {
+        "external_wall": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "plasterboard",
+              "thickness_m": 0.012,
+              "conductivity_w_mk": 0.16,
+              "resistance_m2k_w": 0.075,
+              "areal_heat_capacity_j_m2k": 9576,
+              "density_kg_m3": 950,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "fiberglass_quilt",
+              "thickness_m": 0.066,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 1.65,
+              "areal_heat_capacity_j_m2k": 665,
+              "density_kg_m3": 12,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "wood_siding",
+              "thickness_m": 0.009,
+              "conductivity_w_mk": 0.14,
+              "resistance_m2k_w": 0.064,
+              "areal_heat_capacity_j_m2k": 4293,
+              "density_kg_m3": 530,
+              "specific_heat_j_kgk": 900
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 1.789,
+          "iso52016_class_specific_heat_capacity": "very_light",
+          "iso52016_class_distribution": "evenly_D"
+        },
+        "floor": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "timber_flooring",
+              "thickness_m": 0.025,
+              "conductivity_w_mk": 0.14,
+              "resistance_m2k_w": 0.179,
+              "areal_heat_capacity_j_m2k": 19500,
+              "density_kg_m3": 650,
+              "specific_heat_j_kgk": 1200
+            },
+            {
+              "layer": "insulation",
+              "thickness_m": 1.003,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 25.075,
+              "areal_heat_capacity_j_m2k": 0,
+              "density_kg_m3": 0,
+              "specific_heat_j_kgk": 0
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 25.254,
+          "iso52016_class_specific_heat_capacity": "very_light",
+          "iso52016_class_distribution": "internal_I",
+          "special_modelling_note": "thick artificial insulation; first outdoor conductance may be imposed as 0.04 W/(m²·K) to keep actual floor thermal mass in floor layer"
+        },
+        "roof": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "plasterboard",
+              "thickness_m": 0.01,
+              "conductivity_w_mk": 0.16,
+              "resistance_m2k_w": 0.063,
+              "areal_heat_capacity_j_m2k": 7980,
+              "density_kg_m3": 950,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "fiberglass_quilt",
+              "thickness_m": 0.1118,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 2.794,
+              "areal_heat_capacity_j_m2k": 1127,
+              "density_kg_m3": 12,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "roofdeck",
+              "thickness_m": 0.019,
+              "conductivity_w_mk": 0.14,
+              "resistance_m2k_w": 0.136,
+              "areal_heat_capacity_j_m2k": 9063,
+              "density_kg_m3": 530,
+              "specific_heat_j_kgk": 900
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 2.992,
+          "iso52016_class_specific_heat_capacity": "very_light",
+          "iso52016_class_distribution": "evenly_D"
+        }
+      }
+    },
+    "24": {
+      "table_number": "24",
+      "short_title": "heavyweight opaque components",
+      "units": {
+        "thickness_m": "m",
+        "conductivity_w_mk": "W/(m·K)",
+        "resistance_m2k_w": "m²·K/W",
+        "areal_heat_capacity_j_m2k": "J/(m²·K)",
+        "density_kg_m3": "kg/m³",
+        "specific_heat_j_kgk": "J/(kg·K)"
+      },
+      "construction_type": "heavyweight",
+      "components": {
+        "external_wall": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "concrete_block",
+              "thickness_m": 0.1,
+              "conductivity_w_mk": 0.51,
+              "resistance_m2k_w": 0.196,
+              "areal_heat_capacity_j_m2k": 140000,
+              "density_kg_m3": 1400,
+              "specific_heat_j_kgk": 1000
+            },
+            {
+              "layer": "foam_insulation",
+              "thickness_m": 0.0615,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 1.537,
+              "areal_heat_capacity_j_m2k": 861,
+              "density_kg_m3": 10,
+              "specific_heat_j_kgk": 1400
+            },
+            {
+              "layer": "wood_siding",
+              "thickness_m": 0.009,
+              "conductivity_w_mk": 0.14,
+              "resistance_m2k_w": 0.064,
+              "areal_heat_capacity_j_m2k": 4293,
+              "density_kg_m3": 530,
+              "specific_heat_j_kgk": 900
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 1.797,
+          "iso52016_class_specific_heat_capacity": "heavy",
+          "iso52016_class_distribution": "internal_I"
+        },
+        "floor": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "concrete_slab",
+              "thickness_m": 0.08,
+              "conductivity_w_mk": 1.13,
+              "resistance_m2k_w": 0.071,
+              "areal_heat_capacity_j_m2k": 112000,
+              "density_kg_m3": 1400,
+              "specific_heat_j_kgk": 1000
+            },
+            {
+              "layer": "insulation",
+              "thickness_m": 1.007,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 25.175,
+              "areal_heat_capacity_j_m2k": 0,
+              "density_kg_m3": 0,
+              "specific_heat_j_kgk": 0
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 25.246,
+          "iso52016_class_specific_heat_capacity": "medium",
+          "iso52016_class_distribution": "internal_I",
+          "special_modelling_note": "thick artificial insulation; first outdoor conductance may be imposed as 0.04 W/(m²·K)"
+        },
+        "roof": {
+          "layers_inside_to_outside": [
+            {
+              "layer": "plasterboard",
+              "thickness_m": 0.01,
+              "conductivity_w_mk": 0.16,
+              "resistance_m2k_w": 0.063,
+              "areal_heat_capacity_j_m2k": 7980,
+              "density_kg_m3": 950,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "fiberglass_quilt",
+              "thickness_m": 0.1118,
+              "conductivity_w_mk": 0.04,
+              "resistance_m2k_w": 2.794,
+              "areal_heat_capacity_j_m2k": 1127,
+              "density_kg_m3": 12,
+              "specific_heat_j_kgk": 840
+            },
+            {
+              "layer": "roofdeck",
+              "thickness_m": 0.019,
+              "conductivity_w_mk": 0.14,
+              "resistance_m2k_w": 0.136,
+              "areal_heat_capacity_j_m2k": 9063,
+              "density_kg_m3": 530,
+              "specific_heat_j_kgk": 900
+            }
+          ],
+          "total_surface_to_surface_resistance_m2k_w": 2.992,
+          "iso52016_class_specific_heat_capacity": "very_light",
+          "iso52016_class_distribution": "evenly_D"
+        }
+      }
+    },
+    "25": {
+      "table_number": "25",
+      "short_title": "conventional heat transfer coefficients",
+      "units": "W/(m²·K)",
+      "directions": [
+        "upwards",
+        "horizontal",
+        "downwards"
+      ],
+      "coefficients": {
+        "convective_internal_surface_hc_i": {
+          "upwards": 5.0,
+          "horizontal": 2.5,
+          "downwards": 0.7
+        },
+        "convective_external_surface_hc_e": {
+          "upwards": 20.0,
+          "horizontal": 20.0,
+          "downwards": 20.0
+        },
+        "radiative_internal_surface_hlr_i": {
+          "upwards": 5.13,
+          "horizontal": 5.13,
+          "downwards": 5.13
+        },
+        "radiative_external_surface_hlr_e": {
+          "upwards": 4.14,
+          "horizontal": 4.14,
+          "downwards": 4.14
+        }
+      }
+    },
+    "26": {
+      "table_number": "26",
+      "short_title": "monthly external air temperature and solar irradiation",
+      "units": {
+        "external_air_temperature_c": "°C",
+        "solar_irradiation_kwh_m2": "kWh/m²"
+      },
+      "orientations": [
+        "N",
+        "E",
+        "S",
+        "W",
+        "H"
+      ],
+      "external_air_temperature_c": [
+        -1.7,
+        -0.6,
+        3.6,
+        9.3,
+        14.0,
+        18.2,
+        22.7,
+        21.2,
+        16.8,
+        9.5,
+        3.5,
+        -0.7
+      ],
+      "total_solar_irradiation_kwh_m2": {
+        "N": [
+          16.5,
+          21.2,
+          35.5,
+          42.5,
+          56.4,
+          59.4,
+          57.7,
+          44.7,
+          34.8,
+          26.3,
+          18.9,
+          15.9
+        ],
+        "E": [
+          60.1,
+          66.1,
+          107.9,
+          112.5,
+          128.5,
+          126.7,
+          139.0,
+          120.3,
+          101.7,
+          81.1,
+          55.1,
+          51.1
+        ],
+        "S": [
+          159.9,
+          132.7,
+          151.4,
+          114.4,
+          97.1,
+          82.8,
+          91.9,
+          109.0,
+          138.6,
+          165.6,
+          146.6,
+          157.2
+        ],
+        "W": [
+          56.3,
+          58.8,
+          90.3,
+          98.7,
+          112.6,
+          112.7,
+          109.9,
+          103.3,
+          97.7,
+          89.6,
+          61.4,
+          55.1
+        ],
+        "H": [
+          82.5,
+          96.8,
+          159.8,
+          183.0,
+          218.0,
+          223.8,
+          230.5,
+          199.1,
+          168.8,
+          130.4,
+          83.0,
+          72.8
+        ]
+      },
+      "total_diffuse_solar_irradiation_kwh_m2": {
+        "N": [
+          16.5,
+          21.2,
+          35.5,
+          41.2,
+          48.8,
+          46.9,
+          46.6,
+          42.2,
+          34.7,
+          26.3,
+          18.9,
+          15.9
+        ],
+        "E": [
+          16.5,
+          21.2,
+          35.5,
+          41.2,
+          48.8,
+          46.9,
+          46.6,
+          42.2,
+          34.7,
+          26.3,
+          18.9,
+          15.9
+        ],
+        "S": [
+          16.5,
+          21.2,
+          35.5,
+          41.2,
+          48.8,
+          46.9,
+          46.6,
+          42.2,
+          34.7,
+          26.3,
+          18.9,
+          15.9
+        ],
+        "W": [
+          16.5,
+          21.2,
+          35.5,
+          41.2,
+          48.8,
+          46.9,
+          46.6,
+          42.2,
+          34.7,
+          26.3,
+          18.9,
+          15.9
+        ],
+        "H": [
+          14.1,
+          20.4,
+          31.2,
+          35.1,
+          41.2,
+          35.5,
+          32.5,
+          31.8,
+          24.8,
+          17.5,
+          14.9,
+          11.8
+        ]
+      },
+      "total_direct_solar_irradiation_kwh_m2": {
+        "N": [
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          7.6,
+          12.5,
+          11.1,
+          2.5,
+          0.1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "E": [
+          43.5,
+          44.9,
+          72.4,
+          71.3,
+          79.7,
+          79.9,
+          92.5,
+          78.1,
+          67.0,
+          54.8,
+          36.2,
+          35.2
+        ],
+        "S": [
+          143.4,
+          111.5,
+          115.9,
+          73.2,
+          48.3,
+          35.9,
+          45.4,
+          66.8,
+          103.9,
+          139.3,
+          127.7,
+          141.3
+        ],
+        "W": [
+          39.7,
+          37.6,
+          54.9,
+          57.5,
+          63.8,
+          65.9,
+          63.4,
+          61.1,
+          63.0,
+          63.3,
+          42.5,
+          39.2
+        ],
+        "H": [
+          68.5,
+          76.5,
+          128.7,
+          148.0,
+          176.7,
+          188.3,
+          198.0,
+          167.2,
+          144.0,
+          112.9,
+          68.1,
+          61.0
+        ]
+      },
+      "annual": {
+        "external_air_temperature_c": 9.6,
+        "total_solar_irradiation_kwh_m2": {
+          "N": 429.7,
+          "E": 1150.0,
+          "S": 1547.1,
+          "W": 1046.6,
+          "H": 1848.5
+        },
+        "total_diffuse_solar_irradiation_kwh_m2": {
+          "N": 394.6,
+          "E": 394.6,
+          "S": 394.6,
+          "W": 394.6,
+          "H": 310.8
+        },
+        "total_direct_solar_irradiation_kwh_m2": {
+          "N": 35.1,
+          "E": 755.4,
+          "S": 1152.5,
+          "W": 651.9,
+          "H": 1537.7
+        }
+      }
+    }
+  },
+  "reference_output_tables": {
+    "28": {
+      "table_number": "28",
+      "metric": "monthly_and_annual_sensible_heating_need_kwh",
+      "case_ids": [
+        "600",
+        "640",
+        "900",
+        "940"
+      ],
+      "monthly": {
+        "600": [
+          1005,
+          849,
+          636,
+          358,
+          154,
+          63,
+          6,
+          11,
+          95,
+          375,
+          644,
+          938
+        ],
+        "640": [
+          718,
+          591,
+          358,
+          169,
+          47,
+          22,
+          0,
+          0,
+          19,
+          151,
+          389,
+          646
+        ],
+        "900": [
+          84,
+          53,
+          121,
+          147,
+          175,
+          308,
+          638,
+          656,
+          626,
+          418,
+          84,
+          48
+        ],
+        "940": [
+          350,
+          333,
+          118,
+          69,
+          4,
+          8,
+          0,
+          0,
+          0,
+          27,
+          120,
+          272
+        ]
+      },
+      "annual": {
+        "600": 5133,
+        "640": 3112,
+        "900": 3360,
+        "940": 1303
+      }
+    },
+    "29": {
+      "table_number": "29",
+      "metric": "monthly_and_annual_sensible_cooling_need_kwh",
+      "case_ids": [
+        "600",
+        "640",
+        "900",
+        "940"
+      ],
+      "monthly": {
+        "600": [
+          640,
+          498,
+          601,
+          464,
+          404,
+          456,
+          722,
+          778,
+          862,
+          876,
+          589,
+          614
+        ],
+        "640": [
+          586,
+          451,
+          537,
+          421,
+          380,
+          446,
+          720,
+          775,
+          835,
+          812,
+          538,
+          557
+        ],
+        "900": [
+          16,
+          14,
+          13,
+          5,
+          2,
+          0,
+          0,
+          0,
+          2,
+          6,
+          5,
+          13
+        ],
+        "940": [
+          63,
+          34,
+          108,
+          141,
+          173,
+          306,
+          638,
+          656,
+          625,
+          412,
+          68,
+          36
+        ]
+      },
+      "annual": {
+        "600": 7503,
+        "640": 7057,
+        "900": 76,
+        "940": 3261
+      }
+    },
+    "30": {
+      "table_number": "30",
+      "metric": "monthly_and_annual_average_operative_temperature_c",
+      "case_ids": [
+        "600",
+        "640",
+        "900",
+        "940",
+        "600FF",
+        "900FF"
+      ],
+      "monthly": {
+        "600": [
+          22.0,
+          22.0,
+          22.6,
+          22.9,
+          23.5,
+          24.4,
+          25.6,
+          25.2,
+          24.2,
+          23.0,
+          22.2,
+          22.1
+        ],
+        "640": [
+          19.0,
+          18.9,
+          19.8,
+          20.9,
+          22.4,
+          24.0,
+          25.6,
+          25.1,
+          23.6,
+          20.9,
+          19.4,
+          19.0
+        ],
+        "900": [
+          22.3,
+          22.2,
+          23.1,
+          23.9,
+          24.5,
+          25.7,
+          26.6,
+          26.6,
+          26.1,
+          24.8,
+          22.8,
+          22.2
+        ],
+        "940": [
+          21.2,
+          20.9,
+          22.3,
+          23.5,
+          24.4,
+          25.7,
+          26.6,
+          26.6,
+          26.1,
+          24.7,
+          22.1,
+          21.1
+        ],
+        "600FF": [
+          17.3,
+          16.7,
+          22.1,
+          24.3,
+          26.7,
+          29.6,
+          35.0,
+          35.2,
+          34.6,
+          29.7,
+          21.4,
+          17.9
+        ],
+        "900FF": [
+          17.6,
+          16.4,
+          21.9,
+          24.7,
+          26.6,
+          29.3,
+          34.9,
+          35.2,
+          34.7,
+          30.3,
+          21.3,
+          18.0
+        ]
+      },
+      "annual": {
+        "600": 23.3,
+        "640": 21.5,
+        "900": 24.2,
+        "940": 23.8,
+        "600FF": 25.9,
+        "900FF": 25.9
+      }
+    },
+    "31": {
+      "table_number": "31",
+      "metric": "annual_hourly_integrated_peak_heating_cooling_load_kwh_peak",
+      "case_ids": [
+        "600",
+        "640",
+        "900",
+        "940"
+      ],
+      "heating_peak_kwh": {
+        "600": 4.351,
+        "640": 6.69,
+        "900": 4.067,
+        "940": 9.793
+      },
+      "cooling_peak_kwh": {
+        "600": 6.363,
+        "640": 6.233,
+        "900": 4.043,
+        "940": 4.047
+      }
+    },
+    "32": {
+      "table_number": "32",
+      "metric": "annual_hourly_max_min_average_operative_temperature_c",
+      "case_ids": [
+        "600FF",
+        "900FF"
+      ],
+      "max_c": {
+        "600FF": 63.5,
+        "900FF": 44.4
+      },
+      "min_c": {
+        "600FF": -16.9,
+        "900FF": -2.4
+      },
+      "average_c": {
+        "600FF": 25.9,
+        "900FF": 26.0
+      }
+    },
+    "33": {
+      "table_number": "33",
+      "metric": "january_4_hourly_sensible_heating_positive_cooling_negative_load_w",
+      "case_ids": [
+        "600",
+        "640",
+        "900",
+        "940"
+      ],
+      "hourly_signed_load_w": {
+        "600": [
+          4189,
+          4287,
+          4254,
+          4289,
+          4314,
+          4334,
+          4351,
+          4008,
+          1678,
+          0,
+          -1478,
+          -2916,
+          -3028,
+          -2620,
+          -1330,
+          0,
+          1170,
+          3047,
+          3194,
+          3347,
+          3529,
+          3602,
+          3661,
+          3729
+        ],
+        "640": [
+          2380,
+          2677,
+          2779,
+          2910,
+          3004,
+          3076,
+          3131,
+          6690,
+          2360,
+          13,
+          -849,
+          -2601,
+          -2783,
+          -2426,
+          -1173,
+          0,
+          1344,
+          3143,
+          3275,
+          3416,
+          3588,
+          3654,
+          3707,
+          0
+        ],
+        "900": [
+          3663,
+          3805,
+          3826,
+          3900,
+          3962,
+          4017,
+          4067,
+          3994,
+          3069,
+          1890,
+          89,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1233,
+          1652,
+          1913,
+          2189,
+          2369,
+          2530,
+          2694
+        ],
+        "940": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          588,
+          914,
+          9793,
+          5425,
+          3848,
+          1791,
+          810,
+          145,
+          0,
+          0,
+          336,
+          1705,
+          2391,
+          2614,
+          2762,
+          2943,
+          3040,
+          3128,
+          0
+        ]
+      },
+      "day_heating_kwh": {
+        "600": 60.983,
+        "640": 51.147,
+        "900": 50.862,
+        "940": 42.233
+      },
+      "day_cooling_kwh": {
+        "600": 11.372,
+        "640": 9.832,
+        "900": 0.0,
+        "940": 0.0
+      }
+    },
+    "34": {
+      "table_number": "34",
+      "metric": "january_4_hourly_operative_temperature_c_free_float",
+      "case_ids": [
+        "600FF",
+        "900FF"
+      ],
+      "hourly_operative_temperature_c": {
+        "600FF": [
+          -12.7,
+          -13.8,
+          -14.5,
+          -15.2,
+          -15.8,
+          -16.4,
+          -16.9,
+          -16.4,
+          -10.3,
+          -1.6,
+          12.1,
+          20.5,
+          26.0,
+          28.8,
+          27.9,
+          23.7,
+          13.8,
+          7.1,
+          3.2,
+          0.4,
+          -1.9,
+          -3.7,
+          -5.2,
+          -6.6
+        ],
+        "900FF": [
+          0.69,
+          0.13,
+          -0.31,
+          -0.77,
+          -1.22,
+          -1.66,
+          -2.09,
+          -2.38,
+          -1.63,
+          -0.15,
+          2.42,
+          4.39,
+          5.94,
+          7.13,
+          7.55,
+          7.26,
+          5.82,
+          4.54,
+          3.74,
+          3.17,
+          2.63,
+          2.18,
+          1.77,
+          1.36
+        ]
+      }
+    }
+  }
+}

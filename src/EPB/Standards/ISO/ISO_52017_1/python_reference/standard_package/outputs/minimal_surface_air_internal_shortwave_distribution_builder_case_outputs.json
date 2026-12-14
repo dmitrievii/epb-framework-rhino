@@ -1,0 +1,132 @@
+{
+  "case_id": "minimal_surface_air_internal_shortwave_distribution_builder_case",
+  "model": "surface_air_internal_shortwave_distribution_builder_demo",
+  "status": "completed_surface_air_internal_shortwave_distribution_builder_demo",
+  "outputs": {
+    "shortwave_distribution": {
+      "direct_solar_entering_zone_w": 50.0,
+      "diffuse_solar_entering_zone_w": 50.0,
+      "solar_to_air_heat_flow_w": 8.000000000000002,
+      "surface_shortwave_fluxes_w_m2": {
+        "1": 3.6000000000000005,
+        "2": 3.6000000000000005
+      },
+      "surface_absorbed_heat_flows_w": {
+        "1": 36.00000000000001,
+        "2": 36.00000000000001
+      },
+      "total_surface_absorbed_heat_flow_w": 72.00000000000001,
+      "distribution_factor_sum": 1.0,
+      "notes": [
+        "Internal short-wave terms derived from Formulae (21), (22), (23) and (25).",
+        "Distribution factors are accepted as explicit input; this package does not derive them from room geometry or solar angles.",
+        "Distribution-factor sum is approximately 1.0; no normalization was applied."
+      ]
+    },
+    "augmented_surface_inputs": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -1.0,
+        "known_heat_flux_to_surface_w_m2": 23.6,
+        "source_note": "Prescribed non-solar conductance term equivalent to 1 W/(m2 K) to a 20 degC boundary. Formula (21) internal short-wave flux added by internal_shortwave builder."
+      },
+      {
+        "surface_index": 2,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -1.0,
+        "known_heat_flux_to_surface_w_m2": 23.6,
+        "source_note": "Second surface with identical non-solar boundary term for a stable coefficient-builder example. Formula (21) internal short-wave flux added by internal_shortwave builder."
+      }
+    ],
+    "augmented_air_balance_input": {
+      "known_heat_flow_to_air_w": 8.000000000000002,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "No additional non-solar known air heat-flow terms in this minimal v0.12 case. Formula (25) solar-to-air heat flow added by internal_shortwave builder."
+    },
+    "system": {
+      "number_of_internal_surfaces": 2,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_is_2_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          2.0,
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          2.0,
+          -3.0
+        ],
+        [
+          30.0,
+          30.0,
+          -60.0
+        ]
+      ],
+      "known_terms": [
+        -23.6,
+        -23.6,
+        -8.000000000000002
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Prescribed non-solar conductance term equivalent to 1 W/(m2 K) to a 20 degC boundary. Formula (21) internal short-wave flux added by internal_shortwave builder.",
+        "Second surface with identical non-solar boundary term for a stable coefficient-builder example. Formula (21) internal short-wave flux added by internal_shortwave builder.",
+        "No additional non-solar known air heat-flow terms in this minimal v0.12 case. Formula (25) solar-to-air heat flow added by internal_shortwave builder."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "internal_shortwave_notes": [
+      "Formula (21) internal short-wave surface fluxes and Formula (25) solar-to-air heat flow were inserted before Formula (10) assembly.",
+      "This builder does not normalize distribution factors or derive them from geometry."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_is_2_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      23.200000000000003,
+      23.2,
+      23.333333333333336
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 23.200000000000003,
+      "theta_is_2_c": 23.2,
+      "theta_int_a_c": 23.333333333333336
+    },
+    "residuals": [
+      7.105427357601002e-15,
+      0.0,
+      -1.1191048088221578e-13
+    ],
+    "max_abs_residual": 1.1191048088221578e-13,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_internal_shortwave_distribution_builder_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_internal_shortwave_distribution_builder_case_outputs.json"
+  }
+}

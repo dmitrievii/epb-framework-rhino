@@ -1,0 +1,75 @@
+R9 stage regression executed locally on .NET 8.0.423 Linux, 2026-11-01.
+START Stage72R9.NativeHourlyCircuitGeneration
+  PASS heating+dhw shared pump and independent cooling pump in same climate years
+  PASS ISO fake source without post-pump feedback provenance rejected
+  Stage72R9: 17/17 PASS; failures=0
+EXIT 0 Stage72R9.NativeHourlyCircuitGeneration
+START Stage72R8.NativeHourlyHydraulicSolver
+  PASS absent circuit hourly entry
+  PASS duplicate native source hour
+  Stage72R8: 18/18 PASS; failures=0
+EXIT 0 Stage72R8.NativeHourlyHydraulicSolver
+START Stage72R7.NativeHydraulicProducer
+  PASS leap year 8784 native operating points per independent climate
+  PASS two physical pumps: shared heating/DHW and separate cooling have distinct hourly owners
+  Stage72R7 NativeHydraulicProducer: 23/23 PASS; failures=0
+EXIT 0 Stage72R7.NativeHydraulicProducer
+START Stage72R6.NativePumpSource
+  PASS cooling/heating shared source must not be guessed
+  PASS invalid zone manager pump design values fail
+  Stage72R6 NativePumpSource: 27/27 PASS; failures=0
+EXIT 0 Stage72R6.NativePumpSource
+START Stage72R5.ElectricalDeviceOwnership
+  Stage 7.2R5/R4 integrated electrical-device tests 33/33 PASS
+EXIT 0 Stage72R5.ElectricalDeviceOwnership
+START Stage72R4.PhysicalPumpOwnership
+  Stage 7.2R4 physical pump tests 21/21 PASS
+EXIT 0 Stage72R4.PhysicalPumpOwnership
+START Stage72R3.ClausePumpMigration
+  Stage7.2R3 clause-level pump and distribution numerical checks: 1357/1357 PASS
+EXIT 0 Stage72R3.ClausePumpMigration
+START Stage72R2.EffectiveEquationMigration
+  Stage 7.2R2 effective equation migration 398/398 PASS
+EXIT 0 Stage72R2.EffectiveEquationMigration
+START Stage72.SharedThermalServices
+  Stage7.2 shared thermal service tests 22/22 PASS
+EXIT 0 Stage72.SharedThermalServices
+START Stage7.IntegratedPhysicalAudit
+  Stage7 integrated physical audit 26/26 PASS
+EXIT 0 Stage7.IntegratedPhysicalAudit
+START EN15316Part3.Physics
+  PASS EN3-3 duplicate device id across zones rejected
+  PASS EN3-3 no invented pumping when stopped
+  TOTAL 28/28 PASS
+EXIT 0 EN15316Part3.Physics
+START H5057H5058.Validation
+  PASS | B8110 Annex C hourly cosine has zero daily mean
+  PASS | B8110 Annex C cyclic interpolation residual
+  scalarChecks=105 failed=0
+EXIT 0 H5057H5058.Validation
+START EN15316Part5Stage6C9.SharedPlant
+  PASS 31/31 Stage6C9 physically undivided heating+DHW plant tests
+EXIT 0 EN15316Part5Stage6C9.SharedPlant
+
+=== Orchestration strict build ===
+Build succeeded; 0 warnings; 0 errors.
+
+=== Grasshopper stub monolithic build ===
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:22.89
+
+=== Grasshopper stub cold-load ===
+Assembly types discovered: 4127
+MONOLITHIC GHA COLD-LOAD PASS
+Types: 4127
+Source-defined types: 2439
+Source-defined roster SHA-256: 42454a8e9031ac350ba53fd57de1285ee6c8850083d1b517811010af1879a83f
+Concrete GH components: 135
+External IVANCALC assembly references: 0
+PriorityLoad: Proceed
+
+Windows/Rhino 8 native runtime: NOT RUN.

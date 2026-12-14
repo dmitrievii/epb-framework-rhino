@@ -1,0 +1,15 @@
+Code module,Equation count,Table count,Priority,Implementation status,Next action
+docs.audit,7,15,Medium,Not started,Create functions/tests after equation-level extraction
+iso13790.dynamic_parameters,15,5,High,Not started,Create functions/tests after equation-level extraction
+iso13790.energy_need,15,1,High,Not started,Create functions/tests after equation-level extraction
+iso13790.indoor_conditions,6,1,Medium,Not started,Create functions/tests after equation-level extraction
+iso13790.internal_gains,6,1,High,Not started,Create functions/tests after equation-level extraction
+iso13790.simple_hourly_5r1c,13,0,High,Not started,Create functions/tests after equation-level extraction
+iso13790.solar_gains,12,1,High,Not started,Create functions/tests after equation-level extraction
+iso13790.special_elements,21,2,Medium,Not started,Create functions/tests after equation-level extraction
+iso13790.system_energy_use,6,1,Medium,Not started,Create functions/tests after equation-level extraction
+iso13790.transmission,4,1,High,Not started,Create functions/tests after equation-level extraction
+iso13790.utilization_factors,28,0,Medium,Not started,Create functions/tests after equation-level extraction
+iso13790.ventilation,14,1,High,Not started,Create functions/tests after equation-level extraction
+iso13790.zoning,6,0,Medium,Not started,Create functions/tests after equation-level extraction
+tests.validation,0,6,Medium,Not started,Create functions/tests after equation-level extraction

@@ -1,0 +1,13 @@
+{
+  "case_id": "core_equation_smoke_case",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "pv_monthly_smoke",
+  "inputs": {
+    "horizontal_monthly_irradiation_kwh_m2": 100.0,
+    "monthly_tilt_orientation_factor": 1.1,
+    "peak_power_kw": 5.0,
+    "system_performance_factor": 0.8,
+    "reference_irradiance_kw_m2": 1.0
+  }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper.Contracts</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_component_contract_v1.json" Link="Contracts\grasshopper_component_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.component.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_typed_goo_contract_v1.json" Link="Contracts\grasshopper_typed_goo_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.goo.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_enum_contract_v1.json" Link="Contracts\grasshopper_enum_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.enums.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_serialization_contract_v1.json" Link="Contracts\grasshopper_serialization_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.serialization.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_clean_runtime_policy_v1.json" Link="Contracts\grasshopper_clean_runtime_policy_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.clean-policy.json" />
+  </ItemGroup>
+</Project>

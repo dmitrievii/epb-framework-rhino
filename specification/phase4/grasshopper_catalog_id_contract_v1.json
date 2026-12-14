@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "0.6.0-alpha.87-phase5.9-h5056-annex-ab-section18-cross-standard-coupling",
+  "catalogs": [
+    {
+      "catalogId": "UseProfileId",
+      "source": "B8110-5",
+      "stability": "Stable string IDs; additions non-breaking."
+    },
+    {
+      "catalogId": "HeatingPresetId",
+      "source": "H5056-1/H5056-2",
+      "stability": "Stable string IDs; semantic change requires a new ID."
+    },
+    {
+      "catalogId": "RltPresetId",
+      "source": "H5057-1/H5057-2",
+      "stability": "Stable string IDs; semantic change requires a new ID."
+    },
+    {
+      "catalogId": "CoolingPresetId",
+      "source": "H5058-1/H5058-2",
+      "stability": "Stable string IDs; semantic change requires a new ID."
+    },
+    {
+      "catalogId": "MetricId",
+      "source": "Cross-standard result schema",
+      "stability": "Stable string IDs; additions non-breaking."
+    },
+    {
+      "catalogId": "ValidationCaseId",
+      "source": "Immutable validation corpus",
+      "stability": "Stable string IDs; target snapshot and source hash immutable."
+    },
+    {
+      "catalogId": "ConstructionId",
+      "source": "B8110-6-1 tables and declared project data",
+      "stability": "Stable string IDs."
+    }
+  ]
+}

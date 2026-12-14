@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.28",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published final-energy component.",
+  "currentBlocker": "Alpha.27 completed all 8 reference/site executions per standard but remained 0/4. Alpha.28 applies source-backed H 5057 ventilation-reference-volume, SFP classification and LE/process-energy separation corrections; rerun the compiled harness on Windows before any acceptance promotion.",
+  "compiledExecutionPerformed": false,
+  "acceptanceEvidence": null
+}

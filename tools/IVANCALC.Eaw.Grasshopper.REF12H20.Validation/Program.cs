@@ -1,0 +1,162 @@
+using IVANCALC.Eaw.Orchestration;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using System.Reflection;
+using IVANCALC.Eaw.Core.Calculation;
+using IVANCALC.Eaw.Core.Calculation.Transmission;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using System.Text.Json;
+using Grasshopper.Kernel;
+using IVANCALC.Analysis.Contracts;
+using IVANCALC.BuildingCreator.Core;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Grasshopper.Components;
+using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.Eaw.Grasshopper.Runtime;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using IVANCALC.Eaw.Serialization;
+
+var root=Path.GetFullPath(args[0]);
+var p=EawJson.DeserializeProject(File.ReadAllText(Path.Combine(root,"validation","B8110_6_2_2025","execution","projects","B8110_6_2_NWG_V1","heating-1.json")));
+var z=p.UseZones.Single();var zid=z.Id.Value;
+var snapshot=new BuildingModelSnapshot{ModelId="REF12H19-PORT",IsValid=true,
+    Buildings=new[]{new BuildingRecord{BuildingId="B",GeometryRevision="G",VolumeM3=z.ConditionedGrossVolumeCubicMetres,ZoneIds=new[]{zid}}},
+    Storeys=new[]{new StoreyRecord{StoreyId="S",BuildingId="B",LevelIndex=0,BottomElevationM=0,TopElevationM=3,ZoneIds=new[]{zid}}},
+    Zones=new[]{new ZoneRecord{ZoneId=zid,BuildingId="B",StoreyId="S",GeometryRevision="ZG",LevelIndex=0,ComponentIndex=0,ExternalKey=z.Name,VolumeM3=z.ConditionedGrossVolumeCubicMetres,FloorAreaM2=z.ConditionedGrossFloorAreaSquareMetres}},
+    Boundaries=new[]{new BoundaryRecord{BoundaryId="PORT-ONLY",BuildingId="B",StoreyId="S",ZoneId=zid,GeometryRevision="BG",Role=BoundaryRole.Wall,Condition=BoundaryConditionKind.Outdoors,ThermalTreatment=ThermalBoundaryTreatment.External,GrossAreaM2=60,NetOpaqueAreaM2=60,TiltDegrees=90,AzimuthDegrees=180,MinimumElevationM=0,MaximumElevationM=3}}};
+var loc=new At2025ClimateDataRepository().FindLocationsByName(p.Location.Municipality).Single(x=>x.ClimateRegionCode=="ZA" && p.Location.ElevationMetres>=x.ElevationMinimumMetres&&p.Location.ElevationMetres<=x.ElevationMaximumMetres);
+var output=Path.GetFullPath(args[1]);Directory.CreateDirectory(output);
+var historical=args.Length>2 && args[2]=="--historical-pipes";
+var rows=new List<object>();int complete=0,passed=0;
+foreach(var id in new[]{36,37,40,41,42,43}){
+ try{
+ var manager=new ZoneManagerComponent();
+ EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,snapshot);manager.TestSolve(da);return da.Data.GetValueOrDefault(0) as EawZoneAssignmentPlan??throw new Exception("No assignment plan");}
+ void Edit(string name,params object?[] values)=>typeof(ZoneManagerComponent).GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,values);
+ void Check(bool ok,string name){if(!ok)throw new Exception(name);passed++;Console.WriteLine($"PASS {id}: {name}");}
+ _=Solve();Edit("ActivateSet","Default");Edit("SetProfile",z.UsageProfileId.Value);Edit("SetMode","Systems");Edit("ActivateSet","Default");
+ Edit("SetSystemService","Heating","DISTRICT_HEATING");Edit("SetDhwOption","DhwMode","SHARED_HEATING");
+ if(historical){Edit("SetHeatingPipeInsulation","EqualDiameterPre2025");Edit("SetHeatingBranchInsulation","OneThird");Edit("SetDhwOption","DhwInsulation","EqualDiameterPre2025");}
+
+ Edit("SetBuildingN50",.60);Edit("SetLightingMethod","Benchmark");Edit("SetLightingParameter","Luminaire","RasterPrismatic");Edit("SetLightingParameter","Lamp","LedUnspecified");Edit("SetLightingParameter","Occupancy","ManualOnOff");Edit("SetLightingParameter","Constant","NonDimmable");
+ bool mechanical=id is 36 or 37 or 41 or 42;bool cooled=id>=40;bool night=id is 37 or 40 or 41 or 43;
+ Edit("SetSystemService","Ventilation",mechanical?(id==36?"MECHANICAL_AIR_RENEWAL_NO_HR":"MECHANICAL_AIR_RENEWAL"):"NATURAL");
+ Edit("SetNightVentilationAvailable",night);
+ if(mechanical){
+  Edit("SetVentilationSystemKind",id==36?H5057SystemKind.AirRenewal:id==41?H5057SystemKind.VariableVolumeProcess:H5057SystemKind.ConstantVolumeProcess);
+  if(id==41)Edit("SetVentilationAirflow","CUSTOM",40000.0,1.0);
+  Edit("SetVentilationHeatRecovery",id==36?"NONE":id==41?"HEAT_AND_MOISTURE":"SENSIBLE",id==36?0.0:id==37?.50:id==41?.73:.67,id==41?.50:0.0);
+  Edit("SetVentilationAdvanced",false,id==37?.15:0.0,0.0);
+  if(id!=36){
+   Edit("SetVentilationAirTreatment",id==37?"HEATING":"HEATING_HUMIDIFICATION_COOLING",35.0,17.0);
+   var humid=id==42?new H5057HumidifierDefinition(H5057HumidifierKind.Evaporative,H5057HumidityRequirement.WithTolerance,H5057EvaporativeHumidifierType.RecirculatingSpray,H5057EvaporativeControlKind.SpeedControlled,6.0,SourceInputsClosed:true):new H5057HumidifierDefinition(H5057HumidifierKind.Steam,H5057HumidityRequirement.WithTolerance,SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true);
+   Edit("SetVentilationEquipment",humid,new H5057AirHeatingDefinition(H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true));
+  }
+ }
+ Edit("SetSystemService","Cooling",id switch{40=>"AIR_COOLED_ROOM_COMPRESSION",41=>"WATER_COOLED_CENTRAL_COMPRESSION",42=>"RLT_PLUS_FANCOIL_COMPRESSION",43=>"ABSORPTION_ACTIVATED_SLAB",_=>"NOT_INSTALLED"});
+ var initial=Solve();
+ if(cooled){
+  var eq=new EawCoolingPhysicalEquipment(200);
+  if(id==41)eq=eq with{RltOnlyBranch=new(H5058RltCoolingMediumKind.ChilledWater6_12,H5058HumidityRequirement.WithTolerance,H5058AirDistributionKind.InsideConditionedInsulated,H5058DistributionLocation.InsideBuilding,true,new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler))};
+  Edit("SetCoolingPhysicalEquipment",eq);
+ }
+ var plan=Solve();var systems=plan.Systems??throw new Exception("No systems: "+plan.Summary);
+ var v=systems.Ventilation.Single().CoreVentilation??throw new Exception("No ventilation");
+ Check(v.NightVentilationAvailable==night,"night ventilation physical input reaches definition");
+ var profile=z.ResolveUsageProfile(new At2025UsageProfileService(new At2025ClimateDataRepository()));
+ var expectedFlow=B8110ReferenceGeometryConventions.ResolveZoneVentilationReferenceVolumeCubicMetres(p,z)*(profile.RltAirChangePerHour??profile.HygienicAirChangePerHour);
+ Check(mechanical ? Math.Abs(v.MechanicalAirFlowCubicMetresPerHour!.Value-(id==41?40000.0:expectedFlow))<1e-8 : v.MechanicalAirFlowCubicMetresPerHour is null,"automatic H5057 reference-volume flow or explicit custom flow or natural absence");
+
+ Check(manager.Params.Input.Count==9&&!manager.Params.Input.Any(q=>q.Name.Contains("AP Air",StringComparison.Ordinal)),"ordinary nine inputs");
+ var f=systems.ZoneManagerFinalDefinitions??throw new Exception("No frozen final definitions: "+plan.Summary);
+ if(historical){
+  var hd=f.HeatingDhw.Single();var pipes=hd.HeatingDistributionAuthoring;
+  Check(pipes is {DistributionInsulation:H5056PipeInsulationRatio.EqualDiameterPre2025,RiserInsulation:H5056PipeInsulationRatio.EqualDiameterPre2025,BranchInsulation:H5056PipeInsulationRatio.OneThird},"REF7 declared historical main and independent branch insulation reaches H5056");
+  Check(hd.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,LossInput:{DistributionInsulation:H5056PipeInsulationRatio.EqualDiameterPre2025,RiserInsulation:H5056PipeInsulationRatio.EqualDiameterPre2025}},"REF7 declared historical DHW insulation reaches H5056 with shared owner");
+ }
+
+ if(id==41){var c=f.Cooling.Single();Check(c.CoolingTopology==H5058CoolingTopology.RltOnly&&c.StaticPumpCircuit is null&&c.StaticCoolingSystem==H5058StaticCoolingSystemKind.None&&c.RltPumpCircuit?.ConsumerHeatExchanger==H5058PumpComponent.CentralAirCooler,"one RLT only cooling branch with no static owner");}
+ if(cooled){
+  var actual=f.Cooling.Single();Check(actual.NominalCoolingCapacityKilowatts==200,"physical capacity");
+  // Test oracle only: the existing physical H5058 definition used by the execution census.
+  var expected=MaterializeH5058Definition(id-39,z.Id);
+  string Canon(H5058CoolingDefinition d)=>JsonSerializer.Serialize(d with{SourceId="",SourceNote="",CapacityResolutionSource="",StaticPumpCircuit=d.StaticPumpCircuit is {} sp?sp with{SourceNote=""}:null,RltPumpCircuit=d.RltPumpCircuit is {} rp?rp with{SourceNote=""}:null});
+  Check(Canon(expected)==Canon(actual),"exact physical H5058 definition parity with existing census materialization (metadata excluded)");
+ }
+ if(id==43){
+  var c=f.Cooling.Single();Check(c.StaticPumpCircuit?.ConsumerHeatExchanger==H5058PumpComponent.None,"original slab pump has no additional consumer exchanger");
+  Check(c.FinalEnergyCarrier==H5050EnergyCarrier.DistrictHeatRenewable,"original independent absorption heat carrier preserved");
+ }
+ var project=p with {Location=p.Location with{CadastralCommunityNumber=loc.CadastralCommunityNumber},ExternalBalanceTransfers=ExternalBalanceTransfers.Empty,UseZones=new[]{z with{IsCooled=cooled}},VentilationDefinitions=new[]{v},AirTightnessDefinitions=p.AirTightnessDefinitions.Select(x=>x with{AirChangeRateAt50PascalPerHour=.60}).ToArray()};
+ var lighting=systems.Lighting.Select(x=>x.Definition!).Where(x=>x!=null).ToArray();
+ var model=new EawModel("Physical equipment replay with original geometry",plan.ValueFingerprint,false){CoreProject=project,ClimateBasis=ClimateBasis.Reference,AuthoringRoute="AT_NORMATIVE",ThermalBridgeMethod=ThermalBridgeCalculationMethod.TemporaryPercentageDefault,HeatingDhwDefinitions=f.HeatingDhw,RltDefinitions=f.Rlt,CoolingDefinitions=f.Cooling,LightingDefinitions=lighting};
+ var hd20=f.HeatingDhw.Single();
+ Check(H5056ActualReferenceMethod.IsCoupledNwgSecondary(hd20),"automatic shared secondary exchanger topology selected");
+ Check(!H5056ActualReferenceMethod.IsCoupledNwgSecondary(hd20 with {Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:100)}),"explicit rating not overwritten");
+ Check(!H5056ActualReferenceMethod.IsCoupledNwgSecondary(hd20 with {DhwTopology=hd20.DhwTopology! with {GeneratorConnection=H5056DhwGeneratorConnection.IndependentDirectElectric}}),"independent DHW excluded");
+ Check(!H5056ActualReferenceMethod.IsCoupledNwgSecondary(hd20 with {GeneratorClassification=hd20.GeneratorClassification! with {IndependentProductionGenerator=true}}),"independent generator excluded");
+ var ctx20=H5056ActualReferenceMethod.ResolveCoupledNwgSecondary(hd20);
+ Check(ctx20.ValidationOnlyContext && ctx20.DiagnosticSharedSecondaryExchangerPump && ctx20.DiagnosticOfficeMaximumExchangerRating && ctx20.ApEquivalentAirHeatingComparison,"existing B7D/H/I context remains noncertifying");
+ bool refused=false;try{(ctx20 with {ValidationOnlyContext=false}).Validate();}catch(InvalidOperationException){refused=true;}
+ Check(refused,"statutory context promotion refused");
+ var req20=new EawCalculationRequest(project,ClimateBasis.Reference,model.OpaqueSolarInputs,null,lighting,f.HeatingDhw,EawCalculationPolicies.Production(model.ThermalBridgeMethod),12,null,f.Rlt,f.Cooling);
+ var run20=new At2025EawCalculationOrchestrator().Calculate(req20);
+ var receipt20=run20.ApEquivalentH5050Settlement??throw new Exception("Missing automatic settlement");
+ Check(run20.Exception is null && !receipt20.StatutoryAdmission && !receipt20.CompleteSixStateSettlement,"ordinary core Calculate retains no statutory admission");
+ foreach(var state in receipt20.States.Where(x=>x.Scenario is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))){
+  var h=state.ComparativeHeating?.Zones.Single()??throw new Exception("No heating ledger "+state.Scenario);
+  Check(h.AuxiliaryEnergy?.Source.Contains("B7H validation-only shared-pump",StringComparison.Ordinal)==true && !h.ValidationCaseNumericallyAccepted && !h.CompleteHeatingEnergyDemandCalculated,"B7H executed "+state.Scenario);
+  Check(h.AuxiliaryEnergy!.DhwHeatExchangerAuxiliary.AnnualSum==0 && h.FinalBalance!.DhwHeatExchangerAuxiliaryRecoveryKilowattHours.AnnualSum==0,"no duplicate exchanger pump or recovery "+state.Scenario);
+  var air=h.AirHeating!; var indicator=state.ComparativeLedgerIndicators??state.SettledEquipmentIndicators??throw new Exception("No settled ledger");
+  for(int m=0;m<12;m++){
+   bool Close(double a,double b)=>Math.Abs(a-b)<1e-7;
+   if(!Close(air.UsefulAirHeating[m],state.HeatingConditioning![m]) || !Close(air.AirHeatingCorrection[m],state.HeatingCorrection![m]) ||
+      !Close(air.IndirectSupply[m],air.UsefulAirHeating[m]+air.EmissionLoss[m]+air.DistributionLoss[m]+air.TransferLoss[m]) ||
+      !Close(h.Ledger.AirHeatingLosses[m],air.TotalLoss[m]) || !Close(h.Ledger.AirHeatingIndirectSupply[m],air.IndirectSupply[m]) ||
+      !Close(indicator.HeatingEnergyDemand[m],h.HeatingEnergyDemandKilowattHours[m]+state.HeatingFan![m]) ||
+      !Close(state.Ledger!.Flows.Where(x=>x.Use==H5050EnergyUse.Ventilation).Sum(x=>x.EnergyKilowattHours[m]),state.HeatingFan![m]+state.CoolingFan![m]) ||
+      !Close(h.HeatingGeneration!.Months[m].RequiredCombinedKilowattHours,h.HeatingGeneration.Months[m].RequiredHeatingKilowattHours+h.HeatingGeneration.Months[m].RequiredDhwKilowattHours))
+        throw new Exception("Monthly coupled heat/fan ownership failed "+state.Scenario+" month "+(m+1));
+  }
+  Check(true,"12 monthly heat, HEB, fan and generator ownership checks "+state.Scenario);
+ }
+ File.WriteAllText(Path.Combine(output,$"{id}-coupled-receipt.json"),JsonSerializer.Serialize(receipt20,new JsonSerializerOptions{WriteIndented=true}));
+ var data=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(data);
+ var result=(data.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+ var states=result?.Scenarios.Select(s=>new{Scenario=s.CoreScenario.ToString(),s.IsComplete,s.AutomaticCompliance,s.ExecutionProfileId,Area=s.GrossFloorAreaSquareMetres,EEB=s.Metrics.TryGetValue("EEB",out var ee)?(double?)ee.Values.Sum()/s.GrossFloorAreaSquareMetres:null,Metrics=s.Metrics,Ledger=s.CarrierLedger}).ToArray();
+ File.WriteAllText(Path.Combine(output,$"{id}-definitions.json"),JsonSerializer.Serialize(new{Ventilation=v,Heating=f.HeatingDhw,Rlt=f.Rlt,Cooling=f.Cooling,Lighting=lighting},new JsonSerializerOptions{WriteIndented=true}));
+ if(result is null || result.Status!="Partial" || result.SourceClosure.IsClosed || result.IsComplete ||
+    states is null || states.Length!=(id==41?0:6) || result.Scenarios.Any(st=>st.IsComplete||st.AutomaticCompliance||st.RequirementChecks.Count!=0))
+     throw new Exception("Unexpected comparative publication or false statutory admission");
+ if(id==43){
+  var eq=new EawCoolingPhysicalEquipment(200){AbsorptionHeatCarrier=H5050EnergyCarrier.DistrictHeatChp};
+  Check(JsonSerializer.Deserialize<EawCoolingPhysicalEquipment>(JsonSerializer.Serialize(eq))==eq,"physical carrier JSON round trip");
+  void Reject(Action a,string name){try{a();}catch(ArgumentException){Check(true,name);return;}catch(InvalidOperationException){Check(true,name);return;}throw new Exception("invalid carrier accepted");}
+  Reject(()=>new EawCoolingPhysicalEquipment(200){AbsorptionHeatCarrier=H5050EnergyCarrier.Electricity}.Validate(),"electrical absorption heat carrier rejected");
+  Reject(()=>eq.Apply(f.Cooling.Single() with{SystemKind=H5058CoolingSystemKind.AirCooledRoomCompression}),"absorption override on compressor rejected");
+  Reject(()=>eq.Apply(f.Cooling.Single() with{AnnexBSharedHeatGeneratorId="SHARED"}),"shared owner cannot be silently reclassified");
+  Edit("SetCoolingPhysicalEquipment",eq);var alternate=Solve();var ac=alternate.Systems!.ZoneManagerFinalDefinitions!.Cooling.Single();
+  Check(ac.FinalEnergyCarrier==H5050EnergyCarrier.DistrictHeatChp && ac.StaticPumpCircuit==f.Cooling.Single().StaticPumpCircuit && ac.AnnexBSharedHeatGeneratorId is null,"declared external heat carrier reaches frozen definition without changing pump or owner");
+  Check(alternate.ValueFingerprint!=plan.ValueFingerprint,"carrier invalidates configuration fingerprint");
+  var ad=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model with{CoolingDefinitions=new[]{ac}})).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(ad);
+  var ar=(ad.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+  File.WriteAllText(Path.Combine(output,"43-alternate-carrier.json"),JsonSerializer.Serialize(ar?.Scenarios.Select(st=>new{Scenario=st.CoreScenario.ToString(),st.Metrics,Ledger=st.CarrierLedger,st.IsComplete,st.AutomaticCompliance}),new JsonSerializerOptions{WriteIndented=true}));
+  Check(ar is not null && ar.Scenarios.Count==6 && ar.Scenarios.All(st=>!st.IsComplete&&!st.AutomaticCompliance),"independent alternative carrier reaches six comparative scenarios only");
+  foreach(var st in ar!.Scenarios){var original=result!.Scenarios.Single(x=>x.CoreScenario==st.CoreScenario);var oldHeat=original.CarrierLedger.Where(x=>x.Use==H5050EnergyUse.Cooling&&x.Carrier==H5050EnergyCarrier.DistrictHeatRenewable).Sum(x=>x.Annual);var newHeat=st.CarrierLedger.Where(x=>x.Use==H5050EnergyUse.Cooling&&x.Carrier==H5050EnergyCarrier.DistrictHeatChp).Sum(x=>x.Annual);Check(oldHeat>0&&Math.Abs(oldHeat-newHeat)<1e-6&&Math.Abs(original.Metrics["EEB"].Values.Sum()-st.Metrics["EEB"].Values.Sum())<1e-6,"unchanged cooling heat and EEB with explicitly changed carrier "+st.CoreScenario);}
+  Edit("SetCoolingPhysicalEquipment",new EawCoolingPhysicalEquipment(200));Check(Solve().Systems!.ZoneManagerFinalDefinitions!.Cooling.Single().FinalEnergyCarrier==H5050EnergyCarrier.DistrictHeatRenewable,"reset restores original heat carrier");
+ }
+ var row=new{id,Status=result.Status,FullStates=states.Length,SourceClosed=result.SourceClosure.IsClosed,States=states,Diagnostics=result.Diagnostics.Select(d=>d.Message),RawOutput=data.Data.GetValueOrDefault(1)?.ToString()};rows.Add(row);complete+=states?.Length??0;
+ Console.WriteLine($"REPLAY {id}: {result?.Status} {states?.Length??0} states");
+ }catch(Exception e){rows.Add(new{id,Error=e.ToString()});Console.WriteLine($"FAIL {id}: {e}");}
+ File.WriteAllText(Path.Combine(output,"physical-replay.json"),JsonSerializer.Serialize(rows,new JsonSerializerOptions{WriteIndented=true}));
+}
+Console.WriteLine($"REF12H20 physical checks {passed}; reported scenario count {complete}; see per-case diagnostics (not normative admission)");
+
+if(passed!=(historical?169:157)||complete!=30||rows.Count!=6)throw new Exception("REF12H20 replay regression failed");
+
+// Unmodified test oracle copied from ExecutionCensusValidation; no production dispatch by case.
+static H5058CoolingDefinition MaterializeH5058Definition(int v,ZoneId z)=>v switch{1=>new(new[]{z},H5058CoolingSystemKind.AirCooledRoomCompression,"V1",FinalEnergyCarrier:H5050EnergyCarrier.Electricity,SourceInputsClosed:true,UseNormativeGenerationDefaults:true,RoomUnitKind:H5058RoomUnitKind.MultiSplit,PartLoadControlKind:H5058PartLoadControlKind.OnOffSingleZoneD,RoomFanKind:H5058RoomFanKind.ChilledWaterFanCoil6C,CoolingTopology:H5058CoolingTopology.StaticOrDecentralOnly,StaticCoolingSystem:H5058StaticCoolingSystemKind.DirectExpansion,NominalCoolingCapacityKilowatts:200,BuildingUse:H5058BuildingUseKind.Office),2=>new(new[]{z},H5058CoolingSystemKind.WaterCooledCentralCompression,"V2",FinalEnergyCarrier:H5050EnergyCarrier.Electricity,SourceInputsClosed:true,UseNormativeGenerationDefaults:true,Refrigerant:H5058Refrigerant.R717,CompressorKind:H5058CompressorKind.Screw,CoolingWaterTemperatures:H5058CoolingWaterTemperaturePair.C27_33,ChilledWaterTemperatures:H5058ChilledWaterTemperaturePair.C6_0,PartLoadControlKind:H5058PartLoadControlKind.ScrewSlideSingleStageV,HeatRejectionKind:H5058HeatRejectionKind.EvaporativeClosed,CoolingTopology:H5058CoolingTopology.RltOnly,AirDistributionKind:H5058AirDistributionKind.InsideConditionedInsulated,RltCoolingMedium:H5058RltCoolingMediumKind.ChilledWater6_12,RltHumidityRequirement:H5058HumidityRequirement.WithTolerance,RltDistributionLocation:H5058DistributionLocation.InsideBuilding,NominalCoolingCapacityKilowatts:200,CoolingWaterOperation:H5058CoolingWaterOperationKind.VariableEvaporative,BuildingUse:H5058BuildingUseKind.Office,RltHeatRecoveryPresent:true,RltPumpCircuit:new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler)),3=>new(new[]{z},H5058CoolingSystemKind.RltPlusFanCoilCompression,"V3",FinalEnergyCarrier:H5050EnergyCarrier.Electricity,SourceInputsClosed:true,UseNormativeGenerationDefaults:true,Refrigerant:H5058Refrigerant.R407C,CompressorKind:H5058CompressorKind.PistonScroll,CoolingWaterTemperatures:H5058CoolingWaterTemperaturePair.C40_45,ChilledWaterTemperatures:H5058ChilledWaterTemperaturePair.C6_0,PartLoadControlKind:H5058PartLoadControlKind.PistonScrollMultistageII,HeatRejectionKind:H5058HeatRejectionKind.Dry,CoolingTopology:H5058CoolingTopology.CombinedRltAndStatic,AirDistributionKind:H5058AirDistributionKind.InsideConditionedInsulated,RltCoolingMedium:H5058RltCoolingMediumKind.ChilledWater6_12,RltHumidityRequirement:H5058HumidityRequirement.WithTolerance,RltDistributionLocation:H5058DistributionLocation.InsideBuilding,StaticCoolingSystem:H5058StaticCoolingSystemKind.ChilledWater6_12,NominalCoolingCapacityKilowatts:200,CoolingWaterOperation:H5058CoolingWaterOperationKind.VariableDry,BuildingUse:H5058BuildingUseKind.Office,RltHeatRecoveryPresent:true,StaticPumpCircuit:new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CoolingCeilingOrConvector),RltPumpCircuit:new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.CentralAirCooler)),4=>new(new[]{z},H5058CoolingSystemKind.AbsorptionActivatedSlab,"V4",FinalEnergyCarrier:H5050EnergyCarrier.DistrictHeatRenewable,SourceInputsClosed:true,UseNormativeGenerationDefaults:true,CoolingWaterTemperatures:H5058CoolingWaterTemperaturePair.C27_33,ChilledWaterTemperatures:H5058ChilledWaterTemperaturePair.C14_8,PartLoadControlKind:H5058PartLoadControlKind.LibrAbsorptionVII,HeatRejectionKind:H5058HeatRejectionKind.EvaporativeClosed,CoolingTopology:H5058CoolingTopology.StaticOrDecentralOnly,StaticCoolingSystem:H5058StaticCoolingSystemKind.ActivatedSlab18_20,NominalCoolingCapacityKilowatts:200,CoolingWaterOperation:H5058CoolingWaterOperationKind.VariableEvaporative,BuildingUse:H5058BuildingUseKind.Office,AbsorptionHeatingMediumInletTemperature:H5058HeatingMediumInletTemperature.C80,StaticPumpCircuit:new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ThrottleOnOff,H5058PumpComponent.None)),_=>throw new ArgumentOutOfRangeException()};

@@ -1,0 +1,9 @@
+[
+  {
+    "elementId": "WIN",
+    "horizonAngleDegrees": 40.0,
+    "overhangAngleDegrees": 45.0,
+    "sideFinAngleDegrees": 35.0,
+    "sourceId": "prepared-geometry-audit"
+  }
+]

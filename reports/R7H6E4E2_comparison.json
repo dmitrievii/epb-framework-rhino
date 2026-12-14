@@ -1,0 +1,954 @@
+{
+  "paired": [
+    {
+      "hours": 24,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 24,
+        "Terminals": 24,
+        "Seconds": 1.9161348,
+        "CpuSeconds": 2.5900001,
+        "AllocatedBytes": 302642640,
+        "PeakWorkingSetBytes": 396845056,
+        "ManagedAfterCollection": 84144784,
+        "Carrier": 137.88033785877107,
+        "Heating": 373.10629256784944,
+        "Coil": 28.79999999999999,
+        "Water": 39.19641304430012,
+        "Charge": 19.72042803042468,
+        "Discharge": 9.855477155622935,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 9.325873406851315e-15,
+        "ThermalSha256": "FEAA7F2D971D5AAA859405644C9CBDF563769E761CE122355D7C525DBE0ABB16",
+        "PlantSha256": "5967A17BED37C5B943BAFCD9EADE4194E90B4078A6A5D0A09D208D60243392A7",
+        "LedgerSha256": "9D47EA427E20B7F0B9D873ABDE9EB74C964736289E8CACDF45AB4BE6804FCE3F",
+        "AhuSha256": "43533502AB2B22F57269C8F8AB76EE668564AC4F6613E548C2A3F028EA0A373F",
+        "WaterSha256": "51D375FBA78476BE5527CD57B69F6630312B16381F8C7F0DF5641D1EFCEE26E5",
+        "Phases": null
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 24,
+        "Terminals": 24,
+        "Seconds": 1.8672302,
+        "CpuSeconds": 2.77,
+        "AllocatedBytes": 303000448,
+        "PeakWorkingSetBytes": 394674176,
+        "ManagedAfterCollection": 83298408,
+        "Carrier": 137.88033785877107,
+        "Heating": 373.10629256784944,
+        "Coil": 28.79999999999999,
+        "Water": 39.19641304430012,
+        "Charge": 19.72042803042468,
+        "Discharge": 9.855477155622935,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 9.325873406851315e-15,
+        "ThermalSha256": "FEAA7F2D971D5AAA859405644C9CBDF563769E761CE122355D7C525DBE0ABB16",
+        "PlantSha256": "5967A17BED37C5B943BAFCD9EADE4194E90B4078A6A5D0A09D208D60243392A7",
+        "LedgerSha256": "9D47EA427E20B7F0B9D873ABDE9EB74C964736289E8CACDF45AB4BE6804FCE3F",
+        "AhuSha256": "43533502AB2B22F57269C8F8AB76EE668564AC4F6613E548C2A3F028EA0A373F",
+        "WaterSha256": "51D375FBA78476BE5527CD57B69F6630312B16381F8C7F0DF5641D1EFCEE26E5",
+        "Phases": null
+      }
+    },
+    {
+      "hours": 168,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 168,
+        "Terminals": 24,
+        "Seconds": 5.7639839,
+        "CpuSeconds": 8.82,
+        "AllocatedBytes": 1303073784,
+        "PeakWorkingSetBytes": 414953472,
+        "ManagedAfterCollection": 96007016,
+        "Carrier": 1055.4633732000455,
+        "Heating": 3021.7744236275576,
+        "Coil": 201.5999999999995,
+        "Water": 274.3748913101007,
+        "Charge": 94.55103450345976,
+        "Discharge": 74.32272127786925,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 1.2878587085651816e-14,
+        "ThermalSha256": "E4D8DA17C466716B9845F5436BFAD9DCD9DDD8963754207E8969DFB52B06B155",
+        "PlantSha256": "21EF620650BBB260F7A4014B31C4C2A4F004C743D5694533B221F50810C79363",
+        "LedgerSha256": "F90FDB38D331CFD02A38C8183B23ED512FCA5851786EC0FEB8B42C0B4B4E32BB",
+        "AhuSha256": "F83E256E77D3CDD4E4FFD2BD9417610F6F03664D90BCFF800850EB3DBBEC17B2",
+        "WaterSha256": "ADE17463C11918699C37BC58ED0D58148011F67F4ED17C5103D027A57B694F75",
+        "Phases": null
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 168,
+        "Terminals": 24,
+        "Seconds": 5.8022863,
+        "CpuSeconds": 8.95,
+        "AllocatedBytes": 1305206472,
+        "PeakWorkingSetBytes": 415285248,
+        "ManagedAfterCollection": 91187008,
+        "Carrier": 1055.4633732000455,
+        "Heating": 3021.7744236275576,
+        "Coil": 201.5999999999995,
+        "Water": 274.3748913101007,
+        "Charge": 94.55103450345976,
+        "Discharge": 74.32272127786925,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 1.2878587085651816e-14,
+        "ThermalSha256": "E4D8DA17C466716B9845F5436BFAD9DCD9DDD8963754207E8969DFB52B06B155",
+        "PlantSha256": "21EF620650BBB260F7A4014B31C4C2A4F004C743D5694533B221F50810C79363",
+        "LedgerSha256": "F90FDB38D331CFD02A38C8183B23ED512FCA5851786EC0FEB8B42C0B4B4E32BB",
+        "AhuSha256": "F83E256E77D3CDD4E4FFD2BD9417610F6F03664D90BCFF800850EB3DBBEC17B2",
+        "WaterSha256": "ADE17463C11918699C37BC58ED0D58148011F67F4ED17C5103D027A57B694F75",
+        "Phases": null
+      }
+    },
+    {
+      "hours": 744,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 744,
+        "Terminals": 24,
+        "Seconds": 17.3481067,
+        "CpuSeconds": 23.54,
+        "AllocatedBytes": 5297768496,
+        "PeakWorkingSetBytes": 466518016,
+        "ManagedAfterCollection": 142659456,
+        "Carrier": 4734.785258351862,
+        "Heating": 13652.200751037466,
+        "Coil": 892.800000000011,
+        "Water": 1215.088804373293,
+        "Charge": 395.9644292516785,
+        "Discharge": 334.0774946471385,
+        "ThermalResidual": 4.125389807541069e-07,
+        "LedgerResidual": 1.4099832412739488e-14,
+        "ThermalSha256": "93D7FC12B53D4CB356337C3217BF9B5535827E8E7559E16EE072D2C81B1DD54C",
+        "PlantSha256": "6B6ECA0043549D1EAC34419790F8CD0A834D180788D2FEC25A3BA5AC1C3B74FE",
+        "LedgerSha256": "DAC88EA20D596AF96BFF738B074A9727BC94F51450F130942780C5133DFE368A",
+        "AhuSha256": "1B9A0F78D30D71709D00E9BEBB4A8EF9B351ED361818471D21AC7C36918CBEA9",
+        "WaterSha256": "AA860B6A27BD40C460570CEB31AEFE3820D7983C288161310AEAD8C368E033CA",
+        "Phases": null
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 744,
+        "Terminals": 24,
+        "Seconds": 15.8304642,
+        "CpuSeconds": 23.6,
+        "AllocatedBytes": 5309137208,
+        "PeakWorkingSetBytes": 448634880,
+        "ManagedAfterCollection": 123756000,
+        "Carrier": 4734.785258351862,
+        "Heating": 13652.200751037466,
+        "Coil": 892.800000000011,
+        "Water": 1215.088804373293,
+        "Charge": 395.9644292516785,
+        "Discharge": 334.0774946471385,
+        "ThermalResidual": 4.125389807541069e-07,
+        "LedgerResidual": 1.4099832412739488e-14,
+        "ThermalSha256": "93D7FC12B53D4CB356337C3217BF9B5535827E8E7559E16EE072D2C81B1DD54C",
+        "PlantSha256": "6B6ECA0043549D1EAC34419790F8CD0A834D180788D2FEC25A3BA5AC1C3B74FE",
+        "LedgerSha256": "DAC88EA20D596AF96BFF738B074A9727BC94F51450F130942780C5133DFE368A",
+        "AhuSha256": "1B9A0F78D30D71709D00E9BEBB4A8EF9B351ED361818471D21AC7C36918CBEA9",
+        "WaterSha256": "AA860B6A27BD40C460570CEB31AEFE3820D7983C288161310AEAD8C368E033CA",
+        "Phases": null
+      }
+    }
+  ],
+  "historicalE4E1Year": {
+    "Status": "PASS",
+    "Zones": 24,
+    "Nodes": 382,
+    "Walls": 38,
+    "Ahus": 12,
+    "Hours": 8760,
+    "Terminals": 24,
+    "Seconds": 161.0914752,
+    "CpuSeconds": 229.37,
+    "AllocatedBytes": 60888411824,
+    "PeakWorkingSetBytes": 1139720192,
+    "ManagedAfterCollection": 793116360,
+    "Carrier": 55938.68692572183,
+    "Heating": 161592.32165414933,
+    "Coil": 10512.000000000531,
+    "Water": 14306.690761168134,
+    "Charge": 4590.639819684615,
+    "Discharge": 3949.0031881833843,
+    "ThermalResidual": 4.4714221303365775e-07,
+    "LedgerResidual": 1.709743457922741e-14,
+    "ThermalSha256": "067372A1D676248F3DC0BDDF08570496EB887A89FAE23BB0FE6826B1215EE65D",
+    "PlantSha256": "1DBD12BED9AD240979E6F6EB8A8137937AF504A42795B69D4D12BB60DC08FE90",
+    "LedgerSha256": "354C21D22EECBBF57AE6900D5144B88CC1BFAC9B52D5CBD48F2B3DF8686950CA",
+    "AhuSha256": "8E47706F1715F88D612291AF6E6274A9EA25245EBA05F9640F0FBCAE6EC09FC4",
+    "WaterSha256": "E8C602581A23AFBE059D409FE4F11A3E8B6304E0327383932EBC86506449A3E1",
+    "Phases": null
+  },
+  "candidateYear": {
+    "Status": "PASS",
+    "Zones": 24,
+    "Nodes": 382,
+    "Walls": 38,
+    "Ahus": 12,
+    "Hours": 8760,
+    "Terminals": 24,
+    "Seconds": 161.2558088,
+    "CpuSeconds": 229.69,
+    "AllocatedBytes": 61023396400,
+    "PeakWorkingSetBytes": 912486400,
+    "ManagedAfterCollection": 576438544,
+    "Carrier": 55938.68692572183,
+    "Heating": 161592.32165414933,
+    "Coil": 10512.000000000531,
+    "Water": 14306.690761168134,
+    "Charge": 4590.639819684615,
+    "Discharge": 3949.0031881833843,
+    "ThermalResidual": 4.4714221303365775e-07,
+    "LedgerResidual": 1.709743457922741e-14,
+    "ThermalSha256": "067372A1D676248F3DC0BDDF08570496EB887A89FAE23BB0FE6826B1215EE65D",
+    "PlantSha256": "1DBD12BED9AD240979E6F6EB8A8137937AF504A42795B69D4D12BB60DC08FE90",
+    "LedgerSha256": "354C21D22EECBBF57AE6900D5144B88CC1BFAC9B52D5CBD48F2B3DF8686950CA",
+    "AhuSha256": "8E47706F1715F88D612291AF6E6274A9EA25245EBA05F9640F0FBCAE6EC09FC4",
+    "WaterSha256": "E8C602581A23AFBE059D409FE4F11A3E8B6304E0327383932EBC86506449A3E1",
+    "Phases": null
+  },
+  "native": [
+    {
+      "case": "heating",
+      "datasets": {
+        "manifest.json": "ed553bb7e1b7c2ac61b180291c05aa8c4464c685943212506773e32ec6ce267b",
+        "reporting/at_reference_projection.json": "5cfc78832ed6b244cca7f62b8ccaf57611568b9ef1b48eb8fd253c9734871b1f",
+        "reporting/at_national_contract.json": "c7c9212e432756ce84564dcf5b6aabe243716a31f8a471ac9bcac4ef244e0e70",
+        "summary.json": "08697fd0f32c7481f58d7ae64c8e7f91cf9e3a4a843a7fc5c40e00744738500f",
+        "preflight.json": "6899a296a1088d764c14dad0c8025fb196ba656b98bb32f48349495090fa2818",
+        "hourly/ledger.jsonl": "7e59ef6731b0381be4eedc117dceb9018035338afcd3ffa30675ebb853037538",
+        "hourly/thermal.jsonl": "07728d248eaea2dcbdab673abe6cd05db1e816a06b6004ca97d5451d70dd7e34",
+        "hourly/comfort.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hourly/lighting.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hourly/envelope.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hourly/coil_water_side.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hourly/calendar.csv": "d0c12dc5a69d1b17228749c3f9654778a188138408403d1feff40afacdac5b68",
+        "hourly/postings.csv": "ebee0d3eab517e2f45a34494b944e39dc8199b3930138b8148f953cbb42bdcaa",
+        "reporting/monthly_carriers.csv": "29090e962810e9def5273e01ee8c01403fed150c865ea44019e61d3e807d5ade",
+        "reporting/device_carriers.csv": "2c690285165ab79093fc71b7353d3b98b961a116d960ec8dbb8e69d1123bf81f"
+      },
+      "reference": {
+        "Case": "heating",
+        "Status": "PASS",
+        "coverage": true,
+        "conservation": true,
+        "exercised": true,
+        "exportOk": true,
+        "AcceptedHours": 9504,
+        "ReportingHours": 8760,
+        "InitializationHours": 744,
+        "Carrier": 288.2908816330705,
+        "InitCarrier": 67.38689038127126,
+        "Heating": 1153.163526532282,
+        "Cooling": 0,
+        "Pump": 0,
+        "Fans": 0,
+        "Lighting": 0,
+        "Dhw": 0,
+        "StorageInventory": 0,
+        "Service": {
+          "Z1": {
+            "HeatingInstalled": true,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 3460.764234117686,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 1153.163526532282,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 2307.600707585405,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 1279,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 3296.8203075198167,
+            "CoolingDegreeHours": 0
+          },
+          "Z2": {
+            "HeatingInstalled": false,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          }
+        },
+        "RequestShortfallKwh": 2307.600707585405,
+        "DeliveryAboveRequestKwh": 0,
+        "SimultaneousHeatingCoolingHours": 0,
+        "RequestedDhwLitres": 0,
+        "DeliveredDhwLitres": 0,
+        "CoilHeatingKwh": 0,
+        "CoilCoolingKwh": 0,
+        "CondensateKg": 0,
+        "HumidifierWaterKg": 0,
+        "MaximumThermalResidualJoules": 9.482755558565259e-08,
+        "MaximumLedgerResidualKwh": 0,
+        "Months": [
+          {
+            "Period": "2025-01",
+            "Carrier": "Electricity",
+            "Kwh": 62.807817094244875
+          },
+          {
+            "Period": "2025-02",
+            "Carrier": "Electricity",
+            "Kwh": 40.06205266329547
+          },
+          {
+            "Period": "2025-03",
+            "Carrier": "Electricity",
+            "Kwh": 16.605319420386493
+          },
+          {
+            "Period": "2025-04",
+            "Carrier": "Electricity",
+            "Kwh": 1.0039941798724596
+          },
+          {
+            "Period": "2025-05",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-06",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-07",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-08",
+            "Carrier": "Electricity",
+            "Kwh": 0.0924976220663226
+          },
+          {
+            "Period": "2025-09",
+            "Carrier": "Electricity",
+            "Kwh": 7.318039089990902
+          },
+          {
+            "Period": "2025-10",
+            "Carrier": "Electricity",
+            "Kwh": 34.862030253802544
+          },
+          {
+            "Period": "2025-11",
+            "Carrier": "Electricity",
+            "Kwh": 56.128363583601185
+          },
+          {
+            "Period": "2025-12",
+            "Carrier": "Electricity",
+            "Kwh": 69.41076772581054
+          }
+        ],
+        "Devices": [
+          {
+            "Device": "generator/A",
+            "Carrier": "Electricity",
+            "Kwh": 288.2908816330705
+          }
+        ],
+        "Seconds": 8.2955941,
+        "PeakWorkingSetBytes": 516128768
+      },
+      "candidate": {
+        "Case": "heating",
+        "Status": "PASS",
+        "coverage": true,
+        "conservation": true,
+        "exercised": true,
+        "exportOk": true,
+        "AcceptedHours": 9504,
+        "ReportingHours": 8760,
+        "InitializationHours": 744,
+        "Carrier": 288.2908816330705,
+        "InitCarrier": 67.38689038127126,
+        "Heating": 1153.163526532282,
+        "Cooling": 0,
+        "Pump": 0,
+        "Fans": 0,
+        "Lighting": 0,
+        "Dhw": 0,
+        "StorageInventory": 0,
+        "Service": {
+          "Z1": {
+            "HeatingInstalled": true,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 3460.764234117686,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 1153.163526532282,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 2307.600707585405,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 1279,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 3296.8203075198167,
+            "CoolingDegreeHours": 0
+          },
+          "Z2": {
+            "HeatingInstalled": false,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          }
+        },
+        "RequestShortfallKwh": 2307.600707585405,
+        "DeliveryAboveRequestKwh": 0,
+        "SimultaneousHeatingCoolingHours": 0,
+        "RequestedDhwLitres": 0,
+        "DeliveredDhwLitres": 0,
+        "CoilHeatingKwh": 0,
+        "CoilCoolingKwh": 0,
+        "CondensateKg": 0,
+        "HumidifierWaterKg": 0,
+        "MaximumThermalResidualJoules": 9.482755558565259e-08,
+        "MaximumLedgerResidualKwh": 0,
+        "Months": [
+          {
+            "Period": "2025-01",
+            "Carrier": "Electricity",
+            "Kwh": 62.807817094244875
+          },
+          {
+            "Period": "2025-02",
+            "Carrier": "Electricity",
+            "Kwh": 40.06205266329547
+          },
+          {
+            "Period": "2025-03",
+            "Carrier": "Electricity",
+            "Kwh": 16.605319420386493
+          },
+          {
+            "Period": "2025-04",
+            "Carrier": "Electricity",
+            "Kwh": 1.0039941798724596
+          },
+          {
+            "Period": "2025-05",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-06",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-07",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Period": "2025-08",
+            "Carrier": "Electricity",
+            "Kwh": 0.0924976220663226
+          },
+          {
+            "Period": "2025-09",
+            "Carrier": "Electricity",
+            "Kwh": 7.318039089990902
+          },
+          {
+            "Period": "2025-10",
+            "Carrier": "Electricity",
+            "Kwh": 34.862030253802544
+          },
+          {
+            "Period": "2025-11",
+            "Carrier": "Electricity",
+            "Kwh": 56.128363583601185
+          },
+          {
+            "Period": "2025-12",
+            "Carrier": "Electricity",
+            "Kwh": 69.41076772581054
+          }
+        ],
+        "Devices": [
+          {
+            "Device": "generator/A",
+            "Carrier": "Electricity",
+            "Kwh": 288.2908816330705
+          }
+        ],
+        "Seconds": 8.161336,
+        "PeakWorkingSetBytes": 493010944
+      }
+    },
+    {
+      "case": "e2b-envelope",
+      "datasets": {
+        "manifest.json": "9648334a91cb3a9940c4c4931de01948ec30a912dc286437c73fe9849f8d83d7",
+        "reporting/at_reference_projection.json": "765cb2446e6d1b2527f5c7dfe0bc28106f911162a9d1f1bbd54e172a415ce3c2",
+        "reporting/at_national_contract.json": "883c5e39a723ac8ff436db1873243cb14001e3ba2b0e1f3c694e2590dce2f208",
+        "summary.json": "a76205d71449c623f0d168880d7a84c8570da0e44ecff15ee54dfc4ebc312d46",
+        "preflight.json": "35700c3fcc65f6500d2cd64acc1457896b36bd3f5b20dc5848373823d80fdedd",
+        "hourly/ledger.jsonl": "bc350e3dcfa98007699e5c90bf9704e3141cd9db8e80e35b8da749dc21afdf88",
+        "hourly/thermal.jsonl": "2a14e2b81de0c93c360947e7864a9bd2ba09a00bb3da0812cc5bcff844bcbc31",
+        "hourly/comfort.jsonl": "9a4defdda8d4844e0522dad8e52619e8d21b8a97cc5481f2b6cebb7e8d0f5d7f",
+        "hourly/lighting.jsonl": "a83b5c65fb181ff1b18ee29a3ac6c0bbca2226dae4bbe53351bbfecd2019cd94",
+        "hourly/envelope.jsonl": "032cccb45c28c4db4516df670ce3eca2a288653a9241fd950367797fd0a97e7e",
+        "hourly/coil_water_side.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hourly/calendar.csv": "d0c12dc5a69d1b17228749c3f9654778a188138408403d1feff40afacdac5b68",
+        "hourly/postings.csv": "3a6608a5cb7b214a643258aabe0fb5f55d65381e38fc722b25626149cdb4aceb",
+        "reporting/monthly_carriers.csv": "20a52a25c6edfe8be79fc82a8a22d87bcec452c3fd819205aac8bd3b3b532b4f",
+        "reporting/device_carriers.csv": "4cd72257371fab7d31a607ad170b54c7d6459ceed8c8a0be893962d10e55326e"
+      },
+      "reference": {
+        "Case": "e2b-envelope",
+        "Status": "PASS",
+        "coverage": true,
+        "conservation": true,
+        "exercised": true,
+        "exportOk": true,
+        "AcceptedHours": 9504,
+        "ReportingHours": 8760,
+        "InitializationHours": 744,
+        "Carrier": 1017.8665339115759,
+        "InitCarrier": 58.71653133267,
+        "Heating": 0,
+        "Cooling": 1204.882135646353,
+        "Pump": 0,
+        "Fans": 0,
+        "Lighting": 716.6459999999582,
+        "Dhw": 0,
+        "StorageInventory": 0,
+        "Service": {
+          "Z1": {
+            "HeatingInstalled": true,
+            "CoolingInstalled": true,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 1204.882135646353,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 1204.882135646353,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 6.544677993991499e-15,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          },
+          "Z2": {
+            "HeatingInstalled": false,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          }
+        },
+        "RequestShortfallKwh": 6.544677993991499e-15,
+        "DeliveryAboveRequestKwh": 0,
+        "SimultaneousHeatingCoolingHours": 0,
+        "RequestedDhwLitres": 0,
+        "DeliveredDhwLitres": 0,
+        "CoilHeatingKwh": 0,
+        "CoilCoolingKwh": 0,
+        "CondensateKg": 0,
+        "HumidifierWaterKg": 0,
+        "MaximumThermalResidualJoules": 8.793267625151202e-08,
+        "MaximumLedgerResidualKwh": 1.1102230246251565e-16,
+        "Months": [
+          {
+            "Period": "2025-01",
+            "Carrier": "Electricity",
+            "Kwh": 61.269403835515384
+          },
+          {
+            "Period": "2025-02",
+            "Carrier": "Electricity",
+            "Kwh": 66.864104655856
+          },
+          {
+            "Period": "2025-03",
+            "Carrier": "Electricity",
+            "Kwh": 94.15874387517991
+          },
+          {
+            "Period": "2025-04",
+            "Carrier": "Electricity",
+            "Kwh": 114.00246720907919
+          },
+          {
+            "Period": "2025-05",
+            "Carrier": "Electricity",
+            "Kwh": 102.308472768872
+          },
+          {
+            "Period": "2025-06",
+            "Carrier": "Electricity",
+            "Kwh": 107.66389440090225
+          },
+          {
+            "Period": "2025-07",
+            "Carrier": "Electricity",
+            "Kwh": 107.15644144775268
+          },
+          {
+            "Period": "2025-08",
+            "Carrier": "Electricity",
+            "Kwh": 90.83463707512394
+          },
+          {
+            "Period": "2025-09",
+            "Carrier": "Electricity",
+            "Kwh": 73.0712102938471
+          },
+          {
+            "Period": "2025-10",
+            "Carrier": "Electricity",
+            "Kwh": 80.0535679426384
+          },
+          {
+            "Period": "2025-11",
+            "Carrier": "Electricity",
+            "Kwh": 62.607076627132265
+          },
+          {
+            "Period": "2025-12",
+            "Carrier": "Electricity",
+            "Kwh": 57.87651377969025
+          }
+        ],
+        "Devices": [
+          {
+            "Device": "generator/A",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Device": "generator/CH",
+            "Carrier": "Electricity",
+            "Kwh": 301.22053391158823
+          },
+          {
+            "Device": "lighting/L1",
+            "Carrier": "Electricity",
+            "Kwh": 716.6459999999582
+          }
+        ],
+        "Seconds": 13.9326042,
+        "PeakWorkingSetBytes": 680849408
+      },
+      "candidate": {
+        "Case": "e2b-envelope",
+        "Status": "PASS",
+        "coverage": true,
+        "conservation": true,
+        "exercised": true,
+        "exportOk": true,
+        "AcceptedHours": 9504,
+        "ReportingHours": 8760,
+        "InitializationHours": 744,
+        "Carrier": 1017.8665339115759,
+        "InitCarrier": 58.71653133267,
+        "Heating": 0,
+        "Cooling": 1204.882135646353,
+        "Pump": 0,
+        "Fans": 0,
+        "Lighting": 716.6459999999582,
+        "Dhw": 0,
+        "StorageInventory": 0,
+        "Service": {
+          "Z1": {
+            "HeatingInstalled": true,
+            "CoolingInstalled": true,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 1204.882135646353,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 1204.882135646353,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 6.544677993991499e-15,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          },
+          "Z2": {
+            "HeatingInstalled": false,
+            "CoolingInstalled": false,
+            "RequestedHeatingKwh": 0,
+            "RequestedCoolingKwh": 0,
+            "DeliveredHeatingKwh": 0,
+            "DeliveredCoolingKwh": 0,
+            "UnservedHeatingKwh": 0,
+            "UnservedCoolingKwh": 0,
+            "HeatingUnmetHours": 0,
+            "CoolingUnmetHours": 0,
+            "HeatingDegreeHours": 0,
+            "CoolingDegreeHours": 0
+          }
+        },
+        "RequestShortfallKwh": 6.544677993991499e-15,
+        "DeliveryAboveRequestKwh": 0,
+        "SimultaneousHeatingCoolingHours": 0,
+        "RequestedDhwLitres": 0,
+        "DeliveredDhwLitres": 0,
+        "CoilHeatingKwh": 0,
+        "CoilCoolingKwh": 0,
+        "CondensateKg": 0,
+        "HumidifierWaterKg": 0,
+        "MaximumThermalResidualJoules": 8.793267625151202e-08,
+        "MaximumLedgerResidualKwh": 1.1102230246251565e-16,
+        "Months": [
+          {
+            "Period": "2025-01",
+            "Carrier": "Electricity",
+            "Kwh": 61.269403835515384
+          },
+          {
+            "Period": "2025-02",
+            "Carrier": "Electricity",
+            "Kwh": 66.864104655856
+          },
+          {
+            "Period": "2025-03",
+            "Carrier": "Electricity",
+            "Kwh": 94.15874387517991
+          },
+          {
+            "Period": "2025-04",
+            "Carrier": "Electricity",
+            "Kwh": 114.00246720907919
+          },
+          {
+            "Period": "2025-05",
+            "Carrier": "Electricity",
+            "Kwh": 102.308472768872
+          },
+          {
+            "Period": "2025-06",
+            "Carrier": "Electricity",
+            "Kwh": 107.66389440090225
+          },
+          {
+            "Period": "2025-07",
+            "Carrier": "Electricity",
+            "Kwh": 107.15644144775268
+          },
+          {
+            "Period": "2025-08",
+            "Carrier": "Electricity",
+            "Kwh": 90.83463707512394
+          },
+          {
+            "Period": "2025-09",
+            "Carrier": "Electricity",
+            "Kwh": 73.0712102938471
+          },
+          {
+            "Period": "2025-10",
+            "Carrier": "Electricity",
+            "Kwh": 80.0535679426384
+          },
+          {
+            "Period": "2025-11",
+            "Carrier": "Electricity",
+            "Kwh": 62.607076627132265
+          },
+          {
+            "Period": "2025-12",
+            "Carrier": "Electricity",
+            "Kwh": 57.87651377969025
+          }
+        ],
+        "Devices": [
+          {
+            "Device": "generator/A",
+            "Carrier": "Electricity",
+            "Kwh": 0
+          },
+          {
+            "Device": "generator/CH",
+            "Carrier": "Electricity",
+            "Kwh": 301.22053391158823
+          },
+          {
+            "Device": "lighting/L1",
+            "Carrier": "Electricity",
+            "Kwh": 716.6459999999582
+          }
+        ],
+        "Seconds": 12.8383015,
+        "PeakWorkingSetBytes": 651649024
+      }
+    }
+  ],
+  "assemblySha256": {
+    "IVANCALC.Eaw.BuildingCreator.Core.dll": {
+      "reference": "37e78c337e0f457841150d6107ddb4f68f430bd72feccb9334b3e56e88027c2e",
+      "candidate": "37e78c337e0f457841150d6107ddb4f68f430bd72feccb9334b3e56e88027c2e",
+      "contractTest": "37e78c337e0f457841150d6107ddb4f68f430bd72feccb9334b3e56e88027c2e"
+    },
+    "IVANCALC.Eaw.BuildingIntegration.dll": {
+      "reference": "da7b94e1ff589bc2fb7d741568ecc137d1738e4f387d7dbee6a07778012cca92",
+      "candidate": "da7b94e1ff589bc2fb7d741568ecc137d1738e4f387d7dbee6a07778012cca92",
+      "contractTest": "da7b94e1ff589bc2fb7d741568ecc137d1738e4f387d7dbee6a07778012cca92"
+    },
+    "IVANCALC.Eaw.Core.dll": {
+      "reference": "bc769222749193b3467ab57bd231e9dbeff40f66197e0a13600398c1a90fb979",
+      "candidate": "bc769222749193b3467ab57bd231e9dbeff40f66197e0a13600398c1a90fb979",
+      "contractTest": "bc769222749193b3467ab57bd231e9dbeff40f66197e0a13600398c1a90fb979"
+    },
+    "IVANCALC.Eaw.Grasshopper.ApiStubs.dll": {
+      "reference": "930ccc674cb50357a3188235e102db0274dfdb6286ef62c8c0238881f8ff635f",
+      "candidate": "930ccc674cb50357a3188235e102db0274dfdb6286ef62c8c0238881f8ff635f",
+      "contractTest": "930ccc674cb50357a3188235e102db0274dfdb6286ef62c8c0238881f8ff635f"
+    },
+    "IVANCALC.Eaw.Grasshopper.Contracts.dll": {
+      "reference": "ce364348ce13fbf8a94f8e68adf92049c8d20c2916ee70ac158ffefe02784b61",
+      "candidate": "ce364348ce13fbf8a94f8e68adf92049c8d20c2916ee70ac158ffefe02784b61",
+      "contractTest": "ce364348ce13fbf8a94f8e68adf92049c8d20c2916ee70ac158ffefe02784b61"
+    },
+    "IVANCALC.Eaw.Grasshopper.dll": {
+      "reference": "9babe96b40c4a101ac229760db8c54f4c517462129dec2d31d946f7251a28dd7",
+      "candidate": "1d17847ea9fb6402faf7f2caf24047563f6ce565ef2a7109a5948872436bca05",
+      "contractTest": "1d17847ea9fb6402faf7f2caf24047563f6ce565ef2a7109a5948872436bca05"
+    },
+    "IVANCALC.Eaw.Normative.At2025.dll": {
+      "reference": "db076a3ca98ac8ea7f025a360c70110c8bf94acbed7cbcd93ce3b18908c14e63",
+      "candidate": "db076a3ca98ac8ea7f025a360c70110c8bf94acbed7cbcd93ce3b18908c14e63",
+      "contractTest": "db076a3ca98ac8ea7f025a360c70110c8bf94acbed7cbcd93ce3b18908c14e63"
+    },
+    "IVANCALC.Eaw.Orchestration.dll": {
+      "reference": "58786a5d2f58130f47ecb9658e3426e20f99c820a801a8a4a94ecc017e709625",
+      "candidate": "58786a5d2f58130f47ecb9658e3426e20f99c820a801a8a4a94ecc017e709625",
+      "contractTest": "58786a5d2f58130f47ecb9658e3426e20f99c820a801a8a4a94ecc017e709625"
+    },
+    "IVANCALC.Eaw.R7H3.Topology.Tests.dll": {
+      "reference": "933f97c09f2280a1f63ae150c4596414b59c8a31cfca62cf68cff0a98bc33127",
+      "candidate": "933f97c09f2280a1f63ae150c4596414b59c8a31cfca62cf68cff0a98bc33127",
+      "contractTest": "b9a6888a76098725570e164a1f9d7141fe22a95f110c575217fd15ce4fb075b5"
+    },
+    "IVANCALC.Epb.Core.dll": {
+      "reference": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "candidate": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "contractTest": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57"
+    },
+    "IVANCALC.Epb.En15193.dll": {
+      "reference": "3956ad2d75edd3ff974a4fa40c48f94025d38cdc8cf1bfcea24cf64d86e939ec",
+      "candidate": "3956ad2d75edd3ff974a4fa40c48f94025d38cdc8cf1bfcea24cf64d86e939ec",
+      "contractTest": "3956ad2d75edd3ff974a4fa40c48f94025d38cdc8cf1bfcea24cf64d86e939ec"
+    },
+    "IVANCALC.Epb.En16798.dll": {
+      "reference": "22cdce05f20396abc0cf5bab99a1a857b4ad4dbdc3f811a4d6f8bc94a5aee5dc",
+      "candidate": "22cdce05f20396abc0cf5bab99a1a857b4ad4dbdc3f811a4d6f8bc94a5aee5dc",
+      "contractTest": "22cdce05f20396abc0cf5bab99a1a857b4ad4dbdc3f811a4d6f8bc94a5aee5dc"
+    },
+    "IVANCALC.Epb.Iso10077.dll": {
+      "reference": "542f796ee1d7c68f58bdcceab00101bc59006fa2c5d6c4ea11a7c4fc34730159",
+      "candidate": "542f796ee1d7c68f58bdcceab00101bc59006fa2c5d6c4ea11a7c4fc34730159",
+      "contractTest": "542f796ee1d7c68f58bdcceab00101bc59006fa2c5d6c4ea11a7c4fc34730159"
+    },
+    "IVANCALC.Epb.Iso13370.dll": {
+      "reference": "02469d13bbe5920bd78d6fb8d5efcb7f09da151faa3e7344c227c024554f07ca",
+      "candidate": "02469d13bbe5920bd78d6fb8d5efcb7f09da151faa3e7344c227c024554f07ca",
+      "contractTest": "02469d13bbe5920bd78d6fb8d5efcb7f09da151faa3e7344c227c024554f07ca"
+    },
+    "IVANCALC.Epb.Iso13786.dll": {
+      "reference": "3ff3cccf68b921600f874cb9ca52466a732569f0d95af4e6394cab8666b61fa4",
+      "candidate": "3ff3cccf68b921600f874cb9ca52466a732569f0d95af4e6394cab8666b61fa4",
+      "contractTest": "3ff3cccf68b921600f874cb9ca52466a732569f0d95af4e6394cab8666b61fa4"
+    },
+    "IVANCALC.Epb.Iso13789.dll": {
+      "reference": "aa8904d748716fc95ae4d43a6e2807807d48bc301d8306f2557815f7e6dbaee1",
+      "candidate": "aa8904d748716fc95ae4d43a6e2807807d48bc301d8306f2557815f7e6dbaee1",
+      "contractTest": "aa8904d748716fc95ae4d43a6e2807807d48bc301d8306f2557815f7e6dbaee1"
+    },
+    "IVANCALC.Epb.Iso13790.dll": {
+      "reference": "0c8666f647884c65ddeb9750d3559aaef8b3f47a93e772a7b90f83456e5dfc46",
+      "candidate": "0c8666f647884c65ddeb9750d3559aaef8b3f47a93e772a7b90f83456e5dfc46",
+      "contractTest": "0c8666f647884c65ddeb9750d3559aaef8b3f47a93e772a7b90f83456e5dfc46"
+    },
+    "IVANCALC.Epb.Iso14683.dll": {
+      "reference": "4769982610261f5dba06c4924b42022e4c3e6c6dc573dbf051fee76866cf204f",
+      "candidate": "4769982610261f5dba06c4924b42022e4c3e6c6dc573dbf051fee76866cf204f",
+      "contractTest": "4769982610261f5dba06c4924b42022e4c3e6c6dc573dbf051fee76866cf204f"
+    },
+    "IVANCALC.Epb.Iso52010.dll": {
+      "reference": "8d26b253092f2c9f92be8f77e86c506e8d851d9283d37a7dae5d908e778c0f58",
+      "candidate": "8d26b253092f2c9f92be8f77e86c506e8d851d9283d37a7dae5d908e778c0f58",
+      "contractTest": "8d26b253092f2c9f92be8f77e86c506e8d851d9283d37a7dae5d908e778c0f58"
+    },
+    "IVANCALC.Epb.Iso52016.dll": {
+      "reference": "0a5ab5e0faefb91350933f076499d8cb1be0d7636d77608207486623cd551de7",
+      "candidate": "5cb402d0bee97bcc4e94cb267733b1b4f7861f034b1ce728b18cc44cbd3e8ccb",
+      "contractTest": "5cb402d0bee97bcc4e94cb267733b1b4f7861f034b1ce728b18cc44cbd3e8ccb"
+    },
+    "IVANCALC.Epb.Iso52016Part3.dll": {
+      "reference": "e019ec848b333d02936f99be991442757d0cf58cb386a7ed0e8424dd2bd2a8cf",
+      "candidate": "e019ec848b333d02936f99be991442757d0cf58cb386a7ed0e8424dd2bd2a8cf",
+      "contractTest": "e019ec848b333d02936f99be991442757d0cf58cb386a7ed0e8424dd2bd2a8cf"
+    },
+    "IVANCALC.Epb.Iso52017.dll": {
+      "reference": "d596c245d88bd39c70104fad43aecf047de160165dd58ee1b71d340f575043a9",
+      "candidate": "d596c245d88bd39c70104fad43aecf047de160165dd58ee1b71d340f575043a9",
+      "contractTest": "d596c245d88bd39c70104fad43aecf047de160165dd58ee1b71d340f575043a9"
+    },
+    "IVANCALC.Epb.Iso52022.dll": {
+      "reference": "24febfbb25685e3cdef89f5eef25569ead9a57efc53357a48b8b54ec33e218f7",
+      "candidate": "24febfbb25685e3cdef89f5eef25569ead9a57efc53357a48b8b54ec33e218f7",
+      "contractTest": "24febfbb25685e3cdef89f5eef25569ead9a57efc53357a48b8b54ec33e218f7"
+    },
+    "IVANCALC.Epb.Iso6946.dll": {
+      "reference": "cb2d0882316f5cb01f600bac6f4f8b9aa4896997b4e47d5fd4e1137ea48d4424",
+      "candidate": "cb2d0882316f5cb01f600bac6f4f8b9aa4896997b4e47d5fd4e1137ea48d4424",
+      "contractTest": "cb2d0882316f5cb01f600bac6f4f8b9aa4896997b4e47d5fd4e1137ea48d4424"
+    },
+    "IVANCALC.Epb.Iso7730.dll": {
+      "reference": "65cd86d0297ce7701974421637a768d06cb1f48b3a1b1cf7caa05026de1b5883",
+      "candidate": "65cd86d0297ce7701974421637a768d06cb1f48b3a1b1cf7caa05026de1b5883",
+      "contractTest": "65cd86d0297ce7701974421637a768d06cb1f48b3a1b1cf7caa05026de1b5883"
+    }
+  }
+}

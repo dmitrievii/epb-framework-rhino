@@ -1,0 +1,36 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.8",
+  "title": "Monthly solar heat gains",
+  "implemented_equations": [
+    "120",
+    "121",
+    "122",
+    "123",
+    "124",
+    "125"
+  ],
+  "equations": {
+    "120": "Overall solar gains without adjacent thermally unconditioned zones.",
+    "121": "Overall solar gains with attributed gains from adjacent thermally unconditioned zones.",
+    "122": "Direct solar gains as sum of transparent and opaque element contributions.",
+    "123": "Transparent element monthly solar heat gain.",
+    "124": "Opaque element monthly solar heat gain.",
+    "125": "Monthly extra heat flow due to thermal radiation to sky."
+  },
+  "tables": {
+    "A.29": "Solar absorption coefficient template for external opaque surfaces.",
+    "A.30": "Sky view-factor template.",
+    "A.31": "Sky-temperature difference template.",
+    "B.29": "Informative default solar absorption values/categories.",
+    "B.30": "Informative default sky view factors.",
+    "B.31": "Informative default sky-temperature differences."
+  },
+  "limitations": [
+    "Annex E effective g-value and frame-fraction procedures are not implemented in v0.12.",
+    "Annex F obstacle shading procedures are not implemented in v0.12.",
+    "Solar irradiation on element planes must be supplied by upstream EPB M1-13 or weather-processing routines.",
+    "Annex B defaults are exposed as data and not applied silently."
+  ]
+}

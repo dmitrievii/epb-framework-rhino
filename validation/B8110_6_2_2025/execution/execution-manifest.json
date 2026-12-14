@@ -1,0 +1,445 @@
+{
+  "schemaVersion": "1.1.0",
+  "standard": "ÖNORM B 8110-6-2:2025-10",
+  "contract": "Prepared scenario projects are execution inputs; oracle fixtures remain immutable and independent.",
+  "cases": [
+    {
+      "caseId": "B8110_6_2_EFH_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_EFH_V2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_3",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-1.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-2.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh",
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh",
+            "H5059_lighting"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        },
+        {
+          "type": "cooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/cooling.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/external-reference.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V1/external-site.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-1.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-2.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh",
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh",
+            "H5059_lighting"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        },
+        {
+          "type": "cooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/cooling.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/external-reference.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V2/external-site.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ],
+          "siteClimateOverrideId": "B8110_6_2_SCHLADMING_ZA_750"
+        }
+      ]
+    }
+  ],
+  "materialization": {
+    "status": "MATERIALIZED",
+    "generatedBy": "validation materializer beta.3",
+    "projectCount": 38,
+    "expectedOracleLeakage": "FORBIDDEN"
+  },
+  "siteClimateOverrides": [
+    {
+      "id": "B8110_6_2_SCHLADMING_ZA_750",
+      "municipality": "Schladming",
+      "climateRegionCode": "ZA",
+      "elevationMetres": 750.0,
+      "normalOutdoorTemperatureCelsius": -13.4,
+      "source": "ÖNORM B 8110-6-2:2025-10 validation input tables",
+      "reason": "The legacy compiled NAT location index in v0.2.0 is not Austria-complete; validation uses the standard-declared region/elevation/NAT directly."
+    }
+  ],
+  "executionAssumptions": [
+    {
+      "id": "AT25-B62-VAL-N50-001",
+      "status": "PART2_RESOLVED_VALIDATION_ONLY",
+      "scope": "Official residential B8110-6-2 heat-recovery states only",
+      "value": "n50=0.60 1/h, hence equation (23) nInf=0.042 1/h",
+      "reason": "B 8110-6-2 omits n50 although B 8110-6-1 requires it. Complete-corpus discrimination closes the affected HR validation states at n50=0.60; H 5057-2 independently uses the same n50. This is not a generic production default."
+    },
+    {
+      "id": "VAL-EXEC-TB",
+      "status": "FIXED_EXECUTION_PROFILE",
+      "scope": "All cases",
+      "value": "TemporaryPercentageDefault",
+      "reason": "Validation input tables do not provide individual psi/chi values."
+    },
+    {
+      "id": "VAL-EXEC-FG",
+      "status": "NORMATIVE_DEFAULT",
+      "scope": "All windows",
+      "value": "effectiveGlazingFraction=0.70",
+      "reason": "B 8110-6-1 default glazing fraction."
+    }
+  ]
+}

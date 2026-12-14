@@ -1,0 +1,11 @@
+id,normative_reference,issue,resolution
+B2-01,Annex B Table B.2,Some primary-factor triples fPtot != fPnren+fPren,"Do not recompute published numbers; require explicit discrepancy evidence, do not assume arithmetic identity"
+B2-02,Annex B Table B.2,fCO2 units g/kWh versus C# kg/kWh,Convert explicitly at authoring; no silent 1000x loss
+NET-01,Clause 6.2.3,Outside district-network loss versus inside building distribution losses,One owner per physical network and auxiliary
+EXP-01,Clause 6.1.3,Export bonus could be duplicated with on-site CHP/PV,Export source and meter distinct; no H5050 injection in Stage6E1
+CHP-01,6.2.2.1.5-1.6,External district CHP weighted factor not equivalent to on-site CHP fuel/heat split,One explicit method; source-selected weighting only
+MIX-01,6.2.2.1.3,CHP operating mode may include hybrid / non-cogeneration,No implicit CHP split at authoring
+PERIOD-01,Clause 5.3,Existing measured 3-year vs changed network ≥1-year vs design,Frozen evidence basis and time/source reference
+PY-01,Library: BS_EN_15316_4_5_2017_v1.0_final_audit_validated.zip,Python v1.0 exists but raw bytes could not be materialized in current container,Not independently run or cross-compared; source blocker
+NORM-01,EN 15316-4-5 formula rendering,PDF plain-text extraction omits some formula characters,Stage6E2 must visually verify original formula images before code transcription
+NA-01,Annex A vs B,Informative defaults not automatically mandatory for Austria,Explicit national choice sheet / Annex B opt-in

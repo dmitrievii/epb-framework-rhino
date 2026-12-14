@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "sourceStandard": "ÖNORM H 5050-1:2025-10",
+  "validationStandard": "ÖNORM H 5050-2:2025-10",
+  "purpose": "Acceptance-register for independent end-energy, primary-energy and CO2 validation. Published targets are never read by production source.",
+  "families": [
+    {
+      "id": "EFH",
+      "sections": "4.2.2–4.2.8",
+      "variants": 7,
+      "combinationNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "id": "MFH",
+      "sections": "5.2.2–5.2.22",
+      "variants": 21,
+      "combinationNumbers": [
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29"
+      ]
+    },
+    {
+      "id": "NWG",
+      "sections": "6.3.2–6.3.9",
+      "variants": 8,
+      "combinationNumbers": [
+        "30",
+        "31",
+        "36",
+        "37",
+        "40",
+        "41",
+        "42",
+        "43"
+      ]
+    },
+    {
+      "id": "EFH_HEAT_PUMP",
+      "section": "7.2.2",
+      "variants": 1,
+      "combinationNumbers": [
+        "32"
+      ]
+    },
+    {
+      "id": "EFH_BIVALENT_HP_LOG_BOILER",
+      "section": "8.2.2",
+      "variants": 1,
+      "combinationNumbers": [
+        "33"
+      ]
+    },
+    {
+      "id": "EFH_SOLAR_THERMAL_WOOD_CHIPS",
+      "section": "9.2.2",
+      "variants": 1,
+      "combinationNumbers": [
+        "34"
+      ]
+    },
+    {
+      "id": "EFH_PV",
+      "sections": "10.2.2–10.2.5",
+      "variants": 4,
+      "combinationNumbers": [
+        "35 without storage",
+        "35 with storage",
+        "35 with storage and solar mandate",
+        "35 monthly conversion factors"
+      ]
+    },
+    {
+      "id": "EFH_FUEL_CELL",
+      "section": "11.2.2",
+      "variants": 1,
+      "combinationNumbers": [
+        "fuel cell"
+      ]
+    }
+  ],
+  "summary": {
+    "validationVariantsRegistered": 44,
+    "numericTargetsTranscribed": 0,
+    "numericallyAccepted": 0
+  },
+  "claimBoundary": "Alpha.9 reconstructs the alpha.8 six-state materializer, closes exact NWG BSB equation-(4) materialization, and integrates H 5057/H 5058 final-energy hand-offs. Full H 5050-2 numerical acceptance remains false until applicable H 5056/H 5057/H 5058 inputs are source-closed and compiled results match independently transcribed targets.",
+  "productionSafety": {
+    "validationTargetLookupUsed": false,
+    "publicH5050ComponentAdded": false,
+    "h5050RunsInsideCompleteCalculation": true
+  }
+}

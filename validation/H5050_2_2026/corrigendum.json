@@ -1,0 +1,11 @@
+{
+  "standard": "ÖNORM H 5050-2:2026-11-01",
+  "source": "Erläuterung zur Neuausgabe; Table 126, Section 10.2.4",
+  "baseOracleSha256": "0cbd0f77a3fe6aa95fb8a1ba1023df72e6e21f6d035d227ab710e458c3c00648",
+  "combination": "35-with-storage-and-solar-mandate",
+  "table": 126,
+  "quantity": "EEBRK",
+  "oldValue": 22.77,
+  "newValue": 21.35,
+  "validationOnly": true
+}

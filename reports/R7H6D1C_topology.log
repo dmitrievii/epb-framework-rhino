@@ -1,0 +1,298 @@
+PASS 1: one generator has two resolved links
+PASS 2: canonical draft available
+PASS 3: new draft stays excluded from accepted calculation
+PASS 4: separate responsibilities allowed
+PASS 5: cross-plant overlap diagnosed
+PASS 6: shared bivalent links allowed
+PASS 7: missing backup diagnosed
+PASS 8: canonical draft dispatch shares capacity
+PASS 9: canonical topology conflict blocks numerical execution
+PASS 10: unknown draft target rejected
+PASS 11: wrong draft target service rejected
+PASS 12: research dispatch did not promote accepted Calculate
+R7H3 TOPOLOGY: 12/12 PASS
+PASS 13: R7H4 common header
+PASS 14: R7H4 temperature dependent emitter power
+PASS 15: R7H4 generator room closure
+PASS 16: R7H4 header heat closure
+PASS 17: R7H4 undeclared mixing rejected
+PASS 18: R7H4 independent temperatures
+R7H4 COUPLED TOPOLOGY: 18/18 PASS
+PASS 19: R7H4 COP evaluated at common 55 C header
+PASS 20: R7H4 manufacturer capacity limits terminal delivery
+PASS 21: R7H4 original room demand closure
+PASS 22: R7H4 idle branch has no return flow
+R7H4 FINAL TOPOLOGY: 22/22 PASS
+PASS 23: R7H4B minimum heating setpoint meets demand
+PASS 24: R7H4B warmest feasible cooling setpoint
+PASS 25: R7H4B inverse cooling meets demand
+PASS 26: R7H4B cooling return direction
+PASS 27: R7H4B cooling energy closure and EER
+PASS 28: R7H4B dew point curtails demand
+PASS 29: R7H4B infeasible safety envelope closes branch
+PASS 30: R7H4B unsafe fixed supply limited by dew point
+PASS 31: R7H4B coldest common header, mixed branch
+PASS 32: R7H4B unprotected cold header rejected
+PASS 33: R7H4B undeclared mixing rejected
+PASS 34: R7H4B missing humidity boundary rejected
+PASS 35: R7H4B capacity and EER evaluated at 12 C common header
+R7H4B FINAL: 35/35 PASS
+PASS 36: R7H4C one physical reversible unit, heating priority
+PASS 37: R7H4C cooling priority reverses mode
+PASS 38: R7H4C authored circuit and terminal rating materialized
+PASS 39: R7H4C missing authored terminal boundary rejected
+R7H4C FINAL: 39/39 PASS
+PASS 40: R7H4C Zone Manager plan overload
+PASS 41: R7H4C missing plan admission fails closed
+PASS 42: R7H4C authored weather curve materialized
+PASS 43: R7H4C authored cooling rating and verified humidity floor
+PASS 44: R7H4C missing cooling humidity boundary rejected
+PASS 45: R7H4C conflicting authored exponent rejected
+PASS 46: R7H4C research execution does not promote Calculate
+R7H4C CANONICAL FINAL: 46/46 PASS
+PASS 47: R7H5 actual generator charge receipt
+PASS 48: R7H5 storage terminal closure
+PASS 49: R7H5 heating inventory closure
+PASS 50: R7H5 prior state immutable
+PASS 51: R7H5 consecutive state continuity
+PASS 52: R7H5 temperature limited discharge
+PASS 53: R7H5 missing state rejected
+PASS 54: R7H5 signed cooling inventory closure
+PASS 55: R7H5 cooling terminal closure
+R7H5 FINAL: 55/55 PASS
+PASS 56: R7H5 two tanks share 10 kWh generator budget
+PASS 57: R7H5 direct circuit and tank share capacity
+PASS 58: R7H5 incompatible charging and direct outlets rejected
+PASS 59: R7H5 full tank prevents charging request
+PASS 60: R7H5 idle analytical standby loss
+R7H5 EXTENDED: 60/60 PASS
+PASS 61: R7H5 wrong state identity rejected
+PASS 62: R7H5 reversible unit interlock includes charging
+PASS 63: R7H5 cooling priority prevents simultaneous heating charge
+R7H5 FINAL QUALIFICATION: 63/63 PASS
+PASS 64: R7H5B aggregate discharge power
+PASS 65: R7H5B priority allocation
+PASS 66: R7H5B multibranch terminal closure
+PASS 67: R7H5B order-independent request enumeration
+PASS 68: R7H5B temperature-limited high branch leaves low branch available
+PASS 69: R7H5B actual DHW generation receipt
+PASS 70: R7H5B DHW tap volume
+PASS 71: R7H5B DHW useful enthalpy
+PASS 72: R7H5B DHW inventory closure
+PASS 73: R7H5B missing potable water boundary
+R7H5B FINAL: 73/73 PASS
+PASS 74: R7H5B canonical generator-side DHW link
+PASS 75: R7H5B DHW below delivery temperature
+PASS 76: R7H5B cooling branches share discharge power
+PASS 77: R7H5B shared cooling signed closure
+PASS 78: R7H5B unqualified four-port hydraulics rejected
+R7H5B FINAL QUALIFICATION: 78/78 PASS
+PASS 79: R7H5B missing hot storage branch mixer rejected
+PASS 80: R7H5B unprotected storage cold header rejected
+R7H5B FINAL SAFETY QUALIFICATION: 80/80 PASS
+PASS 81: R7H5B2 simultaneous unequal four-port flows analytical temperature
+PASS 82: R7H5B2 simultaneous four-port first law
+PASS 83: R7H5B2 equal-flow stationary inventory
+PASS 84: R7H5B2 fixed-flow idle ambient limit
+PASS 85: R7H5B2 simultaneous cooling signed closure
+PASS 86: R7H5B2 finite primary flow limits actual dispatched charging
+PASS 87: R7H5B2 primary mass enthalpy and time closure
+PASS 88: R7H5B2 secondary tank-side enthalpy closure
+PASS 89: R7H5B2 branch mixing mass and enthalpy closure
+PASS 90: R7H5B2 generator tank terminal ledger closure
+PASS 91: R7H5B2 physical terminal duty and flow window
+PASS 92: R7H5B2 zero secondary flow prevents fictitious heat
+PASS 93: R7H5B2 overlapping charge/discharge windows rejected
+PASS 94: R7H5B2 missing physical branch window rejected
+PASS 95: R7H5B2 finite-UA indirect coil analytic transient
+PASS 96: R7H5B2 indirect primary mass and enthalpy receipt
+PASS 97: R7H5B2 indirect DHW inventory and draw closure
+PASS 98: R7H5B2 exchanger pinch prevents impossible charging
+PASS 99: R7H5B2 instantaneous generator overload rejected even if hourly energy fits
+R7H5B2 FINAL: 99/99 PASS
+PASS 100: R7H5B2 integrated cold four-port inventory closure
+PASS 101: R7H5B2 cold secondary signed flow closure
+PASS 102: R7H5B2 two regulated branches use one physical inventory and disjoint windows
+PASS 103: R7H5B2 unresolved concurrent active terminals rejected
+PASS 104: R7H5B2 direct topology cannot silently adopt advanced flow schedule
+PASS 105: R7H5B2 incompatible loop fluid heat capacity rejected
+R7H5B2 FINAL SAFETY: 105/105 PASS
+PASS 106: R7H5B2 indirect chilled-water charging signed enthalpy closure
+PASS 107: R7H5B2 simultaneous fixed-flow timestep subdivision invariance
+R7H5B2 FINAL EXTENDED: 107/107 PASS
+PASS 108: R7H5B3 simultaneous positive charge and discharge in same substep
+PASS 109: R7H5B3 actual generation receipt and hot first law
+PASS 110: R7H5B3 peak flow and mixing constraints
+PASS 111: R7H5B3 terminal energy receipt
+PASS 112: R7H5B3 transactional multi-substep state continuity
+PASS 113: R7H5B3 zero hydraulic flows prevent fictitious energy
+PASS 114: R7H5B3 simultaneous cold signed inventory
+PASS 115: R7H5B3 direct and simultaneous storage share instantaneous capacity
+PASS 116: R7H5B3 incompatible shared outlet rejected
+PASS 117: R7H5B3 incompatible topology rejected
+PASS 118: R7H5B3 undeclared variable supply mixer rejected
+PASS 119: R7H5B3 exact ambient exchange independently closed
+R7H5B3 FINAL: 119/119 PASS
+PASS 120: R7H5B3 two simultaneous buffers aggregate minimum modulation
+PASS 121: R7H5B3 aggregate COP and auxiliary energy once per substep
+PASS 122: R7H5B3 reversible mode interlock includes simultaneous charging
+PASS 123: R7H5B3 reversible changeover between explicit substeps
+PASS 124: R7H5B3 direct cycling requires explicit time schedule
+PASS 125: R7H5B3 multiple simultaneous regulated secondary branches
+PASS 126: R7H5B3 cold buffer header condensation protection required
+PASS 127: R7H5B3 exact standby subdivision invariance
+R7H5B3 EXTENDED: 127/127 PASS
+PASS 128: R7H5B3 insufficient instantaneous discharge power cannot be hidden by duty averaging
+R7H5B3 HOT EXAMPLE charge=1.000000000 discharge=0.447360185 endC=40.950369416 peakPrimaryKgH=244.802230983 peakSecondaryKgH=179.352294766 residual=1.3322676295501878E-15
+R7H5B3 FINAL QUALIFICATION: 128/128 PASS
+PASS 129: R7H5C zone ambient replaces authored fixed temperature and integrates four substeps
+PASS 130: R7H5C recovered zone gain closes storage loss exactly once
+PASS 131: R7H5C trial immutable predecessor and next hour
+PASS 132: R7H5C deterministic repeated trial
+PASS 133: R7H5C consecutive canonical hour continuity
+PASS 134: R7H5C stale hour rejected
+PASS 135: R7H5C incomplete hourly schedule rejected
+PASS 136: R7H5C failed last substep rejects entire trial
+PASS 137: R7H5C failed trial leaves predecessor unchanged
+PASS 138: R7H5C external heat separately routed
+PASS 139: R7H5C authored hysteresis automatically requests available charge
+PASS 140: R7H5C sequential DHW canonical state integration
+PASS 141: R7H5C external request cannot be inferred
+PASS 142: R7H5C mismatched model state rejected
+PASS 143: R7H5C chilled tank heat absorption is negative zone gain
+R7H5C FINAL: 143/143 PASS
+PASS 144: R7H6A actual matrix and plant accept exactly two hours
+PASS 145: R7H6A global convergence and envelope first law
+PASS 146: R7H6A actual terminal heat replaces ideal load 0
+PASS 147: R7H6A signed loss and converged indoor ambient 0
+PASS 148: R7H6A actual terminal heat replaces ideal load 1
+PASS 149: R7H6A signed loss and converged indoor ambient 1
+PASS 150: R7H6A immutable previous state and accepted continuity
+PASS 151: R7H6A deterministic repeated run
+PASS 152: R7H6A nonconvergence rejects entire run
+PASS 153: R7H6A rejected run leaves input unchanged
+PASS 154: R7H6A invalid allocation rejected
+PASS 155: R7H6A missing gain partition rejected
+R7H6A FINAL: 155/155 PASS
+PASS 156: R7H6A active generation and storage charging retained in accepted receipts
+PASS 157: R7H6A active plant and envelope first laws
+PASS 158: R7H6A constrained plant retains unmet thermal demand
+PASS 159: R7H6A chilled tank and actual cooling enter ISO matrix with correct negative signs
+PASS 160: R7H6A cooling receipt and envelope closure
+PASS 161: R7H6A invalid gain fraction rejected
+PASS 162: R7H6A inconsistent weather boundary rejected
+PASS 163: R7H6A competing preposted system heat rejected
+R7H6A example: hours=2; first iterations=10; air=19.630796; request=437.788140; delivered=396.604997; loss=0.039987174; maxResidualJ=1.3969838619232178E-07
+R7H6A EXTENDED FINAL: 163/163 PASS
+PASS 164: R7H6B supply compensation and return heat loss
+PASS 165: R7H6B heating distribution and pump first law
+PASS 166: R7H6B quadratic pressure and hydraulic electricity
+PASS 167: R7H6B cooling and positive motor heat sign
+PASS 168: R7H6B cold pipe protection required
+PASS 169: R7H6B maximum flow enforced
+PASS 170: R7H6B generator supply limit enforced
+PASS 171: R7H6B gross thermal request in generator budget
+PASS 172: R7H6B terminal and generator temperature receipts
+PASS 173: R7H6B canonical ambient gain exactly once
+PASS 174: R7H6B actual matrix feedback and accepted pump receipts
+PASS 175: R7H6B signed distribution zone feedback and immutable state
+R7H6B FINAL: 175/175 PASS
+PASS 176: R7H6B idle circuit no pump or heat consumption
+PASS 177: R7H6B missing distribution ambient zone rejected
+PASS 178: R7H6B conflicting physical pump identity rejected
+PASS 179: R7H6B distribution identity cannot disappear across hours
+PASS 180: R7H6B hourly allocation cannot hide instantaneous generator overload
+PASS 181: R7H6B storage-fed branch with distribution not qualified
+PASS 182: R7H6B coupled cooling distribution signed zone feedback
+R7H6B example: generatorKwh=0.228962293; roomKwh=0.200000000; pumpKwh=0.000367406; supplyC=35.150753; returnC=32.949826; flowM3h=0.171969; zoneGainKwh=0.057511541; residualJ=1.0430812835693359E-07
+R7H6B EXTENDED FINAL: 182/182 PASS
+PASS 183: R7H6C generator and pump carrier exactly once
+PASS 184: R7H6C matrix terminal and ambient receipts reconcile
+PASS 185: R7H6C distinct supply and return pipe identities with same ambient zone
+PASS 186: R7H6C cooling sign and positive purchased electricity
+PASS 187: R7H6C previously stored energy is not repurchased
+PASS 188: R7H6C charging and discharge share physical ledger
+PASS 189: R7H6C DHW draw and inventory close without double counting
+PASS 190: R7H6C DHW useful heat is not a carrier input
+PASS 191: R7H6C accepted-hour aggregation
+PASS 192: R7H6C duplicate hour rejected
+PASS 193: R7H6C duplicate physical pump/pipe receipt rejected
+PASS 194: R7H6C manipulated ambient gain rejected
+PASS 195: R7H6C tampered generator first law rejected
+PASS 196: R7H6C foreign snapshot rejected
+R7H6C example: electricityKwh=0.11354015749699146; terminalKwh=0.39453004638598083; ambientKwh=0.057511541424078189; maxNodeResidualKwh=4.9960036108132044E-16; DHWcarrierKwh=0.5
+R7H6C FINAL: 196/196 PASS
+PASS 197: D1A joint two-hour thermal/hydronic/AHU acceptance
+PASS 198: D1A shared physical fans and conservative CO2/humidity
+PASS 199: D1A passive mixing/recovery no synthetic active coil load
+PASS 200: D1A consecutive humidity and CO2 state continuity
+PASS 201: D1A ventilation electricity counted once in storage-only plant ledger
+PASS 202: D1A actual ventilation changes the same thermal matrix and conserves energy
+PASS 203: D1A fresh controller deterministic retry
+PASS 204: D1A active air treatment rejected without generator owner
+PASS 205: D1A duplicate ventilation ledger rejected
+PASS 206: D1A nonconvergent joint run rejected
+PASS 207: D1A failed run leaves initial hydronic state unchanged
+PASS 208: D1A pressure-aware humidity ratio dewpoint
+D1A heating fixture: fan=0.01631085763232054; aux=0.005; total=0.021310857632320542; air=19.232703525941385; humidity=0.0039057948090792725; co2=676.0883454359341
+R7H6D1A FINAL: 208/208 PASS
+PASS 209: D1A native humidity overrides prescribed cooling dew point
+PASS 210: D1A humid cooling joint purchased energy and thermal closure
+PASS 211: D1A failed thermal trial never commits native AHU state
+PASS 212: D1A failed trial leaves accepted native moisture state unchanged
+D1A cooling fixture: dewLimit=21.244058547656092; branch=21.244058547656092; delivered=-1760.219944953864
+R7H6D1A EXTENDED FINAL: 212/212 PASS
+PASS 213: D1B active dry heating coil reaches native supply state
+PASS 214: D1B coil and room share generator capacity
+PASS 215: D1B capacity-constrained actual supply temperature
+PASS 216: D1B coil ledger matches native AHU receipt
+PASS 217: D1B active air thermal matrix closure and immutable state
+PASS 218: D1B incompatible common outlet rejected
+PASS 219: D1B coil cannot reuse room emitter circuit
+D1B heat: supply=20.03816134207885; coil=0.8; room=0; purchased=0.22131085763232056
+PASS 220: D1B dry cooling and no latent water extraction
+PASS 221: D1B cooling clipped by mixed-air dew point
+PASS 222: D1B cooling signed ledger and matrix closure
+R7H6D1B FINAL: 222/222 PASS
+PASS 223: D1B both room and coil receive positive heat from one shared capacity budget
+PASS 224: D1B wet cooling water requires condensation model
+PASS 225: D1B rejects nonconverged active coil hour
+PASS 226: D1B failed coil trial does not commit AHU or plant state
+D1B shared heat: coil=0.2; room=399.189763555114; dryCoolSupply=21.06444569285443; coolingKwh=0.8838720000965997
+R7H6D1B EXTENDED FINAL: 226/226 PASS
+PASS 227: D1B2 balanced capacity rates analytical effectiveness NTU/(1+NTU)
+PASS 228: D1B2 water and air enthalpy closure at actual curtailed power
+PASS 229: D1B2 cooling return and sensible heat signs
+PASS 230: D1B2 no flow/no UA no thermal delivery
+PASS 231: D1B2 rejects exceeding physical heat-transfer bound
+PASS 232: D1B2 physical heating water receipts from accepted coupled hours
+PASS 233: D1B2 four-port and coil share substep generator budget
+PASS 234: D1B2 simultaneous buffer charging and active coil
+PASS 235: D1B2 substep water receipts reconcile hourly AHU
+PASS 236: D1B2 substep ledger reconciles actual AHU
+PASS 237: D1B2 explicit DHW/coil outlet changeover across substeps
+PASS 238: D1B2 DHW and coil one capacity budget per substep
+PASS 239: D1B2 DHW volume and thermal matrix closure
+PASS 240: D1B2 incompatible shared DHW outlet rejected without schedule
+D1B2 water: heat=0.2, return=33.85353969618802; buffer: coil=2, charge=1; DHW: coil=0.1, charge=1.5
+R7H6D1B2 FINAL: 240/240 PASS
+PASS 241: D1B2 compatible DHW charging and coil compete within each substep
+PASS 242: D1B2 actual physical dry cooling water receipts
+PASS 243: D1B2 zero water flow produces no coil energy or return flow
+PASS 244: D1B2 coincident emitter on-power and continuous coil cannot hide peak overload
+D1B2 compatible: coil=2, charge=2; cooling=-0.8838720000965997, return=23.79996560660619
+R7H6D1B2 EXTENDED FINAL: 244/244 PASS
+PASS 245: D1C actual wet coil dehumidification
+PASS 246: D1C water-side sensible plus latent balance
+PASS 247: D1C total wet coil generation receipt once
+PASS 248: D1C native vapor state feedback and mass closure
+PASS 249: D1C steam water and power limitation
+PASS 250: D1C steam electricity purchased once
+PASS 251: D1C humidifier updates native zone humidity
+D1C wet cooling=2.6094281232280556; condensate=1.68088841635531; supplyX=0.010498149132741259; steam=0.2
+R7H6D1C FINAL: 251/251 PASS
+PASS 252: D1C curtailed wet coil reduces sensible and latent transfer
+PASS 253: D1C rejects apparatus dew point below water approach
+PASS 254: D1C wet coil nonconvergence rejected
+PASS 255: D1C rejected trial leaves humidity state unchanged
+R7H6D1C EXTENDED FINAL: 255/255 PASS

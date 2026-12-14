@@ -1,0 +1,18 @@
+PASS: one building registry contains two independent circuits
+PASS: shared generator remains one physical unit
+PASS: one building generator serves two zone pools without duplication
+PASS: each zone owns only its emitter
+PASS: circuit 35/20 and 75/55 source temperatures are distinct, not per-zone copies
+PASS: storage is registered once at building scope
+PASS: valid building graph has no ownership conflicts
+PASS: zone without assigned emitter receives no fictitious zone service
+PASS: removing zone emitter does not remove building generator or storage
+PASS: two generators preserve independent physical identities
+PASS: multi-generator plant without explicit bivalence policy is diagnosed
+PASS: explicit plant bivalence dispatch resolves authoring warning
+PASS: one physical space-heating emitter cannot be owned by two zones
+PASS: generator ID colliding with circuit ID fails ownership validation
+PASS: infeasible heating design supply/return direction is diagnosed
+PASS: same-kind duplicate emitter fails closed without an exception
+PASS: same-kind duplicate circuit fails closed without an exception
+R7H1 building graph checks PASS: 17

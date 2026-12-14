@@ -1,0 +1,41 @@
+{
+  "status": "PASS_SOURCE_STRUCTURE",
+  "source_files": 1821,
+  "moved": 472,
+  "byte_exact": 1818,
+  "native_source_lock_records": 6862,
+  "changed_source_files": [
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/Ahu/AhuWorkspaceDialog.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/PhysicalInventoryDialog.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/ZoneManagerAndAssignmentComponents.cs"
+  ]
+}
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:02.09
+files=973 types=4011 public_api=18273 gh_guid_declarations=184 serialization_calls=1461 parse_errors=0
+files=973 types=3982 public_api=18170 gh_guid_declarations=184 serialization_calls=817 parse_errors=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:14.14
+5 historical token occurrences, 0 edited
+{
+  "status": "PASS_DEFINED_MIGRATION_SCOPE",
+  "campaign_complete": false,
+  "guid_preserved": 184,
+  "port_definitions_preserved": 876,
+  "numerical_baseline_files_preserved": 90,
+  "remaining_identifier_names": [
+    "ScrewSlideSingleStageV"
+  ],
+  "additional_R7C_F_types": [],
+  "historical_identifier_occurrences": 0,
+  "physical_term_occurrences": 5,
+  "native_runtime": "NOT_RUN"
+}

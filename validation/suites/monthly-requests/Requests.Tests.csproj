@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/IVANCALC.Eaw.Orchestration/National/CrossStandard/H505xMonthlyGeneratorRequests.cs" Link="H505xMonthlyGeneratorRequests.cs" />
+    <Reference Include="IVANCALC.Eaw.Core"><HintPath>$(ReferenceRoot)/IVANCALC.Eaw.Core.dll</HintPath></Reference>
+    <Reference Include="IVANCALC.Eaw.Normative.At2025"><HintPath>$(ReferenceRoot)/IVANCALC.Eaw.Normative.At2025.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+{
+  "case_id": "CLAUSE8-XCLAUSE-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "compliance_cross_clause",
+  "inputs": {
+    "method_number": 6,
+    "evidence": {
+      "photovoltaic_system_test_results_available": true,
+      "orientation_annual_irradiation_kwh_m2": {
+        "south": 1100.0,
+        "east": 930.0,
+        "west": 930.0,
+        "north": 650.0
+      },
+      "horizontal_annual_global_irradiation_kwh_m2": 1000.0
+    }
+  }
+}

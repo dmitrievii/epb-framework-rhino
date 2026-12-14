@@ -1,0 +1,554 @@
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
+
+namespace IVANCALC.Eaw.Normative.At2025;
+
+public enum H505xBootstrapFindingSeverity { Information, Warning, Error }
+
+public sealed record H505xBootstrapFinding(
+    string Code,
+    H505xBootstrapFindingSeverity Severity,
+    string Message,
+    string SourceId);
+
+public sealed record H505xTechnicalSystemBootstrapResult(
+    EawTechnicalSystemModel Model,
+    EawTechnicalSystemValidationResult Validation,
+    IReadOnlyList<H505xBootstrapFinding> Findings)
+{
+    public bool IsValid => Validation.IsValid && Findings.All(x => x.Severity != H505xBootstrapFindingSeverity.Error);
+}
+
+/// <summary>
+/// Phase 7.23.1 bootstrap: extracts provider-neutral physical topology from the currently executable
+/// H 5056/H 5057/H 5058 authoring contracts.  It deliberately does not alter the production H505x
+/// solvers and never fabricates topology that the source contracts cannot identify.
+/// </summary>
+public static class H505xTechnicalSystemBootstrap
+{
+    public const string SchemaVersion = "7.23.1-h505x-bootstrap-1";
+
+    public static H505xTechnicalSystemBootstrapResult Materialize(
+        IEnumerable<H5056HeatingDhwDefinition>? heatingDhw = null,
+        IEnumerable<H5057RltDefinition>? rlt = null,
+        IEnumerable<H5058CoolingDefinition>? cooling = null,
+        string sourceId = "AT2025-H505X-BOOTSTRAP")
+    {
+        var emissions = new List<EawEmissionSystem>();
+        var assignments = new List<EawZoneEmissionAssignment>();
+        var circuits = new List<EawDistributionCircuit>();
+        var generators = new List<EawGeneratorUnit>();
+        var storages = new List<EawStorageUnit>();
+        var plants = new List<EawPlant>();
+        var connections = new List<EawSystemConnection>();
+        var dispatches = new List<EawDispatchPolicy>();
+        var findings = new List<H505xBootstrapFinding>();
+
+        foreach (var definition in heatingDhw ?? Array.Empty<H5056HeatingDhwDefinition>())
+            AddH5056(definition, emissions, assignments, circuits, generators, storages, plants, connections, dispatches, findings);
+        foreach (var definition in rlt ?? Array.Empty<H5057RltDefinition>())
+            AddH5057(definition, circuits, findings);
+        foreach (var definition in cooling ?? Array.Empty<H5058CoolingDefinition>())
+            AddH5058(definition, emissions, assignments, circuits, generators, plants, connections, dispatches, findings);
+
+        var model = new EawTechnicalSystemModel(
+            SchemaVersion,
+            emissions,
+            assignments,
+            circuits,
+            generators,
+            storages,
+            plants,
+            connections,
+            dispatches,
+            sourceId);
+        var validation = EawTechnicalSystemValidator.Validate(model);
+        return new H505xTechnicalSystemBootstrapResult(model, validation, findings);
+    }
+
+    private static void AddH5056(
+        H5056HeatingDhwDefinition definition,
+        ICollection<EawEmissionSystem> emissions,
+        ICollection<EawZoneEmissionAssignment> assignments,
+        ICollection<EawDistributionCircuit> circuits,
+        ICollection<EawGeneratorUnit> generators,
+        ICollection<EawStorageUnit> storages,
+        ICollection<EawPlant> plants,
+        ICollection<EawSystemConnection> connections,
+        ICollection<EawDispatchPolicy> dispatches,
+        ICollection<H505xBootstrapFinding> findings)
+    {
+        var zoneKey = Safe(definition.ZoneId.Value);
+        var prefix = $"AT.H5056.{zoneKey}";
+        var metadata = H5056HeatingDhwCatalog.Metadata(definition.Preset);
+        var source = $"{definition.SourceId}; {metadata.NormativeSource}";
+        var emissionRow = H5056HeatingEmissionCatalog.Resolve(definition.Preset);
+        // Phase 7.23.3: generic Stage-D production generators deliberately reuse a source-backed
+        // H5056 service-topology preset.  Physical generator identity belongs to GeneratorClassification
+        // when present; using preset metadata here would incorrectly turn DIRECT_ELECTRIC into the
+        // district-heating fixture's hydronic topology.
+        var effectiveGeneratorKind = definition.GeneratorClassification?.GeneratorKind ?? metadata.GeneratorKind;
+        var effectiveEnergyCarrier = definition.GeneratorClassification?.Fuel ?? metadata.EnergyCarrier;
+        var isDirectElectric = effectiveGeneratorKind == H5056GeneratorKind.DirectElectric;
+        var emissionId = $"{prefix}.EM.H";
+        var emissionInputPort = $"{emissionId}.IN";
+        var emissionTechnology = isDirectElectric
+            ? "AT.H5056.EMISSION.DIRECT_ELECTRIC_LOCAL"
+            : $"AT.H5056.EMISSION.{emissionRow.EmitterType.ToString().ToUpperInvariant()}";
+        var emissionMode = isDirectElectric || effectiveGeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove
+            ? EawEmissionSupplyMode.DirectLocal
+            : EawEmissionSupplyMode.Circuit;
+
+        emissions.Add(new EawEmissionSystem(
+            emissionId,
+            emissionTechnology,
+            EawTechnicalService.SpaceHeating,
+            emissionMode,
+            new[] { ThermalPort(emissionInputPort, emissionId, EawEnergyPortDirection.Input, EawEnergyPortRole.UsefulService, EawTechnicalService.SpaceHeating, emissionMode == EawEmissionSupplyMode.Circuit ? EawTransferMedium.Water : EawTransferMedium.DirectLocal, source) },
+            source,
+            emissionRow.Source));
+        assignments.Add(new EawZoneEmissionAssignment(definition.ZoneId, emissionId, EawTechnicalService.SpaceHeating, EawEmissionAllocationMode.FullService, 1.0, null, source));
+
+        string? circuitId = null;
+        string? circuitInputPort = null;
+        string? circuitOutputPort = null;
+        if (emissionMode == EawEmissionSupplyMode.Circuit && H5056ResolvedHeatingEquipment.TryDistribution(definition, out var distribution))
+        {
+            distribution = definition.HeatingDistributionAuthoring?.Apply(distribution) ?? distribution;
+            circuitId = $"{prefix}.CIR.H";
+            circuitInputPort = $"{circuitId}.IN";
+            circuitOutputPort = $"{circuitId}.OUT";
+            circuits.Add(new EawDistributionCircuit(
+                circuitId,
+                "AT.H5056.DISTRIBUTION.HYDRONIC",
+                EawTechnicalService.SpaceHeating,
+                EawTransferMedium.Water,
+                new[]
+                {
+                    ThermalPort(circuitInputPort, circuitId, EawEnergyPortDirection.Input, EawEnergyPortRole.SourceEnergy, EawTechnicalService.SpaceHeating, EawTransferMedium.Water, distribution.Source),
+                    ThermalPort(circuitOutputPort, circuitId, EawEnergyPortDirection.Output, EawEnergyPortRole.UsefulService, EawTechnicalService.SpaceHeating, EawTransferMedium.Water, distribution.Source),
+                },
+                distribution.DesignFlowTemperatureCelsius,
+                distribution.DesignReturnTemperatureCelsius,
+                ClassifyHeatingTemperature(distribution.DesignFlowTemperatureCelsius),
+                $"AT.H5056.DISTRIBUTION.{definition.Preset}",
+                definition.ZoneId.Value,
+                distribution.Source,
+                distribution.CircuitControlMode.ToString()));
+            connections.Add(Connection($"{prefix}.CON.CIR-EM", circuitOutputPort, emissionInputPort, EawTechnicalService.SpaceHeating, distribution.Source));
+        }
+        else if (emissionMode == EawEmissionSupplyMode.Circuit)
+        {
+            findings.Add(new("H505X-BOOT-101", H505xBootstrapFindingSeverity.Warning,
+                $"H 5056 preset '{definition.Preset}' has a circuit-fed emission but no source-transcribed distribution row was available; no circuit was invented.", source));
+        }
+
+        var generatorIds = new List<string>();
+        var storageIds = new List<string>();
+        var dispatchId = $"{prefix}.DSP";
+        var serviceFlags = EawTechnicalService.SpaceHeating | (metadata.Features.HasFlag(H5056SystemFeature.DomesticHotWater) ? EawTechnicalService.DomesticHotWater : EawTechnicalService.None);
+
+        if (definition.Preset == H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler)
+        {
+            var hp = AddGenerator($"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", serviceFlags, source, generators);
+            var boiler = AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", serviceFlags, source, generators);
+            generatorIds.Add(hp.Id);
+            generatorIds.Add(boiler.Id);
+            dispatches.Add(new EawDispatchPolicy(
+                dispatchId,
+                EawDispatchMode.BivalentAlternative,
+                new[] { new EawDispatchServicePriority(EawTechnicalService.DomesticHotWater, 1), new EawDispatchServicePriority(EawTechnicalService.SpaceHeating, 2) },
+                new[] { new EawGeneratorDispatchPriority(hp.Id, serviceFlags, 1), new EawGeneratorDispatchPriority(boiler.Id, serviceFlags, 2) },
+                definition.Overrides?.HeatPumpBivalenceTemperatureCelsius is { } theta
+                    ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 authored bivalence temperature") }
+                    : Array.Empty<EawDispatchConstraint>(),
+                source,
+                "H 5056 bivalent-alternative physical configuration"));
+        }
+        else if (definition.Preset == H5056HeatingDhwPreset.MfhGasRoomHeaterWithElectricBoiler || definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler)
+        {
+            var localTech = definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER";
+            var localCarrier = definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS";
+            var local = AddGenerator($"{prefix}.GEN.H", localTech, EawEnergyDomain.Fuel, localCarrier, EawTechnicalService.SpaceHeating, source, generators);
+            var dhw = AddGenerator($"{prefix}.GEN.DHW", "DIRECT_ELECTRIC_DHW", EawEnergyDomain.Electrical, "ELECTRICITY", EawTechnicalService.DomesticHotWater, source, generators);
+            generatorIds.Add(local.Id);
+            generatorIds.Add(dhw.Id);
+            dispatches.Add(SingleOrIndependentDispatch(dispatchId, generatorIds, serviceFlags, source));
+        }
+        else
+        {
+            var carrier = Carrier(effectiveEnergyCarrier);
+            var generator = AddGenerator(
+                $"{prefix}.GEN.1",
+                effectiveGeneratorKind.ToString().ToUpperInvariant(),
+                carrier.Domain,
+                carrier.CarrierId,
+                serviceFlags,
+                source,
+                generators,
+                definition.GeneratorClassification?.NominalPowerKilowatts ?? definition.Overrides?.NominalHeatingPowerKilowatts,
+                emissionMode == EawEmissionSupplyMode.DirectLocal ? EawTransferMedium.DirectLocal : EawTransferMedium.Water);
+            generatorIds.Add(generator.Id);
+            dispatches.Add(new EawDispatchPolicy(
+                dispatchId,
+                EawDispatchMode.SingleGenerator,
+                Array.Empty<EawDispatchServicePriority>(),
+                new[] { new EawGeneratorDispatchPriority(generator.Id, serviceFlags, 1) },
+                Array.Empty<EawDispatchConstraint>(),
+                source));
+        }
+
+        foreach (var descriptor in definition.StorageTopology)
+        {
+            var sid = $"{prefix}.STO.{storageIds.Count + 1}";
+            var services = descriptor.ServiceRole switch
+            {
+                H5056StorageServiceRole.SpaceHeating => EawTechnicalService.SpaceHeating,
+                H5056StorageServiceRole.DomesticHotWater => EawTechnicalService.DomesticHotWater,
+                _ => EawTechnicalService.SpaceHeating | EawTechnicalService.DomesticHotWater,
+            };
+            storages.Add(new EawStorageUnit(
+                sid,
+                $"AT.H5056.STORAGE.{descriptor.StorageTypeId}",
+                services,
+                new[]
+                {
+                    ThermalPort($"{sid}.CHARGE", sid, EawEnergyPortDirection.Input, EawEnergyPortRole.StorageCharge, services, EawTransferMedium.Water, descriptor.SourceId),
+                    ThermalPort($"{sid}.DISCHARGE", sid, EawEnergyPortDirection.Output, EawEnergyPortRole.StorageDischarge, services, EawTransferMedium.Water, descriptor.SourceId),
+                },
+                descriptor.VolumeLitres,
+                descriptor.SourceId,
+                descriptor.LocationId));
+            storageIds.Add(sid);
+        }
+        if (storageIds.Count > 0)
+            findings.Add(new("H505X-BOOT-102", H505xBootstrapFindingSeverity.Information,
+                $"H 5056 storage topology for zone '{definition.ZoneId}' is retained as independent storage node(s); charge/discharge connection routing is deferred until the source route identifies the exact hydraulic connection.", source));
+
+        // Connect heating generator output only where the physical service path is unambiguous.
+        if (generatorIds.Count == 1)
+        {
+            var generator = generators.Single(x => x.Id == generatorIds[0]);
+            var genOut = generator.Ports.First(x => x.Direction == EawEnergyPortDirection.Output && (x.Services & EawTechnicalService.SpaceHeating) != 0);
+            if (circuitInputPort is not null)
+                connections.Add(Connection($"{prefix}.CON.GEN-CIR", genOut.Id, circuitInputPort, EawTechnicalService.SpaceHeating, source));
+            else if (emissionMode == EawEmissionSupplyMode.DirectLocal)
+                connections.Add(Connection($"{prefix}.CON.GEN-EM", genOut.Id, emissionInputPort, EawTechnicalService.SpaceHeating, source));
+        }
+        else if (generatorIds.Count > 1)
+        {
+            // In a multi-generator plant the dispatch is known but exact connection/merging node is not encoded by H5056HeatingDhwDefinition.
+            findings.Add(new("H505X-BOOT-103", H505xBootstrapFindingSeverity.Warning,
+                $"H 5056 multi-generator configuration '{definition.Preset}' was materialized with separate generator units and dispatch, but no synthetic hydraulic/electrical merge node was invented.", source));
+        }
+
+        plants.Add(new EawPlant(
+            $"{prefix}.PLANT",
+            "AT.H5056.PLANT",
+            serviceFlags,
+            generatorIds,
+            storageIds,
+            circuitId is null ? Array.Empty<string>() : new[] { circuitId },
+            dispatchId,
+            source,
+            $"Bootstrapped from one zone-scoped H 5056 definition ({definition.Preset}). Shared-building plant identity is not inferable from this legacy contract."));
+
+        findings.Add(new("H505X-BOOT-104", H505xBootstrapFindingSeverity.Information,
+            $"Zone-scoped H 5056 definition '{definition.Preset}' was not automatically merged with other zones into a shared plant; future authoring must provide explicit plant identity.", source));
+    }
+
+    private static void AddH5057(
+        H5057RltDefinition definition,
+        ICollection<EawDistributionCircuit> circuits,
+        ICollection<H505xBootstrapFinding> findings)
+    {
+        if (definition.SystemKind == H5057SystemKind.None) return;
+        var id = $"AT.H5057.{Safe(definition.VentilationId.Value)}.AIR";
+        var services = EawTechnicalService.Ventilation;
+        if (definition.Conditioning is H5057ConditioningKind.Heating or H5057ConditioningKind.HeatingHumidificationCooling) services |= EawTechnicalService.AirHeating;
+        if (definition.Conditioning == H5057ConditioningKind.HeatingHumidificationCooling) services |= EawTechnicalService.AirCooling;
+        if (definition.HumidifierKind != H5057HumidifierKind.None) services |= EawTechnicalService.Humidification;
+        circuits.Add(new EawDistributionCircuit(
+            id,
+            $"AT.H5057.AIR.{definition.SystemKind}",
+            services,
+            EawTransferMedium.Air,
+            new[]
+            {
+                ThermalPort($"{id}.IN", id, EawEnergyPortDirection.Input, EawEnergyPortRole.SourceEnergy, services, EawTransferMedium.Air, definition.SourceId),
+                ThermalPort($"{id}.OUT", id, EawEnergyPortDirection.Output, EawEnergyPortRole.UsefulService, services, EawTransferMedium.Air, definition.SourceId),
+            },
+            definition.HeatingSupplyTemperatureLimitCelsius,
+            definition.CoolingSupplyTemperatureLimitCelsius,
+            EawThermalQualityClass.AirSide,
+            $"AT.H5057.RLT.{definition.VentilationId.Value}",
+            definition.VentilationId.Value,
+            definition.SourceId,
+            definition.SourceNote));
+        findings.Add(new("H505X-BOOT-201", H505xBootstrapFindingSeverity.Information,
+            $"H 5057 RLT '{definition.VentilationId}' was materialized as an air distribution circuit. Zone assignments are not present in H5057RltDefinition and were intentionally not guessed.", definition.SourceId));
+    }
+
+    private static void AddH5058(
+        H5058CoolingDefinition definition,
+        ICollection<EawEmissionSystem> emissions,
+        ICollection<EawZoneEmissionAssignment> assignments,
+        ICollection<EawDistributionCircuit> circuits,
+        ICollection<EawGeneratorUnit> generators,
+        ICollection<EawPlant> plants,
+        ICollection<EawSystemConnection> connections,
+        ICollection<EawDispatchPolicy> dispatches,
+        ICollection<H505xBootstrapFinding> findings)
+    {
+        if (definition.SystemKind == H5058CoolingSystemKind.None) return;
+        var key = Safe(definition.SourceId) + "." + Safe(string.Join("_", definition.ZoneIds.Select(x => x.Value)));
+        var prefix = $"AT.H5058.{key}";
+        var hasRlt = definition.CoolingTopology is H5058CoolingTopology.RltOnly or H5058CoolingTopology.CombinedRltAndStatic || definition.RltCoolingMedium != H5058RltCoolingMediumKind.None;
+        var hasStatic = definition.CoolingTopology is H5058CoolingTopology.StaticOrDecentralOnly or H5058CoolingTopology.CombinedRltAndStatic || definition.StaticCoolingSystem != H5058StaticCoolingSystemKind.None || definition.SystemKind == H5058CoolingSystemKind.AirCooledRoomCompression;
+        if (!hasRlt && !hasStatic) hasStatic = true;
+
+        string? staticCircuitId = null;
+        string? staticCircuitInput = null;
+        string? staticCircuitOutput = null;
+        if (hasStatic)
+        {
+            var directDx = definition.StaticCoolingSystem == H5058StaticCoolingSystemKind.DirectExpansion || definition.SystemKind == H5058CoolingSystemKind.AirCooledRoomCompression;
+            staticCircuitId = $"{prefix}.CIR.STATIC";
+            staticCircuitInput = $"{staticCircuitId}.IN";
+            staticCircuitOutput = $"{staticCircuitId}.OUT";
+            var medium = directDx ? EawTransferMedium.Refrigerant : EawTransferMedium.Water;
+            var temps = CoolingTemperatures(definition);
+            circuits.Add(new EawDistributionCircuit(
+                staticCircuitId,
+                directDx ? "AT.H5058.DISTRIBUTION.REFRIGERANT" : "AT.H5058.DISTRIBUTION.HYDRONIC",
+                EawTechnicalService.SpaceCooling,
+                medium,
+                new[]
+                {
+                    ThermalPort(staticCircuitInput, staticCircuitId, EawEnergyPortDirection.Input, EawEnergyPortRole.SourceEnergy, EawTechnicalService.SpaceCooling, medium, definition.SourceId),
+                    ThermalPort(staticCircuitOutput, staticCircuitId, EawEnergyPortDirection.Output, EawEnergyPortRole.UsefulService, EawTechnicalService.SpaceCooling, medium, definition.SourceId),
+                },
+                temps.Supply,
+                temps.Return,
+                temps.Quality,
+                $"AT.H5058.STATIC.{definition.StaticCoolingSystem}",
+                string.Join(",", definition.ZoneIds.Select(x => x.Value)),
+                definition.SourceId,
+                definition.SourceNote));
+        }
+
+        string? rltAirCircuitId = null;
+        if (hasRlt)
+        {
+            rltAirCircuitId = $"{prefix}.CIR.RLT-AIR";
+            circuits.Add(new EawDistributionCircuit(
+                rltAirCircuitId,
+                $"AT.H5058.RLT.AIR.{definition.AirDistributionKind}",
+                EawTechnicalService.AirCooling,
+                EawTransferMedium.Air,
+                new[]
+                {
+                    ThermalPort($"{rltAirCircuitId}.IN", rltAirCircuitId, EawEnergyPortDirection.Input, EawEnergyPortRole.SourceEnergy, EawTechnicalService.AirCooling, EawTransferMedium.Air, definition.SourceId),
+                    ThermalPort($"{rltAirCircuitId}.OUT", rltAirCircuitId, EawEnergyPortDirection.Output, EawEnergyPortRole.UsefulService, EawTechnicalService.AirCooling, EawTransferMedium.Air, definition.SourceId),
+                },
+                null,
+                null,
+                EawThermalQualityClass.AirSide,
+                $"AT.H5058.RLT.{definition.RltCoolingMedium}",
+                string.Join(",", definition.ZoneIds.Select(x => x.Value)),
+                definition.SourceId,
+                definition.SourceNote));
+            findings.Add(new("H505X-BOOT-301", H505xBootstrapFindingSeverity.Information,
+                "H 5058 RLT cooling is represented as an air-side circuit. The cooling-coil transfer between chilled-water/refrigerant generation and air remains an explicit future transfer-unit seam; no incompatible-medium edge was fabricated.", definition.SourceId));
+        }
+
+        foreach (var zone in definition.ZoneIds)
+        {
+            var zoneKey = Safe(zone.Value);
+            if (hasStatic)
+            {
+                var eid = $"{prefix}.EM.{zoneKey}.STATIC";
+                var inPort = $"{eid}.IN";
+                var directDx = definition.StaticCoolingSystem == H5058StaticCoolingSystemKind.DirectExpansion || definition.SystemKind == H5058CoolingSystemKind.AirCooledRoomCompression;
+                emissions.Add(new EawEmissionSystem(
+                    eid,
+                    $"AT.H5058.EMISSION.{(definition.StaticCoolingSystem != H5058StaticCoolingSystemKind.None ? definition.StaticCoolingSystem : definition.RoomUnitKind)}",
+                    EawTechnicalService.SpaceCooling,
+                    directDx ? EawEmissionSupplyMode.RefrigerantCircuit : EawEmissionSupplyMode.Circuit,
+                    new[] { ThermalPort(inPort, eid, EawEnergyPortDirection.Input, EawEnergyPortRole.UsefulService, EawTechnicalService.SpaceCooling, directDx ? EawTransferMedium.Refrigerant : EawTransferMedium.Water, definition.SourceId) },
+                    definition.SourceId,
+                    definition.SourceNote));
+                assignments.Add(new EawZoneEmissionAssignment(zone, eid, EawTechnicalService.SpaceCooling,
+                    hasRlt ? EawEmissionAllocationMode.Parallel : EawEmissionAllocationMode.FullService,
+                    hasRlt ? null : 1.0, null, definition.SourceId));
+                if (staticCircuitOutput is not null)
+                    connections.Add(Connection($"{prefix}.CON.{zoneKey}.STATIC", staticCircuitOutput, inPort, EawTechnicalService.SpaceCooling, definition.SourceId));
+            }
+            if (hasRlt)
+            {
+                var eid = $"{prefix}.EM.{zoneKey}.RLT";
+                var inPort = $"{eid}.IN";
+                emissions.Add(new EawEmissionSystem(
+                    eid,
+                    "AT.H5058.EMISSION.RLT_AIR",
+                    EawTechnicalService.AirCooling,
+                    EawEmissionSupplyMode.AirSystem,
+                    new[] { ThermalPort(inPort, eid, EawEnergyPortDirection.Input, EawEnergyPortRole.UsefulService, EawTechnicalService.AirCooling, EawTransferMedium.Air, definition.SourceId) },
+                    definition.SourceId,
+                    definition.SourceNote));
+                assignments.Add(new EawZoneEmissionAssignment(zone, eid, EawTechnicalService.AirCooling,
+                    hasStatic ? EawEmissionAllocationMode.Parallel : EawEmissionAllocationMode.FullService,
+                    hasStatic ? null : 1.0, null, definition.SourceId));
+                if (rltAirCircuitId is not null)
+                    connections.Add(Connection($"{prefix}.CON.{zoneKey}.RLT", $"{rltAirCircuitId}.OUT", inPort, EawTechnicalService.AirCooling, definition.SourceId));
+            }
+        }
+
+        var generatorIds = new List<string>();
+        var machines = definition.GeneratorMachines?.Count > 0
+            ? definition.GeneratorMachines
+            : new[] { new H5058GeneratorMachineDefinition("1", definition.NominalCoolingCapacityKilowatts > 0 ? definition.NominalCoolingCapacityKilowatts : 0.0, definition.SystemKind, definition.Refrigerant, definition.CompressorKind, definition.CoolingWaterTemperatures, definition.ChilledWaterTemperatures, definition.RoomUnitKind, definition.PartLoadControlKind, definition.CoolingWaterOperation, definition.BuildingUse, definition.RltHeatRecoveryPresent, definition.AbsorptionHeatingMediumInletTemperature, definition.GenerationEnergyEfficiencyRatio, definition.AbsorptionThermalCoefficientOfPerformance, definition.UseNormativeGenerationDefaults) };
+
+        foreach (var machine in machines)
+        {
+            var kind = machine.SystemKind ?? definition.SystemKind;
+            var input = GeneratorInput(kind);
+            var id = $"{prefix}.GEN.{Safe(machine.Id)}";
+            var outputMedium = kind == H5058CoolingSystemKind.AirCooledRoomCompression ? EawTransferMedium.Refrigerant : EawTransferMedium.Water;
+            var generator = AddGenerator(id, $"COOLING.{kind}", input.Domain, input.CarrierId, EawTechnicalService.SpaceCooling | (hasRlt ? EawTechnicalService.AirCooling : EawTechnicalService.None), definition.SourceId, generators, machine.NominalCoolingCapacityKilowatts, outputMedium);
+            generatorIds.Add(generator.Id);
+        }
+
+        var dispatchId = $"{prefix}.DSP";
+        var dispatchMode = generatorIds.Count <= 1 ? EawDispatchMode.SingleGenerator : EawDispatchMode.ParallelProportionalCapacity;
+        dispatches.Add(new EawDispatchPolicy(
+            dispatchId,
+            dispatchMode,
+            Array.Empty<EawDispatchServicePriority>(),
+            generatorIds.Select((id, i) => new EawGeneratorDispatchPriority(id, EawTechnicalService.SpaceCooling | EawTechnicalService.AirCooling, i + 1)).ToArray(),
+            Array.Empty<EawDispatchConstraint>(),
+            definition.SourceId,
+            generatorIds.Count > 1 ? "H 5058 Eq.(20) machine topology retained; detailed monthly dispatch remains H5058 adapter policy." : "Single H 5058 generator machine."));
+
+        if (generatorIds.Count == 1 && staticCircuitInput is not null)
+        {
+            var gen = generators.Single(x => x.Id == generatorIds[0]);
+            var outPort = gen.Ports.First(x => x.Direction == EawEnergyPortDirection.Output);
+            // Generator helper emits water by default for cooling. Convert medium to the actual static circuit medium.
+            var circuit = circuits.Single(x => x.Id == staticCircuitId);
+            if (outPort.Medium == circuit.Medium)
+                connections.Add(Connection($"{prefix}.CON.GEN-STATIC", outPort.Id, staticCircuitInput, EawTechnicalService.SpaceCooling, definition.SourceId));
+            else
+                findings.Add(new("H505X-BOOT-302", H505xBootstrapFindingSeverity.Information,
+                    $"Cooling generator '{gen.Id}' and static circuit use different transfer media ({outPort.Medium}/{circuit.Medium}); a transfer/condenser/evaporator node is required and was not synthesized.", definition.SourceId));
+        }
+        else if (generatorIds.Count > 1)
+        {
+            findings.Add(new("H505X-BOOT-303", H505xBootstrapFindingSeverity.Information,
+                "Multiple H 5058 generator machines were retained as independent units with dispatch. A common hydraulic/refrigerant merge node is not present in the legacy definition and was not invented.", definition.SourceId));
+        }
+
+        plants.Add(new EawPlant(
+            $"{prefix}.PLANT",
+            "AT.H5058.PLANT",
+            EawTechnicalService.SpaceCooling | (hasRlt ? EawTechnicalService.AirCooling : EawTechnicalService.None),
+            generatorIds,
+            Array.Empty<string>(),
+            new[] { staticCircuitId, rltAirCircuitId }.Where(x => x is not null).Select(x => x!).ToArray(),
+            dispatchId,
+            definition.SourceId,
+            definition.SourceNote));
+    }
+
+    private static EawGeneratorUnit AddGenerator(
+        string id,
+        string technology,
+        EawEnergyDomain inputDomain,
+        string carrierId,
+        EawTechnicalService services,
+        string source,
+        ICollection<EawGeneratorUnit> generators,
+        double? nominalKw = null,
+        EawTransferMedium? declaredOutputMedium = null)
+    {
+        var medium = declaredOutputMedium ?? EawTransferMedium.Water;
+        if (declaredOutputMedium is null && (technology.Contains("ROOM_HEATER", StringComparison.OrdinalIgnoreCase) || technology.Contains("STOVE", StringComparison.OrdinalIgnoreCase) || technology.Contains("DIRECT_ELECTRIC", StringComparison.OrdinalIgnoreCase))) medium = EawTransferMedium.DirectLocal;
+        var inputMedium = inputDomain switch
+        {
+            EawEnergyDomain.Electrical => EawTransferMedium.Electricity,
+            EawEnergyDomain.Fuel => EawTransferMedium.Fuel,
+            EawEnergyDomain.DistrictThermal => EawTransferMedium.DistrictFluid,
+            EawEnergyDomain.EnvironmentalThermal => EawTransferMedium.Other,
+            _ => EawTransferMedium.Other,
+        };
+        var outputPort = $"{id}.OUT";
+        var ports = new List<EawEnergyPort>
+        {
+            new($"{id}.IN", id, EawEnergyPortDirection.Input, inputDomain, EawEnergyPortRole.DrivingEnergy, services, inputMedium, carrierId, EawThermalQualityClass.Unspecified, source),
+            ThermalPort(outputPort, id, EawEnergyPortDirection.Output, EawEnergyPortRole.UsefulService, services, medium, source),
+        };
+        var generator = new EawGeneratorUnit(id, technology, services, ports,
+            new[] { new EawGeneratorCapability(services, outputPort, nominalKw) }, source);
+        generators.Add(generator);
+        return generator;
+    }
+
+    private static EawDispatchPolicy SingleOrIndependentDispatch(string id, IReadOnlyList<string> generatorIds, EawTechnicalService services, string source) =>
+        new(id, EawDispatchMode.AlternatePriority, Array.Empty<EawDispatchServicePriority>(),
+            generatorIds.Select((x, i) => new EawGeneratorDispatchPriority(x, services, i + 1)).ToArray(),
+            Array.Empty<EawDispatchConstraint>(), source,
+            "Legacy H 5056 contains service-specific local/DHW generators; priority values identify deterministic ownership only and are not an invented simultaneous-load algorithm.");
+
+    private static EawEnergyPort ThermalPort(string id, string owner, EawEnergyPortDirection direction, EawEnergyPortRole role, EawTechnicalService services, EawTransferMedium medium, string source) =>
+        new(id, owner, direction, EawEnergyDomain.Thermal, role, services, medium, "THERMAL", EawThermalQualityClass.Unspecified, source);
+
+    private static EawSystemConnection Connection(string id, string from, string to, EawTechnicalService services, string source) =>
+        new(id, from, to, services, source);
+
+    private static (EawEnergyDomain Domain, string CarrierId) Carrier(H5056EnergyCarrier carrier) => carrier switch
+    {
+        H5056EnergyCarrier.Electricity => (EawEnergyDomain.Electrical, "ELECTRICITY"),
+        H5056EnergyCarrier.NaturalGas => (EawEnergyDomain.Fuel, "NATURAL_GAS"),
+        H5056EnergyCarrier.Biomass => (EawEnergyDomain.Fuel, "BIOMASS"),
+        H5056EnergyCarrier.LogWood => (EawEnergyDomain.Fuel, "LOG_WOOD"),
+        H5056EnergyCarrier.WoodChips => (EawEnergyDomain.Fuel, "WOOD_CHIPS"),
+        H5056EnergyCarrier.Hydrogen => (EawEnergyDomain.Fuel, "HYDROGEN"),
+        H5056EnergyCarrier.HeatingOil => (EawEnergyDomain.Fuel, "HEATING_OIL"),
+        H5056EnergyCarrier.DistrictHeat => (EawEnergyDomain.DistrictThermal, "DISTRICT_HEAT"),
+        _ => (EawEnergyDomain.Other, "MIXED_OR_UNRESOLVED"),
+    };
+
+    private static (EawEnergyDomain Domain, string CarrierId) GeneratorInput(H5058CoolingSystemKind kind) => kind switch
+    {
+        H5058CoolingSystemKind.AbsorptionActivatedSlab => (EawEnergyDomain.Thermal, "HEAT_INPUT"),
+        H5058CoolingSystemKind.DistrictCooling => (EawEnergyDomain.DistrictThermal, "DISTRICT_COOLING"),
+        _ => (EawEnergyDomain.Electrical, "ELECTRICITY"),
+    };
+
+    private static EawThermalQualityClass ClassifyHeatingTemperature(double supply) => supply <= 55.0 ? EawThermalQualityClass.LowTemperature : EawThermalQualityClass.HighTemperature;
+
+    private static (double? Supply, double? Return, EawThermalQualityClass Quality) CoolingTemperatures(H5058CoolingDefinition definition) => definition.StaticCoolingSystem switch
+    {
+        H5058StaticCoolingSystemKind.ChilledWater6_12 => (6.0, 12.0, EawThermalQualityClass.ChilledLowTemperature),
+        H5058StaticCoolingSystemKind.FanCoil8_14 => (8.0, 14.0, EawThermalQualityClass.ChilledLowTemperature),
+        H5058StaticCoolingSystemKind.Induction14_18 => (14.0, 18.0, EawThermalQualityClass.ChilledHighTemperature),
+        H5058StaticCoolingSystemKind.CoolingCeiling16_18 => (16.0, 18.0, EawThermalQualityClass.ChilledHighTemperature),
+        H5058StaticCoolingSystemKind.ActivatedSlab18_20 => (18.0, 20.0, EawThermalQualityClass.ChilledHighTemperature),
+        _ => definition.ChilledWaterTemperatures switch
+        {
+            H5058ChilledWaterTemperaturePair.C6_0 => (6.0, 12.0, EawThermalQualityClass.ChilledLowTemperature),
+            H5058ChilledWaterTemperaturePair.C14_8 => (14.0, 18.0, EawThermalQualityClass.ChilledHighTemperature),
+            _ => (null, null, EawThermalQualityClass.Unspecified),
+        },
+    };
+
+    private static string Safe(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "UNSPECIFIED";
+        var chars = value.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_').ToArray();
+        return new string(chars);
+    }
+}

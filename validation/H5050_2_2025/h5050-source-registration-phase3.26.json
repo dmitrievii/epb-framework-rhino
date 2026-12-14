@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "Phase 3.26",
+  "edition": "2025-10-15",
+  "licensedSourcesExcludedFromReleasePackage": true,
+  "sources": [
+    {
+      "standard": "ÖNORM H 5050-1:2025-10-15",
+      "title": "Gesamtenergieeffizienz von Gebäuden – Endenergiebedarf – Teil 1: Grundlagen und Ermittlung",
+      "pages": 38,
+      "sha256": "9576f9c34d59df1486f0b4dd19945ce576c39015616cf774b9ca0c842c3353f6",
+      "role": "production calculation source"
+    },
+    {
+      "standard": "ÖNORM H 5050-2:2025-10-15",
+      "title": "Gesamtenergieeffizienz von Gebäuden – Endenergiebedarf – Teil 2: Validierung",
+      "pages": 52,
+      "sha256": "e8813e9e9701d86243293afdb168b0986602c90745a6a923fe950793996bb7a8",
+      "role": "validation-only oracle source"
+    },
+    {
+      "standard": "OIB-Richtlinie 6:2025-09",
+      "title": "Energieeinsparung und Wärmeschutz",
+      "pages": 38,
+      "sha256": "bc35d3dee230bd379eee954db3adef35bf93d26e8afa65c012a0d5b0d86d722d",
+      "role": "public conversion-factor source; section 7"
+    }
+  ],
+  "oracleBinding": {
+    "path": "validation/AT2025_IMMUTABLE_ORACLE/H5050_2_2025/oracle.json",
+    "sourcePdfSha256": "e8813e9e9701d86243293afdb168b0986602c90745a6a923fe950793996bb7a8",
+    "resultSets": 44,
+    "numberedTables": 132,
+    "parsedOracleCells": 4160,
+    "productionLookupForbidden": true
+  },
+  "phase326AuditedScope": {
+    "combinations": [
+      "6",
+      "7",
+      "9",
+      "12",
+      "16",
+      "23",
+      "24",
+      "27",
+      "29",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "climateBranches": 26,
+    "sixStateScenarios": 78,
+    "note": "The remaining H 5050-2 result sets stay registered in the immutable oracle but are outside this integrated upstream-profile gate."
+  },
+  "conversionFactorBinding": {
+    "path": "validation/H5050_2_2025/oib-rl6-2025-conversion-factors.json",
+    "sourcePdfSha256": "bc35d3dee230bd379eee954db3adef35bf93d26e8afa65c012a0d5b0d86d722d",
+    "sourceSection": "OIB-Richtlinie 6:2025, section 7",
+    "rows": 9
+  }
+}

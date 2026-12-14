@@ -1,0 +1,15 @@
+﻿interpretation_id,topic,status,decision,rationale
+INT-001,Separate use zones from future system coverage areas,ResolvedByArchitecture,Use zone remains a B 8110 boundary; system coverage will be added by H modules,Prevents false one-zone-one-system coupling
+INT-002,External lighting gains in B 8110-6-2 NWG,ResolvedByContract,Monthly LightingHeatGains transfer input,Allows H 5059 to be added without changing B 8110 API
+INT-003,Recoverable DHW/system losses,ResolvedByContract,Monthly RecoverableDomesticHotWaterLosses transfer input,Allows H 5056/H 5050 feedback without hidden dependency
+INT-004,Prepared U/g/psi/chi/n50 values,ResolvedByScope,Values are user-provided with provenance; upstream physics is out of scope,Matches contracted calculator boundary
+INT-005,Rhino geometry,ResolvedByArchitecture,Core receives SI scalar data only,Keeps validation independent of Rhino and Grasshopper
+INT-006,Normative XLS use,ResolvedByArchitecture,Build-time conversion to checksummed canonical JSON; no runtime Excel,Determinism and deployment reliability
+INT-007,Monthly rounding,ResolvedByContract,No intermediate rounding; annual sums from unrounded months,Prevents compensating monthly errors
+INT-008,Printed equation anomalies,ResolvedByProcess,Preserve exact transcription; resolve executable policy through B 8110-6-2 validation evidence,Avoids silent normative correction and keeps discrepancies auditable
+INT-009,Equation (12)-(15) lower bounds,ResolvedByMathematicalForm,"Represent the printed >= constraint as max(candidate, minimum)",Creates a deterministic executable rule while preserving both printed expressions
+INT-010,Equation (27) eta_WRG plausibility,ResolvedByAdjacentText,"Apply min(1, eta5 + 0.16 etaX)",The sentence immediately following the equation requires eta_WRG <= 1
+INT-011,Residential mechanical ventilation without heat recovery,ResolvedByPrintedRule,"Set V_V,mL to zero in the B 8110 balance and evaluate the full effective volume through the natural term","Equation (20) explicitly requires V_V,mL = 0 when no heat recovery is present"
+INT-012,Summer bypass with ground heat exchanger,ResolvedByEquationStructure,"Set heat-exchanger recovery to zero in cooling but retain eta_EWT,c in equation (45)",A bypass suppresses WRG rather than a physically separate EWT contribution
+INT-013,Night-ventilation overlap,ResolvedByDurationClosure,"Subtract the minimum overlap max(0,t_Nutz,d+t_NL,d-24 h) once at the hygienic rate","Prevents double counting when use and night-ventilation durations overlap, including 24-hour profiles"
+INT-014,Mixed non-residential infiltration volume,OpenValidationResolution,Allocate equation (46) to the mechanically served volume in mixed systems,Avoids immediate double counting of the natural fraction; final policy requires B 8110-6-2 validation evidence

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper.ApiStubs</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper.ApiStubs</RootNamespace>
+  </PropertyGroup>
+</Project>

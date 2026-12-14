@@ -1,0 +1,166 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_VERIFICATION_RUNNER_CHECK_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.63_hourly_method_verification_runner_clause_7_2_check",
+  "clause": "7.2",
+  "metadata": {
+    "audit_id": "ISO52016_DATA_7_2_VERIFICATION_RUNNER_CHECK_METADATA",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "package_version": "v0.63_hourly_method_verification_runner_clause_7_2_check",
+    "clause": "7.2",
+    "scope": "Runner check layer that compares supplied hourly-method solver outputs to digitized Clause 7.2 reference outputs.",
+    "required_case_identifiers": [
+      "600",
+      "640",
+      "900",
+      "940",
+      "600FF",
+      "900FF"
+    ],
+    "required_reference_tables": [
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34"
+    ],
+    "input_reference_tables": [
+      "23",
+      "24",
+      "25",
+      "26",
+      "27"
+    ],
+    "supported_metric_ids": [
+      "annual_heating_need_kwh",
+      "annual_cooling_need_kwh",
+      "monthly_heating_need_kwh",
+      "monthly_cooling_need_kwh",
+      "annual_average_operative_temperature_c",
+      "monthly_average_operative_temperature_c",
+      "heating_peak_kwh",
+      "cooling_peak_kwh",
+      "free_float_max_operative_temperature_c",
+      "free_float_min_operative_temperature_c",
+      "free_float_average_operative_temperature_c",
+      "january_4_hourly_signed_load_w",
+      "january_4_hourly_operative_temperature_c"
+    ],
+    "release_gates": [
+      "complete hourly input data for all six Clause 7.2 cases",
+      "end-to-end execution by the package hourly solver",
+      "all required Tables 28-34 metrics compared",
+      "explicit project tolerance policy",
+      "all supplied comparisons pass"
+    ],
+    "status": "runner_check_metadata_ready_not_final_verification"
+  },
+  "reference_table_validation": {
+    "audit_id": "ISO52016_PROC_7_2_VALIDATE_DIGITIZED_TABLES",
+    "tables_checked": [
+      "23",
+      "24",
+      "25",
+      "26",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34"
+    ],
+    "errors": [],
+    "valid": true,
+    "status": "valid"
+  },
+  "comparison_row_count": 2,
+  "case_checks": [
+    {
+      "audit_id": "ISO52016_PROC_7_2_CASE_VERIFICATION_CHECK",
+      "case_identifier": "600",
+      "solver_execution_status": "smoke_check_against_digitized_reference_values_not_full_solver_execution",
+      "comparison_count": 2,
+      "passed_count": 1,
+      "failed_count": 1,
+      "all_supplied_comparisons_passed": false,
+      "required_metrics_complete": false,
+      "comparison_rows": [
+        {
+          "audit_id": "ISO52016_PROC_7_2_RUNNER_METRIC_COMPARISON_ROW",
+          "case_identifier": "600",
+          "metric_id": "annual_heating_need_kwh",
+          "month_index": null,
+          "hour_index": null,
+          "calculated_value": 5133.0,
+          "reference_value": 5133.0,
+          "absolute_error": 0.0,
+          "absolute_error_magnitude": 0.0,
+          "absolute_tolerance": 0.0,
+          "pass_fail": "pass",
+          "source": "digitized_reference_smoke_check_not_solver_output",
+          "comparison_key": "600::annual_heating_need_kwh"
+        },
+        {
+          "audit_id": "ISO52016_PROC_7_2_RUNNER_METRIC_COMPARISON_ROW",
+          "case_identifier": "600",
+          "metric_id": "annual_cooling_need_kwh",
+          "month_index": null,
+          "hour_index": null,
+          "calculated_value": 846.0,
+          "reference_value": 7503.0,
+          "absolute_error": -6657.0,
+          "absolute_error_magnitude": 6657.0,
+          "absolute_tolerance": 0.0,
+          "pass_fail": "fail",
+          "source": "digitized_reference_smoke_check_not_solver_output",
+          "comparison_key": "600::annual_cooling_need_kwh"
+        }
+      ],
+      "status": "failed_for_supplied_metrics_not_full_case_verification",
+      "comments": "Partial case check unless all required Clause 7.2 metrics are present."
+    }
+  ],
+  "readiness": {
+    "audit_id": "ISO52016_PROC_7_2_RUNNER_READINESS_ASSESSMENT",
+    "covered_case_identifiers": [
+      "600"
+    ],
+    "missing_case_identifiers": [
+      "640",
+      "900",
+      "940",
+      "600FF",
+      "900FF"
+    ],
+    "case_check_count": 1,
+    "supplied_failure_count": 1,
+    "partial_case_checks": [
+      "600"
+    ],
+    "readiness_flags": {
+      "complete_hourly_input_data_available": false,
+      "all_six_cases_executed_end_to_end": false,
+      "all_required_metrics_compared": false,
+      "explicit_tolerance_policy_defined": true,
+      "solver_outputs_generated_by_package": false
+    },
+    "release_blockers": [
+      "not_all_six_clause_7_2_cases_are_checked",
+      "one_or_more_supplied_comparisons_failed",
+      "one_or_more_cases_have_only_partial_metric_coverage",
+      "readiness_flag_false:complete_hourly_input_data_available",
+      "readiness_flag_false:all_six_cases_executed_end_to_end",
+      "readiness_flag_false:all_required_metrics_compared",
+      "readiness_flag_false:solver_outputs_generated_by_package"
+    ],
+    "verification_passed": false,
+    "status": "verification_runner_check_completed_with_release_blockers"
+  },
+  "verification_passed": false,
+  "status": "clause_7_2_runner_check_completed_without_final_verification_claim"
+}

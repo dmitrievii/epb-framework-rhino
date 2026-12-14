@@ -1,0 +1,17 @@
+code,severity,meaning
+EAW-TSR-010,ERROR,Physical node is claimed by multiple Plants
+EAW-TSR-011,ERROR,Plant and generator have no common declared service
+EAW-TSR-012,ERROR,Plant and circuit have no common declared service
+EAW-TSR-013,ERROR,Plant and storage have no common declared service
+EAW-TSR-014,ERROR,Plant dispatch references a generator outside Plant membership
+EAW-TSR-015,ERROR,Physical connection crosses two explicit Plants without transfer/interface node
+EAW-TSR-020,ERROR,Zone assignment references unresolved emission during resolution
+EAW-TSR-021,ERROR,Emission has no input port for assigned service
+EAW-TSR-030,ERROR,Cycle detected in upstream physical service traversal
+EAW-TSR-031,ERROR,Emission appears upstream of another emission
+EAW-TSR-032,ERROR,Unknown physical port owner encountered
+EAW-TSR-040,WARNING,Physical node on conditioned path has no Plant ownership
+EAW-TSR-050,WARNING,Conditioned emission path does not reach a generator
+EAW-TSR-051,WARNING,Conditioned path contains unresolved upstream ports
+EAW-TSR-052,ERROR,One conditioned path traverses multiple Plants without transfer/interface node
+EAW-TSR-060,INFO,Physical node is not consumed by any zone/emission path

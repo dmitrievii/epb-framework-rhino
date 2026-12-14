@@ -1,0 +1,235 @@
+{
+  "scope": "source_only_uncompiled",
+  "passed": 57,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "typed DHW topology declaration",
+      "pass": true
+    },
+    {
+      "name": "generator owner required",
+      "pass": true
+    },
+    {
+      "name": "exactly one attached DHW topology per definition",
+      "pass": true
+    },
+    {
+      "name": "circulation length requires circulation",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension DistributionLengthMetres",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension RiserLengthMetres",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension BranchLengthMetres",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension CirculationDistributionLengthMetres",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension CirculationRiserLengthMetres",
+      "pass": true
+    },
+    {
+      "name": "actual DHW dimension StorageVolumeLitres",
+      "pass": true
+    },
+    {
+      "name": "pre-solver consumes typed DHW row",
+      "pass": true
+    },
+    {
+      "name": "post-solver consumes typed DHW row",
+      "pass": true
+    },
+    {
+      "name": "advanced without StageD selections participates",
+      "pass": true
+    },
+    {
+      "name": "only one DHW owner for exact zone set",
+      "pass": true
+    },
+    {
+      "name": "fail closed unsupported twin generators",
+      "pass": true
+    },
+    {
+      "name": "fail closed orphan DHW",
+      "pass": true
+    },
+    {
+      "name": "shared generator linked to same physical equipment",
+      "pass": true
+    },
+    {
+      "name": "bridge materializes typed DHW system",
+      "pass": true
+    },
+    {
+      "name": "independent electric DHW explicitly distinguished",
+      "pass": true
+    },
+    {
+      "name": "historical electric DHW tank replaced on shared HP",
+      "pass": true
+    },
+    {
+      "name": "generic gas heat pump not invented as absorption",
+      "pass": true
+    },
+    {
+      "name": "reference f0 kept separate from project",
+      "pass": true
+    },
+    {
+      "name": "source-specific Table41 year",
+      "pass": true
+    },
+    {
+      "name": "one compressor interval model",
+      "pass": true
+    },
+    {
+      "name": "two different sink temperatures",
+      "pass": true
+    },
+    {
+      "name": "joint cumulative compressor capacity errors surfaced",
+      "pass": true
+    },
+    {
+      "name": "joint runtime source status not certified",
+      "pass": true
+    },
+    {
+      "name": "no generic electric DHW generated for shared HP",
+      "pass": true
+    },
+    {
+      "name": "repair9 dotnet runtime tests present",
+      "pass": true
+    },
+    {
+      "name": "repair9 Windows release gate present",
+      "pass": true
+    },
+    {
+      "name": "coldload census includes same 133 components",
+      "pass": true
+    },
+    {
+      "name": "existing GH ComponentGuid unchanged",
+      "pass": true
+    },
+    {
+      "name": "coldload runner sees repair9 census",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpSourceSemantics.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpSourceSemantics.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpSourceSemantics.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwContracts.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwContracts.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwContracts.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCalculator.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCalculator.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCalculator.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpGenerationCalculator.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpGenerationCalculator.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatPumpGenerationCalculator.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056FullSystemCalculator.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056FullSystemCalculator.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056FullSystemCalculator.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCatalog.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCatalog.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056DhwLossCatalog.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwCalculator.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwCalculator.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "H5056HeatingDhwCalculator.cs: [] lexical counts",
+      "pass": true
+    },
+    {
+      "name": "Phase43ComponentRuntime.cs: () lexical counts",
+      "pass": true
+    },
+    {
+      "name": "Phase43ComponentRuntime.cs: {} lexical counts",
+      "pass": true
+    },
+    {
+      "name": "Phase43ComponentRuntime.cs: [] lexical counts",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "source_filename": "BS EN 15316-4-3-2017.pdf",
+  "source_sha256": "fcc2ddc6a391ae97b21d90a6d8fe80ef3a3739c8c74ee61b7c1ace8931b1ca40",
+  "source_size_bytes": 2441241,
+  "pdf_pages": 108,
+  "embedded_in_package": false,
+  "verification": {
+    "text_extraction": "pdftotext direct extraction used",
+    "rendered_page_check": "Clause 8 visually verified on PDF page 56 / printed page 54",
+    "render_dpi": 160
+  },
+  "note": "Main-standard hash was verified from the user-supplied source binary and is retained in v0.8. The companion TR hash is independently recorded below. Neither copyrighted source PDF is redistributed in this package.",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "companion_technical_report": {
+    "reference": "PD CEN/TR 15316-6-6:2017 / CEN/TR 15316-6-6:2017",
+    "sha256": "9df759c6217660e3cc7db9c009f5c621c201d4136cf8b10c65844bc73bdc4c52",
+    "source_size_bytes": 1619518,
+    "pdf_pages": 48,
+    "embedded_in_package": false,
+    "render_verified_pages": [
+      9,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      35
+    ],
+    "role": "informative companion validation/explanation source; not a normative source",
+    "validation_note": "Clause 12 states no validation-test results are available; worked examples are reference values only."
+  }
+}

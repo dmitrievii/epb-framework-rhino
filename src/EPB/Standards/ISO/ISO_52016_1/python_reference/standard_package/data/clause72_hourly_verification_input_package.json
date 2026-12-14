@@ -1,0 +1,113 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.2",
+  "title": "Hourly method verification case input/reference package manifest",
+  "implemented_audit_ids": [
+    "ISO52016_PROC_7_2_INPUT_PACKAGE_METADATA",
+    "ISO52016_PROC_7_2_REQUIRED_INPUT_PACKAGE_SECTIONS",
+    "ISO52016_PROC_7_2_TOLERANCE_POLICY",
+    "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST",
+    "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST_VALIDATION",
+    "ISO52016_PROC_7_2_REFERENCE_OUTPUT_MANIFEST",
+    "ISO52016_PROC_7_2_INPUT_PACKAGE_READINESS",
+    "ISO52016_PROC_7_2_REFERENCE_METRIC_SET_COMPARISON",
+    "ISO52016_PROC_7_2_VERIFICATION_INPUT_PACKAGE_SUMMARY",
+    "ISO52016_PROC_7_2_WRITE_INPUT_PACKAGE_REPORT",
+    "ISO52016_DATA_7_2_VERIFICATION_INPUT_PACKAGE_METADATA"
+  ],
+  "input_source_status": {
+    "table_22": "selected_values_digitized_from_clause_7_2_2_2",
+    "table_23": "external_reference_required_for_complete_lightweight_layer_properties",
+    "table_24": "external_reference_required_for_complete_heavyweight_layer_properties",
+    "table_25": "external_reference_required_for_complete_boundary_condition_values",
+    "table_26": "external_reference_required_for_full_climate_and_solar_series",
+    "table_27": "case_register_digitized",
+    "tables_28_to_34": "selected_reference_values_digitized_complete_tables_external_reference_required"
+  },
+  "required_construction_fields_per_element": [
+    "element_id",
+    "component_type",
+    "area_m2",
+    "orientation_deg",
+    "tilt_deg",
+    "node_count",
+    "layer_or_node_thermal_resistances_m2k_w",
+    "layer_or_node_areal_heat_capacities_j_m2k",
+    "solar_absorption_coefficient_if_opaque",
+    "window_u_value_w_m2k_if_transparent",
+    "window_g_value_if_transparent"
+  ],
+  "required_boundary_condition_fields": [
+    "internal_convective_heat_transfer_coefficient_w_m2k",
+    "internal_radiative_heat_transfer_coefficient_w_m2k",
+    "external_convective_heat_transfer_coefficient_w_m2k",
+    "external_radiative_heat_transfer_coefficient_w_m2k",
+    "air_change_or_ventilation_flow_rate",
+    "internal_gains_w_m2",
+    "solar_distribution_fractions"
+  ],
+  "required_climate_and_solar_fields": [
+    "hour_index",
+    "external_air_temperature_c",
+    "direct_solar_irradiance_by_element_w_m2",
+    "diffuse_solar_irradiance_by_element_w_m2",
+    "solar_altitude_deg",
+    "solar_azimuth_deg",
+    "month_index",
+    "local_clock_time_convention"
+  ],
+  "control_strategy_packages": {
+    "continuous": {
+      "source_clause": "7.2.2.15",
+      "heating_setpoint_c": 20.0,
+      "cooling_setpoint_c": 27.0,
+      "schedule": "continuous",
+      "available_heating_power_w": 1000000.0,
+      "available_cooling_power_w": -1000000.0,
+      "available_capacity_source_clause": "7.2.2.16"
+    },
+    "intermittent": {
+      "source_clause": "7.2.2.15",
+      "occupied_period": "07:00-23:00",
+      "occupied_heating_setpoint_c": 20.0,
+      "occupied_cooling_setpoint_c": 27.0,
+      "unoccupied_period": "23:00-07:00",
+      "unoccupied_heating_setpoint_c": 10.0,
+      "unoccupied_cooling_setpoint_c": 27.0,
+      "available_heating_power_w": 1000000.0,
+      "available_cooling_power_w": -1000000.0,
+      "available_capacity_source_clause": "7.2.2.16"
+    },
+    "free_floating": {
+      "source_clause": "7.2.3 Table 27",
+      "load_control_active": false,
+      "available_heating_power_w": 0.0,
+      "available_cooling_power_w": 0.0,
+      "temperature_setpoint_status": "not_applicable_for_free_floating_temperature_prediction"
+    }
+  },
+  "tolerance_policy_template": {
+    "default_mode": "explicit_user_required",
+    "no_implicit_tolerance": true,
+    "allowed_modes": [
+      "explicit_user_required",
+      "absolute",
+      "absolute_and_relative"
+    ],
+    "required_metric_policy_fields": [
+      "absolute_tolerance",
+      "relative_tolerance_optional",
+      "unit",
+      "source"
+    ]
+  },
+  "readiness_release_gates": [
+    "case_input_manifests_created",
+    "complete_input_tables_digitized",
+    "full_year_hourly_climate_and_solar_series_available",
+    "full_reference_outputs_digitized",
+    "explicit_tolerance_policy_defined",
+    "hourly_solver_execution_available"
+  ]
+}

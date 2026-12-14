@@ -1,0 +1,380 @@
+[
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Orchestration/H5050NwgActualPairAdmission.cs",
+    "line": 142,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "Stage6A4Candidates",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/BuildingEnergyCalculationCoordinator.cs",
+    "line": 614,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage6B4Candidates",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/BuildingEnergyCalculationCoordinator.cs",
+    "line": 615,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NationalStageJ3",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/BuildingEnergyCalculationCoordinator.cs",
+    "line": 1267,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Ref15b4Hf2PassiveAhuCoupling",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 183,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageHNativeAhus",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 201,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageINativeCo2Zones",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 201,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageJNativeNetworks",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 202,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage72R6FrozenPumps",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 202,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage72R8PumpControls",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 202,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage72R8CircuitControls",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 202,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage72R9PumpRoutings",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 203,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5ERealDevices",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 203,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5EHeatBasisPolicy",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 203,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5DNativeDeviceBindings",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 203,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5CDeviceH5050Bindings",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/SystemPresetMaterializer.cs",
+    "line": 204,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5EDeviceNodes",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/ZoneAssignmentRuntime.cs",
+    "line": 363,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Stage5EHeatBasisPolicy",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/ZoneAssignmentRuntime.cs",
+    "line": 366,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/BuildingModelComponentRuntime.cs",
+    "line": 1550,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "R7H6ProfileSources",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/ZoneManagerAndAssignmentComponents.cs",
+    "line": 1818,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "R7H6StaticHydronic",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/ZoneManagerAndAssignmentComponents.cs",
+    "line": 1819,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "R7H6StaticEnvironment",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/ZoneManagerAndAssignmentComponents.cs",
+    "line": 1820,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "Ref14c5RequiresHourlyTerminals",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/EpbModelComponent.cs",
+    "line": 543,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageD",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/RenewableSystemComponents.cs",
+    "line": 220,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageD",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Components/RenewableSystemComponents.cs",
+    "line": 446,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJDemandsByAhuId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/PhysicalHourlyCalculationCoordinator.cs",
+    "line": 125,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJ2HourSourcesByAhuId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/PhysicalHourlyCalculationCoordinator.cs",
+    "line": 125,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJ2InitialHumidityKgKgByZoneId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/PhysicalHourlyCalculationCoordinator.cs",
+    "line": 125,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageHNativeAhus",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageJNativeNetworks",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageINativeCo2Zones",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "WP21R2DFrozenLuminaires",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageHNativeAhus",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageJNativeNetworks",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "StageINativeCo2Zones",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "WP21R2DFrozenLuminaires",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 75,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJ2HourSourcesByAhuId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 94,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJDemandsByAhuId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 94,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "NativeEn16798Part51StageJ2InitialHumidityKgKgByZoneId",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/EnvironmentalMaterializer.cs",
+    "line": 94,
+    "label": true,
+    "inFingerprint": true,
+    "syntax": "IdentifierName",
+    "mapped": true
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058GenerationCatalog.cs",
+    "line": 123,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058Contracts.cs",
+    "line": 38,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "EnumMemberDeclaration",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058PartLoadCatalog.cs",
+    "line": 49,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  }
+]

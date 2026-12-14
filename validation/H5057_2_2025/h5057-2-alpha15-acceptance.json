@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.15",
+  "standard": "ÖNORM H 5057-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationClimateTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published H5057 output field.",
+  "currentBlocker": "Alpha.15 requires Windows/.NET execution. Alpha.14 reached IVANCALC.Eaw.Orchestration and exposed compile-only orchestration defects; alpha.15 repairs those defects without promoting numerical acceptance. The previously identified H5057/H5058 numerical/runtime blockers remain subject to the compiled eight-case harness."
+}

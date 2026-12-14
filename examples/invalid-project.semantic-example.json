@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "1.5.0",
+  "projectId": "example-efh",
+  "metadata": {
+    "projectName": "Example EFH",
+    "projectNumber": "EAW-001",
+    "preparedBy": "TU Graz",
+    "createdAtUtc": "2026-07-27T10:00:00+00:00",
+    "inputDocuments": [
+      {
+        "id": "DOC-001",
+        "title": "Prepared input schedule",
+        "kind": "calculation",
+        "revision": "A",
+        "documentDate": "2026-07-27",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ]
+  },
+  "regulatoryContext": {
+    "countryCode": "AT",
+    "bundeslandCode": "ST",
+    "normativeProfileId": "AT-OIB6-2025-ONORM-2025-10",
+    "normPackageEdition": "2025-10",
+    "assessmentDate": "2026-07-27",
+    "assessmentType": "newBuilding",
+    "buildingCategory": "singleFamilyHouse"
+  },
+  "location": {
+    "municipality": "Aalfang",
+    "elevationMetres": 520.0,
+    "climateRegion": "north",
+    "cadastralCommunityNumber": 7201
+  },
+  "building": {
+    "name": "Example EFH",
+    "conditionedGrossFloorAreaSquareMetres": 80.0,
+    "conditionedGrossVolumeCubicMetres": 300.0,
+    "thermalEnvelopeAreaSquareMetres": 200.0,
+    "numberOfConditionedStoreys": 1,
+    "provenance": {
+      "evidenceType": "designValue",
+      "sourceId": "prepared-input",
+      "documentReferenceId": "DOC-001",
+      "note": "University validation fixture input."
+    },
+    "referenceFloorAreaBasis": "grossFloorAreaFactor",
+    "numberOfDwellingUnits": 1
+  },
+  "useZones": [
+    {
+      "id": "Z1",
+      "name": "Main residential zone",
+      "usageProfileId": "WG_1_2",
+      "conditionedGrossFloorAreaSquareMetres": 80.0,
+      "conditionedGrossVolumeCubicMetres": 240.0,
+      "constructionMassClass": "light",
+      "isHeated": true,
+      "isCooled": false,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    }
+  ],
+  "opaqueElements": [
+    {
+      "id": "FLOOR",
+      "zoneId": "Z1",
+      "name": "Ground floor",
+      "boundaryType": "ground",
+      "areaSquareMetres": 30.0,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 0.25,
+      "temperatureCorrectionFactorHeating": 0.7,
+      "temperatureCorrectionFactorCooling": 0.7,
+      "azimuthDegrees": 0.0,
+      "tiltDegrees": 0.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    },
+    {
+      "id": "ROOF",
+      "zoneId": "Z1",
+      "name": "Roof",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 50.0,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 0.18,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 30.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    },
+    {
+      "id": "WALL",
+      "zoneId": "Z1",
+      "name": "External walls net",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 100.0,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 0.2,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 90.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    }
+  ],
+  "transparentElements": [
+    {
+      "id": "WALL",
+      "zoneId": "Z1",
+      "name": "Windows",
+      "boundaryType": "outdoorAir",
+      "grossAreaSquareMetres": 20.0,
+      "effectiveGlazingFraction": 0.75,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 0.9,
+      "solarEnergyTransmittance": 0.5,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 90.0,
+      "shading": {
+        "controlMode": "userDefinedSchedule",
+        "fixedShadingFactorHeating": 0.9,
+        "fixedShadingFactorCooling": 0.5,
+        "totalSolarEnergyTransmittanceActivated": 0.25
+      },
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      },
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0
+    }
+  ],
+  "linearThermalBridges": [
+    {
+      "id": "TB-L",
+      "zoneId": "Z1",
+      "name": "Signed psi example",
+      "lengthMetres": 40.0,
+      "linearThermalTransmittanceWattsPerMetreKelvin": -0.01,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    }
+  ],
+  "pointThermalBridges": [
+    {
+      "id": "TB-P",
+      "zoneId": "Z1",
+      "name": "Signed chi example",
+      "count": 4,
+      "pointThermalTransmittanceWattsPerKelvin": -0.02,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    }
+  ],
+  "airTightnessDefinitions": [
+    {
+      "id": "AIR-1",
+      "zoneIds": [
+        "Z1"
+      ],
+      "airChangeRateAt50PascalPerHour": 1.0,
+      "referenceVolumeCubicMetres": 200.0,
+      "evidenceType": "designValue",
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "prepared-input",
+        "documentReferenceId": "DOC-001",
+        "note": "University validation fixture input."
+      }
+    }
+  ],
+  "ventilationDefinitions": [],
+  "externalBalanceTransfers": {
+    "zoneTransfers": [
+      {
+        "zoneId": "Z1",
+        "recoverableDomesticHotWaterLosses": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "lightingHeatGains": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "sourceId": "fixture"
+      },
+      {
+        "zoneId": "Z1",
+        "recoverableDomesticHotWaterLosses": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "lightingHeatGains": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "sourceId": "fixture"
+      }
+    ]
+  }
+}

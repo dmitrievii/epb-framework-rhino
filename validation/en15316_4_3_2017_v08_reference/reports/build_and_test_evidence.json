@@ -1,0 +1,93 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "build_status": "FINAL_ARCHIVE_REPLAY_PASS",
+  "source_basis": {
+    "main_standard": {
+      "file": "BS EN 15316-4-3-2017.pdf",
+      "sha256": "fcc2ddc6a391ae97b21d90a6d8fe80ef3a3739c8c74ee61b7c1ace8931b1ca40",
+      "size_bytes": 2441241,
+      "pdf_pages": 108,
+      "embedded_in_package": false,
+      "verification": "Clause 8 previously rendered/visually verified; exact binary identity retained in source_manifest.json."
+    },
+    "companion_technical_report": {
+      "file": "PD CEN TR 15316-6-6-2017.pdf",
+      "reference": "PD CEN/TR 15316-6-6:2017 / CEN/TR 15316-6-6:2017",
+      "sha256": "9df759c6217660e3cc7db9c009f5c621c201d4136cf8b10c65844bc73bdc4c52",
+      "size_bytes": 1619518,
+      "pdf_pages": 48,
+      "embedded_in_package": false,
+      "verification": "All 48 pages rendered. Worked examples visually checked on PDF pages 27-31; spreadsheet/validation/quality clauses visually checked on PDF page 35.",
+      "normative_status": "informative; Clause 1 states the Technical Report contains no normative provision",
+      "clause12": "No results are available."
+    }
+  },
+  "working_tree": {
+    "pytest": "501 passed",
+    "python_main": "PASS",
+    "examples_run": [
+      "annex_f_auxiliary_case.json",
+      "companion_tr_validation_case.json",
+      "compliance_cross_clause_case.json",
+      "core_equation_smoke_case.json",
+      "method3_iteration_quality_control_case.json",
+      "minimal_case_example.json",
+      "remaining_source_blockers_case.json",
+      "table_lookup_case.json"
+    ],
+    "examples_result": "8/8 PASS",
+    "audit_gate_status": "INCOMPLETE_PHASE_EXPECTED",
+    "equations_implemented": 102,
+    "equations_total": 102,
+    "tables_implemented_or_reference": 71,
+    "tables_unresolved": 0,
+    "procedures_implemented": 9,
+    "validation_reference_procedures": 2,
+    "procedures_unresolved": 0,
+    "public_docstrings_passed": 125,
+    "public_docstrings_failed": 0,
+    "cross_clause_method1_to_6_local_pass": true,
+    "source_extraction_gaps": [
+      "EN15316-4-3-SRC-TBL-B02-CELL"
+    ],
+    "external_dependencies": [
+      "EN15316-4-3-PROC-PV-SOLAR-MODULE",
+      "EN15316-4-3-PROC-STORAGE-COUPLING",
+      "EN15316-4-3-EXT-NATIONAL-CHOICES",
+      "EN15316-4-3-EXT-TR-SPREADSHEETS"
+    ],
+    "validation_status": "COMPANION_TR_REFERENCE_REPLAYED_SOURCE_CONFLICTS_NO_NORMATIVE_TOLERANCE",
+    "validation_cases": 3,
+    "cross_document_conflicts": 6
+  },
+  "clean_copy_replay": {
+    "path": "standard_package_v08_replay",
+    "pytest": "501 passed",
+    "python_main": "PASS",
+    "companion_tr_runner": "PASS"
+  },
+  "required_commands": [
+    "python main.py",
+    "python -m pytest -q"
+  ],
+  "additional_replay_commands": [
+    "python run_case.py examples/annex_f_auxiliary_case.json",
+    "python run_case.py examples/companion_tr_validation_case.json",
+    "python run_case.py examples/compliance_cross_clause_case.json",
+    "python run_case.py examples/core_equation_smoke_case.json",
+    "python run_case.py examples/method3_iteration_quality_control_case.json",
+    "python run_case.py examples/minimal_case_example.json",
+    "python run_case.py examples/remaining_source_blockers_case.json",
+    "python run_case.py examples/table_lookup_case.json"
+  ],
+  "final_archive": {
+    "sha256": "reported externally with delivered archive; self-hash is not embedded to avoid recursive archive mutation",
+    "zip_integrity": "PASS",
+    "fresh_extraction_pytest": "501 passed",
+    "fresh_extraction_python_main": "PASS",
+    "fresh_extraction_companion_tr_runner": "PASS",
+    "deterministic_recreation": "PASS",
+    "fresh_extraction_examples": "8/8 PASS"
+  }
+}

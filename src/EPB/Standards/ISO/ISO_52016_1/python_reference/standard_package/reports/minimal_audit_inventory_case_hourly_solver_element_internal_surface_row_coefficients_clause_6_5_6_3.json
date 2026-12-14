@@ -1,0 +1,166 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_3_EQ39_MATRIX_ASSEMBLY_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.49_hourly_solver_element_internal_surface_row_coefficients_clause_6_5_6_3",
+  "clause": "6.5.6.3.3",
+  "equation": "39",
+  "zone_id": "ZT1",
+  "element_id": "opaque_wall_south",
+  "state_vector_length": 8,
+  "internal_air_temperature_index": 7,
+  "internal_surface_index": 6,
+  "radiative_surface_weights": [
+    {
+      "element_id": "window_south",
+      "area_m2": 5.0,
+      "area_weight": 0.3333333333333333,
+      "internal_surface_node_number": 2,
+      "state_vector_index": 2,
+      "total_internal_surface_area_m2": 15.0
+    },
+    {
+      "element_id": "opaque_wall_south",
+      "area_m2": 10.0,
+      "area_weight": 0.6666666666666666,
+      "internal_surface_node_number": 5,
+      "state_vector_index": 6,
+      "total_internal_surface_area_m2": 15.0
+    }
+  ],
+  "matrix_row_spec": {
+    "row_id": "element_internal_surface_opaque_wall_south_eq39",
+    "row_index": 6,
+    "equation_reference": "39",
+    "row_kind": "element_internal_surface",
+    "coefficient_by_index": {
+      "5": -1.5,
+      "6": 6.833333333333334,
+      "7": -2.0,
+      "2": -1.3333333333333333
+    },
+    "rhs_value": 53.0,
+    "notes": "Equation (39) internal-surface row coefficients derived per unit area from explicit inputs and mapped to the Equation (37) state-vector layout; duplicate self-radiative coefficients are combined in the global row."
+  },
+  "inserted_row_count": 1,
+  "missing_row_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+  ],
+  "validation": {
+    "valid": true,
+    "matrix_size": 8,
+    "inserted_row_count": 1,
+    "missing_row_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "complete_square_system_rows_inserted": false,
+    "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+    "errors": []
+  },
+  "residual_w_m2": -12.666666666666657,
+  "release_gate": "equation_39_internal_surface_row_coefficients_only_no_equations_40_42_no_hourly_solution_no_clause_7_2_verification",
+  "matrix_a": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.3333333333333333,
+      0.0,
+      0.0,
+      -1.5,
+      6.833333333333334,
+      -2.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "vector_b": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    53.0,
+    0.0
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "stage": "EN16798-5-1 Stage E — Native Hourly AHU Selected Energy Operators",
+  "status": "PARTIAL_VALIDATED; NATIONAL_H5057_H5050_HOLD",
+  "baseline": "EPB_Rhino_EN16798_7_STAGE_D_FULL_NUMERICAL_VALIDATION_SOURCE.zip",
+  "python_reference": "standard_package_v0.30_authoritative_validation_and_release_readiness.zip",
+  "workbook_sha256": "2dea94cb5d8f253444e0b3ea86fce8294c8d0934e41ea7f29e8a7602e65e9c8c",
+  "equations_numerically_qualified": [
+    "72",
+    "73",
+    "76",
+    "78",
+    "79",
+    "80",
+    "83",
+    "84",
+    "87"
+  ],
+  "test_evidence": {
+    "StageE": "243/243 PASS",
+    "PythonCsharp": "216/216 PASS",
+    "EN16798_7_StageC": "24/24 PASS",
+    "EN16798_7_StageD": "1520/1520 PASS",
+    "R15": "14/14 PASS",
+    "GH_monolithic_stub": "0 errors, 0 warnings",
+    "GH_cold_load": "135 components, 2505 source-defined types, 0 external IVANCALC DLL"
+  },
+  "production": {
+    "ISO_sensible_actual_mechanical_coupling": "existing + AHU read-only source consistency",
+    "ZoneManager_authoring": "NOT IMPLEMENTED",
+    "full_EN16798_5_1_state_solver": "NOT IMPLEMENTED",
+    "H5057_H5050_atomic_native_posting": "HOLD",
+    "windows_rhino8": "NOT TESTED"
+  },
+  "source_inventory_csharp": 841,
+  "release_notes": "Read reports/en16798_5_1_stage_e/STAGE_E_FULL_AUDIT.md"
+}

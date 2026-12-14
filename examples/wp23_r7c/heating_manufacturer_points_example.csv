@@ -1,0 +1,5 @@
+SourceCelsius,SinkCelsius,AvailableCapacityKw,CopOrEer,RatingLabel
+0,30,8,4,A0/W30
+10,30,10,5,A10/W30
+0,50,6,2,A0/W50
+10,50,8,3,A10/W50

@@ -1,0 +1,83 @@
+using IVANCALC.Eaw.Core.Diagnostics;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5059_1;
+
+namespace IVANCALC.Eaw.Orchestration;
+
+/// <summary>Monthly service posting authority. Equipment operators supply physical carrier
+/// contributions; this layer assembles and freezes them before H5050 conversion. It does not
+/// select an equipment family or promote source closure. Preserve row order, source metadata,
+/// scope markers and zero-row conventions of the frozen operators.</summary>
+internal sealed class H5050MonthlyServiceSettlement
+{
+    private readonly List<H5050MonthlyEnergyFlow> rows = new();
+    internal H5050MonthlyServiceSettlement() { }
+    internal H5050MonthlyServiceSettlement(IEnumerable<H5050MonthlyEnergyFlow> existing) => PostRange(existing);
+    internal IReadOnlyList<H5050MonthlyEnergyFlow> Rows => rows.AsReadOnly();
+
+    internal void Post(H5050MonthlyEnergyFlow flow)
+    {
+        ValidateFlow(flow);
+        rows.Add(flow);
+    }
+    internal void Post(H5050EnergyUse use,H5050EnergyCarrier carrier,MonthlyValues<EnergyKWh> values,string source,bool export=false,bool retainZero=false)
+    {
+        var flow=new H5050MonthlyEnergyFlow(use,carrier,values,source,export);
+        ValidateFlow(flow);
+        if(retainZero || values.AnnualSum>0) rows.Add(flow);
+    }
+    internal void PostRange(IEnumerable<H5050MonthlyEnergyFlow> flows)
+    {
+        var snapshot=flows.ToArray();
+        foreach(var f in snapshot) ValidateFlow(f);
+        rows.AddRange(snapshot);
+    }
+    internal void AnnotateLast(Func<H5050MonthlyEnergyFlow,H5050MonthlyEnergyFlow> annotate)
+    {
+        if(rows.Count==0) throw new InvalidOperationException("Monthly service annotation requires an existing posting.");
+        var old=rows[^1];var updated=annotate(old);
+        ValidateFlow(updated);
+        if(updated.Use!=old.Use || updated.Carrier!=old.Carrier || updated.IsExport!=old.IsExport ||
+            updated.SourceId!=old.SourceId || !updated.EnergyKilowattHours.ToArray().SequenceEqual(old.EnergyKilowattHours.ToArray()))
+            throw new InvalidOperationException("Monthly service annotation cannot change energy ownership or amounts.");
+        rows[^1]=updated;
+    }
+    internal MonthlyValues<EnergyKWh> SumUses(params H5050EnergyUse[] uses) =>
+        new(Enumerable.Range(0,12).Select(m=>rows.Where(f=>!f.IsExport && uses.Contains(f.Use)).Sum(f=>f.EnergyKilowattHours[m])));
+    internal H5050EnergyCarrierLedger Freeze(H5050EnergyCarrierLedger? basis=null)
+    {
+        var snapshot=Array.AsReadOnly(rows.ToArray());
+        return basis is null?new(snapshot):basis with {Flows=snapshot};
+    }
+    internal static H5050EnergyCarrierLedger FromNative(EawProject project,H5056HeatingDhwResult? heating,
+        H5059LightingResult? lighting,H5050ExternalSystemEnergy? external,IReadOnlyList<double> weights,List<Diagnostic> diagnostics)
+    {
+        var ledger=H5050EnergyFlowFactory.Build(project,heating,lighting,external,weights,diagnostics);
+        return new H5050MonthlyServiceSettlement(ledger.Flows).Freeze(ledger);
+    }
+    private static void ValidateFlow(H5050MonthlyEnergyFlow flow)
+    {
+        ArgumentNullException.ThrowIfNull(flow);
+        if(!Enum.IsDefined(flow.Use)||!Enum.IsDefined(flow.Carrier)||
+            flow.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))
+            throw new InvalidOperationException("Monthly service posting has invalid carrier, use or energy: "+flow.SourceId);
+    }
+    internal static H5050ScenarioResult Calculate(H5050ScenarioInput input,
+        Func<H5050EnergyCarrier,H5050ConversionFactorProfile>? factors=null)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var assembly=new H5050MonthlyServiceSettlement(input.Ledger.Flows);
+        var baseLoad=assembly.SumUses(H5050EnergyUse.HouseholdElectricity,H5050EnergyUse.OperationalElectricity);
+        for(int m=0;m<12;m++)
+        {
+            var expected=input.HouseholdOrOperationalElectricity[m];
+            if(!double.IsFinite(expected)||expected<0||Math.Abs(baseLoad[m]-expected)>1e-8*Math.Max(1,Math.Abs(expected)))
+                throw new InvalidOperationException("Monthly base electricity posting does not match the state service demand.");
+        }
+        // The independent reference binder authenticates the original ledger by object identity.
+        return new H5050ScenarioCalculator().Calculate(input,factors);
+    }
+}

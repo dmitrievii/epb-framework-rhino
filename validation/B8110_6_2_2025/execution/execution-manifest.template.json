@@ -1,0 +1,375 @@
+{
+  "schemaVersion": "1.0.0",
+  "standard": "ÖNORM B 8110-6-2:2025-10",
+  "contract": "Prepared scenario projects are execution inputs; oracle fixtures remain immutable and independent.",
+  "cases": [
+    {
+      "caseId": "B8110_6_2_EFH_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_EFH_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_EFH_V2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_EFH_V2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_3",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_MFH_V2_3/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V1",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V1/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "cooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/cooling.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V1/external-reference.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V1/external-site.json",
+          "requiredExternalTransfers": []
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V2",
+      "scenarios": [
+        {
+          "type": "heating",
+          "caseNumber": 1,
+          "scenarioId": "Qh_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-1.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 2,
+          "scenarioId": "Qh_ref_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-2.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "heating",
+          "caseNumber": 3,
+          "scenarioId": "QRH_real_RK",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-3.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "heating",
+          "caseNumber": 4,
+          "scenarioId": "QRH_real_SK",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V2/heating-4.json",
+          "requiredExternalTransfers": [
+            "H5056_QTW_beh"
+          ]
+        },
+        {
+          "type": "cooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/cooling.json",
+          "requiredExternalTransfers": [
+            "H5059_lighting"
+          ]
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Reference",
+          "projectFile": "projects/B8110_6_2_NWG_V2/external-reference.json",
+          "requiredExternalTransfers": []
+        },
+        {
+          "type": "externalCooling",
+          "climateBasis": "Site",
+          "projectFile": "projects/B8110_6_2_NWG_V2/external-site.json",
+          "requiredExternalTransfers": []
+        }
+      ]
+    }
+  ]
+}

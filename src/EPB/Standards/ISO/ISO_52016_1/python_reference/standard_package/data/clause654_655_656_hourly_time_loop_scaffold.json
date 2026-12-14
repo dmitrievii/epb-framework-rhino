@@ -1,0 +1,20 @@
+{
+  "package_version": "v0.57_hourly_solver_time_loop_scaffold_clause_6_5_4_6_5_5_6_5_6",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clauses": ["6.5.4", "6.5.5", "6.5.6"],
+  "purpose": "Time-loop scaffold connecting pre-solved one-hour Equation (37) states to one-hour result extraction and state carry-forward metadata.",
+  "implemented_scope": [
+    "ordered hourly step records",
+    "nested v0.56 single-step extraction",
+    "state-vector carry-forward metadata",
+    "optional previous-state consistency check",
+    "explicit release gates for missing load-control iteration and Clause 7.2 verification"
+  ],
+  "not_implemented": [
+    "dynamic Matrix A / Vector B reassembly from carried state",
+    "heating/cooling load-control iteration",
+    "annual/monthly energy-need calculation from a full time series",
+    "Clause 7.2 runnable verification"
+  ]
+}

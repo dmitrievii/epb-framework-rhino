@@ -1,0 +1,38 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.7",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_117",
+      "equation": "117",
+      "description": "Overall monthly internal gains without adjacent thermally unconditioned zones",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_118",
+      "equation": "118",
+      "description": "Overall monthly internal gains with attributed adjacent thermally unconditioned-zone gains",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_119",
+      "equation": "119",
+      "description": "Monthly direct internal gains from specific gain sources and useful floor area",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_PROC_667_AGGREGATED_MONTHLY_INPUT_DATA",
+      "equation": "procedure",
+      "description": "Scale a repeating subperiod cumulative gain to the whole month",
+      "status": "implemented"
+    }
+  ],
+  "unit_note": "Specific monthly internal gains are treated as cumulative kWh/m2 input, because Equation (119) multiplies them directly by useful floor area to obtain kWh.",
+  "external_dependencies": [
+    "EPB module M1-6",
+    "EPB module M9-1",
+    "EPB modules M3-1, M4-1, M5-1, M8-1",
+    "Annex E.3 for f_gn_max_H where applicable"
+  ]
+}

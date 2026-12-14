@@ -1,0 +1,185 @@
+{
+  "status": "PASS_DEFINED_CLEAN_F_MANAGED_SCOPE",
+  "productVersion": "0.7.23-alpha.44",
+  "parentArchiveSha256": "98cb90f59e6c662b452d1fdac5e2217463fd7c2cbe3249fc2215b9ecc3cf05f9",
+  "solutionProjectsBefore": 106,
+  "solutionProjectsAfter": 28,
+  "managedSolutionBuild": "PASS",
+  "managedVersionAssemblies": 25,
+  "solutionVersionAssemblies": 28,
+  "negativeMetadataChecksPerMode": 3,
+  "historicalLaunchersRetired": [
+    "scripts/BENCHMARK_BUILD_PERF.ps1",
+    "scripts/BUILD.cmd",
+    "scripts/BUILD_GHA.bat",
+    "scripts/BUILD_PERF.ps1",
+    "scripts/GET_DISTRIBUTION_GHA_NAME.ps1",
+    "scripts/GET_PACKAGE_VERSION.ps1",
+    "scripts/GET_RHINO_SDK_PACKAGE_VERSION.ps1",
+    "scripts/INSTALL_E5A.ps1",
+    "scripts/INSTALL_GHA.bat",
+    "scripts/PACKAGE.cmd",
+    "scripts/RESOLVE_BUILD_METADATA.cmd",
+    "scripts/STAGE_GHA_PAYLOAD.ps1",
+    "scripts/TEST.cmd",
+    "scripts/VERIFY_DISTRIBUTION_SHA256.ps1"
+  ],
+  "legacySolutionRetired": "IVANCALC.Eaw.sln",
+  "sourceFiles": 1825,
+  "sourceFilesUnchanged": 1823,
+  "csharpFilesUnchanged": 977,
+  "changedProjectFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.BuildingIntegration/IVANCALC.Eaw.BuildingIntegration.csproj",
+      "oldSha256": "6342dcd1c262a9a466cf5b3a247e65103865d084ad9ea5193633604ac0d36922",
+      "newSha256": "8cd108830a9eb2214e39dfdcf065d2a182f14e8db32d41ad919e7dc0e978a1f0"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj",
+      "oldSha256": "87ea1a1df280863c81cfb8e055bf1bad3c64ff6495416c7b9cae3bfa6e0e7335",
+      "newSha256": "98c59a9055b81a6d499333a598d2af5a96dbe7ac68e5b36bb8fb06288c8bca4b"
+    }
+  ],
+  "nativeBuildInputs": 2320,
+  "nativeInputManifestSha256": "5cadf350f4db766ee5ea78481239550ce5ef2c5911888b40d5c7ba6f69abaf5e",
+  "validatedInputManifestSha256": "c4e40878fea25dd54c90529ad6f5dba8f288f41b4a85dbbbe54989111ea11b2e",
+  "validatedInputFiles": 5321,
+  "frozenInputs": 255,
+  "originalHistoryVerified": 20516,
+  "d2SnapshotVerified": 7141,
+  "eSnapshotRestoredAndVerified": 5325,
+  "nativeWindowsBuild": "NOT_RUN",
+  "nativeInstallerRollback": "NOT_RUN",
+  "nativeRhinoRuntime": "NOT_RUN",
+  "completeHistoricalHourly": "NOT_RUN",
+  "newStatutoryMultiAhuAdmission": false,
+  "evidenceBytes": 131210,
+  "fullRegression": {
+    "validationFormat": "EPB-SUITES-1",
+    "status": "PASS_MANAGED",
+    "scope": "full",
+    "nativeRhino": "NOT_RUN",
+    "newStatutoryMultiAhuAdmission": false,
+    "stages": {
+      "package_integrity": {
+        "status": "PASS",
+        "files": 5321,
+        "manifestSha256": "c4e40878fea25dd54c90529ad6f5dba8f288f41b4a85dbbbe54989111ea11b2e"
+      },
+      "frozen_inputs": {
+        "status": "PASS",
+        "files": 255
+      },
+      "managed_build": {
+        "status": "PASS",
+        "productVersion": "0.7.23-alpha.44",
+        "assemblies": 25,
+        "negativeVersionChecks": 3
+      },
+      "ordinary_route": {
+        "status": "PASS",
+        "checks": 54,
+        "routeCases": 10,
+        "disabledRoutes": 5,
+        "epwFailure": true
+      },
+      "wire_compatibility": {
+        "status": "PASS",
+        "checks": 396,
+        "properties": 167
+      },
+      "diagnostic_registry": {
+        "status": "PASS",
+        "codes": 309,
+        "checks": 2227,
+        "uiKeys": 57
+      },
+      "ahu_checks": {
+        "status": "PASS",
+        "passed": 58
+      },
+      "native_source_syntax": {
+        "status": "PASS",
+        "passed": 5
+      },
+      "rebind": {
+        "status": "PASS",
+        "passed": 32,
+        "new_since_hf3": 12
+      },
+      "monthly_request_module": {
+        "status": "PASS",
+        "passed": 35,
+        "ordinaryCalculateIntegrated": false
+      },
+      "ordinary_run_disabled": {
+        "status": "PASS",
+        "projects": 15
+      },
+      "ordinary_monthly": {
+        "status": "PASS",
+        "projects": 15,
+        "states": 90,
+        "targeted": 155
+      },
+      "equipment_properties": {
+        "status": "PASS",
+        "passed": 40
+      },
+      "equipment_interface": {
+        "status": "PASS",
+        "passed": 28
+      },
+      "guards": {
+        "status": "PASS",
+        "passed": 24
+      },
+      "monthly_historical": {
+        "status": "PASS",
+        "managed_configurations": 44,
+        "exact_full_receipts": 88,
+        "exact_state_records_both_paths": 528,
+        "direct_report_states": 264,
+        "direct_report_annual_indicator_comparisons": 1584,
+        "rk_requirement_exports": 44,
+        "equipment_chunk_roundtrips": 38,
+        "methodology_admission": {
+          "COMPARATIVE_METHOD_RESULT": 241,
+          "HISTORICALLY_VALIDATED_ACCOUNTING": 2,
+          "ENGINEERING_SITE_SIZING_EXTENSION": 9,
+          "DECLARED_PHYSICAL_ENGINEERING": 6,
+          "EQUIPMENT_ENERGY_WITH_SHORTFALL": 6
+        },
+        "native_original_cases": 0,
+        "native_manual_ui": "NOT_RUN",
+        "statutory_source_closed_states": 0
+      },
+      "hourly_baseline": {
+        "status": "PASS",
+        "passed": 92,
+        "monthly_vectors": 132,
+        "device_receipts": 104544
+      },
+      "hourly_variable": {
+        "status": "PASS",
+        "passed": 95,
+        "monthly_vectors": 132,
+        "device_receipts": 104544
+      },
+      "hourly_three": {
+        "status": "PASS",
+        "passed": 93,
+        "monthly_vectors": 168,
+        "device_receipts": 133056
+      },
+      "hourly_reference": {
+        "status": "PASS",
+        "exports": 15,
+        "byte_exact": 15,
+        "newline_normalized_exact": 15,
+        "monthly_vectors": 432,
+        "device_receipts": 342144
+      }
+    }
+  }
+}

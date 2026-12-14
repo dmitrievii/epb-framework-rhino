@@ -1,0 +1,64 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_3_EQ42_MATRIX_ASSEMBLY_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.52_hourly_solver_internal_partition_external_surface_override_clause_6_5_6_3",
+  "clause": "6.5.6.3.6",
+  "equation": "42",
+  "zone_id": "ztc_1",
+  "element_id": "partition_1",
+  "state_vector_length": 6,
+  "external_surface_indices": {
+    "element_id": "partition_1",
+    "external_surface_node_number": 1,
+    "next_construction_node_number": 2,
+    "external_surface_index": 0,
+    "next_construction_node_index": 1,
+    "selection_rule": "external-side surface node pli = 1 selected for internal partition; Equation (42) then forces external exchange and solar/sky terms to zero",
+    "equation": "42"
+  },
+  "override_parameters": {
+    "equation": "42",
+    "external_convective_heat_transfer_coefficient_w_m2k": 0.0,
+    "external_radiative_heat_transfer_coefficient_w_m2k": 0.0,
+    "solar_absorption_coefficient": 0.0,
+    "sky_heat_flow_rate_w_m2": 0.0
+  },
+  "matrix_row_spec": {
+    "row_id": "internal_partition_external_side_partition_1_eq42",
+    "row_index": 0,
+    "equation_reference": "42",
+    "row_kind": "internal_partition_external_surface_override",
+    "coefficient_by_index": {
+      "0": 3.0,
+      "1": -1.0
+    },
+    "rhs_value": 40.0,
+    "notes": "Equation (42) override applied to the Equation (41) external-side row structure: h_ce=0.0, h_re=0.0, a_sol=0.0, Phi_sky=0.0 are fixed to zero."
+  },
+  "inserted_row_count": 1,
+  "missing_row_indices": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation": {
+    "valid": true,
+    "matrix_size": 6,
+    "inserted_row_count": 1,
+    "missing_row_indices": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "complete_square_system_rows_inserted": false,
+    "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+    "errors": []
+  },
+  "residual_w_m2": 0.0,
+  "release_gate": "equation_42_internal_partition_external_surface_override_only_no_complete_element_row_set_no_hourly_solution_no_clause_7_2_verification"
+}

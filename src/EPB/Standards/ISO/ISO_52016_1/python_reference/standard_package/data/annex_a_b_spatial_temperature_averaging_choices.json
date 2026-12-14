@@ -1,0 +1,42 @@
+{
+  "source": "ISO 52016-1:2017 Clause 6.4.6, Annex A Table A.6 and Annex B Table B.6",
+  "copyright_note": "Normalized metadata only; no large copyrighted text reproduced.",
+  "tables": {
+    "ISO52016_TBL_A_6": {
+      "table_number": "A.6",
+      "title": "Choice of spatial temperature averaging in residential buildings",
+      "normative_status": "normative template",
+      "formula_application_choice": "Yes/No",
+      "only_one_yes_possible": true,
+      "parameters": {
+        "fmod_t": {
+          "unit": "dimensionless",
+          "valid_range": [
+            0.0,
+            1.0
+          ]
+        },
+        "fmod_sp": {
+          "unit": "dimensionless",
+          "valid_range": [
+            0.0,
+            1.0
+          ]
+        },
+        "h_int_spec_w_m2k": {
+          "unit": "W/(m2*K)",
+          "valid_range": ">= 0"
+        }
+      }
+    },
+    "ISO52016_TBL_B_6": {
+      "table_number": "B.6",
+      "title": "Choice of spatial temperature averaging in residential buildings",
+      "normative_status": "informative default choice",
+      "formula_application_default": true,
+      "fmod_t": 0.8,
+      "fmod_sp": 0.5,
+      "h_int_spec_w_m2k": 2.0
+    }
+  }
+}

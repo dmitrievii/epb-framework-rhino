@@ -1,0 +1,352 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_VERIFICATION_INPUT_PACKAGE_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.2",
+  "purpose": "prepare Clause 7.2 verification case input/reference package and tolerance policy without claiming full runnable verification",
+  "case_count": 2,
+  "case_manifests": [
+    {
+      "audit_id": "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.2",
+      "case_identifier": "600",
+      "case_definition": {
+        "test_number": 1,
+        "case_identifier": "600",
+        "construction_type": "lightweight",
+        "thermostat_control_strategy": "continuous"
+      },
+      "geometry_input_package": {
+        "source_table": "22",
+        "status": "selected_values_digitized",
+        "values": {
+          "wall_front_area_m2": 9.6,
+          "wall_left_area_m2": 16.2,
+          "wall_right_area_m2": 16.2,
+          "wall_back_area_m2": 21.6,
+          "window_area_m2": 12.0,
+          "floor_area_m2": 48.0,
+          "ceiling_area_m2": 48.0,
+          "volume_m3": 129.6
+        }
+      },
+      "construction_input_package": {
+        "source_table": "23",
+        "construction_type": "lightweight",
+        "status": "external_reference_required_for_complete_lightweight_layer_properties",
+        "required_fields_per_element": [
+          "element_id",
+          "component_type",
+          "area_m2",
+          "orientation_deg",
+          "tilt_deg",
+          "node_count",
+          "layer_or_node_thermal_resistances_m2k_w",
+          "layer_or_node_areal_heat_capacities_j_m2k",
+          "solar_absorption_coefficient_if_opaque",
+          "window_u_value_w_m2k_if_transparent",
+          "window_g_value_if_transparent"
+        ],
+        "external_reference_status": "external_reference_required_for_full_layer_digitization"
+      },
+      "boundary_condition_input_package": {
+        "source_table": "25",
+        "status": "external_reference_required_for_complete_boundary_condition_values",
+        "required_fields": [
+          "internal_convective_heat_transfer_coefficient_w_m2k",
+          "internal_radiative_heat_transfer_coefficient_w_m2k",
+          "external_convective_heat_transfer_coefficient_w_m2k",
+          "external_radiative_heat_transfer_coefficient_w_m2k",
+          "air_change_or_ventilation_flow_rate",
+          "internal_gains_w_m2",
+          "solar_distribution_fractions"
+        ]
+      },
+      "climate_and_solar_input_package": {
+        "source_table": "26",
+        "status": "external_reference_required_for_full_climate_and_solar_series",
+        "required_fields": [
+          "hour_index",
+          "external_air_temperature_c",
+          "direct_solar_irradiance_by_element_w_m2",
+          "diffuse_solar_irradiance_by_element_w_m2",
+          "solar_altitude_deg",
+          "solar_azimuth_deg",
+          "month_index",
+          "local_clock_time_convention"
+        ]
+      },
+      "control_input_package": {
+        "source_clause": "7.2.2.15",
+        "heating_setpoint_c": 20.0,
+        "cooling_setpoint_c": 27.0,
+        "schedule": "continuous",
+        "available_heating_power_w": 1000000.0,
+        "available_cooling_power_w": -1000000.0,
+        "available_capacity_source_clause": "7.2.2.16",
+        "load_control_active": true
+      },
+      "required_output_package": [
+        "monthly_heating_need_kwh",
+        "annual_heating_need_kwh",
+        "monthly_cooling_need_kwh",
+        "annual_cooling_need_kwh",
+        "monthly_average_operative_temperature_c",
+        "january_4_hourly_heating_cooling_energy_kwh",
+        "january_4_hourly_operative_temperature_c",
+        "july_27_hourly_heating_cooling_energy_kwh",
+        "july_27_hourly_operative_temperature_c"
+      ],
+      "reference_output_package": {
+        "audit_id": "ISO52016_PROC_7_2_REFERENCE_OUTPUT_MANIFEST",
+        "case_identifier": "600",
+        "required_output_fields": [
+          "monthly_heating_need_kwh",
+          "annual_heating_need_kwh",
+          "monthly_cooling_need_kwh",
+          "annual_cooling_need_kwh",
+          "monthly_average_operative_temperature_c",
+          "january_4_hourly_heating_cooling_energy_kwh",
+          "january_4_hourly_operative_temperature_c",
+          "july_27_hourly_heating_cooling_energy_kwh",
+          "july_27_hourly_operative_temperature_c"
+        ],
+        "reference_tables": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34"
+        ],
+        "selected_reference_values": {
+          "annual_heating_need_kwh_table_28": 5133.0,
+          "annual_cooling_need_kwh_table_29": 7503.0
+        },
+        "full_reference_status": "partial_selected_values_only_external_reference_required_for_complete_tables_28_to_34",
+        "comparison_ready": false
+      },
+      "tolerance_policy": {
+        "audit_id": "ISO52016_PROC_7_2_TOLERANCE_POLICY",
+        "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+        "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+        "clause": "7.2.4",
+        "mode": "explicit_user_required",
+        "policy_status": "explicit_tolerance_required_before_pass_fail_validation",
+        "metric_tolerances": {},
+        "fallback": "no_implicit_tolerance",
+        "comments": "ISO 52016-1 Clause 7.2 provides reference results; this package requires explicit tolerances for pass/fail decisions."
+      },
+      "runnable_status": "input_manifest_prepared_not_full_reference_digitization"
+    },
+    {
+      "audit_id": "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.2",
+      "case_identifier": "900FF",
+      "case_definition": {
+        "test_number": 6,
+        "case_identifier": "900FF",
+        "construction_type": "heavyweight",
+        "thermostat_control_strategy": "free_floating"
+      },
+      "geometry_input_package": {
+        "source_table": "22",
+        "status": "selected_values_digitized",
+        "values": {
+          "wall_front_area_m2": 9.6,
+          "wall_left_area_m2": 16.2,
+          "wall_right_area_m2": 16.2,
+          "wall_back_area_m2": 21.6,
+          "window_area_m2": 12.0,
+          "floor_area_m2": 48.0,
+          "ceiling_area_m2": 48.0,
+          "volume_m3": 129.6
+        }
+      },
+      "construction_input_package": {
+        "source_table": "24",
+        "construction_type": "heavyweight",
+        "status": "external_reference_required_for_complete_heavyweight_layer_properties",
+        "required_fields_per_element": [
+          "element_id",
+          "component_type",
+          "area_m2",
+          "orientation_deg",
+          "tilt_deg",
+          "node_count",
+          "layer_or_node_thermal_resistances_m2k_w",
+          "layer_or_node_areal_heat_capacities_j_m2k",
+          "solar_absorption_coefficient_if_opaque",
+          "window_u_value_w_m2k_if_transparent",
+          "window_g_value_if_transparent"
+        ],
+        "external_reference_status": "external_reference_required_for_full_layer_digitization"
+      },
+      "boundary_condition_input_package": {
+        "source_table": "25",
+        "status": "external_reference_required_for_complete_boundary_condition_values",
+        "required_fields": [
+          "internal_convective_heat_transfer_coefficient_w_m2k",
+          "internal_radiative_heat_transfer_coefficient_w_m2k",
+          "external_convective_heat_transfer_coefficient_w_m2k",
+          "external_radiative_heat_transfer_coefficient_w_m2k",
+          "air_change_or_ventilation_flow_rate",
+          "internal_gains_w_m2",
+          "solar_distribution_fractions"
+        ]
+      },
+      "climate_and_solar_input_package": {
+        "source_table": "26",
+        "status": "external_reference_required_for_full_climate_and_solar_series",
+        "required_fields": [
+          "hour_index",
+          "external_air_temperature_c",
+          "direct_solar_irradiance_by_element_w_m2",
+          "diffuse_solar_irradiance_by_element_w_m2",
+          "solar_altitude_deg",
+          "solar_azimuth_deg",
+          "month_index",
+          "local_clock_time_convention"
+        ]
+      },
+      "control_input_package": {
+        "source_clause": "7.2.3 Table 27",
+        "load_control_active": false,
+        "available_heating_power_w": 0.0,
+        "available_cooling_power_w": 0.0,
+        "temperature_setpoint_status": "not_applicable_for_free_floating_temperature_prediction"
+      },
+      "required_output_package": [
+        "monthly_average_operative_temperature_c",
+        "january_4_hourly_heating_cooling_energy_kwh",
+        "january_4_hourly_operative_temperature_c",
+        "july_27_hourly_heating_cooling_energy_kwh",
+        "july_27_hourly_operative_temperature_c"
+      ],
+      "reference_output_package": {
+        "audit_id": "ISO52016_PROC_7_2_REFERENCE_OUTPUT_MANIFEST",
+        "case_identifier": "900FF",
+        "required_output_fields": [
+          "monthly_average_operative_temperature_c",
+          "january_4_hourly_heating_cooling_energy_kwh",
+          "january_4_hourly_operative_temperature_c",
+          "july_27_hourly_heating_cooling_energy_kwh",
+          "july_27_hourly_operative_temperature_c"
+        ],
+        "reference_tables": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34"
+        ],
+        "selected_reference_values": {
+          "operative_temperature_max_c_table_32": 44.4,
+          "operative_temperature_min_c_table_32": -2.4,
+          "operative_temperature_average_c_table_32": 26.0
+        },
+        "full_reference_status": "partial_selected_values_only_external_reference_required_for_complete_tables_28_to_34",
+        "comparison_ready": false
+      },
+      "tolerance_policy": {
+        "audit_id": "ISO52016_PROC_7_2_TOLERANCE_POLICY",
+        "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+        "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+        "clause": "7.2.4",
+        "mode": "explicit_user_required",
+        "policy_status": "explicit_tolerance_required_before_pass_fail_validation",
+        "metric_tolerances": {},
+        "fallback": "no_implicit_tolerance",
+        "comments": "ISO 52016-1 Clause 7.2 provides reference results; this package requires explicit tolerances for pass/fail decisions."
+      },
+      "runnable_status": "input_manifest_prepared_not_full_reference_digitization"
+    }
+  ],
+  "manifest_validations": [
+    {
+      "audit_id": "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST_VALIDATION",
+      "case_identifier": "600",
+      "required_sections_checked": [
+        "case_definition",
+        "geometry_input_package",
+        "construction_input_package",
+        "boundary_condition_input_package",
+        "climate_and_solar_input_package",
+        "control_input_package",
+        "required_output_package",
+        "reference_output_package",
+        "tolerance_policy"
+      ],
+      "missing_sections": [],
+      "external_reference_required_sections": [
+        "construction_input_package",
+        "boundary_condition_input_package",
+        "climate_and_solar_input_package"
+      ],
+      "errors": [
+        "explicit tolerance policy is required before pass/fail validation"
+      ],
+      "manifest_complete_for_runnable_verification": false,
+      "status": "external_reference_required"
+    },
+    {
+      "audit_id": "ISO52016_PROC_7_2_CASE_INPUT_MANIFEST_VALIDATION",
+      "case_identifier": "900FF",
+      "required_sections_checked": [
+        "case_definition",
+        "geometry_input_package",
+        "construction_input_package",
+        "boundary_condition_input_package",
+        "climate_and_solar_input_package",
+        "control_input_package",
+        "required_output_package",
+        "reference_output_package",
+        "tolerance_policy"
+      ],
+      "missing_sections": [],
+      "external_reference_required_sections": [
+        "construction_input_package",
+        "boundary_condition_input_package",
+        "climate_and_solar_input_package"
+      ],
+      "errors": [
+        "explicit tolerance policy is required before pass/fail validation"
+      ],
+      "manifest_complete_for_runnable_verification": false,
+      "status": "external_reference_required"
+    }
+  ],
+  "readiness": {
+    "audit_id": "ISO52016_PROC_7_2_INPUT_PACKAGE_READINESS",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "7.2",
+    "required_flags": {
+      "case_input_manifests_created": true,
+      "complete_input_tables_digitized": false,
+      "full_year_hourly_climate_and_solar_series_available": false,
+      "full_reference_outputs_digitized": false,
+      "explicit_tolerance_policy_defined": false,
+      "hourly_solver_execution_available": false
+    },
+    "blockers": [
+      "complete_input_tables_digitized",
+      "full_year_hourly_climate_and_solar_series_available",
+      "full_reference_outputs_digitized",
+      "explicit_tolerance_policy_defined",
+      "hourly_solver_execution_available"
+    ],
+    "ready_for_runnable_verification": false,
+    "status": "external_reference_required"
+  },
+  "comparisons": [],
+  "verification_passed": false,
+  "release_gate": "clause_7_2_runnable_verification_not_claimed_until_complete_reference_inputs_and_solver_execution_are_present"
+}

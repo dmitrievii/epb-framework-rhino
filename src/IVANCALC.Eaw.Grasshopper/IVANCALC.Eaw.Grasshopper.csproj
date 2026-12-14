@@ -1,0 +1,127 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseGrasshopperStubs Condition="'$(UseGrasshopperStubs)' == ''">false</UseGrasshopperStubs>
+    <MonolithicGhaBuild Condition="'$(MonolithicGhaBuild)' == ''">false</MonolithicGhaBuild>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper</RootNamespace>
+    <AssemblyVersion>0.6.0.0</AssemblyVersion>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</RepositoryRoot>
+    <RhinoSdkPackageVersion>8.33.26188.13001</RhinoSdkPackageVersion>
+    <DistributionGhaName>IVANCALC.Eaw-$(EpbProductVersion)-rhino8-net8.gha</DistributionGhaName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UseGrasshopperStubs)' == 'true'">
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetExt>.dll</TargetExt>
+    <DefineConstants>$(DefineConstants);GRASSHOPPER_STUBS</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MonolithicGhaBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);MONOLITHIC_GHA</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UseGrasshopperStubs)' != 'true'">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <TargetExt>.gha</TargetExt>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/ValidationCatalogue/*" LogicalName="IVANCALC.Eaw.ValidationCatalogue.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources/EN15316_2_2017_Annex_B_v08.json" LogicalName="IVANCALC.Eaw.EN15316_2_2017_Annex_B_v08.json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonolithicGhaBuild)' != 'true'">
+    <ProjectReference Include="..\IVANCALC.Eaw.Grasshopper.Contracts\IVANCALC.Eaw.Grasshopper.Contracts.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.Serialization\IVANCALC.Eaw.Serialization.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.Orchestration\IVANCALC.Eaw.Orchestration.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.BuildingCreator.Core\IVANCALC.Eaw.BuildingCreator.Core.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.BuildingIntegration\IVANCALC.Eaw.BuildingIntegration.csproj" />
+    <ProjectReference Include="..\EPB\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_6946\IVANCALC.Epb.Iso6946\IVANCALC.Epb.Iso6946.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_10077_1\IVANCALC.Epb.Iso10077\IVANCALC.Epb.Iso10077.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_13370\IVANCALC.Epb.Iso13370\IVANCALC.Epb.Iso13370.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_14683\IVANCALC.Epb.Iso14683\IVANCALC.Epb.Iso14683.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_13786\IVANCALC.Epb.Iso13786\IVANCALC.Epb.Iso13786.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52022\IVANCALC.Epb.Iso52022\IVANCALC.Epb.Iso52022.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52010_1\IVANCALC.Epb.Iso52010\IVANCALC.Epb.Iso52010.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_13789\IVANCALC.Epb.Iso13789\IVANCALC.Epb.Iso13789.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52016_1\IVANCALC.Epb.Iso52016\IVANCALC.Epb.Iso52016.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52016_3\IVANCALC.Epb.Iso52016Part3\IVANCALC.Epb.Iso52016Part3.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52017_1\IVANCALC.Epb.Iso52017\IVANCALC.Epb.Iso52017.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_13790\IVANCALC.Epb.Iso13790\IVANCALC.Epb.Iso13790.csproj" />
+    <ProjectReference Include="..\EPB\Standards\CEN\EN_16798_1\IVANCALC.Epb.En16798\IVANCALC.Epb.En16798.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonolithicGhaBuild)' == 'true'">
+    <Compile Include="..\IVANCALC.Eaw.Core\**\*.cs" Exclude="..\IVANCALC.Eaw.Core\bin\**;..\IVANCALC.Eaw.Core\obj\**" Link="Monolith\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.Normative.At2025\**\*.cs" Exclude="..\IVANCALC.Eaw.Normative.At2025\bin\**;..\IVANCALC.Eaw.Normative.At2025\obj\**" Link="Monolith\Normative.At2025\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.Orchestration\**\*.cs" Exclude="..\IVANCALC.Eaw.Orchestration\bin\**;..\IVANCALC.Eaw.Orchestration\obj\**" Link="Monolith\Orchestration\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.Serialization\**\*.cs" Exclude="..\IVANCALC.Eaw.Serialization\bin\**;..\IVANCALC.Eaw.Serialization\obj\**" Link="Monolith\Serialization\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.Grasshopper.Contracts\**\*.cs" Exclude="..\IVANCALC.Eaw.Grasshopper.Contracts\bin\**;..\IVANCALC.Eaw.Grasshopper.Contracts\obj\**" Link="Monolith\Grasshopper.Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.BuildingCreator.Contracts\**\*.cs" Exclude="..\IVANCALC.Eaw.BuildingCreator.Contracts\bin\**;..\IVANCALC.Eaw.BuildingCreator.Contracts\obj\**" Link="Monolith\BuildingCreator.Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.BuildingCreator.Core\**\*.cs" Exclude="..\IVANCALC.Eaw.BuildingCreator.Core\bin\**;..\IVANCALC.Eaw.BuildingCreator.Core\obj\**" Link="Monolith\BuildingCreator.Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.BuildingIntegration\**\*.cs" Exclude="..\IVANCALC.Eaw.BuildingIntegration\bin\**;..\IVANCALC.Eaw.BuildingIntegration\obj\**" Link="Monolith\BuildingIntegration\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Core\IVANCALC.Epb.Core\**\*.cs" Exclude="..\EPB\Core\IVANCALC.Epb.Core\bin\**;..\EPB\Core\IVANCALC.Epb.Core\obj\**" Link="Monolith\EPB\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_6946\IVANCALC.Epb.Iso6946\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_6946\IVANCALC.Epb.Iso6946\bin\**;..\EPB\Standards\ISO\ISO_6946\IVANCALC.Epb.Iso6946\obj\**" Link="Monolith\EPB\ISO6946\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_10077_1\IVANCALC.Epb.Iso10077\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_10077_1\IVANCALC.Epb.Iso10077\bin\**;..\EPB\Standards\ISO\ISO_10077_1\IVANCALC.Epb.Iso10077\obj\**" Link="Monolith\EPB\ISO10077\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_13370\IVANCALC.Epb.Iso13370\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_13370\IVANCALC.Epb.Iso13370\bin\**;..\EPB\Standards\ISO\ISO_13370\IVANCALC.Epb.Iso13370\obj\**" Link="Monolith\EPB\ISO13370\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_14683\IVANCALC.Epb.Iso14683\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_14683\IVANCALC.Epb.Iso14683\bin\**;..\EPB\Standards\ISO\ISO_14683\IVANCALC.Epb.Iso14683\obj\**" Link="Monolith\EPB\ISO14683\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_13786\IVANCALC.Epb.Iso13786\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_13786\IVANCALC.Epb.Iso13786\bin\**;..\EPB\Standards\ISO\ISO_13786\IVANCALC.Epb.Iso13786\obj\**" Link="Monolith\EPB\ISO13786\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_52022\IVANCALC.Epb.Iso52022\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_52022\IVANCALC.Epb.Iso52022\bin\**;..\EPB\Standards\ISO\ISO_52022\IVANCALC.Epb.Iso52022\obj\**" Link="Monolith\EPB\ISO52022\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_52010_1\IVANCALC.Epb.Iso52010\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_52010_1\IVANCALC.Epb.Iso52010\bin\**;..\EPB\Standards\ISO\ISO_52010_1\IVANCALC.Epb.Iso52010\obj\**" Link="Monolith\EPB\ISO52010\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_13789\IVANCALC.Epb.Iso13789\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_13789\IVANCALC.Epb.Iso13789\bin\**;..\EPB\Standards\ISO\ISO_13789\IVANCALC.Epb.Iso13789\obj\**" Link="Monolith\EPB\ISO13789\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_52016_1\IVANCALC.Epb.Iso52016\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_52016_1\IVANCALC.Epb.Iso52016\bin\**;..\EPB\Standards\ISO\ISO_52016_1\IVANCALC.Epb.Iso52016\obj\**" Link="Monolith\EPB\ISO52016\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_52016_3\IVANCALC.Epb.Iso52016Part3\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_52016_3\IVANCALC.Epb.Iso52016Part3\bin\**;..\EPB\Standards\ISO\ISO_52016_3\IVANCALC.Epb.Iso52016Part3\obj\**" Link="Monolith\EPB\ISO52016Part3\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_52017_1\IVANCALC.Epb.Iso52017\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_52017_1\IVANCALC.Epb.Iso52017\bin\**;..\EPB\Standards\ISO\ISO_52017_1\IVANCALC.Epb.Iso52017\obj\**" Link="Monolith\EPB\ISO52017\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\ISO\ISO_13790\IVANCALC.Epb.Iso13790\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_13790\IVANCALC.Epb.Iso13790\bin\**;..\EPB\Standards\ISO\ISO_13790\IVANCALC.Epb.Iso13790\obj\**" Link="Monolith\EPB\ISO13790\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Source-exact ISO 7730 and EN 15193 compilation in the single-file GHA. -->
+    <Compile Include="..\EPB\Standards\ISO\ISO_7730\IVANCALC.Epb.Iso7730\**\*.cs" Exclude="..\EPB\Standards\ISO\ISO_7730\IVANCALC.Epb.Iso7730\bin\**;..\EPB\Standards\ISO\ISO_7730\IVANCALC.Epb.Iso7730\obj\**" Link="Monolith\EPB\ISO7730\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\EN\EN_15193_1\IVANCALC.Epb.En15193\**\*.cs" Exclude="..\EPB\Standards\EN\EN_15193_1\IVANCALC.Epb.En15193\bin\**;..\EPB\Standards\EN\EN_15193_1\IVANCALC.Epb.En15193\obj\**" Link="Monolith\EPB\EN15193\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\EPB\Standards\CEN\EN_16798_1\IVANCALC.Epb.En16798\**\*.cs" Exclude="..\EPB\Standards\CEN\EN_16798_1\IVANCALC.Epb.En16798\bin\**;..\EPB\Standards\CEN\EN_16798_1\IVANCALC.Epb.En16798\obj\**" Link="Monolith\EPB\EN16798\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IVANCALC.Eaw.BuildingCreator.Rhino\**\*.cs" Exclude="..\IVANCALC.Eaw.BuildingCreator.Rhino\bin\**;..\IVANCALC.Eaw.BuildingCreator.Rhino\obj\**" Link="Monolith\BuildingCreator.Rhino\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(UseGrasshopperStubs)' != 'true'" />
+
+    <!-- Preserve assembly-scoped resource names used by both normative source modules. -->
+    <EmbeddedResource Include="..\EPB\Standards\ISO\ISO_7730\IVANCALC.Epb.Iso7730\Resources\iso7730_tables.json" LogicalName="Ivancalc.Epb.Iso7730.tables.json" />
+    <EmbeddedResource Include="..\EPB\Standards\EN\EN_15193_1\IVANCALC.Epb.En15193\data\*.json" LogicalName="Ivancalc.Epb.En15193.data.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\IVANCALC.Eaw.Normative.At2025\Resources\*.json" Link="Monolith\Normative.At2025\Resources\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\IVANCALC.Eaw.BuildingIntegration\Resources\*.json" Link="Monolith\BuildingIntegration\Resources\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_component_contract_v1.json" Link="Contracts\grasshopper_component_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.component.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_typed_goo_contract_v1.json" Link="Contracts\grasshopper_typed_goo_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.goo.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_enum_contract_v1.json" Link="Contracts\grasshopper_enum_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.enums.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_serialization_contract_v1.json" Link="Contracts\grasshopper_serialization_contract_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.serialization.json" />
+    <EmbeddedResource Include="..\..\specification\phase4\grasshopper_clean_runtime_policy_v1.json" Link="Contracts\grasshopper_clean_runtime_policy_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.clean-policy.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\specification\phase7_22\grasshopper_contract_freeze_stage_a_v1.json" Link="Contracts\grasshopper_contract_freeze_stage_a_v1.json" LogicalName="IVANCALC.Eaw.Grasshopper.Contracts.stage-a-freeze.json" />
+    <EmbeddedResource Include="..\..\specification\phase7_22\built-in-material-library-stage-b.json" Link="Materials\built-in-material-library-stage-b.json" LogicalName="IVANCALC.Eaw.Grasshopper.Materials.built-in-stage-b.json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGrasshopperStubs)' == 'true'">
+    <ProjectReference Include="..\..\tools\IVANCALC.Eaw.Grasshopper.ApiStubs\IVANCALC.Eaw.Grasshopper.ApiStubs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGrasshopperStubs)' != 'true' and '$(MonolithicGhaBuild)' != 'true'">
+    <ProjectReference Include="..\IVANCALC.Eaw.BuildingCreator.Rhino\IVANCALC.Eaw.BuildingCreator.Rhino.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGrasshopperStubs)' != 'true'">
+    <PackageReference Include="Grasshopper" Version="[$(RhinoSdkPackageVersion)]" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="RhinoCommon" Version="[$(RhinoSdkPackageVersion)]" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Target Name="ValidateMonolithicGhaShape" BeforeTargets="CoreCompile" Condition="'$(MonolithicGhaBuild)' == 'true'">
+    <Error Condition="'@(ProjectReference)' != '' and '$(UseGrasshopperStubs)' != 'true'" Text="Monolithic GHA must not carry IVANCALC project assembly references." />
+  </Target>
+
+  <!-- Record exactly the references resolved by MSBuild, before native compilation. -->
+  <Target Name="RecordE5ANativeReferences" BeforeTargets="CoreCompile" Condition="'$(UseGrasshopperStubs)' != 'true' and '$(MonolithicGhaBuild)' == 'true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)E5A_compile_references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" Encoding="UTF-8" />
+  </Target>
+  <!-- Distribution publication is owned by build/native/build.ps1. -->
+</Project>

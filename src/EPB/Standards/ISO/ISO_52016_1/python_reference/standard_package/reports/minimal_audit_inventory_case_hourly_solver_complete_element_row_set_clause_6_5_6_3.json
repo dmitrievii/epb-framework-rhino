@@ -1,0 +1,409 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_3_COMPLETE_ELEMENT_ROW_SET_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.53_hourly_solver_complete_element_row_set_clause_6_5_6_3",
+  "clause": "6.5.6.3",
+  "equations": [
+    "39",
+    "40",
+    "41",
+    "42"
+  ],
+  "zone_id": "ztc_1",
+  "layout": {
+    "audit_id": "ISO52016_PROC_6_5_6_1_STATE_VECTOR_LAYOUT",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "package_version": "v0.46_hourly_solver_state_vector_and_node_indexing_clause_6_5_6_1",
+    "clause": "6.5.6.1",
+    "equation": "37",
+    "zone_id": "ztc_1",
+    "ordering_rule": "node-major element-node entries followed by the internal air-temperature entry",
+    "node_numbering_rule": "construction-element nodes are numbered from outside to inside",
+    "max_node_count": 3,
+    "element_count": 2,
+    "element_node_unknown_count": 5,
+    "state_vector_length": 6,
+    "matrix_required_shape": [
+      6,
+      6
+    ],
+    "internal_air_temperature_index": 5,
+    "entries": [
+      {
+        "index": 0,
+        "variable_kind": "element_node",
+        "zone_id": "ztc_1",
+        "element_id": "wall_1",
+        "node_number": 1,
+        "standard_symbol": "theta_pl1_wall_1_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "node-major order: node number pli increases outside-to-inside; element order is caller order; internal air temperature is appended last"
+      },
+      {
+        "index": 1,
+        "variable_kind": "element_node",
+        "zone_id": "ztc_1",
+        "element_id": "window_1",
+        "node_number": 1,
+        "standard_symbol": "theta_pl1_window_1_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "node-major order: node number pli increases outside-to-inside; element order is caller order; internal air temperature is appended last"
+      },
+      {
+        "index": 2,
+        "variable_kind": "element_node",
+        "zone_id": "ztc_1",
+        "element_id": "wall_1",
+        "node_number": 2,
+        "standard_symbol": "theta_pl2_wall_1_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "node-major order: node number pli increases outside-to-inside; element order is caller order; internal air temperature is appended last"
+      },
+      {
+        "index": 3,
+        "variable_kind": "element_node",
+        "zone_id": "ztc_1",
+        "element_id": "window_1",
+        "node_number": 2,
+        "standard_symbol": "theta_pl2_window_1_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "node-major order: node number pli increases outside-to-inside; element order is caller order; internal air temperature is appended last"
+      },
+      {
+        "index": 4,
+        "variable_kind": "element_node",
+        "zone_id": "ztc_1",
+        "element_id": "wall_1",
+        "node_number": 3,
+        "standard_symbol": "theta_pl3_wall_1_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "node-major order: node number pli increases outside-to-inside; element order is caller order; internal air temperature is appended last"
+      },
+      {
+        "index": 5,
+        "variable_kind": "internal_air_temperature",
+        "zone_id": "ztc_1",
+        "element_id": null,
+        "node_number": null,
+        "standard_symbol": "theta_int_a_ztc_1_t",
+        "unit": "°C",
+        "ordering_note": "Equation (37) appends the internal air-temperature unknown after all element-node temperatures"
+      }
+    ],
+    "release_gate": "indexing_only_no_matrix_a_or_vector_b_assembly_no_hourly_solution"
+  },
+  "row_specs": [
+    {
+      "row_id": "element_external_surface_wall_1_eq41",
+      "row_index": 0,
+      "equation_reference": "41",
+      "row_kind": "element_external_surface",
+      "coefficient_by_index": {
+        "0": 29.27777777777778,
+        "2": -1.5
+      },
+      "rhs_value": 84.77777777777777,
+      "notes": "Equation (41) external surface-node row coefficients derived per unit area from explicit external boundary, absorbed solar, sky-radiation, capacity, and adjacent-node conductance inputs, then mapped to the Equation (37) state-vector layout."
+    },
+    {
+      "row_id": "element_inside_node_wall_1_node_2_eq40",
+      "row_index": 2,
+      "equation_reference": "40",
+      "row_kind": "element_internal_node",
+      "coefficient_by_index": {
+        "0": -1.5,
+        "2": 9.055555555555555,
+        "4": -2.0
+      },
+      "rhs_value": 100.0,
+      "notes": "Equation (40) inside construction-node row coefficients derived per unit area from explicit node capacity, time step, and neighbouring-node conductances, then mapped to the Equation (37) state-vector layout."
+    },
+    {
+      "row_id": "element_internal_surface_wall_1_eq39",
+      "row_index": 4,
+      "equation_reference": "39",
+      "row_kind": "element_internal_surface",
+      "coefficient_by_index": {
+        "2": -2.0,
+        "4": 8.11111111111111,
+        "5": -2.5,
+        "3": -0.8333333333333333
+      },
+      "rhs_value": 64.55555555555556,
+      "notes": "Equation (39) internal-surface row coefficients derived per unit area from explicit inputs and mapped to the Equation (37) state-vector layout; duplicate self-radiative coefficients are combined in the global row."
+    },
+    {
+      "row_id": "element_external_surface_window_1_eq41",
+      "row_index": 1,
+      "equation_reference": "41",
+      "row_kind": "element_external_surface",
+      "coefficient_by_index": {
+        "1": 28.07777777777778,
+        "3": -2.8
+      },
+      "rhs_value": -0.7777777777777786,
+      "notes": "Equation (41) external surface-node row coefficients derived per unit area from explicit external boundary, absorbed solar, sky-radiation, capacity, and adjacent-node conductance inputs, then mapped to the Equation (37) state-vector layout."
+    },
+    {
+      "row_id": "element_internal_surface_window_1_eq39",
+      "row_index": 3,
+      "equation_reference": "39",
+      "row_kind": "element_internal_surface",
+      "coefficient_by_index": {
+        "1": -2.8,
+        "3": 9.744444444444444,
+        "5": -2.5,
+        "4": -4.166666666666667
+      },
+      "rhs_value": 14.277777777777779,
+      "notes": "Equation (39) internal-surface row coefficients derived per unit area from explicit inputs and mapped to the Equation (37) state-vector layout; duplicate self-radiative coefficients are combined in the global row."
+    }
+  ],
+  "row_count": 5,
+  "equation_reference_counts": {
+    "39": 2,
+    "40": 1,
+    "41": 2,
+    "42": 0
+  },
+  "matrix_assembly": {
+    "audit_id": "ISO52016_PROC_6_5_6_2_6_5_6_3_EMPTY_MATRIX",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "package_version": "v0.47_hourly_solver_matrix_assembly_scaffold_clause_6_5_6_2_6_5_6_3",
+    "clause": "6.5.6.2/6.5.6.3",
+    "equation": "37 scaffold using row placeholders for Equations 38 to 42",
+    "matrix_size": 6,
+    "matrix_a": [
+      [
+        29.27777777777778,
+        0.0,
+        -1.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        28.07777777777778,
+        0.0,
+        -2.8,
+        0.0,
+        0.0
+      ],
+      [
+        -1.5,
+        0.0,
+        9.055555555555555,
+        0.0,
+        -2.0,
+        0.0
+      ],
+      [
+        0.0,
+        -2.8,
+        0.0,
+        9.744444444444444,
+        -4.166666666666667,
+        -2.5
+      ],
+      [
+        0.0,
+        0.0,
+        -2.0,
+        -0.8333333333333333,
+        8.11111111111111,
+        -2.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "vector_b": [
+      84.77777777777777,
+      -0.7777777777777786,
+      100.0,
+      14.277777777777779,
+      64.55555555555556,
+      0.0
+    ],
+    "inserted_rows": [
+      {
+        "row_id": "element_external_surface_wall_1_eq41",
+        "row_index": 0,
+        "equation_reference": "41",
+        "row_kind": "element_external_surface",
+        "coefficient_by_index": {
+          "0": 29.27777777777778,
+          "2": -1.5
+        },
+        "rhs_value": 84.77777777777777,
+        "notes": "Equation (41) external surface-node row coefficients derived per unit area from explicit external boundary, absorbed solar, sky-radiation, capacity, and adjacent-node conductance inputs, then mapped to the Equation (37) state-vector layout."
+      },
+      {
+        "row_id": "element_inside_node_wall_1_node_2_eq40",
+        "row_index": 2,
+        "equation_reference": "40",
+        "row_kind": "element_internal_node",
+        "coefficient_by_index": {
+          "0": -1.5,
+          "2": 9.055555555555555,
+          "4": -2.0
+        },
+        "rhs_value": 100.0,
+        "notes": "Equation (40) inside construction-node row coefficients derived per unit area from explicit node capacity, time step, and neighbouring-node conductances, then mapped to the Equation (37) state-vector layout."
+      },
+      {
+        "row_id": "element_internal_surface_wall_1_eq39",
+        "row_index": 4,
+        "equation_reference": "39",
+        "row_kind": "element_internal_surface",
+        "coefficient_by_index": {
+          "2": -2.0,
+          "4": 8.11111111111111,
+          "5": -2.5,
+          "3": -0.8333333333333333
+        },
+        "rhs_value": 64.55555555555556,
+        "notes": "Equation (39) internal-surface row coefficients derived per unit area from explicit inputs and mapped to the Equation (37) state-vector layout; duplicate self-radiative coefficients are combined in the global row."
+      },
+      {
+        "row_id": "element_external_surface_window_1_eq41",
+        "row_index": 1,
+        "equation_reference": "41",
+        "row_kind": "element_external_surface",
+        "coefficient_by_index": {
+          "1": 28.07777777777778,
+          "3": -2.8
+        },
+        "rhs_value": -0.7777777777777786,
+        "notes": "Equation (41) external surface-node row coefficients derived per unit area from explicit external boundary, absorbed solar, sky-radiation, capacity, and adjacent-node conductance inputs, then mapped to the Equation (37) state-vector layout."
+      },
+      {
+        "row_id": "element_internal_surface_window_1_eq39",
+        "row_index": 3,
+        "equation_reference": "39",
+        "row_kind": "element_internal_surface",
+        "coefficient_by_index": {
+          "1": -2.8,
+          "3": 9.744444444444444,
+          "5": -2.5,
+          "4": -4.166666666666667
+        },
+        "rhs_value": 14.277777777777779,
+        "notes": "Equation (39) internal-surface row coefficients derived per unit area from explicit inputs and mapped to the Equation (37) state-vector layout; duplicate self-radiative coefficients are combined in the global row."
+      }
+    ],
+    "release_gate": "complete_element_rows_only_no_zone_air_row_no_matrix_solution_no_clause_7_2_verification",
+    "inserted_row_count": 5,
+    "missing_row_indices": [
+      5
+    ],
+    "complete_square_system_rows_inserted": false,
+    "matrix_scaffold_validation": {
+      "valid": true,
+      "matrix_size": 6,
+      "inserted_row_count": 5,
+      "missing_row_indices": [
+        5
+      ],
+      "complete_square_system_rows_inserted": false,
+      "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+      "errors": []
+    },
+    "complete_element_row_set_status": {
+      "valid": true,
+      "element_node_row_count_required": 5,
+      "element_node_row_count_inserted": 5,
+      "missing_element_node_indices": [],
+      "non_element_row_indices": [],
+      "internal_air_row_indices_not_part_of_element_row_set": [
+        5
+      ],
+      "equation_references_present": [
+        "39",
+        "40",
+        "41"
+      ],
+      "invalid_equation_references": [],
+      "complete_element_row_set": true,
+      "complete_hourly_solver": false,
+      "release_gate": "complete_element_rows_only_zone_air_row_and_solver_still_required"
+    }
+  },
+  "complete_element_row_set_status": {
+    "valid": true,
+    "element_node_row_count_required": 5,
+    "element_node_row_count_inserted": 5,
+    "missing_element_node_indices": [],
+    "non_element_row_indices": [],
+    "internal_air_row_indices_not_part_of_element_row_set": [
+      5
+    ],
+    "equation_references_present": [
+      "39",
+      "40",
+      "41"
+    ],
+    "invalid_equation_references": [],
+    "complete_element_row_set": true,
+    "complete_hourly_solver": false,
+    "release_gate": "complete_element_rows_only_zone_air_row_and_solver_still_required"
+  },
+  "residuals": [
+    {
+      "row_id": "element_external_surface_wall_1_eq41",
+      "row_index": 0,
+      "equation_reference": "41",
+      "row_kind": "element_external_surface",
+      "lhs_value": 119.38888888888889,
+      "rhs_value": 84.77777777777777,
+      "residual_lhs_minus_rhs": 34.611111111111114
+    },
+    {
+      "row_id": "element_inside_node_wall_1_node_2_eq40",
+      "row_index": 2,
+      "equation_reference": "40",
+      "row_kind": "element_internal_node",
+      "lhs_value": 115.5,
+      "rhs_value": 100.0,
+      "residual_lhs_minus_rhs": 15.5
+    },
+    {
+      "row_id": "element_internal_surface_wall_1_eq39",
+      "row_index": 4,
+      "equation_reference": "39",
+      "row_kind": "element_internal_surface",
+      "lhs_value": 57.8888888888889,
+      "rhs_value": 64.55555555555556,
+      "residual_lhs_minus_rhs": -6.666666666666657
+    },
+    {
+      "row_id": "element_external_surface_window_1_eq41",
+      "row_index": 1,
+      "equation_reference": "41",
+      "row_kind": "element_external_surface",
+      "lhs_value": 115.26666666666668,
+      "rhs_value": -0.7777777777777786,
+      "residual_lhs_minus_rhs": 116.04444444444445
+    },
+    {
+      "row_id": "element_internal_surface_window_1_eq39",
+      "row_index": 3,
+      "equation_reference": "39",
+      "row_kind": "element_internal_surface",
+      "lhs_value": 32.51111111111109,
+      "rhs_value": 14.277777777777779,
+      "residual_lhs_minus_rhs": 18.233333333333313
+    }
+  ],
+  "status": "complete_element_row_set_assembled_no_zone_air_row_no_equation_37_solution_no_clause_7_2_verification",
+  "release_gate": "zone_air_row_full_matrix_solution_and_verification_still_required"
+}

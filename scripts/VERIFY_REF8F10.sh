@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+W=$(realpath -m "${1:?output directory}"); F8=$(realpath "${2:?REF8F8_Audit.zip}"); mkdir -p "$W/full"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1
+P=tools/IVANCALC.Eaw.H5056.Phase510FinalRecertification; G=tools/IVANCALC.Eaw.Grasshopper.REF7E.Validation; C=tools/IVANCALC.Eaw.H5050.ExecutionCensusValidation
+build(){ dotnet build "$1" -c Release -m:3 -nr:false -p:UseGrasshopperStubs=true -p:RestoreConfigFile="$PWD/scripts/E5B1_NuGet.config" -p:UseAppHost=false > "$2" 2>&1; }
+dll(){ find "$1/bin" -name "$(basename "$1").dll" -print -quit; }
+build "$P" "$W/build.log"
+dotnet "$(dll "$P")" "$PWD" --ref8f10-receipt-tests > "$W/test.log" 2>&1
+grep -Fx 'REF8F10 checks 925/925' "$W/test.log"
+for pair in 'service --ref8f8-service-tests' 'thermal --ref8f7-balance-tests' 'rating --ref8f6-rating-tests' 'stored --ref8f5-stored-tests --require-storage-guard' 't6 --ref8f4-boundary-tests'; do set -- $pair; name=$1; shift; dotnet "$(dll "$P")" "$PWD" "$@" > "$W/$name-regression.log" 2>&1; done
+run(){ local mode=$1 want=$2 prog=$3;shift 3;local rc=0;mkdir -p "$W/full/$mode";dotnet "$(dll "$prog")" "$PWD" "$W/full/$mode" "$@" > "$W/full/$mode.log" 2>&1 || rc=$?; echo "$rc" > "$W/full/$mode.exit";test "$rc" = "$want"; }
+run default_final 2 "$P"
+run canonical_final 2 "$P" --ref6i-canonical-candidate
+run unified 2 "$P" --ref7d-unified
+build "$C" "$W/full/IVANCALC.Eaw.H5050.ExecutionCensusValidation-build.log"
+run census 1 "$C"
+build "$G" "$W/full/IVANCALC.Eaw.Grasshopper.REF7E.Validation-build.log"
+run gh 2 "$G" --ref7d-unified
+python validation/REF8F10/analyze.py "$W" "$F8" "$PWD" > "$W/analysis.log"

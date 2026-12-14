@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Epb.Iso10077</AssemblyName>
+    <RootNamespace>IVANCALC.Epb.Iso10077</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+  </ItemGroup>
+</Project>

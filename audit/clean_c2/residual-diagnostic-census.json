@@ -1,0 +1,272 @@
+{
+  "scope": "Direct literal factory calls matching extended prefix pattern; not a census of other factories, dynamic codes or UI strings",
+  "distinct": 51,
+  "occurrences": 53,
+  "rows": [
+    {
+      "wireCode": "EAW-STAGEC-MODEL-MIGRATION-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 190
+    },
+    {
+      "wireCode": "EAW-STAGEC-MODEL-MIGRATION-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 279
+    },
+    {
+      "wireCode": "EAW-STAGEC-MODEL-AT-ACCEPTED",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 449
+    },
+    {
+      "wireCode": "EAW-STAGEC-EPW-READINESS",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 508
+    },
+    {
+      "wireCode": "EAW-STAGEC-MODEL-HOURLY-ACCEPTED",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 515
+    },
+    {
+      "wireCode": "EAW-STAGEC-ZONE-CAPACITY",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+      "line": 520
+    },
+    {
+      "wireCode": "EAW-STAGED-H-010",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+      "line": 89
+    },
+    {
+      "wireCode": "EAW-STAGED-H-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+      "line": 92
+    },
+    {
+      "wireCode": "EAW-STAGED-DHW-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+      "line": 133
+    },
+    {
+      "wireCode": "EAW-STAGED-CGEN-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+      "line": 188
+    },
+    {
+      "wireCode": "EAW-STAGED-CGEN-101",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+      "line": 192
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-105",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 136
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-106",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 140
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-107",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 155
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-014",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 160
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-013",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 167
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-104",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 238
+    },
+    {
+      "wireCode": "EAW-STAGED-PV-012",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+      "line": 243
+    },
+    {
+      "wireCode": "EAW-STAGED-SYS-021",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/Systems/SystemsComponent.cs",
+      "line": 104
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 48
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-NONAT-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 98
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-MIXED-USE-103",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 116
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 158
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 222
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-002",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 229
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-021",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 343
+    },
+    {
+      "wireCode": "EAW-STAGED-RESOLVE-110",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+      "line": 396
+    },
+    {
+      "wireCode": "EAW-STAGEG-CANON-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs",
+      "line": 465
+    },
+    {
+      "wireCode": "EAW-STAGEG-CANON-090",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs",
+      "line": 473
+    },
+    {
+      "wireCode": "EAW-STAGEG-H505X-AUTH-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs",
+      "line": 483
+    },
+    {
+      "wireCode": "EAW-STAGEG-H505X-AUTH-090",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs",
+      "line": 489
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 217
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-002",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 221
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-003",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 226
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-004",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 230
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-005",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 237
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-006",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 245
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-007",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 262
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-008",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 289
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 393
+    },
+    {
+      "wireCode": "EAW-STAGED-H5056-011",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 401
+    },
+    {
+      "wireCode": "EAW-STAGED-MIXED-PV-LEGAL-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 1307
+    },
+    {
+      "wireCode": "EAW-STAGED-MIXED-BAT-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 1311
+    },
+    {
+      "wireCode": "EAW-STAGED-MIXED-ST-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 1315
+    },
+    {
+      "wireCode": "EAW-STAGED-MIXED-CHP-001",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 1319
+    },
+    {
+      "wireCode": "EAW-STAGED-ST-431",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+      "line": 1357
+    },
+    {
+      "wireCode": "EAW-STAGEC-AT-HEATING-110",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/At2025AuthoringRuntime.cs",
+      "line": 89
+    },
+    {
+      "wireCode": "EAW-STAGEC-AT-ORIENTATION-150",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/At2025AuthoringRuntime.cs",
+      "line": 185
+    },
+    {
+      "wireCode": "EAW-STAGEC-AT-PROFILE-OVERRIDE-130",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/At2025AuthoringRuntime.cs",
+      "line": 344
+    },
+    {
+      "wireCode": "EAW-STAGEH-BRIDGE-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs",
+      "line": 141
+    },
+    {
+      "wireCode": "EAW-STAGEH-CLIMATE-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs",
+      "line": 144
+    },
+    {
+      "wireCode": "EAW-STAGEH-CONTEXT-100",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs",
+      "line": 147
+    },
+    {
+      "wireCode": "EAW-STAGEH-ORIENTATION-150",
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs",
+      "line": 251
+    }
+  ]
+}

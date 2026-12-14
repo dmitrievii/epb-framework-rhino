@@ -1,0 +1,191 @@
+[
+  [
+    "Clause/Annex",
+    "Title",
+    "Audit content",
+    "Code consequence",
+    "Audit action"
+  ],
+  [
+    "1",
+    "Scope",
+    "Defines assessed quantities, methods, calculation intervals, zones, sensible-only restriction, application limits.",
+    "Scope boundary",
+    "Read and classify every included/excluded output before coding"
+  ],
+  [
+    "2",
+    "Normative references",
+    "Lists external standards required for properties, climate, systems and certification links.",
+    "Dependency register",
+    "Create external dependency list and do not reimplement external standards silently"
+  ],
+  [
+    "3",
+    "Terms and definitions",
+    "Defines calculation step/period, zones, temperatures, energy need/use, heat transfer, gains, utilization factors.",
+    "Data model",
+    "Create controlled terminology and variable naming rules"
+  ],
+  [
+    "4",
+    "Symbols",
+    "Symbols/subscripts and units.",
+    "Unit dictionary",
+    "Create global symbol/units register"
+  ],
+  [
+    "5",
+    "Outline of calculation procedures",
+    "Building/system energy balance, method types, calculation sequence and dynamic/quasi-steady split.",
+    "Architecture",
+    "Create method selection and workflow controller"
+  ],
+  [
+    "6",
+    "Definition of boundaries and zones",
+    "Building boundary, thermal zoning rules, floor area determination.",
+    "Zoning module",
+    "Implement zone/area preprocessing and national-choice hooks"
+  ],
+  [
+    "7",
+    "Building energy need for space heating/cooling",
+    "Main energy need equations; monthly/seasonal/simple hourly/detailed simulation route.",
+    "Energy need core",
+    "Implement method-specific calculation functions"
+  ],
+  [
+    "8",
+    "Heat transfer by transmission",
+    "Transmission heat transfer and coefficients.",
+    "Envelope transmission",
+    "Implement coefficient aggregation and references to ISO 13789/related standards"
+  ],
+  [
+    "9",
+    "Heat transfer by ventilation",
+    "Ventilation heat transfer, airflow elements, heat recovery, pre-heating/pre-cooling, extra ventilation.",
+    "Ventilation",
+    "Implement airflow/temperature adjustment abstractions"
+  ],
+  [
+    "10",
+    "Internal heat gains",
+    "Internal gains from occupants, appliances, systems and recoverable losses.",
+    "Internal gains",
+    "Implement gains schedules and recoverable system loss handling"
+  ],
+  [
+    "11",
+    "Solar heat gains",
+    "Solar gain calculation, collecting areas, shading, sky radiation corrections.",
+    "Solar gains",
+    "Implement transparent/opaque/special solar gain helpers"
+  ],
+  [
+    "12",
+    "Dynamic parameters",
+    "Utilization factors, time constant, dynamic mass parameters, 5R1C mass split.",
+    "Dynamics",
+    "Implement monthly utilization factors and 5R1C dynamic parameters"
+  ],
+  [
+    "13",
+    "Indoor conditions",
+    "Continuous/intermittent/unoccupied modes, setpoints, reduction factors.",
+    "Controls / schedules",
+    "Implement operating mode logic"
+  ],
+  [
+    "14",
+    "Energy use for space heating/cooling",
+    "Annual aggregation, system combinations, system efficiency and ventilation pre-heat/pre-cool energy.",
+    "System interface",
+    "Implement aggregation outputs and connection to system standards"
+  ],
+  [
+    "15",
+    "Report",
+    "Required report structure, inputs and outputs.",
+    "Reporting",
+    "Generate calculation report schema"
+  ],
+  [
+    "Annex A",
+    "Parallel routes in normative references",
+    "Normative references and route options.",
+    "Dependency register",
+    "Mark as normative"
+  ],
+  [
+    "Annex B",
+    "Multi-zone calculation with thermal coupling",
+    "Normative coupled-zone method.",
+    "Multizone",
+    "Implement after single-zone core"
+  ],
+  [
+    "Annex C",
+    "Full set of equations for simple hourly method",
+    "Normative full 5R1C equations.",
+    "5R1C",
+    "Primary implementation target after basic clauses"
+  ],
+  [
+    "Annex D",
+    "Alternative monthly cooling formulation",
+    "Normative alternative cooling formulation.",
+    "Monthly cooling",
+    "Implement as alternative pathway with equivalence tests"
+  ],
+  [
+    "Annex E",
+    "Heat transfer and solar gains of special elements",
+    "Normative special elements: sunspaces, transparent insulation, solar walls.",
+    "Special elements",
+    "Implement after ordinary envelope core"
+  ],
+  [
+    "Annex F",
+    "Climate-related data",
+    "Normative climate-related data handling.",
+    "Climate",
+    "Map to climate input module"
+  ],
+  [
+    "Annex G",
+    "Simplified methods and standard input data",
+    "Informative simplified/default data.",
+    "Defaults",
+    "Never hard-code as normative"
+  ],
+  [
+    "Annex H",
+    "Accuracy of the method",
+    "Informative accuracy discussion.",
+    "Validation",
+    "Use to define limitations"
+  ],
+  [
+    "Annex I",
+    "Explanation and derivation of utilization factors",
+    "Informative derivation and explanations.",
+    "Documentation/tests",
+    "Use to design edge-case tests"
+  ],
+  [
+    "Annex J",
+    "Worked example",
+    "Informative numerical worked example.",
+    "Validation",
+    "Use for benchmark tests"
+  ],
+  [
+    "Annex K",
+    "Flow charts",
+    "Informative flow charts.",
+    "Documentation",
+    "Use for workflow diagrams"
+  ]
+]

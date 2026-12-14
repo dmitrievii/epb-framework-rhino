@@ -1,0 +1,192 @@
+{
+  "source": "ÖNORM B 8110-6-1:2025-10 selected fixed/default tables and text rules",
+  "unconditionedSpaceAirChangePerHour": 0.5,
+  "infiltrationBranches": [
+    {
+      "condition": "n50 > 1.50",
+      "value": 0.11
+    },
+    {
+      "condition": "0.60 <= n50 <= 1.50",
+      "factorTimesN50": 0.07
+    },
+    {
+      "condition": "n50 < 0.60",
+      "value": 0.04
+    }
+  ],
+  "buildingMassClasses": [
+    {
+      "id": "Light",
+      "fBWWhPerCubicMetreKelvin": 10.0
+    },
+    {
+      "id": "Medium",
+      "fBWWhPerCubicMetreKelvin": 20.0
+    },
+    {
+      "id": "Heavy",
+      "fBWWhPerCubicMetreKelvin": 30.0
+    }
+  ],
+  "utilizationParameters": {
+    "aH0": 1.0,
+    "tauH0Hours": 15.0,
+    "aC0": 1.0,
+    "tauC0Hours": 15.0
+  },
+  "externalCoolingDemandSpecialInfiltrationPerHour": 0.15,
+  "shadingActivation": [
+    {
+      "id": "Automatic",
+      "amSc": 0.8
+    },
+    {
+      "id": "PreventiveManual",
+      "amSc": 0.5
+    },
+    {
+      "id": "ManualAtDiscomfort",
+      "amSc": 0.25
+    },
+    {
+      "id": "None",
+      "amSc": 0.0
+    }
+  ],
+  "residentialHeatRecovery": [
+    {
+      "type": "CounterflowNoMoisture",
+      "eta5": 0.75,
+      "etaX": null
+    },
+    {
+      "type": "CounterflowWithMoisture",
+      "eta5": 0.65,
+      "etaX": 0.5
+    },
+    {
+      "type": "RotaryNoSorption",
+      "eta5": 0.65,
+      "etaX": null
+    },
+    {
+      "type": "RotaryWithSorption",
+      "eta5": 0.55,
+      "etaX": 0.65
+    },
+    {
+      "type": "Crossflow",
+      "eta5": 0.55,
+      "etaX": null
+    },
+    {
+      "type": "Other",
+      "eta5": 0.45,
+      "etaX": null
+    }
+  ],
+  "groundHeatExchangerResidential": [
+    {
+      "type": "QualifiedAirOrBrine",
+      "etaHeating": 0.15
+    },
+    {
+      "type": "UnknownAirOrBrine",
+      "etaHeating": 0.1
+    },
+    {
+      "type": "None",
+      "etaHeating": 0.0
+    }
+  ],
+  "groundHeatExchangerNonResidential": [
+    {
+      "type": "QualifiedAirOrBrine",
+      "etaHeating": 0.15,
+      "etaCooling": -0.15
+    },
+    {
+      "type": "UnknownAirOrBrine",
+      "etaHeating": 0.1,
+      "etaCooling": -0.1
+    },
+    {
+      "type": "None",
+      "etaHeating": 0.0,
+      "etaCooling": 0.0
+    }
+  ],
+  "linearThermalBridgeDefaults": [
+    {
+      "construction": "Parapet_or_knee_wall/top_floor_ceiling",
+      "psi": 0.6
+    },
+    {
+      "construction": "External_wall/intermediate_floor",
+      "psi": 0.5
+    },
+    {
+      "construction": "External_wall/balcony_slab",
+      "psi": 0.7
+    },
+    {
+      "construction": "Window_head",
+      "psi": 0.4
+    },
+    {
+      "construction": "Window_reveal",
+      "psi": 0.3
+    },
+    {
+      "construction": "Window_sill",
+      "psi": 0.25
+    },
+    {
+      "construction": "Shear_wall_end",
+      "psi": 0.0
+    },
+    {
+      "construction": "Shear_wall_intermediate",
+      "psi": 0.3
+    },
+    {
+      "construction": "Passage_wall_supporting_external_wall",
+      "psi": 0.1
+    },
+    {
+      "construction": "Passage_wall_supporting_internal_wall",
+      "psi": 0.5
+    },
+    {
+      "construction": "External_edge_beam",
+      "psi": 0.0
+    },
+    {
+      "construction": "Internal_hidden_beam",
+      "psi": 0.0
+    },
+    {
+      "construction": "Internal_beam_height_under_300mm",
+      "psi": 0.3
+    },
+    {
+      "construction": "Internal_beam_height_300_to_600mm",
+      "psi": 0.35
+    },
+    {
+      "construction": "Internal_beam_height_over_600mm",
+      "psi": 0.4
+    }
+  ],
+  "pointThermalBridgeDefaults": [
+    {
+      "construction": "External_edge_column_perimeter_le_1_2m",
+      "chi": 0.1
+    },
+    {
+      "construction": "External_edge_column_perimeter_gt_1_2m",
+      "chi": 0.2
+    }
+  ]
+}

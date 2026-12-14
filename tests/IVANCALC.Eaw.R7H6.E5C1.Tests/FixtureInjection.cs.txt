@@ -1,0 +1,56 @@
+// Inserted into the existing D4A fixture after its direct assertions. No modifications to the frozen test source.
+if(Environment.GetEnvironmentVariable("R7H6_E5C1_PROBE")=="1")
+{
+    int cn=0;void C(bool ok,string title){if(!ok)throw new Exception("E5C1 FAIL: "+title);Console.WriteLine("E5C1 PASS "+(++cn)+": "+title);}
+    void Refuse(Action a,string title){try{a();}catch(Exception ex) when(ex is InvalidOperationException or System.Text.Json.JsonException){C(true,title);return;}throw new Exception("E5C1 accepted invalid "+title);}
+    var frozen5=new IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6StaticHydronicAuthoring.Inventory(hp.WaterCapacityKwhM3K,hp.FluidEvidence,hp.Circuits.ToArray(),hp.Terminals.ToArray(),hp.Tanks.ToArray(),hp.Mode);
+    var sys5=d4plan.Systems! with {R7H6StaticHydronic=frozen5};
+    var plan5=d4plan with {Systems=sys5};
+    var da5=new GH_TestDataAccess().WithInput(0,d4climate).WithInput(1,d4building).WithInput(2,d4construction).WithInput(3,plan5).WithInput(5,true);
+    new StageCEpbModelComponent().TestSolve(da5);
+    var m5=((EawModelGoo)da5.Data[0]!).Value with {NativeWP05SharedWallLayersByPairId=d4owners};
+    C(m5.R7H6PhysicalSnapshot is not null&&m5.Systems?.R7H6StaticHydronic is not null,"frozen hydronics reaches EPB Model");
+    var mat5=BI.EawIso52016HourlyMaterializer.Materialize(m5.ResolvedEpbModel!);
+    var z5=mat5.InputsByZoneId.Values.First();var ts5=mat5.PreparedWeatherSamples.Skip(z5.InitializationHours).Select(w=>w.Timestamp).ToArray();
+    var b5=new BR.Boundary(m5.R7H6PhysicalSnapshot!.Fingerprint,"MODEL:E5C1",ts5,[]);
+    var pf5=D4Solve(m5,Native.Route,false);C(pf5.State==Native.Status.PreflightReady&&pf5.PhysicalResult is null&&pf5.ResourceAdmission?.Decision.Choice==IVANCALC.Epb.Core.EvidenceStorageChoice.CompactRam,"disconnected Physical Inputs automatically binds static passport and reports resource decision");
+    var run5=D4Solve(m5,Native.Route,true);C(run5.State==Native.Status.Completed&&run5.ExecutionFingerprint==pf5.ExecutionFingerprint,"preflight and execution fingerprint parity");
+    C(run5.PhysicalResult!.Ledger.Count==24,"exact accepted short calendar");
+    C(run5.PhysicalResult.Thermal.Hours.Zip(d4run.PhysicalResult!.Thermal.Hours).All(x=>x.First.DeliveredHvacWatts.OrderBy(p=>p.Key).SequenceEqual(x.Second.DeliveredHvacWatts.OrderBy(p=>p.Key))),"automatic vs original terminal delivery exact parity");
+    C(run5.PhysicalResult.Ledger.Zip(d4run.PhysicalResult.Ledger).All(x=>x.First.CarrierKwh.OrderBy(p=>p.Key).SequenceEqual(x.Second.CarrierKwh.OrderBy(p=>p.Key))),"automatic vs original carrier ledger exact parity");
+    C(D4Solve(m5,Native.Route,false,b5).State==Native.Status.PreflightReady,"typed reporting-year source admitted");
+    var json5=System.Text.Json.JsonSerializer.Serialize(new{b5.SnapshotFingerprint,b5.Evidence,b5.WeatherTimestamps,b5.Dhw});
+    C(D4Solve(m5,Native.Route,false,json5).State==Native.Status.PreflightReady,"GH Panel JSON source admitted");
+    C(D4Solve(m5,Native.Route,true,b5 with {SnapshotFingerprint="stale"}).State==Native.Status.Hold,"stale independent source rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {WeatherTimestamps=ts5.Select((v,h)=>h==0?v.AddHours(1):v).ToArray()}).State==Native.Status.Hold,"shifted independent weather rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {WeatherTimestamps=ts5.Select((v,h)=>h==0?v.ToOffset(v.Offset.Add(TimeSpan.FromHours(1))):v).ToArray()}).State==Native.Status.Hold,"changed local timezone offset rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {Dhw=[new("foreign",Enumerable.Repeat(1d,24).ToArray(),10,40,"MODEL:FIXTURE")]}).State==Native.Status.Hold,"foreign DHW owner rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {HydronicHours=ts5.Select(w=>new Hydro.Hour((w.Hour+1)%24,[1d])).ToArray()}).State==Native.Status.Hold,"misaligned hydronic local hour rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {Supplemental=d4request.Supplemental}).Preflight.Findings.Single().Code=="D4A-009","duplicate shared-wall ownership rejected");
+    C(D4Solve(m5,Native.Route,true,b5 with {Evidence="unknown"}).State==Native.Status.Hold,"unsourced boundary rejected");
+    C(Native.ExecuteResolved(m5,null,true,cancellationToken:new CancellationToken(true)).State==Native.Status.Cancelled,"cancellation yields no result");
+    Refuse(()=>BR.Parse(json5.Replace("\"Dhw\":[]","\"Other\":[]")),"unknown JSON field");
+    Refuse(()=>BR.Parse(json5.Replace("\"Dhw\":[]","\"Dhw\":[],\"Dhw\":[]")),"duplicate JSON field");
+    Refuse(()=>BR.Parse(json5.Replace(",\"Dhw\":[]","")),"missing required DHW roster");
+    C(BR.Replay(Enumerable.Range(0,8784).ToArray(),744,8784).SequenceEqual(Enumerable.Range(8040,744).Concat(Enumerable.Range(0,8784))),"leap-year initialization replay");
+    Refuse(()=>BR.Replay(new[]{1,2},1,3),"incomplete reporting axis");
+    var er5=BR.Estimate(48,9504,2);C(er5.RamBytes==1639858176&&er5.DiskBytes==3279716352&&er5.WorkingBytes==729481216,"exact D6 annual resource estimate reproduction");
+    var er6=BR.Estimate(48,168,8);C(er6.RamBytes==29245440&&er6.WorkingBytes==672120832,"exact D6 eight-surface week estimate reproduction");
+    Refuse(()=>BR.Estimate(0,9504,0),"invalid resource dimension");
+    var output5=Path.Combine(Path.GetTempPath(),"e5c1-"+Guid.NewGuid()+".zip");
+    try{IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6PhysicalExport.Export(run5,m5,output5);using var zip5=System.IO.Compression.ZipFile.OpenRead(output5);C(zip5.GetEntry("resource-admission.json") is not null,"resource receipt exported with accepted evidence");}finally{File.Delete(output5);}
+    var scratch5=Path.Combine(Path.GetTempPath(),"e5c1-disk-"+Guid.NewGuid());Directory.CreateDirectory(scratch5);
+    var res5=BR.Estimate(2,24,0);var disk5=b5 with {Resources=new BR.ResourcePolicy(res5.WorkingBytes+512L*1024*1024,null,scratch5)};
+    var hold5=D4Solve(m5,Native.Route,true,b5 with {Resources=new BR.ResourcePolicy(0,0,scratch5)});
+    C(hold5.State==Native.Status.Hold&&hold5.PhysicalResult is null,"resource caps HOLD without accepted hours");
+    var pd5=D4Solve(m5,Native.Route,false,disk5);
+    C(pd5.State==Native.Status.PreflightReady&&pd5.ResourceAdmission?.Decision.Choice==IVANCALC.Epb.Core.EvidenceStorageChoice.BinaryDisk&&!Directory.EnumerateFileSystemEntries(scratch5).Any(),"disk preflight creates no archive");
+    var rr5=D4Solve(m5,Native.Route,true,b5);
+    var rd5=D4Solve(m5,Native.Route,true,disk5);
+    C(rd5.State==Native.Status.Completed&&rd5.ResourceAdmission?.ActualScratchBytes>0,"automatic disk execution: "+rd5.Summary);
+    C(rd5.AcceptedEvidenceFingerprint==rr5.AcceptedEvidenceFingerprint&&rd5.ExecutionFingerprint==pd5.ExecutionFingerprint,"RAM/disk accepted evidence and preflight fingerprint parity");
+    C(rd5.PhysicalResult!.Ledger.Count==24,"retained disk view remains readable");
+    var zf5=Path.Combine(Path.GetTempPath(),"e5c1-disk-export-"+Guid.NewGuid()+".zip");
+    try{IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6PhysicalExport.Export(rd5,m5,zf5);using var zz5=System.IO.Compression.ZipFile.OpenRead(zf5);C(zz5.GetEntry("resource-admission.json") is not null,"disk evidence export");}finally{File.Delete(zf5);}
+    Console.WriteLine($"E5C1 TARGETED FINAL: {cn}/{cn} PASS");
+}

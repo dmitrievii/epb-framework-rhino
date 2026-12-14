@@ -1,0 +1,20 @@
+{
+  "stage": "WP23_R7F1A_BASIC_UI_COMPLETION",
+  "parent": "WP23_R7E_HF2",
+  "sourceCsFileCount": 676,
+  "sourceCsFingerprintSha256": "2e66b1719527d3142de14be49e386b2aab0f096688eaabfeca056312948caffd",
+  "modifiedParentFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "870108d87ec952313d3c5d899b1f17487a17fbc2c77d9370949a0552f1b70350",
+      "candidateSha256": "8f5ac84be434829f32f8eef05bdb49be7944a3b3da883fcb6b9567954746843f"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+      "parentSha256": "acd2a5eae218ceab7b0121774cff2f98aac296f842208c9158ad86cf51c69cfe",
+      "candidateSha256": "fd092bb838e684ff27e8e89ace65f1a4b0dc826ab9b403543f50f0ee441eac59"
+    }
+  ],
+  "nativeRhino8UiAcceptance": "PENDING",
+  "systemDesigner": "EXCLUDED"
+}

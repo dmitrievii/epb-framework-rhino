@@ -1,0 +1,29 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.4",
+  "title": "Energy need for space heating and cooling - monthly core start",
+  "status": "implemented",
+  "copyright_note": "Only short identifiers, formula summaries and traceability metadata are stored. The standard text is not reproduced.",
+  "implemented_equations": [
+    {"audit_id": "ISO52016_EQ_95", "equation_number": "95", "function": "annual_heating_need_kwh", "summary": "Annual heating need is the sum of twelve monthly heating needs."},
+    {"audit_id": "ISO52016_EQ_96", "equation_number": "96", "function": "monthly_heating_need_no_long_unoccupied_period_kwh", "summary": "Heating zero-need guard for non-positive heating heat-balance ratio with gains."},
+    {"audit_id": "ISO52016_EQ_97", "equation_number": "97", "function": "monthly_heating_need_no_long_unoccupied_period_kwh", "summary": "Heating zero-need guard for heat-balance ratio greater than 2."},
+    {"audit_id": "ISO52016_EQ_98", "equation_number": "98", "function": "monthly_heating_need_no_long_unoccupied_period_kwh", "summary": "Heating need from total heat transfer minus utilized heat gains."},
+    {"audit_id": "ISO52016_EQ_99", "equation_number": "99", "function": "annual_cooling_need_kwh", "summary": "Annual cooling need is the sum of twelve monthly cooling needs."},
+    {"audit_id": "ISO52016_EQ_100", "equation_number": "100", "function": "monthly_cooling_need_no_long_unoccupied_period_kwh", "summary": "Cooling zero-need guard based on reciprocal cooling heat-balance ratio."},
+    {"audit_id": "ISO52016_EQ_101", "equation_number": "101", "function": "monthly_cooling_need_no_long_unoccupied_period_kwh", "summary": "Cooling need from reduced difference between heat gains and utilized heat transfer."},
+    {"audit_id": "ISO52016_EQ_102", "equation_number": "102", "function": "total_heat_transfer_heating_kwh", "summary": "Heating total heat transfer is transmission plus ventilation."},
+    {"audit_id": "ISO52016_EQ_103", "equation_number": "103", "function": "total_heat_transfer_cooling_kwh", "summary": "Cooling total heat transfer is transmission plus ventilation."},
+    {"audit_id": "ISO52016_EQ_104", "equation_number": "104", "function": "total_heat_gains_heating_kwh", "summary": "Heating total heat gains are internal plus solar gains."},
+    {"audit_id": "ISO52016_EQ_105", "equation_number": "105", "function": "total_heat_gains_cooling_kwh", "summary": "Cooling total heat gains are internal plus solar gains."}
+  ],
+  "not_implemented_dependencies": [
+    "Clause 6.6.5 transmission heat transfer",
+    "Clause 6.6.6 ventilation heat transfer",
+    "Clause 6.6.7 internal heat gains",
+    "Clause 6.6.8 solar heat gains",
+    "Clause 6.6.10 utilization factors",
+    "Clause 6.6.11 long unoccupied period and intermittency procedures"
+  ]
+}

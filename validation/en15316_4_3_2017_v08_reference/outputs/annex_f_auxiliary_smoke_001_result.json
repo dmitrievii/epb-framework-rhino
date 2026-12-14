@@ -1,0 +1,11 @@
+{
+  "case_id": "annex_f_auxiliary_smoke_001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "annex_f_smoke_case_pass",
+  "numerical_outputs": {
+    "rated_pump_power_w": 40.0,
+    "annual_auxiliary_electricity_kwh": 97.52
+  },
+  "comments": "Runnable Annex F.3 procedure/Formula (F.1) smoke case; not a source validation benchmark."
+}

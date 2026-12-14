@@ -1,0 +1,26 @@
+{
+  "source": "ISO 52016-1:2017 Clause 6.4.6",
+  "copyright_note": "Short symbolic algorithm metadata only; full standard text is not reproduced.",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_7",
+      "equation_number": "7",
+      "function": "standard_core.residential_spatial_average.heating_setpoint_reduction_spatial_average_c",
+      "description": "Heating set-point reduction for residential single-zone spatial temperature averaging.",
+      "unit": "K"
+    },
+    {
+      "audit_id": "ISO52016_EQ_8",
+      "equation_number": "8",
+      "function": "standard_core.residential_spatial_average.specific_heat_transfer_coefficient_residential_w_m2k",
+      "description": "Specific heat transfer coefficient by transmission and ventilation per useful floor area.",
+      "unit": "W/(m2*K)"
+    }
+  ],
+  "procedures": [
+    "Option A metadata: single zone, no adjustment",
+    "Option B implemented as explicit wrapper without silent defaults",
+    "Cooling set-point statement exposed as no-adjustment helper",
+    "Options C and D remain documented/no automatic zoning solver"
+  ]
+}

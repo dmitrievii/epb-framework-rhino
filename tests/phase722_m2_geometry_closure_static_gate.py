@@ -1,0 +1,27 @@
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+engine=(root/'src/IVANCALC.Eaw.BuildingCreator.Rhino/BuildingCreatorEngine.cs').read_text()
+geom=(root/'src/IVANCALC.Eaw.BuildingCreator.Rhino/GeometryAlgorithms.cs').read_text()
+contracts=(root/'src/IVANCALC.Eaw.BuildingCreator.Core/ModelContracts.cs').read_text()
+checks=[]
+def req(name, ok): checks.append((name,bool(ok)))
+req('BC-01 validation occurs after analytical boundary materialization', engine.index('RefineZoneFloorAreasFromAnalyticalBoundaries') > engine.index('AssignSurfaceDomains(boundaries, request)'))
+req('BC-01 uses downward local role cells', 'x.Role == BoundaryRole.Floor' in engine and 'AnalyticalGeometryClosureMath.HorizontalProjectedArea' in engine)
+req('BC-01 curved path reuses cached runtime cells', 'boundary.Profile.Runtime.Cells' in engine and 'cell.AreaModel2' in engine)
+req('BC-01 planar path projects exact floor-like area by normal Z', 'boundary.GrossFloorLikeAreaM2' in engine and 'boundary.Profile.MeanNormal.Z' in engine)
+req('BC-01 recovered-zero diagnostic exists', 'BC_ZONE_FLOOR_AREA_RECOVERED' in engine)
+req('BC-01 unresolved remains fail-closed', 'BC_ZONE_FLOOR_AREA_INVALID' in engine and 'FloorAreaResolutionMethod = "Unresolved"' in engine)
+req('BC-01 provenance exported on ZoneRecord', all(x in contracts for x in ['FloorAreaResolutionMethod','FloorAreaIsApproximate','FloorAreaSupportCellCount']))
+req('BC-02 manual curved uses analytical masks not CAD cuts', 'OpeningRepresentationKind.CurvedAdaptiveMask' in engine and 'CreateManualCurvedOpeningPatches' in engine)
+req('BC-02 source area propagated to fragments', 'SourceAreaM2 = sourceAreaM2' in engine and 'public double SourceAreaM2' in contracts)
+req('BC-02 exact host ownership invariant', 'BC_OPENING_OWNER_MISMATCH' in engine and 'opening.ZoneId, host.ZoneId' in engine)
+req('BC-02 source fragment uniqueness invariant', 'BC_OPENING_SOURCE_FRAGMENT_DUPLICATE' in engine)
+req('BC-02 authoritative source area cannot be exceeded', 'BC_OPENING_SOURCE_AREA_EXCEEDED' in engine and 'ExceedsAuthoritativeSourceArea' in engine)
+req('BC-02 material source overclaim is fail-closed before conservative cap', 'BC_MANUAL_OPENING_SOURCE_OWNERSHIP_AMBIGUOUS' in engine and 'model remains invalid until ownership is resolved' in engine)
+req('BC-02 role aware wall/roof transparent ownership retained', 'BC_ROOFLIGHT_HOST_INVALID' in engine and 'BC_WINDOW_HOST_INVALID' in engine)
+req('BC-02 floor transparent ownership remains forbidden', 'BC_OPENING_FLOOR_OWNERSHIP' in engine)
+req('BC-02 preview remains non-authoritative', 'Preview must never invalidate a valid analytical model' in engine)
+failed=[n for n,o in checks if not o]
+for n,o in checks: print(('PASS' if o else 'FAIL')+' | '+n)
+if failed: raise SystemExit('M2 GEOMETRY STATIC GATE FAIL: '+', '.join(failed))
+print(f'M2 GEOMETRY STATIC GATE PASS: {len(checks)}/{len(checks)}')

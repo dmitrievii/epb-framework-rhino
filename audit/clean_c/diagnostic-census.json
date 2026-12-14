@@ -1,0 +1,6 @@
+{
+  "scope": "Literal first argument of EawDiagnosticsFactory.Error/Warning/Info matching historical prefix pattern; not exhaustive for dynamically built codes or other factories",
+  "distinct_codes": 258,
+  "occurrences": 276,
+  "action": "Retain until semantic diagnostic and receipt schema migration; distinguish physical terms and provenance"
+}

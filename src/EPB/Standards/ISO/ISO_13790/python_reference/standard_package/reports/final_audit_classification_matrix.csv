@@ -1,0 +1,189 @@
+audit_id,item_type,reference,clause_or_annex,normative_status,code_module,classification,implementation_status,reason
+EQ_1,equation,(1),6 Boundaries and zones,Normative main text,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_2,equation,(2),6 Boundaries and zones,Normative main text,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_3,equation,(3),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_4,equation,(4),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_5,equation,(5),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_6,equation,(6),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_7,equation,(7),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_8,equation,(8),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_9,equation,(9),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_10,equation,(10),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_11,equation,(11),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_12,equation,(12),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_13,equation,(13),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_14,equation,(14),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_15,equation,(15),7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_16,equation,(16),8 Heat transfer by transmission,Normative main text,iso13790.transmission,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_17,equation,(17),8 Heat transfer by transmission,Normative main text,iso13790.transmission,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_18,equation,(18),8 Heat transfer by transmission,Normative main text,iso13790.transmission,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_19,equation,(19),8 Heat transfer by transmission,Normative main text,iso13790.transmission,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_20,equation,(20),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_21,equation,(21),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_22,equation,(22),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_23,equation,(23),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_24,equation,(24),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_25,equation,(25),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_26,equation,(26),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_27,equation,(27),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_28,equation,(28),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_29,equation,(29),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_30,equation,(30),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_31,equation,(31),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_32,equation,(32),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_33,equation,(33),9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_34,equation,(34),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_35,equation,(35),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_36,equation,(36),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_37,equation,(37),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_38,equation,(38),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_39,equation,(39),10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_40,equation,(40),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_41,equation,(41),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_42,equation,(42),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_43,equation,(43),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_44,equation,(44),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_45,equation,(45),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_46,equation,(46),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_47,equation,(47),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_48,equation,(48),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_49,equation,(49),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_50,equation,(50),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_51,equation,(51),11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_52,equation,(52),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_53,equation,(53),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_54,equation,(54),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_55,equation,(55),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_56,equation,(56),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_57,equation,(57),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_58,equation,(58),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_59,equation,(59),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_60,equation,(60),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_61,equation,(61),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_62,equation,(62),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_63,equation,(63),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_64,equation,(64),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_65,equation,(65),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_66,equation,(66),12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_67,equation,(67),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_68,equation,(68),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_69,equation,(69),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_70,equation,(70),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_71,equation,(71),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_72,equation,(72),13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_73,equation,(73),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_74,equation,(74),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_75,equation,(75),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_76,equation,(76),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_77,equation,(77),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_78,equation,(78),14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_B_1,equation,B.1,Annex B Multi-zone calculation with thermal coupling,Normative annex,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_B_2,equation,B.2,Annex B Multi-zone calculation with thermal coupling,Normative annex,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_B_3,equation,B.3,Annex B Multi-zone calculation with thermal coupling,Normative annex,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_B_4,equation,B.4,Annex B Multi-zone calculation with thermal coupling,Normative annex,iso13790.zoning,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_1,equation,C.1,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_2,equation,C.2,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_3,equation,C.3,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_4,equation,C.4,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_5,equation,C.5,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_6,equation,C.6,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_7,equation,C.7,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_8,equation,C.8,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_9,equation,C.9,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_10,equation,C.10,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_11,equation,C.11,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_12,equation,C.12,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_C_13,equation,C.13,Annex C Simple hourly method equation set,Normative annex,iso13790.simple_hourly_5r1c,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_D_1,equation,D.1,Annex D Alternative monthly cooling formulation,Normative annex,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_D_2,equation,D.2,Annex D Alternative monthly cooling formulation,Normative annex,iso13790.energy_need,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_1,equation,E.1,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_2,equation,E.2,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_3,equation,E.3,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_4,equation,E.4,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_5,equation,E.5,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_6,equation,E.6,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_7,equation,E.7,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_8,equation,E.8,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_9,equation,E.9,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_10,equation,E.10,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_11,equation,E.11,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_12,equation,E.12,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_13,equation,E.13,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_14,equation,E.14,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_15,equation,E.15,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_16,equation,E.16,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_17,equation,E.17,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_18,equation,E.18,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_19,equation,E.19,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_20,equation,E.20,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_E_21,equation,E.21,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_1,equation,G.1,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_2,equation,G.2,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_3,equation,G.3,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_4,equation,G.4,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_5,equation,G.5,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_6,equation,G.6,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_G_7,equation,G.7,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_1,equation,I.1,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_2,equation,I.2,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_3,equation,I.3,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_4,equation,I.4,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_5,equation,I.5,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_6,equation,I.6,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_7,equation,I.7,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_8,equation,I.8,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_9,equation,I.9,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_10,equation,I.10,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_11,equation,I.11,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_12,equation,I.12,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_13,equation,I.13,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_14,equation,I.14,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_15,equation,I.15,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_16,equation,I.16,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_17,equation,I.17,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_18,equation,I.18,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_19,equation,I.19,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_20,equation,I.20,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_21,equation,I.21,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_22,equation,I.22,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_23,equation,I.23,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_24,equation,I.24,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_25,equation,I.25,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_26,equation,I.26,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_27,equation,I.27,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+EQ_I_28,equation,I.28,Annex I Utilization factors explanation/derivation,Informative annex,iso13790.utilization_factors,implemented,implemented,Equation row ID is present in IMPLEMENTED_EQUATION_IDS.
+TBL_1,table,1,4 Symbols,Normative main text,docs.audit,no_code_documentation,explicitly_classified_no_code,"Symbols and units table: treated as documentation/symbol dictionary, not executable equation logic."
+TBL_2,table,2,4 Symbols,Normative main text,docs.audit,no_code_documentation,explicitly_classified_no_code,"Subscripts table: treated as documentation/naming convention, not executable equation logic."
+TBL_3,table,3,7 Building energy need for space heating and cooling,Normative main text,iso13790.energy_need,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_4,table,4,8 Heat transfer by transmission,Normative main text,iso13790.transmission,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_5,table,5,9 Heat transfer by ventilation,Normative main text,iso13790.ventilation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_6,table,6,10 Internal heat gains,Normative main text,iso13790.internal_gains,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_7,table,7,11 Solar heat gains,Normative main text,iso13790.solar_gains,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_8,table,8,12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_9,table,9,12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_10,table,10,12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_11,table,11,12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_12,table,12,12 Dynamic parameters,Normative main text,iso13790.dynamic_parameters,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_13,table,13,13 Indoor conditions,Normative main text,iso13790.indoor_conditions,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_14,table,14,14 Energy use for space heating and cooling,Normative main text,iso13790.system_energy_use,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_A_1,table,A.1,Annex A Normative references,Normative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_E_1,table,E.1,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_E_2,table,E.2,Annex E Special elements,Normative annex,iso13790.special_elements,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_1,table,G.1,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_2,table,G.2,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_3,table,G.3,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_4,table,G.4,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_5,table,G.5,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_6,table,G.6,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_7,table,G.7,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_8,table,G.8,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_10,table,G.10,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_9,table,G.9,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_11,table,G.11,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_G_12,table,G.12,Annex G Simplified methods and standard input data,Informative annex,docs.audit,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_H_1,table,H.1,Annex H Accuracy of the method,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_J_1,table,J.1,Annex J Worked example,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_J_2,table,J.2,Annex J Worked example,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_J_3,table,J.3,Annex J Worked example,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_J_4,table,J.4,Annex J Worked example,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.
+TBL_J_5,table,J.5,Annex J Worked example,Informative annex,tests.validation,implemented,implemented_as_python_data_or_validation_reference,Table row ID or alias is present in implemented table/data registries.

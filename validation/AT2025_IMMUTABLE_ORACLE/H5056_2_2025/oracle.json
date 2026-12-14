@@ -1,0 +1,2545 @@
+{
+  "schemaVersion": "1.0",
+  "corpusId": "AT2025-H5056-2-IMMUTABLE-ORACLE",
+  "standard": "ÖNORM H 5056-2:2025-10",
+  "sourcePdfSha256": "cb3719e83c25abe93243addfeb7d680274a3dd4feaddc2b1196c80e3649a67c4",
+  "validationOnly": true,
+  "productionLookupForbidden": true,
+  "resultTables": [
+    {
+      "tableNumber": 5,
+      "page": 16,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            5515.1,
+            4440.63,
+            3916.31,
+            2575.39,
+            1218.33,
+            1153.79,
+            1177.31,
+            1181.98,
+            1172.34,
+            2784.57,
+            4090.82,
+            5155.22
+          ],
+          "annualSpecificHEBKWhM2a": 179.07
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            3178.16,
+            2433.66,
+            1986.06,
+            1180.91,
+            621.79,
+            363.22,
+            369.22,
+            371.13,
+            370.8,
+            1297.52,
+            2178.41,
+            2928.64
+          ],
+          "annualSpecificHEBKWhM2a": 90.0
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            6331.39,
+            5172.04,
+            4736.66,
+            3539.72,
+            2519.67,
+            1608.89,
+            1209.2,
+            1214.76,
+            1996.14,
+            3543.14,
+            4877.4,
+            6144.56
+          ],
+          "annualSpecificHEBKWhM2a": 223.4
+        }
+      ],
+      "sourceTableSha256": "b7ba2ed208e11c5a3eb3c7ad713063fac5a3728b1d927f5066e7e7878a77248e"
+    },
+    {
+      "tableNumber": 6,
+      "page": 16,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 2) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            4024.09,
+            3165.09,
+            2659.79,
+            1610.64,
+            651.78,
+            457.48,
+            472.73,
+            472.73,
+            608.81,
+            1759.72,
+            2834.93,
+            3721.13
+          ],
+          "annualSpecificHEBKWhM2a": 116.87
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            2643.64,
+            1986.33,
+            1579.65,
+            918.95,
+            459.91,
+            286.13,
+            290.93,
+            292.41,
+            292.01,
+            1013.73,
+            1741.0,
+            2415.09
+          ],
+          "annualSpecificHEBKWhM2a": 72.5
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            4722.31,
+            3790.14,
+            3354.1,
+            2377.75,
+            1564.92,
+            698.49,
+            472.73,
+            646.85,
+            1191.06,
+            2368.34,
+            3507.02,
+            4569.65
+          ],
+          "annualSpecificHEBKWhM2a": 152.41
+        }
+      ],
+      "sourceTableSha256": "19fa2859e39308e2f7ad4e4d936905ac1d07ed00a5ab70d1688dc8b61e05d987"
+    },
+    {
+      "tableNumber": 7,
+      "page": 16,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 3) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            2909.28,
+            2281.07,
+            1929.41,
+            1200.91,
+            521.79,
+            504.96,
+            521.79,
+            521.79,
+            504.96,
+            1307.58,
+            2055.11,
+            2690.31
+          ],
+          "annualSpecificHEBKWhM2a": 88.28
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            2540.15,
+            1932.33,
+            1554.64,
+            896.88,
+            438.88,
+            258.35,
+            262.85,
+            264.14,
+            263.46,
+            990.73,
+            1716.39,
+            2334.07
+          ],
+          "annualSpecificHEBKWhM2a": 70.07
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            3419.5,
+            2728.5,
+            2411.01,
+            1725.39,
+            1168.3,
+            773.79,
+            521.79,
+            521.79,
+            892.81,
+            1722.69,
+            2527.06,
+            3309.64
+          ],
+          "annualSpecificHEBKWhM2a": 113.14
+        }
+      ],
+      "sourceTableSha256": "b6f65752074170d6dcc01cd61b7e418acb1b98d0b51625a1d85d9d5aa95df377"
+    },
+    {
+      "tableNumber": 8,
+      "page": 17,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 4) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            4534.38,
+            3355.02,
+            2530.61,
+            1255.18,
+            512.67,
+            383.62,
+            383.14,
+            387.29,
+            451.15,
+            1432.05,
+            2924.38,
+            4137.96
+          ],
+          "annualSpecificHEBKWhM2a": 116.08
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            2929.94,
+            2208.67,
+            1731.09,
+            927.03,
+            348.69,
+            66.64,
+            63.89,
+            65.39,
+            73.98,
+            1036.43,
+            1933.4,
+            2679.35
+          ],
+          "annualSpecificHEBKWhM2a": 73.25
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            5472.01,
+            4186.24,
+            3430.04,
+            2157.95,
+            1188.43,
+            583.95,
+            411.49,
+            486.73,
+            862.21,
+            2167.36,
+            3793.89,
+            5296.54
+          ],
+          "annualSpecificHEBKWhM2a": 156.44
+        }
+      ],
+      "sourceTableSha256": "5ef069da3ba6d9e78065bf599ec0412ed220c5765aa913cd4e3914a7e59cb6fa"
+    },
+    {
+      "tableNumber": 9,
+      "page": 17,
+      "title": "Ergebnisse für die Variante 2 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            4135.86,
+            3134.11,
+            2182.34,
+            1566.59,
+            1218.33,
+            1153.79,
+            1177.31,
+            1181.98,
+            1172.34,
+            1620.73,
+            2757.12,
+            3819.45
+          ],
+          "annualSpecificHEBKWhM2a": 130.83
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            2318.28,
+            1798.19,
+            1499.31,
+            904.56,
+            374.78,
+            352.87,
+            358.81,
+            360.63,
+            360.09,
+            1001.75,
+            1623.19,
+            2143.56
+          ],
+          "annualSpecificHEBKWhM2a": 68.21
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            4850.53,
+            3841.66,
+            3179.05,
+            1667.71,
+            1633.08,
+            1184.69,
+            1209.2,
+            1214.76,
+            1233.61,
+            1709.88,
+            3527.19,
+            4698.15
+          ],
+          "annualSpecificHEBKWhM2a": 155.99
+        }
+      ],
+      "sourceTableSha256": "7803b036277b73370ebad117a67516089674632ae3f6d5d51dc8242e66afa10e"
+    },
+    {
+      "tableNumber": 10,
+      "page": 17,
+      "title": "Ergebnisse für die Variante 2 (Ausstattung 2) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            2836.26,
+            2157.47,
+            1604.51,
+            615.68,
+            472.73,
+            457.48,
+            472.73,
+            472.73,
+            457.48,
+            644.97,
+            1914.21,
+            2616.63
+          ],
+          "annualSpecificHEBKWhM2a": 76.68
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            1899.49,
+            1445.03,
+            1180.18,
+            694.25,
+            298.35,
+            280.99,
+            285.77,
+            287.21,
+            286.68,
+            773.0,
+            1284.33,
+            1740.23
+          ],
+          "annualSpecificHEBKWhM2a": 54.46
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            3320.46,
+            2631.28,
+            2194.07,
+            1283.42,
+            637.98,
+            457.48,
+            472.73,
+            472.73,
+            612.03,
+            1331.62,
+            2410.14,
+            3213.55
+          ],
+          "annualSpecificHEBKWhM2a": 99.15
+        }
+      ],
+      "sourceTableSha256": "9ca70ff037e59451d8efb62353d5ec37f94efa49a8928ebd899c8b8ce4ba0e38"
+    },
+    {
+      "tableNumber": 11,
+      "page": 17,
+      "title": "Ergebnisse für die Variante 2 (Ausstattung 3) mit Referenzklima bzw.",
+      "family": "EFH",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            1796.37,
+            1331.1,
+            827.76,
+            775.54,
+            521.79,
+            504.96,
+            521.79,
+            521.79,
+            504.96,
+            802.11,
+            1146.57,
+            1651.29
+          ],
+          "annualSpecificHEBKWhM2a": 56.8
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            1834.8,
+            1413.16,
+            1160.85,
+            677.17,
+            275.37,
+            259.52,
+            264.05,
+            265.34,
+            264.64,
+            755.18,
+            1265.33,
+            1691.16
+          ],
+          "annualSpecificHEBKWhM2a": 52.74
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            2114.12,
+            1653.35,
+            1314.8,
+            790.32,
+            556.45,
+            504.96,
+            521.79,
+            521.79,
+            504.96,
+            814.64,
+            1502.78,
+            2046.96
+          ],
+          "annualSpecificHEBKWhM2a": 66.91
+        }
+      ],
+      "sourceTableSha256": "eedd0022ccef4bc1ad03c83503ecb9849faaf2c6e8db680e5cd7b01b0b9aa5eb"
+    },
+    {
+      "tableNumber": 21,
+      "page": 36,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            113263.0,
+            89376.16,
+            74386.79,
+            44610.37,
+            21059.12,
+            8592.92,
+            8771.85,
+            8805.49,
+            17747.45,
+            47955.99,
+            77985.05,
+            103809.45
+          ],
+          "annualSpecificHEBKWhM2a": 209.32
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            35725.86,
+            27131.34,
+            21457.53,
+            11497.82,
+            8041.26,
+            7724.75,
+            7948.46,
+            7959.03,
+            7766.72,
+            14014.08,
+            24007.01,
+            32789.58
+          ],
+          "annualSpecificHEBKWhM2a": 69.98
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            135895.7,
+            109213.73,
+            95500.21,
+            66457.28,
+            43359.24,
+            23919.99,
+            16252.57,
+            19445.37,
+            34363.18,
+            66024.23,
+            99264.36,
+            130653.28
+          ],
+          "annualSpecificHEBKWhM2a": 285.39
+        }
+      ],
+      "sourceTableSha256": "84478b9e4278ac71b5e59939ca19daf795be8f12f706c802605074ca2f3f8bef"
+    },
+    {
+      "tableNumber": 22,
+      "page": 37,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 2) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            105224.23,
+            82810.6,
+            68371.38,
+            40231.07,
+            17403.74,
+            4773.52,
+            4896.27,
+            4907.65,
+            14126.42,
+            43175.68,
+            71695.18,
+            96184.8
+          ],
+          "annualSpecificHEBKWhM2a": 188.07
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            29552.26,
+            22353.85,
+            17546.95,
+            9232.17,
+            6360.3,
+            6117.15,
+            6298.62,
+            6305.64,
+            6145.06,
+            11337.82,
+            19686.42,
+            27073.8
+          ],
+          "annualSpecificHEBKWhM2a": 57.06
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            126777.13,
+            101670.33,
+            88442.77,
+            60930.22,
+            38980.83,
+            20359.98,
+            12206.72,
+            15686.22,
+            30440.81,
+            60271.35,
+            91938.54,
+            121736.66
+          ],
+          "annualSpecificHEBKWhM2a": 261.31
+        }
+      ],
+      "sourceTableSha256": "5da20856901dddebcffa272c1d9be112bd71ceba4fd19b0937baf412a2218fb2"
+    },
+    {
+      "tableNumber": 23,
+      "page": 37,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 3) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            142167.94,
+            110284.05,
+            87712.32,
+            46686.11,
+            15603.23,
+            7053.58,
+            7288.7,
+            7288.7,
+            12324.85,
+            51249.26,
+            93700.06,
+            129130.21
+          ],
+          "annualSpecificHEBKWhM2a": 241.29
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            27310.2,
+            19934.86,
+            14377.07,
+            5886.15,
+            2638.65,
+            2361.29,
+            2336.3,
+            2367.63,
+            2513.82,
+            7902.37,
+            16668.87,
+            24573.42
+          ],
+          "annualSpecificHEBKWhM2a": 43.77
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            173512.63,
+            137747.19,
+            116998.86,
+            76877.84,
+            44295.6,
+            19208.17,
+            10876.49,
+            13864.04,
+            32848.33,
+            76203.82,
+            123138.78,
+            166307.96
+          ],
+          "annualSpecificHEBKWhM2a": 336.85
+        }
+      ],
+      "sourceTableSha256": "82f3c67b41ba5d1932fd18f7b2e792d5788638e7d361a591499b020d15bb65f3"
+    },
+    {
+      "tableNumber": 24,
+      "page": 37,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 5) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            162068.15,
+            125584.15,
+            99578.1,
+            52533.54,
+            16829.96,
+            7053.58,
+            7288.7,
+            7288.7,
+            13102.58,
+            57735.25,
+            106483.97,
+            147106.83
+          ],
+          "annualSpecificHEBKWhM2a": 272.59
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            31434.65,
+            23195.12,
+            16850.4,
+            6700.77,
+            2660.77,
+            2382.67,
+            2358.37,
+            2389.71,
+            2535.23,
+            9115.18,
+            19603.91,
+            28436.65
+          ],
+          "annualSpecificHEBKWhM2a": 50.15
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            198037.47,
+            157099.23,
+            133185.61,
+            87179.78,
+            49755.64,
+            21001.47,
+            11405.83,
+            14834.17,
+            36654.11,
+            86371.63,
+            140266.11,
+            189769.82
+          ],
+          "annualSpecificHEBKWhM2a": 382.25
+        }
+      ],
+      "sourceTableSha256": "9d25a90f85b96adf8c3c1a2fbd51fa59368d369af312d139eedb741f2c73187a"
+    },
+    {
+      "tableNumber": 25,
+      "page": 38,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 6) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            96822.14,
+            75552.78,
+            61106.8,
+            34244.34,
+            14023.25,
+            5883.15,
+            6079.25,
+            6079.25,
+            11609.82,
+            37225.45,
+            64829.58,
+            88226.95
+          ],
+          "annualSpecificHEBKWhM2a": 170.37
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            29552.26,
+            22353.85,
+            17546.95,
+            9232.17,
+            6360.3,
+            6117.15,
+            6298.62,
+            6305.64,
+            6145.06,
+            11337.82,
+            19686.42,
+            27073.8
+          ],
+          "annualSpecificHEBKWhM2a": 57.06
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            117474.85,
+            93632.12,
+            80340.11,
+            53949.28,
+            32867.76,
+            16342.33,
+            10553.43,
+            12797.63,
+            25229.47,
+            53531.83,
+            84198.86,
+            112717.41
+          ],
+          "annualSpecificHEBKWhM2a": 235.56
+        }
+      ],
+      "sourceTableSha256": "2457149fb55a0c9211df1882b630ad9f4b1c165fcdd5cae9e36631e3c4704426"
+    },
+    {
+      "tableNumber": 26,
+      "page": 38,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 8) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            110204.96,
+            85999.24,
+            69492.04,
+            39538.03,
+            17557.64,
+            7255.46,
+            7412.55,
+            7439.07,
+            14708.65,
+            42770.27,
+            73690.93,
+            100384.27
+          ],
+          "annualSpecificHEBKWhM2a": 195.77
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            30492.14,
+            22774.03,
+            17650.07,
+            9328.67,
+            6480.25,
+            6230.09,
+            6413.45,
+            6421.06,
+            6260.3,
+            11434.38,
+            19789.81,
+            27768.75
+          ],
+          "annualSpecificHEBKWhM2a": 58.09
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            133730.71,
+            106651.11,
+            91503.04,
+            61361.55,
+            38207.42,
+            20176.16,
+            13441.49,
+            16144.08,
+            29926.9,
+            60808.24,
+            95840.04,
+            128307.37
+          ],
+          "annualSpecificHEBKWhM2a": 270.36
+        }
+      ],
+      "sourceTableSha256": "50b4294278342c490617fee434a04b90968c2a73f1421ea93fcd0f6ab8eca130"
+    },
+    {
+      "tableNumber": 27,
+      "page": 38,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            33611.29,
+            26804.69,
+            22106.91,
+            12185.07,
+            9067.16,
+            8592.92,
+            8771.85,
+            8805.49,
+            8726.5,
+            12641.94,
+            24134.18,
+            31282.96
+          ],
+          "annualSpecificHEBKWhM2a": 70.21
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            26496.98,
+            20689.67,
+            16970.86,
+            10439.22,
+            7970.31,
+            7659.35,
+            7882.81,
+            7892.78,
+            7698.93,
+            10871.79,
+            18478.27,
+            24431.61
+          ],
+          "annualSpecificHEBKWhM2a": 56.88
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            38887.99,
+            31716.93,
+            28155.0,
+            18695.06,
+            12550.49,
+            8815.52,
+            9001.39,
+            9041.46,
+            11951.46,
+            19601.32,
+            29617.96,
+            37662.3
+          ],
+          "annualSpecificHEBKWhM2a": 86.84
+        }
+      ],
+      "sourceTableSha256": "88f3d388f454a0f98518b7123cdbc5b60591c35cc4afa5ac83143c999e14412b"
+    },
+    {
+      "tableNumber": 28,
+      "page": 38,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 2) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            37213.05,
+            28843.06,
+            21566.21,
+            7949.85,
+            4996.23,
+            4773.52,
+            4896.27,
+            4907.65,
+            4818.74,
+            8265.74,
+            24730.3,
+            34118.85
+          ],
+          "annualSpecificHEBKWhM2a": 63.53
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            21843.42,
+            16996.66,
+            13842.41,
+            8391.92,
+            6370.84,
+            6127.32,
+            6309.11,
+            6316.13,
+            6155.25,
+            8743.4,
+            15110.6,
+            20103.89
+          ],
+          "annualSpecificHEBKWhM2a": 46.29
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            44067.38,
+            35347.05,
+            29777.81,
+            17017.23,
+            8169.87,
+            4848.9,
+            4973.95,
+            4987.52,
+            7782.72,
+            18093.23,
+            32065.92,
+            42454.73
+          ],
+          "annualSpecificHEBKWhM2a": 84.76
+        }
+      ],
+      "sourceTableSha256": "de745e6838cdb6965d7845511b312dcaa7d1b6d69356e237042293aaa77ce67c"
+    },
+    {
+      "tableNumber": 29,
+      "page": 39,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 4) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            25697.08,
+            19851.43,
+            16876.36,
+            12957.28,
+            13841.76,
+            13395.25,
+            13841.76,
+            13841.76,
+            13395.25,
+            13409.18,
+            18148.66,
+            23664.45
+          ],
+          "annualSpecificHEBKWhM2a": 67.55
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22492.5,
+            17309.75,
+            13939.96,
+            8487.82,
+            6484.08,
+            6234.26,
+            6418.03,
+            6425.55,
+            6264.14,
+            8842.16,
+            15206.72,
+            20579.09
+          ],
+          "annualSpecificHEBKWhM2a": 47.1
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            31031.54,
+            24213.05,
+            20731.74,
+            15000.6,
+            13434.7,
+            13395.25,
+            13841.76,
+            13841.76,
+            12996.14,
+            15661.07,
+            22267.66,
+            29952.03
+          ],
+          "annualSpecificHEBKWhM2a": 76.88
+        }
+      ],
+      "sourceTableSha256": "a2655664eccb941de09469185b235ff14fdc2c4d71d05bc4f9108112ded48432"
+    },
+    {
+      "tableNumber": 30,
+      "page": 39,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 7) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            19078.51,
+            14972.12,
+            12380.81,
+            10554.39,
+            8835.42,
+            8519.75,
+            8785.62,
+            8791.29,
+            8542.28,
+            10914.22,
+            13631.0,
+            17688.52
+          ],
+          "annualSpecificHEBKWhM2a": 48.46
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            21843.42,
+            16996.66,
+            13842.41,
+            8391.92,
+            6370.84,
+            6127.32,
+            6309.11,
+            6316.13,
+            6155.25,
+            8743.4,
+            15110.6,
+            20103.89
+          ],
+          "annualSpecificHEBKWhM2a": 46.29
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            22655.18,
+            17936.8,
+            15642.73,
+            10830.77,
+            10897.69,
+            8556.52,
+            8823.52,
+            8830.28,
+            8575.26,
+            11189.18,
+            16678.62,
+            21901.23
+          ],
+          "annualSpecificHEBKWhM2a": 55.19
+        }
+      ],
+      "sourceTableSha256": "45676b9b03e150bbb78aedeb3f2823801411b82b77858f5a4fc38efbd7f52570"
+    },
+    {
+      "tableNumber": 31,
+      "page": 39,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 8) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            24014.11,
+            18932.27,
+            15988.56,
+            10081.94,
+            7645.51,
+            7255.46,
+            7412.55,
+            7439.07,
+            7360.85,
+            10492.99,
+            17192.92,
+            22271.15
+          ],
+          "annualSpecificHEBKWhM2a": 53.01
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22492.5,
+            17309.75,
+            13939.96,
+            8487.82,
+            6484.08,
+            6234.26,
+            6418.03,
+            6425.55,
+            6264.14,
+            8842.16,
+            15206.72,
+            20579.09
+          ],
+          "annualSpecificHEBKWhM2a": 47.1
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            28363.56,
+            22630.46,
+            19881.89,
+            13909.31,
+            10360.78,
+            7431.13,
+            7593.59,
+            7625.22,
+            9847.61,
+            14485.15,
+            21048.79,
+            27436.99
+          ],
+          "annualSpecificHEBKWhM2a": 64.73
+        }
+      ],
+      "sourceTableSha256": "c26378909f40ac5288c249000960f03bced825d1219bcbe20eb5f4bb12a8ae0d"
+    },
+    {
+      "tableNumber": 32,
+      "page": 40,
+      "title": "Ergebnisse für die Variante 2.1 (Ausstattung 9) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            13126.89,
+            9843.2,
+            7641.94,
+            5327.34,
+            4268.89,
+            4056.03,
+            4146.82,
+            4160.72,
+            4111.25,
+            5622.64,
+            8624.54,
+            12003.91
+          ],
+          "annualSpecificHEBKWhM2a": 28.16
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            12692.87,
+            9436.34,
+            7256.79,
+            5156.62,
+            4127.52,
+            3969.39,
+            4086.93,
+            4091.55,
+            3987.75,
+            5386.01,
+            8122.25,
+            11508.42
+          ],
+          "annualSpecificHEBKWhM2a": 27.11
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            15987.44,
+            12316.25,
+            10007.31,
+            6603.94,
+            5457.59,
+            4146.45,
+            4240.01,
+            4256.58,
+            5217.14,
+            6920.84,
+            11182.43,
+            15438.55
+          ],
+          "annualSpecificHEBKWhM2a": 34.56
+        }
+      ],
+      "sourceTableSha256": "b78a31461660417680aa3a51b616d28bf60740154f7205ac7523abb3fb31d573"
+    },
+    {
+      "tableNumber": 33,
+      "page": 40,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            32950.57,
+            25691.91,
+            19178.07,
+            13291.16,
+            9067.16,
+            8592.92,
+            8771.85,
+            8805.49,
+            8726.5,
+            13734.86,
+            22664.68,
+            30519.71
+          ],
+          "annualSpecificHEBKWhM2a": 68.6
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            26496.98,
+            20689.67,
+            16970.86,
+            10439.22,
+            7970.31,
+            7659.35,
+            7882.81,
+            7892.78,
+            7698.93,
+            10871.79,
+            18478.27,
+            24431.61
+          ],
+          "annualSpecificHEBKWhM2a": 56.88
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            38448.94,
+            31013.52,
+            26359.96,
+            13854.99,
+            13723.25,
+            8815.52,
+            9001.39,
+            9041.46,
+            10090.14,
+            16182.48,
+            28672.23,
+            37211.71
+          ],
+          "annualSpecificHEBKWhM2a": 82.33
+        }
+      ],
+      "sourceTableSha256": "eb5c2a9c0b55bb3e86a846e02ded2a588e2c8bc2a00d74e8a90d4d1a50ef1f88"
+    },
+    {
+      "tableNumber": 34,
+      "page": 40,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 2) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            36207.9,
+            27038.78,
+            16913.25,
+            9073.12,
+            4996.23,
+            4773.52,
+            4896.27,
+            4907.65,
+            4818.74,
+            9377.07,
+            22274.27,
+            32871.29
+          ],
+          "annualSpecificHEBKWhM2a": 60.5
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            21843.42,
+            16996.66,
+            13842.41,
+            8391.92,
+            6370.84,
+            6127.32,
+            6309.11,
+            6316.13,
+            6155.25,
+            8743.4,
+            15110.6,
+            20103.89
+          ],
+          "annualSpecificHEBKWhM2a": 46.29
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            43703.71,
+            34332.09,
+            26918.28,
+            9435.3,
+            9352.41,
+            4848.9,
+            4973.95,
+            4987.52,
+            6050.2,
+            12629.22,
+            30533.15,
+            42013.61
+          ],
+          "annualSpecificHEBKWhM2a": 78.03
+        }
+      ],
+      "sourceTableSha256": "2d18fee622a1ba8869d01a4b65057fc900f73e292a4b0982623fa46cf18312cc"
+    },
+    {
+      "tableNumber": 35,
+      "page": 40,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 4) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            22738.43,
+            18012.0,
+            15842.67,
+            14041.29,
+            13841.76,
+            13395.25,
+            13841.76,
+            13841.76,
+            13395.25,
+            14510.45,
+            16975.8,
+            21263.68
+          ],
+          "annualSpecificHEBKWhM2a": 65.1
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22492.5,
+            17309.75,
+            13939.96,
+            8487.82,
+            6484.08,
+            6234.26,
+            6418.03,
+            6425.55,
+            6264.14,
+            8842.16,
+            15206.72,
+            20579.09
+          ],
+          "annualSpecificHEBKWhM2a": 47.1
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            26692.49,
+            21213.91,
+            18855.58,
+            14126.55,
+            14560.3,
+            13395.25,
+            13841.76,
+            13841.76,
+            14558.95,
+            15012.09,
+            20055.28,
+            25889.09
+          ],
+          "annualSpecificHEBKWhM2a": 72.01
+        }
+      ],
+      "sourceTableSha256": "bc0945ce7c5aa3c0620beb5d7299ab5f98dda999f3e421138033b35741e90bb7"
+    },
+    {
+      "tableNumber": 36,
+      "page": 42,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 7) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            17557.42,
+            13718.15,
+            12216.1,
+            9773.79,
+            8850.65,
+            8534.43,
+            8800.76,
+            8806.44,
+            8557.0,
+            12119.5,
+            11968.68,
+            16394.66
+          ],
+          "annualSpecificHEBKWhM2a": 46.63
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            21843.42,
+            16996.66,
+            13842.41,
+            8391.92,
+            6370.84,
+            6127.32,
+            6309.11,
+            6316.13,
+            6155.25,
+            8743.4,
+            15110.6,
+            20103.89
+          ],
+          "annualSpecificHEBKWhM2a": 46.29
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            20343.64,
+            16359.85,
+            13915.12,
+            11781.34,
+            10095.38,
+            8571.2,
+            8838.65,
+            8845.43,
+            8589.97,
+            12166.5,
+            15380.96,
+            19764.33
+          ],
+          "annualSpecificHEBKWhM2a": 52.52
+        }
+      ],
+      "sourceTableSha256": "9e7244eb4fe001b30746b178051cb21c3f083038fa668e939daec04acd0b06fe"
+    },
+    {
+      "tableNumber": 37,
+      "page": 42,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 8) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            22482.44,
+            17904.38,
+            14704.84,
+            11179.88,
+            7645.51,
+            7255.46,
+            7412.55,
+            7439.07,
+            7360.85,
+            11555.52,
+            16418.65,
+            21032.38
+          ],
+          "annualSpecificHEBKWhM2a": 51.75
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22492.5,
+            17309.75,
+            13939.96,
+            8487.82,
+            6484.08,
+            6234.26,
+            6418.03,
+            6425.55,
+            6264.14,
+            8842.16,
+            15206.72,
+            20579.09
+          ],
+          "annualSpecificHEBKWhM2a": 47.1
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            25957.76,
+            21049.07,
+            18675.2,
+            11717.93,
+            11527.32,
+            7431.13,
+            7593.59,
+            7625.22,
+            8682.46,
+            13048.86,
+            19861.64,
+            25201.76
+          ],
+          "annualSpecificHEBKWhM2a": 60.58
+        }
+      ],
+      "sourceTableSha256": "c55c1d2e4887297a2a685f553c5ac1feed1ed4d408a064b32d19fe9ab1386ffb"
+    },
+    {
+      "tableNumber": 38,
+      "page": 42,
+      "title": "Ergebnisse für die Variante 2.2 (Ausstattung 9) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            11631.15,
+            8860.49,
+            7548.7,
+            6460.13,
+            4298.66,
+            4084.5,
+            4176.04,
+            4190.0,
+            4139.98,
+            6682.5,
+            8153.75,
+            10766.44
+          ],
+          "annualSpecificHEBKWhM2a": 27.51
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            12692.87,
+            9436.34,
+            7256.79,
+            5156.62,
+            4127.52,
+            3969.39,
+            4086.93,
+            4091.55,
+            3987.75,
+            5386.01,
+            8122.25,
+            11508.42
+          ],
+          "annualSpecificHEBKWhM2a": 27.11
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            13905.96,
+            10763.72,
+            9077.94,
+            6799.36,
+            6663.26,
+            4175.39,
+            4269.71,
+            4286.35,
+            6407.85,
+            7142.84,
+            10016.37,
+            13499.29
+          ],
+          "annualSpecificHEBKWhM2a": 32.94
+        }
+      ],
+      "sourceTableSha256": "f95358c3b660e23d481d7e2263d707a2b357b3fdcc56571a1075d9e855cc707e"
+    },
+    {
+      "tableNumber": 39,
+      "page": 42,
+      "title": "Ergebnisse für die Variante 2.3 (Ausstattung 1) mit Standort (Schladming)",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            31073.48,
+            23117.14,
+            14282.99,
+            13270.65,
+            9067.16,
+            8592.92,
+            8771.85,
+            8805.49,
+            8726.5,
+            13710.85,
+            19381.08,
+            28436.21
+          ],
+          "annualSpecificHEBKWhM2a": 63.59
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            26496.98,
+            20689.67,
+            16970.86,
+            10439.22,
+            7970.31,
+            7659.35,
+            7882.81,
+            7892.78,
+            7698.93,
+            10871.79,
+            18478.27,
+            24431.61
+          ],
+          "annualSpecificHEBKWhM2a": 56.88
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            37144.03,
+            29198.57,
+            22547.66,
+            13761.91,
+            10524.49,
+            8815.52,
+            9001.39,
+            9041.46,
+            10090.14,
+            14128.64,
+            26350.35,
+            35850.18
+          ],
+          "annualSpecificHEBKWhM2a": 76.91
+        }
+      ],
+      "sourceTableSha256": "555b57cd5c2d17d9f527e8631b4bad8b4f1fd20aa64a4fc2848688afb9ab9c33"
+    },
+    {
+      "tableNumber": 40,
+      "page": 43,
+      "title": "Ergebnisse für die Variante 2.3 (Ausstattung 2) mit Standort (Schladming)",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            33573.52,
+            23377.72,
+            9730.14,
+            9071.72,
+            4996.23,
+            4773.52,
+            4896.27,
+            4907.65,
+            4818.74,
+            9372.85,
+            17559.5,
+            29931.81
+          ],
+          "annualSpecificHEBKWhM2a": 53.32
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            21843.42,
+            16996.66,
+            13842.41,
+            8391.92,
+            6370.84,
+            6127.32,
+            6309.11,
+            6316.13,
+            6155.25,
+            8743.4,
+            15110.6,
+            20103.89
+          ],
+          "annualSpecificHEBKWhM2a": 46.29
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            41893.5,
+            31760.98,
+            21437.44,
+            9344.57,
+            6285.12,
+            4848.9,
+            4973.95,
+            4987.52,
+            6050.2,
+            9601.3,
+            27221.01,
+            40117.66
+          ],
+          "annualSpecificHEBKWhM2a": 70.82
+        }
+      ],
+      "sourceTableSha256": "9bd807f5412cea8ab577dc14ec9e48e1028d566869daddad4716f20be6c70b59"
+    },
+    {
+      "tableNumber": 41,
+      "page": 43,
+      "title": "Ergebnisse für die Variante 2.3 (Ausstattung 8) mit Referenzklima bzw.",
+      "family": "MFH",
+      "grossFloorAreaM2": 2944.5858,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            21072.47,
+            16376.64,
+            12069.01,
+            11171.59,
+            7645.51,
+            7255.46,
+            7412.55,
+            7439.07,
+            7360.85,
+            11542.19,
+            14618.07,
+            19627.73
+          ],
+          "annualSpecificHEBKWhM2a": 48.76
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22492.5,
+            17309.75,
+            13939.96,
+            8487.82,
+            6484.08,
+            6234.26,
+            6418.03,
+            6425.55,
+            6264.14,
+            8842.16,
+            15206.72,
+            20579.09
+          ],
+          "annualSpecificHEBKWhM2a": 47.1
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            24432.97,
+            19674.26,
+            16540.48,
+            11582.25,
+            9049.35,
+            7431.13,
+            7593.59,
+            7625.22,
+            8682.46,
+            11890.16,
+            18379.44,
+            23713.72
+          ],
+          "annualSpecificHEBKWhM2a": 56.58
+        }
+      ],
+      "sourceTableSha256": "b15b0de28fc7e4f2d0079a7b5bc1ac5d322601e814649ed0067289b095790839"
+    },
+    {
+      "tableNumber": 43,
+      "page": 46,
+      "title": "Ergebnisse für die Variante 1 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "NWG",
+      "grossFloorAreaM2": 3033.8676,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            95384.22,
+            71051.34,
+            53297.03,
+            24677.81,
+            6642.95,
+            2190.07,
+            2280.26,
+            2283.11,
+            5791.85,
+            30081.64,
+            61641.0,
+            87070.35
+          ],
+          "annualSpecificHEBKWhM2a": 145.82
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            32993.02,
+            21447.7,
+            12795.77,
+            4114.26,
+            2316.98,
+            2197.97,
+            2283.05,
+            2286.91,
+            2213.2,
+            6333.7,
+            19386.83,
+            30325.46
+          ],
+          "annualSpecificHEBKWhM2a": 45.72
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            116267.82,
+            89262.41,
+            72634.3,
+            43991.65,
+            22096.86,
+            8363.2,
+            2299.74,
+            6185.72,
+            16443.72,
+            46439.31,
+            80974.09,
+            112220.19
+          ],
+          "annualSpecificHEBKWhM2a": 203.43
+        }
+      ],
+      "sourceTableSha256": "6c5b3f0a9fb6abbd599b625a1d76775f4862d4594dd2be789735788280e02db6"
+    },
+    {
+      "tableNumber": 44,
+      "page": 46,
+      "title": "Ergebnisse für die Variante 2 (Ausstattung 1) mit Referenzklima bzw.",
+      "family": "NWG",
+      "grossFloorAreaM2": 3033.8676,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            47585.12,
+            33627.96,
+            23186.69,
+            9193.25,
+            2307.76,
+            2192.34,
+            2282.61,
+            2285.47,
+            2203.58,
+            12444.45,
+            29578.0,
+            43514.19
+          ],
+          "annualSpecificHEBKWhM2a": 69.35
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            22355.36,
+            13782.75,
+            7776.44,
+            3567.75,
+            2320.19,
+            2201.03,
+            2286.23,
+            2290.1,
+            2216.27,
+            3987.31,
+            12545.05,
+            20513.63
+          ],
+          "annualSpecificHEBKWhM2a": 31.59
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            58332.95,
+            42932.19,
+            32851.79,
+            17702.33,
+            7781.15,
+            4594.86,
+            2302.15,
+            2305.57,
+            5921.58,
+            20169.53,
+            39350.9,
+            56643.06
+          ],
+          "annualSpecificHEBKWhM2a": 95.88
+        }
+      ],
+      "sourceTableSha256": "ee0ca6263c051c980c8f408d38a324ce0fc2a523961a3e2bc0c581039eca6f17"
+    },
+    {
+      "tableNumber": 46,
+      "page": 49,
+      "title": "Ergebnisse für ein Einfamilienhaus",
+      "family": "EFH_HEAT_PUMP",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            500.44,
+            375.33,
+            331.65,
+            276.61,
+            231.27,
+            223.81,
+            231.27,
+            231.27,
+            223.81,
+            288.49,
+            359.56,
+            463.16
+          ],
+          "annualSpecificHEBKWhM2a": 19.46
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            593.28,
+            448.93,
+            388.55,
+            306.33,
+            285.04,
+            223.81,
+            231.27,
+            231.27,
+            273.05,
+            313.24,
+            424.8,
+            574.37
+          ],
+          "annualSpecificHEBKWhM2a": 22.36
+        }
+      ],
+      "sourceTableSha256": "59d1017c237aae7557f705c9980b5db6307487cea2443f6e97cac93c0ddc780c"
+    },
+    {
+      "tableNumber": 48,
+      "page": 52,
+      "title": "Ergebnisse mit Referenzklima bzw. Standortklima (Schladming)",
+      "family": "EFH_BIVALENT_HP_LOG_BOILER",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            952.91,
+            588.87,
+            348.8,
+            142.14,
+            74.63,
+            64.52,
+            62.5,
+            63.76,
+            70.68,
+            150.1,
+            431.6,
+            772.46
+          ],
+          "annualSpecificHEBKWhM2a": 19.39
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1351.0,
+            910.4,
+            582.99,
+            333.35,
+            147.14,
+            73.67,
+            72.65,
+            73.18,
+            133.09,
+            188.45,
+            734.39,
+            1257.19
+          ],
+          "annualSpecificHEBKWhM2a": 30.51
+        }
+      ],
+      "sourceTableSha256": "cf0c5c4b7723c4d2fa0c1ac5c307507f168174ef59cb232d9088cfb69fe26525"
+    },
+    {
+      "tableNumber": 50,
+      "page": 55,
+      "title": "Ergebnisse mit Referenzklima bzw. Standortklima (Schladming)",
+      "family": "EFH_SOLAR_THERMAL",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            1568.37,
+            1016.58,
+            643.07,
+            391.71,
+            21.26,
+            20.21,
+            21.12,
+            20.49,
+            16.74,
+            439.93,
+            1024.86,
+            1479.35
+          ],
+          "annualSpecificHEBKWhM2a": 34.71
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            2318.28,
+            1798.19,
+            1499.31,
+            904.56,
+            374.78,
+            352.87,
+            358.81,
+            360.63,
+            360.09,
+            1001.75,
+            1623.19,
+            2143.56
+          ],
+          "annualSpecificHEBKWhM2a": 68.21
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1797.35,
+            1206.63,
+            846.09,
+            498.67,
+            401.99,
+            51.38,
+            19.05,
+            19.11,
+            375.9,
+            581.86,
+            1206.86,
+            1803.86
+          ],
+          "annualSpecificHEBKWhM2a": 45.88
+        }
+      ],
+      "sourceTableSha256": "1200c4b568c801a82c6a457711a6b0a240e61847453bd3d4cfdec8a8eaa9a30a"
+    },
+    {
+      "tableNumber": 54,
+      "page": 62,
+      "title": "Ergebnisse für die Variante 1 mit Referenzklima bzw. Standortklima",
+      "family": "EFH_PV",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            870.62,
+            604.83,
+            441.98,
+            304.27,
+            263.89,
+            255.38,
+            263.89,
+            263.89,
+            255.38,
+            323.64,
+            540.06,
+            794.95
+          ],
+          "annualSpecificHEBKWhM2a": 26.99
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1052.37,
+            762.84,
+            589.77,
+            380.62,
+            309.63,
+            255.38,
+            263.89,
+            263.89,
+            288.92,
+            393.43,
+            697.74,
+            1028.12
+          ],
+          "annualSpecificHEBKWhM2a": 32.74
+        }
+      ],
+      "sourceTableSha256": "9414cd016d26a824981142f9ddc9f69294429a348047dbc05f470b3173a803d4"
+    },
+    {
+      "tableNumber": 55,
+      "page": 62,
+      "title": "Ergebnisse für die Variante 2 mit Referenzklima bzw. Standortklima",
+      "family": "EFH_PV",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            870.62,
+            604.83,
+            441.98,
+            304.27,
+            263.89,
+            255.38,
+            263.89,
+            263.89,
+            255.38,
+            323.64,
+            540.06,
+            794.95
+          ],
+          "annualSpecificHEBKWhM2a": 26.99
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1052.37,
+            762.84,
+            589.77,
+            380.62,
+            309.63,
+            255.38,
+            263.89,
+            263.89,
+            288.92,
+            393.43,
+            697.74,
+            1028.12
+          ],
+          "annualSpecificHEBKWhM2a": 32.74
+        }
+      ],
+      "sourceTableSha256": "11b3386365708e4949ce124148ef52e2600cac9ba51a2bae6ac5d9bada417773"
+    },
+    {
+      "tableNumber": 56,
+      "page": 63,
+      "title": "Ergebnisse für die Variante 3 mit Referenzklima bzw. Standortklima",
+      "family": "EFH_PV",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            870.62,
+            604.83,
+            441.98,
+            304.27,
+            263.89,
+            255.38,
+            263.89,
+            263.89,
+            255.38,
+            323.64,
+            540.06,
+            794.95
+          ],
+          "annualSpecificHEBKWhM2a": 26.99
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1052.37,
+            762.84,
+            589.77,
+            380.62,
+            309.63,
+            255.38,
+            263.89,
+            263.89,
+            288.92,
+            393.43,
+            697.74,
+            1028.12
+          ],
+          "annualSpecificHEBKWhM2a": 32.74
+        }
+      ],
+      "sourceTableSha256": "856e951cafd8750eed16dedac7c476139a44ded394a886f50d564b619287764e"
+    },
+    {
+      "tableNumber": 57,
+      "page": 63,
+      "title": "Ergebnisse für die Variante 4 mit Referenzklima bzw. Standortklima",
+      "family": "EFH_PV",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            870.62,
+            604.83,
+            441.98,
+            304.27,
+            263.89,
+            255.38,
+            263.89,
+            263.89,
+            255.38,
+            323.64,
+            540.06,
+            794.95
+          ],
+          "annualSpecificHEBKWhM2a": 26.99
+        },
+        {
+          "fall": 2,
+          "semanticCase": "MAX_REFERENCE",
+          "monthlyHEBKWh": [
+            566.37,
+            381.26,
+            252.72,
+            129.14,
+            73.26,
+            61.63,
+            58.77,
+            60.25,
+            68.88,
+            142.07,
+            304.3,
+            483.3
+          ],
+          "annualSpecificHEBKWhM2a": 13.45
+        },
+        {
+          "fall": 3,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            1052.37,
+            762.84,
+            589.77,
+            380.62,
+            309.63,
+            255.38,
+            263.89,
+            263.89,
+            288.92,
+            393.43,
+            697.74,
+            1028.12
+          ],
+          "annualSpecificHEBKWhM2a": 32.74
+        }
+      ],
+      "sourceTableSha256": "f326ec22a6271e16c885d9a9797868663af3575608e8e0a6cc4b9b753a9c5812"
+    },
+    {
+      "tableNumber": 59,
+      "page": 66,
+      "title": "Ergebnisse für die Variante 2 mit Referenzklima bzw. Standortklima",
+      "family": "EFH_FUEL_CELL",
+      "grossFloorAreaM2": 192.0,
+      "vectors": [
+        {
+          "fall": 1,
+          "semanticCase": "REAL_REFERENCE",
+          "monthlyHEBKWh": [
+            4172.12,
+            3295.57,
+            2798.7,
+            1742.9,
+            539.04,
+            299.21,
+            309.19,
+            309.19,
+            496.93,
+            1896.73,
+            2970.5,
+            3866.97
+          ],
+          "annualSpecificHEBKWhM2a": 118.21
+        },
+        {
+          "fall": 2,
+          "semanticCase": "REAL_SITE",
+          "monthlyHEBKWh": [
+            4874.25,
+            3924.28,
+            3496.53,
+            2511.09,
+            1700.33,
+            589.29,
+            309.19,
+            524.53,
+            1144.23,
+            2505.97,
+            3646.62,
+            4720.42
+          ],
+          "annualSpecificHEBKWhM2a": 155.97
+        }
+      ],
+      "sourceTableSha256": "6e26c77ec716bd25b928319558a884d0a9e5606569d2aa3b46ab43e9529d6eef"
+    }
+  ],
+  "summary": {
+    "numberedTables": 59,
+    "resultTables": 38,
+    "monthlyHEBVectors": 113,
+    "monthlyDisplayCells": 1356,
+    "annualSpecificIndicators": 113,
+    "semanticFallNote": "Fuel-cell Table 59 locally defines Fall 2 as real/site; bivalent and solar prose use inconsistent Fall 4 wording but numeric result rows use Fall 3 for real/site."
+  }
+}

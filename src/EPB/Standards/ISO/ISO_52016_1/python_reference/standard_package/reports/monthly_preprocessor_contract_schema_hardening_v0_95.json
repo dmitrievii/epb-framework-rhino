@@ -1,0 +1,121 @@
+{
+  "audit_id": "v0.95_monthly_preprocessor_contract_schemas_and_facade_stub",
+  "package_version": "v0.95_monthly_preprocessor_contract_schemas_and_facade_stub",
+  "status": "monthly_contract_schemas_and_facade_stub_available_no_numeric_monthly_raw_input_claim",
+  "contract_blocks": [
+    {
+      "contract_block": "monthly_climate_and_solar",
+      "expected_preprocessor": "ISO 52010-1",
+      "target_schema": "schemas/monthly_climate_and_solar.schema.json",
+      "target_code": [
+        "monthly_input_builder.py",
+        "monthly_solar_heat_gains.py",
+        "monthly_transmission.py"
+      ],
+      "required_units": "h, degC, kWh/m2",
+      "sign_convention": "irradiation non-negative; temperatures signed in degC"
+    },
+    {
+      "contract_block": "monthly_use_profile",
+      "expected_preprocessor": "EN 16798-1",
+      "target_schema": "schemas/monthly_use_profile.schema.json",
+      "target_code": [
+        "monthly_ventilation.py",
+        "monthly_internal_gains.py",
+        "monthly_wrapper.py"
+      ],
+      "required_units": "degC, kWh, W/K",
+      "sign_convention": "internal gains positive; heat-transfer terms preserve Clause 6.6 helper signs"
+    },
+    {
+      "contract_block": "monthly_element_thermal_properties",
+      "expected_preprocessor": "ISO 6946 / ISO 13786 / ISO 13789",
+      "target_schema": "schemas/monthly_element_thermal_properties.schema.json",
+      "target_code": [
+        "monthly_transmission.py",
+        "monthly_heat_capacity.py",
+        "monthly_wrapper.py"
+      ],
+      "required_units": "m2, kWh, W/K, J/K",
+      "sign_convention": "transmission terms preserve Clause 6.6 helper signs"
+    },
+    {
+      "contract_block": "monthly_ground_boundary",
+      "expected_preprocessor": "ISO 13370",
+      "target_schema": "schemas/monthly_ground_boundary.schema.json",
+      "target_code": [
+        "monthly_transmission.py",
+        "monthly_wrapper.py"
+      ],
+      "required_units": "W/K",
+      "sign_convention": "aggregate monthly ground coefficients non-negative"
+    },
+    {
+      "contract_block": "monthly_transparent_element_properties",
+      "expected_preprocessor": "ISO 10077 / ISO 52022 / shading preprocessor",
+      "target_schema": "schemas/monthly_transparent_element_properties.schema.json",
+      "target_code": [
+        "monthly_solar_heat_gains.py",
+        "annex_e_windows.py",
+        "annex_f_shading.py"
+      ],
+      "required_units": "kWh, m2, dimensionless g/shading factors",
+      "sign_convention": "solar gains positive by mode"
+    },
+    {
+      "contract_block": "monthly_control",
+      "expected_preprocessor": "project settings / EN 16798-1 operation profile",
+      "target_schema": "schemas/monthly_control.schema.json",
+      "target_code": [
+        "monthly_wrapper.py",
+        "monthly_intermittency.py",
+        "monthly_annual_loop.py"
+      ],
+      "required_units": "h, dimensionless factors, booleans",
+      "sign_convention": "branch selectors explicit; no implicit default long-unoccupied handling"
+    }
+  ],
+  "schema_files": [
+    "schemas/monthly_climate_and_solar.schema.json",
+    "schemas/monthly_control.schema.json",
+    "schemas/monthly_element_thermal_properties.schema.json",
+    "schemas/monthly_ground_boundary.schema.json",
+    "schemas/monthly_solver_input.schema.json",
+    "schemas/monthly_solver_result.schema.json",
+    "schemas/monthly_transparent_element_properties.schema.json",
+    "schemas/monthly_use_profile.schema.json"
+  ],
+  "public_api_objects": [
+    "MonthlyClimateAndSolarContract",
+    "MonthlyUseProfileContract",
+    "MonthlyElementThermalPropertiesContract",
+    "MonthlyGroundBoundaryContract",
+    "MonthlyTransparentElementContract",
+    "MonthlyControlContract",
+    "MonthlySolverInputContract",
+    "MonthlySolverResultContract"
+  ],
+  "claim_gates": {
+    "monthly_contract_schemas_available": true,
+    "monthly_public_api_dataclasses_available": true,
+    "monthly_facade_stub_available": true,
+    "monthly_contract_example_available": true,
+    "monthly_contract_to_helper_binding_claim_allowed": false,
+    "monthly_numeric_execution_claim_allowed": false,
+    "raw_workbook_monthly_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "example_validation": {
+    "status": "monthly_solver_input_contract_structurally_ready_for_facade_stub",
+    "month_count": 12,
+    "zone_id": "ZT1",
+    "numeric_execution_allowed": false,
+    "blocked_reason": "v0.95_facade_stub_does_not_execute_monthly_method"
+  },
+  "next_steps": [
+    "Implement v0.96 monthly preprocessor orchestrator and contract-to-helper binding.",
+    "Implement explicit intermittency and long-unoccupied-period branch selection before allowing numerical monthly facade execution.",
+    "Extract BEST600/BEST940 xlsm raw monthly inputs into monthly contracts and compare generated monthly results to Output_m.",
+    "Keep the v0.88 cached monthly xlsm validation as passed evidence but do not relabel it as raw-input validation."
+  ]
+}

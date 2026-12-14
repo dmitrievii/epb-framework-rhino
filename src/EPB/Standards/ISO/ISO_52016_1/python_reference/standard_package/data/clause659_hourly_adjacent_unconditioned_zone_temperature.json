@@ -1,0 +1,63 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.9",
+  "title": "Temperature of adjacent thermally unconditioned zone",
+  "implemented_audit_ids": [
+    "ISO52016_EQ_58",
+    "ISO52016_EQ_59",
+    "ISO52016_EQ_60",
+    "ISO52016_EQ_58_WEIGHTED_INPUT",
+    "ISO52016_TBL_A_16",
+    "ISO52016_TBL_B_16"
+  ],
+  "implemented_scope": [
+    "Hourly preliminary adjacent thermally unconditioned-zone temperature from previous operative temperature, monthly adjustment factor, outdoor temperature, direct gains and total heat-transfer coefficient.",
+    "Hourly maximum-temperature cap using explicitly supplied c_ztu,h,max coefficient.",
+    "Direct internal plus solar gain summation for the adjacent unconditioned zone.",
+    "Distribution-factor weighted previous operative temperature helper for multiple adjacent conditioned zones."
+  ],
+  "equations": {
+    "58": {
+      "audit_id": "ISO52016_EQ_58",
+      "short_description": "Preliminary hourly temperature of adjacent thermally unconditioned zone including adjustment factor and direct gains.",
+      "status": "implemented"
+    },
+    "59": {
+      "audit_id": "ISO52016_EQ_59",
+      "short_description": "Maximum-value limiter for assumed adjacent unconditioned-zone temperature.",
+      "status": "implemented"
+    },
+    "60": {
+      "audit_id": "ISO52016_EQ_60",
+      "short_description": "Direct internal plus solar gains in the adjacent thermally unconditioned zone.",
+      "status": "implemented"
+    }
+  },
+  "annex_a16_template": {
+    "audit_id": "ISO52016_TBL_A_16",
+    "table_number": "A.16",
+    "parameter": "c_ztu_h_max",
+    "valid_range": "0 to infinity",
+    "status": "implemented_as_data"
+  },
+  "annex_b16_default": {
+    "audit_id": "ISO52016_TBL_B_16",
+    "table_number": "B.16",
+    "application": "all applications",
+    "c_ztu_h_max": 1.0,
+    "status": "implemented_as_data",
+    "note": "Informative default exposed as data. It is not applied silently."
+  },
+  "external_dependencies": [
+    "Clause 6.4.5.4 for b_ztu,m, H_ztu,tot,m and distribution factors",
+    "Clause 6.5.5.3 for previous operative temperature in the conditioned zone",
+    "Annex E.3 for internal and solar gains in the adjacent unconditioned zone",
+    "EPB module M1-13 for outdoor temperature"
+  ],
+  "limitations": [
+    "No full hourly matrix solution is implemented by this helper file.",
+    "Air and operative temperature are not distinguished in the adjacent thermally unconditioned zone, following the clause note.",
+    "National or regional values replacing Table B.16 must be supplied explicitly."
+  ]
+}

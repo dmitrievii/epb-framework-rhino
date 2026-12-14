@@ -1,0 +1,6 @@
+audit_id,table_number,level,name,identifier,description,implementation_note
+ISO52016-3-TBL-021,Table 21,0,Environmentally activated control,CNTRL_PAS,Passive control activated by a specific environmental condition.,Identifier normalized without internal spacing.
+ISO52016-3-TBL-021,Table 21,1,Manual operation with manual control,CNTRL_MAN,"Manual operation requiring effort or force, for example crank or cord.",Lookup data only.
+ISO52016-3-TBL-021,Table 21,2,Motorized operation with manual control,CNTRL_MOT,Motorized operation requiring manual activation; active chromogenic glazing is read as driven by electric power.,Printed source appears as CNTRL_ MOT; normalized to CNTRL_MOT.
+ISO52016-3-TBL-021,Table 21,3,Automated control,CNTRL_AUTO,"Rule-based open- or closed-loop control using one or more input variables, usually with manual override.",Lookup data only.
+ISO52016-3-TBL-021,Table 21,4,Integrated control,CNTRL_INTEGR,"More complex functions, for example predictive algorithms or combined HVAC/lighting control with feedback.",No reference control scenario is specified in ISO 52016-3 for level 4.

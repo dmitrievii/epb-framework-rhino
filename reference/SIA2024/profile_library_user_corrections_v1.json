@@ -1,0 +1,28 @@
+{
+  "schema": "IVANCALC.SIA2024.ProfileLibraryUserCorrections.v1",
+  "status": "UserProvidedCorrection",
+  "corrections": [
+    {
+      "targetKind": "BuildingTemplate",
+      "targetName": "XII Hallenbad",
+      "reason": "User rechecked Hallenbad composition: original supplied Python omits the 5% office share and totals 95%; corrected composition totals 100%.",
+      "originalSourceTotalPercent": 95.0,
+      "replacementComposition": {
+        "3.01 Office (Cellular, Group)": 5.0,
+        "11.03 Swimming Hall": 60.0,
+        "12.01 Circulation Area": 10.0,
+        "12.04 Ancillary Room": 10.0,
+        "12.07 WC": 5.0,
+        "12.08 Changing Room, Shower": 10.0
+      },
+      "userLabels": {
+        "3.01 Office (Cellular, Group)": "Einzel-, Gruppenbüro",
+        "11.03 Swimming Hall": "Schwimmhalle",
+        "12.01 Circulation Area": "Verkehrsfläche",
+        "12.04 Ancillary Room": "Nebenraum",
+        "12.07 WC": "WC",
+        "12.08 Changing Room, Shower": "Garderobe, Dusche"
+      }
+    }
+  ]
+}

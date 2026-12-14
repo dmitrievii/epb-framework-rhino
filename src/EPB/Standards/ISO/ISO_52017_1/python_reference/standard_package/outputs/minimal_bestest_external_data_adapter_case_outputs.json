@@ -1,0 +1,171 @@
+{
+  "case_id": "minimal_bestest_external_data_adapter_case",
+  "model": "bestest_case_template_external_data_adapter_demo",
+  "status": "completed_bestest_case_template_external_data_adapter_demo",
+  "outputs": {
+    "adapter_status": "external_reference_required",
+    "loaded_reference_target_count": 2,
+    "missing_reference_target_ids": [
+      "annual_sensible_heating_load",
+      "annual_sensible_cooling_load"
+    ],
+    "external_reference_file": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/data/bestest_external_reference_template.json",
+    "validation_case": {
+      "validation_case_id": "VAL-52017-BESTEST-TEMPLATE-001",
+      "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+      "external_suite": "BESTEST / ANSI ASHRAE 140",
+      "input_file": null,
+      "targets": [
+        {
+          "target_id": "annual_sensible_heating_load",
+          "quantity_name": "Annual sensible heating load",
+          "unit": "kWh",
+          "calculated_value": null,
+          "reference_value": null,
+          "tolerance_abs": null,
+          "tolerance_rel": null,
+          "source_reference": "external_reference_required",
+          "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here."
+        },
+        {
+          "target_id": "annual_sensible_cooling_load",
+          "quantity_name": "Annual sensible cooling load",
+          "unit": "kWh",
+          "calculated_value": null,
+          "reference_value": null,
+          "tolerance_abs": null,
+          "tolerance_rel": null,
+          "source_reference": "external_reference_required",
+          "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here."
+        }
+      ],
+      "comments": "Template case only. Supply external BESTEST input files, calculated outputs, reference results and tolerances to convert this from external_reference_required to pass/fail comparison."
+    },
+    "validation_result": {
+      "validation_case_id": "VAL-52017-BESTEST-TEMPLATE-001",
+      "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+      "external_suite": "BESTEST / ANSI ASHRAE 140",
+      "input_file": null,
+      "target_results": [
+        {
+          "target_id": "annual_sensible_heating_load",
+          "quantity_name": "Annual sensible heating load",
+          "unit": "kWh",
+          "calculated_value": null,
+          "reference_value": null,
+          "absolute_error": null,
+          "relative_error": null,
+          "tolerance_abs": null,
+          "tolerance_rel": null,
+          "pass_fail": "external_reference_required",
+          "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here. Calculated value is not supplied."
+        },
+        {
+          "target_id": "annual_sensible_cooling_load",
+          "quantity_name": "Annual sensible cooling load",
+          "unit": "kWh",
+          "calculated_value": null,
+          "reference_value": null,
+          "absolute_error": null,
+          "relative_error": null,
+          "tolerance_abs": null,
+          "tolerance_rel": null,
+          "pass_fail": "external_reference_required",
+          "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here. Calculated value is not supplied."
+        }
+      ],
+      "pass_fail": "external_reference_required",
+      "external_reference_required": true,
+      "comments": "Template case only. Supply external BESTEST input files, calculated outputs, reference results and tolerances to convert this from external_reference_required to pass/fail comparison."
+    },
+    "adapter_result": {
+      "validation_case": {
+        "validation_case_id": "VAL-52017-BESTEST-TEMPLATE-001",
+        "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+        "external_suite": "BESTEST / ANSI ASHRAE 140",
+        "input_file": null,
+        "targets": [
+          {
+            "target_id": "annual_sensible_heating_load",
+            "quantity_name": "Annual sensible heating load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "source_reference": "external_reference_required",
+            "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here."
+          },
+          {
+            "target_id": "annual_sensible_cooling_load",
+            "quantity_name": "Annual sensible cooling load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "source_reference": "external_reference_required",
+            "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here."
+          }
+        ],
+        "comments": "Template case only. Supply external BESTEST input files, calculated outputs, reference results and tolerances to convert this from external_reference_required to pass/fail comparison."
+      },
+      "validation_result": {
+        "validation_case_id": "VAL-52017-BESTEST-TEMPLATE-001",
+        "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+        "external_suite": "BESTEST / ANSI ASHRAE 140",
+        "input_file": null,
+        "target_results": [
+          {
+            "target_id": "annual_sensible_heating_load",
+            "quantity_name": "Annual sensible heating load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "absolute_error": null,
+            "relative_error": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "pass_fail": "external_reference_required",
+            "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here. Calculated value is not supplied."
+          },
+          {
+            "target_id": "annual_sensible_cooling_load",
+            "quantity_name": "Annual sensible cooling load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "absolute_error": null,
+            "relative_error": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "pass_fail": "external_reference_required",
+            "comments": "Template target; no reference value is embedded in this package. Supply an authorized external BESTEST reference value and tolerance here. Calculated value is not supplied."
+          }
+        ],
+        "pass_fail": "external_reference_required",
+        "external_reference_required": true,
+        "comments": "Template case only. Supply external BESTEST input files, calculated outputs, reference results and tolerances to convert this from external_reference_required to pass/fail comparison."
+      },
+      "external_reference_file": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/data/bestest_external_reference_template.json",
+      "loaded_reference_target_count": 2,
+      "missing_reference_target_ids": [
+        "annual_sensible_heating_load",
+        "annual_sensible_cooling_load"
+      ],
+      "adapter_status": "external_reference_required",
+      "comments": "External BESTEST reference data loaded from user-supplied file. Missing or incomplete target references remain external_reference_required."
+    },
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_bestest_external_data_adapter_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_bestest_external_data_adapter_case_outputs.json"
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "case_id": "iso52016_3_v1_0_final_audit_validated",
+  "standard": "ISO 52016-3",
+  "standard_version": "2023 / \u00d6NORM EN ISO 52016-3:2024-05-15 identical adoption",
+  "calculation_mode": "detailed_model_convergence_check_demo",
+  "time_step_h": 1,
+  "adaptive_element": {
+    "element_id": "example_adaptive_window_01",
+    "area_m2": 2.4,
+    "declared_model_type": "interface_only"
+  },
+  "core_equations": {
+    "formula_1": {
+      "environmental_parameter_current_x_unit": 25.0,
+      "environmental_parameter_previous_x_unit": 24.0,
+      "environmental_parameter_min_x_unit": 20.0,
+      "environmental_parameter_max_x_unit": 30.0,
+      "property_min_dimensionless": 0.6,
+      "property_max_dimensionless": 0.2,
+      "hysteresis_difference_x_unit": 0.0,
+      "clamp_to_property_range": false
+    },
+    "formula_2": {
+      "solar_irradiance_w_m2": 100.0,
+      "global_luminous_efficacy_lm_w": 115.0
+    },
+    "formula_3": {
+      "external_illuminance_lx": 10000.0
+    },
+    "formula_4": {
+      "external_illuminance_lx": 10000.0,
+      "daylight_transmittance_tau_v": 0.5,
+      "height_above_1m_m": 1.2,
+      "a_dayl_1_m": 0.1,
+      "b_dayl_lx": 50.0
+    }
+  },
+  "control_lookup": {
+    "control_type_identifier": "CNTRL_AUTO",
+    "condition_mode_identifier": "RAD-MODE",
+    "sensor_symbol": "EV;e;w",
+    "parameter_id": "p_dglare_lim_gy_automated"
+  },
+  "annex_c_lookup": {
+    "radiation_scenario_id": "ExVen-MOT-OFF",
+    "hc_mode": "CO",
+    "tint_mode": "TV",
+    "rad_mode": "RL",
+    "element_family": "external_or_integrated_venetian",
+    "space_category": "office",
+    "control_mode": "automated",
+    "state_number": 19
+  },
+  "reference_control_state": {
+    "derive_tint_mode_from_temperature": {
+      "operative_temperature_c": 24.5,
+      "limit_fine_to_high_c": 22.0,
+      "limit_high_to_very_high_c": 24.0
+    },
+    "derive_rad_mode_from_thresholds": {
+      "illuminance_or_irradiance_value": 65000.0,
+      "low_limit_value": 30000.0,
+      "high_limit_value": 60000.0,
+      "previous_rad_mode": "RL"
+    },
+    "derive_heat_flow_direction": {
+      "indoor_operative_temperature_c": 25.0,
+      "outdoor_air_temperature_c": 30.0
+    },
+    "state_selection": {
+      "element_family": "external_or_integrated_venetian",
+      "space_category": "office",
+      "control_mode": "automated",
+      "day_mode": "DA",
+      "hc_mode": "NE",
+      "tint_mode": "TV",
+      "rad_mode": "RH",
+      "glare_mode": "GN",
+      "daylight_mode": "LL",
+      "occupancy_mode": "UNOCC",
+      "apply_occupant_correction": true,
+      "use_derived_hc_mode": true,
+      "use_derived_occupancy_mode": true
+    },
+    "derive_hc_mode_from_previous_day_needs": {
+      "previous_day_heating_need_kwh": 1.0,
+      "previous_day_cooling_need_kwh": 4.0,
+      "previous_day_operative_temperature_c": 22.5,
+      "operative_temperature_low_limit_heating_c": 20.0,
+      "operative_temperature_high_limit_cooling_c": 23.0
+    },
+    "derive_occ_mode_from_schedule": {
+      "occupied_awake": true,
+      "occupied_sleeping": false,
+      "fixed_absence": false
+    }
+  },
+  "notes": "This v1.0 example runs ISO 52016-3 Clause 6.5.2 detailed-model convergence checking; it does not calculate ISO 15099/ISO 52022-3 component properties or solve the ISO 52016-1 thermal-zone balance.",
+  "time_history_control": {
+    "element_family": "external_or_integrated_roller_or_chromogenic",
+    "space_category": "residential",
+    "control_mode": "manual",
+    "apply_occupant_correction": true,
+    "hourly_control_modes": [
+      {
+        "day_mode": "DA",
+        "hc_mode": "CO",
+        "tint_mode": "TV",
+        "rad_mode": "RH",
+        "glare_mode": "GN",
+        "daylight_mode": "LN",
+        "occupancy_mode": "OCC-AW"
+      },
+      {
+        "day_mode": "DA",
+        "hc_mode": "HE",
+        "tint_mode": "TN",
+        "rad_mode": "RL",
+        "glare_mode": "GN",
+        "daylight_mode": "LN",
+        "occupancy_mode": "UNOCC"
+      },
+      {
+        "day_mode": "NI",
+        "hc_mode": "HE",
+        "tint_mode": "TN",
+        "rad_mode": "RL",
+        "glare_mode": "GN",
+        "daylight_mode": "LN",
+        "occupancy_mode": "OCC-SLP"
+      },
+      {
+        "day_mode": "DA",
+        "hc_mode": "CO",
+        "tint_mode": "TV",
+        "rad_mode": "RH",
+        "glare_mode": "GN",
+        "daylight_mode": "LL",
+        "occupancy_mode": "OCC-AW"
+      }
+    ]
+  },
+  "ventilated_cavity_control": {
+    "day_mode": "DA",
+    "hc_mode": "CO",
+    "rad_mode": "RH",
+    "preferred_avf_mode": "AVF-EE"
+  },
+  "performance_indicators": {
+    "energy_needs": {
+      "heating": {
+        "case_energy_need_kwh_m2a": 30.0,
+        "reference_energy_need_kwh_m2a": 40.0
+      },
+      "cooling": {
+        "case_energy_need_kwh_m2a": 25.0,
+        "reference_energy_need_kwh_m2a": 20.0
+      },
+      "heating_plus_cooling": {
+        "case_energy_need_kwh_m2a": 55.0,
+        "reference_energy_need_kwh_m2a": 60.0
+      }
+    },
+    "temperature_exceedance": {
+      "case_operative_temperatures_c": [
+        19.0,
+        20.0,
+        26.0,
+        24.0,
+        27.0
+      ],
+      "reference_operative_temperatures_c": [
+        18.0,
+        20.0,
+        25.5,
+        24.0,
+        26.0
+      ],
+      "occupancy_flags": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "low_threshold_c": 20.0,
+      "high_threshold_c": 25.0,
+      "time_step_h": 1.0
+    },
+    "weighted_properties": {
+      "u_value": {
+        "u_values_w_m2k": [
+          1.2,
+          1.6,
+          1.0
+        ],
+        "temperature_difference_weights_k": [
+          10.0,
+          20.0,
+          30.0
+        ]
+      },
+      "g_value": {
+        "g_values_dimensionless": [
+          0.6,
+          0.3,
+          0.2
+        ],
+        "incident_irradiance_w_m2": [
+          100.0,
+          300.0,
+          0.0
+        ]
+      },
+      "tau_v": {
+        "tau_v_values_dimensionless": [
+          0.7,
+          0.4,
+          0.3
+        ],
+        "incident_illuminance_lx": [
+          1000.0,
+          3000.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "input_metadata_lookup": {
+    "table_number": "Table 7",
+    "variable_id": "g_value_state_dimensionless",
+    "value": 0.45,
+    "ventilation_mode_identifier": "AVF_EI",
+    "ventilation_type_identifier": "AVF_MECH",
+    "include_method_selection_template": true
+  },
+  "state_dimension_table18": {
+    "list_table18_dimensions": true,
+    "dimension_id": "secondary_option_1",
+    "state_registry": [
+      {
+        "primary_state_id": "retracted"
+      },
+      {
+        "primary_state_id": "fully_extended",
+        "secondary_option_1_state_id": "slats_open"
+      },
+      {
+        "primary_state_id": "fully_extended",
+        "secondary_option_1_state_id": "slats_half_open"
+      }
+    ],
+    "build_unique_state_id": {
+      "primary_state_id": "fully_extended",
+      "secondary_option_1_state_id": "slats_half_open"
+    },
+    "annex_c_extension_lookup": {
+      "element_family": "external_or_integrated_venetian",
+      "state_extension_number": 2
+    },
+    "annex_c_state_position_dimension_demo": {
+      "element_family": "external_or_integrated_venetian",
+      "table_number": "Table C.3",
+      "control_mode": "automated",
+      "state_number": 6
+    }
+  },
+  "mode_derivation": {
+    "day_mode_from_solar_height": {
+      "solar_height_deg": 5.0
+    },
+    "day_mode_from_sunrise_sunset": {
+      "hour_of_day_h": 12.0,
+      "sunrise_hour_h": 6.0,
+      "sunset_hour_h": 18.0
+    },
+    "day_mode_from_irradiance_threshold": {
+      "external_irradiance_w_m2": 5.0,
+      "daylight_indicator_threshold_w_m2": 1.0
+    },
+    "rad_mode_from_annex_c_illuminance": {
+      "scenario_id": "ExVen-AUT-OFF",
+      "hc_mode": "CO",
+      "tint_mode": "TV",
+      "external_illuminance_lx": 16000.0
+    },
+    "rad_mode_from_annex_c_irradiance": {
+      "scenario_id": "ExVen-AUT-OFF",
+      "hc_mode": "CO",
+      "tint_mode": "TV",
+      "solar_irradiance_w_m2": 140.0,
+      "global_luminous_efficacy_lm_w": 115.0
+    },
+    "glare_mode_from_external_illuminance": {
+      "external_illuminance_lx": 100000.0,
+      "glare_probability_limit": 0.45
+    },
+    "daylight_mode_from_internal_desk_illuminance": {
+      "external_illuminance_lx": 10000.0,
+      "daylight_transmittance_tau_v": 0.5,
+      "height_above_1m_m": 1.0,
+      "a_dayl_1_m": 1.0,
+      "b_dayl_lx": 0.0,
+      "low_daylight_limit_lx": 300.0
+    }
+  },
+  "time_aggregation": {
+    "time_step_h": 1.0,
+    "timestamps_iso": [
+      "2023-01-31T22:00:00",
+      "2023-01-31T23:00:00",
+      "2023-02-01T00:00:00"
+    ],
+    "values": [
+      1.0,
+      2.0,
+      4.0
+    ],
+    "aggregation_period": "monthly",
+    "aggregation_method": "total",
+    "require_complete_hourly_sequence": true,
+    "allow_negative_values": true
+  },
+  "model_classification": {
+    "thermal_solar_daylight_properties_precalculated_by_state": true,
+    "properties_independent_of_environmental_conditions": true,
+    "thermal_mass_negligible": true,
+    "secondary_solar_transmission_approximated_as_direct": true,
+    "number_of_model_nodes": 2,
+    "properties_depend_on_environmental_conditions": false,
+    "has_more_than_two_layers_not_reducible_to_two_nodes": false,
+    "additional_layer_temperature_required": false,
+    "properties_depend_on_additional_layer_temperature": false,
+    "contains_significant_thermal_mass_layer": false
+  },
+  "ventilated_cavity_state_setup": {
+    "expected_number_of_ventilation_states": 3,
+    "base_state_id": "st_primary_extended_secondary_half_open",
+    "states": [
+      {
+        "state_number": 1,
+        "description": "mechanical exhaust via cavity",
+        "ventilation_type_identifier": "AVF_MECH",
+        "ventilation_mode_identifier": "AVF-IE",
+        "mechanical_air_flow_rate_m3_s": 0.025
+      },
+      {
+        "state_number": 2,
+        "description": "natural external circulation with vents open",
+        "ventilation_type_identifier": "AVF_NAT",
+        "ventilation_mode_identifier": "AVF_EE",
+        "inner_opening_area_m2": 0.04,
+        "outer_opening_area_m2": 0.05
+      },
+      {
+        "state_number": 3,
+        "description": "hybrid supply via cavity with natural openings available",
+        "ventilation_type_identifier": "AVF_HYB",
+        "ventilation_mode_identifier": "AVF_EI",
+        "mechanical_air_flow_rate_m3_s": 0.015,
+        "natural_opening_description": "inner and outer vents half open; natural component requires ISO 15099 or M2-8 airflow interface"
+      }
+    ]
+  },
+  "detailed_model_convergence_check": {
+    "previous_property_values_by_id_same_unit": {
+      "u_value": 1.25,
+      "g_value": 0.42,
+      "tau_v": 0.51
+    },
+    "current_property_values_by_id_same_unit": {
+      "u_value": 1.27,
+      "g_value": 0.405,
+      "tau_v": 0.535
+    },
+    "convergence_tolerance_same_unit": 0.03
+  }
+}

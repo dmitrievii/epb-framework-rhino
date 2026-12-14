@@ -1,0 +1,12 @@
+authoring_case,current_numerical_provider,canonical_authoring_state,canonical_topology,phase_7_23_3_rule
+Heating preset + H5056 materialized,H5056,CanonicalResolved,H505x-derived Zone->Emission->Circuit/DirectLocal->Plant->Generator,Reuse source-backed provider topology
+Heating preset + no H5056 applicability/current provider object,current provider unchanged,CanonicalResolved or CanonicalIncomplete,Authoring-only preset branch,Do not fabricate H5056 numerical DTO
+Heating NOT_INSTALLED,no H5056 heating object,NotInstalled,no physical ownership,No emission means canonically not heated
+Cooling preset + H5058 materialized,H5058,CanonicalResolved/CanonicalIncomplete,H505x-derived cooling topology,Reuse source-backed provider topology
+Cooling preset + H5058 not applicable,H5058 remains absent,CanonicalResolved or CanonicalIncomplete,Authoring-only preset branch,Preserve authored system without fabricating H5058 building use
+Cooling NOT_INSTALLED,no H5058 cooling object,NotInstalled,no physical ownership,No emission means canonically not cooled
+Natural ventilation,current ventilation provider,ProviderOnly,no fabricated air technical system,Natural ventilation is not forced into H5057 technical topology
+Mechanical ventilation + matched H5057,current H5057,ProviderOnly,H5057 air circuit may be referenced,Zone/AHU ownership not guessed
+Direct electric Heating,H5056,CanonicalResolved,Generator->DirectLocal Emission,No hydronic circuit
+RLT+fan-coil cooling,H5058 when applicable,CanonicalIncomplete until transfer unit exists,Static branch + air branch,No water-to-air edge fabricated
+Custom subsystem,current typed provider if available,ProviderOnly unless existing canonical source path is available,no preset inference,Custom topology must come from typed custom contract

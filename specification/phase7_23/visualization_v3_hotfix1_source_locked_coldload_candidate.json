@@ -1,0 +1,15 @@
+{
+  "stage": "visualization_stage_v3_0_windows_compile_hotfix1",
+  "status": "WINDOWS_CS0234_CORRECTED_NATIVE_REBUILD_PENDING",
+  "sourceProvenance": "V3.0 source-locked Hotfix1, two Grasshopper SDK interfaces fully root-qualified. Historical source lock preserved unchanged. Native build pending.",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "44e55d46a1d85779cfd8f4e2a8804fd91acdcdefbde90b8d102883e95d979f42",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Retain P3/P4/P4.1/P4.2 normative and coldload historical snapshots untouched; V3 full C# source fingerprint and exact source-defined roster are verified.",
+  "originEvidence": "User Windows build: CS0234 at 505/510; source-only targeted namespace resolution correction; full Windows acceptance pending."
+}

@@ -1,0 +1,10 @@
+{
+  "fingerprint": "63a1b3bcd1d3c18fa2c83ad63aac3e1c8852c8c667d8f8bae844010e1dc4e6a2",
+  "same_as_E3": {
+    "summary.json": true,
+    "hourly/ledger.jsonl": true,
+    "hourly/thermal.jsonl": true,
+    "hourly/postings.csv": true,
+    "reporting/at_reference_projection.json": true
+  }
+}

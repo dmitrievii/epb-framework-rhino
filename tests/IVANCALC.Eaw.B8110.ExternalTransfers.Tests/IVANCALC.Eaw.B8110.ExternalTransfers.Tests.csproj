@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>IVANCALC.Eaw.B8110.ExternalTransfers.Tests</AssemblyName><RootNamespace>IVANCALC.Eaw.B8110.ExternalTransfers.Tests</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" /><ProjectReference Include="..\..\src\IVANCALC.Eaw.Validation\IVANCALC.Eaw.Validation.csproj" /></ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+{
+  "stage": "visualization_v3_3_r1_trace_start_end_default_source_qualification",
+  "status": "SOURCE_REVIEWED_WINDOWS_NATIVE_GATE_PENDING",
+  "sourceProvenance": "V3.3R1 extends immutable V3.3 source qualification with a single reviewed production Trace Settings component edit. Input slots 4/5 persist -1 and are optional; missing bounds stay nullable.",
+  "previousQualificationFile": "visualization_v3_3_export_source_lineage_source_locked.json",
+  "previousSourceCsFingerprintSha256": "b9af178572fc7be60b4f0ee7d2d3c7eb3b303f9218a90e11a33b0694d8238049",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "fa3aabc2613109996c844a86381e3f127c35c94c044965a662ec1afc914090c1",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/HourlyTraceComponents.cs",
+      "baselineSha256": "47e9352ac14fe72162195270c3f293a79884d65bfd5da4c48196e9b3a5da798a",
+      "qualifiedSha256": "4cb0cf8486686ac51902e4d998495886b6f6799cdd4085d65b5863a92e00e369",
+      "change": "Persist -1 as both native GH integer input defaults (port 4 Start, port 5 End); optional for historical GH documents. No change to trace time-step semantics."
+    }
+  ],
+  "approvedV33AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV2Component",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2584,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Preserve all historical locks V3.3 and older. Allow exactly the reviewed Trace Settings file with full-source SHA gating."
+}

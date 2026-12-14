@@ -1,0 +1,121 @@
+{
+  "metadata": {
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "annex": "G",
+    "title": "Dynamic transparent building elements",
+    "package_version_added": "v0.43_unresolved_annex_f_g_closure",
+    "copyright_note": "Metadata and short normalized formula descriptions only; no large standard text reproduced."
+  },
+  "implemented_equations": [
+    {
+      "audit_id": "ISO52016_EQ_G1",
+      "equation": "G.1",
+      "topic": "monthly temperature-difference-weighted dynamic U-value"
+    },
+    {
+      "audit_id": "ISO52016_EQ_G2",
+      "equation": "G.2",
+      "topic": "monthly solar-irradiance-weighted dynamic g-value"
+    },
+    {
+      "audit_id": "ISO52016_EQ_G3",
+      "equation": "G.3",
+      "topic": "monthly solar-irradiance-weighted solar transmittance"
+    },
+    {
+      "audit_id": "ISO52016_EQ_G4",
+      "equation": "G.4",
+      "topic": "monthly daylight-illuminance-weighted visual transmittance"
+    },
+    {
+      "audit_id": "ISO52016_EQ_G5",
+      "equation": "G.5",
+      "topic": "monthly effective U-value with movable shutter"
+    },
+    {
+      "audit_id": "ISO52016_EQ_G6",
+      "equation": "G.6",
+      "topic": "monthly effective g-value with movable solar shading"
+    }
+  ],
+  "not_implemented_in_this_version": [
+    {
+      "audit_id": "ISO52016_PROC_G_HOURLY_STATE_GENERATOR",
+      "status": "not_yet_implemented",
+      "reason": "Annex G.2.2.1 hourly dynamic operation-state generation is described procedurally and requires boundary-condition/control logic; v0.23 only validates explicit states and weighted monthly properties."
+    },
+    {
+      "audit_id": "ISO52016_PROC_G_PRODUCT_PROPERTY_ROUTES",
+      "status": "external_reference_required",
+      "reason": "Dynamic state properties are obtained from ISO 10077-1, ISO 15099, ISO 10292, ISO 9050 or ISO 52022-3, which are not implemented in this ISO 52016-1 package version."
+    },
+    {
+      "audit_id": "ISO52016_PROC_G_METHOD_A_STEP2_CORRECTION_FACTORS",
+      "status": "external_reference_required",
+      "reason": "Monthly correction factors for inertia/dynamic interactions are to be derived from representative hourly calculations, typically at national level; no numeric factors are defined here."
+    }
+  ],
+  "tables": {
+    "table_a23": {
+      "audit_id": "ISO52016_TBL_A_23",
+      "title": "Criteria for switching of shutters; normative template",
+      "status": "implemented_as_data",
+      "notes": "Metadata only; switching criteria must be explicitly supplied by the caller."
+    },
+    "table_b23": {
+      "audit_id": "ISO52016_TBL_B_23",
+      "title": "Informative default criteria for switching of shutters",
+      "status": "implemented_as_data",
+      "notes": "Short metadata reference only; defaults are not applied silently."
+    },
+    "table_a24": {
+      "audit_id": "ISO52016_TBL_A_24",
+      "title": "Criteria for switching of solar blinds; normative template",
+      "status": "implemented_as_data",
+      "notes": "Metadata only; switching criteria must be explicitly supplied by the caller."
+    },
+    "table_b24": {
+      "audit_id": "ISO52016_TBL_B_24",
+      "title": "Informative default criteria for switching of solar blinds",
+      "status": "implemented_as_data",
+      "notes": "Short metadata reference only; defaults are not applied silently."
+    },
+    "table_a44": {
+      "audit_id": "ISO52016_TBL_A_44",
+      "title": "Movable shutter reduction factor and movable solar shading reduction factor; normative monthly template",
+      "status": "implemented_as_data",
+      "fields": [
+        "month",
+        "fsht_with",
+        "fsh_with_by_orientation"
+      ],
+      "notes": "Template metadata only. Project fractions must be explicit or explicitly selected from a national/default data sheet."
+    },
+    "table_b44": {
+      "audit_id": "ISO52016_TBL_B_44",
+      "title": "Informative default movable shutter and movable solar shading reduction factors",
+      "status": "implemented_as_data",
+      "scope_note": "Default examples are climate/location-dependent and orientation-dependent. This package stores metadata and requires explicit selected fractions for calculations.",
+      "default_application_note": "No B.44 value is applied silently by v0.23."
+    }
+  },
+  "external_references": [
+    "ISO 10077-1",
+    "ISO 15099",
+    "ISO 10292",
+    "ISO 9050",
+    "ISO 52022-3",
+    "EPB module M5 for ventilation interactions",
+    "EPB module M9 for lighting/daylight interactions",
+    "EPB module M10-1 for control logic"
+  ],
+  "implemented_procedures": [
+    {
+      "audit_id": "ISO52016_PROC_G_METHOD_B",
+      "clause": "G.2.2.2.1",
+      "topic": "Method B route when dynamic-state boundary conditions are not known a priori",
+      "status": "implemented"
+    }
+  ]
+}

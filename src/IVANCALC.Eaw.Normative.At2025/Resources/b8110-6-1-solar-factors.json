@@ -1,0 +1,770 @@
+{
+  "datasetId": "B8110_6_1_SOLAR_FACTORS_2025",
+  "schemaVersion": "1.0.0",
+  "documentId": "ONORM_B_8110_6_1_2025_10",
+  "glazingSolarYieldReductionFactor": 0.882,
+  "defaultGlazingFraction": 0.7,
+  "activationDefaults": {
+    "none": 0.0,
+    "fixed": 1.0,
+    "normativeAutomatic": 0.8,
+    "normativePrecautionaryManual": 0.5,
+    "normativeReactiveManual": 0.25
+  },
+  "tables": [
+    {
+      "component": "Horizon",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.99,
+      "winterEastWest": 0.97,
+      "winterSouth": 0.88,
+      "summerNorth": 0.99,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.93
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.96,
+      "winterEastWest": 0.88,
+      "winterSouth": 0.61,
+      "summerNorth": 0.97,
+      "summerEastWest": 0.89,
+      "summerSouth": 0.85
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.91,
+      "winterEastWest": 0.76,
+      "winterSouth": 0.39,
+      "summerNorth": 0.95,
+      "summerEastWest": 0.81,
+      "summerSouth": 0.73
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.85,
+      "winterEastWest": 0.62,
+      "winterSouth": 0.31,
+      "summerNorth": 0.89,
+      "summerEastWest": 0.64,
+      "summerSouth": 0.41
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.93,
+      "winterEastWest": 0.91,
+      "winterSouth": 0.86,
+      "summerNorth": 0.93,
+      "summerEastWest": 0.91,
+      "summerSouth": 0.92
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.86,
+      "winterEastWest": 0.79,
+      "winterSouth": 0.56,
+      "summerNorth": 0.88,
+      "summerEastWest": 0.82,
+      "summerSouth": 0.83
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.79,
+      "winterEastWest": 0.64,
+      "winterSouth": 0.33,
+      "summerNorth": 0.83,
+      "summerEastWest": 0.7,
+      "summerSouth": 0.69
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.73,
+      "winterEastWest": 0.51,
+      "winterSouth": 0.26,
+      "summerNorth": 0.78,
+      "summerEastWest": 0.53,
+      "summerSouth": 0.37
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.81,
+      "winterEastWest": 0.78,
+      "winterSouth": 0.82,
+      "summerNorth": 0.82,
+      "summerEastWest": 0.82,
+      "summerSouth": 0.9
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.66,
+      "winterEastWest": 0.59,
+      "winterSouth": 0.45,
+      "summerNorth": 0.69,
+      "summerEastWest": 0.66,
+      "summerSouth": 0.78
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.55,
+      "winterEastWest": 0.41,
+      "winterSouth": 0.2,
+      "summerNorth": 0.6,
+      "summerEastWest": 0.48,
+      "summerSouth": 0.61
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.49,
+      "winterEastWest": 0.29,
+      "winterSouth": 0.14,
+      "summerNorth": 0.56,
+      "summerEastWest": 0.32,
+      "summerSouth": 0.29
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.75,
+      "winterEastWest": 0.72,
+      "winterSouth": 0.8,
+      "summerNorth": 0.76,
+      "summerEastWest": 0.78,
+      "summerSouth": 0.88
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.57,
+      "winterEastWest": 0.5,
+      "winterSouth": 0.4,
+      "summerNorth": 0.6,
+      "summerEastWest": 0.58,
+      "summerSouth": 0.76
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.43,
+      "winterEastWest": 0.29,
+      "winterSouth": 0.14,
+      "summerNorth": 0.49,
+      "summerEastWest": 0.37,
+      "summerSouth": 0.57
+    },
+    {
+      "component": "Horizon",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.38,
+      "winterEastWest": 0.18,
+      "winterSouth": 0.08,
+      "summerNorth": 0.45,
+      "summerEastWest": 0.21,
+      "summerSouth": 0.25
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.88,
+      "winterEastWest": 0.8,
+      "winterSouth": 0.88,
+      "summerNorth": 0.92,
+      "summerEastWest": 0.94,
+      "summerSouth": 0.92
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.75,
+      "winterEastWest": 0.61,
+      "winterSouth": 0.75,
+      "summerNorth": 0.82,
+      "summerEastWest": 0.86,
+      "summerSouth": 0.82
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.58,
+      "winterEastWest": 0.4,
+      "winterSouth": 0.58,
+      "summerNorth": 0.68,
+      "summerEastWest": 0.74,
+      "summerSouth": 0.68
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.28,
+      "winterEastWest": 0.18,
+      "winterSouth": 0.28,
+      "summerNorth": 0.35,
+      "summerEastWest": 0.39,
+      "summerSouth": 0.35
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.89,
+      "winterEastWest": 0.82,
+      "winterSouth": 0.89,
+      "summerNorth": 0.91,
+      "summerEastWest": 0.94,
+      "summerSouth": 0.91
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.76,
+      "winterEastWest": 0.64,
+      "winterSouth": 0.77,
+      "summerNorth": 0.82,
+      "summerEastWest": 0.87,
+      "summerSouth": 0.81
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.59,
+      "winterEastWest": 0.43,
+      "winterSouth": 0.6,
+      "summerNorth": 0.68,
+      "summerEastWest": 0.75,
+      "summerSouth": 0.66
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.31,
+      "winterEastWest": 0.19,
+      "winterSouth": 0.29,
+      "summerNorth": 0.39,
+      "summerEastWest": 0.42,
+      "summerSouth": 0.35
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.89,
+      "winterEastWest": 0.84,
+      "winterSouth": 0.91,
+      "summerNorth": 0.91,
+      "summerEastWest": 0.94,
+      "summerSouth": 0.9
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.78,
+      "winterEastWest": 0.68,
+      "winterSouth": 0.81,
+      "summerNorth": 0.81,
+      "summerEastWest": 0.88,
+      "summerSouth": 0.79
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.63,
+      "winterEastWest": 0.48,
+      "winterSouth": 0.66,
+      "summerNorth": 0.68,
+      "summerEastWest": 0.77,
+      "summerSouth": 0.64
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.38,
+      "winterEastWest": 0.22,
+      "winterSouth": 0.32,
+      "summerNorth": 0.47,
+      "summerEastWest": 0.47,
+      "summerSouth": 0.34
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.9,
+      "winterEastWest": 0.86,
+      "winterSouth": 0.92,
+      "summerNorth": 0.9,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.9
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.79,
+      "winterEastWest": 0.71,
+      "winterSouth": 0.83,
+      "summerNorth": 0.8,
+      "summerEastWest": 0.88,
+      "summerSouth": 0.78
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.64,
+      "winterEastWest": 0.51,
+      "winterSouth": 0.68,
+      "summerNorth": 0.68,
+      "summerEastWest": 0.78,
+      "summerSouth": 0.62
+    },
+    {
+      "component": "Overhang",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.42,
+      "winterEastWest": 0.23,
+      "winterSouth": 0.34,
+      "summerNorth": 0.51,
+      "summerEastWest": 0.5,
+      "summerSouth": 0.33
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.82,
+      "winterEastWest": 0.94,
+      "winterSouth": 0.97,
+      "summerNorth": 0.94,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.98
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.65,
+      "winterEastWest": 0.87,
+      "winterSouth": 0.94,
+      "summerNorth": 0.86,
+      "summerEastWest": 0.89,
+      "summerSouth": 0.96
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.46,
+      "winterEastWest": 0.77,
+      "winterSouth": 0.89,
+      "summerNorth": 0.74,
+      "summerEastWest": 0.81,
+      "summerSouth": 0.93
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 0,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.26,
+      "winterEastWest": 0.59,
+      "winterSouth": 0.81,
+      "summerNorth": 0.41,
+      "summerEastWest": 0.62,
+      "summerSouth": 0.85
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.84,
+      "winterEastWest": 0.93,
+      "winterSouth": 0.96,
+      "summerNorth": 0.94,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.95
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.69,
+      "winterEastWest": 0.85,
+      "winterSouth": 0.92,
+      "summerNorth": 0.85,
+      "summerEastWest": 0.87,
+      "summerSouth": 0.86
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.5,
+      "winterEastWest": 0.73,
+      "winterSouth": 0.86,
+      "summerNorth": 0.71,
+      "summerEastWest": 0.75,
+      "summerSouth": 0.77
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 30,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.28,
+      "winterEastWest": 0.51,
+      "winterSouth": 0.72,
+      "summerNorth": 0.41,
+      "summerEastWest": 0.53,
+      "summerSouth": 0.68
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.88,
+      "winterEastWest": 0.91,
+      "winterSouth": 0.95,
+      "summerNorth": 0.95,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.9
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.76,
+      "winterEastWest": 0.81,
+      "winterSouth": 0.89,
+      "summerNorth": 0.84,
+      "summerEastWest": 0.82,
+      "summerSouth": 0.67
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.59,
+      "winterEastWest": 0.66,
+      "winterSouth": 0.8,
+      "summerNorth": 0.67,
+      "summerEastWest": 0.63,
+      "summerSouth": 0.46
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 60,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.33,
+      "winterEastWest": 0.36,
+      "winterSouth": 0.52,
+      "summerNorth": 0.42,
+      "summerEastWest": 0.35,
+      "summerSouth": 0.34
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 0,
+      "winterNorth": 1,
+      "winterEastWest": 1,
+      "winterSouth": 1,
+      "summerNorth": 1,
+      "summerEastWest": 1,
+      "summerSouth": 1
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 20,
+      "winterNorth": 0.9,
+      "winterEastWest": 0.9,
+      "winterSouth": 0.95,
+      "summerNorth": 0.96,
+      "summerEastWest": 0.95,
+      "summerSouth": 0.87
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 40,
+      "winterNorth": 0.79,
+      "winterEastWest": 0.79,
+      "winterSouth": 0.88,
+      "summerNorth": 0.83,
+      "summerEastWest": 0.8,
+      "summerSouth": 0.58
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 60,
+      "winterNorth": 0.64,
+      "winterEastWest": 0.63,
+      "winterSouth": 0.77,
+      "summerNorth": 0.64,
+      "summerEastWest": 0.57,
+      "summerSouth": 0.3
+    },
+    {
+      "component": "SideFin",
+      "tiltDegrees": 90,
+      "obstructionAngleDegrees": 80,
+      "winterNorth": 0.36,
+      "winterEastWest": 0.28,
+      "winterSouth": 0.43,
+      "summerNorth": 0.42,
+      "summerEastWest": 0.27,
+      "summerSouth": 0.17
+    }
+  ],
+  "opaqueZonExactNodes": [
+    {
+      "normalInclinationDegrees": 0,
+      "valuesByAzimuthFromNorth": [
+        0.54,
+        0.82,
+        1.13,
+        1.14,
+        1.0,
+        1.14,
+        1.13,
+        0.82
+      ]
+    },
+    {
+      "normalInclinationDegrees": 30,
+      "valuesByAzimuthFromNorth": [
+        0.85,
+        1.15,
+        1.54,
+        1.7,
+        1.69,
+        1.7,
+        1.54,
+        1.15
+      ]
+    },
+    {
+      "normalInclinationDegrees": 45,
+      "valuesByAzimuthFromNorth": [
+        1.26,
+        1.4,
+        1.73,
+        1.9,
+        1.93,
+        1.9,
+        1.73,
+        1.4
+      ]
+    },
+    {
+      "normalInclinationDegrees": 60,
+      "valuesByAzimuthFromNorth": [
+        1.61,
+        1.68,
+        1.89,
+        2.04,
+        2.08,
+        2.04,
+        1.89,
+        1.68
+      ]
+    },
+    {
+      "normalInclinationDegrees": 90,
+      "valuesByAzimuthFromNorth": [
+        2.06,
+        2.06,
+        2.06,
+        2.06,
+        2.06,
+        2.06,
+        2.06,
+        2.06
+      ]
+    }
+  ],
+  "opaqueFop": {
+    "HorizontalOrLowSlope": {
+      "White": 0.0,
+      "Grey": 0.9,
+      "Black": 2.5
+    },
+    "Inclined": {
+      "White": 0.0,
+      "Grey": 0.9,
+      "Black": 2.5
+    },
+    "VerticalOrNearVertical": {
+      "White": 0.0,
+      "Grey": 0.7,
+      "Black": 2.2
+    },
+    "EffectivelyVentilated": {
+      "White": 0.0,
+      "Grey": 0.0,
+      "Black": 0.0
+    },
+    "Other": {
+      "White": 0.0,
+      "Grey": 0.0,
+      "Black": 0.0
+    }
+  }
+}

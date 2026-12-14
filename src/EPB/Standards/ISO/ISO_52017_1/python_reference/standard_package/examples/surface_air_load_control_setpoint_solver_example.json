@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_load_control_setpoint_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_load_control_setpoint_solver_demo",
+  "calculation_level": "surface_air_load_control_setpoint_solver",
+  "description": "Minimal v0.12/v0.14 supplementary case calculating the sensible load required to hold an internal-air temperature setpoint using a transparent linear response-factor solve.",
+  "inputs": {
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 2.0,
+        "additional_surface_temperature_coefficient_w_m2k": 1.0,
+        "known_heat_flux_to_surface_w_m2": -20.0,
+        "source_note": "Simple surface row with a prescribed non-convective term for the v0.12 load-control demonstration."
+      }
+    ],
+    "air_balance_terms": {
+      "known_heat_flow_to_air_w": 500.0,
+      "additional_air_temperature_coefficient_w_k": -50.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "Simple air row with a known heat-flow term and a linear air-temperature coefficient."
+    },
+    "load_control": {
+      "target_type": "air_temperature",
+      "setpoint_temperature_c": 20.0,
+      "convective_fraction": 1.0,
+      "radiative_fraction": 0.0,
+      "minimum_sensible_load_w": -1000.0,
+      "maximum_sensible_load_w": 1000.0,
+      "source_note": "Explicit convective-only load split used for a transparent setpoint-control example."
+    }
+  }
+}

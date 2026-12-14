@@ -1,0 +1,157 @@
+==== buffer_rebuild.log ====
+  IVANCALC.Eaw.Grasshopper.Contracts -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /mnt/data/d2a_work/src/EPB/Core/IVANCALC.Epb.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Epb.Iso52010 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso52017 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso6946 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso10077 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso13370 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso14683 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso13789 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso13786 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso52022 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.En16798 -> /mnt/data/d2a_work/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52016 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Eaw.Normative.At2025 -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Normative.At2025/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Eaw.Orchestration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Orchestration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingCreator.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso7730 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso7730.dll
+  Ivancalc.Epb.En15193 -> /mnt/data/d2a_work/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso52016Part3 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.BuildingIntegration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingIntegration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Epb.Iso13790 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /mnt/data/d2a_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  R7H3.Tests -> /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.R7H3.Topology.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:27.31
+
+==== build.log ====
+  Determining projects to restore...
+  Restored /mnt/data/d2a_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/IVANCALC.Eaw.Grasshopper.ApiStubs.csproj (in 145 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingIntegration/IVANCALC.Eaw.BuildingIntegration.csproj (in 156 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingCreator.Core/IVANCALC.Eaw.BuildingCreator.Core.csproj (in 145 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/IVANCALC.Epb.Iso7730.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/IVANCALC.Epb.Iso52022.csproj (in 2 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/IVANCALC.Epb.Iso6946.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/IVANCALC.Epb.Iso52017.csproj (in 4 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/IVANCALC.Epb.Iso52016Part3.csproj (in 6 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/IVANCALC.Epb.Iso52010.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/IVANCALC.Epb.Iso14683.csproj (in 2 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/IVANCALC.Epb.Iso52016.csproj (in 10 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/IVANCALC.Epb.Iso13786.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/IVANCALC.Epb.Iso13370.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/IVANCALC.Epb.Iso10077.csproj (in 2 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/IVANCALC.Epb.Iso13790.csproj (in 9 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/IVANCALC.Epb.En16798.csproj (in 2 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/Ivancalc.Epb.En15193.csproj (in 4 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Core/IVANCALC.Epb.Core/IVANCALC.Epb.Core.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/IVANCALC.Epb.Iso13789.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.Normative.At2025/IVANCALC.Eaw.Normative.At2025.csproj (in 7 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.Orchestration/IVANCALC.Eaw.Orchestration.csproj (in 10 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper.Contracts/IVANCALC.Eaw.Grasshopper.Contracts.csproj (in 3 ms).
+  Restored /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/R7H3.Tests.csproj (in 18 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj (in 10 ms).
+  Restored /mnt/data/d2a_work/src/IVANCALC.Eaw.Core/IVANCALC.Eaw.Core.csproj (in 5 ms).
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /mnt/data/d2a_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper.Contracts -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingCreator.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Eaw.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Iso7730 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso7730.dll
+  IVANCALC.Epb.Core -> /mnt/data/d2a_work/src/EPB/Core/IVANCALC.Epb.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Core.dll
+  Ivancalc.Epb.En15193 -> /mnt/data/d2a_work/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso10077 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso6946 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso13786 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso13370 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.En16798 -> /mnt/data/d2a_work/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52022 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.Iso14683 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso52017 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso52010 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso13789 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso52016 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Epb.Iso13790 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Epb.Iso52016Part3 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.Normative.At2025 -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Normative.At2025/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Eaw.Orchestration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Orchestration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingIntegration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingIntegration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Eaw.Grasshopper -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  R7H3.Tests -> /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.R7H3.Topology.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:40.40
+
+==== rebuild.log ====
+  IVANCALC.Eaw.Grasshopper.Contracts -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /mnt/data/d2a_work/src/EPB/Core/IVANCALC.Epb.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Epb.Iso52010 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso52017 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso6946 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso10077 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso13370 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso14683 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso13789 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso13786 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso52022 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.En16798 -> /mnt/data/d2a_work/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52016 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Eaw.Normative.At2025 -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Normative.At2025/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Eaw.Orchestration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Orchestration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingCreator.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso7730 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso7730.dll
+  Ivancalc.Epb.En15193 -> /mnt/data/d2a_work/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso52016Part3 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.BuildingIntegration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingIntegration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Epb.Iso13790 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /mnt/data/d2a_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  R7H3.Tests -> /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.R7H3.Topology.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:23.48
+
+==== rh_rebuild.log ====
+  IVANCALC.Eaw.Grasshopper.Contracts -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /mnt/data/d2a_work/src/EPB/Core/IVANCALC.Epb.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Epb.Iso52010 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso52017 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso6946 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso10077 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso13370 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso14683 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso13789 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso13786 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso52022 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.En16798 -> /mnt/data/d2a_work/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52016 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Eaw.Normative.At2025 -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Normative.At2025/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Eaw.Orchestration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Orchestration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingCreator.Core/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso7730 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso7730.dll
+  Ivancalc.Epb.En15193 -> /mnt/data/d2a_work/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso52016Part3 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.BuildingIntegration -> /mnt/data/d2a_work/src/IVANCALC.Eaw.BuildingIntegration/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Epb.Iso13790 -> /mnt/data/d2a_work/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/linux/amd64/Debug/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /mnt/data/d2a_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper -> /mnt/data/d2a_work/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  R7H3.Tests -> /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.R7H3.Topology.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:21.50

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/hf3/scripts/CHECK_WP23_R7F4_HF3_SOURCE_GATE.py", line 9, in <module>
+    assert sha(''.join(f'{n}\t{sha(p.read_bytes())}\n' for n,p in source).encode())==lock['sourceCsFingerprintSha256']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Intentional source tamper rejected; exact source restored.

@@ -1,0 +1,12 @@
+{
+  "example": "invalid-project.semantic-example.json",
+  "expectedErrorCodes": [
+    "EAW-GEO-021",
+    "EAW-ENV-011",
+    "EAW-SHADE-006",
+    "EAW-AIR-006",
+    "EAW-VENT-010",
+    "EAW-XFER-002"
+  ],
+  "note": "The example remains JSON-schema valid and is intended to fail semantic C# validation."
+}

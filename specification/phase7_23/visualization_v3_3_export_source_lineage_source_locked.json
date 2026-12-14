@@ -1,0 +1,44 @@
+{
+  "stage": "visualization_v3_3_result_export_source_model_lineage_and_workflow_qualification",
+  "status": "SOURCE_REVIEWED_LINUX_STUB_BUILD_WINDOWS_NATIVE_GATE_PENDING",
+  "sourceProvenance": "V3.3 extends frozen V3.2R3 to distinguish Calculate source EPB Model from EPW Stage-H execution model; adds one new export component GUID without rewiring legacy documents.",
+  "previousQualificationFile": "visualization_v3_2_r3_epw_climate_readiness_source_locked.json",
+  "previousSourceCsFingerprintSha256": "8ead3dc47cefb1b407f3de1ec461155ecf8a38f401686e293a2d9307ef476f41",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "b9af178572fc7be60b4f0ee7d2d3c7eb3b303f9218a90e11a33b0694d8238049",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/CanonicalComponents.cs",
+      "baselineSha256": "697430a7f2bc077444f58188c671c9cf7749338851aa171daa9a636cb92142c2",
+      "qualifiedSha256": "b5c03f04085ec0bafe598226cbe2f9a8521894d61fa572086bf9a3964e478786",
+      "change": "Add V3.3 Result Export UI with Model slot 1 and frozen legacy component GUID preserved; annotate Calculate output with authoring input fingerprint"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/EawCreateWorkflowComponent.cs",
+      "baselineSha256": "aad857e6bd23352041d3826def52ae5ab47a1dd9220590fb3913041142fcf871",
+      "qualifiedSha256": "d522677c6c5b85114c22763e0acc1ff9e6161c740b71bfe28ae06a0d02f9cdbb",
+      "change": "AT and hourly default workflow include connected export (Result+EPB Model), Run=false and no Trace Settings"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/EawContractValues.cs",
+      "baselineSha256": "b296cd62a7d39cdf03e6bce3d1a33229d98f15d5189c79849f8391e26a08232e",
+      "qualifiedSha256": "3d2b076a7fec774fba8832254e2e8bbac418033e13b623b14774b513105093a1",
+      "change": "Add original SourceModelFingerprint to calculation results without changing execution fingerprint"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Phase44ComponentRuntime.cs",
+      "baselineSha256": "7a3f3ac9ca1cc82259773356881e6595ecf2448985cfd85287f39f09e46d3d6e",
+      "qualifiedSha256": "da6c1d86d3f3eff6da5e4c6d9c6a8115a9e45e174602ce0c3049429e4c9ff092",
+      "change": "Verify source vs execution fingerprint correctly for MONTHLY+EPW; preserve fail closed for unrelated model; keep ZIP semantics"
+    }
+  ],
+  "approvedV33AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV2Component",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2584,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Historical J6/P3/P4/V3.1/V3.2R2/V3.2R3 snapshots and source qualifications remain unchanged. V3.3 authorizes exactly one new component type and four reviewed source files under a full-source fingerprint.",
+  "originEvidence": "User reproduced V3_EXPORT_MODEL_MISMATCH using EPB Model and Calculate. The MONTHLY+EPW source-to-execution model transformation is verified in production code, with automated ZIP identity test."
+}

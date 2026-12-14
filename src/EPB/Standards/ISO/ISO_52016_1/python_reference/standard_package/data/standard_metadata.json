@@ -1,0 +1,88 @@
+{
+  "standard_name": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; EN ISO 52016-1:2017; ISO 52016-1:2017",
+  "source_file": "OENORM_EN_ISO_52016-1_2018_02_01_en.pdf (not redistributed in package)",
+  "main_calculation_topic": "Energy needs for heating and cooling, internal temperatures, sensible and latent heat loads, and calculation procedures",
+  "package_version": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "generated_utc": "2026-06-15T23:20:00+00:00",
+  "redistribution_note": "The uploaded standard PDF is not redistributed; only audit metadata is included.",
+  "implemented_scope": "Selected audit inventory, constants/input tables, zoning helpers, adjacent unconditioned-zone helpers, monthly helper blocks, Annex E/F/G helpers, Clause 6.5 hourly solver scaffolds through time loop/load control/postprocessing, Clause 7.2 input/reference/check layers through case 600 route, v0.67 external validation intake, v0.68 external Code.txt-to-neutral-case-schema case 600 adapter mapping, and v0.69 external Code.txt case600 reference-table screening comparison with draft tolerance policy. v0.72 adds Excel-only validation source policy and neutral extraction schema; prior Code.txt adapters are retained as historical metadata only. v0.73 registers Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm as the single workbook source containing both inputs and cached outputs. v0.77 adds BESTEST940 v2.93 Output_details selected-day node-temperature extraction and package state-vector comparison. v0.81 adds BESTEST600 v3.00 Output_details selected-node extraction and package state-vector comparison, with discrepancy classification. v0.82 root-causes that discrepancy and confirms the required 744 h initialization offset for Output_details timestep mapping. v0.83 hardens the corrected BESTEST600 v3.00 Output_details equivalence and adds it to the validation matrix with explicit claim gates. v0.84 registers BESTEST900 as an input-available but output-workbook-blocked validation route, records Clause 7.2 reference targets, and preserves the modular architecture decision that ISO 52016-1 remains the hourly zone solver while other validated standards packages act as preprocessors. v0.85 binds the BESTEST900 v2.30 input workbook and DRYCOLD ISO 52010-1 climate/solar vectors into a 9504-hour package solver input contract without numerical validation claim. v0.88 adds monthly calculation method cached-workbook validation for BEST600 v3.00 and BEST940 v2.93: package monthly energy-need helpers reproduce Calc_H_m/Calc_C_m and Output_m monthly/annual values. v0.89 freezes the passed BEST600/BEST940 cached xlsm hourly/monthly validation evidence, blocks final Clause 7.2 and whole-standard claims, and adds the preprocessor contract scaffold so ISO 52016-1 remains the hourly zone solver. v0.91 adds hardened preprocessor contract schemas and stable public API dataclasses for ISO 52016-1 as hourly zone solver with external standards as preprocessors. v0.96 adds a monthly preprocessor orchestrator and contract-to-helper binding that maps MonthlySolverInputContract values into the existing Clause 6.6 monthly annual helper chain, executes the package example, and returns a MonthlySolverResultContract-compatible output while blocking raw workbook monthly validation claims.",
+  "latest_update": "v0.96 adds monthly preprocessor orchestrator and contract-to-helper binding.",
+  "latest_validation_step": "v0.95_monthly_preprocessor_contract_schemas_and_facade_stub",
+  "validation_milestones": [
+    "v0.78 BESTEST940 validation-status hardening matrix and Clause 7.2 screening guardrails",
+    "v0.81 BESTEST600 v3.00 Output_details selected node-temperature discrepancy detection",
+    "v0.82 BESTEST600 v3.00 Output_details root-cause correction and selected-node equivalence pass after +744 h offset",
+    "v0.83 BESTEST600 v3.00 hardened corrected Output_details equivalence and validation matrix guardrails",
+    "v0.85 BESTEST900 v2.30 9504-hour input binding with DRYCOLD climate preprocessor vectors",
+    {
+      "version": "v0.87",
+      "case": "BESTEST900",
+      "status": "root_cause_diagnostic_completed_no_validation_pass_claim",
+      "evidence": "Package cooling annual/monthly pattern is much closer to assigned reference heating table than to assigned reference cooling table; solar/mass retained as secondary checks."
+    },
+    {
+      "version": "v0.88",
+      "case": "BEST600_v300 and BEST940_v293",
+      "status": "monthly_method_cached_workbook_equivalence_passed",
+      "evidence": "Package monthly-energy helper equations reproduce cached Calc_H_m/Calc_C_m monthly and annual sensible heating/cooling needs and Output_m consistency for both selected workbooks."
+    },
+    {
+      "version": "v0.89",
+      "case": "BEST600_v300 and BEST940_v293",
+      "status": "validation_freeze_checkpoint",
+      "evidence": "Hourly Output_t, selected Output_details, and monthly Calc_H_m/Calc_C_m cached xlsm equivalence are frozen as passed for BEST600/BEST940. BEST640/BEST900 and final Clause 7.2 claims remain pending/blocked."
+    },
+    {
+      "version": "v0.90",
+      "case": "full_package",
+      "status": "full_standard_audit_and_preprocessor_roadmap_added",
+      "evidence": "Inventory rows are fully classified; external-reference-required rows and preprocessor insertion points are explicitly documented."
+    },
+    {
+      "version": "v0.91",
+      "status": "preprocessor_contract_schema_hardened_public_api_stabilized_no_external_numeric_validation_claim",
+      "evidence": "8 JSON schemas, 10 public API dataclasses, dependency-free example contract consistency check."
+    },
+    {
+      "version": "v0.95",
+      "scope": "monthly preprocessor contract schemas and facade stub",
+      "status": "implemented_no_numeric_monthly_raw_input_claim"
+    }
+  ],
+  "version_history": [
+    "v0.84 BESTEST900 validation source/readiness route and reference-target registration",
+    "v0.85 BESTEST900 v2.30 input-workbook to 9504-hour solver-input binding",
+    {
+      "version": "v0.87_best900_reference_discrepancy_root_cause_solar_mass_or_reference_mapping",
+      "summary": "Added BESTEST900 reference-discrepancy root-cause diagnostics and conservative claim gates."
+    },
+    {
+      "version": "v0.88_best600_best940_monthly_method_cached_xlsm_validation",
+      "summary": "Added cached monthly calculation method validation for BEST600 v3.00 and BEST940 v2.93."
+    },
+    {
+      "version": "v0.89_validation_freeze_after_hourly_and_monthly_xlsm_equivalence",
+      "summary": "Added validation-freeze matrix, conservative claim gates, and preprocessor contract scaffold after BEST600/BEST940 hourly and monthly cached xlsm equivalence."
+    },
+    {
+      "version": "v0.90_full_standard_audit_and_preprocessor_integration_roadmap",
+      "summary": "Full audit of ISO 52016-1 scope and roadmap for modular preprocessor integration."
+    },
+    {
+      "version": "v0.96",
+      "description": "Monthly preprocessor orchestrator and contract-to-helper binding; numerical execution from preprocessed contracts only; raw workbook monthly validation remains blocked."
+    }
+  ],
+  "latest_step": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "architecture": {
+    "iso52016_role": "hourly_zone_solver",
+    "external_packages_role": "validated_preprocessors"
+  },
+  "next_recommended_step": "v0.97_best600_best940_xlsm_raw_monthly_input_extraction_to_monthly_contracts",
+  "strict_ground_route": "strict_iso52016_ground_nodes_only",
+  "equivalent_boundary_ground_route_allowed": false,
+  "monthly_raw_input_chain": "v0.96_contract_to_helper_execution_available_raw_workbook_validation_blocked",
+  "monthly_raw_input_claim_allowed": false,
+  "monthly_contract_to_helper_binding": "available_v0_96"
+}

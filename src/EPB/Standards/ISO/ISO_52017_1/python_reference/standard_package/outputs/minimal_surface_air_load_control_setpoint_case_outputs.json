@@ -1,0 +1,179 @@
+{
+  "case_id": "minimal_surface_air_load_control_setpoint_case",
+  "model": "surface_air_load_control_setpoint_solver_demo",
+  "status": "completed_surface_air_load_control_setpoint_solver_demo",
+  "outputs": {
+    "load_control": {
+      "control_input": {
+        "target_type": "air_temperature",
+        "setpoint_temperature_c": 20.0,
+        "convective_fraction": 1.0,
+        "radiative_fraction": 0.0,
+        "operative_air_fraction": null,
+        "minimum_sensible_load_w": -1000.0,
+        "maximum_sensible_load_w": 1000.0,
+        "source_note": "Explicit convective-only load split used for a transparent setpoint-control example."
+      },
+      "unconstrained_sensible_load_w": 499.99999999995146,
+      "applied_sensible_load_w": 499.99999999995146,
+      "limit_status": "unconstrained",
+      "base_target_temperature_c": 11.176470588235293,
+      "target_temperature_response_per_w_k_w": 0.017647058823531125,
+      "final_target_temperature_c": 19.999999999999144,
+      "base_solution": {
+        "unknown_labels": [
+          "theta_is_1_c",
+          "theta_int_a_c"
+        ],
+        "temperatures_c": [
+          14.117647058823529,
+          11.176470588235293
+        ],
+        "temperature_by_label": {
+          "theta_is_1_c": 14.117647058823529,
+          "theta_int_a_c": 11.176470588235293
+        },
+        "residuals": [
+          0.0,
+          1.1368683772161603e-13
+        ],
+        "max_abs_residual": 1.1368683772161603e-13
+      },
+      "unit_load_solution": {
+        "unknown_labels": [
+          "theta_is_1_c",
+          "theta_int_a_c"
+        ],
+        "temperatures_c": [
+          14.129411764705889,
+          11.194117647058825
+        ],
+        "temperature_by_label": {
+          "theta_is_1_c": 14.129411764705889,
+          "theta_int_a_c": 11.194117647058825
+        },
+        "residuals": [
+          1.4210854715202004e-14,
+          1.1368683772161603e-13
+        ],
+        "max_abs_residual": 1.1368683772161603e-13
+      },
+      "final_solution": {
+        "unknown_labels": [
+          "theta_is_1_c",
+          "theta_int_a_c"
+        ],
+        "temperatures_c": [
+          19.99999999999943,
+          19.999999999999144
+        ],
+        "temperature_by_label": {
+          "theta_is_1_c": 19.99999999999943,
+          "theta_int_a_c": 19.999999999999144
+        },
+        "residuals": [
+          7.105427357601002e-15,
+          1.1368683772161603e-13
+        ],
+        "max_abs_residual": 1.1368683772161603e-13
+      },
+      "final_load_application": {
+        "sensible_load_w": 499.99999999995146,
+        "convective_component_w": 499.99999999995146,
+        "radiative_component_w": 0.0,
+        "radiative_heat_flux_w_m2": 0.0,
+        "augmented_surface_inputs": [
+          {
+            "surface_index": 1,
+            "area_m2": 10.0,
+            "convective_coefficient_w_m2k": 2.0,
+            "additional_surface_temperature_coefficient_w_m2k": 1.0,
+            "known_heat_flux_to_surface_w_m2": -20.0,
+            "source_note": "Simple surface row with a prescribed non-convective term for the v0.12 load-control demonstration. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder."
+          }
+        ],
+        "augmented_air_balance_input": {
+          "known_heat_flow_to_air_w": 999.9999999999515,
+          "additional_air_temperature_coefficient_w_k": -50.0,
+          "air_capacity_heat_flow_w": 0.0,
+          "source_note": "Simple air row with a known heat-flow term and a linear air-temperature coefficient. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+        },
+        "notes": [
+          "Sensible load split was supplied explicitly; no hidden default split was used.",
+          "Radiative sensible-load density follows Formula (6) as total radiative load divided by total internal surface area."
+        ]
+      },
+      "notes": [
+        "The load was calculated by a linear response-factor solve over the already assembled surface-air balance system.",
+        "The standard leaves load-control solution techniques to application-specific procedures; this package reports the numerical choice explicitly."
+      ]
+    },
+    "system": {
+      "number_of_internal_surfaces": 1,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          3.0,
+          -2.0
+        ],
+        [
+          20.0,
+          -70.0
+        ]
+      ],
+      "known_terms": [
+        20.0,
+        -999.9999999999515
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Simple surface row with a prescribed non-convective term for the v0.12 load-control demonstration. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder.",
+        "Simple air row with a known heat-flow term and a linear air-temperature coefficient. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "load_control_notes": [
+      "Final surface-air system was built with the load calculated by the v0.12 response-factor setpoint solver.",
+      "This is a transparent calculation layer and not an equipment or application-standard controller model."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      19.99999999999943,
+      19.999999999999144
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 19.99999999999943,
+      "theta_int_a_c": 19.999999999999144
+    },
+    "residuals": [
+      7.105427357601002e-15,
+      1.1368683772161603e-13
+    ],
+    "max_abs_residual": 1.1368683772161603e-13,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_load_control_setpoint_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_load_control_setpoint_case_outputs.json"
+  }
+}

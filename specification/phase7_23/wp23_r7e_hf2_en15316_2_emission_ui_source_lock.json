@@ -1,0 +1,18 @@
+{
+  "stage": "WP23_R7E_HF2_EN15316_2_UI_SIMPLIFICATION",
+  "parentRelease": "WP23_R7E_HF1_STORAGE_QUICK_ADD_AND_CONNECTION_LIST",
+  "parentSourceCsFingerprintSha256": "f1139de290dacbc2034020d87f4e3eae50f533c4d7d6f8ebe79a5601af1170dc",
+  "purpose": "UI-only concise EN 15316-2 research-source passport and removal of redundant H5056 read-only loss rows; no physical/normative calculations or serialized authoring modified",
+  "sourceCsFileCount": 676,
+  "sourceCsFingerprintSha256": "490b0283d62e9ef0c0777f9fd58b4f21448b4a103d47c15e5a1e7efed5a84c15",
+  "approvedModifiedSourceFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "ae14abb3109ec63ab7e0ddc46fc38b4d1306460a5a2bd5ea2d4fb0ca9ac36f13",
+      "qualifiedSha256": "870108d87ec952313d3c5d899b1f17487a17fbc2c77d9370949a0552f1b70350"
+    }
+  ],
+  "regressionTestModified": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+  "preserve": "Existing 137 GH component GUIDs, full EN15316-2 authoring contract, H5056 Table22/23/24 coefficients, accepted Calculate, R7E/HF1 equipment features",
+  "nativeRhino8UiAcceptance": "PENDING"
+}

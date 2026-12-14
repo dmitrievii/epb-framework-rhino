@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 irradiation regression",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "equation",
+    "regions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetId": {
+      "const": "B8110_5_GLOBAL_IRRADIATION_REGRESSION_2025"
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "irradiation region",
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "code",
+          "a2",
+          "a1",
+          "a0"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "W",
+              "NF",
+              "N",
+              "ZA",
+              "SB",
+              "S/SO",
+              "N/SO"
+            ]
+          },
+          "a2": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          },
+          "a1": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          },
+          "a0": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

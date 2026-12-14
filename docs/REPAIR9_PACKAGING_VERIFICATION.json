@@ -1,0 +1,29 @@
+{
+  "zip": "/mnt/data/IVANCALC_Eaw_EPB_Phase7_23_12_STAGE_E_RC1_REPAIR9_DHW_TOPOLOGY_JOINT_HP_SOURCE_CANDIDATE.zip",
+  "bytes": 38530596,
+  "members": 3342,
+  "changed": [
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056FullSystemCalculator.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056HeatingDhwCalculator.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056HeatingDhwContracts.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056DhwLossCalculator.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056DhwLossCatalog.cs",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056HeatPumpGenerationCalculator.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Phase43ComponentRuntime.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056HeatPumpSourceSemantics.cs"
+  ],
+  "added": [
+    "docs/PHASE7_23_12_REPAIR9_DHW_JOINT_HEAT_PUMP_REPORT_RU.md",
+    "docs/REPAIR9_STATIC_REGRESSION.json",
+    "scripts/RUN_H5056_REPAIR9_GATE.ps1",
+    "specification/phase7_23/phase7_23_12_repair9_dhw_joint_hp_monolithic_component_snapshot.json",
+    "tests/repair9_dhw_joint_hp_static_gate.py",
+    "tools/IVANCALC.Eaw.H5056.Repair9Regression/IVANCALC.Eaw.H5056.Repair9Regression.csproj",
+    "tools/IVANCALC.Eaw.H5056.Repair9Regression/Program.cs"
+  ],
+  "sha256": "3600171dec852c356de648da1aac90bf915af140e021950857cf049dea271112",
+  "zip_integrity": "PASS",
+  "code_compilation": "NOT RUN",
+  "static_checks": "57/57 PASS"
+}

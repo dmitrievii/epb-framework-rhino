@@ -1,0 +1,14 @@
+oib_section,physical_or_comparison_family,oib_reference_generator,reference_heating_storage,reference_dhw_storage,mapped_from_existing_16_heating_presets,oib2025_source_status,h5056_numerical_status,pdf_printed_page
+8.2.1,"Fossil solid, hand-fed",Coal hand-fired boiler,Manual solid-fuel buffer,Indirect post-1994,No,VERIFIED,PENDING,16
+8.2.2,Liquid fossil/biogenic,Modulating oil condensing boiler,None,Indirect post-1994,Yes,VERIFIED,PENDING,16
+8.2.3,Gas fossil/biogenic,Modulating gas condensing boiler,None,Indirect post-1994,Yes,VERIFIED,PENDING,17
+8.2.4,Biomass,Modulating pellet boiler,"Load-balancing buffer, location inherited",Indirect post-1994,Yes,VERIFIED,PENDING,17
+8.2.5,District heat,Insulated automatic heat exchanger,None,Indirect post-1994,Yes,VERIFIED,PENDING,17
+8.2.6,Air/water heat pump,"Air/water heat pump, f0=0.36",None,Indirect heat-pump post-1994,Yes,VERIFIED,PENDING,17
+8.2.7,Brine/water flat collector,"Air/water heat pump, f0=0.36 (REFERENCE)",None,Indirect heat-pump post-1994,No,VERIFIED,PENDING,17
+8.2.8,Brine/water borehole,"Air/water heat pump, f0=0.36 (REFERENCE)",None,Indirect heat-pump post-1994,No,VERIFIED,PENDING,18
+8.2.9,Groundwater heat pump,"Air/water heat pump, f0=0.36 (REFERENCE)",None,Indirect heat-pump post-1994,Yes,VERIFIED,PENDING,18
+8.2.10,Direct-evaporator heat pump,"Air/water heat pump, f0=0.36 (REFERENCE)",None,Indirect heat-pump post-1994,No,VERIFIED,PENDING,18
+8.2.11,Gas heat pump,Gas motor/absorption/zeolite reference,None,Indirect heat-pump post-1994,Yes,VERIFIED,PENDING,18
+8.2.12,CHP,Otto/Diesel/fuel cell/Stirling,None,Indirect post-1994,No,VERIFIED,PENDING,18
+8.3,Direct-electric reference calculation,"Air/water heat pump f0=0.36 REFERENCE, actual remains electric",None,Indirect heat-pump post-1994; circulation by category,Yes,VERIFIED,PENDING,19

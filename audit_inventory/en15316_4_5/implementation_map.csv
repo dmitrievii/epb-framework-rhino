@@ -1,0 +1,9 @@
+object,source_clause,implementation,status
+District boundary,1 / 5.2,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+Multi-output method,6.1,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+CHP selection,6.2.2.1,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+Network pump ownership,6.2.3,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+Factor evidence,Annex A/B,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+3-year / 1-year / design,5.3,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+Network delivery receipt,5.2,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only
+RER/WHR input evidence,7,src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs,implemented selection/validation only

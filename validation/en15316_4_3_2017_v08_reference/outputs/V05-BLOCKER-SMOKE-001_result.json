@@ -1,0 +1,13 @@
+{
+  "case_id": "V05-BLOCKER-SMOKE-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "v05_source_blocker_smoke_pass",
+  "numerical_outputs": {
+    "formula_38_storage_heat_loss_kwh": 11.999999999999998,
+    "formula_58_average_collector_temperature_c": 22.194457716196847,
+    "method3_auxiliary_energy_kwh": 0.05,
+    "annex_f_external_heat_pump_efficiency": 1.1231527093596059
+  },
+  "comments": "Runnable v0.5 source-blocker closure smoke case; software verification only, not a source validation benchmark."
+}

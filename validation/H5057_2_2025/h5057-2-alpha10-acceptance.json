@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "2.0",
+  "release": "v0.6.0-alpha.10",
+  "integrationSurfaceClosed": true,
+  "fullSourceSurfaceClosed": false,
+  "validationVariantsRegistered": 4,
+  "inputIdentitiesClosed": 4,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.10 materially closes additional H 5057-1:2025 table/default source rows and transcribes available official validation vectors. Full numerical acceptance remains false until all published target tables are transcribed and the production .NET runner passes independently."
+}

@@ -1,0 +1,273 @@
+{
+  "audit_id": "v0.91_preprocessor_contract_schema_hardening_and_public_api_stabilization",
+  "generated_utc": "2026-06-16T00:00:00+00:00",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "package_basis": "v0.91 updated from v0.90 full audit and preprocessor roadmap",
+  "headline_conclusion": "The ISO 52016-1 package now exposes hardened preprocessor contract schemas and stable public API dataclasses. ISO 52016-1 remains the hourly zone solver; external standards packages must provide validated preprocessed inputs through explicit schema-checked contracts.",
+  "schema_hardening": {
+    "schema_files_total": 8,
+    "schema_files": [
+      "schemas/hourly_climate_and_solar.schema.json",
+      "schemas/use_profile.schema.json",
+      "schemas/element_thermal_properties.schema.json",
+      "schemas/ground_boundary.schema.json",
+      "schemas/transparent_element_properties.schema.json",
+      "schemas/adaptive_state.schema.json",
+      "schemas/solver_settings.schema.json",
+      "schemas/solver_result.schema.json"
+    ],
+    "all_schema_files_have_additional_properties_false": true,
+    "all_contracts_require_traceability": true,
+    "all_contracts_have_units_and_sign_conventions": true,
+    "example_file": "examples/preprocessor_contract_example.json",
+    "example_validation_status": "passed_lightweight_schema_and_contract_consistency_checks"
+  },
+  "public_api": {
+    "module": "standard_core/preprocessor_contracts.py",
+    "dataclasses": [
+      "HourlyClimateAndSolarContract",
+      "UseProfileContract",
+      "ElementThermalPropertiesContract",
+      "GroundBoundaryContract",
+      "TransparentElementContract",
+      "AdaptiveStateContract",
+      "SolverSettingsContract",
+      "SolverResultContract",
+      "PreprocessorTraceabilityReference",
+      "SolverInputContract"
+    ],
+    "loader_functions": [
+      "load_preprocessor_contract_schema_hardening_v0_91",
+      "list_preprocessor_contract_blocks_v0_91",
+      "list_public_api_objects_v0_91",
+      "list_preprocessor_schema_files_v0_91",
+      "validate_preprocessor_contract_example_v0_91",
+      "summarize_preprocessor_contract_schema_hardening_v0_91",
+      "write_preprocessor_contract_schema_hardening_report_files"
+    ],
+    "stability_policy": "Names, units, traceability fields, and sign-convention declarations are treated as stable integration contracts for downstream preprocessor packages."
+  },
+  "contract_blocks": [
+    {
+      "contract_block": "hourly_climate_and_solar",
+      "preprocessor": "ISO 52010-1",
+      "schema_file": "schemas/hourly_climate_and_solar.schema.json",
+      "public_api": "HourlyClimateAndSolarContract",
+      "target_code": [
+        "standard_core/hourly_solar_gains.py",
+        "standard_core/hourly_time_loop_scaffold.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "time_axis",
+        "outdoor_air_temperature_c",
+        "solar_irradiance_by_orientation_w_m2",
+        "traceability"
+      ],
+      "required_units": {
+        "outdoor_air_temperature_c": "degC",
+        "solar_irradiance_by_orientation_w_m2": "W/m2",
+        "time_step_hours": "h"
+      },
+      "sign_convention": "Positive irradiance is incident on the receiving plane."
+    },
+    {
+      "contract_block": "use_profile",
+      "preprocessor": "EN 16798-1",
+      "schema_file": "schemas/use_profile.schema.json",
+      "public_api": "UseProfileContract",
+      "target_code": [
+        "standard_core/hourly_internal_heat_gains.py",
+        "standard_core/hourly_ventilation.py",
+        "standard_core/hourly_load_control.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "time_axis",
+        "heating_setpoint_c",
+        "cooling_setpoint_c",
+        "internal_gains_w",
+        "ventilation_airflow_m3_s",
+        "traceability"
+      ],
+      "required_units": {
+        "heating_setpoint_c": "degC",
+        "cooling_setpoint_c": "degC",
+        "internal_gains_w": "W",
+        "ventilation_airflow_m3_s": "m3/s"
+      },
+      "sign_convention": "Positive internal gains add heat to the zone; positive ventilation airflow enters the zone."
+    },
+    {
+      "contract_block": "element_thermal_properties",
+      "preprocessor": "ISO 6946 / ISO 13786 / ISO 13789",
+      "schema_file": "schemas/element_thermal_properties.schema.json",
+      "public_api": "ElementThermalPropertiesContract",
+      "target_code": [
+        "standard_core/hourly_node_properties.py",
+        "standard_core/hourly_thermal_transmission.py",
+        "standard_core/hourly_state_vector.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "elements",
+        "traceability"
+      ],
+      "required_units": {
+        "area_m2": "m2",
+        "u_value_w_m2k": "W/(m2 K)",
+        "areal_heat_capacity_j_m2k": "J/(m2 K)"
+      },
+      "sign_convention": "Transmission coefficients are non-negative; heat flow sign is assigned by ISO 52016-1 matrix assembly."
+    },
+    {
+      "contract_block": "ground_boundary",
+      "preprocessor": "ISO 13370",
+      "schema_file": "schemas/ground_boundary.schema.json",
+      "public_api": "GroundBoundaryContract",
+      "target_code": [
+        "standard_core/strict_ground_element_node_mapper.py",
+        "standard_core/hourly_node_properties.py",
+        "future hourly matrix facade"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "ground_elements",
+        "traceability"
+      ],
+      "required_units": {
+        "heat_transfer_coefficient_w_k": "W/K",
+        "equivalent_boundary_temperature_c": "degC"
+      },
+      "sign_convention": "Ground heat-transfer coefficients are positive; equivalent boundary temperatures are absolute Celsius temperatures.",
+      "description": "Strict ISO 52016-1 ground-node contract using ISO 13370 preprocessed resistances, capacities, mass class, and virtual ground temperature.",
+      "strict_only_from_v0_93": true,
+      "rejected_fields_from_v0_93": [
+        "heat_transfer_coefficient_w_k",
+        "equivalent_boundary_temperature_c",
+        "equivalent_boundary_temperature_c_series"
+      ]
+    },
+    {
+      "contract_block": "transparent_element_properties",
+      "preprocessor": "ISO 10077 / ISO 52022",
+      "schema_file": "schemas/transparent_element_properties.schema.json",
+      "public_api": "TransparentElementContract",
+      "target_code": [
+        "standard_core/annex_e_windows.py",
+        "standard_core/annex_f_shading.py",
+        "standard_core/hourly_solar_gains.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "transparent_elements",
+        "traceability"
+      ],
+      "required_units": {
+        "area_m2": "m2",
+        "u_value_w_m2k": "W/(m2 K)",
+        "g_value": "dimensionless",
+        "shading_reduction_factor": "dimensionless"
+      },
+      "sign_convention": "Solar transmittance and shading factors are bounded from 0 to 1."
+    },
+    {
+      "contract_block": "adaptive_state",
+      "preprocessor": "ISO 52016-3",
+      "schema_file": "schemas/adaptive_state.schema.json",
+      "public_api": "AdaptiveStateContract",
+      "target_code": [
+        "standard_core/annex_g_dynamic.py",
+        "standard_core/hourly_time_loop_scaffold.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "time_axis",
+        "state_by_element",
+        "traceability"
+      ],
+      "required_units": {
+        "state_index": "dimensionless",
+        "control_signal": "dimensionless"
+      },
+      "sign_convention": "Adaptive states are explicit inputs; ISO 52016-1 does not infer hidden control decisions."
+    },
+    {
+      "contract_block": "solver_settings",
+      "preprocessor": "orchestration layer",
+      "schema_file": "schemas/solver_settings.schema.json",
+      "public_api": "SolverSettingsContract",
+      "target_code": [
+        "standard_core/hourly_time_loop_scaffold.py",
+        "standard_core/hourly_load_control_iteration.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "calculation_method",
+        "initialization_hours",
+        "annual_hours",
+        "time_step_hours",
+        "traceability"
+      ],
+      "required_units": {
+        "initialization_hours": "h",
+        "annual_hours": "h",
+        "time_step_hours": "h"
+      },
+      "sign_convention": "Heating and cooling sign conventions are declared in the result contract."
+    },
+    {
+      "contract_block": "solver_result",
+      "preprocessor": "ISO 52016-1 solver output",
+      "schema_file": "schemas/solver_result.schema.json",
+      "public_api": "SolverResultContract",
+      "target_code": [
+        "standard_core/hourly_energy_need_postprocessing.py",
+        "standard_core/hourly_single_step_result_extraction.py"
+      ],
+      "required_fields": [
+        "contract_id",
+        "source_standard",
+        "time_axis",
+        "hourly_load_w",
+        "air_temperature_c",
+        "operative_temperature_c",
+        "annual_summary",
+        "traceability"
+      ],
+      "required_units": {
+        "hourly_load_w": "W",
+        "air_temperature_c": "degC",
+        "operative_temperature_c": "degC",
+        "annual_heating_kwh": "kWh",
+        "annual_cooling_kwh": "kWh"
+      },
+      "sign_convention": "Signed hourly load follows the package convention; annual heating/cooling summaries are positive needs."
+    }
+  ],
+  "claim_gates": {
+    "preprocessor_contract_schema_hardened": true,
+    "public_api_stabilized_for_modular_integration": true,
+    "preprocessor_numeric_validation_claim_allowed": false,
+    "external_package_integration_claim_allowed": false,
+    "whole_standard_fully_validated_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "integration_order": [
+    "hourly_climate_and_solar",
+    "use_profile",
+    "element_thermal_properties",
+    "ground_boundary",
+    "transparent_element_properties",
+    "adaptive_state",
+    "solver_settings",
+    "solver_result"
+  ],
+  "next_recommended_step": "v0.92_preprocessor_contract_examples_and_orchestrator_stub_for_iso52016_hourly_solver"
+}

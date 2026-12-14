@@ -1,0 +1,15 @@
+{
+  "stage": "visualization_stage_v3_1_trace_canvas_model_transport",
+  "status": "SOURCE_PREPARED_NATIVE_WINDOWS_BUILD_PENDING",
+  "sourceProvenance": "V3.1 optional exporter Model changed from Goo to Generic; existing trace settings component has a selectable Zone-Manager-style canvas with custom group/signal and frozen-model Zone ID filters, disk backing, early source-side capture scoping. Physical equation code and historical type snapshots unchanged. Production Rhino canvas type excluded from stub cold-load by !GRASSHOPPER_STUBS.",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "37a46aa31dd61b376d4e30524a47ef546cbe401f94dc1fa2b29c7bb5f8c21a87",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Retain P3/P4/P4.1/P4.2 normative and coldload historical snapshots untouched; V3 full C# source fingerprint and exact source-defined roster are verified.",
+  "originEvidence": "V3.0 actual export validated; V3.1 new source not yet native compiled. V3.1 qualification applies exclusively to complete source fingerprint."
+}

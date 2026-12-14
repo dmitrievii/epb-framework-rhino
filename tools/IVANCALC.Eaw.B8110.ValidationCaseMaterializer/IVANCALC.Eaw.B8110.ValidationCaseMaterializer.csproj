@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>IVANCALC.Eaw.B8110.ValidationCaseMaterializer</AssemblyName><RootNamespace>IVANCALC.Eaw.B8110.ValidationCaseMaterializer</RootNamespace></PropertyGroup>
+</Project>

@@ -1,0 +1,37 @@
+{
+  "standard": "ISO 52016-3:2023/Amd 1:2025",
+  "european": "EN ISO 52016-3:2023/A1:2025",
+  "austrian": "ÖNORM EN ISO 52016-3/A1:2026-02-15",
+  "source_sha256": "06c6b064985eef0a10eea76ed74baef967ebdf08b45fac7d1f078fbffa232d28",
+  "licensed_source_redistributed": false,
+  "changes_applied": [
+    "6.3.2 cross-reference 6.6 -> 6.4",
+    "6.3.4 cross-reference 6.6 -> 6.7",
+    "Table 18 lat position -> slat position",
+    "dynamic solar shading terminology and Table 19 cross-references",
+    "6.6 environmentally activated control wording",
+    "6.8.1 minimum control time interval of 1 h",
+    "Table 22 daylight identifiers LN/LL",
+    "Table 23 on-element radiation wording: incident on adaptive element",
+    "Table 26 MM1 uses operative temperature from previous time interval",
+    "Table 26 AC1 optional delay after threshold to avoid oscillation",
+    "corrected cross-references in Tables 25-30, Table 32, Figure 2 and Table 33",
+    "Clause 8 reference range corrected to 6.8.1 to 6.8.4",
+    "Annex C replaced in full by Amd 1 reference-control scenarios",
+    "bibliography identifies ISO/TR 52016-4:2024"
+  ],
+  "production_census": {
+    "annex_c1_generic_pattern_rows": 8,
+    "annex_c2_to_c8_state_control_rows": 322,
+    "annex_c2_to_c8_tables": 7,
+    "states_per_table": 23,
+    "control_columns_per_state": 2,
+    "a1_state_extension_definitions_materialized": 8,
+    "table34_avf_selection_rules_unchanged": 8
+  },
+  "scope_boundaries": {
+    "detailed_clause_6_5_2_multi_node_zone_coupling": false,
+    "avf_airflow_pressure_buoyancy_cavity_physics": false,
+    "cntrl_integr_predictive_reference_algorithm": false
+  }
+}

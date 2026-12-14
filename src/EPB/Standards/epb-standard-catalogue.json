@@ -1,0 +1,592 @@
+{
+  "schema": "ivancalc-epb-standard-catalogue-1.0",
+  "source": "EPB Standards Summary Table supplied for Phase 7; ISO 52016-3 and ISO 13790 roadmap identity separately verified",
+  "ownershipRule": "Formula code has one standard owner; EPB module cells are references, never duplicated implementations.",
+  "standards": [
+    {
+      "id": "EN_ISO_52000_1",
+      "designation": "EN ISO 52000-1",
+      "edition": "2017-06",
+      "modules": [
+        "M1-1",
+        "M1-2",
+        "M1-3",
+        "M1-5",
+        "M1-7",
+        "M1-8",
+        "M1-9",
+        "M1-10"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_52003_1",
+      "designation": "EN ISO 52003-1",
+      "edition": "2017-06",
+      "modules": [
+        "M1-4"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_52010_1",
+      "designation": "EN ISO 52010-1",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M1-13"
+      ],
+      "integrationStatus": "integrated-phase7.7",
+      "implementation": "src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010"
+    },
+    {
+      "id": "EN_ISO_52016_1",
+      "designation": "EN ISO 52016-1",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M2-2",
+        "M2-3",
+        "M2-6",
+        "M3-3",
+        "M4-3",
+        "M6-3",
+        "M7-3"
+      ],
+      "integrationStatus": "integrated-phase7.9",
+      "implementation": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016",
+      "sourcePackageVersion": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+      "validationStatus": "BEST600/BEST940 cached-XLSM equivalence retained; BEST900 unresolved; BEST640 pending; no final Clause 7.2 claim"
+    },
+    {
+      "id": "EN_ISO_52017_1",
+      "designation": "EN ISO 52017-1",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M2-2",
+        "M2-3",
+        "M3-3",
+        "M4-3",
+        "M6-3",
+        "M7-3"
+      ],
+      "integrationStatus": "integrated-phase7.14",
+      "implementation": "src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017",
+      "sourcePackageVersion": "v1.0_final_audit_validated",
+      "validationStatus": "34/34 formula rows and 7/7 table rows classified; BESTEST remains external validation reference; no legal/whole-standard certification claim"
+    },
+    {
+      "id": "EN_ISO_52018_1",
+      "designation": "EN ISO 52018-1",
+      "edition": "2017-06",
+      "modules": [
+        "M2-4"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_52022_1",
+      "designation": "EN ISO 52022-1",
+      "edition": "2017-06 / ÖNORM 2018-01-01",
+      "modules": [
+        "M2-8"
+      ],
+      "integrationStatus": "integrated-phase7.6",
+      "implementation": "src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022"
+    },
+    {
+      "id": "EN_ISO_52022_3",
+      "designation": "EN ISO 52022-3",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M2-8"
+      ],
+      "integrationStatus": "integrated-phase7.6",
+      "implementation": "src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022"
+    },
+    {
+      "id": "ISO_17772_1",
+      "designation": "ISO 17772-1",
+      "edition": "2017-06",
+      "modules": [
+        "M1-6",
+        "M1-12",
+        "M2-7"
+      ],
+      "integrationStatus": "planned"
+    },
+    {
+      "id": "EN_ISO_10077_1",
+      "designation": "EN ISO 10077-1",
+      "edition": "2017-06 corrected 2020-02 / ÖNORM 2020-11",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "integrated-simplified-phase7.2"
+    },
+    {
+      "id": "EN_ISO_10077_2",
+      "designation": "EN ISO 10077-2",
+      "edition": "2017-06",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "registered-detailed-external-route-no-2d-solver"
+    },
+    {
+      "id": "EN_ISO_12631",
+      "designation": "EN ISO 12631",
+      "edition": "2017-06",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_10211",
+      "designation": "EN ISO 10211",
+      "edition": "2017-06",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_13370",
+      "designation": "EN ISO 13370",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "integrated-phase7.3",
+      "implementation": "src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370"
+    },
+    {
+      "id": "EN_ISO_13786",
+      "designation": "EN ISO 13786",
+      "edition": "2017-06 corrected 2018-03 / ÖNORM 2019-02-01",
+      "modules": [
+        "M2-9"
+      ],
+      "integrationStatus": "integrated-phase7.5",
+      "implementation": "src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786"
+    },
+    {
+      "id": "EN_ISO_13789",
+      "designation": "EN ISO 13789",
+      "edition": "2017-06 / ÖNORM 2018-02-01",
+      "modules": [
+        "M2-5",
+        "M2-6"
+      ],
+      "integrationStatus": "integrated-phase7.8.1",
+      "implementation": "src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789"
+    },
+    {
+      "id": "EN_ISO_14683",
+      "designation": "EN ISO 14683",
+      "edition": "2017-06; ÖNORM issue 2018-02-01",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "integrated",
+      "implementation": "src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683"
+    },
+    {
+      "id": "EN_ISO_6946",
+      "designation": "EN ISO 6946",
+      "edition": "2017-06; corrected 2021-12; ÖNORM issue 2023-12-15",
+      "modules": [
+        "M2-5"
+      ],
+      "integrationStatus": "integrated",
+      "implementation": "src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946"
+    },
+    {
+      "id": "EN_12098_1",
+      "designation": "EN 12098-1",
+      "edition": "2017-05",
+      "modules": [
+        "M3-5",
+        "M3-6",
+        "M3-7",
+        "M3-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_12098_3",
+      "designation": "EN 12098-3",
+      "edition": "2017-05",
+      "modules": [
+        "M3-5",
+        "M3-6",
+        "M3-7",
+        "M3-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_12098_5",
+      "designation": "EN 12098-5",
+      "edition": "2017-05",
+      "modules": [
+        "M3-5",
+        "M3-6",
+        "M3-7",
+        "M3-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_12831_1",
+      "designation": "EN 12831-1",
+      "edition": "2017-07",
+      "modules": [
+        "M3-3"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_12831_3",
+      "designation": "EN 12831-3",
+      "edition": "2017-07",
+      "modules": [
+        "M8-2",
+        "M8-3"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15193_1",
+      "designation": "EN 15193-1",
+      "edition": "2017-04",
+      "modules": [
+        "M9"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15232_1",
+      "designation": "EN 15232-1",
+      "edition": "2017-05",
+      "modules": [
+        "M10-4",
+        "M10-5",
+        "M10-6",
+        "M10-7",
+        "M10-8",
+        "M10-9",
+        "M10-10"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_1",
+      "designation": "EN 15316-1",
+      "edition": "2017-04",
+      "modules": [
+        "M3-1",
+        "M3-4",
+        "M3-9",
+        "M8-1",
+        "M8-4"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_2",
+      "designation": "EN 15316-2",
+      "edition": "2017-05",
+      "modules": [
+        "M3-5",
+        "M4-5"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_3",
+      "designation": "EN 15316-3",
+      "edition": "2017-04",
+      "modules": [
+        "M3-6",
+        "M4-6",
+        "M8-6"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_1",
+      "designation": "EN 15316-4-1",
+      "edition": "2017-05",
+      "modules": [
+        "M3-7",
+        "M8-7"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_2",
+      "designation": "EN 15316-4-2",
+      "edition": "2017-04",
+      "modules": [
+        "M3-8",
+        "M8-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_3",
+      "designation": "EN 15316-4-3",
+      "edition": "2017-05",
+      "modules": [
+        "M3-8",
+        "M8-7",
+        "M8-8",
+        "M11-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_4",
+      "designation": "EN 15316-4-4",
+      "edition": "2017-04",
+      "modules": [
+        "M3-8",
+        "M8-8",
+        "M11-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_5",
+      "designation": "EN 15316-4-5",
+      "edition": "2017-05",
+      "modules": [
+        "M3-8",
+        "M4-8",
+        "M8-8",
+        "M11-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_8",
+      "designation": "EN 15316-4-8",
+      "edition": "2017-04",
+      "modules": [
+        "M3-8",
+        "M8-8",
+        "M11-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_4_10",
+      "designation": "EN 15316-4-10",
+      "edition": "2017-05",
+      "modules": [
+        "M11-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15316_5",
+      "designation": "EN 15316-5",
+      "edition": "2017-05",
+      "modules": [
+        "M3-7",
+        "M8-7"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15378_1",
+      "designation": "EN 15378-1",
+      "edition": "2017-05",
+      "modules": [
+        "M3-11",
+        "M8-11"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15378_3",
+      "designation": "EN 15378-3",
+      "edition": "2017-04",
+      "modules": [
+        "M3-10",
+        "M8-10"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15459_1",
+      "designation": "EN 15459-1",
+      "edition": "2017-06",
+      "modules": [
+        "M1-14"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_15500_1",
+      "designation": "EN 15500-1",
+      "edition": "2017-05",
+      "modules": [
+        "M3-5",
+        "M4-5",
+        "M5-5"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_1",
+      "designation": "EN 16798-1",
+      "edition": "2019 / ÖNORM consolidated 2024-03-01 incl. national amendment 2023",
+      "modules": [
+        "M1-6"
+      ],
+      "integrationStatus": "integrated-phase7.8",
+      "implementation": "src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798"
+    },
+    {
+      "id": "EN_16798_3",
+      "designation": "EN 16798-3",
+      "edition": "2017-07",
+      "modules": [
+        "M5-1",
+        "M5-4",
+        "M6-1",
+        "M6-4",
+        "M7-1",
+        "M7-4"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_5_1",
+      "designation": "EN 16798-5-1",
+      "edition": "2017-05",
+      "modules": [
+        "M5-6",
+        "M5-8",
+        "M6-5",
+        "M6-8",
+        "M7-5",
+        "M7-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_5_2",
+      "designation": "EN 16798-5-2",
+      "edition": "2017-08",
+      "modules": [
+        "M5-6",
+        "M5-8",
+        "M6-5",
+        "M6-8",
+        "M7-5",
+        "M7-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_7",
+      "designation": "EN 16798-7",
+      "edition": "2017-06",
+      "modules": [
+        "M5-5"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_9",
+      "designation": "EN 16798-9",
+      "edition": "2017-06",
+      "modules": [
+        "M4-1",
+        "M4-4",
+        "M4-9"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_13",
+      "designation": "EN 16798-13",
+      "edition": "2017-06",
+      "modules": [
+        "M4-8"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_15",
+      "designation": "EN 16798-15",
+      "edition": "2017-06",
+      "modules": [
+        "M4-7"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16798_17",
+      "designation": "EN 16798-17",
+      "edition": "2017-06",
+      "modules": [
+        "M4-11",
+        "M5-11",
+        "M6-11",
+        "M7-11"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16946_1",
+      "designation": "EN 16946-1",
+      "edition": "2017-07",
+      "modules": [
+        "M10-11"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_16947_1",
+      "designation": "EN 16947-1",
+      "edition": "2017-06",
+      "modules": [
+        "M10-12"
+      ],
+      "integrationStatus": "catalogue"
+    },
+    {
+      "id": "EN_ISO_52016_3",
+      "designation": "EN ISO 52016-3",
+      "edition": "2023 / ÖNORM 2024-05-15",
+      "modules": [
+        "M2-2",
+        "M2-3"
+      ],
+      "integrationStatus": "integrated-phase7.13",
+      "implementation": "src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3",
+      "sourcePackageVersion": "v1.0_final_audit_validated",
+      "validationStatus": "32 equation/procedure surfaces; 41 tables classified; simplified adaptive hourly state route integrated; detailed multi-node zone coupling fail-closed"
+    },
+    {
+      "id": "ISO_13790_2008",
+      "designation": "ISO 13790:2008",
+      "edition": "2008",
+      "modules": [
+        "M2-2",
+        "M2-3"
+      ],
+      "integrationStatus": "integrated-phase7.15-primary-pdf-reconciled",
+      "implementation": "src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790",
+      "sourcePackageVersion": "v0.21_model_documentation_and_input_schemas",
+      "sourcePackageSha256": "087481d7993d0529af765b7c4673189d0f26c30311b87c32b0d5e9b7b3104b82",
+      "primaryPdfReconciled": true,
+      "primarySourceGate": "PASS_WITH_CLASSIFIED_SOURCE_ISSUE_ISO13790_SRC_001",
+      "validationStatus": "169/169 frozen Python tests PASS; primary PDF census 153/153 equation refs + 35/35 table refs with 0 page mismatches; native monthly legacy oracle + Annex C 5R1C route; ISO13790-SRC-001 classifies malformed printed Eq.(71)/(72) RHS; no AT2025/legal/whole-standard certification route",
+      "primaryPdfSha256": "7d5e89990dd6e8d42673053eb9280d4ea131e26dd05c91e1f5570997f972feb8"
+    }
+  ]
+}

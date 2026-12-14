@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "corpusId": "AT2025-IMMUTABLE-PART2-ORACLE",
+  "createdForPhase": "Phase0",
+  "validationOnly": true,
+  "productionLookupForbidden": true,
+  "sourceStandards": {
+    "H5050_2_2025": {
+      "file": "OENORM_H_5050-2_2025_10_15_de.pdf",
+      "sha256": "e8813e9e9701d86243293afdb168b0986602c90745a6a923fe950793996bb7a8"
+    },
+    "H5056_2_2025": {
+      "file": "OENORM_H_5056-2_2025_10_15_de.pdf",
+      "sha256": "cb3719e83c25abe93243addfeb7d680274a3dd4feaddc2b1196c80e3649a67c4"
+    },
+    "H5058_2_2025": {
+      "file": "OENORM_H_5058-2_2025_10_15_de.pdf",
+      "sha256": "f53ad93034d76ddc48d66f4e5106d689081dac12daf4c35b65c8554063b5ed7e"
+    }
+  },
+  "counts": {
+    "H5050_2_2025": {
+      "resultSets": 44,
+      "numberedTables": 132,
+      "energyDisplayCells": 3224,
+      "certificateMetrics": 936,
+      "totalParsedOracleCells": 4160
+    },
+    "H5056_2_2025": {
+      "numberedTables": 59,
+      "resultTables": 38,
+      "monthlyHEBVectors": 113,
+      "monthlyDisplayCells": 1356,
+      "annualSpecificIndicators": 113,
+      "semanticFallNote": "Fuel-cell Table 59 locally defines Fall 2 as real/site; bivalent and solar prose use inconsistent Fall 4 wording but numeric result rows use Fall 3 for real/site."
+    },
+    "H5058_2_2025": {
+      "numberedTables": 17,
+      "configurationTables": 1,
+      "resultTables": 16,
+      "validationStates": 8,
+      "monthlyDisplayCells": 1344,
+      "publishedSumCells": 112
+    }
+  },
+  "invariants": [
+    "H5050-2: 44 result sets and 132 numbered tables.",
+    "H5056-2: 38 result tables, 113 HEB vectors, 1356 monthly cells and 113 annual specific indicators.",
+    "H5058-2: 8 states, 16 result tables, 1344 monthly cells and 112 published sum cells.",
+    "All source PDFs and derived oracle files are SHA-256 locked.",
+    "Oracle targets are not referenced by production source."
+  ]
+}

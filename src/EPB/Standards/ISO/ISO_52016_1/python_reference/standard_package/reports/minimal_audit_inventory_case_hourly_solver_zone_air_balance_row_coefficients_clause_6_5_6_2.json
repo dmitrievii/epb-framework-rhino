@@ -1,0 +1,159 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_2_ZONE_AIR_MATRIX_ASSEMBLY_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.48_hourly_solver_zone_air_balance_row_coefficients_clause_6_5_6_2",
+  "clause": "6.5.6.2",
+  "equation": "38",
+  "zone_id": "ZT1",
+  "state_vector_length": 8,
+  "internal_air_temperature_index": 7,
+  "internal_surface_indices": {
+    "opaque_wall_south": {
+      "index": 6,
+      "node_number": 5,
+      "standard_symbol": "theta_pl5_opaque_wall_south_ZT1_t",
+      "selection_rule": "highest element-node number treated as internal surface node for Equation (38)"
+    },
+    "window_south": {
+      "index": 3,
+      "node_number": 2,
+      "standard_symbol": "theta_pl2_window_south_ZT1_t",
+      "selection_rule": "highest element-node number treated as internal surface node for Equation (38)"
+    }
+  },
+  "matrix_row_spec": {
+    "row_id": "zone_air_balance_eq38",
+    "row_index": 7,
+    "equation_reference": "38",
+    "row_kind": "zone_air_balance",
+    "coefficient_by_index": {
+      "7": 170.0,
+      "6": -20.0,
+      "3": -15.0
+    },
+    "rhs_value": 2665.0,
+    "notes": "Equation (38) zone-air balance row coefficients derived from explicit inputs and mapped to the Equation (37) state-vector layout; Equations (39)-(42) are not assembled here."
+  },
+  "inserted_row_count": 1,
+  "missing_row_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "validation": {
+    "valid": true,
+    "matrix_size": 8,
+    "inserted_row_count": 1,
+    "missing_row_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "complete_square_system_rows_inserted": false,
+    "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+    "errors": []
+  },
+  "residual_w": 85.0,
+  "release_gate": "equation_38_zone_air_row_coefficients_only_no_element_rows_no_hourly_solution_no_clause_7_2_verification",
+  "matrix_a": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -15.0,
+      0.0,
+      0.0,
+      -20.0,
+      170.0
+    ]
+  ],
+  "vector_b": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2665.0
+  ]
+}

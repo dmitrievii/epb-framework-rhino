@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.17",
+  "case_id": "global_balance_assembly_case",
+  "standard": "ISO 52017-1",
+  "model": "global_balance_assembly_demo",
+  "calculation_level": "formula_10_global_balance_assembly",
+  "description": "Supplementary v0.8 retained case that keeps the Formula (10) dense-matrix assembly interface available.",
+  "inputs": {
+    "number_of_internal_surfaces": 2,
+    "coefficient_matrix": [
+      [
+        2.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        4.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        5.0
+      ]
+    ],
+    "known_terms": [
+      40.0,
+      80.0,
+      100.0
+    ],
+    "row_source_formulas": [
+      "Formula (4)",
+      "Formula (4)",
+      "Formula (3)"
+    ],
+    "row_notes": [
+      "Example internal-surface row already rearranged to Pi theta = Gamma.",
+      "Example internal-surface row already rearranged to Pi theta = Gamma.",
+      "Example internal-air row already rearranged to Pi theta = Gamma."
+    ]
+  }
+}

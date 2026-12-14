@@ -1,0 +1,136 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_BEST600_V300_OUTPUT_DETAILS_ROOT_CAUSE_V082",
+  "package_version": "v0.82_best600_v300_output_details_discrepancy_root_cause_layer_capacity_and_node_mapping",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "workbook_source": {
+    "file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "source_archive_member": "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive_member_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+    "case_id": "BESTEST600",
+    "workbook_version": "v3.00",
+    "climate_id": "DRYCOLD",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_output_details_used_as_reference_target": true,
+    "cached_excel_output_t_equivalence_from_v080_remains_reference_context": true
+  },
+  "previous_v081_discrepancy": {
+    "hours_compared": 48,
+    "nodes_compared_per_hour": 33,
+    "node_temperature_values_compared": 1584,
+    "max_absolute_node_temperature_difference_k": 10.390155509611315,
+    "mean_absolute_node_temperature_difference_k": 1.6437658126011336,
+    "mean_signed_node_temperature_difference_k": 0.842620182838181,
+    "status": "cached_workbook_Output_details_node_temperature_equivalence_failed_discrepancy_detected",
+    "passed": false
+  },
+  "candidate_root_cause_tests": {
+    "candidate_1_node_mapping_identity": {
+      "max_absolute_node_temperature_difference_k": 10.390155509611315,
+      "mean_absolute_node_temperature_difference_k": 1.6437658126011336,
+      "mean_signed_node_temperature_difference_k": 0.842620182838181,
+      "classification": "best_mapping_among_tested_simple_mappings_but_failed_because_time_index_was_wrong"
+    },
+    "candidate_2_node_mapping_reversed_within_each_element": {
+      "max_absolute_node_temperature_difference_k": 27.923314394500853,
+      "mean_absolute_node_temperature_difference_k": 8.30155417349389,
+      "mean_signed_node_temperature_difference_k": 0.842620182838181,
+      "classification": "rejected_worse_than_identity"
+    },
+    "candidate_3_layer_capacity_distribution": {
+      "classification": "rejected_as_primary_root_cause",
+      "reason": "No layer-capacity change was made for v0.82; adding the 744 h initialization offset alone reduced max node-temperature error to numerical noise.",
+      "evidence": "corrected_time_index_comparison_passed_without_modifying layer capacities or node-capacity factors."
+    },
+    "candidate_4_output_details_timestep_index_offset": {
+      "classification": "confirmed_primary_root_cause",
+      "explanation": "Output_details column B stores the selected annual-period timestep. The package 9504-hour vector includes a 744 h December initialization block before the annual period. v0.81 used B-1 directly; v0.82 uses 744 + (B-1).",
+      "initialization_offset_hours": 744,
+      "corrected_formula": "zero_based_9504_index = initialization_offset_hours + (Output_details_timestep_1_based - 1)",
+      "examples": [
+        {
+          "period_id": "period_1",
+          "workbook_label": "m2; d1",
+          "output_details_timestep_cell_value_1_based": 745,
+          "v081_incorrect_zero_based_index": 744,
+          "v082_corrected_zero_based_9504_index": 1488,
+          "initialization_offset_hours_added": 744,
+          "outdoor_air_temperature_c_in_output_details": -6.3
+        },
+        {
+          "period_id": "period_2",
+          "workbook_label": "m7; d14",
+          "output_details_timestep_cell_value_1_based": 4657,
+          "v081_incorrect_zero_based_index": 4656,
+          "v082_corrected_zero_based_9504_index": 5400,
+          "initialization_offset_hours_added": 744,
+          "outdoor_air_temperature_c_in_output_details": 15.0
+        }
+      ]
+    }
+  },
+  "corrected_output_details_comparison": {
+    "status": "cached_workbook_Output_details_node_temperature_equivalence_passed_after_744h_initialization_offset_correction",
+    "period_summaries": [
+      {
+        "period_id": "period_1",
+        "label": "m2; d1",
+        "hours_compared": 24,
+        "max_absolute_node_temperature_difference_k": 2.031747570185871e-08,
+        "mean_absolute_node_temperature_difference_k": 3.042035714728831e-09,
+        "mean_signed_node_temperature_difference_k": -1.4224778083131986e-09
+      },
+      {
+        "period_id": "period_2",
+        "label": "m7; d14",
+        "hours_compared": 24,
+        "max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+        "mean_absolute_node_temperature_difference_k": 6.385172316806613e-09,
+        "mean_signed_node_temperature_difference_k": -6.2020959389554785e-09
+      }
+    ],
+    "overall": {
+      "hours_compared": 48,
+      "nodes_compared_per_hour": 33,
+      "node_temperature_values_compared": 1584,
+      "max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+      "mean_absolute_node_temperature_difference_k": 4.713604015767722e-09,
+      "mean_signed_node_temperature_difference_k": -3.8122868736343386e-09
+    },
+    "pass_fail": {
+      "passed": true,
+      "tolerance_k": 1e-06,
+      "basis": "selected-node cached workbook equivalence only"
+    }
+  },
+  "root_cause_conclusion": {
+    "primary_root_cause": "Output_details selected-period timestep index was interpreted as full 9504-hour index instead of annual-period index.",
+    "node_mapping_status": "Node order E:AK is correct for the package state vector after time-index correction.",
+    "layer_capacity_status": "Layer-capacity distribution is not the primary cause of v0.81 discrepancy.",
+    "corrective_action": "Apply 744 h initialization offset to Output_details column B timesteps before extracting package state vectors."
+  },
+  "claims": {
+    "v081_discrepancy_root_cause_identified": true,
+    "corrected_selected_node_comparison_passed": true,
+    "layer_capacity_primary_cause": false,
+    "node_mapping_primary_cause": false,
+    "time_index_offset_primary_cause": true,
+    "excel_vba_executed": false,
+    "legal_certification_claimed": false,
+    "final_multi_case_clause_7_2_validation_claimed": false
+  },
+  "known_limitations": [
+    "Single BESTEST600 v3.00 workbook only.",
+    "Excel VBA was not re-executed in the package environment.",
+    "Corrected comparison uses cached Output_details values as reference.",
+    "Final multi-case Clause 7.2 validation remains pending."
+  ],
+  "next_step": "v0.83_best600_v300_harden_corrected_output_details_equivalence_and_add_to_validation_matrix"
+}

@@ -1,0 +1,37 @@
+{
+  "stage": "visualization_v3_2_r2_zone_manager_assignment_trace_windows_coldload_qualification",
+  "status": "SOURCE_REVIEWED_WINDOWS_NATIVE_GATE_PENDING",
+  "sourceProvenance": "V3.1 to V3.2R2: reviewed two UI/SDK edits from V3.2R1, plus narrow runtime-validated generic Model transport exception in GrasshopperContractCatalog discovered in the first V3.2R2 cold-load run. All 593 source files independently fingerprinted. V3.1 historical lock preserved.",
+  "previousQualificationFile": "visualization_v3_1_trace_canvas_model_transport_source_locked.json",
+  "previousSourceCsFingerprintSha256": "37a46aa31dd61b376d4e30524a47ef546cbe401f94dc1fa2b29c7bb5f8c21a87",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "b9da89f487dc609d006af0ffa9271f1c2f0aaddf990869e153625fa4b28baea8",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper.Contracts/GrasshopperContractCatalog.cs",
+      "baselineSha256": "d503bb6acde531f3e9ba870e51604ed93e07819d2dfe5d83d2f57fda16d9fb80",
+      "qualifiedSha256": "8bb72a6ec150e0d1b8b0d2abe406e392b86f16fc3dabb743245793a0f4455d8d",
+      "change": "Allow the V3.1 Result Export Generic Model input at the exact validated slot 6; preserve the strict untyped parameter ban everywhere else."
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/HourlyTraceComponents.cs",
+      "baselineSha256": "a10b8a69dba484e4eaf847746902d55b76ce49b9e004ac59633a621d1f5279a9",
+      "qualifiedSha256": "47e9352ac14fe72162195270c3f293a79884d65bfd5da4c48196e9b3a5da798a",
+      "change": "Add the missing Grasshopper.GUI using for production-only GH_CanvasMouseEvent (CS0246)."
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "baselineSha256": "79e719315627979e8094f9efe6919a2ef57eb33ccb98da11fa75b84d6fa539dc",
+      "qualifiedSha256": "6c262f1f6cd70730e0faea6728bf55633d5f985cc9a00724788c0c3e0a54b720",
+      "change": "Zone Manager canvas set assignment and inspection click routing, including selection highlight invalidation."
+    }
+  ],
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Historical P3/P4/P4.1/P4.2 and V3.1 qualification remain immutable. The release gate requires a version-specific full-source fingerprint and unchanged source-defined type roster.",
+  "originEvidence": "User 2026-11-06 Windows 8.33.26188.13001 build: production GHA compile and 6.3/6.4/6.5/6.7 gates PASS; cold-load failed solely because V3.1 source hash was selected. V3.2R2 gate not yet verified on Windows. The first Linux monolithic cold-load passed the P4 fingerprints and inventories, but exposed contract validation Abort due to the V3.1 Generic Model input; the narrow validator correction addresses this."
+}

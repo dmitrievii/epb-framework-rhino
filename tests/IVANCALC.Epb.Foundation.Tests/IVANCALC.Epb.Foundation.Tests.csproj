@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EPB\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+    <ProjectReference Include="..\..\src\EPB\Profiles\AT2025\IVANCALC.Epb.Profile.At2025\IVANCALC.Epb.Profile.At2025.csproj" />
+  </ItemGroup>
+</Project>

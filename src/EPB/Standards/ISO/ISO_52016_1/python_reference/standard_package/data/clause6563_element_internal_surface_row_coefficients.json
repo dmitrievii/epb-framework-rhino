@@ -1,0 +1,18 @@
+{
+  "package_version": "v0.49_hourly_solver_element_internal_surface_row_coefficients_clause_6_5_6_3",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.3.3",
+  "equation": "39",
+  "title": "Element internal-surface node row coefficients for the hourly matrix system",
+  "normative_status": "normative equation implementation helper",
+  "implemented_scope": [
+    "state-vector lookup for element internal surface node",
+    "radiative A_elk/A_tot weight calculation from explicit element areas",
+    "mapping of Equation (39) local coefficients to Matrix A / Vector B row specification",
+    "duplicate self-radiative coefficient combination when the considered element participates in the radiative surface list",
+    "optional residual evaluation against a supplied state-vector temperature vector"
+  ],
+  "release_gate": "Equation (39) row coefficients only; Equations (40)-(42), complete matrix assembly, solver execution, and Clause 7.2 verification remain blocked.",
+  "copyright_note": "Metadata only; no large copyrighted table or equation text is reproduced."
+}

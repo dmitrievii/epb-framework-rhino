@@ -1,0 +1,24 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.54_hourly_solver_full_matrix_assembly_clause_6_5_6",
+  "clause": "6.5.6",
+  "equation_route": "37 with rows 38-42",
+  "implemented_scope": [
+    "Complete one-hour Matrix A / Vector B row assembly for one thermal zone.",
+    "Equation (38) zone-air row is combined with Equation (39)-(42) building-element rows.",
+    "Full row coverage is required before the matrix assembly is accepted."
+  ],
+  "not_implemented_scope": [
+    "Linear solution of Equation (37).",
+    "Hourly time loop across a calculation period.",
+    "Automatic heating/cooling load-control iteration.",
+    "Clause 7.2 verification-case execution."
+  ],
+  "release_gate": "full_matrix_assembled_no_linear_solution_no_time_loop_no_clause_7_2_verification",
+  "source_traceability": [
+    "Clause 6.5.6.1 Equation (37): square matrix route.",
+    "Clause 6.5.6.2 Equation (38): zone-air row.",
+    "Clause 6.5.6.3 Equations (39)-(42): building-element rows."
+  ]
+}

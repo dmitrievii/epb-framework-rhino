@@ -1,0 +1,10 @@
+method,clause,contract_method,requirements,stage6e1_status
+single-output,6.1.2,SimplifiedSingleOutput,no exported output from black-box denominator,selection frozen; no numerical execution
+multi-output,6.1.3,SimplifiedMultiOutput,requires separately sourced export meter and weighting,selection frozen; no numerical execution
+power bonus,6.2.2.1.5.2,PowerBonusHeatOnly,heat-only CHP factor,selection frozen; no numerical execution
+power-loss simple,6.2.2.1.5.3,PowerLossSimpleHeatOnly,heat-only CHP factor,selection frozen; no numerical execution
+power-loss,6.2.2.1.6.2,PowerLossHeatAndElectricity,heat and electricity factors,selection frozen; no numerical execution
+Carnot,6.2.2.1.6.3,CarnotHeatAndElectricity,requires temperature boundary and time-basis,selection frozen; no numerical execution
+alternative production,6.2.2.1.6.4,AlternativeProductionHeatAndElectricity,requires reference thermal/electric systems,selection frozen; no numerical execution
+residual heat,6.2.2.1.6.5,ResidualHeatHeatAndElectricity,requires reference electricity,selection frozen; no numerical execution
+power-loss reference,6.2.2.1.6.6,PowerLossReferenceHeatAndElectricity,power loss and external reference,selection frozen; no numerical execution

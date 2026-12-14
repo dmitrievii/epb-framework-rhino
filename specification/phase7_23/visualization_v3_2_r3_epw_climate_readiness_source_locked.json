@@ -1,0 +1,55 @@
+{
+  "stage": "visualization_v3_2_r3_epw_climate_readiness_diagnostics_qualification",
+  "status": "SOURCE_REVIEWED_LINUX_COMPILATION_WINDOWS_NATIVE_GATE_PENDING",
+  "sourceProvenance": "V3.2R3 extends frozen V3.2R2 with EPW readiness traceability and AT/EPW BuildingCreator-validity parity; retains V3.1 frozen baseline and exact type inventory.",
+  "previousQualificationFile": "visualization_v3_2_r2_zone_manager_trace_source_locked.json",
+  "previousSourceCsFingerprintSha256": "b9da89f487dc609d006af0ffa9271f1c2f0aaddf990869e153625fa4b28baea8",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "8ead3dc47cefb1b407f3de1ec461155ecf8a38f401686e293a2d9307ef476f41",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.BuildingIntegration/ResolvedEpbModel.cs",
+      "baselineSha256": "97266bd7826ecc00ab92aef78516b99b7b7cd88ec5b922952238b5c8bbbd39db",
+      "qualifiedSha256": "546d15834ea614b95e20e1ab358073517128a57ffde685e59013bc7b6e9e3bb6",
+      "change": "ReadinessBlockers enumerate exact building, ownership, construction and ground blockers without changing the execution gate"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper.Contracts/GrasshopperContractCatalog.cs",
+      "baselineSha256": "d503bb6acde531f3e9ba870e51604ed93e07819d2dfe5d83d2f57fda16d9fb80",
+      "qualifiedSha256": "8bb72a6ec150e0d1b8b0d2abe406e392b86f16fc3dabb743245793a0f4455d8d",
+      "change": "Retained and previously qualified V3.2R2 change"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/HourlyTraceComponents.cs",
+      "baselineSha256": "a10b8a69dba484e4eaf847746902d55b76ce49b9e004ac59633a621d1f5279a9",
+      "qualifiedSha256": "47e9352ac14fe72162195270c3f293a79884d65bfd5da4c48196e9b3a5da798a",
+      "change": "Retained and previously qualified V3.2R2 change"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageCEpbModelComponent.cs",
+      "baselineSha256": "667a9150c019f682445a18c19f37a89c8182a8304ee8693e88cf693a152a0a70",
+      "qualifiedSha256": "f2789d12ed357b6a2c553ea0cf3bae7997038f16d2f78f6e0cf1fe139796a947",
+      "change": "EPW climate transport separated from readiness; explicit fail-closed diagnostics and runtime message"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "baselineSha256": "79e719315627979e8094f9efe6919a2ef57eb33ccb98da11fa75b84d6fa539dc",
+      "qualifiedSha256": "6c262f1f6cd70730e0faea6728bf55633d5f985cc9a00724788c0c3e0a54b720",
+      "change": "Retained and previously qualified V3.2R2 change"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageCAt2025AuthoringRuntime.cs",
+      "baselineSha256": "60db4d56229f340827c6dbe236d1858c146bc1a1ba418fb2bda2e3e70b1db2ce",
+      "qualifiedSha256": "f4f13d291704ac386c9fb0c4e58c5a2eff52d64d27d6820dcc3f16710d01f76b",
+      "change": "AT building validity enforced equally and with source validation errors"
+    }
+  ],
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Historical P3/P4/P4.1/P4.2 and V3.1 qualification remain immutable. The release gate requires a version-specific full-source fingerprint and unchanged source-defined type roster.",
+  "originEvidence": "User EPW vs AT EPB Model comparison, 18 zones, two Austrian uses. No user model/Grasshopper fixture provided; root of specific project remains unverified. No readiness guard bypassed."
+}

@@ -1,0 +1,50 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "clause": "6.6.12",
+  "implemented_in_version": "v0.16_monthly_overheating_indicator_clause_6_6_12",
+  "equations": [
+    {
+      "audit_id": "ISO52016_EQ_157",
+      "equation_number": "157",
+      "short_description": "Annual overheating indicator as the sum of 12 monthly accumulated overtemperature values.",
+      "implemented_function": "standard_core/monthly_overheating_indicator.py::annual_overheating_indicator_kh",
+      "unit": "K·h"
+    },
+    {
+      "audit_id": "ISO52016_EQ_158",
+      "equation_number": "158",
+      "short_description": "Monthly accumulated overtemperature from overheating heat gains, heat transfer, and heat-transfer coefficients.",
+      "implemented_function": "standard_core/monthly_overheating_indicator.py::monthly_accumulated_overtemperature_kh",
+      "unit": "K·h"
+    }
+  ],
+  "procedures": [
+    {
+      "audit_id": "ISO52016_PROC_6612_BOUNDARY_CONDITION_SELECTION",
+      "short_description": "Explicit selection between boundary-condition Method A and Method B.",
+      "implemented_function": "standard_core/monthly_overheating_indicator.py::validate_overheating_boundary_condition_selection"
+    },
+    {
+      "audit_id": "ISO52016_PROC_6612_DEFAULT_COOLING_SETPOINT",
+      "short_description": "Use 26 °C for the overheating calculation if no cooling set-point is given.",
+      "implemented_function": "standard_core/monthly_overheating_indicator.py::overheating_default_cooling_setpoint_c"
+    },
+    {
+      "audit_id": "ISO52016_PROC_6612_OPTION_A_TRANSMISSION_COEFFICIENT",
+      "short_description": "Set H_OH,tr equal to H_C,tr for boundary-condition Option A.",
+      "implemented_function": "standard_core/monthly_overheating_indicator.py::overheating_transmission_coefficient_option_a_w_k"
+    }
+  ],
+  "tables": {
+    "ISO52016_TBL_A_38": {
+      "table_number": "A.38",
+      "status": "implemented_as_data",
+      "note": "Method A/Method B choice template only."
+    },
+    "ISO52016_TBL_B_38": {
+      "table_number": "B.38",
+      "status": "implemented_as_data",
+      "note": "Informative default table is template-like/empty; no numeric default is invented."
+    }
+  }
+}

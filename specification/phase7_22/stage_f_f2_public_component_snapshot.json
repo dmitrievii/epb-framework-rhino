@@ -1,0 +1,2024 @@
+{
+  "stage": "Phase 7.22 Stage F post-F2 climate unification",
+  "release": "0.7.22-alpha.14-phase7.22-stage-f-climate-unification",
+  "visibleComponentCount": 88,
+  "components": [
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawCreateWorkflowComponent",
+      "name": "Create Workflow",
+      "nickname": "Create Workflow",
+      "category": "EAW",
+      "panel": "00 Workflow",
+      "exposure": "primary",
+      "inputs": [
+        "Create",
+        "Mode"
+      ],
+      "outputs": [
+        "Status",
+        "Created Components"
+      ],
+      "guid": "83490819-0b52-58fe-b170-276588f34f0d"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawProjectMetadataComponent",
+      "name": "Project Metadata",
+      "nickname": "Project Metadata",
+      "category": "EAW",
+      "panel": "01 Project",
+      "exposure": "secondary",
+      "inputs": [
+        "Name",
+        "Description",
+        "Project Number",
+        "Author"
+      ],
+      "outputs": [
+        "Project",
+        "Diagnostics"
+      ],
+      "guid": "527da24b-48bb-5084-8fad-fcd82efb02c5"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ClimateComponent",
+      "name": "Climate",
+      "nickname": "Climate",
+      "category": "EAW",
+      "panel": "02 Climate",
+      "exposure": "primary",
+      "inputs": [
+        "Mode",
+        "Place",
+        "Cadastral Community",
+        "Elevation",
+        "EPW"
+      ],
+      "outputs": [
+        "Climate",
+        "Temporal Resolution",
+        "Report"
+      ],
+      "guid": "be688981-4603-5603-8820-1709fbdeeafe"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBClimateReaderComponent",
+      "name": "Climate Reader",
+      "nickname": "Climate Reader",
+      "category": "EAW",
+      "panel": "02 Climate",
+      "exposure": "primary",
+      "inputs": [
+        "Climate",
+        "Normative Dataset",
+        "Surface / Window / Boundary",
+        "Azimuth",
+        "Tilt",
+        "Time Index"
+      ],
+      "outputs": [
+        "Temporal Resolution",
+        "Count",
+        "Resolved Azimuth",
+        "Resolved Tilt",
+        "Native Series",
+        "Surface Climate",
+        "Report"
+      ],
+      "guid": "49e43c20-71ae-5de0-b89b-1bb6e9015d48"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawGeometryBuildingComponent",
+      "name": "Building",
+      "nickname": "Building",
+      "category": "EAW",
+      "panel": "02 Geometry",
+      "exposure": "primary",
+      "inputs": [
+        "Zones",
+        "Opaque Surfaces",
+        "Windows",
+        "Thermal Bridges"
+      ],
+      "outputs": [
+        "Building",
+        "Diagnostics"
+      ],
+      "guid": "00e58afa-264c-5d82-b120-15279d1e0410"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawGeometryOpaqueSurfaceComponent",
+      "name": "Opaque Surface",
+      "nickname": "Opaque",
+      "category": "EAW",
+      "panel": "02 Geometry",
+      "exposure": "primary",
+      "inputs": [
+        "Surface",
+        "Zone",
+        "Construction",
+        "Boundary Type",
+        "Adjacent Zone"
+      ],
+      "outputs": [
+        "Opaque Surface",
+        "Diagnostics"
+      ],
+      "guid": "e22df672-f344-50f1-8569-545362bc56c1"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawGeometryWindowComponent",
+      "name": "Window",
+      "nickname": "Window",
+      "category": "EAW",
+      "panel": "02 Geometry",
+      "exposure": "primary",
+      "inputs": [
+        "Surface",
+        "Zone",
+        "Construction",
+        "Fixed Shading",
+        "Solar Protection"
+      ],
+      "outputs": [
+        "Window",
+        "Diagnostics"
+      ],
+      "guid": "b840362e-9b1a-51ef-8a07-d206e2eb627c"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneGeneratorWorkflowStubComponent",
+      "name": "Zone Generator",
+      "nickname": "Zones",
+      "category": "EAW",
+      "panel": "02 Geometry",
+      "exposure": "primary",
+      "inputs": [
+        "Buildings",
+        "BuildingKeys",
+        "Zones",
+        "ZoneKeys",
+        "ZoneMode",
+        "StoreyHeights",
+        "GroundElevation",
+        "ManualWindows",
+        "WindowMode",
+        "GlazingRatio",
+        "WallMinTilt",
+        "OrientationValues",
+        "NorthAngle",
+        "MinZoneHeight",
+        "MaxTopExtension",
+        "AdjacencyGap",
+        "PreviewMode",
+        "LabelMode",
+        "Run"
+      ],
+      "outputs": [
+        "Model",
+        "Buildings",
+        "Zones",
+        "Outdoor",
+        "AdjacentZones",
+        "AdjacentBuildings",
+        "Ground",
+        "Interior",
+        "Openings",
+        "SolarTargets",
+        "Unzoned",
+        "Report",
+        "Zone IDs",
+        "Surface Geometry",
+        "Surface IDs"
+      ],
+      "guid": "a37a4e9a-ab61-4d9f-9bb1-2e183c06f6d3"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.BuildingPhysicsPresetComponent",
+      "name": "Building Physics Preset",
+      "nickname": "Physics",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Building Model",
+        "Preset",
+        "Usage Profile",
+        "Heated",
+        "Cooled",
+        "Thermal Mass",
+        "Physics Override",
+        "Run"
+      ],
+      "outputs": [
+        "Building",
+        "Zones",
+        "Surface Properties",
+        "Zone Map",
+        "Diagnostics",
+        "Report"
+      ],
+      "guid": "f31a35e9-7e65-4a53-9e1c-d92a20bb2d01"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBConstructionSetComponent",
+      "name": "Construction Set",
+      "nickname": "Construction Set",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Building Model",
+        "External Wall",
+        "Roof",
+        "Ground Floor",
+        "Ground Wall",
+        "Internal Wall",
+        "Interzone Floor",
+        "Floor over Outdoor",
+        "Floor over Unconditioned",
+        "Window",
+        "Thermal Bridges Override",
+        "Ground Override"
+      ],
+      "outputs": [
+        "Construction Context",
+        "Thermal Bridges",
+        "ISO 52016 Node Audit",
+        "Report"
+      ],
+      "guid": "c9a66335-d4b4-5b0a-97be-fc9ba636e758"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.DynamicConstructionComponent",
+      "name": "Dynamic Construction",
+      "nickname": "Dynamic Construction",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Construction",
+        "Period",
+        "Custom Period",
+        "Component Use",
+        "Heat Flow",
+        "Area"
+      ],
+      "outputs": [
+        "Dynamic Performance",
+        "Kappa Inside",
+        "Kappa Outside",
+        "Decrement Factor",
+        "Time Shift",
+        "Report"
+      ],
+      "guid": "a3f9ab76-6aa5-46bc-bd87-32d0c1d0a9b5"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBFixedShadingComponent",
+      "name": "Fixed Shading",
+      "nickname": "Fixed Shading",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Elements"
+      ],
+      "outputs": [
+        "Fixed Shading",
+        "Preview",
+        "Report"
+      ],
+      "guid": "e1563752-036d-5a71-ab96-c6eac29c0f7a"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBGlazingOpticalOverrideComponent",
+      "name": "Glazing Optical Override",
+      "nickname": "Glazing Optics",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "secondary",
+      "inputs": [
+        "g",
+        "Tv",
+        "Tau e front",
+        "Tau e back",
+        "Rho e front",
+        "Rho e back",
+        "Tau v front",
+        "Tau v back",
+        "Rho v front",
+        "Rho v back"
+      ],
+      "outputs": [
+        "Glazing Optical Override"
+      ],
+      "guid": "290042d9-b0b1-5488-8672-07fbddff0cf4"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.GroundEdgeInsulationComponent",
+      "name": "Ground Edge Insulation",
+      "nickname": "Ground Edge",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Kind",
+        "Width / Depth",
+        "Thickness",
+        "Thermal Resistance"
+      ],
+      "outputs": [
+        "Edge Insulation",
+        "Report"
+      ],
+      "guid": "691f0a71-eae1-5583-877c-6697601a97bc"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.GroundModelComponent",
+      "name": "Ground Model",
+      "nickname": "Ground Model",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Ground Type",
+        "Floor Construction",
+        "Basement Wall Construction",
+        "Soil",
+        "Ground Lambda",
+        "Ground Heat Capacity",
+        "Wall Thickness",
+        "Wall/Floor Thermal Bridge",
+        "Edge Insulation",
+        "Edge Width/Depth",
+        "Edge Thickness",
+        "Edge Resistance"
+      ],
+      "outputs": [
+        "Ground Model",
+        "Report"
+      ],
+      "guid": "d3c78bd6-5178-48dc-86f3-0b8ea5395dd3"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.GroundOverrideComponent",
+      "name": "Ground Override",
+      "nickname": "Ground Override",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Ground Type",
+        "Soil",
+        "Edge Insulations",
+        "Wall Thickness",
+        "Ground-base R",
+        "Underfloor Wall U",
+        "Ventilation Opening / P",
+        "Wind Speed",
+        "Wind Shielding",
+        "Basement Wall Height Above Ground",
+        "Basement Wall Above-ground U",
+        "Basement ACH",
+        "Basement Air Volume",
+        "Floor to Basement U",
+        "Heated Ground Fraction"
+      ],
+      "outputs": [
+        "Ground Override",
+        "Report"
+      ],
+      "guid": "2ce28a68-89ca-5b1c-ad5f-5446decdb52e"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawGeometryMaterialLayerComponent",
+      "name": "Material Layer",
+      "nickname": "Material Layer",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Material",
+        "Thickness",
+        "Thermal Conductivity",
+        "Density",
+        "Specific Heat Capacity"
+      ],
+      "outputs": [
+        "Layer",
+        "Diagnostics"
+      ],
+      "guid": "82c31ea0-9f78-5f5d-a4cf-699955557173"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBMaterialLibraryComponent",
+      "name": "Material Library",
+      "nickname": "Material Library",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Type",
+        "Material",
+        "Thickness"
+      ],
+      "outputs": [
+        "Material Layer",
+        "Info"
+      ],
+      "guid": "75446e54-c988-523d-aec0-acbc02c57d00"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBOpaqueConstructionComponent",
+      "name": "Opaque Construction",
+      "nickname": "Opaque Construction",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Name",
+        "Layers",
+        "U-value",
+        "C Class",
+        "Mass Distribution",
+        "Surface Colour"
+      ],
+      "outputs": [
+        "Opaque Construction",
+        "Report"
+      ],
+      "guid": "c9b6d47c-acbc-5cfd-bbf2-fdd0f9d3bd94"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBOverhangComponent",
+      "name": "Overhang",
+      "nickname": "Overhang",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Depth",
+        "Vertical Offset",
+        "Left Extension",
+        "Right Extension"
+      ],
+      "outputs": [
+        "Shading Element",
+        "Preview Surface"
+      ],
+      "guid": "43d99475-b10f-50c6-8c86-a4849e478245"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.PhysicsOverrideComponent",
+      "name": "Physics Override",
+      "nickname": "Physics Override",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Wall U",
+        "Roof U",
+        "Ground Wall U",
+        "Ground Floor U",
+        "Exterior Floor U",
+        "Glazing Type",
+        "Window Uw",
+        "Window g",
+        "Window Tv",
+        "Effective Glazing Fraction",
+        "Wall Construction",
+        "Roof Construction",
+        "Exterior Floor Construction",
+        "Window Construction"
+      ],
+      "outputs": [
+        "Overrides",
+        "Report"
+      ],
+      "guid": "b7abac33-92f4-45fa-9f19-8f9888446575"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBShadingGeometryComponent",
+      "name": "Shading Geometry",
+      "nickname": "Shading Geometry",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "secondary",
+      "inputs": [
+        "Geometry"
+      ],
+      "outputs": [
+        "Shading Element",
+        "Preview Geometry"
+      ],
+      "guid": "691f85a9-b746-5270-87c6-3aab5f06c31f"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBShadingObstacleComponent",
+      "name": "Shading Obstacle",
+      "nickname": "Obstacle",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "secondary",
+      "inputs": [
+        "Distance",
+        "Bottom Offset",
+        "Width",
+        "Height",
+        "Horizontal Offset"
+      ],
+      "outputs": [
+        "Shading Element",
+        "Preview Surface"
+      ],
+      "guid": "1c91a1b2-bd7c-5efa-98a8-a02dcfc53b18"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBSideFinComponent",
+      "name": "Side Fin",
+      "nickname": "Side Fin",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Side",
+        "Depth",
+        "Horizontal Offset",
+        "Top Extension",
+        "Bottom Extension"
+      ],
+      "outputs": [
+        "Shading Element",
+        "Preview Surface"
+      ],
+      "guid": "9f0e2905-b732-5502-95dd-51a064ffac9b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.SoilComponent",
+      "name": "Soil",
+      "nickname": "Soil",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Category",
+        "Thermal Conductivity",
+        "Volumetric Heat Capacity"
+      ],
+      "outputs": [
+        "Soil",
+        "Report"
+      ],
+      "guid": "f9258b24-4649-57ad-a11a-04deeb3ea7c1"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBSolarProtectionComponent",
+      "name": "Solar Protection",
+      "nickname": "Solar Protection",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Type",
+        "Control",
+        "Override"
+      ],
+      "outputs": [
+        "Solar Protection",
+        "Report"
+      ],
+      "guid": "aa460589-658b-518d-8f12-7d584ebfbfea"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBSolarProtectionOverrideComponent",
+      "name": "Solar Protection Override",
+      "nickname": "Solar Override",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "secondary",
+      "inputs": [
+        "Position",
+        "Tau e front",
+        "Tau e back",
+        "Rho e front",
+        "Rho e back",
+        "Tau v front",
+        "Tau v back",
+        "Rho v front",
+        "Rho v back",
+        "Tau thermal",
+        "Emissivity front",
+        "Emissivity back",
+        "Declared gTot"
+      ],
+      "outputs": [
+        "Solar Protection Override"
+      ],
+      "guid": "87fdc34a-6dda-50ef-9a90-a278e0c41636"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBThermalBridgesOverrideComponent",
+      "name": "Thermal Bridges Override",
+      "nickname": "TB Override",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "secondary",
+      "inputs": [
+        "Target ID",
+        "Bridge Type",
+        "Psi",
+        "Chi",
+        "Length Override",
+        "Count Override",
+        "Annex Detail",
+        "Zone IDs",
+        "Zone Conductance"
+      ],
+      "outputs": [
+        "Thermal Bridges Override"
+      ],
+      "guid": "97cf1af0-4c3b-581d-bddc-c82d61a66e88"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBWindowConstructionComponent",
+      "name": "Window Construction",
+      "nickname": "Window Construction",
+      "category": "EAW",
+      "panel": "03 Building Physics",
+      "exposure": "primary",
+      "inputs": [
+        "Glazing Type",
+        "Name",
+        "Frame",
+        "Spacer",
+        "Width",
+        "Height",
+        "Frame Width",
+        "Optical Override",
+        "Thermal Glazing",
+        "Emissivity Group",
+        "Gas Gap",
+        "Gas",
+        "Uw Override",
+        "Uf Override",
+        "Ug Override"
+      ],
+      "outputs": [
+        "Window Construction",
+        "Uw",
+        "Fg",
+        "Report"
+      ],
+      "guid": "a4a0af37-c5e6-556e-9454-7baec982731b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.IndoorConditionsComponent",
+      "name": "Indoor Conditions",
+      "nickname": "Indoor Conditions",
+      "category": "EAW",
+      "panel": "03 Profiles",
+      "exposure": "primary",
+      "inputs": [
+        "Use Profile",
+        "IEQ Category",
+        "Thermal Mode",
+        "Ventilation Method",
+        "Pollution Class",
+        "Override"
+      ],
+      "outputs": [
+        "Indoor Conditions",
+        "Report"
+      ],
+      "guid": "93e149df-c85a-453d-9f9e-6d03d39365a9"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBIndoorConditionsOverrideComponent",
+      "name": "Indoor Conditions Override",
+      "nickname": "Indoor Override",
+      "category": "EAW",
+      "panel": "03 Profiles",
+      "exposure": "secondary",
+      "inputs": [
+        "Heating Setpoint",
+        "Cooling Setpoint",
+        "Operating Profile",
+        "Area per Person",
+        "Pollutant Generation Density",
+        "Indoor Guideline",
+        "Supply Concentration",
+        "Ventilation Effectiveness"
+      ],
+      "outputs": [
+        "Override"
+      ],
+      "guid": "e552930d-9325-5931-9890-cbeed246c124"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBLightingComponent",
+      "name": "Lighting",
+      "nickname": "Lighting",
+      "category": "EAW",
+      "panel": "03 Profiles",
+      "exposure": "primary",
+      "inputs": [
+        "Calculation Mode",
+        "Luminaire",
+        "Lamp",
+        "Occupancy Control",
+        "Constant-Light Control",
+        "Emergency Lighting",
+        "Specific Connected Power Override",
+        "Room Load",
+        "Air Path",
+        "Specific Airflow"
+      ],
+      "outputs": [
+        "Lighting",
+        "Report"
+      ],
+      "guid": "8e11d03e-b657-5e27-ba9c-7083bd92bb04"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageBLightingAssignmentComponent",
+      "name": "Lighting Assignment",
+      "nickname": "Lighting Assignment",
+      "category": "EAW",
+      "panel": "03 Profiles",
+      "exposure": "secondary",
+      "inputs": [
+        "Building Model",
+        "Lighting",
+        "Area Share"
+      ],
+      "outputs": [
+        "Lighting Systems",
+        "Map"
+      ],
+      "guid": "619bc9f1-2da6-5bb8-84ea-086dd57f10ea"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawProfileVentilationComponent",
+      "name": "Ventilation",
+      "nickname": "Ventilation",
+      "category": "EAW",
+      "panel": "03 Profiles",
+      "exposure": "primary",
+      "inputs": [
+        "Zones",
+        "Ventilation Type",
+        "Air Tightness n50",
+        "Mechanical Air Flow",
+        "Heat Recovery Type",
+        "Installation Period",
+        "Temperature Efficiency",
+        "Moisture Efficiency",
+        "Mechanical Volume Fraction",
+        "Night Ventilation Available",
+        "Summer Heat-Recovery Bypass",
+        "Ground Heat Exchanger",
+        "EWT Heating Efficiency",
+        "EWT Cooling Efficiency"
+      ],
+      "outputs": [
+        "Ventilation",
+        "Diagnostics"
+      ],
+      "guid": "13b06907-5e5d-5b1f-ae9f-a04f8e73a58f"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageEAdaptiveControlComponent",
+      "name": "Adaptive Control",
+      "nickname": "Adaptive Control",
+      "category": "EAW",
+      "panel": "04 Adaptive",
+      "exposure": "primary",
+      "inputs": [
+        "Adaptive Product",
+        "Adaptive Settings"
+      ],
+      "outputs": [
+        "Adaptive Control",
+        "Report"
+      ],
+      "guid": "d612fc28-645c-568e-be73-6499cc90ab22"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageEAdaptiveProductComponent",
+      "name": "Adaptive Product",
+      "nickname": "Adaptive Product",
+      "category": "EAW",
+      "panel": "04 Adaptive",
+      "exposure": "primary",
+      "inputs": [
+        "Element Id",
+        "Product Id",
+        "Product Type",
+        "Physical States",
+        "Element Model",
+        "Provenance"
+      ],
+      "outputs": [
+        "Adaptive Product",
+        "Physical States",
+        "Report"
+      ],
+      "guid": "68b32ffb-7fb8-5a60-929e-d6bf54e92c1b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageEAdaptiveControlStrategyComponent",
+      "name": "Adaptive Settings",
+      "nickname": "Adaptive Settings",
+      "category": "EAW",
+      "panel": "04 Adaptive",
+      "exposure": "primary",
+      "inputs": [
+        "Adaptive Product",
+        "Control Type",
+        "Space Category",
+        "Heating Available",
+        "Cooling Available",
+        "Occupant Correction",
+        "TINT Fine→High",
+        "TINT High→Very High"
+      ],
+      "outputs": [
+        "Adaptive Settings",
+        "Resolved Scenario",
+        "Report"
+      ],
+      "guid": "4d6c0b41-41c1-5983-ae4d-2f673d1ac93f"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ActivelyVentilatedFacadeControlComponent",
+      "name": "AVF Control — Validation",
+      "nickname": "AVF Control",
+      "category": "EAW",
+      "panel": "04 Adaptive AVF",
+      "exposure": "secondary",
+      "inputs": [
+        "AVF States",
+        "DAY",
+        "HC",
+        "RAD",
+        "Wind Velocity",
+        "Wind Direction",
+        "Cloudiness",
+        "DA HE RL",
+        "DA HE RH",
+        "DA CO RL HFLOUT",
+        "DA CO RL HFLIN",
+        "DA CO RH",
+        "NI HE",
+        "NI CO HFLOUT",
+        "NI CO HFLIN",
+        "Property Convergence Tolerance",
+        "Maximum Property Iterations"
+      ],
+      "outputs": [
+        "AVF Control",
+        "Report"
+      ],
+      "guid": "a719b7e3-9e4c-4b7f-9c49-719000000002"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ActivelyVentilatedFacadeStateComponent",
+      "name": "AVF State — Validation",
+      "nickname": "AVF State",
+      "category": "EAW",
+      "panel": "04 Adaptive AVF",
+      "exposure": "secondary",
+      "inputs": [
+        "Detailed State Binding",
+        "AVF Mode",
+        "Ventilation Type",
+        "Ventilation State Id",
+        "Natural Opening Skin",
+        "Natural Opening Location",
+        "Natural Opening Area",
+        "Mechanical qV",
+        "Resolved qV",
+        "Node Heat Flux",
+        "Zone Convective Heat Flux",
+        "Auxiliary Electric Power",
+        "Cavity Temperature",
+        "Cavity Velocity",
+        "Pressure Difference",
+        "Buoyancy Resolved",
+        "Wind Pressure Resolved",
+        "Mechanical Flow Resolved",
+        "Physics Provider Id",
+        "Provenance Note"
+      ],
+      "outputs": [
+        "AVF State Binding",
+        "Report"
+      ],
+      "guid": "a719b7e3-9e4c-4b7f-9c49-719000000001"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageEActiveFacadeComponent",
+      "name": "Active Facade",
+      "nickname": "Active Facade",
+      "category": "EAW",
+      "panel": "04 Adaptive AVF",
+      "exposure": "primary",
+      "inputs": [
+        "Detailed State",
+        "AVF Mode",
+        "Ventilation Type",
+        "M2-8 Physical System",
+        "Position",
+        "Natural Opening Skin",
+        "Natural Opening Location",
+        "Natural Opening Area",
+        "Mechanical Air Flow",
+        "Fan Specific Power",
+        "Provenance Note"
+      ],
+      "outputs": [
+        "Active Facade State",
+        "Capability",
+        "Report"
+      ],
+      "guid": "cb4650e1-77a6-56f9-a675-a8224807eb26"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageEActiveFacadeControlComponent",
+      "name": "Active Facade Control",
+      "nickname": "AVF Control",
+      "category": "EAW",
+      "panel": "04 Adaptive AVF",
+      "exposure": "primary",
+      "inputs": [
+        "Active Facade States",
+        "Part1 Cavity Air Path",
+        "RAD Low",
+        "RAD High",
+        "Neutral Mode",
+        "Control Source",
+        "HC Method",
+        "Property Convergence Tolerance",
+        "Maximum Property Iterations"
+      ],
+      "outputs": [
+        "Active Facade Control",
+        "Report"
+      ],
+      "guid": "c7bb9b30-1bfe-578e-8e53-913d4fcd18ec"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveControlSettingsComponent",
+      "name": "Adaptive Settings Override",
+      "nickname": "Settings Override",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Control Type",
+        "Element Family",
+        "Space Category",
+        "Annex C Scenario",
+        "Element Model",
+        "Occupant Correction",
+        "Passive State Number",
+        "Passive State Extension",
+        "TINT Fine→High",
+        "TINT High→Very High"
+      ],
+      "outputs": [
+        "Adaptive Settings",
+        "Report"
+      ],
+      "guid": "802b1dd7-8a48-4807-9035-84b141170756"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveControlSignalsComponent",
+      "name": "Adaptive Signals — Validation",
+      "nickname": "Adaptive Signals",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Incident Plane Irradiance",
+        "Solar Height",
+        "Occupancy Factor",
+        "Occupancy Mode Override",
+        "HC Method",
+        "Previous 24h Heating Need",
+        "Previous 24h Cooling Need",
+        "Previous 24h Mean Operative T",
+        "Previous 24h Mean Outdoor T",
+        "Internal Desk Illuminance"
+      ],
+      "outputs": [
+        "Control Signals",
+        "DAY",
+        "HC",
+        "OCC",
+        "Report"
+      ],
+      "guid": "a7200002-9e4c-4b7f-9c49-720000000002"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveProductStatesComponent",
+      "name": "Adaptive State Catalog Override",
+      "nickname": "State Catalog",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Element Id",
+        "Product Id",
+        "Primary States",
+        "Secondary Option 1",
+        "Secondary Option 2",
+        "Allowed Combinations",
+        "Reference State Numbers",
+        "Reference Extensions",
+        "U",
+        "g",
+        "tau-v",
+        "U Owner",
+        "g Owner",
+        "tau-v Owner",
+        "Product Provenance"
+      ],
+      "outputs": [
+        "Automated Product States",
+        "Adaptive Envelope States",
+        "Physical State Ids",
+        "Report"
+      ],
+      "guid": "a7200001-9e4c-4b7f-9c49-720000000001"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveEnvelopeStatesComponent",
+      "name": "Adaptive State Override",
+      "nickname": "State Override",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Element Id",
+        "State Number",
+        "State Extension",
+        "State Id",
+        "U-value",
+        "g-value",
+        "Daylight Transmittance",
+        "Provenance"
+      ],
+      "outputs": [
+        "Adaptive State Catalog",
+        "Report"
+      ],
+      "guid": "d18ee733-93c2-4f15-89b1-fd482937c3e5"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.DetailedAdaptiveEnvelopeStateComponent",
+      "name": "Detailed State Override",
+      "nickname": "Detailed State",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Element Id",
+        "State Number",
+        "State Extension",
+        "State Id",
+        "Node Heat Capacities",
+        "Conductance From",
+        "Conductance To",
+        "Node Conductance",
+        "hci",
+        "hri",
+        "hce",
+        "hre",
+        "Solar Absorptance by Node",
+        "Direct Solar Transmittance",
+        "Daylight Transmittance",
+        "External Property Method"
+      ],
+      "outputs": [
+        "Detailed State Binding",
+        "Report"
+      ],
+      "guid": "82d1737c-22b8-4d14-9a16-88d3f53ab971"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveEnvelopeControlComponent",
+      "name": "Explicit Adaptive Control",
+      "nickname": "Explicit Control",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Adaptive Settings",
+        "Adaptive Envelope States",
+        "DAY",
+        "HC",
+        "RAD",
+        "OCC",
+        "GLARE",
+        "DAYL",
+        "Initial Previous State"
+      ],
+      "outputs": [
+        "Adaptive Control",
+        "Report"
+      ],
+      "guid": "ee6c94ad-38db-41d9-8c14-26b9497f840b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.AdaptiveEnvelopeAutoControlComponent",
+      "name": "Explicit Auto Control",
+      "nickname": "Explicit Auto",
+      "category": "EAW",
+      "panel": "04 Adaptive Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Adaptive Settings",
+        "Adaptive Product States",
+        "Control Signals",
+        "Initial Previous State",
+        "Initial Previous RAD"
+      ],
+      "outputs": [
+        "Adaptive Control",
+        "Report"
+      ],
+      "guid": "a7200003-9e4c-4b7f-9c49-720000000003"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDSystemsComponent",
+      "name": "Systems",
+      "nickname": "Systems",
+      "category": "EAW",
+      "panel": "04 Systems",
+      "exposure": "primary",
+      "inputs": [
+        "Heating",
+        "Cooling",
+        "Ventilation",
+        "DHW",
+        "Solar Thermal",
+        "Photovoltaic"
+      ],
+      "outputs": [
+        "Systems",
+        "Diagnostics"
+      ],
+      "guid": "46e822b0-b052-59c6-9c10-948f44e4dc6d"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawUniversalUnpackComponent",
+      "name": "Unpack",
+      "nickname": "Unpack",
+      "category": "EAW",
+      "panel": "04 Systems",
+      "exposure": "secondary",
+      "inputs": [
+        "Data",
+        "Key"
+      ],
+      "outputs": [
+        "Names",
+        "Children",
+        "Selected",
+        "Selected Name",
+        "Info",
+        "Diagnostics"
+      ],
+      "guid": "47b1c57a-4ba7-51fe-9d00-99d15f8024f9"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedBivalentGeneratorComponent",
+      "name": "Bivalent Generator",
+      "nickname": "Bivalent",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Primary Generator",
+        "Secondary Generator",
+        "Operating Mode",
+        "Bivalence Point"
+      ],
+      "outputs": [
+        "Generator",
+        "Diagnostics"
+      ],
+      "guid": "dd14f4e5-0703-50dd-b6da-0f18e65e4f60"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedBoilerComponent",
+      "name": "Boiler",
+      "nickname": "Boiler",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Fuel",
+        "Boiler Type",
+        "Construction Year",
+        "Rated Power",
+        "Combined DHW",
+        "Small DHW Storage",
+        "Location ID"
+      ],
+      "outputs": [
+        "Generator",
+        "Diagnostics"
+      ],
+      "guid": "e34b73e8-0904-562f-89a8-afd3b6126158"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDCoolingAssemblerComponent",
+      "name": "Cooling",
+      "nickname": "Cooling",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Zones",
+        "Emission Type ID",
+        "Distribution",
+        "Storage",
+        "Generator",
+        "RLT Link"
+      ],
+      "outputs": [
+        "Cooling",
+        "Diagnostics"
+      ],
+      "guid": "16ae3479-5327-5c4b-b563-32105c824017"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedCoolingDistributionComponent",
+      "name": "Cooling Distribution",
+      "nickname": "C Distribution",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Distribution Type ID",
+        "Declared Efficiency",
+        "Pump Definition ID",
+        "Design Flow",
+        "Design Pressure"
+      ],
+      "outputs": [
+        "Cooling Distribution",
+        "Diagnostics"
+      ],
+      "guid": "1bf47df8-3a47-5390-9ce6-17a2f06f8249"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDCoolingGeneratorComponent",
+      "name": "Cooling Generator",
+      "nickname": "C Generator",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Generator Type",
+        "Rated Capacity",
+        "EER / COP Override",
+        "Rejection System ID"
+      ],
+      "outputs": [
+        "Cooling Generator",
+        "Diagnostics"
+      ],
+      "guid": "aa9358ac-637d-5707-a0fd-7f41257a2053"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDDhwAssemblerComponent",
+      "name": "DHW",
+      "nickname": "DHW",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Zones",
+        "Distribution",
+        "Storage",
+        "Generator",
+        "Circulation"
+      ],
+      "outputs": [
+        "DHW",
+        "Diagnostics"
+      ],
+      "guid": "47bffcf3-beba-5fe2-a6b4-2bb0937c7a5a"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedDistrictHeatComponent",
+      "name": "District Heat",
+      "nickname": "District Heat",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Stage",
+        "Rated Power",
+        "Combined DHW",
+        "Network ID"
+      ],
+      "outputs": [
+        "Generator",
+        "Diagnostics"
+      ],
+      "guid": "ab537570-e002-5014-8883-3b7aade4f817"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedElectricHeatingComponent",
+      "name": "Electric Heating",
+      "nickname": "Electric",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Type ID",
+        "Rated Power",
+        "DHW Included"
+      ],
+      "outputs": [
+        "Generator",
+        "Diagnostics"
+      ],
+      "guid": "6672b2ec-5fde-5f04-82f9-6801e2d7ae65"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedHeatEmissionComponent",
+      "name": "Heat Emission",
+      "nickname": "Emission",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Zones",
+        "Emitter Type ID",
+        "Control Type ID",
+        "Design Supply Temperature",
+        "Design Return Temperature",
+        "Heated Envelope Surfaces"
+      ],
+      "outputs": [
+        "Heat Emission",
+        "Diagnostics"
+      ],
+      "guid": "d798dd2d-245d-5036-b5f4-553a124096de"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedHeatPumpComponent",
+      "name": "Heat Pump",
+      "nickname": "Heat Pump",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Heat Source",
+        "Heat Sink",
+        "Rated Power",
+        "Construction Period",
+        "Operating Mode",
+        "Bivalence Point",
+        "Buffer Storage",
+        "DHW Operation"
+      ],
+      "outputs": [
+        "Generator",
+        "Diagnostics"
+      ],
+      "guid": "c9388ba5-18f5-58c6-a93a-ea064f3a1f72"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDHeatingAssemblerComponent",
+      "name": "Heating",
+      "nickname": "Heating",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Zones",
+        "Heat Emission",
+        "Distribution",
+        "Storage",
+        "Generator"
+      ],
+      "outputs": [
+        "Heating",
+        "Diagnostics"
+      ],
+      "guid": "4ea0d5b7-7e60-5495-b701-9d09133595b1"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedHeatingDistributionComponent",
+      "name": "Heating Distribution",
+      "nickname": "H Distribution",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Distribution Type ID",
+        "Location ID",
+        "Pipe Lengths",
+        "Insulation ID",
+        "Fittings Insulated"
+      ],
+      "outputs": [
+        "Heating Distribution",
+        "Diagnostics"
+      ],
+      "guid": "fe080fe1-4de8-5ee7-b1c3-485a9eddbcc0"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedHeatingStorageComponent",
+      "name": "Heating Storage",
+      "nickname": "H Storage",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Storage Type ID",
+        "Volume",
+        "Location ID",
+        "Connections Insulated"
+      ],
+      "outputs": [
+        "Heating Storage",
+        "Diagnostics"
+      ],
+      "guid": "9826915e-50f5-5476-814a-5f78f558216c"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawSystemAdvancedRltUnitComponent",
+      "name": "RLT Unit",
+      "nickname": "RLT Unit",
+      "category": "EAW",
+      "panel": "04 Systems Advanced",
+      "exposure": "secondary",
+      "inputs": [
+        "Zones",
+        "System Kind",
+        "Conditioning",
+        "Design Air Flow",
+        "Heat Recovery Type",
+        "Supply SFP",
+        "Extract SFP",
+        "Operating Profile ID",
+        "Humidity Requirement",
+        "Humidifier Kind",
+        "Evaporative Type",
+        "Evaporative Control",
+        "Humidity Setpoint",
+        "Steam Technology",
+        "Heat Recovery Efficiency",
+        "Moisture Recovery Efficiency",
+        "Air Heating Topology",
+        "Air Distribution Loss",
+        "External Duct Surface",
+        "Air Heating Emission Efficiency",
+        "Air Heating Transfer Efficiency",
+        "Direct Second Stage Share",
+        "Frost Preheater Control",
+        "Frost Air Leakage Efficiency",
+        "Frost Design Outdoor Temperature",
+        "Frost Runtime"
+      ],
+      "outputs": [
+        "RLT System",
+        "Diagnostics"
+      ],
+      "guid": "60dd4d5b-390b-54c1-99c7-fd9b75746bf6"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawRenewableBatteryComponent",
+      "name": "Battery",
+      "nickname": "Battery",
+      "category": "EAW",
+      "panel": "05 Renewables",
+      "exposure": "primary",
+      "inputs": [
+        "Usable Capacity",
+        "Charge Efficiency",
+        "Discharge Efficiency",
+        "Maximum Charge Power",
+        "Maximum Discharge Power",
+        "Dispatch Strategy",
+        "Declared Schedule"
+      ],
+      "outputs": [
+        "Battery",
+        "Diagnostics"
+      ],
+      "guid": "4d5e1f71-6642-501c-9c26-547c4e382fed"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawRenewableChpFuelCellComponent",
+      "name": "CHP / Fuel Cell",
+      "nickname": "CHP",
+      "category": "EAW",
+      "panel": "05 Renewables",
+      "exposure": "primary",
+      "inputs": [
+        "Technology",
+        "Fuel",
+        "Thermal Power",
+        "Electrical Power",
+        "Backup Generator",
+        "Load Control",
+        "Operating Mode"
+      ],
+      "outputs": [
+        "CHP System",
+        "Diagnostics"
+      ],
+      "guid": "5faa939b-9c36-5976-b921-d67f794e7184"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDPhotovoltaicComponent",
+      "name": "Photovoltaic",
+      "nickname": "PV",
+      "category": "EAW",
+      "panel": "05 Renewables",
+      "exposure": "primary",
+      "inputs": [
+        "PV Surfaces",
+        "PV Area",
+        "Module Type",
+        "Installation",
+        "Tilt",
+        "Azimuth",
+        "Peak Power Override"
+      ],
+      "outputs": [
+        "Photovoltaic",
+        "Diagnostics"
+      ],
+      "guid": "646e42bd-8b8e-5b14-80e0-cd15a17e9a32"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageDSolarThermalComponent",
+      "name": "Solar Thermal",
+      "nickname": "Solar Thermal",
+      "category": "EAW",
+      "panel": "05 Renewables",
+      "exposure": "primary",
+      "inputs": [
+        "Collector Surfaces",
+        "Collector Type",
+        "Served Service",
+        "Horizon Angle",
+        "Pipe Length"
+      ],
+      "outputs": [
+        "Solar Thermal",
+        "Diagnostics"
+      ],
+      "guid": "2300ca7b-9c52-5cb0-8932-0ef18bf9fc3b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawCalculateCompleteComponent",
+      "name": "Calculate",
+      "nickname": "Calculate",
+      "category": "EAW",
+      "panel": "06 Calculate",
+      "exposure": "primary",
+      "inputs": [
+        "Model",
+        "Run",
+        "Adaptive Control",
+        "Active Facade Control"
+      ],
+      "outputs": [
+        "Result",
+        "Status",
+        "Diagnostics"
+      ],
+      "guid": "fa3c305d-a701-5479-bcc3-73e5e9c327ce"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.StageCEpbModelComponent",
+      "name": "EPB Model",
+      "nickname": "EPB Model",
+      "category": "EAW",
+      "panel": "06 Calculate",
+      "exposure": "primary",
+      "inputs": [
+        "Building Model",
+        "Construction Context",
+        "Climate",
+        "Indoor Conditions",
+        "Systems"
+      ],
+      "outputs": [
+        "EPB Model",
+        "Status",
+        "Diagnostics"
+      ],
+      "guid": "6c09f53c-4d9d-55ae-af59-06a0fa21b883"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawCalculateValidateModelComponent",
+      "name": "Validate Model",
+      "nickname": "Validate",
+      "category": "EAW",
+      "panel": "06 Calculate",
+      "exposure": "primary",
+      "inputs": [
+        "Model"
+      ],
+      "outputs": [
+        "Is Valid",
+        "Diagnostics",
+        "Source Closure"
+      ],
+      "guid": "8029d20a-3cf9-5695-9d0d-b968c0f4c219"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultCarrierLedgerComponent",
+      "name": "Carrier Ledger",
+      "nickname": "Ledger",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Scenario Result",
+        "Carrier Filter",
+        "Service Filter"
+      ],
+      "outputs": [
+        "Carrier Ledger",
+        "Values",
+        "Paths",
+        "Diagnostics"
+      ],
+      "guid": "5fd0f8a8-4500-5f14-873c-d99798ef75dc"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultComplianceComponent",
+      "name": "Compliance",
+      "nickname": "Compliance",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Result",
+        "Requirement Route"
+      ],
+      "outputs": [
+        "Compliance",
+        "Is Compliant",
+        "Checks",
+        "Diagnostics"
+      ],
+      "guid": "10f550bb-a365-5c8c-a4eb-085b19e7e03d"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.Energy3DViewerComponent",
+      "name": "Energy 3D Viewer",
+      "nickname": "3D Viewer",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Building Model",
+        "Result",
+        "View Settings"
+      ],
+      "outputs": [
+        "Colored Geometry",
+        "IDs",
+        "Values",
+        "Colors",
+        "Legend Labels",
+        "Legend Colors",
+        "Range",
+        "Report"
+      ],
+      "guid": "5e4712da-9043-41a7-9ba6-6d2c954c4f64"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EnergyChartsComponent",
+      "name": "Energy Charts",
+      "nickname": "Charts",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Result",
+        "Diagram Type",
+        "Aggregation",
+        "Scenario",
+        "Zone",
+        "Normalize",
+        "Show Chart"
+      ],
+      "outputs": [
+        "Categories",
+        "Series Names",
+        "Series Data",
+        "Totals",
+        "Report"
+      ],
+      "guid": "822247d2-0929-4653-a6a8-72c7c87af8f7"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EnergyViewSettingsComponent",
+      "name": "Energy View Settings",
+      "nickname": "View Settings",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Display Mode",
+        "Metric",
+        "Period",
+        "Month",
+        "Normalization",
+        "Range Mode",
+        "Legend Minimum",
+        "Legend Maximum",
+        "Palette",
+        "Legend Steps",
+        "Reverse Palette",
+        "Transparency",
+        "Show Labels",
+        "Show Legend",
+        "Preview"
+      ],
+      "outputs": [
+        "View Settings"
+      ],
+      "guid": "c5fb40e2-a6ce-58b2-9539-9ce1cfc7a821"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportComponent",
+      "name": "Export",
+      "nickname": "Export",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Result",
+        "Format",
+        "Path",
+        "Include Evidence",
+        "Run"
+      ],
+      "outputs": [
+        "Files",
+        "Diagnostics"
+      ],
+      "guid": "61b34f69-9138-5c55-995f-84609f03baab"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultMonthlyComponent",
+      "name": "Monthly Results",
+      "nickname": "Monthly",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Scenario Result",
+        "Metric ID"
+      ],
+      "outputs": [
+        "Monthly Series",
+        "Values",
+        "Annual",
+        "Unit",
+        "Diagnostics"
+      ],
+      "guid": "86c14ed0-2a1b-5b26-a381-255edfa8ffe4"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultComparisonComponent",
+      "name": "Result Comparison",
+      "nickname": "Compare",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Result A",
+        "Result B",
+        "Scenario",
+        "Scope"
+      ],
+      "outputs": [
+        "Comparison",
+        "Delta Summary",
+        "Diagnostics"
+      ],
+      "guid": "207cfa30-da27-524e-9222-0fcf1ebcb9b2"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultSummaryComponent",
+      "name": "Result Summary",
+      "nickname": "Summary",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Scenario Result"
+      ],
+      "outputs": [
+        "Scenario Summary",
+        "Heating Demand",
+        "Cooling Demand",
+        "Heating Energy Demand",
+        "Heating Technology Energy",
+        "Cooling Energy Demand",
+        "Cooling Technology Energy",
+        "Lighting Energy Demand",
+        "Humidification Energy Demand",
+        "Final Energy Demand",
+        "Primary Energy Demand",
+        "Non-renewable Primary Energy",
+        "Renewable Primary Energy",
+        "CO₂-equivalent Emissions",
+        "Normative PV Export",
+        "PV Generation",
+        "PV Self-Consumed",
+        "PV Technical Export",
+        "Grid Electricity Import",
+        "PV Self-Consumption Rate",
+        "PV Self-Sufficiency Rate",
+        "Operational CO₂ after PV",
+        "Compliant",
+        "Diagnostics"
+      ],
+      "guid": "2cb78c58-e931-5536-a882-c3d12c255688"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawResultScenarioSelectorComponent",
+      "name": "Scenario Selector",
+      "nickname": "Scenario",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Result",
+        "Scenario"
+      ],
+      "outputs": [
+        "Scenario Result",
+        "Diagnostics"
+      ],
+      "guid": "dc9362cc-97ca-53fd-bf4a-de618dbb1684"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ThermalBalanceResultsComponent",
+      "name": "Thermal Balance Reader",
+      "nickname": "Thermal Reader",
+      "category": "EAW",
+      "panel": "07 Results",
+      "exposure": "primary",
+      "inputs": [
+        "Thermal Balance",
+        "Scope",
+        "Zone ID",
+        "Quantity",
+        "Include Initialization"
+      ],
+      "outputs": [
+        "Time Series",
+        "Values",
+        "Monthly",
+        "Summary",
+        "Unit",
+        "Scope ID",
+        "Available Quantities",
+        "Report"
+      ],
+      "guid": "e9831715-35bd-593b-8d96-46794653988e"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawAuditEvidenceExportComponent",
+      "name": "Evidence Export",
+      "nickname": "Evidence",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Result",
+        "Path",
+        "Include Monthly",
+        "Run"
+      ],
+      "outputs": [
+        "Files",
+        "Manifest SHA-256",
+        "Diagnostics"
+      ],
+      "guid": "00540b0b-3187-5d3b-8d59-984e457b1800"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.GroundAuditComponent",
+      "name": "Ground Audit",
+      "nickname": "Ground Audit",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Construction Context",
+        "Climate",
+        "Use Context",
+        "Monthly Internal Override",
+        "Monthly External Override",
+        "Minimum External Temperature Month"
+      ],
+      "outputs": [
+        "Ground Audit",
+        "Summary",
+        "Monthly Table",
+        "Hourly Handoff",
+        "Report"
+      ],
+      "guid": "7ded44db-5a55-54fb-9264-b94653045493"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawAuditIdentityCheckComponent",
+      "name": "Identity Check",
+      "nickname": "Identity",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Result",
+        "Tolerance"
+      ],
+      "outputs": [
+        "Identity Result",
+        "Is Valid",
+        "Checks",
+        "Maximum Absolute Residual",
+        "Diagnostics"
+      ],
+      "guid": "1a6bc3e3-137f-5ca5-becb-4195fbbb8c7b"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawAuditInterpretationProfileComponent",
+      "name": "Interpretation Profile",
+      "nickname": "Profiles",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Model or Result"
+      ],
+      "outputs": [
+        "Profile IDs",
+        "Reconciliations",
+        "Diagnostics"
+      ],
+      "guid": "9aafca73-3a00-5c78-b9e2-924e29a3b8b0"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawAuditSourceClosureComponent",
+      "name": "Source Closure",
+      "nickname": "Source Closure",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Model or Result"
+      ],
+      "outputs": [
+        "Source Closure",
+        "Status",
+        "Open Exceptions",
+        "Diagnostics"
+      ],
+      "guid": "cefcf435-891a-55bb-a2d8-ae9667dd3894"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.EawAuditValidationReplayComponent",
+      "name": "Validation Case Replay",
+      "nickname": "Replay",
+      "category": "EAW",
+      "panel": "08 Audit",
+      "exposure": "secondary",
+      "inputs": [
+        "Validation Case ID",
+        "Profile",
+        "Run"
+      ],
+      "outputs": [
+        "Replay Result",
+        "Status",
+        "Diagnostics"
+      ],
+      "guid": "c8154fe8-8d42-5038-bf5f-8258473900ad"
+    }
+  ],
+  "notes": [
+    "Location is no longer a public component; Climate owns the public location+climate authoring surface.",
+    "AT normative Climate resolves Reference and Site together. REFERENCE/SITE are reader dataset selectors only, not climate modes.",
+    "Hourly mode exposes EPW as its only climate-data input; AT location inputs are conditionally hidden.",
+    "F2 report/provenance/diagnostics closure remains cumulative."
+  ]
+}

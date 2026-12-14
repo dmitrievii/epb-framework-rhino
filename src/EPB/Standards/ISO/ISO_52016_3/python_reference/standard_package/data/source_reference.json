@@ -1,0 +1,8 @@
+{
+  "standard": "ISO 52016-3",
+  "version": "2023 (ÖNORM EN ISO 52016-3:2024-05-15 identical adoption)",
+  "source_file_reference": "OENORM_EN_ISO_52016-3_2024_05_15_en.pdf",
+  "pdf_redistributed": false,
+  "package_version": "v0.3_tables_and_control_modes",
+  "implemented_version_note": "v0.3 adds implemented control lookup data for Tables 21, 22, 23 and 33."
+}

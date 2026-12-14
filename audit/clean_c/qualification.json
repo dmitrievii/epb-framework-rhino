@@ -1,0 +1,13 @@
+{
+  "status": "INCOMPLETE",
+  "scope": "full",
+  "nativeRhino": "NOT_RUN",
+  "newStatutoryMultiAhuAdmission": false,
+  "stages": {
+    "package_integrity": {
+      "status": "PASS",
+      "files": 7087
+    }
+  },
+  "reason": "Qualification stopped before completion in current session; not a PASS."
+}

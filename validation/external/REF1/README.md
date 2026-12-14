@@ -1,0 +1,3 @@
+# External reference evidence — REF1
+
+Companion archive: `Validation.zip`. Contains the preserved user-supplied ArchiPHYSIK reports, normalized observations, GEQ inventory, fresh EPB receipts and independent comparison. This folder contains only the reference-evidence index and the explicit vendor factor data used by the validation test. It is not a production catalog; never read it in a forward calculation. Official oracle files are unchanged. `scripts/REF1` contains import/comparison adapters; `tests/IVANCALC.Eaw.REF1.Tests` exercises the existing external factor resolver using explicitly supplied input paths. See TRACE_CONTRACT.md.

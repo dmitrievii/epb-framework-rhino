@@ -1,0 +1,72 @@
+PASS 1: one generator has two resolved links
+PASS 2: canonical draft available
+PASS 3: new draft stays excluded from accepted calculation
+PASS 4: separate responsibilities allowed
+PASS 5: cross-plant overlap diagnosed
+PASS 6: shared bivalent links allowed
+PASS 7: missing backup diagnosed
+PASS 8: canonical draft dispatch shares capacity
+PASS 9: canonical topology conflict blocks numerical execution
+PASS 10: unknown draft target rejected
+PASS 11: wrong draft target service rejected
+PASS 12: research dispatch did not promote accepted Calculate
+R7H3 TOPOLOGY: 12/12 PASS
+PASS 13: R7H4 common header
+PASS 14: R7H4 temperature dependent emitter power
+PASS 15: R7H4 generator room closure
+PASS 16: R7H4 header heat closure
+PASS 17: R7H4 undeclared mixing rejected
+PASS 18: R7H4 independent temperatures
+R7H4 COUPLED TOPOLOGY: 18/18 PASS
+PASS 19: R7H4 COP evaluated at common 55 C header
+PASS 20: R7H4 manufacturer capacity limits terminal delivery
+PASS 21: R7H4 original room demand closure
+PASS 22: R7H4 idle branch has no return flow
+R7H4 FINAL TOPOLOGY: 22/22 PASS
+PASS 23: R7H4B minimum heating setpoint meets demand
+PASS 24: R7H4B warmest feasible cooling setpoint
+PASS 25: R7H4B inverse cooling meets demand
+PASS 26: R7H4B cooling return direction
+PASS 27: R7H4B cooling energy closure and EER
+PASS 28: R7H4B dew point curtails demand
+PASS 29: R7H4B infeasible safety envelope closes branch
+PASS 30: R7H4B unsafe fixed supply limited by dew point
+PASS 31: R7H4B coldest common header, mixed branch
+PASS 32: R7H4B unprotected cold header rejected
+PASS 33: R7H4B undeclared mixing rejected
+PASS 34: R7H4B missing humidity boundary rejected
+PASS 35: R7H4B capacity and EER evaluated at 12 C common header
+R7H4B FINAL: 35/35 PASS
+PASS 36: R7H4C one physical reversible unit, heating priority
+PASS 37: R7H4C cooling priority reverses mode
+PASS 38: R7H4C authored circuit and terminal rating materialized
+PASS 39: R7H4C missing authored terminal boundary rejected
+R7H4C FINAL: 39/39 PASS
+PASS 40: R7H4C Zone Manager plan overload
+PASS 41: R7H4C missing plan admission fails closed
+PASS 42: R7H4C authored weather curve materialized
+PASS 43: R7H4C authored cooling rating and verified humidity floor
+PASS 44: R7H4C missing cooling humidity boundary rejected
+PASS 45: R7H4C conflicting authored exponent rejected
+PASS 46: R7H4C research execution does not promote Calculate
+R7H4C CANONICAL FINAL: 46/46 PASS
+PASS 47: R7H5 actual generator charge receipt
+PASS 48: R7H5 storage terminal closure
+PASS 49: R7H5 heating inventory closure
+PASS 50: R7H5 prior state immutable
+PASS 51: R7H5 consecutive state continuity
+PASS 52: R7H5 temperature limited discharge
+PASS 53: R7H5 missing state rejected
+PASS 54: R7H5 signed cooling inventory closure
+PASS 55: R7H5 cooling terminal closure
+R7H5 FINAL: 55/55 PASS
+PASS 56: R7H5 two tanks share 10 kWh generator budget
+PASS 57: R7H5 direct circuit and tank share capacity
+PASS 58: R7H5 incompatible charging and direct outlets rejected
+PASS 59: R7H5 full tank prevents charging request
+PASS 60: R7H5 idle analytical standby loss
+R7H5 EXTENDED: 60/60 PASS
+PASS 61: R7H5 wrong state identity rejected
+PASS 62: R7H5 reversible unit interlock includes charging
+PASS 63: R7H5 cooling priority prevents simultaneous heating charge
+R7H5 FINAL QUALIFICATION: 63/63 PASS

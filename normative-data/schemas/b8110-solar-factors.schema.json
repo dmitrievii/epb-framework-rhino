@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivancalc.example/schemas/b8110-6-1-solar-factors-1.0.0.schema.json",
+  "title": "ÖNORM B 8110-6-1 solar factors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "datasetId",
+    "schemaVersion",
+    "documentId",
+    "glazingSolarYieldReductionFactor",
+    "defaultGlazingFraction",
+    "activationDefaults",
+    "tables",
+    "opaqueZonExactNodes",
+    "opaqueFop"
+  ],
+  "properties": {
+    "datasetId": {
+      "const": "B8110_6_1_SOLAR_FACTORS_2025"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "documentId": {
+      "const": "ONORM_B_8110_6_1_2025_10"
+    },
+    "glazingSolarYieldReductionFactor": {
+      "const": 0.882
+    },
+    "defaultGlazingFraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "activationDefaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "none",
+        "fixed",
+        "normativeAutomatic",
+        "normativePrecautionaryManual",
+        "normativeReactiveManual"
+      ],
+      "properties": {
+        "none": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fixed": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "normativeAutomatic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "normativePrecautionaryManual": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "normativeReactiveManual": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 60,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component",
+          "tiltDegrees",
+          "obstructionAngleDegrees",
+          "winterNorth",
+          "winterEastWest",
+          "winterSouth",
+          "summerNorth",
+          "summerEastWest",
+          "summerSouth"
+        ],
+        "properties": {
+          "component": {
+            "enum": [
+              "Horizon",
+              "Overhang",
+              "SideFin"
+            ]
+          },
+          "tiltDegrees": {
+            "enum": [
+              0,
+              30,
+              60,
+              90
+            ]
+          },
+          "obstructionAngleDegrees": {
+            "enum": [
+              0,
+              20,
+              40,
+              60,
+              80
+            ]
+          },
+          "winterNorth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "winterEastWest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "winterSouth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "summerNorth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "summerEastWest": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "summerSouth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "opaqueZonExactNodes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "normalInclinationDegrees",
+          "valuesByAzimuthFromNorth"
+        ],
+        "properties": {
+          "normalInclinationDegrees": {
+            "enum": [
+              0,
+              30,
+              45,
+              60,
+              90
+            ]
+          },
+          "valuesByAzimuthFromNorth": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "opaqueFop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "HorizontalOrLowSlope",
+        "Inclined",
+        "VerticalOrNearVertical",
+        "EffectivelyVentilated",
+        "Other"
+      ],
+      "properties": {
+        "HorizontalOrLowSlope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "White",
+            "Grey",
+            "Black"
+          ],
+          "properties": {
+            "White": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Grey": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Black": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "Inclined": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "White",
+            "Grey",
+            "Black"
+          ],
+          "properties": {
+            "White": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Grey": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Black": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "VerticalOrNearVertical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "White",
+            "Grey",
+            "Black"
+          ],
+          "properties": {
+            "White": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Grey": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Black": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "EffectivelyVentilated": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "White",
+            "Grey",
+            "Black"
+          ],
+          "properties": {
+            "White": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Grey": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Black": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "Other": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "White",
+            "Grey",
+            "Black"
+          ],
+          "properties": {
+            "White": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Grey": {
+              "type": "number",
+              "minimum": 0
+            },
+            "Black": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

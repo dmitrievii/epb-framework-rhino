@@ -1,0 +1,875 @@
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+
+namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+/// <summary>
+/// Source-transcribed H 5056-1:2025 heat-pump generation routes used by the H 5056-2
+/// gas-absorption, groundwater and bivalent-alternative validation equipment.
+/// No H 5056-2 result value is used as a production input.
+/// </summary>
+internal static class H5056HeatPumpGenerationCalculator
+{
+    public const string InterpretationProfileId = "AT2025-H5056-HEATPUMP-T41-T45-EQ123-159-PHASE5.4-v1";
+    public const string ReferenceFrequencyInterpretationProfileId = "AT2025-H5056-HEATPUMP-RK-MONTHLY-WITH-SITE-ANNEX-C-FREQUENCY-v1";
+    public const double GasAbsorptionEnergyExpenditureRatio = 0.65;
+    public const double GasAbsorptionEnvironmentalHeatFraction = 0.40;
+    public const double GroundwaterThermodynamicQuality2005To2016 = 0.40;
+    public const double AirWaterThermodynamicQuality2005To2016 = 0.30;
+    public const double GroundwaterSourceTemperatureCelsius = 10.0;
+    public const double BivalenceTemperatureCelsius = -2.0;
+    public const double GroundwaterNominalThermalPowerKilowatts = 12.0;
+    public const double BivalentNominalThermalPowerKilowatts = 8.0;
+    // Table47 declares two independent equipment ratings. In the isolated T48 validation
+    // route a HP rating override cannot silently change the logwood boiler rating.
+    public const double BivalentTable47CombinedBoilerNominalThermalPowerKilowatts = 8.0;
+    public const double GasAbsorptionNominalThermalPowerKilowatts = 220.0;
+
+    public static H5056HeatPumpGenerationCalculation? TryCalculate(
+        H5056HeatingDhwPreset preset,
+        H5056SystemDefaultSet defaults,
+        ClimateResult climate,
+        IReadOnlyList<double> requiredHeatingKilowattHours,
+        IReadOnlyList<double> requiredDhwKilowattHours,
+        H5056HeatingDistributionDiagnostics distribution,
+        H5056HeatPumpTemperatureFrequencyInput? temperatureFrequency,
+        IReadOnlyList<double> heatingDays,
+        IReadOnlyList<double> usageDays,
+        double dailyHeatingHours,
+        double heatingSetpointCelsius,
+        double referenceFloorAreaSquareMetres,
+        double dailyDhwHeatDemandWhPerSquareMetre,
+        IReadOnlyList<double> dhwMeanPipeTemperatureCelsius,
+        double? nominalPowerOverrideKilowatts,
+        H5056ExecutionContext executionContext, H5056EmitterType resolvedEmitterType, double? resolvedHeatingBufferVolumeLitres = null)
+    {
+        ArgumentNullException.ThrowIfNull(defaults);
+        ArgumentNullException.ThrowIfNull(climate);
+        ArgumentNullException.ThrowIfNull(requiredHeatingKilowattHours);
+        ArgumentNullException.ThrowIfNull(requiredDhwKilowattHours);
+        ArgumentNullException.ThrowIfNull(distribution);
+        ArgumentNullException.ThrowIfNull(executionContext);
+        ValidateTwelve(requiredHeatingKilowattHours, nameof(requiredHeatingKilowattHours));
+        ValidateTwelve(requiredDhwKilowattHours, nameof(requiredDhwKilowattHours));
+        ValidateTwelve(heatingDays, nameof(heatingDays));
+        ValidateTwelve(usageDays, nameof(usageDays));
+        ValidateTwelve(dhwMeanPipeTemperatureCelsius, nameof(dhwMeanPipeTemperatureCelsius));
+
+        if (executionContext.HourlyDiagnosticMode is not null)
+        {
+            if (!executionContext.ValidationOnlyContext || preset is not (H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler) || dailyHeatingHours != 24 || (executionContext.LocalHeatPumpEquipment is null ? Math.Abs(referenceFloorAreaSquareMetres-153.6)>1e-8 : !double.IsFinite(referenceFloorAreaSquareMetres) || referenceFloorAreaSquareMetres<=0) || resolvedEmitterType != H5056EmitterType.RadiatorOrIndividualHeater)
+                throw new InvalidOperationException("REF5W isolated actual EFH only");
+            bool gw=preset==H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+            var equipment=executionContext.LocalHeatPumpEquipment?.Validate(gw);
+            if(temperatureFrequency is null || (equipment is null ? (nominalPowerOverrideKilowatts.HasValue && nominalPowerOverrideKilowatts.Value != (gw?12d:8d)) : nominalPowerOverrideKilowatts!=equipment.NominalHeatPumpKilowatts) || Math.Abs((resolvedHeatingBufferVolumeLitres??0)-(equipment?.HeatingBufferLitres??(gw?0d:200d)))>1e-8 || defaults.HeatingFlowTemperatureCelsius!=40 || defaults.HeatingReturnTemperatureCelsius!=30)
+                throw new InvalidOperationException("REF5W fixture equipment mismatch");
+            return HourlyDiagnostic.Calculate(preset,climate,temperatureFrequency,distribution,requiredHeatingKilowattHours,requiredDhwKilowattHours,heatingDays,executionContext,heatingSetpointCelsius,referenceFloorAreaSquareMetres);
+        }
+        return preset switch
+        {
+            H5056HeatingDhwPreset.MfhGasHeatPump => CalculateGasAbsorption(
+                requiredHeatingKilowattHours, requiredDhwKilowattHours, executionContext.DiagnosticGasAbsorptionDirectInput, executionContext.DiagnosticGasAbsorptionNetExpenditure),
+            H5056HeatingDhwPreset.EfhGroundwaterHeatPump => CalculateMonovalentElectrical(
+                defaults, climate, requiredHeatingKilowattHours, requiredDhwKilowattHours,
+                distribution, temperatureFrequency
+                    ?? throw new InvalidOperationException("EAW-H5056-HP-CLIMATE-001: groundwater heat-pump route requires source-bound Annex-C temperature-frequency input."),
+                heatingDays, dailyHeatingHours, heatingSetpointCelsius,
+                H5056HeatPumpSourceSinkFamily.GroundwaterOrSurfaceWaterToWater,
+                ResolvePositive(nominalPowerOverrideKilowatts, GroundwaterNominalThermalPowerKilowatts),
+                "H 5056-2 Table 45: 12 kW monovalent RH heat pump; separate direct-electric DHW storage per Eq.(54).",
+                largeAreaEmission: ResolveLargeAreaEmission(resolvedEmitterType, requiredHeatingKilowattHours),
+                heatingBufferVolumeLitres: resolvedHeatingBufferVolumeLitres ?? 0.0, sinkPolicy: executionContext.DiagnosticGroundwaterGeneratorSink ? executionContext.GeneratorSinkPolicy : H5056GeneratorSinkPolicy.LegacyMonthlyCircuit),
+            H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler => CalculateBivalentAlternative(
+                defaults, climate, requiredHeatingKilowattHours, requiredDhwKilowattHours,
+                distribution, temperatureFrequency
+                    ?? throw new InvalidOperationException("EAW-H5056-HP-CLIMATE-001: bivalent heat-pump route requires source-bound Annex-C temperature-frequency input."),
+                heatingDays, usageDays, dailyHeatingHours, heatingSetpointCelsius,
+                referenceFloorAreaSquareMetres, dailyDhwHeatDemandWhPerSquareMetre,
+                dhwMeanPipeTemperatureCelsius,
+                ResolvePositive(nominalPowerOverrideKilowatts, BivalentNominalThermalPowerKilowatts),
+                executionContext.ValidationOnlyContext, executionContext.DiagnosticBivalentJointTimebase, resolvedHeatingBufferVolumeLitres,executionContext.GeneratorSinkPolicy),
+            _ => null,
+        };
+    }
+
+    public static H5056HeatPumpGenerationCalculation? TryCalculateGeneric(
+        H5056GeneratorClassification? classification,
+        H5056SystemDefaultSet defaults,
+        ClimateResult climate,
+        IReadOnlyList<double> requiredHeatingKilowattHours,
+        IReadOnlyList<double> requiredDhwKilowattHours,
+        H5056HeatingDistributionDiagnostics distribution,
+        H5056HeatPumpTemperatureFrequencyInput? temperatureFrequency,
+        IReadOnlyList<double> heatingDays,
+        double dailyHeatingHours,
+        double heatingSetpointCelsius,
+        double nominalPowerKilowatts,
+        H5056EmitterType emitterType, double heatingBufferVolumeLitres,
+        bool sharedHeatingDhwGenerator = false, bool referenceSurfaceHeating = false, bool crossClassTimebase = false,H5056GeneratorSinkPolicy sinkPolicy=H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, H5056ComparisonClimateClasses? referenceClassesInput = null, double referenceDhwStorageLitres = 0, H5056PhysicalHeatPumpServices? physicalServices = null, double physicalFloorArea=0)
+    {
+        if (classification is null) return null;
+        if (classification.GeneratorKind == H5056GeneratorKind.GasHeatPump)
+            throw new InvalidOperationException(
+                "EAW-H5056-HP-GAS-TECH-001: generic GasHeatPump is not sufficient to identify " +
+                "Gasmotor, Gas-Absorption or Adsorption/Zeolith. H5056-2 Table 20 validates " +
+                "one gas-absorption configuration, not every gas heat pump. Select a typed " +
+                "technology with a verified production route; no automatic GasAbsorption substitution.");
+        if (classification.GeneratorKind != H5056GeneratorKind.HeatPump ||
+            classification.HeatPumpSourceSinkFamily is not { } family)
+            return null;
+
+        if(physicalServices is null) H5056HeatPumpTechnologyRegistry.EnsureExecutable(family);
+        else {
+            physicalServices.Validate(family);
+            if(!sharedHeatingDhwGenerator || referenceSurfaceHeating || crossClassTimebase || referenceClassesInput is not null || dailyHeatingHours!=24 || referenceDhwStorageLitres<=0)
+                throw new InvalidOperationException("REF7K: unsupported physical shared HP calendar or storage topology.");
+        }
+        if (!double.IsFinite(heatingBufferVolumeLitres) || heatingBufferVolumeLitres < 0)
+            throw new ArgumentOutOfRangeException(nameof(heatingBufferVolumeLitres));
+        var largeAreaEmission = ResolveLargeAreaEmission(emitterType, requiredHeatingKilowattHours);
+        if (referenceSurfaceHeating && (!largeAreaEmission || heatingBufferVolumeLitres != 0))
+            throw new InvalidOperationException("EAW-H5056-B11F: reference diagnostic requires surface emission and no heating buffer.");
+        var frequency = temperatureFrequency
+            ?? throw new InvalidOperationException($"EAW-H5056-HP-CLIMATE-001: generic {family} heat-pump route requires source-bound Annex-C temperature-frequency input.");
+        return CalculateMonovalentElectrical(
+            defaults, climate, requiredHeatingKilowattHours, requiredDhwKilowattHours,
+            distribution, frequency, heatingDays, dailyHeatingHours, heatingSetpointCelsius,
+            family, nominalPowerKilowatts,
+            $"Generic production generator override: {family}; H 5056-1 Tables 41/43/45. DHW connection={(sharedHeatingDhwGenerator ? "SHARED_HP" : "INDEPENDENT_DIRECT_ELECTRIC")}; no historical fixture may silently change the physical generator. Shared runtime policy={H5056HeatPumpRuntimeCalculator.SharedRuntimeProfile}; source closure remains pending.",
+            sharedHeatingDhwGenerator, referenceSurfaceHeating, crossClassTimebase, largeAreaEmission, heatingBufferVolumeLitres,sinkPolicy,referenceClassesInput,referenceDhwStorageLitres,physicalServices,physicalFloorArea);
+    }
+
+    private static H5056HeatPumpGenerationCalculation CalculateGasAbsorption(
+        IReadOnlyList<double> requiredH,
+        IReadOnlyList<double> requiredTw, bool diagnosticDirectInput = false, bool diagnosticNetExpenditure = false)
+    {
+        var genH = new double[12];
+        var genTw = new double[12];
+        var envH = new double[12];
+        var envTw = new double[12];
+        var gasH = new double[12];
+        var gasTw = new double[12];
+        for (var i = 0; i < 12; i++)
+        {
+            var h = Math.Max(0.0, requiredH[i]);
+            var tw = Math.Max(0.0, requiredTw[i]);
+            // Historical numerical hypothesis only: eAWZ is treated as incremental loss.
+            // Definition 3.18 names fEAZ, not eAWZ; this equivalence is not proven.
+            // Eq.(14)-(16): final carrier = Q* + Q_WB - Q_Umw.
+            genH[i] = GasAbsorptionEnergyExpenditureRatio * h;
+            genTw[i] = GasAbsorptionEnergyExpenditureRatio * tw;
+            envH[i] = GasAbsorptionEnvironmentalHeatFraction * h;
+            envTw[i] = GasAbsorptionEnvironmentalHeatFraction * tw;
+            if (diagnosticDirectInput)
+            {
+                // Interpret eAWZ as gas input per delivered heat, retaining printed 40% environmental heat.
+                // First-law implied generation loss = (0.65 + 0.40 - 1) Q.
+                genH[i] = (GasAbsorptionEnergyExpenditureRatio + GasAbsorptionEnvironmentalHeatFraction - 1.0) * h;
+                genTw[i] = (GasAbsorptionEnergyExpenditureRatio + GasAbsorptionEnvironmentalHeatFraction - 1.0) * tw;
+            }
+            if (diagnosticNetExpenditure)
+            {
+                // B13B: conditional incremental loss on the net thermal requirement (Eq.38/74 order).
+                // Section 8.5.4 does not uniquely prescribe this interpretation.
+                genH[i] = GasAbsorptionEnergyExpenditureRatio * (h - envH[i]);
+                genTw[i] = GasAbsorptionEnergyExpenditureRatio * (tw - envTw[i]);
+            }
+            gasH[i] = h + genH[i] - envH[i];
+            gasTw[i] = tw + genTw[i] - envTw[i];
+        }
+
+        return H5056HeatPumpGenerationCalculation.Create(
+            genH, genTw, envH, envTw,
+            electricityH: null, electricityTw: null,
+            gaseousH: gasH, gaseousTw: gasTw,
+            solidH: null, solidTw: null,
+            hpDeliveredH: requiredH, additionalDeliveredH: null,
+            sourceClosed: false,
+            source: diagnosticNetExpenditure ? "B13B conditional incremental expenditure on required heat net of 40% environment; not admitted" : diagnosticDirectInput ? "B12F conditional direct eAWZ gas input and 40% environment, first-law closure; not admitted" : "H 5056-1:2025-10 §8.5.4, Eq.(14)-(16): inherited non-source-closed interpretation eAWZ as incremental generation loss. Definition 3.18 defines fEAZ, not eAWZ. Gas input and environmental heat boundary pending independent source closure; no target fit.");
+    }
+
+    private static H5056HeatPumpGenerationCalculation CalculateMonovalentElectrical(
+        H5056SystemDefaultSet defaults,
+        ClimateResult climate,
+        IReadOnlyList<double> requiredH,
+        IReadOnlyList<double> requiredTw,
+        H5056HeatingDistributionDiagnostics distribution,
+        H5056HeatPumpTemperatureFrequencyInput temperatureFrequency,
+        IReadOnlyList<double> heatingDays,
+        double dailyHeatingHours,
+        double indoorTemperatureCelsius,
+        H5056HeatPumpSourceSinkFamily family,
+        double nominalPowerKilowatts,
+        string topologyNote,
+        bool sharedHeatingDhwGenerator = false, bool referenceSurfaceHeating = false, bool crossClassTimebase = false,
+        bool largeAreaEmission = false, double heatingBufferVolumeLitres = 0,H5056GeneratorSinkPolicy sinkPolicy=H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, H5056ComparisonClimateClasses? referenceClassesInput = null, double referenceDhwStorageLitres = 0,H5056PhysicalHeatPumpServices? physicalServices = null,double physicalFloorArea=0)
+    {
+        var genH = new double[12];
+        var genTw = new double[12];
+        var envH = new double[12];
+        var envTw = new double[12];
+        var electricH = new double[12];
+        var electricTw = new double[12];
+        var hpDeliveredH = new double[12];
+        var runtimeH = new double[12];
+        var backup=physicalServices?.EffectiveBackup;
+        var backupMonths=backup is null?null:new List<H5056BivalentBoilerMonthInput>();
+        var directReference = referenceClassesInput is not null;
+        if (directReference && (!crossClassTimebase || !referenceSurfaceHeating || !sharedHeatingDhwGenerator || !largeAreaEmission || heatingBufferVolumeLitres != 0 || referenceDhwStorageLitres <= 0 || family != H5056HeatPumpSourceSinkFamily.OutdoorAirToWater || dailyHeatingHours != 24))
+            throw new InvalidOperationException("REF5M: incompatible reference topology");
+        var referenceClasses = directReference ? ReadReferenceClasses(referenceClassesInput!) : null;
+        var referenceIntervals = referenceSurfaceHeating && (!crossClassTimebase || directReference) ? new List<H5056ReferenceHeatPumpIntervalReceipt>() : null;
+        var crossCells = (crossClassTimebase && !directReference || physicalServices is not null) ? new List<H5056CrossClassReceipt>() : null;
+        if (crossClassTimebase && (!referenceSurfaceHeating || !sharedHeatingDhwGenerator || family != H5056HeatPumpSourceSinkFamily.OutdoorAirToWater || dailyHeatingHours != 24))
+            throw new InvalidOperationException("EAW-H5056-B11E: full-day nonmodulating isolated reference only.");
+        var temperatureBins = BuildTemperatureBins(climate, temperatureFrequency, heatingDays, crossClassTimebase || physicalServices is not null);
+
+        for (var month = 0; month < 12; month++)
+        {
+            var h = Math.Max(0.0, requiredH[month]);
+            var flow = ResolveFlowTemperature(distribution, month, defaults.HeatingFlowTemperatureCelsius);
+            var hp = physicalServices is not null ? CalculateCrossClassMonth(h,requiredTw[month],temperatureBins[month],flow,defaults.DhwMeanTemperatureCelsius,indoorTemperatureCelsius,defaults.HeatPumpThermodynamicQualityFactor,nominalPowerKilowatts,heatingDays[month],month+1,crossCells!,null,physicalServices,largeAreaEmission,heatingBufferVolumeLitres,referenceDhwStorageLitres) : directReference ? CalculateReferenceClassMonth(h,requiredTw[month],referenceClasses![month+1],defaults.DhwMeanTemperatureCelsius,indoorTemperatureCelsius,defaults.HeatPumpThermodynamicQualityFactor,nominalPowerKilowatts,heatingDays[month],month+1,distribution.Months[month],defaults.HeatingFlowTemperatureCelsius,referenceDhwStorageLitres,referenceIntervals!) : crossClassTimebase ? CalculateCrossClassMonth(h,requiredTw[month],temperatureBins[month],flow,defaults.DhwMeanTemperatureCelsius,indoorTemperatureCelsius,defaults.HeatPumpThermodynamicQualityFactor,nominalPowerKilowatts,heatingDays[month],month+1,crossCells!,H5056GeneratorSinkDiagnostic.Selector(sinkPolicy,distribution.Months[month],indoorTemperatureCelsius,defaults.HeatingFlowTemperatureCelsius)) : CalculateElectricalHeatPumpMonth(
+                h, sharedHeatingDhwGenerator ? requiredTw[month] : 0.0, temperatureBins[month], flow, defaults.DhwMeanTemperatureCelsius,
+                indoorTemperatureCelsius, family,
+                defaults.HeatPumpThermodynamicQualityFactor, nominalPowerKilowatts,
+                heatingDays[month], dailyHeatingHours,
+                storageVolumeLitres: heatingBufferVolumeLitres, modulating: false,
+                bivalentAlternative: false, defaults.HeatPumpBivalenceTemperatureCelsius,
+                validationOnlyCombinedSeparateService: false,
+                sharedHeatingDhwGenerator: sharedHeatingDhwGenerator, referenceIntervals: referenceIntervals, monthIndex: month, largeAreaEmission: largeAreaEmission, heatingSinkSelector: h>0 && sinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit ? H5056GeneratorSinkDiagnostic.Selector(sinkPolicy, distribution.Months[month], indoorTemperatureCelsius, defaults.HeatingFlowTemperatureCelsius) : null);
+            electricH[month] = hp.ElectricityHeating;
+            envH[month] = hp.EnvironmentalHeating;
+            hpDeliveredH[month] = hp.DeliveredHeating;
+            runtimeH[month] = hp.HeatingRuntimeHours;
+
+            var tw = Math.Max(0.0, requiredTw[month]);
+            if(backup is not null)
+            {
+                var monthCells=crossCells!.Where(c=>c.Month==month+1).ToArray();
+                var available=heatingDays[month]>0?monthCells.Where(c=>backup.OwnsHeatingClass(c.DailyClass)).Sum(c=>c.CalendarHours):0;
+                var secondaryHeat=monthCells.Sum(c=>c.PhysicalSecondaryHeatKwh??0);
+                if(Math.Abs(h-hp.DeliveredHeating-secondaryHeat)>1e-8) throw new InvalidOperationException("REF7O: unserved heating.");
+                backupMonths!.Add(new(month+1,monthCells.Sum(c=>c.CalendarHours),heatingDays[month]*24,available,h,tw,secondaryHeat,distribution.Months[month].MeanHeatingCircuitTemperatureCelsius));
+            }
+            if (sharedHeatingDhwGenerator)
+            {
+                // One physical compressor serves both heat and DHW; calculate both
+                // services in the SAME interval state and do not duplicate the generator.
+                electricTw[month] = hp.ElectricityDhw;
+                envTw[month] = hp.EnvironmentalDhw;
+                genTw[month] = 0.0;
+            }
+            else
+            {
+                // H 5056-2 Table 45 and explicitly independent direct-electric DHW.
+                genTw[month] = H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(tw);
+                electricTw[month] = tw + genTw[month];
+            }
+        }
+
+        var backupReceipts=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.Calculate(backupMonths!,
+            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,physicalFloorArea,indoorTemperatureCelsius,defaults.DhwMeanTemperatureCelsius,heatingBufferVolumeLitres,physicalServices?.SecondaryBoiler);
+        if(backupReceipts is not null) backupReceipts.Select(x=>x.HeatingLoss).ToArray().CopyTo(genH,0);
+        return H5056HeatPumpGenerationCalculation.Create(
+            genH, genTw, envH, envTw,
+            electricH, electricTw, physicalServices?.SecondaryBoiler?.Carrier==H5056EnergyCarrier.NaturalGas?backupReceipts?.Select(x=>x.PhysicalGaseousHeating).ToArray():null, null, backupReceipts?.Select(x=>x.WoodHeating).ToArray(), null,
+            hpDeliveredH, backupMonths?.Select(x=>x.BoilerUsefulHeatingHeat).ToArray(), defaults.SourceInputsClosed && !sharedHeatingDhwGenerator,
+            $"H 5056-1:2025-10 §9 Eq.(123)-(145), Tables 41-45: {family}, f0={defaults.HeatPumpThermodynamicQualityFactor:R}, source-executable Table-43 capacity and Table-45 source-temperature route. {topologyNote} Table-41 source status: {defaults.SourceNote}. Temperature-frequency evidence: {temperatureFrequency.Source}.{(temperatureFrequency.DiagnosticMeanCentered ? " B12V discrete-mean anchor diagnostic; source admission HOLD." : "")} Shared RH/DHW uses an explicit sequential interval capacity reconciliation and is NOT claimed source-closed until independent H5056-2 verification. CrossClassDiagnostic={crossClassTimebase}; REF5M archived histogram diagnostic={directReference}; not normative climate authority. Table44 large-area={largeAreaEmission}, heating buffer litres={heatingBufferVolumeLitres:R}." + (physicalServices is null ? "" : $" REF7K physical joint calendar, source={physicalServices.SourceKind}; Table44 policy={physicalServices.PartLoadPolicy}, DHW={referenceDhwStorageLitres:R} L; comparison only.") + "") with
+        { PhysicalBackupMonths=backupReceipts, ReferenceHeatPumpIntervals = referenceIntervals, ReferenceHeatPumpCrossClassCells = crossCells, GroundwaterHeatingOnlyAuxiliaryBasis = family == H5056HeatPumpSourceSinkFamily.GroundwaterOrSurfaceWaterToWater && !sharedHeatingDhwGenerator
+            ? new(nominalPowerKilowatts, defaults.HeatPumpThermodynamicQualityFactor, runtimeH) : null };
+    }
+
+    private static H5056HeatPumpGenerationCalculation CalculateBivalentAlternative(
+        H5056SystemDefaultSet defaults,
+        ClimateResult climate,
+        IReadOnlyList<double> requiredH,
+        IReadOnlyList<double> requiredTw,
+        H5056HeatingDistributionDiagnostics distribution,
+        H5056HeatPumpTemperatureFrequencyInput temperatureFrequency,
+        IReadOnlyList<double> heatingDays,
+        IReadOnlyList<double> usageDays,
+        double dailyHeatingHours,
+        double indoorTemperatureCelsius,
+        double referenceFloorAreaSquareMetres,
+        double dailyDhwHeatDemandWhPerSquareMetre,
+        IReadOnlyList<double> dhwMeanPipeTemperatureCelsius,
+        double nominalPowerKilowatts,
+        bool validationOnlyContext, bool jointTimebase, double? resolvedHeatingBufferVolumeLitres,H5056GeneratorSinkPolicy sinkPolicy)
+    {
+        var genH = new double[12];
+        var genTw = new double[12];
+        var envH = new double[12];
+        var envTw = new double[12];
+        var electricH = new double[12];
+        var electricTw = new double[12];
+        var solidH = new double[12];
+        var solidTw = new double[12];
+        var hpDeliveredH = new double[12];
+        var additionalDeliveredH = new double[12];
+        if (jointTimebase && (!validationOnlyContext || resolvedHeatingBufferVolumeLitres is null))
+            throw new InvalidOperationException("EAW-H5056-B11G: explicit validation-only resolved heating storage required.");
+        var bivalentCells=jointTimebase ? new List<H5056BivalentJointCell>() : null;
+        var temperatureBins = BuildTemperatureBins(climate, temperatureFrequency, heatingDays,jointTimebase);
+
+        for (var month = 0; month < 12; month++)
+        {
+            var h = Math.Max(0.0, requiredH[month]);
+            var tw = Math.Max(0.0, requiredTw[month]);
+            var flow = ResolveFlowTemperature(distribution, month, defaults.HeatingFlowTemperatureCelsius);
+            ElectricalHeatPumpMonth hp;
+            if(jointTimebase)
+            {
+                var bins=temperatureBins[month];
+                var cells=H5056BivalentJointDiagnostic.Calculate(month+1,bins.CrossClassHours!,bins.HeatingDayCounts,bins.HourCounts,h,tw,flow,defaults.DhwMeanTemperatureCelsius,indoorTemperatureCelsius,defaults.HeatPumpThermodynamicQualityFactor,nominalPowerKilowatts,resolvedHeatingBufferVolumeLitres!.Value,defaults.HeatPumpBivalenceTemperatureCelsius,heatingDays[month],dailyHeatingHours,H5056GeneratorSinkDiagnostic.Selector(sinkPolicy,distribution.Months[month],indoorTemperatureCelsius,defaults.HeatingFlowTemperatureCelsius));
+                bivalentCells!.AddRange(cells);
+                var qh=cells.Sum(x=>x.HeatingHeat); var eh=cells.Sum(x=>x.HeatingElectricity); var ew=cells.Sum(x=>x.DhwElectricity);
+                hp=new(qh,eh,qh-eh,ew,tw-ew,cells.Sum(x=>x.HeatingRuntime));
+            }
+            else hp = CalculateElectricalHeatPumpMonth(
+                h, tw, temperatureBins[month], flow, defaults.DhwMeanTemperatureCelsius,
+                indoorTemperatureCelsius, H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,
+                defaults.HeatPumpThermodynamicQualityFactor, nominalPowerKilowatts,
+                heatingDays[month], dailyHeatingHours,
+                storageVolumeLitres: 25.0 * nominalPowerKilowatts, modulating: true,
+                bivalentAlternative: true, defaults.HeatPumpBivalenceTemperatureCelsius,
+                validationOnlyCombinedSeparateService: validationOnlyContext);
+
+            hpDeliveredH[month] = hp.DeliveredHeating;
+            additionalDeliveredH[month] = Math.Max(0.0, h - hp.DeliveredHeating);
+            electricH[month] = hp.ElectricityHeating;
+            electricTw[month] = hp.ElectricityDhw;
+            envH[month] = hp.EnvironmentalHeating;
+            envTw[month] = hp.EnvironmentalDhw;
+
+            // DHW remains on the heat pump (H 5056-1 §9.3); the additional logwood
+            // system is allocated only by Eq.(149)-(151) to space heating.
+            genTw[month] = 0.0;
+        }
+
+        // Table 47 registers the additional generator as a conditioned, non-modulating,
+        // manually fed biomass boiler (1995-2012), nominally 8 kW, in a combined RH/WW
+        // equipment topology. The inherited validation-only route assumes the HP supplies
+        // useful DHW under §9.3. Its mixed pre-HP DHW loss-share and boiler-only runtime
+        // basis is not a coherent Eq.(101)/(107) combined-generator boundary (B11K audit).
+        // Retain legacy receipts for regression; do not infer a new service connection,
+        // transfer losses, or admit this route from aggregate HEB agreement.
+        var logWoodLosses = CalculateBivalentLogWoodBoilerLosses(
+            additionalDeliveredH,
+            requiredTw,
+            heatingDays,
+            usageDays,
+            dailyHeatingHours,
+            distribution,
+            climate,
+            referenceFloorAreaSquareMetres,
+            indoorTemperatureCelsius,
+            defaults.DhwMeanTemperatureCelsius,
+            H5056NormativeDefaults.HigherToLowerHeatingValueFactor(H5056EnergyCarrier.LogWood),
+            jointTimebase ? BivalentTable47CombinedBoilerNominalThermalPowerKilowatts : nominalPowerKilowatts);
+        for (var month = 0; month < 12; month++)
+        {
+            genH[month] = logWoodLosses.HeatingLosses[month];
+            genTw[month] = logWoodLosses.DhwLosses[month];
+            solidH[month] = additionalDeliveredH[month] + genH[month];
+            solidTw[month] = genTw[month];
+        }
+
+        // Capture the exact bins consumed above, not a second climate materialization.
+        var dispatchTrace = bivalentCells is null ? null : Enumerable.Range(0,12).Select(m =>
+        {
+            var bins = temperatureBins[m];
+            var split = H5056BivalentAlternativeHeatAllocationCalculator.Calculate(bins.HeatingDayCounts, indoorTemperatureCelsius, defaults.HeatPumpBivalenceTemperatureCelsius);
+            var cells = bivalentCells.Where(x => x.Month == m+1).ToArray();
+            var exactClassHgt = bins.HeatingDayCounts.Where(x => x.Key == defaults.HeatPumpBivalenceTemperatureCelsius).Sum(x => Math.Max(0,indoorTemperatureCelsius-x.Key)*x.Value);
+            return new H5056BivalentMonthlyDispatchReceipt(m+1,climate.Basis.ToString(),temperatureFrequency.InterpretationProfileId,temperatureFrequency.ClimateRegionCode,
+                climate.MonthlyOutdoorTemperatureCelsius[m],(temperatureFrequency.DiagnosticFrequencyMonthlyMeans ?? climate.MonthlyOutdoorTemperatureCelsius)[m],
+                temperatureFrequency.MonthlyDailyTemperatureAmplitudeKelvin[m],temperatureFrequency.MonthlyTemperatureAmplitudeKelvin[m],temperatureFrequency.DiagnosticMeanCentered,
+                heatingDays[m],bins.HourCounts.Values.Sum(),bins.HeatingDayCounts,bins.HourCounts,split.TotalHeatingDegreeDays,split.HeatPumpHeatingDegreeDays,split.AdditionalGeneratorHeatingDegreeDays,exactClassHgt,
+                Math.Max(0,requiredH[m]),Math.Max(0,requiredTw[m]),hpDeliveredH[m],additionalDeliveredH[m],cells.Sum(x=>x.DhwHeat),cells.Sum(x=>x.HeatingRuntime),cells.Sum(x=>x.DhwRuntime),electricH[m],electricTw[m],envH[m],envTw[m],solidH[m],solidTw[m],false);
+        }).ToArray();
+        return H5056HeatPumpGenerationCalculation.Create(
+            genH, genTw, envH, envTw,
+            electricH, electricTw, null, null, solidH, solidTw,
+            hpDeliveredH, additionalDeliveredH, false,
+            $"H 5056-1:2025-10 §9.3 and §9.4.1 Eq.(123)-(151), Tables 41-45: air/water f0={defaults.HeatPumpThermodynamicQualityFactor:R}, bivalence {defaults.HeatPumpBivalenceTemperatureCelsius:R} °C. Exact θBp is assigned once to the HP under {H5056HeatPumpSourceSemantics.BivalenceHpInclusiveBoundaryProfile}; modulating runtime uses {H5056HeatPumpRuntimeCalculator.ModulatingDurationReconciliationProfile}; combined RH/DHW separate-service states are permitted only in validation-only context under {H5056HeatPumpSourceSemantics.CombinedSeparateServiceEvidenceProfile}. H 5056-2 'ab 2005' Table-41 period remains non-source-closed unless explicitly supplied. Temperature-frequency evidence: {temperatureFrequency.Source}. Joint mode={jointTimebase}; {H5056BivalentJointDiagnostic.Profile}; legacy combined wood-loss allocation remains source-open.") with { BivalentJointCells=bivalentCells, BivalentDispatchTrace=dispatchTrace };
+    }
+
+    private static BivalentLogWoodBoilerLosses CalculateBivalentLogWoodBoilerLosses(
+        IReadOnlyList<double> additionalHeating,
+        IReadOnlyList<double> dhwServiceBasis,
+        IReadOnlyList<double> heatingDays,
+        IReadOnlyList<double> usageDays,
+        double dailyHeatingHours,
+        H5056HeatingDistributionDiagnostics distribution,
+        ClimateResult climate,
+        double referenceFloorAreaSquareMetres,
+        double conditionedTemperatureCelsius,
+        double dhwStorageMeanTemperatureCelsius,
+        double higherToLowerHeatingValueFactor,
+        double nominalPowerKilowatts)
+    {
+        var heatingLosses = new double[12];
+        var dhwLosses = new double[12];
+        var efficiency = H5056NormativeEquationKernel.Eq325To327BoilerDefaults(
+            nominalPowerKilowatts, 65.3, 7.7, 0.0, 0.0, 5.0, 1.0);
+        var annualHeatingDays = heatingDays.Sum();
+        var annualAdditionalHeat = additionalHeating.Sum();
+        var heatingCyclingFactor = H5056NormativeEquationKernel.Table35HeatingCyclingFactor(
+            referenceFloorAreaSquareMetres, 0.0);
+
+        for (var month = 0; month < 12; month++)
+        {
+            var qh = Math.Max(0.0, additionalHeating[month]);
+            var qtService = Math.Max(0.0, dhwServiceBasis[month]);
+            var shares = H5056NormativeEquationKernel.Eq9To12DemandShares(qh, qtService);
+            var meanHeatingCircuitTemperature = distribution.Months[month].MeanHeatingCircuitTemperatureCelsius;
+            var combinedTemperature = H5056NormativeEquationKernel.Eq114CombinedBoilerMeanTemperature(
+                meanHeatingCircuitTemperature, dhwStorageMeanTemperatureCelsius, shares.DhwShare);
+            var qbb = H5056NormativeEquationKernel.Eq82Or83StandbyLossFraction(
+                efficiency.QbbPb, combinedTemperature, conditionedTemperatureCelsius);
+            var runtime = H5056NormativeEquationKernel.Eq79Or107GeneratorRuntimeHours(qh, nominalPowerKilowatts);
+            var standby = H5056NormativeEquationKernel.Eq109CombinedStandbyHours(
+                usageDays[month], heatingDays[month], runtime);
+            var operatingLoss = H5056NormativeEquationKernel.Eq77HeatingBoilerOperatingLoss(
+                nominalPowerKilowatts, higherToLowerHeatingValueFactor, efficiency.Eta100, runtime);
+            var standbyLoss = H5056NormativeEquationKernel.Eq78HeatingBoilerStandbyLoss(
+                nominalPowerKilowatts, qbb, standby);
+            var heatingCyclingLoss = H5056NormativeEquationKernel.Eq92HeatingCyclingLoss(
+                0.50, 0.70, heatingCyclingFactor,
+                heatingDays[month], annualHeatingDays, annualAdditionalHeat);
+            var totalCombinedLoss = operatingLoss + standbyLoss + 0.60 * heatingCyclingLoss;
+            var allocation = H5056NormativeEquationKernel.Eq27And58AllocateCombinedGenerationLoss(
+                totalCombinedLoss, qh, qtService);
+            heatingLosses[month] = allocation.HeatingAllocatedLossKilowattHours;
+            dhwLosses[month] = allocation.DhwAllocatedLossKilowattHours;
+        }
+
+        return new BivalentLogWoodBoilerLosses(heatingLosses, dhwLosses);
+    }
+
+    private static ElectricalHeatPumpMonth CalculateElectricalHeatPumpMonth(
+        double requiredHeating,
+        double requiredDhw,
+        HeatPumpTemperatureBins temperatureBins,
+        double heatingFlowTemperatureCelsius,
+        double dhwSinkTemperatureCelsius,
+        double indoorTemperatureCelsius,
+        H5056HeatPumpSourceSinkFamily sourceSinkFamily,
+        double thermodynamicQualityFactor,
+        double nominalThermalPowerKilowatts,
+        double heatingDays,
+        double dailyHeatingHours,
+        double storageVolumeLitres,
+        bool modulating,
+        bool bivalentAlternative,
+        double bivalenceTemperatureCelsius,
+        bool validationOnlyCombinedSeparateService,
+        bool sharedHeatingDhwGenerator = false, List<H5056ReferenceHeatPumpIntervalReceipt>? referenceIntervals = null, int monthIndex = 0, bool largeAreaEmission = false, Func<int,double>? heatingSinkSelector = null)
+    {
+        if (requiredHeating <= 0.0 && requiredDhw <= 0.0)
+            return default;
+
+        if (!sharedHeatingDhwGenerator)
+            H5056HeatPumpSourceSemantics.EnsureCombinedOperationAllowed(
+                requiredHeating, requiredDhw, validationOnlyCombinedSeparateService);
+        H5056HeatPumpTechnologyRegistry.EnsureExecutable(sourceSinkFamily);
+
+        var heatingWeights = new Dictionary<int, double>();
+        var totalHeatingDegreeDays = 0.0;
+        foreach (var pair in temperatureBins.HeatingDayCounts)
+        {
+            var interval = pair.Key;
+            var degree = Math.Max(0.0, indoorTemperatureCelsius - interval);
+            var value = degree * pair.Value;
+            if (value <= 0.0) continue;
+            totalHeatingDegreeDays += value;
+            if (!bivalentAlternative || interval >= bivalenceTemperatureCelsius)
+                heatingWeights[interval] = value;
+        }
+
+        if (requiredHeating > 0.0 && totalHeatingDegreeDays <= 1e-12)
+            throw new InvalidOperationException("EAW-H5056-HP-HGT: positive heating demand has no allocatable heating degree-days.");
+        var hpHeatingDegreeDays = heatingWeights.Values.Sum();
+        var hpHeatingFraction = bivalentAlternative
+            ? H5056BivalentAlternativeHeatAllocationCalculator.Calculate(
+                temperatureBins.HeatingDayCounts, indoorTemperatureCelsius, bivalenceTemperatureCelsius).HeatPumpShare
+            : (totalHeatingDegreeDays <= 1e-12 ? 1.0 : Math.Clamp(hpHeatingDegreeDays / totalHeatingDegreeDays, 0.0, 1.0));
+        var deliveredHeating = requiredHeating * hpHeatingFraction;
+        var totalMonthHours = temperatureBins.HourCounts.Values.Sum();
+        if (requiredDhw > 0.0 && totalMonthHours <= 1e-12)
+            throw new InvalidOperationException("EAW-H5056-HP-HOURS: positive DHW demand has no allocatable temperature-bin hours.");
+
+        var electricityHeating = 0.0;
+        var environmentalHeating = 0.0;
+        var electricityDhw = 0.0;
+        var environmentalDhw = 0.0;
+        var runtimeH = 0.0;
+
+        foreach (var interval in temperatureBins.HeatingDayCounts.Keys
+                     .Union(temperatureBins.HourCounts.Keys)
+                     .OrderBy(x => x))
+        {
+            var hours = temperatureBins.HourCounts.TryGetValue(interval, out var intervalHours)
+                ? Math.Max(0.0, intervalHours) : 0.0;
+            var heatingDayCount = temperatureBins.HeatingDayCounts.TryGetValue(interval, out var intervalDays)
+                ? Math.Max(0.0, intervalDays) : 0.0;
+            if (hours <= 0.0 && heatingDayCount <= 0.0) continue;
+            var source = H5056HeatPumpTable45.SourceTemperatureCelsius(sourceSinkFamily, interval);
+            var heatingWeight = hpHeatingDegreeDays <= 1e-12 || !heatingWeights.TryGetValue(interval, out var hgt)
+                ? 0.0 : hgt / hpHeatingDegreeDays;
+            var qH = deliveredHeating * heatingWeight;
+            var qTw = requiredDhw > 0.0 ? requiredDhw * hours / totalMonthHours : 0.0;
+            if (qH <= 0.0 && qTw <= 0.0) continue;
+
+            var sinkH = qH > 0 ? heatingSinkSelector?.Invoke(interval) ?? heatingFlowTemperatureCelsius : heatingFlowTemperatureCelsius;
+            var capH = qH > 0.0 ? H5056HeatPumpTable43.ThermalCapacityKilowatts(sourceSinkFamily, nominalThermalPowerKilowatts, sinkH, source) : 0.0;
+            var capTw = qTw > 0.0 ? H5056HeatPumpTable43.ThermalCapacityKilowatts(sourceSinkFamily, nominalThermalPowerKilowatts, dhwSinkTemperatureCelsius, source) : 0.0;
+            var availableHeatingHours = Math.Max(0.0, heatingDayCount * Math.Max(0.0, dailyHeatingHours));
+
+            // Shared equipment may operate sequentially at two sink temperatures.
+            // The sum of compressor runtime must fit the SAME interval. This is an
+            // explicit named reconciliation for H5056-1 §9.3, not a claimed exact
+            // source interpretation of an unspecified denominator.
+            var runtimePolicy = modulating
+                ? H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration
+                : H5056HeatPumpRuntimePolicy.SourceExactNonModulating;
+            (H5056HeatPumpRuntimeState? Heating,H5056HeatPumpRuntimeState? Dhw,double CommonLoadFactor,double TotalRuntimeHours) joint=default;
+            if(sharedHeatingDhwGenerator)
+            {
+                try { joint=H5056HeatPumpRuntimeCalculator.ResolveJoint(qH,capH,availableHeatingHours,qTw,capTw,hours,runtimePolicy); }
+                catch(InvalidOperationException ex) when(referenceIntervals is not null)
+                {
+                    throw new InvalidOperationException(FormattableString.Invariant($"{ex.Message} B11D month={monthIndex+1}; class={interval}; QH={qH:R}; QTW={qTw:R}; PH={capH:R}; PTW={capTw:R}; dailyHeatingHours={availableHeatingHours:R}; hourlyIntervalHours={hours:R}; nominal={nominalThermalPowerKilowatts:R}"),ex);
+                }
+            }
+            H5056HeatPumpRuntimeState? hRuntime = sharedHeatingDhwGenerator
+                ? joint.Heating
+                : qH > 0.0 ? H5056HeatPumpRuntimeCalculator.Resolve(qH, capH, availableHeatingHours, runtimePolicy) : null;
+            H5056HeatPumpRuntimeState? twRuntime = sharedHeatingDhwGenerator
+                ? joint.Dhw
+                : qTw > 0.0 ? H5056HeatPumpRuntimeCalculator.Resolve(qTw, capTw, hours, runtimePolicy) : null;
+            var commonLoadFactor = sharedHeatingDhwGenerator ? joint.CommonLoadFactor : 0.0;
+            double driveH=0, driveTw=0, plH=0, plTw=0;
+            if (qH > 0.0)
+            {
+                var operating = hRuntime!;
+                runtimeH += operating.RuntimeHours;
+                var partLoad = H5056HeatPumpIntervalEquations.Table44PartLoadFactor(largeAreaEmission,
+                    sharedHeatingDhwGenerator ? commonLoadFactor : operating.LoadFactor, storageVolumeLitres, nominalThermalPowerKilowatts);
+                var energy = H5056HeatPumpIntervalEquations.CalculateEnergy(qH, thermodynamicQualityFactor,
+                    sinkH, source, partLoad, operating.ModulationFactor);
+                driveH=energy.DriveEnergyKilowattHours; plH=partLoad;
+                electricityHeating += energy.DriveEnergyKilowattHours;
+                environmentalHeating += energy.EnvironmentalHeatKilowattHours;
+            }
+            if (qTw > 0.0)
+            {
+                var operating = twRuntime!;
+                var partLoad = H5056HeatPumpIntervalEquations.Table44PartLoadFactor(largeAreaEmission,
+                    sharedHeatingDhwGenerator ? commonLoadFactor : operating.LoadFactor, storageVolumeLitres, nominalThermalPowerKilowatts);
+                var energy = H5056HeatPumpIntervalEquations.CalculateEnergy(qTw, thermodynamicQualityFactor,
+                    dhwSinkTemperatureCelsius, source, partLoad, operating.ModulationFactor);
+                driveTw=energy.DriveEnergyKilowattHours; plTw=partLoad;
+                electricityDhw += energy.DriveEnergyKilowattHours;
+                environmentalDhw += energy.EnvironmentalHeatKilowattHours;
+            }
+            referenceIntervals?.Add(new(monthIndex+1,interval,hours,availableHeatingHours,qH,qTw,capH,capTw,hRuntime?.RuntimeHours??0,twRuntime?.RuntimeHours??0,commonLoadFactor,sinkH,dhwSinkTemperatureCelsius,source,plH,plTw,driveH,driveTw));
+        }
+
+        return new ElectricalHeatPumpMonth(
+            deliveredHeating,
+            electricityHeating,
+            environmentalHeating,
+            electricityDhw,
+            environmentalDhw, runtimeH);
+    }
+
+    // REF5M: lower edge for HGT and Eq.(4)/(5) curve, midpoint for source.
+    // Hour-frequency/24 as day-equivalent is a diagnostic convention, not a normative daily-class claim.
+    private static Dictionary<int, Dictionary<int,double>> ReadReferenceClasses(H5056ComparisonClimateClasses input)
+    {
+        return input.CopyHours().Select((a,i)=>(Month:i+1,Values:a.Select((h,k)=>(Key:k-30,Hours:h)).ToDictionary(x=>x.Key,x=>x.Hours))).ToDictionary(x=>x.Month,x=>x.Values);
+    }
+    private static ElectricalHeatPumpMonth CalculateReferenceClassMonth(double requiredH, double requiredTw,
+        Dictionary<int,double> classes, double sinkTw, double indoor, double f0, double nominal,
+        double heatingDays, int month, H5056HeatingCircuitMonthDiagnostics distribution, double designFlow,
+        double dhwStorageLitres, List<H5056ReferenceHeatPumpIntervalReceipt> receipts)
+    {
+        double hoursTotal=classes.Values.Sum();
+        if(Math.Abs(hoursTotal-distribution.CalendarDays*24)>1e-8 || (heatingDays!=0 && Math.Abs(heatingDays*24-hoursTotal)>1e-8))
+            throw new InvalidOperationException("REF5M: calendar mismatch");
+        var hgt=classes.Sum(x=>Math.Max(0,indoor-x.Key)*x.Value);
+        if(requiredH>0 && (hgt<=0 || distribution.HeatingLimitTemperatureCelsius is null)) throw new InvalidOperationException("REF5M: no heating weight or boundary");
+        double heat=0,water=0,driveH=0,driveTw=0,runtime=0;
+        foreach(var (lower,hours) in classes.OrderBy(x=>x.Key))
+        {
+            if(hours==0) continue;
+            var source=H5056HeatPumpIntervalEquations.Table45SourceTemperatureCelsius(H5056HeatPumpIntervalEquations.SourceTemperatureKind.OutdoorAir,lower+0.5);
+            var qh=requiredH>0?requiredH*Math.Max(0,indoor-lower)*hours/hgt:0;
+            var qw=requiredTw*hours/hoursTotal;
+            var sinkH=qh>0?H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
+                H5056NormativeEquationKernel.Eq5HeatingCircuitLoad(distribution.HeatingLimitTemperatureCelsius!.Value,lower,distribution.NormalOutdoorTemperatureCelsius),
+                H5056HeatingDistributionCatalog.EmitterExponent(H5056EmitterType.SurfaceHeating),designFlow,indoor,indoor):indoor;
+            var capH=qh>0?H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sinkH,source):0;
+            var capW=qw>0?H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sinkTw,source):0;
+            var th=qh>0?qh/capH:0; var tw=qw>0?qw/capW:0;
+            var fc=(th+tw)/hours;
+            if(!double.IsFinite(fc)||fc<0||fc>1) throw new InvalidOperationException(FormattableString.Invariant(
+                $"REF5M: interval capacity exceeded; month={month}; lowerC={lower}; hours={hours:R}; heatingKwh={qh:R}; dhwKwh={qw:R}; sourceC={source:R}; heatingSinkC={sinkH:R}; dhwSinkC={sinkTw:R}; heatingCapacityKw={capH:R}; dhwCapacityKw={capW:R}; nominalKw={nominal:R}; normalOutdoorC={distribution.NormalOutdoorTemperatureCelsius:R}; heatingHours={th:R}; dhwHours={tw:R}; occupancy={fc:R}; intervalMinimumNominalKwAtFixedBoundary={nominal*fc:R}"));
+            var plH=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fc,0,nominal);
+            var plW=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,fc,dhwStorageLitres,nominal);
+            var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,f0,sinkH,source,plH,1).DriveEnergyKilowattHours:0;
+            var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,f0,sinkTw,source,plW,1).DriveEnergyKilowattHours:0;
+            heat+=qh;water+=qw;driveH+=eh;driveTw+=ew;runtime+=th;
+            receipts.Add(new(month,lower,hours,requiredH>0?hours:0,qh,qw,capH,capW,th,tw,fc,sinkH,sinkTw,source,plH,plW,eh,ew));
+        }
+        if(Math.Abs(heat-requiredH)>1e-8 || Math.Abs(water-requiredTw)>1e-8) throw new InvalidOperationException("REF5M: heat allocation does not close");
+        return new(heat,driveH,heat-driveH,driveTw,water-driveTw,runtime);
+    }
+    // B11E: sufficient calendar allocation witness, preserving the two normative class margins.
+    // Cell occupancy is a conditional Table 44 denominator, not source-closed §9.3.
+    // REF7T: reuse the same service/calendar operator for accepted storage charging duties.
+    internal static IReadOnlyList<H5056CrossClassReceipt> CalculateStorageChargingMonth(
+        H5056SharedStorageGeneratorConversion.HeatPumpInput input,
+        H5056SharedStorageGeneratorConversion.HeatPumpMonth m, int month)
+    {
+        var rows=m.Calendar.GroupBy(x=>x.Key.Daily).ToDictionary(g=>g.Key,g=>g.Sum(x=>x.Value)/24d);
+        var cols=m.Calendar.GroupBy(x=>x.Key.Hourly).ToDictionary(g=>g.Key,g=>(double)g.Sum(x=>x.Value));
+        if(m.HeatingDays==0) rows=rows.ToDictionary(x=>x.Key,x=>0d);
+        var cells=new List<H5056CrossClassReceipt>();
+        CalculateCrossClassMonth(m.HeatingChargeKwh,m.DhwChargeKwh,new(rows,cols,m.Calendar),
+            m.HeatingSinkC,m.DhwSinkC,input.IndoorC,input.QualityFactor,input.NominalKw,m.HeatingDays,month,
+            cells,m.HeatingSinkByDailyClass is {} sinks?j=>sinks[j]:null,input.Services,input.LargeAreaEmission,input.StorageLitres,input.StorageLitres);
+        return cells.AsReadOnly();
+    }
+
+    private static ElectricalHeatPumpMonth CalculateCrossClassMonth(double requiredH,double requiredTw,HeatPumpTemperatureBins bins,
+        double sinkH,double sinkTw,double indoor,double f0,double nominal,double heatingDays,int month,List<H5056CrossClassReceipt> receipts,Func<int,double>? heatingSinkByClass=null,H5056PhysicalHeatPumpServices? physicalServices=null,bool largeArea=true,double heatingBufferLitres=0,double dhwStorageLitres=0)
+    {
+        var calendar=bins.CrossClassHours ?? throw new InvalidOperationException("EAW-H5056-B11E: calendar missing");
+        var allHours=calendar.Values.Sum();
+        if (heatingDays!=0 && Math.Abs(heatingDays*24-allHours)>1e-8)
+            throw new InvalidOperationException("EAW-H5056-B11E: partial heating calendar not resolved");
+        var hgt=bins.HeatingDayCounts.ToDictionary(x=>x.Key,x=>Math.Max(0,indoor-x.Key)*x.Value);
+        var total=hgt.Values.Sum();
+        if(requiredH>0 && total<=0)throw new InvalidOperationException("EAW-H5056-B11E: no positive heating class");
+        double Source(int source)=>physicalServices?.SourceTemperature(source)??source;
+        double Capacity(double power,double sink,int source)=>physicalServices is null?H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,power,sink,source):H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(physicalServices.Family,power,sink,Source(source));
+        double Sink(int source)=>heatingSinkByClass?.Invoke(source)??sinkH;
+        var backup=physicalServices?.EffectiveBackup;
+        // §9.4.2 Eq.152–159: the primary receives the capped degree-day contribution;
+        // the secondary receives its complementary cold-class excess on the same Eq.127 heat basis.
+        // The printed runtime statement is NOT established by the joint service allocation below.
+        var parallel=backup?.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays;
+        var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>requiredH*(parallel?Math.Max(0,x.Value-Math.Max(0,indoor-backup.BivalenceCelsius)*bins.HeatingDayCounts[x.Key]):x.Value)/total);
+        var secondaryHours=calendar.GroupBy(x=>x.Key.Daily).ToDictionary(g=>g.Key,g=>(double)g.Sum(x=>x.Value));
+        if(backup is not null && secondary.Any(x=>x.Value/backup.NominalThermalKw>secondaryHours[x.Key]+1e-9))
+            throw new InvalidOperationException("REF7O: secondary generator capacity insufficient in an alternative heating class.");
+        var hr=parallel?hgt.Where(x=>x.Value>0 && requiredH>0).ToDictionary(x=>x.Key,x=>(requiredH*x.Value/total-secondary.GetValueOrDefault(x.Key))/Capacity(1,Sink(x.Key),x.Key)):
+            hgt.Where(x=>x.Value>0 && requiredH>0 && !secondary.ContainsKey(x.Key)).ToDictionary(x=>x.Key,x=>requiredH*x.Value/total/Capacity(1,Sink(x.Key),x.Key));
+        var wr=bins.HourCounts.Where(x=>x.Value>0 && requiredTw>0).ToDictionary(x=>x.Key,x=>requiredTw*x.Value/allHours/Capacity(1,sinkTw,x.Key));
+        // REF7Q: reserve the *unreduced* monovalent heating duration first; retain the DHW
+        // calendar margin. Reduced HP heat is represented by utilization, not shorter runtime.
+        var preserveRuntime=parallel && backup!.ParallelRuntimePolicy==H5056ParallelRuntimePolicy.PreserveMonovalentHeatingDuration;
+        var monoHr=preserveRuntime?hgt.Where(x=>x.Value>0 && requiredH>0).ToDictionary(x=>x.Key,x=>requiredH*x.Value/total/Capacity(1,Sink(x.Key),x.Key)):null;
+        if(preserveRuntime && monoHr!.Any(x=>x.Value>0 && hr.GetValueOrDefault(x.Key)<=0))
+            throw new InvalidOperationException("REF7Q: positive monovalent duration with zero parallel HP contribution requires a separate standby model.");
+        var schedule=H5056JointTimebaseDiagnostic.Allocate(calendar,monoHr??hr,wr,nominal);
+        double heat=0,water=0,driveH=0,driveTw=0,runtime=0;
+        foreach(var c in schedule.Cells)
+        {
+            // Schedule allocates equivalent full-power durations. Common modulation preserves each service's thermal energy.
+            var operating=physicalServices?.ResolveSharedRuntime(c.HeatingHours,c.DhwHours,c.CalendarHours) ?? (c.HeatingHours,c.DhwHours,1d,1d);
+            var (heatingHours,dhwHours,degree,modulationFactor)=operating;
+            // Effective loading is energy-equivalent full-rated occupancy; actual compressor
+            // occupancy remains the monovalent duration. The common heating/DHW Table44
+            // denominator is still a comparative reconciliation, not statutory authority.
+            var heatingLoad=preserveRuntime && monoHr!.GetValueOrDefault(c.DailyClass)>0?hr.GetValueOrDefault(c.DailyClass)/monoHr![c.DailyClass]:1d;
+            var fc=(heatingHours*heatingLoad+dhwHours)/c.CalendarHours;
+            var pl=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fc,0,nominal);
+            var plTw=pl;
+            if(physicalServices is not null) (pl,plTw)=physicalServices.PartLoad(fc,largeArea,heatingBufferLitres,dhwStorageLitres,nominal);
+            var qh=c.HeatingHours>0?c.HeatingHours*Capacity(nominal,Sink(c.DailyClass),c.DailyClass)*heatingLoad:0;
+            var qw=c.DhwHours>0?c.DhwHours*Capacity(nominal,sinkTw,c.HourlyClass):0;
+            var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,f0,Sink(c.DailyClass),Source(c.DailyClass),pl,modulationFactor).DriveEnergyKilowattHours:0;
+            var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,f0,sinkTw,Source(c.HourlyClass),plTw,modulationFactor).DriveEnergyKilowattHours:0;
+            heat+=qh;water+=qw;driveH+=eh;driveTw+=ew;runtime+=heatingHours;
+            double? secondaryHeat=backup is null?null:secondary.GetValueOrDefault(c.DailyClass)*c.CalendarHours/secondaryHours[c.DailyClass];
+            receipts.Add(new H5056CrossClassReceipt(month,c.DailyClass,c.HourlyClass,c.CalendarHours,heatingHours,dhwHours,fc,pl,qh,qw,eh,ew,schedule.MinimumRatingForUniformPolicy)
+            { PhysicalSecondaryHeatKwh=secondaryHeat, PhysicalSecondaryGeneratorId=backup?.GeneratorId, PhysicalParallelHeatingLoadFraction=preserveRuntime?heatingLoad:null, PhysicalParallelActualOccupancy=preserveRuntime?(heatingHours+dhwHours)/c.CalendarHours:null, CrossClassNominalRatingKw=nominal, CrossClassHeatingSinkCelsius=qh>0?Sink(c.DailyClass):null, CrossClassDhwSinkCelsius=sinkTw, CrossClassQualityFactor=f0, PhysicalHeatingSourceCelsius=physicalServices is null?null:Source(c.DailyClass), PhysicalDhwSourceCelsius=physicalServices is null?null:Source(c.HourlyClass), PhysicalDhwPartLoad=physicalServices is null?null:plTw,PhysicalModulationDegree=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?degree:null,PhysicalModulationFactor=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?modulationFactor:null });
+        }
+        if(Math.Abs(heat+secondary.Values.Sum()-requiredH)>1e-8 || Math.Abs(water-requiredTw)>1e-8)throw new InvalidOperationException("EAW-H5056-B11E: heat allocation does not close");
+        return new(heat,driveH,heat-driveH,driveTw,water-driveTw,runtime);
+    }
+
+    private static IReadOnlyList<HeatPumpTemperatureBins> BuildTemperatureBins(
+        ClimateResult climate,
+        H5056HeatPumpTemperatureFrequencyInput temperatureFrequency,
+        IReadOnlyList<double> heatingDays, bool crossClass = false)
+    {
+        var monthlyMeans = (temperatureFrequency.DiagnosticFrequencyMonthlyMeans ?? climate.MonthlyOutdoorTemperatureCelsius).ToArray();
+        var dailyAmplitude = temperatureFrequency.MonthlyDailyTemperatureAmplitudeKelvin.ToArray();
+        var monthlyAmplitude = temperatureFrequency.MonthlyTemperatureAmplitudeKelvin.ToArray();
+        ValidateTwelve(dailyAmplitude, nameof(temperatureFrequency.MonthlyDailyTemperatureAmplitudeKelvin));
+        ValidateTwelve(monthlyAmplitude, nameof(temperatureFrequency.MonthlyTemperatureAmplitudeKelvin));
+        var year = temperatureFrequency.DiagnosticMeanCentered
+            ? B8110_5SemiSyntheticTemperatureCalculator.MaterializeMeanCenteredDiagnostic(monthlyMeans, dailyAmplitude, monthlyAmplitude)
+            : B8110_5SemiSyntheticTemperatureCalculator.Materialize(monthlyMeans, dailyAmplitude, monthlyAmplitude);
+        var result = new HeatPumpTemperatureBins[12];
+        for (var m = 0; m < 12; m++)
+        {
+            var dailyBins = new SortedDictionary<int, double>();
+            var hourlyBins = new SortedDictionary<int, double>();
+            var jointBins = crossClass ? new Dictionary<(int Daily,int Hourly),int>() : null;
+            var dailyMeans = year.Months[m].DailyMeanOutdoorTemperatureCelsius;
+            var heatingDayScale = dailyMeans.Count == 0 ? 0.0 : Math.Max(0.0, heatingDays[m]) / dailyMeans.Count;
+            foreach (var dailyMean in dailyMeans)
+            {
+                // Eq.(133)/(134)/(148)/(151) use daily-mean temperature classes d_Heiz,j.
+                var dailyInterval = (int)Math.Round(dailyMean, MidpointRounding.AwayFromZero);
+                dailyBins[dailyInterval] = dailyBins.TryGetValue(dailyInterval, out var dayCount)
+                    ? dayCount + heatingDayScale : heatingDayScale;
+
+                // Eq.(144)/(145) use the duration h_j of the temperature interval over the month.
+                for (var hour = 1; hour <= 24; hour++)
+                {
+                    var t = B8110_5SemiSyntheticTemperatureCalculator.HourlyMeanOutdoorTemperatureCelsius(
+                        dailyMean, dailyAmplitude[m], hour);
+                    var interval = (int)Math.Round(t, MidpointRounding.AwayFromZero);
+                    hourlyBins[interval] = hourlyBins.TryGetValue(interval, out var count) ? count + 1.0 : 1.0;
+                    if(jointBins is not null) jointBins[(dailyInterval,interval)]=jointBins.GetValueOrDefault((dailyInterval,interval))+1;
+                }
+            }
+            result[m] = new HeatPumpTemperatureBins(dailyBins, hourlyBins, jointBins);
+        }
+        return result;
+    }
+
+    private static double Table44SmallSurfacePartLoadFactor(
+        double loadFactor,
+        double storageVolumeLitres,
+        double nominalThermalPowerKilowatts)
+    {
+        return H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,
+            loadFactor, storageVolumeLitres, nominalThermalPowerKilowatts);
+    }
+
+    private static double ResolveFlowTemperature(H5056HeatingDistributionDiagnostics distribution, int month, double fallback) =>
+        distribution.Months.Count == 12
+            ? distribution.Months[month].FlowTemperatureCelsius ?? fallback
+            : fallback;
+
+    // Table 44 uses the installed emission category, not the originating preset or circuit temperature.
+    private static bool ResolveLargeAreaEmission(H5056EmitterType emitterType, IReadOnlyList<double> requiredHeat)
+    {
+        if (!Enum.IsDefined(emitterType) || (emitterType == H5056EmitterType.NotApplicable && requiredHeat.Any(q => q > 0)))
+            throw new InvalidOperationException("EAW-H5056-B11F: positive space heat requires a resolved emitter for Table44.");
+        return emitterType == H5056EmitterType.SurfaceHeating;
+    }
+
+    private static double ResolvePositive(double? candidate, double fallback) =>
+        candidate is { } value && value > 0.0 && double.IsFinite(value) ? value : fallback;
+
+    private static void ValidateTwelve(IReadOnlyList<double> values, string name)
+    {
+        if (values.Count != 12) throw new ArgumentException("Exactly 12 monthly values are required.", name);
+    }
+
+    private sealed record BivalentLogWoodBoilerLosses(
+        IReadOnlyList<double> HeatingLosses,
+        IReadOnlyList<double> DhwLosses);
+
+    private sealed record HeatPumpTemperatureBins(
+        IReadOnlyDictionary<int, double> HeatingDayCounts,
+        IReadOnlyDictionary<int, double> HourCounts, IReadOnlyDictionary<(int Daily,int Hourly),int>? CrossClassHours);
+
+
+    private readonly record struct ElectricalHeatPumpMonth(
+        double DeliveredHeating,
+        double ElectricityHeating,
+        double EnvironmentalHeating,
+        double ElectricityDhw,
+        double EnvironmentalDhw, double HeatingRuntimeHours);
+}
+
+internal sealed record H5056HeatPumpTemperatureFrequencyInput(
+    MonthlyValues<TemperatureDifferenceKelvin> MonthlyDailyTemperatureAmplitudeKelvin,
+    MonthlyValues<TemperatureDifferenceKelvin> MonthlyTemperatureAmplitudeKelvin,
+    string ClimateRegionCode,
+    bool UsesReferenceMonthlyClimateWithSiteAnnexCFrequency,
+    string InterpretationProfileId,
+    string Source)
+{
+    internal MonthlyValues<TemperatureCelsius>? DiagnosticFrequencyMonthlyMeans { get; init; }
+    internal bool DiagnosticMeanCentered { get; init; }
+}
+
+internal sealed record H5056HeatPumpGenerationCalculation(
+    MonthlyValues<EnergyKWh> GenerationLossHeating,
+    MonthlyValues<EnergyKWh> GenerationLossDhw,
+    MonthlyValues<EnergyKWh> EnvironmentalYieldHeating,
+    MonthlyValues<EnergyKWh> EnvironmentalYieldDhw,
+    MonthlyValues<EnergyKWh> FinalEnergyElectricityHeating,
+    MonthlyValues<EnergyKWh> FinalEnergyElectricityDhw,
+    MonthlyValues<EnergyKWh> FinalEnergyGaseousHeating,
+    MonthlyValues<EnergyKWh> FinalEnergyGaseousDhw,
+    MonthlyValues<EnergyKWh> FinalEnergySolidBiogenicHeating,
+    MonthlyValues<EnergyKWh> FinalEnergySolidBiogenicDhw,
+    MonthlyValues<EnergyKWh> HeatPumpDeliveredHeating,
+    MonthlyValues<EnergyKWh> AdditionalGeneratorDeliveredHeating,
+    bool SourceClosed,
+    string Source)
+{
+    internal IReadOnlyList<H5056BivalentBoilerMonthReceipt>? PhysicalBackupMonths {get;init;}
+    internal IReadOnlyList<H5056ReferenceHeatPumpIntervalReceipt>? ReferenceHeatPumpIntervals { get; init; }
+    internal IReadOnlyList<H5056CrossClassReceipt>? ReferenceHeatPumpCrossClassCells { get; init; }
+    public IReadOnlyList<H5056BivalentJointCell>? BivalentJointCells { get; init; }
+    public IReadOnlyList<H5056BivalentMonthlyDispatchReceipt>? BivalentDispatchTrace { get; init; }
+    internal H5056GroundwaterHeatingOnlyAuxiliaryBasis? GroundwaterHeatingOnlyAuxiliaryBasis { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("Ref5wMonths"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref5wMonths")] internal IReadOnlyList<HourlyDiagnosticMonth>? HourlyDiagnosticMonths { get; init; }
+
+    public static H5056HeatPumpGenerationCalculation Create(
+        IReadOnlyList<double> genH,
+        IReadOnlyList<double> genTw,
+        IReadOnlyList<double> envH,
+        IReadOnlyList<double> envTw,
+        IReadOnlyList<double>? electricityH,
+        IReadOnlyList<double>? electricityTw,
+        IReadOnlyList<double>? gaseousH,
+        IReadOnlyList<double>? gaseousTw,
+        IReadOnlyList<double>? solidH,
+        IReadOnlyList<double>? solidTw,
+        IReadOnlyList<double>? hpDeliveredH,
+        IReadOnlyList<double>? additionalDeliveredH,
+        bool sourceClosed,
+        string source)
+    {
+        static MonthlyValues<EnergyKWh> V(IReadOnlyList<double>? values) =>
+            values is null ? MonthlyValues<EnergyKWh>.Zero : new MonthlyValues<EnergyKWh>(values);
+        return new(V(genH), V(genTw), V(envH), V(envTw),
+            V(electricityH), V(electricityTw), V(gaseousH), V(gaseousTw), V(solidH), V(solidTw),
+            V(hpDeliveredH), V(additionalDeliveredH), sourceClosed, source);
+    }
+}
+
+/// <summary>Validation-only interval evidence; shared denominator is a reconciliation, not source-certified.</summary>
+public sealed record H5056ReferenceHeatPumpIntervalReceipt(int Month,int Interval,double Hours,double HeatingHours,double HeatingHeat,double DhwHeat,double HeatingCapacity,double DhwCapacity,double HeatingRuntime,double DhwRuntime,double CommonLoadFactor,double HeatingSink,double DhwSink,double Source,double HeatingPartLoad,double DhwPartLoad,double HeatingDrive,double DhwDrive);
+
+public sealed record H5056CrossClassReceipt(int Month,int DailyClass,int HourlyClass,double CalendarHours,double HeatingHours,double DhwHours,double Occupancy,double PartLoad,double Heat,double Dhw,double HeatingDrive,double DhwDrive,double MinimumUniformRatingKw)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalHeatingSourceCelsius {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalDhwSourceCelsius {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalDhwPartLoad {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalModulationDegree {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalModulationFactor {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalSecondaryHeatKwh {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public string? PhysicalSecondaryGeneratorId {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalParallelHeatingLoadFraction {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? PhysicalParallelActualOccupancy {get;init;}
+    // REF6Q: audit-only independent reconstruction inputs, no dispatch changes.
+    [global::System.Text.Json.Serialization.JsonPropertyName("Ref6qNominalRatingKw"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6qNominalRatingKw")] public double? CrossClassNominalRatingKw { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("Ref6qHeatingSinkCelsius"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6qHeatingSinkCelsius")] public double? CrossClassHeatingSinkCelsius { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("Ref6qDhwSinkCelsius"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6qDhwSinkCelsius")] public double? CrossClassDhwSinkCelsius { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("Ref6qQualityFactor"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6qQualityFactor")] public double? CrossClassQualityFactor { get; init; }
+}

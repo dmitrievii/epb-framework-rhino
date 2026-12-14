@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Eaw.Core</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "0.6.0-alpha.87-phase5.9-h5056-annex-ab-section18-cross-standard-coupling",
+  "status": "ACTIVE",
+  "legacyComponentSupport": false,
+  "legacyGuidReservationCount": 0,
+  "migrationAdapters": false,
+  "oldGrasshopperFileCompatibility": false,
+  "rules": [
+    "Only the 52 canonical Phase 4 component contracts are registered.",
+    "Obsolete pre-freeze components and their GUIDs are not loaded, reserved or migrated.",
+    "No compatibility adapters or legacy serialization readers are included.",
+    "H 5058 components are registered under Systems and Systems Advanced, never under ventilation.",
+    "The runtime fails closed when a canonical contract, typed Goo schema or core fingerprint is invalid."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "package_version": "v0.56_hourly_solver_single_step_result_extraction_clause_6_5_5_6_5_6",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "scope": "One-hour extraction of internal air temperature, internal surface temperatures, mean radiant temperature and operative temperature from a solved Clause 6.5.6.1 Equation (37) state vector.",
+  "implemented_references": [
+    "Clause 6.5.5.3 / Equation (35)",
+    "Clause 6.5.5.3 / Equation (36)",
+    "Clause 6.5.5.4 / internal air temperature from solved Clause 6.5.6",
+    "Clause 6.5.5.5 / surface temperature from internal element node pli=pln",
+    "Clause 6.5.6.1 / Equation (37) solved state-vector route"
+  ],
+  "release_gates": [
+    "No hourly time loop is implemented in this module.",
+    "No heating/cooling load-control iteration is implemented in this module.",
+    "Clause 7.2 verification cases remain non-runnable until the time loop and reference inputs are complete."
+  ]
+}

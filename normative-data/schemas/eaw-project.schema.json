@@ -1,0 +1,1277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivancalc.example/schemas/eaw-project-1.5.0.schema.json",
+  "title": "IVANCALC EAW prepared project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "metadata",
+    "regulatoryContext",
+    "location",
+    "building",
+    "useZones",
+    "opaqueElements",
+    "transparentElements",
+    "linearThermalBridges",
+    "pointThermalBridges",
+    "airTightnessDefinitions",
+    "ventilationDefinitions",
+    "externalBalanceTransfers"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.5.0"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectName",
+        "createdAtUtc",
+        "inputDocuments"
+      ],
+      "properties": {
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectNumber": {
+          "type": "string"
+        },
+        "preparedBy": {
+          "type": "string"
+        },
+        "createdAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "inputDocuments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "kind": {
+                "enum": [
+                  "drawing",
+                  "calculation",
+                  "productData",
+                  "testReport",
+                  "measurementProtocol",
+                  "survey",
+                  "other"
+                ]
+              },
+              "revision": {
+                "type": "string"
+              },
+              "documentDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "locationOrUri": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9A-Fa-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "regulatoryContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "countryCode",
+        "bundeslandCode",
+        "normativeProfileId",
+        "normPackageEdition",
+        "assessmentDate",
+        "assessmentType",
+        "buildingCategory"
+      ],
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}$"
+        },
+        "bundeslandCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "normativeProfileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "normPackageEdition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "assessmentDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "assessmentType": {
+          "enum": [
+            "newBuilding",
+            "majorRenovation",
+            "existingBuilding"
+          ]
+        },
+        "buildingCategory": {
+          "enum": [
+            "singleFamilyHouse",
+            "multiFamilyHouse",
+            "nonResidentialBuilding"
+          ]
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "municipality",
+        "elevationMetres",
+        "climateRegion"
+      ],
+      "properties": {
+        "municipality": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "elevationMetres": {
+          "type": "number"
+        },
+        "climateRegion": {
+          "enum": [
+            "west",
+            "northFoehn",
+            "north",
+            "alpineCentral",
+            "southernBasins",
+            "southEastSouth",
+            "southEastNorth"
+          ]
+        },
+        "cadastralCommunityNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "latitudeDegrees": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitudeDegrees": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "building": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "conditionedGrossFloorAreaSquareMetres",
+        "conditionedGrossVolumeCubicMetres",
+        "thermalEnvelopeAreaSquareMetres",
+        "numberOfConditionedStoreys"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "conditionedGrossFloorAreaSquareMetres": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "conditionedGrossVolumeCubicMetres": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thermalEnvelopeAreaSquareMetres": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "numberOfConditionedStoreys": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidenceType",
+            "sourceId"
+          ],
+          "properties": {
+            "evidenceType": {
+              "enum": [
+                "userDeclared",
+                "designValue",
+                "measured",
+                "accreditedTestReport",
+                "normativeDefault"
+              ]
+            },
+            "sourceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "documentReferenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "productIdentifier": {
+              "type": "string"
+            },
+            "testStandard": {
+              "type": "string"
+            },
+            "testCondition": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "referenceFloorAreaBasis": {
+          "enum": [
+            "grossFloorAreaFactor",
+            "conditionedNetFloorArea"
+          ]
+        },
+        "conditionedNetFloorAreaSquareMetres": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "numberOfDwellingUnits": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "useZones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "usageProfileId",
+          "conditionedGrossFloorAreaSquareMetres",
+          "conditionedGrossVolumeCubicMetres",
+          "constructionMassClass",
+          "isHeated",
+          "isCooled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "usageProfileId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "conditionedGrossFloorAreaSquareMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "conditionedGrossVolumeCubicMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "constructionMassClass": {
+            "enum": [
+              "light",
+              "medium",
+              "heavy",
+              "explicitHeatCapacity"
+            ]
+          },
+          "effectiveHeatCapacityKiloJoulesPerKelvin": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "isHeated": {
+            "type": "boolean"
+          },
+          "isCooled": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "conditionedNetFloorAreaSquareMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "opaqueElements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneId",
+          "name",
+          "boundaryType",
+          "areaSquareMetres",
+          "thermalTransmittanceWattsPerSquareMetreKelvin",
+          "temperatureCorrectionFactorHeating",
+          "temperatureCorrectionFactorCooling",
+          "azimuthDegrees",
+          "tiltDegrees"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "boundaryType": {
+            "enum": [
+              "outdoorAir",
+              "ground",
+              "unconditionedSpace",
+              "conditionedAdjacentZone",
+              "conditionedAdjacentBuilding"
+            ]
+          },
+          "areaSquareMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "thermalTransmittanceWattsPerSquareMetreKelvin": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "temperatureCorrectionFactorHeating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "temperatureCorrectionFactorCooling": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "azimuthDegrees": {
+            "type": "number"
+          },
+          "tiltDegrees": {
+            "type": "number"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "maximumCorrectedTransmittanceHeatingWattsPerSquareMetreKelvin": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "maximumCorrectedTransmittanceCoolingWattsPerSquareMetreKelvin": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "transparentElements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneId",
+          "name",
+          "boundaryType",
+          "grossAreaSquareMetres",
+          "effectiveGlazingFraction",
+          "thermalTransmittanceWattsPerSquareMetreKelvin",
+          "solarEnergyTransmittance",
+          "azimuthDegrees",
+          "tiltDegrees",
+          "shading",
+          "temperatureCorrectionFactorHeating",
+          "temperatureCorrectionFactorCooling"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "boundaryType": {
+            "enum": [
+              "outdoorAir",
+              "unconditionedSpace",
+              "conditionedAdjacentZone",
+              "conditionedAdjacentBuilding",
+              "ground"
+            ]
+          },
+          "grossAreaSquareMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "effectiveGlazingFraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "thermalTransmittanceWattsPerSquareMetreKelvin": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "solarEnergyTransmittance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "azimuthDegrees": {
+            "type": "number"
+          },
+          "tiltDegrees": {
+            "type": "number"
+          },
+          "shading": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "controlMode",
+              "fixedShadingFactorHeating",
+              "fixedShadingFactorCooling"
+            ],
+            "properties": {
+              "controlMode": {
+                "enum": [
+                  "none",
+                  "fixed",
+                  "normativeAutomatic",
+                  "normativePrecautionaryManual",
+                  "normativeReactiveManual",
+                  "userDefinedSchedule"
+                ]
+              },
+              "fixedShadingFactorHeating": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "fixedShadingFactorCooling": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "totalSolarEnergyTransmittanceActivated": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "userDefinedActivationFraction": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "january",
+                  "february",
+                  "march",
+                  "april",
+                  "may",
+                  "june",
+                  "july",
+                  "august",
+                  "september",
+                  "october",
+                  "november",
+                  "december"
+                ],
+                "properties": {
+                  "january": {
+                    "type": "number"
+                  },
+                  "february": {
+                    "type": "number"
+                  },
+                  "march": {
+                    "type": "number"
+                  },
+                  "april": {
+                    "type": "number"
+                  },
+                  "may": {
+                    "type": "number"
+                  },
+                  "june": {
+                    "type": "number"
+                  },
+                  "july": {
+                    "type": "number"
+                  },
+                  "august": {
+                    "type": "number"
+                  },
+                  "september": {
+                    "type": "number"
+                  },
+                  "october": {
+                    "type": "number"
+                  },
+                  "november": {
+                    "type": "number"
+                  },
+                  "december": {
+                    "type": "number"
+                  }
+                }
+              },
+              "lowTotalSolarEnergyTransmittanceJustification": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "temperatureCorrectionFactorHeating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "temperatureCorrectionFactorCooling": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "linearThermalBridges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneId",
+          "name",
+          "lengthMetres",
+          "linearThermalTransmittanceWattsPerMetreKelvin"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "lengthMetres": {
+            "type": "number",
+            "minimum": 0
+          },
+          "linearThermalTransmittanceWattsPerMetreKelvin": {
+            "type": "number"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pointThermalBridges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneId",
+          "name",
+          "count",
+          "pointThermalTransmittanceWattsPerKelvin"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pointThermalTransmittanceWattsPerKelvin": {
+            "type": "number"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "airTightnessDefinitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneIds",
+          "airChangeRateAt50PascalPerHour",
+          "referenceVolumeCubicMetres",
+          "evidenceType"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "airChangeRateAt50PascalPerHour": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "referenceVolumeCubicMetres": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "evidenceType": {
+            "enum": [
+              "userDeclared",
+              "designValue",
+              "measured",
+              "accreditedTestReport",
+              "normativeDefault"
+            ]
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ventilationDefinitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zoneIds",
+          "mode",
+          "hygienicAirChangeRatePerHour",
+          "nightVentilationAvailable",
+          "summerBypassAvailable",
+          "evidenceType",
+          "mechanicalVentilatedVolumeFraction",
+          "heatRecoveryDuctCorrectionFactor",
+          "groundHeatExchangerEfficiencyHeating",
+          "groundHeatExchangerEfficiencyCooling"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "zoneIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "mode": {
+            "enum": [
+              "natural",
+              "mechanical",
+              "mixed"
+            ]
+          },
+          "hygienicAirChangeRatePerHour": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mechanicalAirFlowCubicMetresPerHour": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "heatRecoveryTemperatureEfficiency": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "nightVentilationAvailable": {
+            "type": "boolean"
+          },
+          "summerBypassAvailable": {
+            "type": "boolean"
+          },
+          "evidenceType": {
+            "enum": [
+              "userDeclared",
+              "designValue",
+              "measured",
+              "accreditedTestReport",
+              "normativeDefault"
+            ]
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidenceType",
+              "sourceId"
+            ],
+            "properties": {
+              "evidenceType": {
+                "enum": [
+                  "userDeclared",
+                  "designValue",
+                  "measured",
+                  "accreditedTestReport",
+                  "normativeDefault"
+                ]
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "documentReferenceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "productIdentifier": {
+                "type": "string"
+              },
+              "testStandard": {
+                "type": "string"
+              },
+              "testCondition": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "heatRecoveryMoistureEfficiency": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "heatRecoveryDuctCorrectionFactor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "mechanicalVentilatedVolumeFraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "groundHeatExchangerEfficiencyHeating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "groundHeatExchangerEfficiencyCooling": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "externalBalanceTransfers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zoneTransfers"
+      ],
+      "properties": {
+        "zoneTransfers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "zoneId",
+              "recoverableDomesticHotWaterLosses",
+              "lightingHeatGains",
+              "sourceId"
+            ],
+            "properties": {
+              "zoneId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "recoverableDomesticHotWaterLosses": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "january",
+                  "february",
+                  "march",
+                  "april",
+                  "may",
+                  "june",
+                  "july",
+                  "august",
+                  "september",
+                  "october",
+                  "november",
+                  "december"
+                ],
+                "properties": {
+                  "january": {
+                    "type": "number"
+                  },
+                  "february": {
+                    "type": "number"
+                  },
+                  "march": {
+                    "type": "number"
+                  },
+                  "april": {
+                    "type": "number"
+                  },
+                  "may": {
+                    "type": "number"
+                  },
+                  "june": {
+                    "type": "number"
+                  },
+                  "july": {
+                    "type": "number"
+                  },
+                  "august": {
+                    "type": "number"
+                  },
+                  "september": {
+                    "type": "number"
+                  },
+                  "october": {
+                    "type": "number"
+                  },
+                  "november": {
+                    "type": "number"
+                  },
+                  "december": {
+                    "type": "number"
+                  }
+                }
+              },
+              "lightingHeatGains": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "january",
+                  "february",
+                  "march",
+                  "april",
+                  "may",
+                  "june",
+                  "july",
+                  "august",
+                  "september",
+                  "october",
+                  "november",
+                  "december"
+                ],
+                "properties": {
+                  "january": {
+                    "type": "number"
+                  },
+                  "february": {
+                    "type": "number"
+                  },
+                  "march": {
+                    "type": "number"
+                  },
+                  "april": {
+                    "type": "number"
+                  },
+                  "may": {
+                    "type": "number"
+                  },
+                  "june": {
+                    "type": "number"
+                  },
+                  "july": {
+                    "type": "number"
+                  },
+                  "august": {
+                    "type": "number"
+                  },
+                  "september": {
+                    "type": "number"
+                  },
+                  "october": {
+                    "type": "number"
+                  },
+                  "november": {
+                    "type": "number"
+                  },
+                  "december": {
+                    "type": "number"
+                  }
+                }
+              },
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

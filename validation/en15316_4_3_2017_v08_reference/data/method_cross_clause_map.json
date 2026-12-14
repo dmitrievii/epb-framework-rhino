@@ -1,0 +1,201 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "source": "Clauses 6-8 and main-body Tables 6-29",
+  "methods": {
+    "1": {
+      "name": "solar thermal - system test data",
+      "calculation_clause": "6.1.1",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-007",
+        "EN15316-4-3-TBL-008"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-006"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-001",
+        "EN15316-4-3-EQ-002",
+        "EN15316-4-3-EQ-003",
+        "EN15316-4-3-EQ-004",
+        "EN15316-4-3-EQ-005",
+        "EN15316-4-3-EQ-006",
+        "EN15316-4-3-EQ-007",
+        "EN15316-4-3-EQ-008",
+        "EN15316-4-3-EQ-009",
+        "EN15316-4-3-EQ-010",
+        "EN15316-4-3-EQ-011",
+        "EN15316-4-3-EQ-012",
+        "EN15316-4-3-EQ-013"
+      ],
+      "quality_control_clause": "7.1.1",
+      "compliance_clause": "8.1.1",
+      "runtime_external_evidence": [
+        "EN 12976-2 or EN 12977-2 test-report reference for Clause 7",
+        "solar-system test results for Clause 8"
+      ]
+    },
+    "2": {
+      "name": "solar thermal - monthly component specifications",
+      "calculation_clause": "6.1.2",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-010",
+        "EN15316-4-3-TBL-011",
+        "EN15316-4-3-TBL-012",
+        "EN15316-4-3-TBL-013"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-009"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-014",
+        "EN15316-4-3-EQ-015",
+        "EN15316-4-3-EQ-016",
+        "EN15316-4-3-EQ-017",
+        "EN15316-4-3-EQ-018",
+        "EN15316-4-3-EQ-019",
+        "EN15316-4-3-EQ-020",
+        "EN15316-4-3-EQ-021",
+        "EN15316-4-3-EQ-022",
+        "EN15316-4-3-EQ-023",
+        "EN15316-4-3-EQ-024",
+        "EN15316-4-3-EQ-025",
+        "EN15316-4-3-EQ-026",
+        "EN15316-4-3-EQ-027",
+        "EN15316-4-3-EQ-028",
+        "EN15316-4-3-EQ-029",
+        "EN15316-4-3-EQ-030",
+        "EN15316-4-3-EQ-031",
+        "EN15316-4-3-EQ-032",
+        "EN15316-4-3-EQ-033",
+        "EN15316-4-3-EQ-034",
+        "EN15316-4-3-EQ-035",
+        "EN15316-4-3-EQ-036",
+        "EN15316-4-3-EQ-037",
+        "EN15316-4-3-EQ-038",
+        "EN15316-4-3-EQ-039",
+        "EN15316-4-3-EQ-040",
+        "EN15316-4-3-EQ-041",
+        "EN15316-4-3-EQ-042",
+        "EN15316-4-3-EQ-043",
+        "EN15316-4-3-EQ-044",
+        "EN15316-4-3-EQ-045",
+        "EN15316-4-3-EQ-046",
+        "EN15316-4-3-EQ-047",
+        "EN15316-4-3-EQ-048",
+        "EN15316-4-3-EQ-13A",
+        "EN15316-4-3-EQ-32A",
+        "EN15316-4-3-EQ-41B"
+      ],
+      "quality_control_clause": "7.1.2",
+      "compliance_clause": "8.1.2",
+      "runtime_external_evidence": [
+        "companion TR replay is package-local validation-reference evidence; source review remains required because Clause 12 provides no tolerance/results",
+        "default or product component specifications for Clause 8"
+      ]
+    },
+    "3": {
+      "name": "solar thermal - hourly component specifications",
+      "calculation_clause": "6.1.3",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-015",
+        "EN15316-4-3-TBL-016",
+        "EN15316-4-3-TBL-017",
+        "EN15316-4-3-TBL-018"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-014"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-049",
+        "EN15316-4-3-EQ-050",
+        "EN15316-4-3-EQ-051",
+        "EN15316-4-3-EQ-052",
+        "EN15316-4-3-EQ-053",
+        "EN15316-4-3-EQ-054",
+        "EN15316-4-3-EQ-055",
+        "EN15316-4-3-EQ-056",
+        "EN15316-4-3-EQ-057",
+        "EN15316-4-3-EQ-058",
+        "EN15316-4-3-EQ-059",
+        "EN15316-4-3-EQ-060",
+        "EN15316-4-3-EQ-061"
+      ],
+      "quality_control_clause": "7.1.3",
+      "compliance_clause": "8.1.3",
+      "runtime_external_evidence": [
+        "storage-module callback",
+        "companion TR replay is package-local validation-reference evidence; source review remains required because Clause 12 provides no tolerance/results",
+        "default or product component specifications for Clause 8"
+      ]
+    },
+    "4": {
+      "name": "photovoltaic - yearly",
+      "calculation_clause": "6.2.2",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-020",
+        "EN15316-4-3-TBL-021"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-019"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-062",
+        "EN15316-4-3-EQ-063",
+        "EN15316-4-3-EQ-064"
+      ],
+      "quality_control_clause": "7.2.1",
+      "compliance_clause": "8.2.1",
+      "runtime_external_evidence": [
+        "annual ftlt/fperf tables and building location for Clause 7",
+        "photovoltaic system test results for Clause 8"
+      ]
+    },
+    "5": {
+      "name": "photovoltaic - monthly",
+      "calculation_clause": "6.2.3",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-023",
+        "EN15316-4-3-TBL-024"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-022"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-065",
+        "EN15316-4-3-EQ-066",
+        "EN15316-4-3-EQ-067"
+      ],
+      "quality_control_clause": "7.2.2",
+      "compliance_clause": "8.2.2",
+      "runtime_external_evidence": [
+        "monthly ftlt/fperf tables and building location for Clause 7",
+        "photovoltaic system test results for Clause 8"
+      ]
+    },
+    "6": {
+      "name": "photovoltaic - hourly",
+      "calculation_clause": "6.2.4",
+      "input_table_ids": [
+        "EN15316-4-3-TBL-026",
+        "EN15316-4-3-TBL-027",
+        "EN15316-4-3-TBL-028",
+        "EN15316-4-3-TBL-029"
+      ],
+      "output_table_ids": [
+        "EN15316-4-3-TBL-025"
+      ],
+      "equation_audit_ids": [
+        "EN15316-4-3-EQ-068",
+        "EN15316-4-3-EQ-069"
+      ],
+      "quality_control_clause": "7.2.3",
+      "compliance_clause": "8.2.3",
+      "runtime_external_evidence": [
+        "upstream M1-13 hourly PV-plane irradiation",
+        "hourly climate/electricity and symmetry series for Clause 7",
+        "photovoltaic system test results and annual irradiation comparison for Clause 8"
+      ]
+    }
+  }
+}

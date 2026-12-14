@@ -1,0 +1,201 @@
+{
+  "metadata": {
+    "case_id": "annex_j_monthly_aggregated_example",
+    "standard": "ISO 13790:2008",
+    "description": "Example monthly aggregated heat-balance input using ISO 13790 Annex J printed table values.",
+    "source": "ISO 13790:2008 Annex J Tables J.2, J.4 and J.5"
+  },
+  "method": {
+    "calculation_method": "monthly",
+    "input_level": "aggregated_heat_balance_terms",
+    "heating_mode": "continuous",
+    "cooling_mode": "continuous",
+    "notes": "Energy values use kWh even where ISO equations are printed in MJ; all energy fields must use the same unit."
+  },
+  "units": {
+    "energy": "kWh",
+    "temperature": "degC",
+    "area": "m2",
+    "time_period": "month"
+  },
+  "zones": [
+    {
+      "zone_id": "zone_1",
+      "conditioned_floor_area_m2": 19.8,
+      "setpoints": {
+        "heating_setpoint_deg_c": 20.0,
+        "cooling_setpoint_deg_c": 26.0
+      },
+      "months": [
+        {
+          "month": 1,
+          "theta_e_deg_c": 3.2,
+          "period_duration_ms": 2.678,
+          "q_tr": 227,
+          "q_ve": 96,
+          "q_int": 123,
+          "q_sol": 21,
+          "eta_h_gn": 0.996,
+          "eta_c_ls": 0.328,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 2,
+          "theta_e_deg_c": 4.8,
+          "period_duration_ms": 2.419,
+          "q_tr": 186,
+          "q_ve": 79,
+          "q_int": 111,
+          "q_sol": 36,
+          "eta_h_gn": 0.987,
+          "eta_c_ls": 0.396,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 3,
+          "theta_e_deg_c": 6.3,
+          "period_duration_ms": 2.678,
+          "q_tr": 186,
+          "q_ve": 78,
+          "q_int": 123,
+          "q_sol": 91,
+          "eta_h_gn": 0.931,
+          "eta_c_ls": 0.555,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 4,
+          "theta_e_deg_c": 7.8,
+          "period_duration_ms": 2.592,
+          "q_tr": 160,
+          "q_ve": 68,
+          "q_int": 119,
+          "q_sol": 85,
+          "eta_h_gn": 0.901,
+          "eta_c_ls": 0.589,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 5,
+          "theta_e_deg_c": 13.0,
+          "period_duration_ms": 2.678,
+          "q_tr": 95,
+          "q_ve": 40,
+          "q_int": 123,
+          "q_sol": 106,
+          "eta_h_gn": 0.58,
+          "eta_c_ls": 0.816,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 6,
+          "theta_e_deg_c": 15.4,
+          "period_duration_ms": 2.592,
+          "q_tr": 60,
+          "q_ve": 26,
+          "q_int": 119,
+          "q_sol": 121,
+          "eta_h_gn": 0.357,
+          "eta_c_ls": 0.926,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 7,
+          "theta_e_deg_c": 18.3,
+          "period_duration_ms": 2.678,
+          "q_tr": 23,
+          "q_ve": 10,
+          "q_int": 123,
+          "q_sol": 134,
+          "eta_h_gn": 0.128,
+          "eta_c_ls": 0.984,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 8,
+          "theta_e_deg_c": 17.0,
+          "period_duration_ms": 2.678,
+          "q_tr": 41,
+          "q_ve": 17,
+          "q_int": 123,
+          "q_sol": 98,
+          "eta_h_gn": 0.261,
+          "eta_c_ls": 0.939,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 9,
+          "theta_e_deg_c": 14.9,
+          "period_duration_ms": 2.592,
+          "q_tr": 67,
+          "q_ve": 28,
+          "q_int": 119,
+          "q_sol": 70,
+          "eta_h_gn": 0.499,
+          "eta_c_ls": 0.816,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 10,
+          "theta_e_deg_c": 10.1,
+          "period_duration_ms": 2.678,
+          "q_tr": 134,
+          "q_ve": 57,
+          "q_int": 123,
+          "q_sol": 47,
+          "eta_h_gn": 0.902,
+          "eta_c_ls": 0.547,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 11,
+          "theta_e_deg_c": 5.4,
+          "period_duration_ms": 2.592,
+          "q_tr": 191,
+          "q_ve": 81,
+          "q_int": 119,
+          "q_sol": 22,
+          "eta_h_gn": 0.991,
+          "eta_c_ls": 0.365,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        },
+        {
+          "month": 12,
+          "theta_e_deg_c": 4.2,
+          "period_duration_ms": 2.678,
+          "q_tr": 214,
+          "q_ve": 91,
+          "q_int": 123,
+          "q_sol": 18,
+          "eta_h_gn": 0.995,
+          "eta_c_ls": 0.335,
+          "heating_intermittent": false,
+          "cooling_intermittent": false,
+          "notes": "Annex J printed monthly values; rounded intermediate values."
+        }
+      ]
+    }
+  ]
+}

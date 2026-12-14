@@ -1,0 +1,32 @@
+{
+  "target_standard": {
+    "filename": "BS EN 15316-4-8-2017.pdf",
+    "sha256": "e7050b37c6922db30bb48b7ed328862d84656df8fa65ee4e16db10cde19c94ed",
+    "role": "normative target standard source; not redistributed in package"
+  },
+  "companion_validation_source": {
+    "filename": "PD CEN TR 15316-6-9-2017.pdf",
+    "sha256": "b537a6d05f3560098615db409ce379b38fd7bfc3b75252b455613845de5ecf55",
+    "role": "informative companion technical report and validation source; not redistributed in package"
+  },
+  "accompanying_spreadsheet_source": {
+    "filename": "Demo_prEN_15316-4-8_2014-02-14.xlsm",
+    "sha256": "ccbea71dde5f43ff73a57df3fc6d9ad0a08b092a800505e9d46e1d0016a58483",
+    "size_bytes": 1003906,
+    "role": "pre-publication supporting spreadsheet for formula-chain/provenance validation; not redistributed in package",
+    "authority_classification": "prepublication_supporting_spreadsheet_not_final_2017_validation_source",
+    "contains_vba_project": true,
+    "self_declared_status": "Still to be checked and validated."
+  },
+  "candidate_final_2017_spreadsheet_submission": {
+    "filename": "Demo_prEN_15316-4-8_2014-02-14(1).xlsm",
+    "sha256": "ccbea71dde5f43ff73a57df3fc6d9ad0a08b092a800505e9d46e1d0016a58483",
+    "size_bytes": 1003906,
+    "requested_role": "final publication-era 2017 accompanying spreadsheet validation source",
+    "authority_classification": "duplicate_of_prepublication_supporting_spreadsheet_not_final_2017_validation_source",
+    "byte_identical_to": "Demo_prEN_15316-4-8_2014-02-14.xlsm",
+    "byte_identical_to_sha256": "ccbea71dde5f43ff73a57df3fc6d9ad0a08b092a800505e9d46e1d0016a58483",
+    "new_authority_evidence": false,
+    "role": "source-submission adjudication only; not redistributed in package"
+  }
+}

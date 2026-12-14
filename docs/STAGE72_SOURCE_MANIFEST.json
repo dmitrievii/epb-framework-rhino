@@ -1,0 +1,29 @@
+{
+  "stage": "7.2",
+  "status": "PARTIAL_PHYSICAL_SERVICE_CLOSURE; NATIONAL_H505x_PARITY_AND_MIXED_DHW_NOT_CLOSED",
+  "baseline": "IVANCALC_Eaw_EPB_EN15316_STAGE71_CROSS_ZONE_PHYSICAL_CLOSURE_PARTIAL_FULL_SOURCE.zip",
+  "baseline_sha256": "9e9a40c4240ed4ee1c92695757984420a964edefe666b23738c8f54009777c84",
+  "original_member_count": 3062,
+  "new_member_count": 6,
+  "preserved_previous_members": true,
+  "previous_members_sha_verification": "Checked presence; modified source files not byte-identical by design",
+  "new_module": "src/IVANCALC.Eaw.Orchestration/Stage72SharedThermalServiceLedger.cs",
+  "coldload_source_type_count": 2401,
+  "coldload_source_roster_sha256": "9251f180a8d91684e52b61e01a322750c0c1263da362ba7e765b0e68425cf504",
+  "result_tests": {
+    "stage72": "22/22 PASS",
+    "stage71": "343/343 PASS cumulative",
+    "stage7": "26/26 PASS",
+    "stage6c9": "31/31 PASS",
+    "h5057_h5058": "105 scalar checks / 0 failed",
+    "en48_h5056_h5050": "18/18 PASS"
+  },
+  "grasshopper_stub_build": "0 errors / 0 warnings",
+  "coldload": "PASS / 135 GH components / 2401 source types / 0 external IVANCALC DLL",
+  "source_normative_blockers": [
+    "EN15316-3 complete annex/national choices not independently validated",
+    "Heating-DHW mixed generator carrier service attribution unresolved",
+    "H505x paired calculation parity on same native shared topology absent",
+    "Real Windows Rhino8 acceptance not executed"
+  ]
+}

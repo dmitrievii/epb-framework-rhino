@@ -1,0 +1,41 @@
+﻿symbol,meaning,unit,contract_role,source_document,source_location,status
+A,Thermal envelope area,m2,Envelope input/result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+BGF,Conditioned gross floor area,m2,Building and zone input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+BF,Reference floor area,m2,Derived geometry,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+V,Conditioned gross volume,m3,Building and zone input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+lc,Characteristic length,m,Derived geometry,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+U,Thermal transmittance,W/(m2*K),Envelope input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+g,Solar energy transmittance,1,Transparent element input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+gtot,Total solar energy transmittance with control,1,Shading input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+psi,Linear thermal transmittance,W/(m*K),Thermal-bridge input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+chi,Point thermal transmittance,W/K,Thermal-bridge input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+LT,Transmission heat-transfer coefficient,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Le,Outdoor-air component of transmission coefficient,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Lu,Unconditioned-space component of transmission coefficient,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Lpsi,Linear thermal-bridge conductance increment,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Lchi,Point thermal-bridge conductance increment,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+LV,Ventilation heat-transfer coefficient,W/K,Intermediate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+n50,Air-change rate at 50 Pa,1/h,Air-tightness input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"nL,hyg",Hygienic air-change rate,1/h,Usage-profile input,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"theta_e,j",Monthly mean outdoor temperature,degC,Climate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+theta_ne,Normal outdoor temperature,degC,Climate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"theta_MAX,13",Normal summer outdoor temperature,degC,Climate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+IS,Monthly horizontal global irradiation,kWh/(m2*M),Climate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"IS,ON,j",Monthly irradiation by orientation and tilt,kWh/(m2*M),Climate result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Qi,Monthly internal heat gains,kWh/M,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Qs,Monthly solar heat gains,kWh/M,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Ql,Monthly total heat losses,kWh/M,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Qh,Monthly heating demand,kWh/M,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Qc,Monthly cooling demand,kWh/M,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"Qh,a",Annual heating demand,kWh/a,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+"Qc,a",Annual cooling demand,kWh/a,Building-demand result,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+HWB,Specific annual heating demand,kWh/(m2*a),Certificate indicator,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+HWBRef,Specific reference heating demand,kWh/(m2*a),Certificate indicator,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+KB,Specific annual cooling demand,kWh/(m2*a),Certificate indicator,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+KB*,Specific external cooling demand,kWh/(m3*a),Certificate indicator,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+Cm,Effective heat capacity,kJ/K,Zone input/derived value,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+tau,Building time constant,h,Dynamic monthly calculation,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+gamma_h,Heat-gain/loss ratio heating,1,Utilization calculation,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+eta_h,Heat-gain utilization factor,1,Utilization calculation,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+gamma_c,Gain/loss ratio cooling,1,Utilization calculation,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered
+eta_c,Loss utilization factor cooling,1,Utilization calculation,ONORM_B_8110_5_2025_10 / ONORM_B_8110_6_1_2025_10,Table 1,Core contract registered

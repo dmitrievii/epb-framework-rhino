@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.30",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published final-energy component.",
+  "currentBlocker": "Alpha.29 executed all 8 climate branches. Alpha.30 changes only the upstream B 8110 cooling eligibility branch; H 5058 native formulas remain unchanged. Windows compiled execution is required.",
+  "compiledExecutionPerformed": false,
+  "acceptanceEvidence": null
+}

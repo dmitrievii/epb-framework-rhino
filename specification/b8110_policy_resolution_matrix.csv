@@ -1,0 +1,8 @@
+﻿anomalyId,policyKey,candidateValues,B8110_6_2Evidence,releaseRequirement
+ANOM-001,ANOM-001.eq48,SignedEquationAllMonths;PositiveLossOnly;LiteralPrintedCondition,heating monthly vectors,unique all-pass value
+ANOM-001,ANOM-001.eq62,PrintedSignedEquationTerm;PositiveMagnitudeAuditOnly;ExcludeTransmissionGainAuditOnly,heating monthly vectors where theta_e > theta_i,unique all-pass value where exercised
+ANOM-005,ANOM-005.eq95,RejectUndefined;ZeroDemandLimitAuditOnly,only if gamma_h=0 branch is exercised,NOT_EXERCISED allowed with explicit evidence
+ANOM-006,ANOM-006.eq34,explicit denominator contract,mechanical HRV cases,trace + validation
+ANOM-007,ANOM-007.referenceArea,GrossFloorAreaFactor;ConditionedNetFloorArea,NWG indicator normalization,only exercised basis may resolve
+ANOM-008,ANOM-008.muL,PrintedDenominator;MultiplierAuditOnly,NWG H5059-linked cases,unique all-pass value
+ANOM-009,ANOM-009.cooling,PrintedLossMinusUtilizedGains;Iso52016Reconciled;AbsolutePrintedMagnitudeAuditOnly,NWG cooling monthly vectors,unique all-pass value

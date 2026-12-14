@@ -1,0 +1,1083 @@
+{
+  "paired": [
+    {
+      "hours": 24,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 24,
+        "Terminals": 24,
+        "Seconds": 1.8329212,
+        "CpuSeconds": 2.48,
+        "AllocatedBytes": 552535240,
+        "PeakWorkingSetBytes": 401616896,
+        "ManagedAfterCollection": 84446424,
+        "Carrier": 137.88033785877107,
+        "Heating": 373.10629256784944,
+        "Coil": 28.79999999999999,
+        "Water": 39.19641304430012,
+        "Charge": 19.72042803042468,
+        "Discharge": 9.855477155622935,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 9.325873406851315e-15,
+        "ThermalSha256": "FEAA7F2D971D5AAA859405644C9CBDF563769E761CE122355D7C525DBE0ABB16",
+        "PlantSha256": "5967A17BED37C5B943BAFCD9EADE4194E90B4078A6A5D0A09D208D60243392A7",
+        "LedgerSha256": "9D47EA427E20B7F0B9D873ABDE9EB74C964736289E8CACDF45AB4BE6804FCE3F",
+        "AhuSha256": "43533502AB2B22F57269C8F8AB76EE668564AC4F6613E548C2A3F028EA0A373F",
+        "WaterSha256": "51D375FBA78476BE5527CD57B69F6630312B16381F8C7F0DF5641D1EFCEE26E5",
+        "Phases": [
+          {
+            "Name": "accepted_ledger_and_plant_commit",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.011485427,
+            "InclusiveSeconds": 0.011485427,
+            "ExclusiveAllocatedBytes": 3508168
+          },
+          {
+            "Name": "ahu_commit",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.021306609,
+            "InclusiveSeconds": 0.021306609,
+            "ExclusiveAllocatedBytes": 4574656
+          },
+          {
+            "Name": "ahu_fixed_airflow_projection",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.04803267,
+            "InclusiveSeconds": 0.04803267,
+            "ExclusiveAllocatedBytes": 6297984
+          },
+          {
+            "Name": "ahu_preview",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.117905791,
+            "InclusiveSeconds": 0.117905791,
+            "ExclusiveAllocatedBytes": 35088976
+          },
+          {
+            "Name": "ahu_treatment_apply",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.044110394,
+            "InclusiveSeconds": 0.092143064,
+            "ExclusiveAllocatedBytes": 6900528
+          },
+          {
+            "Name": "ahu_treatment_request",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.004052365,
+            "InclusiveSeconds": 0.004052365,
+            "ExclusiveAllocatedBytes": 660096
+          },
+          {
+            "Name": "cooling_supply_control",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.001194122,
+            "InclusiveSeconds": 0.002948458,
+            "ExclusiveAllocatedBytes": 236736
+          },
+          {
+            "Name": "coupled_setup_and_final_reconciliation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.707401979,
+            "InclusiveSeconds": 1.832676335,
+            "ExclusiveAllocatedBytes": 366704920
+          },
+          {
+            "Name": "emitter_operating_point",
+            "Calls": 2592,
+            "ExclusiveSeconds": 0.195999057,
+            "InclusiveSeconds": 0.195999057,
+            "ExclusiveAllocatedBytes": 497664
+          },
+          {
+            "Name": "emitter_parallel_batch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.032268352,
+            "InclusiveSeconds": 0.228267409,
+            "ExclusiveAllocatedBytes": 942656
+          },
+          {
+            "Name": "matrix_assembly",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.0865906,
+            "InclusiveSeconds": 0.0865906,
+            "ExclusiveAllocatedBytes": 114000
+          },
+          {
+            "Name": "matrix_exact_reuse_check",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.02384981,
+            "InclusiveSeconds": 0.02384981,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_response_workers_1",
+            "Calls": 24,
+            "ExclusiveSeconds": 3.743e-06,
+            "InclusiveSeconds": 3.743e-06,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_rhs_solve",
+            "Calls": 1584,
+            "ExclusiveSeconds": 0.041726698,
+            "InclusiveSeconds": 0.041726698,
+            "ExclusiveAllocatedBytes": 19514880
+          },
+          {
+            "Name": "matrix_sparse_factorization",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.11220483,
+            "InclusiveSeconds": 0.124511035,
+            "ExclusiveAllocatedBytes": 27177104
+          },
+          {
+            "Name": "matrix_strategy_Condensed",
+            "Calls": 1,
+            "ExclusiveSeconds": 7.71e-07,
+            "InclusiveSeconds": 7.71e-07,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_symbolic_build",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.012273688,
+            "InclusiveSeconds": 0.012273688,
+            "ExclusiveAllocatedBytes": 200856
+          },
+          {
+            "Name": "matrix_symbolic_reuse",
+            "Calls": 23,
+            "ExclusiveSeconds": 3.2517e-05,
+            "InclusiveSeconds": 3.2517e-05,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "plant_building_dispatch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.070001549,
+            "InclusiveSeconds": 0.088908821,
+            "ExclusiveAllocatedBytes": 20198640
+          },
+          {
+            "Name": "plant_canonical_materialization",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.061576833,
+            "InclusiveSeconds": 0.061576833,
+            "ExclusiveAllocatedBytes": 9027984
+          },
+          {
+            "Name": "plant_dispatch_admission",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.012554118,
+            "InclusiveSeconds": 0.101462939,
+            "ExclusiveAllocatedBytes": 3998640
+          },
+          {
+            "Name": "plant_dispatch_storage_distribution",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.010914975,
+            "InclusiveSeconds": 0.497605607,
+            "ExclusiveAllocatedBytes": 1735832
+          },
+          {
+            "Name": "plant_generator_dispatch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.018907272,
+            "InclusiveSeconds": 0.018907272,
+            "ExclusiveAllocatedBytes": 6849792
+          },
+          {
+            "Name": "plant_invariant_preparation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.000802843,
+            "InclusiveSeconds": 0.000802843,
+            "ExclusiveAllocatedBytes": 48848
+          },
+          {
+            "Name": "plant_sequential_storage",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.029032087,
+            "InclusiveSeconds": 0.425113799,
+            "ExclusiveAllocatedBytes": 5230208
+          },
+          {
+            "Name": "plant_terminal_hydraulic_preparation",
+            "Calls": 432,
+            "ExclusiveSeconds": 0.044116251,
+            "InclusiveSeconds": 0.27238366,
+            "ExclusiveAllocatedBytes": 7570632
+          },
+          {
+            "Name": "plant_terminal_receipt_finalization",
+            "Calls": 432,
+            "ExclusiveSeconds": 0.021040991,
+            "InclusiveSeconds": 0.021040991,
+            "ExclusiveAllocatedBytes": 3573504
+          },
+          {
+            "Name": "plant_trial_materialization_and_feedback",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.007643646,
+            "InclusiveSeconds": 0.601444682,
+            "ExclusiveAllocatedBytes": 1697040
+          },
+          {
+            "Name": "thermal_matrix_and_iterations",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.093541791,
+            "InclusiveSeconds": 1.124471513,
+            "ExclusiveAllocatedBytes": 19357840
+          },
+          {
+            "Name": "thermostat_active_set",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.002104556,
+            "InclusiveSeconds": 0.002104556,
+            "ExclusiveAllocatedBytes": 0
+          }
+        ]
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 24,
+        "Terminals": 24,
+        "Seconds": 1.7387314,
+        "CpuSeconds": 2.3199999,
+        "AllocatedBytes": 303335520,
+        "PeakWorkingSetBytes": 392155136,
+        "ManagedAfterCollection": 84259360,
+        "Carrier": 137.88033785877107,
+        "Heating": 373.10629256784944,
+        "Coil": 28.79999999999999,
+        "Water": 39.19641304430012,
+        "Charge": 19.72042803042468,
+        "Discharge": 9.855477155622935,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 9.325873406851315e-15,
+        "ThermalSha256": "FEAA7F2D971D5AAA859405644C9CBDF563769E761CE122355D7C525DBE0ABB16",
+        "PlantSha256": "5967A17BED37C5B943BAFCD9EADE4194E90B4078A6A5D0A09D208D60243392A7",
+        "LedgerSha256": "9D47EA427E20B7F0B9D873ABDE9EB74C964736289E8CACDF45AB4BE6804FCE3F",
+        "AhuSha256": "43533502AB2B22F57269C8F8AB76EE668564AC4F6613E548C2A3F028EA0A373F",
+        "WaterSha256": "51D375FBA78476BE5527CD57B69F6630312B16381F8C7F0DF5641D1EFCEE26E5",
+        "Phases": [
+          {
+            "Name": "accepted_ledger_and_plant_commit",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.011010267,
+            "InclusiveSeconds": 0.011010267,
+            "ExclusiveAllocatedBytes": 3509888
+          },
+          {
+            "Name": "ahu_commit",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.022072189,
+            "InclusiveSeconds": 0.022072189,
+            "ExclusiveAllocatedBytes": 4482496
+          },
+          {
+            "Name": "ahu_fixed_airflow_projection",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.041526539,
+            "InclusiveSeconds": 0.041526539,
+            "ExclusiveAllocatedBytes": 6297984
+          },
+          {
+            "Name": "ahu_preview",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.103901617,
+            "InclusiveSeconds": 0.103901617,
+            "ExclusiveAllocatedBytes": 34832768
+          },
+          {
+            "Name": "ahu_treatment_apply",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.039548231,
+            "InclusiveSeconds": 0.08107477,
+            "ExclusiveAllocatedBytes": 6174768
+          },
+          {
+            "Name": "ahu_treatment_request",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.005215837,
+            "InclusiveSeconds": 0.005215837,
+            "ExclusiveAllocatedBytes": 660096
+          },
+          {
+            "Name": "cooling_supply_control",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.001466524,
+            "InclusiveSeconds": 0.005305723,
+            "ExclusiveAllocatedBytes": 236736
+          },
+          {
+            "Name": "coupled_setup_and_final_reconciliation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.366701898,
+            "InclusiveSeconds": 1.738683183,
+            "ExclusiveAllocatedBytes": 118569056
+          },
+          {
+            "Name": "emitter_operating_point",
+            "Calls": 2697,
+            "ExclusiveSeconds": 0.407023324,
+            "InclusiveSeconds": 0.407023324,
+            "ExclusiveAllocatedBytes": 517824
+          },
+          {
+            "Name": "emitter_parallel_batch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.057770225,
+            "InclusiveSeconds": 0.464793549,
+            "ExclusiveAllocatedBytes": 963224
+          },
+          {
+            "Name": "matrix_assembly",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.085098584,
+            "InclusiveSeconds": 0.085098584,
+            "ExclusiveAllocatedBytes": 114000
+          },
+          {
+            "Name": "matrix_exact_reuse_check",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.02400196,
+            "InclusiveSeconds": 0.02400196,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_response_workers_1",
+            "Calls": 24,
+            "ExclusiveSeconds": 4.487e-06,
+            "InclusiveSeconds": 4.487e-06,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_rhs_solve",
+            "Calls": 1584,
+            "ExclusiveSeconds": 0.04562289,
+            "InclusiveSeconds": 0.04562289,
+            "ExclusiveAllocatedBytes": 19514880
+          },
+          {
+            "Name": "matrix_sparse_factorization",
+            "Calls": 24,
+            "ExclusiveSeconds": 0.11404861,
+            "InclusiveSeconds": 0.121246381,
+            "ExclusiveAllocatedBytes": 27177104
+          },
+          {
+            "Name": "matrix_strategy_Condensed",
+            "Calls": 1,
+            "ExclusiveSeconds": 1.051e-06,
+            "InclusiveSeconds": 1.051e-06,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_symbolic_build",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.007157092,
+            "InclusiveSeconds": 0.007157092,
+            "ExclusiveAllocatedBytes": 200856
+          },
+          {
+            "Name": "matrix_symbolic_reuse",
+            "Calls": 23,
+            "ExclusiveSeconds": 4.0679e-05,
+            "InclusiveSeconds": 4.0679e-05,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "plant_building_dispatch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.06357904,
+            "InclusiveSeconds": 0.084661463,
+            "ExclusiveAllocatedBytes": 20198640
+          },
+          {
+            "Name": "plant_canonical_materialization",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.067548699,
+            "InclusiveSeconds": 0.067548699,
+            "ExclusiveAllocatedBytes": 9027984
+          },
+          {
+            "Name": "plant_dispatch_admission",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.011260853,
+            "InclusiveSeconds": 0.095922316,
+            "ExclusiveAllocatedBytes": 3998640
+          },
+          {
+            "Name": "plant_dispatch_storage_distribution",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.018339022,
+            "InclusiveSeconds": 0.748219363,
+            "ExclusiveAllocatedBytes": 1735832
+          },
+          {
+            "Name": "plant_generator_dispatch",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.021082423,
+            "InclusiveSeconds": 0.021082423,
+            "ExclusiveAllocatedBytes": 6849792
+          },
+          {
+            "Name": "plant_invariant_preparation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.000709262,
+            "InclusiveSeconds": 0.000709262,
+            "ExclusiveAllocatedBytes": 48848
+          },
+          {
+            "Name": "plant_sequential_storage",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.032513604,
+            "InclusiveSeconds": 0.662331642,
+            "ExclusiveAllocatedBytes": 5230208
+          },
+          {
+            "Name": "plant_terminal_hydraulic_preparation",
+            "Calls": 432,
+            "ExclusiveSeconds": 0.051234331,
+            "InclusiveSeconds": 0.51602788,
+            "ExclusiveAllocatedBytes": 7570632
+          },
+          {
+            "Name": "plant_terminal_receipt_finalization",
+            "Calls": 432,
+            "ExclusiveSeconds": 0.016401318,
+            "InclusiveSeconds": 0.016401318,
+            "ExclusiveAllocatedBytes": 3573504
+          },
+          {
+            "Name": "plant_trial_materialization_and_feedback",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.009635951,
+            "InclusiveSeconds": 0.844145921,
+            "ExclusiveAllocatedBytes": 1697040
+          },
+          {
+            "Name": "thermal_matrix_and_iterations",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.111528472,
+            "InclusiveSeconds": 1.371272023,
+            "ExclusiveAllocatedBytes": 19357624
+          },
+          {
+            "Name": "thermostat_active_set",
+            "Calls": 216,
+            "ExclusiveSeconds": 0.002638204,
+            "InclusiveSeconds": 0.002638204,
+            "ExclusiveAllocatedBytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "hours": 168,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 168,
+        "Terminals": 24,
+        "Seconds": 5.6254117,
+        "CpuSeconds": 8.88,
+        "AllocatedBytes": 1563169584,
+        "PeakWorkingSetBytes": 416731136,
+        "ManagedAfterCollection": 96106408,
+        "Carrier": 1055.4633732000455,
+        "Heating": 3021.7744236275576,
+        "Coil": 201.5999999999995,
+        "Water": 274.3748913101007,
+        "Charge": 94.55103450345976,
+        "Discharge": 74.32272127786925,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 1.2878587085651816e-14,
+        "ThermalSha256": "E4D8DA17C466716B9845F5436BFAD9DCD9DDD8963754207E8969DFB52B06B155",
+        "PlantSha256": "21EF620650BBB260F7A4014B31C4C2A4F004C743D5694533B221F50810C79363",
+        "LedgerSha256": "F90FDB38D331CFD02A38C8183B23ED512FCA5851786EC0FEB8B42C0B4B4E32BB",
+        "AhuSha256": "F83E256E77D3CDD4E4FFD2BD9417610F6F03664D90BCFF800850EB3DBBEC17B2",
+        "WaterSha256": "ADE17463C11918699C37BC58ED0D58148011F67F4ED17C5103D027A57B694F75",
+        "Phases": [
+          {
+            "Name": "accepted_ledger_and_plant_commit",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.051799024,
+            "InclusiveSeconds": 0.051799024,
+            "ExclusiveAllocatedBytes": 24561448
+          },
+          {
+            "Name": "ahu_commit",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.075385252,
+            "InclusiveSeconds": 0.075385252,
+            "ExclusiveAllocatedBytes": 32032864
+          },
+          {
+            "Name": "ahu_fixed_airflow_projection",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.149610873,
+            "InclusiveSeconds": 0.149610873,
+            "ExclusiveAllocatedBytes": 44085888
+          },
+          {
+            "Name": "ahu_preview",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.240736344,
+            "InclusiveSeconds": 0.240736344,
+            "ExclusiveAllocatedBytes": 145570560
+          },
+          {
+            "Name": "ahu_treatment_apply",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.144603608,
+            "InclusiveSeconds": 0.294214481,
+            "ExclusiveAllocatedBytes": 48303408
+          },
+          {
+            "Name": "ahu_treatment_request",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.017021129,
+            "InclusiveSeconds": 0.017021129,
+            "ExclusiveAllocatedBytes": 4620672
+          },
+          {
+            "Name": "cooling_supply_control",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.006041007,
+            "InclusiveSeconds": 0.018753402,
+            "ExclusiveAllocatedBytes": 1612272
+          },
+          {
+            "Name": "coupled_setup_and_final_reconciliation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.643280188,
+            "InclusiveSeconds": 5.625355722,
+            "ExclusiveAllocatedBytes": 375215792
+          },
+          {
+            "Name": "emitter_operating_point",
+            "Calls": 18198,
+            "ExclusiveSeconds": 1.719087144,
+            "InclusiveSeconds": 1.719087144,
+            "ExclusiveAllocatedBytes": 3494016
+          },
+          {
+            "Name": "emitter_parallel_batch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.256089983,
+            "InclusiveSeconds": 1.975177127,
+            "ExclusiveAllocatedBytes": 6534176
+          },
+          {
+            "Name": "matrix_assembly",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.281884154,
+            "InclusiveSeconds": 0.281884154,
+            "ExclusiveAllocatedBytes": 114000
+          },
+          {
+            "Name": "matrix_exact_reuse_check",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.075760869,
+            "InclusiveSeconds": 0.075760869,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_response_workers_1",
+            "Calls": 168,
+            "ExclusiveSeconds": 1.5308e-05,
+            "InclusiveSeconds": 1.5308e-05,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_rhs_solve",
+            "Calls": 11088,
+            "ExclusiveSeconds": 0.192766729,
+            "InclusiveSeconds": 0.192766729,
+            "ExclusiveAllocatedBytes": 136604160
+          },
+          {
+            "Name": "matrix_sparse_factorization",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.386787232,
+            "InclusiveSeconds": 0.394914899,
+            "ExclusiveAllocatedBytes": 190308368
+          },
+          {
+            "Name": "matrix_strategy_Condensed",
+            "Calls": 1,
+            "ExclusiveSeconds": 1.212e-06,
+            "InclusiveSeconds": 1.212e-06,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_symbolic_build",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.007981889,
+            "InclusiveSeconds": 0.007981889,
+            "ExclusiveAllocatedBytes": 200856
+          },
+          {
+            "Name": "matrix_symbolic_reuse",
+            "Calls": 167,
+            "ExclusiveSeconds": 0.000145778,
+            "InclusiveSeconds": 0.000145778,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "plant_building_dispatch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.255038287,
+            "InclusiveSeconds": 0.331691076,
+            "ExclusiveAllocatedBytes": 137870544
+          },
+          {
+            "Name": "plant_canonical_materialization",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.205979146,
+            "InclusiveSeconds": 0.205979146,
+            "ExclusiveAllocatedBytes": 63194448
+          },
+          {
+            "Name": "plant_dispatch_admission",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.039832488,
+            "InclusiveSeconds": 0.371523564,
+            "ExclusiveAllocatedBytes": 27938256
+          },
+          {
+            "Name": "plant_dispatch_storage_distribution",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.056031854,
+            "InclusiveSeconds": 2.973247243,
+            "ExclusiveAllocatedBytes": 12148856
+          },
+          {
+            "Name": "plant_generator_dispatch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.076652789,
+            "InclusiveSeconds": 0.076652789,
+            "ExclusiveAllocatedBytes": 46348608
+          },
+          {
+            "Name": "plant_invariant_preparation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.000810546,
+            "InclusiveSeconds": 0.000810546,
+            "ExclusiveAllocatedBytes": 48848
+          },
+          {
+            "Name": "plant_sequential_storage",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.111902742,
+            "InclusiveSeconds": 2.711236243,
+            "ExclusiveAllocatedBytes": 33330992
+          },
+          {
+            "Name": "plant_terminal_hydraulic_preparation",
+            "Calls": 3024,
+            "ExclusiveSeconds": 0.172371486,
+            "InclusiveSeconds": 2.147548613,
+            "ExclusiveAllocatedBytes": 52892520
+          },
+          {
+            "Name": "plant_terminal_receipt_finalization",
+            "Calls": 3024,
+            "ExclusiveSeconds": 0.074220317,
+            "InclusiveSeconds": 0.074220317,
+            "ExclusiveAllocatedBytes": 25014528
+          },
+          {
+            "Name": "plant_trial_materialization_and_feedback",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.030940889,
+            "InclusiveSeconds": 3.315423742,
+            "ExclusiveAllocatedBytes": 11878416
+          },
+          {
+            "Name": "thermal_matrix_and_iterations",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.337639888,
+            "InclusiveSeconds": 4.981264988,
+            "ExclusiveAllocatedBytes": 133551280
+          },
+          {
+            "Name": "thermostat_active_set",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.014937567,
+            "InclusiveSeconds": 0.014937567,
+            "ExclusiveAllocatedBytes": 0
+          }
+        ]
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 168,
+        "Terminals": 24,
+        "Seconds": 5.4032977,
+        "CpuSeconds": 8.56,
+        "AllocatedBytes": 1307514728,
+        "PeakWorkingSetBytes": 414584832,
+        "ManagedAfterCollection": 96000288,
+        "Carrier": 1055.4633732000455,
+        "Heating": 3021.7744236275576,
+        "Coil": 201.5999999999995,
+        "Water": 274.3748913101007,
+        "Charge": 94.55103450345976,
+        "Discharge": 74.32272127786925,
+        "ThermalResidual": 3.6897233712807065e-07,
+        "LedgerResidual": 1.2878587085651816e-14,
+        "ThermalSha256": "E4D8DA17C466716B9845F5436BFAD9DCD9DDD8963754207E8969DFB52B06B155",
+        "PlantSha256": "21EF620650BBB260F7A4014B31C4C2A4F004C743D5694533B221F50810C79363",
+        "LedgerSha256": "F90FDB38D331CFD02A38C8183B23ED512FCA5851786EC0FEB8B42C0B4B4E32BB",
+        "AhuSha256": "F83E256E77D3CDD4E4FFD2BD9417610F6F03664D90BCFF800850EB3DBBEC17B2",
+        "WaterSha256": "ADE17463C11918699C37BC58ED0D58148011F67F4ED17C5103D027A57B694F75",
+        "Phases": [
+          {
+            "Name": "accepted_ledger_and_plant_commit",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.048963584,
+            "InclusiveSeconds": 0.048963584,
+            "ExclusiveAllocatedBytes": 24561832
+          },
+          {
+            "Name": "ahu_commit",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.07742122,
+            "InclusiveSeconds": 0.07742122,
+            "ExclusiveAllocatedBytes": 31387744
+          },
+          {
+            "Name": "ahu_fixed_airflow_projection",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.160918153,
+            "InclusiveSeconds": 0.160918153,
+            "ExclusiveAllocatedBytes": 44085888
+          },
+          {
+            "Name": "ahu_preview",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.256481094,
+            "InclusiveSeconds": 0.256481094,
+            "ExclusiveAllocatedBytes": 143779888
+          },
+          {
+            "Name": "ahu_treatment_apply",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.141886265,
+            "InclusiveSeconds": 0.302804418,
+            "ExclusiveAllocatedBytes": 43223088
+          },
+          {
+            "Name": "ahu_treatment_request",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.014564296,
+            "InclusiveSeconds": 0.014564296,
+            "ExclusiveAllocatedBytes": 4620672
+          },
+          {
+            "Name": "cooling_supply_control",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.007440994,
+            "InclusiveSeconds": 0.017252141,
+            "ExclusiveAllocatedBytes": 1613376
+          },
+          {
+            "Name": "coupled_setup_and_final_reconciliation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.556315927,
+            "InclusiveSeconds": 5.40323836,
+            "ExclusiveAllocatedBytes": 127072296
+          },
+          {
+            "Name": "emitter_operating_point",
+            "Calls": 18319,
+            "ExclusiveSeconds": 1.696253795,
+            "InclusiveSeconds": 1.696253795,
+            "ExclusiveAllocatedBytes": 3517248
+          },
+          {
+            "Name": "emitter_parallel_batch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.212404027,
+            "InclusiveSeconds": 1.908657822,
+            "ExclusiveAllocatedBytes": 6553912
+          },
+          {
+            "Name": "matrix_assembly",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.280669612,
+            "InclusiveSeconds": 0.280669612,
+            "ExclusiveAllocatedBytes": 114000
+          },
+          {
+            "Name": "matrix_exact_reuse_check",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.075815301,
+            "InclusiveSeconds": 0.075815301,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_response_workers_1",
+            "Calls": 168,
+            "ExclusiveSeconds": 1.8244e-05,
+            "InclusiveSeconds": 1.8244e-05,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_rhs_solve",
+            "Calls": 11088,
+            "ExclusiveSeconds": 0.182670791,
+            "InclusiveSeconds": 0.182670791,
+            "ExclusiveAllocatedBytes": 136604160
+          },
+          {
+            "Name": "matrix_sparse_factorization",
+            "Calls": 168,
+            "ExclusiveSeconds": 0.394067846,
+            "InclusiveSeconds": 0.403880374,
+            "ExclusiveAllocatedBytes": 190308368
+          },
+          {
+            "Name": "matrix_strategy_Condensed",
+            "Calls": 1,
+            "ExclusiveSeconds": 1.813e-06,
+            "InclusiveSeconds": 1.813e-06,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "matrix_symbolic_build",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.009729832,
+            "InclusiveSeconds": 0.009729832,
+            "ExclusiveAllocatedBytes": 200856
+          },
+          {
+            "Name": "matrix_symbolic_reuse",
+            "Calls": 167,
+            "ExclusiveSeconds": 8.2696e-05,
+            "InclusiveSeconds": 8.2696e-05,
+            "ExclusiveAllocatedBytes": 0
+          },
+          {
+            "Name": "plant_building_dispatch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.248104764,
+            "InclusiveSeconds": 0.327468936,
+            "ExclusiveAllocatedBytes": 138014256
+          },
+          {
+            "Name": "plant_canonical_materialization",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.169854345,
+            "InclusiveSeconds": 0.169854345,
+            "ExclusiveAllocatedBytes": 63194208
+          },
+          {
+            "Name": "plant_dispatch_admission",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.038326838,
+            "InclusiveSeconds": 0.365795774,
+            "ExclusiveAllocatedBytes": 27936624
+          },
+          {
+            "Name": "plant_dispatch_storage_distribution",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.049561332,
+            "InclusiveSeconds": 2.840617797,
+            "ExclusiveAllocatedBytes": 12148624
+          },
+          {
+            "Name": "plant_generator_dispatch",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.079364172,
+            "InclusiveSeconds": 0.079364172,
+            "ExclusiveAllocatedBytes": 46300848
+          },
+          {
+            "Name": "plant_invariant_preparation",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.000656142,
+            "InclusiveSeconds": 0.000656142,
+            "ExclusiveAllocatedBytes": 48848
+          },
+          {
+            "Name": "plant_sequential_storage",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.1108357,
+            "InclusiveSeconds": 2.62120212,
+            "ExclusiveAllocatedBytes": 33233648
+          },
+          {
+            "Name": "plant_terminal_hydraulic_preparation",
+            "Calls": 3024,
+            "ExclusiveSeconds": 0.155704338,
+            "InclusiveSeconds": 2.06436216,
+            "ExclusiveAllocatedBytes": 52894728
+          },
+          {
+            "Name": "plant_terminal_receipt_finalization",
+            "Calls": 3024,
+            "ExclusiveSeconds": 0.072767492,
+            "InclusiveSeconds": 0.072767492,
+            "ExclusiveAllocatedBytes": 25014528
+          },
+          {
+            "Name": "plant_trial_materialization_and_feedback",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.028831754,
+            "InclusiveSeconds": 3.186818265,
+            "ExclusiveAllocatedBytes": 11878416
+          },
+          {
+            "Name": "thermal_matrix_and_iterations",
+            "Calls": 1,
+            "ExclusiveSeconds": 0.319682837,
+            "InclusiveSeconds": 4.846266291,
+            "ExclusiveAllocatedBytes": 133550616
+          },
+          {
+            "Name": "thermostat_active_set",
+            "Calls": 1512,
+            "ExclusiveSeconds": 0.013843156,
+            "InclusiveSeconds": 0.013843156,
+            "ExclusiveAllocatedBytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "hours": 744,
+      "reference": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 744,
+        "Terminals": 24,
+        "Seconds": 15.8892851,
+        "CpuSeconds": 23.74,
+        "AllocatedBytes": 5578766728,
+        "PeakWorkingSetBytes": 471347200,
+        "ManagedAfterCollection": 142823712,
+        "Carrier": 4734.785258351862,
+        "Heating": 13652.200751037466,
+        "Coil": 892.800000000011,
+        "Water": 1215.088804373293,
+        "Charge": 395.9644292516785,
+        "Discharge": 334.0774946471385,
+        "ThermalResidual": 4.125389807541069e-07,
+        "LedgerResidual": 1.4099832412739488e-14,
+        "ThermalSha256": "93D7FC12B53D4CB356337C3217BF9B5535827E8E7559E16EE072D2C81B1DD54C",
+        "PlantSha256": "6B6ECA0043549D1EAC34419790F8CD0A834D180788D2FEC25A3BA5AC1C3B74FE",
+        "LedgerSha256": "DAC88EA20D596AF96BFF738B074A9727BC94F51450F130942780C5133DFE368A",
+        "AhuSha256": "1B9A0F78D30D71709D00E9BEBB4A8EF9B351ED361818471D21AC7C36918CBEA9",
+        "WaterSha256": "AA860B6A27BD40C460570CEB31AEFE3820D7983C288161310AEAD8C368E033CA",
+        "Phases": null
+      },
+      "candidate": {
+        "Status": "PASS",
+        "Zones": 24,
+        "Nodes": 382,
+        "Walls": 38,
+        "Ahus": 12,
+        "Hours": 744,
+        "Terminals": 24,
+        "Seconds": 15.8530383,
+        "CpuSeconds": 23.6300001,
+        "AllocatedBytes": 5297239768,
+        "PeakWorkingSetBytes": 463249408,
+        "ManagedAfterCollection": 142775336,
+        "Carrier": 4734.785258351862,
+        "Heating": 13652.200751037466,
+        "Coil": 892.800000000011,
+        "Water": 1215.088804373293,
+        "Charge": 395.9644292516785,
+        "Discharge": 334.0774946471385,
+        "ThermalResidual": 4.125389807541069e-07,
+        "LedgerResidual": 1.4099832412739488e-14,
+        "ThermalSha256": "93D7FC12B53D4CB356337C3217BF9B5535827E8E7559E16EE072D2C81B1DD54C",
+        "PlantSha256": "6B6ECA0043549D1EAC34419790F8CD0A834D180788D2FEC25A3BA5AC1C3B74FE",
+        "LedgerSha256": "DAC88EA20D596AF96BFF738B074A9727BC94F51450F130942780C5133DFE368A",
+        "AhuSha256": "1B9A0F78D30D71709D00E9BEBB4A8EF9B351ED361818471D21AC7C36918CBEA9",
+        "WaterSha256": "AA860B6A27BD40C460570CEB31AEFE3820D7983C288161310AEAD8C368E033CA",
+        "Phases": null
+      }
+    }
+  ],
+  "candidateYear": {
+    "Status": "PASS",
+    "Zones": 24,
+    "Nodes": 382,
+    "Walls": 38,
+    "Ahus": 12,
+    "Hours": 8760,
+    "Terminals": 24,
+    "Seconds": 161.0914752,
+    "CpuSeconds": 229.37,
+    "AllocatedBytes": 60888411824,
+    "PeakWorkingSetBytes": 1139720192,
+    "ManagedAfterCollection": 793116360,
+    "Carrier": 55938.68692572183,
+    "Heating": 161592.32165414933,
+    "Coil": 10512.000000000531,
+    "Water": 14306.690761168134,
+    "Charge": 4590.639819684615,
+    "Discharge": 3949.0031881833843,
+    "ThermalResidual": 4.4714221303365775e-07,
+    "LedgerResidual": 1.709743457922741e-14,
+    "ThermalSha256": "067372A1D676248F3DC0BDDF08570496EB887A89FAE23BB0FE6826B1215EE65D",
+    "PlantSha256": "1DBD12BED9AD240979E6F6EB8A8137937AF504A42795B69D4D12BB60DC08FE90",
+    "LedgerSha256": "354C21D22EECBBF57AE6900D5144B88CC1BFAC9B52D5CBD48F2B3DF8686950CA",
+    "AhuSha256": "8E47706F1715F88D612291AF6E6274A9EA25245EBA05F9640F0FBCAE6EC09FC4",
+    "WaterSha256": "E8C602581A23AFBE059D409FE4F11A3E8B6304E0327383932EBC86506449A3E1",
+    "Phases": null
+  },
+  "assemblySha256": {
+    "E4D3_frozen": {
+      "IVANCALC.Eaw.BuildingIntegration.dll": "2e358c7791d004c7fc2f8c17af6cf1357c609b54a8301fc22b94b0d7c0bc892d",
+      "IVANCALC.Eaw.Grasshopper.dll": "9babe96b40c4a101ac229760db8c54f4c517462129dec2d31d946f7251a28dd7",
+      "IVANCALC.Epb.Core.dll": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "IVANCALC.Epb.Iso52016.dll": "0a5ab5e0faefb91350933f076499d8cb1be0d7636d77608207486623cd551de7",
+      "IVANCALC.Eaw.R7H3.Topology.Tests.dll": "b96d0f991a19e562ee0a89f9ce5e6b10b8a93dd6fa94fbd42bff9b97a14c2d5d"
+    },
+    "reference": {
+      "IVANCALC.Eaw.BuildingIntegration.dll": "2e358c7791d004c7fc2f8c17af6cf1357c609b54a8301fc22b94b0d7c0bc892d",
+      "IVANCALC.Eaw.Grasshopper.dll": "9babe96b40c4a101ac229760db8c54f4c517462129dec2d31d946f7251a28dd7",
+      "IVANCALC.Epb.Core.dll": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "IVANCALC.Epb.Iso52016.dll": "0a5ab5e0faefb91350933f076499d8cb1be0d7636d77608207486623cd551de7",
+      "IVANCALC.Eaw.R7H3.Topology.Tests.dll": "e62ba75a502704668d4565399df1a1fa3b2a4745dbb1fe73fb4ee36873ea1303"
+    },
+    "candidate": {
+      "IVANCALC.Eaw.BuildingIntegration.dll": "da7b94e1ff589bc2fb7d741568ecc137d1738e4f387d7dbee6a07778012cca92",
+      "IVANCALC.Eaw.Grasshopper.dll": "9babe96b40c4a101ac229760db8c54f4c517462129dec2d31d946f7251a28dd7",
+      "IVANCALC.Epb.Core.dll": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "IVANCALC.Epb.Iso52016.dll": "0a5ab5e0faefb91350933f076499d8cb1be0d7636d77608207486623cd551de7",
+      "IVANCALC.Eaw.R7H3.Topology.Tests.dll": "e62ba75a502704668d4565399df1a1fa3b2a4745dbb1fe73fb4ee36873ea1303"
+    },
+    "final_harness": {
+      "IVANCALC.Eaw.BuildingIntegration.dll": "da7b94e1ff589bc2fb7d741568ecc137d1738e4f387d7dbee6a07778012cca92",
+      "IVANCALC.Eaw.Grasshopper.dll": "9babe96b40c4a101ac229760db8c54f4c517462129dec2d31d946f7251a28dd7",
+      "IVANCALC.Epb.Core.dll": "5f565d37abc04350a851bed3bac66deae642b9560410edbce7da5f34e3b39c57",
+      "IVANCALC.Epb.Iso52016.dll": "0a5ab5e0faefb91350933f076499d8cb1be0d7636d77608207486623cd551de7",
+      "IVANCALC.Eaw.R7H3.Topology.Tests.dll": "933f97c09f2280a1f63ae150c4596414b59c8a31cfca62cf68cff0a98bc33127"
+    }
+  }
+}

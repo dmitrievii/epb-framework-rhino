@@ -1,0 +1,9 @@
+﻿case_id,section,building_category,variant,source_tables,required_assertions,fixture_status
+B8110_6_2_EFH_V1,4.2.2,SingleFamilyHouse,Variant 1,Tables 1-4,Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_EFH_V2,4.2.3,SingleFamilyHouse,Variant 2,"Tables 1-3,5",Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_MFH_V1,5.2.2,MultiFamilyHouse,Variant 1,Tables 6-9,Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_MFH_V2_1,5.2.3,MultiFamilyHouse,Variant 2.1,"Tables 6-8,10",Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_MFH_V2_2,5.2.4,MultiFamilyHouse,Variant 2.2,"Tables 6-8,11",Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_MFH_V2_3,5.2.5,MultiFamilyHouse,Variant 2.3,"Tables 6-8,12",Monthly heating and annual indicators,Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_NWG_V1,6.2.2,NonResidentialBuilding,Variant 1,Tables 13-18,"Monthly heating, cooling and external cooling",Complete normative result transcription; end-to-end solver evidence required by release gate
+B8110_6_2_NWG_V2,6.2.3,NonResidentialBuilding,Variant 2,"Tables 13-15,19-21","Monthly heating, cooling and external cooling",Complete normative result transcription; end-to-end solver evidence required by release gate

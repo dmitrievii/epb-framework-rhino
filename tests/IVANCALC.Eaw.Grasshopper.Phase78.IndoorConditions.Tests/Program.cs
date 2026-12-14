@@ -1,0 +1,32 @@
+using IVANCALC.Eaw.Grasshopper.Components;
+using IVANCALC.Epb.En16798;
+
+int pass=0; void Ok(bool c,string n){if(!c)throw new Exception("FAIL "+n);pass++; Console.WriteLine("PASS "+n);}
+var p=new OccupancyProfileComponent();
+Ok(p.Name=="Occupancy Profile","occupancy component name");
+Ok(p.Params.Input.Count==1,"occupancy inputs");
+Ok(p.Params.Output.Count==2,"occupancy outputs");
+var c=new IndoorConditionsComponent();
+Ok(c.Name=="Indoor Conditions","conditions component name");
+Ok(c.Params.Input.First().Name=="Profile Source","Source is first input");
+Ok(c.Params.Input.Count==5,"stub union contains 5 routine inputs");
+Ok(!c.Params.Input.Any(x=>x.Name=="IEQ Category"),"routine Indoor Conditions no longer exposes IEQ Category");
+Ok(c.Params.Output.Select(x=>x.Name).SequenceEqual(new[]{"Indoor Conditions","Report"}),"conditions outputs");
+var at=IndoorConditionsComponent.InputNamesForSource("AT2025");
+var sia=IndoorConditionsComponent.InputNamesForSource("SIA2024");
+Ok(at.First()=="Profile Source" && at[1]=="Use Profile","AT Source -> Use order");
+Ok(!at.Contains("SIA Scenario"),"AT removes SIA Scenario");
+Ok(!at.Contains("Ventilation Method") && !at.Contains("Pollution Class"),"routine Indoor Conditions hides advanced IAQ inputs");
+Ok(sia.Contains("SIA Scenario"),"SIA exposes Scenario");
+var io=new IndoorConditionsOverrideComponent();
+Ok(io.Params.Input.Count==12,"override stub union contains dynamic IEQ, IAQ and cooling-gain inputs");
+Ok(io.Params.Input.Any(x=>x.Name=="IEQ Category"),"IEQ Category belongs to override");
+var m1=IndoorConditionsOverrideComponent.InputNamesForMethod("METHOD1");
+var m2=IndoorConditionsOverrideComponent.InputNamesForMethod("METHOD2");
+var m3=IndoorConditionsOverrideComponent.InputNamesForMethod("METHOD3");
+Ok(m1.Contains("Area per Person") && m1.Contains("Pollution Class") && !m1.Contains("Pollutant Generation Density"),"METHOD1 exposes person-density and pollution-class inputs only");
+Ok(m2.Contains("Pollutant Generation Density") && m2.Contains("Indoor Guideline") && m2.Contains("Supply Concentration") && m2.Contains("Ventilation Effectiveness") && !m2.Contains("Pollution Class") && !m2.Contains("Area per Person"),"METHOD2 exposes pollutant-balance inputs only");
+Ok(m3.Contains("Area per Person") && !m3.Contains("Pollution Class") && !m3.Contains("Pollutant Generation Density"),"METHOD3 exposes person-density input without METHOD1/2 fields");
+Ok(m1.Contains("Residential Cooling Internal Gains") && m2.Contains("Residential Cooling Internal Gains") && m3.Contains("Residential Cooling Internal Gains"),"residential cooling-gain project override remains available for all IAQ methods");
+Ok(En16798Schedules.Profiles.Count==10,"profile catalogue available through GH referenced assembly");
+Console.WriteLine($"GRASSHOPPER PHASE 7.8 TESTS PASS: {pass} checks");

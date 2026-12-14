@@ -1,0 +1,89 @@
+name: EPB qualification
+on:
+  pull_request:
+    branches: [main, 'integration/monthly']
+  push:
+    branches: [main, 'integration/monthly']
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Qualification scope
+        type: choice
+        options: [quick, full]
+        default: full
+      package:
+        description: Produce a verified ZIP after a full run (not a native admission)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: epb-qualification-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  managed:
+    name: managed-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      EPB_PR_BASE: ${{ github.event.pull_request.base.sha || '' }}
+      EPB_PR_HEAD: ${{ github.head_ref || '' }}
+      EPB_PR_TARGET: ${{ github.base_ref || '' }}
+      EPB_SCOPE: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && 'quick' || (github.event_name == 'workflow_dispatch' && inputs.scope || 'full') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.423'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen qualification inputs against PR target
+        run: |
+          if [ -n "$EPB_PR_BASE" ]; then python build/git_guard.py --base "$EPB_PR_BASE"; else python build/git_guard.py; fi
+      - name: Verify worker ownership and new test registration
+        if: github.event_name == 'pull_request'
+        run: python build/check_work_package.py --base "$EPB_PR_BASE" --branch "$EPB_PR_HEAD" --target "$EPB_PR_TARGET"
+      - name: Regenerate ephemeral manifests for this exact checkout
+        run: python build/package.py --refresh
+      - name: Managed qualification
+        run: python validation/compact/validate.py "--$EPB_SCOPE"
+      - name: Additional functional integration suites
+        run: python build/run_integration_suites.py
+      - name: Verify recoverable history (full only)
+        if: env.EPB_SCOPE == 'full'
+        run: |
+          python validation/compact/history.py
+          python validation/compact/restore_legacy.py
+          python validation/compact/restore_legacy.py --snapshot E
+      - name: Publish compact evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epb-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            runs/validation/*/EVIDENCE.zip
+            runs/validation/*/SUMMARY.json
+            runs/integration/*/SUMMARY.json
+            runs/integration/*/EVIDENCE.zip
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Package verified managed candidate
+        if: github.event_name == 'workflow_dispatch' && inputs.package && inputs.scope == 'full'
+        run: |
+          mkdir -p "$RUNNER_TEMP/epb-release"
+          python build/package_candidate.py "$RUNNER_TEMP/epb-release/EPB-Rhino-${GITHUB_SHA:0:12}.zip" > "$RUNNER_TEMP/epb-release/verification.json"
+      - name: Upload candidate ZIP
+        if: github.event_name == 'workflow_dispatch' && inputs.package && inputs.scope == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: epb-candidate-${{ github.run_id }}
+          path: ${{ runner.temp }}/epb-release/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlyControlContract.schema.json",
+  "title": "MonthlyControlContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "month_count",
+    "a_h_0",
+    "tau_h_0_h",
+    "a_c_0",
+    "tau_c_0_h",
+    "intermittent_cooling_reduction_factor",
+    "operation_mode_by_month",
+    "has_long_unoccupied_period_by_month",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month_count": {
+      "type": "integer",
+      "const": 12
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "a_h_0": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "tau_h_0_h": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "a_c_0": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "tau_c_0_h": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "intermittent_cooling_reduction_factor": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "operation_mode_by_month": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "enum": [
+          "continuous",
+          "intermittent_heating",
+          "intermittent_cooling",
+          "long_unoccupied_period"
+        ]
+      }
+    },
+    "has_long_unoccupied_period_by_month": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "boolean"
+      }
+    }
+  }
+}

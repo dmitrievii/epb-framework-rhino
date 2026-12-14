@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0",
+  "standard": "ÖNORM H 5056-2:2025-10",
+  "purpose": "Coverage/acceptance manifest. Expected vectors are validation data only and are never referenced by production source.",
+  "equipmentConfigurations": [
+    {"id":"EFH-A1","preset":"EfhPelletLowTemperature70_55","section":"4.1.2","description":"Low-temperature pellet boiler 70/55"},
+    {"id":"EFH-A2","preset":"EfhGasCombination70_55","section":"4.1.3","description":"Gas combination appliance 70/55"},
+    {"id":"EFH-A3","preset":"EfhDistrictHeating70_55","section":"4.1.4","description":"District heating 70/55"},
+    {"id":"EFH-A4","preset":"EfhWorstCase","section":"4.1.5","description":"Worst-case equipment"},
+    {"id":"MFH-A1","preset":"MfhPelletCondensing70_55","section":"5.1.2","description":"Pellet condensing boiler"},
+    {"id":"MFH-A2","preset":"MfhDistrictHeating","section":"5.1.3","description":"District heating"},
+    {"id":"MFH-A3","preset":"MfhGasRoomHeaterWithElectricBoiler","section":"5.1.4","description":"Gas room heater with electric boiler"},
+    {"id":"MFH-A4","preset":"MfhGasCombinationPost1994","section":"5.1.5","description":"Gas combination appliance after 1994"},
+    {"id":"MFH-A5","preset":"MfhOldIndividualStoveWithElectricBoiler","section":"5.1.6","description":"Individual stove before 1985 with electric boiler"},
+    {"id":"MFH-A6","preset":"MfhDistrictHeatingTertiary","section":"5.1.7","description":"District heating tertiary"},
+    {"id":"MFH-A7","preset":"MfhDistrictHeatingTertiaryTwoPipe","section":"5.1.8","description":"District heating tertiary, two-pipe"},
+    {"id":"MFH-A8","preset":"MfhCondensingBoilerImprovedPost1999","section":"5.1.9","description":"Improved condensing boiler after 1999"},
+    {"id":"MFH-A9","preset":"MfhGasHeatPump","section":"5.1.10","description":"Gas heat pump"},
+    {"id":"NWG-A1","preset":"NwgDistrictHeating60_35","section":"6.1.2","description":"Office district heating 60/35"},
+    {"id":"EFH-HP","preset":"EfhGroundwaterHeatPump","section":"7.1.2","description":"Water/water heat pump, groundwater"},
+    {"id":"EFH-BIV","preset":"EfhBivalentAlternativeHeatPumpLogBoiler","section":"8.1.2","description":"Bivalent-alternative heat pump plus logwood boiler"},
+    {"id":"EFH-SOL","preset":"EfhSolarThermalWoodChip","section":"9.1.2","description":"Solar thermal plus wood-chip heating"},
+    {"id":"EFH-PV1","preset":"EfhPvDirectElectric","section":"10.1.2","description":"PV plus direct electric heating"},
+    {"id":"EFH-PV2","preset":"EfhPvDirectElectricBattery","section":"10.1.3","description":"PV plus direct electric plus battery"},
+    {"id":"EFH-PV3","preset":"EfhPvDirectElectricBatterySolarMandate","section":"10.1.4","description":"PV plus direct electric plus battery with Solargebot"},
+    {"id":"EFH-PV4","preset":"EfhPvDirectElectricBatterySolarMandateMonthlyConversion","section":"10.1.5","description":"PV plus direct electric plus battery with Solargebot, monthly conversion preparation"},
+    {"id":"EFH-FC","preset":"EfhHydrogenFuelCell","section":"11.1.2","description":"Hydrogen fuel cell"}
+  ],
+  "validationCombinations": [
+    {"building":"EFH","variant":"1","equipment":["EFH-A1","EFH-A2","EFH-A3","EFH-A4"],"section":"4.2.2"},
+    {"building":"EFH","variant":"2","equipment":["EFH-A1","EFH-A2","EFH-A3","EFH-A4"],"section":"4.2.3"},
+    {"building":"MFH","variant":"1","equipment":["MFH-A1","MFH-A2","MFH-A3","MFH-A5","MFH-A6","MFH-A8"],"sections":["5.2.2","5.2.3","5.2.4","5.2.5","5.2.6","5.2.7"]},
+    {"building":"MFH","variant":"2.1","equipment":["MFH-A1","MFH-A2","MFH-A4","MFH-A7","MFH-A8","MFH-A9"],"sections":["5.2.8","5.2.9","5.2.10","5.2.11","5.2.12","5.2.13"]},
+    {"building":"MFH","variant":"2.2","equipment":["MFH-A1","MFH-A2","MFH-A4","MFH-A7","MFH-A8","MFH-A9"],"sections":["5.2.14","5.2.15","5.2.16","5.2.17","5.2.18","5.2.19"]},
+    {"building":"MFH","variant":"2.3","equipment":["MFH-A1","MFH-A2","MFH-A8"],"sections":["5.2.20","5.2.21","5.2.22"]},
+    {"building":"NWG","variant":"1","equipment":["NWG-A1"],"section":"6.2.2"},
+    {"building":"NWG","variant":"2","equipment":["NWG-A1"],"section":"6.2.3"},
+    {"building":"EFH","variant":"HP","equipment":["EFH-HP"],"section":"7.2.2"},
+    {"building":"EFH","variant":"Bivalent","equipment":["EFH-BIV"],"section":"8.2.2"},
+    {"building":"EFH","variant":"SolarThermal","equipment":["EFH-SOL"],"section":"9.2.2"},
+    {"building":"EFH","variant":"PV1","equipment":["EFH-PV1"],"section":"10.2.2"},
+    {"building":"EFH","variant":"PV2","equipment":["EFH-PV2"],"section":"10.2.3"},
+    {"building":"EFH","variant":"PV3","equipment":["EFH-PV3"],"section":"10.2.4"},
+    {"building":"EFH","variant":"PV4","equipment":["EFH-PV4"],"section":"10.2.5"},
+    {"building":"EFH","variant":"FuelCell","equipment":["EFH-FC"],"section":"11.2.2"}
+  ],
+  "numericEvidence": [
+    {
+      "id":"PRE-EFH-A1-QTWBEH",
+      "type":"prebalance",
+      "section":"4.1.2",
+      "annualKWh":3157.636608000001,
+      "monthlyKWh":[268.182835,242.229658,268.182835,259.531776,268.182835,259.531776,268.182835,268.182835,259.531776,268.182835,259.531776,268.182835],
+      "status":"accepted-alpha.3"
+    },
+    {
+      "id":"PRE-MFH-A1-QTWBEH",
+      "type":"prebalance",
+      "section":"5.1.2",
+      "annualKWh":11700.417681388803,
+      "monthlyKWh":[993.734104,897.566288,993.734104,961.678166,993.734104,961.678166,993.734104,993.734104,961.678166,993.734104,961.678166,993.734104],
+      "status":"accepted-alpha.3"
+    },
+    {
+      "id":"MFH-V2.2-A7",
+      "type":"published-full-HEB",
+      "section":"5.2.17",
+      "grossFloorAreaM2":2944.59,
+      "cases":[
+        {"fall":1,"annualSpecificKWhM2a":46.63,"monthlyKWh":[17557.42,13718.15,12216.10,9773.79,8850.65,8534.43,8800.76,8806.44,8557.00,12119.50,11968.68,16394.66]},
+        {"fall":2,"annualSpecificKWhM2a":46.29,"monthlyKWh":[21843.42,16996.66,13842.41,8391.92,6370.84,6127.32,6309.11,6316.13,6155.25,8743.40,15110.60,20103.89]},
+        {"fall":3,"annualSpecificKWhM2a":52.52,"monthlyKWh":[20343.64,16359.85,13915.12,11781.34,10095.38,8571.20,8838.65,8845.43,8589.97,12166.50,15380.96,19764.33]}
+      ],
+      "status":"published-target-transcribed"
+    },
+    {
+      "id":"MFH-V2.3-A8",
+      "type":"published-full-HEB",
+      "section":"5.2.22",
+      "grossFloorAreaM2":2944.59,
+      "cases":[
+        {"fall":1,"annualSpecificKWhM2a":48.76,"monthlyKWh":[21072.47,16376.64,12069.01,11171.59,7645.51,7255.46,7412.55,7439.07,7360.85,11542.19,14618.07,19627.73]},
+        {"fall":2,"annualSpecificKWhM2a":47.10,"monthlyKWh":[22492.50,17309.75,13939.96,8487.82,6484.08,6234.26,6418.03,6425.55,6264.14,8842.16,15206.72,20579.09]},
+        {"fall":3,"annualSpecificKWhM2a":56.58,"monthlyKWh":[24432.97,19674.26,16540.48,11582.25,9049.35,7431.13,7593.59,7625.22,8682.46,11890.16,18379.44,23713.72]}
+      ],
+      "status":"published-target-transcribed"
+    },
+    {
+      "id":"EFH-PV3",
+      "type":"published-full-HEB",
+      "section":"10.2.4",
+      "grossFloorAreaM2":192.0,
+      "cases":[
+        {"fall":1,"annualSpecificKWhM2a":26.99,"monthlyKWh":[870.62,604.83,441.98,304.27,263.89,255.38,263.89,263.89,255.38,323.64,540.06,794.95]},
+        {"fall":2,"annualSpecificKWhM2a":13.45,"monthlyKWh":[566.37,381.26,252.72,129.14,73.26,61.63,58.77,60.25,68.88,142.07,304.30,483.30]},
+        {"fall":3,"annualSpecificKWhM2a":32.74,"monthlyKWh":[1052.37,762.84,589.77,380.62,309.63,255.38,263.89,263.89,288.92,393.43,697.74,1028.12]}
+      ],
+      "status":"published-target-transcribed"
+    },
+    {
+      "id":"EFH-FUEL-CELL",
+      "type":"published-full-HEB",
+      "section":"11.2.2",
+      "grossFloorAreaM2":192.0,
+      "cases":[
+        {"fall":1,"annualSpecificKWhM2a":118.21,"monthlyKWh":[4172.12,3295.57,2798.70,1742.90,539.04,299.21,309.19,309.19,496.93,1896.73,2970.50,3866.97]},
+        {"fall":2,"annualSpecificKWhM2a":155.97,"monthlyKWh":[4874.25,3924.28,3496.53,2511.09,1700.33,589.29,309.19,524.53,1144.23,2505.97,3646.62,4720.42]}
+      ],
+      "status":"published-target-transcribed"
+    }
+  ]
+}

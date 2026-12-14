@@ -1,0 +1,104 @@
+{
+  "audit_id": "ISO52016_PROC_7_1_QUALITY_CONTROL_CALCULATION_REPORT",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.1",
+  "selected_report_type": "energy_need_hourly",
+  "metadata": {
+    "clause": "7.1.2",
+    "method": "hourly",
+    "purpose": "Trace input, assumptions, method, monthly zone results, whole-building annual needs, and hourly output availability.",
+    "required_top_level_blocks": [
+      "calculation_reference",
+      "monthly_zone_results",
+      "whole_building_results",
+      "hourly_output_availability"
+    ],
+    "required_monthly_zone_fields": [
+      "zone_id",
+      "month_index",
+      "mean_indoor_operative_temperature_c",
+      "mean_indoor_air_temperature_c",
+      "mean_outdoor_temperature_c",
+      "mean_global_solar_radiation_horizontal_w_m2",
+      "transmission_heat_transfer_kwh",
+      "ventilation_heat_transfer_kwh",
+      "internal_heat_gains_kwh",
+      "solar_heat_gains_kwh",
+      "heating_need_kwh",
+      "cooling_need_kwh"
+    ],
+    "hourly_output_availability_keys": [
+      "outdoor_temperature",
+      "global_solar_radiation",
+      "internal_operative_temperature",
+      "heating_cooling_load"
+    ]
+  },
+  "report": {
+    "audit_id": "ISO52016_PROC_7_1_2_ENERGY_NEED_REPORT",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "7.1.2",
+    "report_type": "energy_need_hourly",
+    "report_purpose": "trace input, assumptions, chosen method, and energy-need results",
+    "report_data": {
+      "report_type": "energy_need_hourly",
+      "calculation_reference": {
+        "standard_reference": "ISO 52016-1:2017 Clause 7.1.2",
+        "purpose": "audit precheck for generated package example",
+        "building_description": "minimal single-zone audit example with explicit helper outputs",
+        "building_location": "not a validation case",
+        "method": "hourly",
+        "zone_partitioning": {
+          "ztc_1": [
+            "space_1"
+          ]
+        },
+        "input_data_justification": [
+          {
+            "input_name": "monthly_zone_results",
+            "source": "explicit example fixture",
+            "justification": "runner/reporting precheck only; not a Clause 7.2 validation case"
+          }
+        ]
+      },
+      "monthly_zone_results": [
+        {
+          "zone_id": "ztc_1",
+          "month_index": 1,
+          "mean_indoor_operative_temperature_c": 20.1,
+          "mean_indoor_air_temperature_c": 20.0,
+          "mean_outdoor_temperature_c": -1.0,
+          "mean_global_solar_radiation_horizontal_w_m2": 55.0,
+          "transmission_heat_transfer_kwh": 120.0,
+          "ventilation_heat_transfer_kwh": 30.0,
+          "internal_heat_gains_kwh": 40.0,
+          "solar_heat_gains_kwh": 25.0,
+          "heating_need_kwh": 85.0,
+          "cooling_need_kwh": 0.0
+        }
+      ],
+      "whole_building_results": {
+        "annual_heating_need_kwh": 850.0,
+        "annual_cooling_need_kwh": 120.0
+      },
+      "hourly_output_availability": {
+        "outdoor_temperature": true,
+        "global_solar_radiation": true,
+        "internal_operative_temperature": true,
+        "heating_cooling_load": true
+      }
+    },
+    "completeness": {
+      "report_type": "energy_need_hourly",
+      "required_fields_checked": true,
+      "passed": true,
+      "missing_fields": [],
+      "missing_field_count": 0
+    }
+  },
+  "complete": true,
+  "missing_field_count": 0,
+  "status": "complete_report_structure"
+}

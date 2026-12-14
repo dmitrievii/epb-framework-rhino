@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Table 17 additional climatic input schema",
+  "properties": {
+    "wind_velocity_m_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "wind_direction_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 360
+    },
+    "cloudiness_okta_fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": []
+}

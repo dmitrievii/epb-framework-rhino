@@ -1,0 +1,9 @@
+mode,description,selection_fields,metadata_status
+DAY-MODE,Daytime or night time,MC/MM or AC/AM selection required,implemented_selected_defaults
+HC-MODE,"Heating, neutral or cooling mode of the thermal zone",MC/MM or AC/AM selection required,implemented_selected_defaults
+TINT-MODE,Operating temperature class,MC/MM or AC/AM selection required,implemented_selected_defaults
+RAD-MODE,Low or high solar irradiance or illuminance,MC/MM or AC/AM selection required,implemented_selected_defaults
+OCC-MODE,Occupancy state,MC/MM or AC/AM selection required,implemented_selected_defaults
+GLARE-MODE,Glare occurrence,MC/MM or AC/AM selection required,implemented_formula_3_default
+DAYL-MODE,Low daylight,MC/MM or AC/AM selection required,implemented_formula_4_default
+HFLW-MODE,Heat flow direction,Automated methods only in Table 31,implemented_simplified_default

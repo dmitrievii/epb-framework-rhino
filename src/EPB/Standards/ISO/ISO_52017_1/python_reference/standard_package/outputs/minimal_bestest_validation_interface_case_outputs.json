@@ -1,0 +1,62 @@
+{
+  "case_id": "minimal_bestest_validation_interface_case",
+  "model": "bestest_validation_interface_demo",
+  "status": "completed_bestest_validation_interface_demo",
+  "outputs": {
+    "validation_interface_status": "external_reference_required",
+    "validation_cases_total": 1,
+    "validation_cases_passed": 0,
+    "validation_cases_failed": 0,
+    "validation_cases_external_reference_required": 1,
+    "validation_cases": [
+      {
+        "validation_case_id": "VAL-52017-BESTEST-PLACEHOLDER-001",
+        "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+        "external_suite": "BESTEST / ANSI ASHRAE 140",
+        "input_file": null,
+        "target_results": [
+          {
+            "target_id": "annual_sensible_heating_load",
+            "quantity_name": "Annual sensible heating load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "absolute_error": null,
+            "relative_error": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "pass_fail": "external_reference_required",
+            "comments": "No BESTEST reference result is supplied in ISO 52017-1 itself. Calculated value is not supplied."
+          },
+          {
+            "target_id": "annual_sensible_cooling_load",
+            "quantity_name": "Annual sensible cooling load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "absolute_error": null,
+            "relative_error": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "pass_fail": "external_reference_required",
+            "comments": "No BESTEST reference result is supplied in ISO 52017-1 itself. Calculated value is not supplied."
+          }
+        ],
+        "pass_fail": "external_reference_required",
+        "external_reference_required": true,
+        "comments": "Placeholder interface case. Supply external BESTEST input data, reference results and tolerances to convert this from external_reference_required to pass/fail comparison."
+      }
+    ],
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_bestest_validation_interface_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_bestest_validation_interface_case_outputs.json"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "regulatoryTarget": "OIB-Richtlinie 6:2025",
+  "sourceStandard": "ÖNORM H 5050-1:2025-10",
+  "validationStandard": "ÖNORM H 5050-2:2025-10",
+  "scenarioClosure": {
+    "sixScenarioMaterializerImplemented": true,
+    "scenarioKindsMaterialized": 6,
+    "referenceVentilationAirChangeRatePerHour": 0.4,
+    "fall2MappedToReferenceVentilationNotAllowable": true,
+    "maximumTransmissionIterationImplemented": true,
+    "allowableHwbIterationExcludesRecoverableDhwGains": true,
+    "finalAllowableHebRestoresRecoverableDhwGains": true,
+    "state": "source-static-closed-candidate"
+  },
+  "upstreamIntegration": {
+    "h5057PrePostIntegrated": true,
+    "h5057CoolingFanTransferredToH5058": true,
+    "h5057HeatingFanTransferredToH5056": true,
+    "h5058FinalEnergyCarrierIntegrated": true,
+    "nwgBsbEquation4Closed": true,
+    "h5057FullSourceSurfaceClosed": false,
+    "h5058FullSourceSurfaceClosed": false
+  },
+  "numericalClosure": {
+    "validationVariantsRegistered": 44,
+    "compiledProductionExecutions": 0,
+    "numericallyAccepted": 0,
+    "state": "open-pending-compiled-and-complete-target-input-transcription"
+  },
+  "productionSafety": {
+    "validationTargetLookupUsed": false,
+    "publicH5050ComponentAdded": false,
+    "publicH5057ComponentAdded": false,
+    "publicH5058ComponentAdded": false,
+    "transportComponentsAdded": false,
+    "numericalAcceptanceAutoPromoted": false
+  },
+  "H5050_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.9 closes the six-state/H5057/H5058/BSB integration boundary, not the full normative or numerical closure of H 5057-1/H 5058-1/H 5050-2."
+}

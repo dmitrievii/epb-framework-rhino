@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>IVANCALC.Eaw.BuildingCreator.Rhino</AssemblyName>
+    <RootNamespace>IVANCALC.BuildingCreator.Rhino</RootNamespace>
+    <RhinoSdkPackageVersion>8.33.26188.13001</RhinoSdkPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IVANCALC.Eaw.BuildingCreator.Core\IVANCALC.Eaw.BuildingCreator.Core.csproj" />
+    <PackageReference Include="RhinoCommon" Version="$(RhinoSdkPackageVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,124 @@
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+
+namespace IVANCALC.Eaw.Orchestration;
+
+/// <summary>Internal, ephemeral routing of already calculated monthly generator-inlet
+/// requests. Not an equipment registry or a normative energy operator. Callers must
+/// derive connections from the canonical physical graph and requests from the correct
+/// H5056/H5057/H5058 boundary; never from useful demand or hourly aggregation.
+/// No generation, capacity, recovery, auxiliary or carrier settlement is performed.
+/// </summary>
+internal static class H505xMonthlyGeneratorRequests
+{
+    internal enum Service { SpaceHeating, AirHeating, DomesticHotWater, StaticCooling, AirCooling }
+    internal sealed record Scope(H5050ScenarioKind Scenario, string ModelFingerprint);
+    internal sealed record Connection(string RequestId, string OwnerId, string GeneratorId, Service Use);
+    internal sealed record Request(Scope State, Connection Link, MonthlyValues<EnergyKWh> GeneratorInlet,
+        string SourceReceiptId, bool SourceInputsClosed);
+    internal sealed record Group(string GeneratorId, IReadOnlyList<Request> Requests,
+        IReadOnlyDictionary<Service, MonthlyValues<EnergyKWh>> ByService)
+    {
+        public bool SourceInputsClosed => Requests.All(r => r.SourceInputsClosed);
+    }
+    internal sealed record Plan(Scope State, IReadOnlyList<Group> Groups)
+    {
+        public bool SourceInputsClosed => Groups.All(g => g.SourceInputsClosed);
+        // Request aggregation cannot establish national admission.
+        public bool StatutoryAdmission => false;
+    }
+    private static void Need(bool condition, string reason)
+    {
+        if (!condition) throw new InvalidOperationException("HF5-MONTHLY-REQUEST-HOLD: " + reason);
+    }
+    private static bool Text(string? value) => !string.IsNullOrWhiteSpace(value);
+    private static bool Valid(Connection c) => c is not null && Text(c.RequestId) && Text(c.OwnerId)
+        && Text(c.GeneratorId) && Enum.IsDefined(c.Use);
+
+    internal sealed record GraphConnection(Connection Link, EawResolvedTechnicalServicePath Path);
+    /// <summary>Derive requests from resolved physical conditioning paths. Multiple
+    /// generators behind one branch require explicit dispatch before binding. Direct DHW
+    /// boundaries do not use zone emission paths and require separate source binding.</summary>
+    internal static IReadOnlyList<GraphConnection> ResolveGraphConnections(EawTechnicalSystemModel graph,
+        IReadOnlyCollection<EawTechnicalService> services)
+    {
+        var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+        Need(topology.IsTopologicallyResolved,"unresolved canonical technical system graph");
+        Service Map(EawTechnicalService s)=>s switch {
+            EawTechnicalService.SpaceHeating=>Service.SpaceHeating,EawTechnicalService.AirHeating=>Service.AirHeating,
+            EawTechnicalService.SpaceCooling=>Service.StaticCooling,EawTechnicalService.AirCooling=>Service.AirCooling,
+            _=>throw new InvalidOperationException("Unsupported monthly emission-path service: "+s)};
+        Need(services.Count>0&&services.Distinct().Count()==services.Count,"explicit distinct service roster required");
+        foreach(var service in services)_=Map(service);
+        var paths=topology.Paths.Where(p=>services.Contains(p.Service)).ToArray();
+        Need(services.All(s=>paths.Any(p=>p.Service==s)),"missing requested service paths");
+        var rows=paths.Select(p=>{
+            Need(p.IsComplete&&p.GeneratorUnitIds.Count==1,"one resolved source per request; multi-generator dispatch allocation required");
+            var owner=p.ZoneId.Value;
+            if(p.Service is EawTechnicalService.AirHeating or EawTechnicalService.AirCooling)
+            {
+                var candidates=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId)).ToArray();
+                Need(candidates.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
+                owner=candidates[0].ScopeReferenceId!;
+            }
+            var key=Uri.EscapeDataString(p.ZoneId.Value)+":"+p.Service+":"+Uri.EscapeDataString(p.EmissionId);
+            return new GraphConnection(new(key,owner,p.GeneratorUnitIds[0],Map(p.Service)),p);
+        }).OrderBy(x=>x.Link.RequestId,StringComparer.Ordinal).ToArray();
+        Need(rows.Select(r=>r.Link.RequestId).Distinct(StringComparer.Ordinal).Count()==rows.Length,"ambiguous graph request identity");
+        return Array.AsReadOnly(rows);
+    }
+    internal static Plan BindGraph(Scope state,EawTechnicalSystemModel graph,IReadOnlyCollection<EawTechnicalService> services,IEnumerable<Request> requests)
+        =>Bind(state,graph.GeneratorUnits.Select(g=>g.Id),ResolveGraphConnections(graph,services).Select(c=>c.Link),requests);
+
+    internal static Plan Bind(Scope state, IEnumerable<string> physicalGeneratorIds,
+        IEnumerable<Connection> expectedConnections, IEnumerable<Request> requests)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(physicalGeneratorIds);
+        ArgumentNullException.ThrowIfNull(expectedConnections);
+        ArgumentNullException.ThrowIfNull(requests);
+        Need(Enum.IsDefined(state.Scenario) && Text(state.ModelFingerprint), "invalid state identity");
+        var generators = physicalGeneratorIds.ToArray();
+        Need(generators.Length > 0 && generators.All(Text) &&
+            generators.Distinct(StringComparer.Ordinal).Count() == generators.Length,
+            "missing or duplicate physical generator identity");
+        var generatorSet = generators.ToHashSet(StringComparer.Ordinal);
+        var expected = expectedConnections.ToArray();
+        Need(expected.Length > 0 && expected.All(Valid) &&
+            expected.Select(x => x.RequestId).Distinct(StringComparer.Ordinal).Count() == expected.Length,
+            "missing or duplicate expected request identity");
+        Need(expected.All(x => generatorSet.Contains(x.GeneratorId)), "unresolved generator connection");
+        var byId = expected.ToDictionary(x => x.RequestId, StringComparer.Ordinal);
+        var rows = requests.ToArray();
+        Need(rows.Length == expected.Length && rows.All(r => r is not null && Valid(r.Link)) &&
+            rows.Select(r => r.Link.RequestId).Distinct(StringComparer.Ordinal).Count() == rows.Length,
+            "incomplete or duplicate incoming request roster");
+        foreach (var r in rows)
+        {
+            Need(r.State == state, "mixed scenario, climate or model state");
+            Need(byId.TryGetValue(r.Link.RequestId, out var link) && link == r.Link,
+                "request does not match canonical connection: " + r.Link.RequestId);
+            Need(Text(r.SourceReceiptId) && r.GeneratorInlet is not null &&
+                r.GeneratorInlet.ToArray().All(v => double.IsFinite(v) && v >= 0),
+                "invalid generator-inlet receipt: " + r.Link.RequestId);
+        }
+        // A receipt ID may occur once per already-resolved branch only; callers must
+        // use distinct receipt row IDs, not the common parent calculation receipt ID.
+        Need(rows.Select(r => r.SourceReceiptId).Distinct(StringComparer.Ordinal).Count() == rows.Length,
+            "same generator-inlet receipt row supplied twice");
+        var groups = rows.GroupBy(r => r.Link.GeneratorId, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
+            {
+                var ordered = g.OrderBy(r => r.Link.RequestId, StringComparer.Ordinal).ToArray();
+                // Keep thermal heating and cooling services separate, including on
+                // a physical reversible machine; no summation of heat with cold.
+                var byService = ordered.GroupBy(r => r.Link.Use).OrderBy(s => s.Key)
+                    .ToDictionary(s => s.Key, s => new MonthlyValues<EnergyKWh>(
+                        Enumerable.Range(0, 12).Select(m => s.Sum(r => r.GeneratorInlet[m]))));
+                return new Group(g.Key, Array.AsReadOnly(ordered),
+                    new System.Collections.ObjectModel.ReadOnlyDictionary<Service, MonthlyValues<EnergyKWh>>(byService));
+            }).ToArray();
+        return new Plan(state, Array.AsReadOnly(groups));
+    }
+}

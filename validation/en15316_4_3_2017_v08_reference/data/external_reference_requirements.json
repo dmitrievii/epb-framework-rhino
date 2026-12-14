@@ -1,0 +1,114 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "requirements": [
+    {
+      "audit_id": "EN15316-4-3-TBL-A02",
+      "table_number": "A.2",
+      "title": "Default values for collector efficiency parameters",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A03",
+      "table_number": "A.3",
+      "title": "Default values for calculation of solar pump power",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A06",
+      "table_number": "A.6",
+      "title": "Default values for calculation of heat-exchanger heat-transfer rate",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A10",
+      "table_number": "A.10",
+      "title": "Default correction factors for collector orientation and shadowing",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A11",
+      "table_number": "A.11",
+      "title": "Default values for calculation of collector-loop heat losses",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A12",
+      "table_number": "A.12",
+      "title": "Default values for collector-loop efficiency",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A13",
+      "table_number": "A.13",
+      "title": "Default values for collector-pump operation time",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A14",
+      "table_number": "A.14",
+      "title": "Default values for calculation of back-up heating-loop heat losses",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A15",
+      "table_number": "A.15",
+      "title": "Default values for back-up heater control effect",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A16",
+      "table_number": "A.16",
+      "title": "Default values for space-heating return temperature",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A17",
+      "table_number": "A.17",
+      "title": "Default values for recoverable part of system heat losses",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A18",
+      "table_number": "A.18",
+      "title": "Correlation factors",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A19",
+      "table_number": "A.19",
+      "title": "Default value for correction factor",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A20",
+      "table_number": "A.20",
+      "title": "Default value for heated-room air temperature",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A21",
+      "table_number": "A.21",
+      "title": "Default value for domestic hot-water temperature",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A22",
+      "table_number": "A.22",
+      "title": "Monthly average solar irradiance on south-facing 45-degree plane",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A23",
+      "table_number": "A.23",
+      "title": "Cold-water and outside-air temperatures for European climates/locations",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    },
+    {
+      "audit_id": "EN15316-4-3-TBL-A27",
+      "table_number": "A.27",
+      "title": "Default value for collector-pump controller power",
+      "reason": "Normative Annex A application-data template expects national/application choices. No national value is invented or silently taken from informative Annex B."
+    }
+  ]
+}

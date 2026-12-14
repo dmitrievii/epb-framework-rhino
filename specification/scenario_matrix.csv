@@ -1,0 +1,6 @@
+﻿scenario_id,climate_basis,ventilation_basis,recoverable_losses,lighting_gains,purpose
+REAL_RK,Reference climate,Real ventilation,Excluded unless explicitly required,Usage-profile/default or validated NWG transfer,HWB/HWBRef and validation
+REFERENCE_RK,Reference climate,Reference ventilation,Excluded,Usage-profile/default,Reference-demand scenario
+REAL_SK,Site climate,Real ventilation,Excluded,Usage-profile/default,Site-climate demand
+REAL_RK_TRANSFERS,Reference climate,Real ventilation,Included,External lighting transfer,H 5050/H 5056/H 5059 integration boundary
+REAL_SK_TRANSFERS,Site climate,Real ventilation,Included,External lighting transfer,Integrated site-climate scenario

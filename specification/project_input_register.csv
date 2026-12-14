@@ -1,0 +1,46 @@
+﻿object,property,unit,required,domain,meaning
+EawProject,schemaVersion,-,yes,1.1.0,Serialized project contract version
+EawProject,projectId,-,yes,non-empty unique string,Stable project identity
+ProjectMetadata,projectName,-,yes,non-empty,Human-readable project name
+ProjectMetadata,createdAtUtc,UTC timestamp,yes,valid timestamp,Evidence creation time
+InputDocumentReference,id,-,yes,unique non-empty,Document identity used by provenance
+InputDocumentReference,sha256,hex,no,64 hexadecimal characters,Optional content fingerprint
+RegulatoryContext,countryCode,-,yes,two letters,Country jurisdiction
+RegulatoryContext,bundeslandCode,-,yes,non-empty,Austrian state profile selector
+RegulatoryContext,normativeProfileId,-,yes,registered ID,Normative rule/data package
+RegulatoryContext,assessmentDate,date,yes,2000..2100,Assessment reference date
+ClimateLocation,elevationMetres,m,yes,-500..5000,Building-site elevation
+ClimateLocation,cadastralCommunityNumber,KGNR,recommended,positive integer,Site-climate lookup key
+BuildingDefinition,conditionedGrossFloorAreaSquareMetres,m2,yes,>0,Building conditioned gross floor area
+BuildingDefinition,conditionedGrossVolumeCubicMetres,m3,yes,>0,Building conditioned gross volume
+BuildingDefinition,thermalEnvelopeAreaSquareMetres,m2,yes,>0,Declared external thermal-envelope area
+BuildingDefinition,numberOfConditionedStoreys,count,yes,integer >0,Conditioned storey count
+EawUseZone,usageProfileId,-,yes,registered profile ID,B 8110-5 use profile
+EawUseZone,conditionedGrossFloorAreaSquareMetres,m2,yes,>0,Zone share of conditioned gross floor area
+EawUseZone,conditionedGrossVolumeCubicMetres,m3,yes,>0,Zone share of conditioned gross volume
+EawUseZone,effectiveHeatCapacityKiloJoulesPerKelvin,kJ/K,conditional,>0,Required only for explicit heat-capacity class
+OpaqueEnvelopeElement,areaSquareMetres,m2,yes,>0,Net thermally active area
+OpaqueEnvelopeElement,thermalTransmittanceWattsPerSquareMetreKelvin,W/(m2 K),yes,>0,Prepared U-value
+OpaqueEnvelopeElement,temperatureCorrectionFactorHeating,1,yes,0..1,Heating boundary correction
+OpaqueEnvelopeElement,temperatureCorrectionFactorCooling,1,yes,0..1,Cooling boundary correction
+OpaqueEnvelopeElement,azimuthDegrees,deg,yes,"finite; normalized to [0,360)",Clockwise from north
+OpaqueEnvelopeElement,tiltDegrees,deg,yes,0..90,From horizontal
+TransparentEnvelopeElement,grossAreaSquareMetres,m2,yes,>0,Gross window/transparent element area
+TransparentEnvelopeElement,effectiveGlazingFraction,1,yes,>0..1,Effective glazing share
+TransparentEnvelopeElement,thermalTransmittanceWattsPerSquareMetreKelvin,W/(m2 K),yes,>0,Prepared U-value
+TransparentEnvelopeElement,solarEnergyTransmittance,1,yes,0..1,Prepared unshaded g-value
+SolarShadingDefinition,fixedShadingFactorHeating,1,yes,0..1,Heating fixed-shading multiplier
+SolarShadingDefinition,fixedShadingFactorCooling,1,yes,0..1,Cooling fixed-shading multiplier
+SolarShadingDefinition,totalSolarEnergyTransmittanceActivated,1,conditional,0..unshaded g,Activated gtot
+SolarShadingDefinition,userDefinedActivationFraction,1/month,conditional,12 values 0..1,User-defined shading activation
+LinearThermalBridge,lengthMetres,m,yes,>=0,Bridge length
+LinearThermalBridge,linearThermalTransmittanceWattsPerMetreKelvin,W/(m K),yes,finite signed,Prepared psi-value
+PointThermalBridge,count,count,yes,integer >=0,Number of identical point bridges
+PointThermalBridge,pointThermalTransmittanceWattsPerKelvin,W/K,yes,finite signed,Prepared chi-value
+AirTightnessDefinition,airChangeRateAt50PascalPerHour,1/h,yes,>0,Prepared n50
+AirTightnessDefinition,referenceVolumeCubicMetres,m3,yes,>0 and zone-volume closure,Volume to which n50 applies
+VentilationDefinition,hygienicAirChangeRatePerHour,1/h,yes,>0,B 8110 hygienic air-change input
+VentilationDefinition,mechanicalAirFlowCubicMetresPerHour,m3/h,conditional,>0 for mechanical/mixed,Prepared mechanical airflow
+VentilationDefinition,heatRecoveryTemperatureEfficiency,1,no,0..1,Prepared heat-recovery efficiency
+ZoneExternalBalanceTransfer,recoverableDomesticHotWaterLosses,kWh/month,yes,12 non-negative values,H 5056-to-B 8110 transfer
+ZoneExternalBalanceTransfer,lightingHeatGains,kWh/month,yes,12 non-negative values,H 5059-to-B 8110 transfer

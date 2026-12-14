@@ -1,0 +1,23 @@
+# EPB Rhino 0.7.23-alpha.45 — owner handoff integration candidate
+
+**Status: PARTIAL. The requested full alpha.45 is not complete.** This package supersedes the earlier alpha.45 PARTIAL source tree, but does not admit new statutory Multi-AHU configurations through ordinary Calculate. Native Rhino is not tested.
+
+## Implementation
+- `H5057OwnerMonthlyHandoff` consumes actual H5057 monthly owner/branch receipts and binds them to existing canonical physical generator connections. It preserves separate air-heating and air-cooling requests, checks exact zone/ventilation membership and twelve-month fan/treatment conservation, and uses the existing H5056 Eq.188 indirect-air calculation. Source-open quantities are nullable rather than substituted with zero. Shared candidates remain nonposting. The air-side result is **not a generator inlet or a carrier-energy result**.
+- The existing mixed NWG H5057 diagnostic path calls the handoff and reuses the result in `H5057MixedNwgBoundary` instead of repeating Eq.188. The historical mixed receipt is byte-identical. No new normative equation was introduced.
+- The real 3-zone CAV/VAV managed fixture calculates monthly thermal/RLT results without a demand or climate override. Its request is prepared using the historical public fixture and direct native monthly basis orchestrator; the new path does not run ordinary Grasshopper Calculate. A separate edited-graph test proves different generator IDs can be bound to previously calculated vectors, **not** a new normative calculation of an independent plant topology.
+- New suite `validation/suites/ahu-monthly-handoff` runs in both quick and full VALIDATE. The fixture retains six pre-existing nullable warnings, not errors; production managed build passed with zero warnings/errors.
+
+## Actual calculated candidate results, reference climate, kWh/a
+Two-zone CAV common owner: fan electricity 3,138.333333; useful air heating 2,642.807542; useful air cooling 393.363305; Eq.188 indirect supply 2,774.947919. These quantities are not statutory results. VAV source remains open; its handoff quantities are null. The shared CAV candidate also remains source-open. Eq.188 is not equivalent to generator energy. Exact 12-month data are in the qualification directory.
+
+## Qualification
+Full managed validator PASS on the input manifest stored in `validation/compact/qualification/alpha45-owner-handoff/QUALIFIED_INPUT_MANIFEST.json`. New 20/20 handoff checks, mixed receipt byte-identical; historical MONTHLY 44 configurations, 88 full receipts, 528 exact state records across direct and comparison paths; 15 ordinary MONTHLY projects; 3 annual HOURLY scenarios, 280 checks, 432 monthly vectors, 15 byte-identical exports. 25 managed assemblies; production compilation zero errors/warnings. Original history 20,516 files, D2 7,141 and E 5,325 verified. The final package adds only qualification evidence and this README after the tested manifest was frozen. See SUMMARY and EVIDENCE inside the qualification directory. Native Windows compilation, Rhino UI and complete historical HOURLY qualification not run.
+
+## Remaining functional blockers (not waived)
+1. AhuSourceRegistry and associated projections still constrain ordinary runtime to paired sections and one common heat/cool pair. Physical authoring is more general than execution. Passive and single-section AHU configurations are not generally admitted; current handoff requires service paths and distinct served zones.
+2. H5057 common fan/treatment receipts remain nonposting. Existing mixed VAV coupling reports `PRINTED_AND_ELIGIBLE_DENOMINATORS_DIFFER`; source-closed VAV is not established by this fixture. The archived AP interpretation applies only to its evidenced input conditions, not arbitrarily altered equipment.
+3. H5056 shared generation/upstream operators are scoped; arbitrary shared heating/DHW and independent generator groups require actual source-authoritative dispatch and loss accounting. H5058 cooling and H5050 service settlement must consume those results without duplicated energy. The new handoff does not yet execute generation or cooling settlement.
+4. EPB Model / ordinary native monthly admission gates remain unchanged. Removing them would produce an unqualified statutory result. New Multi-AHU ordinary Calculate, six independent assessment states, and full H5050 closure are not demonstrated. The 44 historical regression cases are not evidence of this new topology.
+
+No new user input or external AP comparison was required for this work. Do not mark the functional milestone complete from regression PASS alone.

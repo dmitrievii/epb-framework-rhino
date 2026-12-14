@@ -1,0 +1,77 @@
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+
+namespace IVANCALC.Eaw.Orchestration;
+
+/// <summary>Canonical monthly state ordering and identity. Calculation state is not a
+/// technology identifier. RK sizing is one state, not a second result in an SK run.</summary>
+internal static class H5050MonthlyStateSchedule
+{
+    internal static ClimateBasis Other(ClimateBasis basis) => basis switch
+    {
+        ClimateBasis.Reference => ClimateBasis.Site,
+        ClimateBasis.Site => ClimateBasis.Reference,
+        _ => throw new ArgumentOutOfRangeException(nameof(basis))
+    };
+
+    internal static H5050ScenarioKind Identity(EawReferenceCompatibleState state, ClimateBasis basis) => (state,basis) switch
+    {
+        (EawReferenceCompatibleState.Actual,ClimateBasis.Reference) => H5050ScenarioKind.RealReferenceClimate,
+        (EawReferenceCompatibleState.Actual,ClimateBasis.Site) => H5050ScenarioKind.RealSiteClimate,
+        (EawReferenceCompatibleState.ReferenceVentilation,ClimateBasis.Reference) => H5050ScenarioKind.ReferenceVentilationReferenceClimate,
+        (EawReferenceCompatibleState.ReferenceVentilation,ClimateBasis.Site) => H5050ScenarioKind.ReferenceVentilationSiteClimate,
+        (EawReferenceCompatibleState.Allowable,ClimateBasis.Reference) => H5050ScenarioKind.AllowableReferenceClimate,
+        (EawReferenceCompatibleState.Allowable,ClimateBasis.Site) => H5050ScenarioKind.AllowableSiteClimate,
+        _ => throw new ArgumentOutOfRangeException(nameof(state), "Invalid monthly state/climate combination.")
+    };
+
+    internal static IReadOnlyList<ClimateBasis> Climates(ClimateBasis first=ClimateBasis.Reference) =>
+        Array.AsReadOnly(new[]{first,Other(first)});
+
+    /// <summary>One calculation transaction owns each independent state. An
+    /// attempted state cannot be retried through a different settlement path.
+    /// A hold remains a hold; no substitute or zero ledger is manufactured.</summary>
+    internal sealed class Batch
+    {
+        private readonly HashSet<H5050ScenarioKind> attempted = new();
+        internal void Claim(H5050ScenarioKind kind,CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if(!Enum.IsDefined(kind) || !attempted.Add(kind))
+                throw new InvalidOperationException("REF16A HF1: invalid or duplicate monthly state execution.");
+        }
+        internal static void Verify(H5050ScenarioKind kind,H5050ScenarioKind actual,CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if(actual!=kind)
+                throw new InvalidOperationException("REF16A HF1: monthly state identity changed during execution.");
+        }
+        internal T Evaluate<T>(H5050ScenarioKind kind, CancellationToken token,
+            Func<T> operation, Func<T,H5050ScenarioKind> identify)
+        {
+            token.ThrowIfCancellationRequested();
+            ArgumentNullException.ThrowIfNull(operation);
+            ArgumentNullException.ThrowIfNull(identify);
+            Claim(kind,token);
+            var result=operation();
+            token.ThrowIfCancellationRequested();
+            Verify(kind,identify(result),token);
+            return result;
+        }
+
+    }
+
+    internal static IReadOnlyList<T> EvaluatePair<T>(ClimateBasis first, CancellationToken token, Func<ClimateBasis,T> calculate)
+    {
+        ArgumentNullException.ThrowIfNull(calculate);
+        var climates=Climates(first);
+        var results=new T[climates.Count];
+        for(int i=0;i<climates.Count;i++)
+        {
+            token.ThrowIfCancellationRequested();
+            results[i]=calculate(climates[i]);
+        }
+        token.ThrowIfCancellationRequested();
+        return Array.AsReadOnly(results);
+    }
+}

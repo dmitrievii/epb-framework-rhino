@@ -1,0 +1,47 @@
+{
+  "stage": "6G.1",
+  "name": "EN 15316-4-10 Normative Audit & Frozen Wind Generation Contract",
+  "baseline_stage": "6F.4R3",
+  "baseline_source_sha256": "b4589b7a1fd620660441e82bd901844b9de3eeaadd34a5f081f9de12699d9fd3",
+  "python_reference_sha256": "813977b69b7da9505419a5c64ba2559190756fa6ccd7dd7b18fd6d1edc6ed7ca",
+  "python_members": 66,
+  "normative_equations": 8,
+  "normative_tables": 9,
+  "new_tests": "54/54 PASS",
+  "python_tests": "83/83 PASS",
+  "regressions": {
+    "EN48_6F1": "72/72 PASS",
+    "EN48_6F2": "749/749 PASS",
+    "EN48_6F4R3": "18/18 PASS",
+    "EN45_6E1": "46/46 PASS"
+  },
+  "grasshopper_build": "0 errors, 0 warnings (Linux .NET 8 API-stub monolithic)",
+  "coldload": {
+    "components": 135,
+    "source_defined_types": 2372,
+    "external_ivancalc_dll": 0
+  },
+  "normative_validation": "PASS_WITH_CLASSIFIED_LIMITATIONS; Annex C exact replay FAIL, external product curve not available",
+  "native_rhino_8": "NOT TESTED",
+  "h5050_posting": "NOT IMPLEMENTED",
+  "zone_manager_editor": "NOT IMPLEMENTED",
+  "added_files": [
+    "audit_inventory/en15316_4_10/clause_register.csv",
+    "audit_inventory/en15316_4_10/equation_inventory.csv",
+    "audit_inventory/en15316_4_10/extraction_notes.md",
+    "audit_inventory/en15316_4_10/implementation_map.csv",
+    "audit_inventory/en15316_4_10/table_inventory.csv",
+    "audit_inventory/en15316_4_10/validation_inventory.csv",
+    "docs/EN15316_4_10_STAGE6G1_DEVELOPER_USAGE.md",
+    "docs/EN15316_4_10_STAGE6G1_INPUT_GATES.json",
+    "docs/EN15316_4_10_STAGE6G1_NORMATIVE_FROZEN_WIND_AUDIT.md",
+    "docs/EN15316_4_10_STAGE6G1_PYTHON_REFERENCE.md",
+    "docs/EN15316_4_10_STAGE6G1_RELEASE_NOTES.md",
+    "reference_packages/EN15316_4_10_standard_package_v1.0_final_audit_validated.zip",
+    "specification/phase7_23/phase7_23_12_en15316_4_10_stage6g1_frozen_wind_monolithic_component_snapshot.json",
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part410FrozenWindGenerationContract.cs",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G1.FrozenContract.Tests/IVANCALC.Epb.EN15316Part410Stage6G1.FrozenContract.Tests.csproj",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G1.FrozenContract.Tests/Program.cs"
+  ],
+  "lost_baseline_files": []
+}

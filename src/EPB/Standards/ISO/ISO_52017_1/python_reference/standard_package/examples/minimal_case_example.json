@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.18",
+  "case_id": "minimal_bestest_external_model_output_adapter_case",
+  "standard": "ISO 52017-1",
+  "model": "bestest_external_model_output_adapter_demo",
+  "calculation_level": "bestest_external_model_output_adapter",
+  "description": "Minimal v0.18 demonstration of mapping a user-supplied external model-output file into a BESTEST / ANSI ASHRAE 140 target template before comparison with a user-supplied external reference-result file. Included data files are fillable null templates only.",
+  "inputs": {
+    "external_model_output_file": "data/bestest_external_model_output_template.json",
+    "external_reference_file": "data/bestest_external_reference_template.json",
+    "case_template": {
+      "validation_case_id": "VAL-52017-BESTEST-MODEL-OUTPUT-001",
+      "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+      "external_suite": "BESTEST / ANSI ASHRAE 140",
+      "external_case_id": null,
+      "input_file": null,
+      "comments": "Template case only. Supply external BESTEST input files, calculated model outputs, reference results and tolerances to convert this from external_reference_required to pass/fail comparison.",
+      "target_templates": [
+        {
+          "target_id": "annual_sensible_heating_load",
+          "quantity_name": "Annual sensible heating load",
+          "unit": "kWh",
+          "result_key": "annual_sensible_heating_load_kwh",
+          "comments": "Template target; no calculated or reference value is embedded in this package."
+        },
+        {
+          "target_id": "annual_sensible_cooling_load",
+          "quantity_name": "Annual sensible cooling load",
+          "unit": "kWh",
+          "result_key": "annual_sensible_cooling_load_kwh",
+          "comments": "Template target; no calculated or reference value is embedded in this package."
+        }
+      ]
+    }
+  }
+}

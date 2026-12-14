@@ -1,0 +1,63 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "clause": "7",
+  "normative_status": "normative",
+  "methods": {
+    "1": {
+      "report": [
+        "all input values used",
+        "all output values calculated",
+        "reference to EN 12976-2 or EN 12977-2 test report"
+      ]
+    },
+    "2": {
+      "report": [
+        "all input data used",
+        "all output data calculated"
+      ],
+      "validation": "calculation model validated for examples in accompanying Technical Report"
+    },
+    "3": {
+      "report": [
+        "all input data used",
+        "all output data calculated"
+      ],
+      "validation": "calculation model validated for examples in accompanying Technical Report"
+    },
+    "4": {
+      "report": [
+        "all input data used including annual solar irradiation",
+        "annual ftlt tables for country latitudes and building location",
+        "annual fperf tables for country latitudes and building location"
+      ]
+    },
+    "5": {
+      "report": [
+        "all input data used including monthly solar irradiation",
+        "monthly ftlt tables for country latitudes and building location",
+        "monthly fperf tables for country latitudes and building location"
+      ],
+      "quality_checks": [
+        "optional opposite/symmetrical orientation equality; compare sums first",
+        "conversion factors consider direct-radiation incidence angles",
+        "conversion factors consider isotropic diffuse radiation"
+      ]
+    },
+    "6": {
+      "report": [
+        "all input data used",
+        "all output data calculated"
+      ],
+      "quality_checks": [
+        "sum hourly values over year for electricity production and climatic-data translation",
+        "opposite/symmetrical orientation equality; compare sums first"
+      ]
+    }
+  },
+  "source_limits": [
+    "No numerical tolerance is stated in Clause 7.",
+    "The supplied CEN/TR 15316-6-6:2017 worked examples are package-local validation references in v0.8, but CEN/TR Clause 12 states that no validation-test results are available.",
+    "The three spreadsheets listed by CEN/TR 15316-6-6 Clause 11 are not supplied; hidden precision and spreadsheet-specific behavior remain external_reference_required."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "stage": "6G.2",
+  "standard": "EN 15316-4-10:2017",
+  "status": "NUMERICAL_PHYSICS_AND_INDEPENDENT_PYTHON_PARITY_VERIFIED__ANNEX_C_OPEN",
+  "baseline_source_sha256": "8598de7f51278ddd15e23d747521e9a1787096fd63e04b3058bdda1423bdabf4",
+  "unchanged_python_reference_sha256": "813977b69b7da9505419a5c64ba2559190756fa6ccd7dd7b18fd6d1edc6ed7ca",
+  "python_reference_cases": 402,
+  "csharp_tests_pass": 419,
+  "python_reference_tests_pass": 83,
+  "regressions_development_tree": {
+    "Stage6G1": 54,
+    "Stage6F2": 749,
+    "Stage6F4R3": 18
+  },
+  "source_defined_types": 2375,
+  "grasshopper_components": 135,
+  "native_rhino_8_tested": false,
+  "calculate_h5050_posting_enabled": false,
+  "limitations": [
+    "Annex C not reproducible from printed inputs",
+    "Product power curve requires explicit classes",
+    "No electric bus PV CHP ownership integration",
+    "Rhino native not tested"
+  ],
+  "modified_or_added_source_paths": [
+    "README.md",
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part410NumericalWind.cs",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+    "specification/phase7_23/phase7_23_12_en15316_4_10_stage6g2_numerical_wind_monolithic_component_snapshot.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests.csproj",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/Program.cs",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/python_parity_402.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/annex_c_diagnostic.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/reference_provenance.json",
+    "scripts/stage6g2_generate_python_parity.py",
+    "docs/EN15316_4_10_STAGE6G2_NUMERICAL_PYTHON_PARITY_AUDIT.md"
+  ],
+  "new_paths_relative_to_previous": [
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part410NumericalWind.cs",
+    "specification/phase7_23/phase7_23_12_en15316_4_10_stage6g2_numerical_wind_monolithic_component_snapshot.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests.csproj",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/Program.cs",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/python_parity_402.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/annex_c_diagnostic.json",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/reference_provenance.json",
+    "scripts/stage6g2_generate_python_parity.py",
+    "docs/EN15316_4_10_STAGE6G2_NUMERICAL_PYTHON_PARITY_AUDIT.md"
+  ],
+  "sha256_of_selected_sources": {
+    "README.md": "3a869149cb670c6eb7e3c9dc8227f10009efdef8bbb43e587c61394d3e618520",
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part410NumericalWind.cs": "fd272e7ff853de8d60dd6170036b85994a3cc3a13f97f9153292051d069dc159",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs": "4b2ffc7b96dfa652b31c6a9059f9c8b922f67b3cefef9947d6f2f3660d46fba4",
+    "specification/phase7_23/phase7_23_12_en15316_4_10_stage6g2_numerical_wind_monolithic_component_snapshot.json": "7bb0a804d7e0ae2fa8b284fbb627f432fb7c6847ad65d7868e1026c7e8a551f1",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests.csproj": "45ddaabc9e8a72cae2d787d7cfcff51e10bc8974db6e629ca56be73ccaabfe37",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/Program.cs": "093c1e238d302c05e43bac7a58f34e80f6d327821f96a9e66c3c3ef6b97a0e1b",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/python_parity_402.json": "d72db9830bb7b76362885135e4345848d3c14cf3f95bf4796abefc2b2e43d983",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/annex_c_diagnostic.json": "246bccdd3063b37b9fb043ca5bbb82f98ddad3a5058d077b96551aaa07a24b09",
+    "tests/IVANCALC.Epb.EN15316Part410Stage6G2.NumericalParity.Tests/fixtures/reference_provenance.json": "89c30ec332494e85f929a1faf35b95193a79fba91194c3108300edb39b1cd676",
+    "scripts/stage6g2_generate_python_parity.py": "eeac32cedea055cc8a42ecfed36558d9bc260e2c0106424b5a25112652419bb1",
+    "docs/EN15316_4_10_STAGE6G2_NUMERICAL_PYTHON_PARITY_AUDIT.md": "a54f5823002508f524d3c963586db3c1866e443213b85468e4903f2bdf479953"
+  }
+}

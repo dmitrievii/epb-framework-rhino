@@ -1,0 +1,117 @@
+{
+  "stage": "E5B3",
+  "status": "headless PASS; Windows compilation, UI and native save/reload pending",
+  "parent_sha256": "173875cb515c1cb4a7a32d093c1023e9e45b9e11372e0e8254b61cd1fdad1272",
+  "files": [
+    {
+      "path": "R7H6E5B3_README.md",
+      "parent_sha256": null,
+      "candidate_sha256": "f6f422cf58d77ca89a98d4fd7c1338285a52f73690ec73dd533ba0516faf0323"
+    },
+    {
+      "path": "scripts/BUILD_PERF.ps1",
+      "parent_sha256": "6a6c18b912f47828ace6ecefffecb3403ea9d49d3524c7965144841bf81a8ec8",
+      "candidate_sha256": "ee12f00eb37b82d6e5d0d302023f0ec7459b8f8ca25bca42e594b19a6280dd30"
+    },
+    {
+      "path": "scripts/INSTALL_E5A.ps1",
+      "parent_sha256": "eac742d3a29391a25720197c6bbcad31f34e10866944363173ec890588205e1e",
+      "candidate_sha256": "a130cc025605e359f82242b17b1c15dd796ef7e32c16f1bcded3692cea56ab5f"
+    },
+    {
+      "path": "scripts/rhino/TEST_WP23_R7H6_E5B3_NATIVE_LOAD.py",
+      "parent_sha256": null,
+      "candidate_sha256": "35bdc1600a9250736f36f78048ce174cbd9351cd83f3b8b3e73f49bcc30292e7"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7h6e5b3_authoring_source_lock.json",
+      "parent_sha256": null,
+      "candidate_sha256": "9fc2f620c4400ed72cf226155c0bbe1318e289d3db7f41824c5369816ce81979"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/CanonicalComponents.cs",
+      "parent_sha256": "6b1d87f420f23c9b1f385ad4589b002b51bfb33a2858cf89bf4d9a828204cc88",
+      "candidate_sha256": "7537a88ab836f2b94045e7d6d0f644f0a3ae28da51c9e6afae6e91378d0757b8"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/R7H6EnvironmentalEquipmentDialog.cs",
+      "parent_sha256": "fd8489c884ea5a0d6197c69fd91e2c418263d6b169636f99e9dc5ec5ec9e3441",
+      "candidate_sha256": "244a8d063273824e51f5ea29a16c4465e55fc3ceb172b134d252cce8389e10fb"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/R7H6HydronicPassportDialog.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "15e3f0545408b70cd4d9097846e966466c1ef33b86ed5c290cc900a8a3c19086"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/R7H6PhysicalInventoryDialog.cs",
+      "parent_sha256": "a35d21202cf2be5ed338bc5ded419c92013aa39ac366b84c667948e28535ef05",
+      "candidate_sha256": "f3e8c97e1531c1f5c2ffc52c27f1f0a87ce63ab7eb2ff073720c1dac1f951474"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageCEpbModelComponent.cs",
+      "parent_sha256": "132063de8ef7ff2a0f7aaa265dab40b8514cdecd0a35b134b2db204f8be5c0c1",
+      "candidate_sha256": "d7480f34043ea4d90a1f72592439595eeb62432b90e8eea3fcd135d90de44938"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parent_sha256": "d04020f3f86526968e67dfa58c901719db9347cc3200a5a24f1a0e25603a3bf8",
+      "candidate_sha256": "bc713ba7225a85499ac830602633e71832e671a1ee950db385135c7cc173c930"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/EawContractValues.cs",
+      "parent_sha256": "64e4f8ac4a682e173610feec150a339e3755b9d82cfdf3a51592054704edc2e0",
+      "candidate_sha256": "4fd272533f9ac237e76de2b8e4650121a7650ed922f7900a96f6026bb5cd06bf"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj",
+      "parent_sha256": "60182cceff19157a6f1007f83ce9e0b049dbeb4d1840eb0d413a4d702ea8fbb7",
+      "candidate_sha256": "5782949fc9b384de6494a864c3c3948782d8c886450aecc36f057d1f1c0e3671"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6NativeCalculate.cs",
+      "parent_sha256": "c0e0ad55e81c786bcdff0f3a8923c551892e957e5bea16f73ca0bcaa6a27a342",
+      "candidate_sha256": "5223c8e69549d0c283937ddbbff84920876d2c573ab4145fdb2542b7d1d7167b"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6StaticHydronicAuthoring.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "e07265679e1528c73f1d77c2a6b1a51b0c425bf95a786c609b6e96ec2d6c5258"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6SurfaceAuthoring.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "9e0965075f9b928c95bc2ea743ba39911386e64803c9da145d068da8244999aa"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageDSystemPresetMaterializer.cs",
+      "parent_sha256": "6499faaec15b09f3ac3beb99c15ef06c52ef02f5db2552b94d82523b80affa99",
+      "candidate_sha256": "b01a31f4913b2186f9ff6d58de4124b09c4097a7141f873dc6b36c9d17b330a0"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+      "parent_sha256": "d99300b8a297556798ecff4a4056eb13f10b4a756cc58b1e18c1e5fd1e953f92",
+      "candidate_sha256": "54b812e9928e916db0b2f38e55ac5c2b037010d7e61fb9e09bd51c673c53bd7f"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H3.Topology.Tests/Program.cs",
+      "parent_sha256": "d8e99e8ce3757aa137efbea9c93581bc7b29f11ee0752e320b940f7eec809f21",
+      "candidate_sha256": "deb9ad33bb7c6738d5f595546c42b8ba213d5465b95f6b79048c10714754ad85"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H6.E5B3.Authoring.Tests/E5B3.Tests.csproj",
+      "parent_sha256": null,
+      "candidate_sha256": "e0c1fc2aedbe64a143112034666c9a07e7c0e7e9f07f913155325f4df7d19d60"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H6.E5B3.Authoring.Tests/Program.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "ce8f77ca3aa72e8569ec297173f44fd9c81512474e813a587da6ded3dbc1c2b4"
+    },
+    {
+      "path": "verify_e5b3.bat",
+      "parent_sha256": null,
+      "candidate_sha256": "9ec9d4023c0316fa857b42c890d72cd1080399a6ba97233accec2f6722c3cc04"
+    }
+  ]
+}

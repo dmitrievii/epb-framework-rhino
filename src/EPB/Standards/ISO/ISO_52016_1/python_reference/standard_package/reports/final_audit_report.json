@@ -1,0 +1,1229 @@
+{
+  "package_version": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "status_statement": "All audit inventory rows are classified with zero unresolved equation/table rows. The ISO 52016-1 package implements the hourly zone-solver route and monthly helper route, while external-reference-required rows are intentionally delegated to validated preprocessors. v0.96 adds a monthly preprocessor orchestrator and contract-to-helper binding that executes the existing monthly helper chain from preprocessed monthly contracts while still blocking raw workbook monthly-validation claims. This is not legal certification and not final multi-case Clause 7.2 validation.",
+  "equations": {
+    "total_equations": 608,
+    "implemented_equations": 598,
+    "implemented_as_data_equations": 5,
+    "external_reference_required_equations": 5,
+    "unresolved_equations": 0,
+    "status_counts": {
+      "external_reference_required": 5,
+      "implemented": 598,
+      "implemented_as_data": 5,
+      "implemented_as_validation_reference": 0,
+      "no_code_explanatory": 0,
+      "no_code_informative": 0,
+      "not_yet_implemented": 0
+    },
+    "external_reference_required_audit_ids": [
+      "ISO52016_PROC_E35_SPECIAL_ELEMENTS",
+      "ISO52016_PROC_F4_METHOD2",
+      "ISO52016_PROC_G_PRODUCT_PROPERTY_ROUTES",
+      "ISO52016_PROC_G_METHOD_A_STEP2_CORRECTION_FACTORS",
+      "ISO52016_PROC_6510_SUPPLY_MOISTURE_DEPENDENCY"
+    ],
+    "unresolved_audit_ids_sample": []
+  },
+  "tables": {
+    "total_tables": 151,
+    "implemented_tables": 138,
+    "reference_only_tables": 13,
+    "no_code_tables": 0,
+    "unresolved_tables": 0,
+    "status_counts": {
+      "external_reference_required": 0,
+      "implemented": 0,
+      "implemented_as_data": 138,
+      "implemented_as_validation_reference": 13,
+      "no_code_explanatory": 0,
+      "no_code_informative": 0,
+      "not_yet_implemented": 0
+    },
+    "unresolved_audit_ids_sample": []
+  },
+  "public_api_docstring_status": {
+    "public_functions_checked": 740,
+    "public_classes_checked": 35,
+    "docstrings_passed": true,
+    "docstrings_failed": 0,
+    "missing_sections": []
+  },
+  "validation_status": {
+    "freeze_id": "v0.89_validation_freeze_after_hourly_and_monthly_xlsm_equivalence",
+    "package_version": "v0.89_validation_freeze_after_hourly_and_monthly_xlsm_equivalence",
+    "overall_status": "frozen_partial_validation_checkpoint_not_final_clause72_validation",
+    "status_counts": {
+      "passed": 6,
+      "failed": 1,
+      "pending": 2,
+      "blocked": 1
+    },
+    "passed_claimable_layers": [
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "hourly Output_t cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual heating difference +2.3315e-05 kWh; annual cooling difference -2.1277e-05 kWh; max hourly signed-load difference 2.6282e-05 W; max operative-temperature difference 5.3632e-08 K."
+      },
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "Output_details selected node-temperature equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Passed after corrected 744 h initialization offset; 48 h, 33 nodes/h, 1584 values; max node-temperature difference 4.2721e-08 K."
+      },
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual monthly-method heating 3017.291508 kWh and cooling 6338.951820 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "hourly Output_t cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual heating difference +0.000011 kWh; annual cooling difference -0.000027 kWh; max hourly signed-load difference 0.000047 W; max operative-temperature difference 5.6e-08 K."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "Output_details selected node-temperature equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "48 h, 33 nodes/h, 1584 values; max node-temperature difference 2.3494e-08 K."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual monthly-method heating 1854.509051 kWh and cooling 4467.274486 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+      }
+    ],
+    "pending_or_nonclaim_layers": [
+      {
+        "case_id": "BEST900_v230",
+        "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+        "route": "input-only package execution against Clause 7.2 reference tables",
+        "status": "failed",
+        "claim_allowed": false,
+        "evidence": "Input binding exists, but no xlsm workbook-equivalence source is available; v0.86 reference-table comparison failed and v0.87 records a reference/load-direction diagnostic."
+      },
+      {
+        "case_id": "BEST640",
+        "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+        "route": "hourly and monthly validation",
+        "status": "pending",
+        "claim_allowed": false,
+        "evidence": "No cached xlsm output route has been validated yet."
+      },
+      {
+        "case_id": "multi_case_clause72",
+        "source_workbook": "multiple",
+        "route": "final Clause 7.2 multi-case validation",
+        "status": "pending",
+        "claim_allowed": false,
+        "evidence": "BEST600 and BEST940 workbook equivalence passed; BEST640 pending; BEST900 unresolved without xlsm output source."
+      },
+      {
+        "case_id": "legal_certification",
+        "source_workbook": "not_applicable",
+        "route": "legal/compliance certification",
+        "status": "blocked",
+        "claim_allowed": false,
+        "evidence": "The package is an auditable implementation and validation artifact, not a legal certification."
+      }
+    ],
+    "claim_gates": {
+      "cached_xlsm_equivalence_for_best600_best940_claim_allowed": true,
+      "monthly_method_cached_xlsm_equivalence_for_best600_best940_claim_allowed": true,
+      "iso52016_as_hourly_zone_solver_architecture_claim_allowed": true,
+      "best900_clause72_pass_claim_allowed": false,
+      "best640_clause72_pass_claim_allowed": false,
+      "final_multi_case_clause72_validation_claim_allowed": false,
+      "whole_standard_fully_validated_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "preprocessor_contract_scaffold": {
+      "solver_role": "ISO 52016-1 hourly zone solver",
+      "integration_rule": "Other validated standard packages shall provide preprocessed inputs to the solver; they shall not be merged monolithically into the ISO 52016-1 core.",
+      "input_blocks": [
+        {
+          "input_block": "hourly_climate",
+          "expected_preprocessor": "ISO 52010-1",
+          "unit_basis": "8760 h or 9504 h series; degC, W/m2 by plane/orientation",
+          "status": "schema_scaffold"
+        },
+        {
+          "input_block": "opaque_element_thermal_properties",
+          "expected_preprocessor": "ISO 6946 and ISO 13786",
+          "unit_basis": "U W/(m2 K), R m2K/W, areal heat capacity J/(m2 K), layer/node properties",
+          "status": "schema_scaffold"
+        },
+        {
+          "input_block": "ground_boundary",
+          "expected_preprocessor": "ISO 13370",
+          "unit_basis": "monthly/hourly equivalent boundary temperatures or heat-transfer terms",
+          "status": "schema_scaffold"
+        },
+        {
+          "input_block": "transparent_elements",
+          "expected_preprocessor": "ISO 10077 and ISO 52022",
+          "unit_basis": "U W/(m2 K), g-value, frame/glazing/shading properties",
+          "status": "schema_scaffold"
+        },
+        {
+          "input_block": "use_profiles",
+          "expected_preprocessor": "EN 16798-1 and project schedules",
+          "unit_basis": "hourly occupancy, internal gains W/m2, setpoints degC, ventilation m3/(h m2)",
+          "status": "schema_scaffold"
+        },
+        {
+          "input_block": "aggregate_heat_transfer",
+          "expected_preprocessor": "ISO 13789 where used",
+          "unit_basis": "H coefficients W/K and audit metadata",
+          "status": "schema_scaffold"
+        }
+      ]
+    },
+    "recommended_next_steps": [
+      "Freeze this validation state before further BEST640/BEST900 work.",
+      "Create strict preprocessor input schemas for climate, envelope, ground, transparent elements, and schedules.",
+      "Quarantine historical Code.txt routes as non-active validation metadata.",
+      "Prepare a user-facing ISO 52016-1 hourly-zone-solver guide.",
+      "Resume full Clause 7.2 multi-case validation later when additional output workbooks or accepted reference routes are available."
+    ],
+    "validation_matrix": [
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "hourly Output_t cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual heating difference +2.3315e-05 kWh; annual cooling difference -2.1277e-05 kWh; max hourly signed-load difference 2.6282e-05 W; max operative-temperature difference 5.3632e-08 K."
+      },
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "Output_details selected node-temperature equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Passed after corrected 744 h initialization offset; 48 h, 33 nodes/h, 1584 values; max node-temperature difference 4.2721e-08 K."
+      },
+      {
+        "case_id": "BEST600_v300",
+        "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+        "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual monthly-method heating 3017.291508 kWh and cooling 6338.951820 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "hourly Output_t cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual heating difference +0.000011 kWh; annual cooling difference -0.000027 kWh; max hourly signed-load difference 0.000047 W; max operative-temperature difference 5.6e-08 K."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "Output_details selected node-temperature equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "48 h, 33 nodes/h, 1584 values; max node-temperature difference 2.3494e-08 K."
+      },
+      {
+        "case_id": "BEST940_v293",
+        "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+        "status": "passed",
+        "claim_allowed": true,
+        "evidence": "Annual monthly-method heating 1854.509051 kWh and cooling 4467.274486 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+      },
+      {
+        "case_id": "BEST900_v230",
+        "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+        "route": "input-only package execution against Clause 7.2 reference tables",
+        "status": "failed",
+        "claim_allowed": false,
+        "evidence": "Input binding exists, but no xlsm workbook-equivalence source is available; v0.86 reference-table comparison failed and v0.87 records a reference/load-direction diagnostic."
+      },
+      {
+        "case_id": "BEST640",
+        "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+        "route": "hourly and monthly validation",
+        "status": "pending",
+        "claim_allowed": false,
+        "evidence": "No cached xlsm output route has been validated yet."
+      },
+      {
+        "case_id": "multi_case_clause72",
+        "source_workbook": "multiple",
+        "route": "final Clause 7.2 multi-case validation",
+        "status": "pending",
+        "claim_allowed": false,
+        "evidence": "BEST600 and BEST940 workbook equivalence passed; BEST640 pending; BEST900 unresolved without xlsm output source."
+      },
+      {
+        "case_id": "legal_certification",
+        "source_workbook": "not_applicable",
+        "route": "legal/compliance certification",
+        "status": "blocked",
+        "claim_allowed": false,
+        "evidence": "The package is an auditable implementation and validation artifact, not a legal certification."
+      }
+    ]
+  },
+  "full_standard_audit": {
+    "audit_id": "v0.90_full_standard_audit_and_preprocessor_integration_roadmap",
+    "generated_utc": "2026-06-16T00:00:00+00:00",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "source_standard_file": "OENORM_EN_ISO_52016-1_2018_02_01_en.pdf (not redistributed)",
+    "package_basis": "v0.90 updated from v0.89 with full audit and preprocessor integration roadmap",
+    "headline_conclusion": "The package has a complete classified audit inventory with zero unresolved rows. It has not integrated every method internally; five procedure/dependency rows are intentionally external-reference-required and should be supplied by validated preprocessors. BEST600/BEST940 hourly and monthly cached xlsm equivalence is passed, but final whole-standard/Clause 7.2 multi-case validation remains blocked.",
+    "equation_inventory_summary": {
+      "total": 573,
+      "status_counts": {
+        "implemented": 563,
+        "external_reference_required": 5,
+        "implemented_as_data": 5
+      },
+      "by_annex": {
+        "A-G": {
+          "implemented": 1
+        },
+        "A/B": {
+          "implemented": 1
+        },
+        "B": {
+          "implemented": 1
+        },
+        "D": {
+          "implemented": 5
+        },
+        "E": {
+          "implemented": 12,
+          "external_reference_required": 1
+        },
+        "F": {
+          "implemented": 15,
+          "external_reference_required": 1
+        },
+        "G": {
+          "implemented": 8,
+          "external_reference_required": 2
+        },
+        "Main": {
+          "implemented": 488,
+          "external_reference_required": 1,
+          "implemented_as_data": 5
+        },
+        "None": {
+          "implemented": 31
+        },
+        "Tables 28-31 and 33": {
+          "implemented": 1
+        }
+      },
+      "external_reference_required_rows": [
+        {
+          "audit_id": "ISO52016_PROC_E35_SPECIAL_ELEMENTS",
+          "clause": "E.3.5",
+          "annex": "E",
+          "equation_number": "Procedure E.3.5",
+          "topic": "Annex E special elements",
+          "planned_module": "standard_core.annex_e_windows",
+          "planned_function": "not implemented",
+          "comments": "v0.21 classifies E.3.5 as external_reference_required; informative procedures are outside ISO 52016-1 and are not implemented."
+        },
+        {
+          "audit_id": "ISO52016_PROC_F4_METHOD2",
+          "clause": "F.4",
+          "annex": "F",
+          "equation_number": "Method 2 procedure",
+          "topic": "Shading of direct and diffuse radiation; full formula set referenced to ISO/TR 52016-2",
+          "planned_module": "standard_core.annex_f_shading",
+          "planned_function": "not implemented",
+          "comments": "v0.22 exposes Method 2 as external_reference_required because full formulae are not contained in ISO 52016-1 Annex F."
+        },
+        {
+          "audit_id": "ISO52016_PROC_G_PRODUCT_PROPERTY_ROUTES",
+          "clause": "G.2.1",
+          "annex": "G",
+          "equation_number": "procedure",
+          "topic": "Dynamic transparent building elements",
+          "planned_module": "standard_core/annex_g_dynamic.py",
+          "planned_function": "external_or_future_route",
+          "comments": "v0.23 classification for Annex G dynamic transparent-element route."
+        },
+        {
+          "audit_id": "ISO52016_PROC_G_METHOD_A_STEP2_CORRECTION_FACTORS",
+          "clause": "G.2.2.2.1",
+          "annex": "G",
+          "equation_number": "procedure",
+          "topic": "Dynamic transparent building elements",
+          "planned_module": "standard_core/annex_g_dynamic.py",
+          "planned_function": "external_or_future_route",
+          "comments": "v0.23 classification for Annex G dynamic transparent-element route."
+        },
+        {
+          "audit_id": "ISO52016_PROC_6510_SUPPLY_MOISTURE_DEPENDENCY",
+          "clause": "6.5.10",
+          "annex": "",
+          "equation_number": "procedure",
+          "topic": "Ventilation heat transfer coefficient, supply temperature and moisture content",
+          "planned_module": "standard_core/hourly_ventilation.py",
+          "planned_function": "supply_moisture_content_dependency_6_5_10",
+          "comments": "Added in v0.32 as traceable helper/procedure row; no large standard text reproduced."
+        }
+      ],
+      "unresolved_rows": []
+    },
+    "table_inventory_summary": {
+      "total": 151,
+      "status_counts": {
+        "implemented_as_data": 138,
+        "implemented_as_validation_reference": 13
+      },
+      "by_annex": {
+        "A": {
+          "implemented_as_data": 58
+        },
+        "B": {
+          "implemented_as_data": 57
+        },
+        "C": {
+          "implemented_as_data": 1
+        },
+        "F": {
+          "implemented_as_data": 1
+        },
+        "None": {
+          "implemented_as_data": 21,
+          "implemented_as_validation_reference": 13
+        }
+      },
+      "unresolved_rows": []
+    },
+    "coverage_matrix": [
+      {
+        "standard_part": "Clauses 1-5",
+        "implementation_status": "context/informative; not calculation code",
+        "code_area": "audit_inventory/clause_register.csv, docs/*",
+        "audit_conclusion": "No solver equations required; retained as context/traceability."
+      },
+      {
+        "standard_part": "Clause 6.1-6.3 input/output/interface data",
+        "implementation_status": "implemented as metadata/data/schema scaffolds",
+        "code_area": "standard_core/tables.py, data/table*_*.json, schemas/minimal_case.schema.json",
+        "audit_conclusion": "Input/output fields are inventoried and represented; raw EPB preprocessors should feed strict contracts before final integration."
+      },
+      {
+        "standard_part": "Clause 6.4 calculation objects, zones, assumptions",
+        "implementation_status": "implemented as helpers and prechecks; multi-zone coupling not a monolithic solver",
+        "code_area": "standard_core/zoning.py, unconditioned_zones.py, residential_spatial_average.py, thermal_coupling.py",
+        "audit_conclusion": "Core single-zone route is usable; multi-zone coupling should be an orchestration layer around repeated zone-solver calls."
+      },
+      {
+        "standard_part": "Clause 6.5 hourly method",
+        "implementation_status": "implemented as hourly matrix/time-loop/load-control/postprocessing route",
+        "code_area": "standard_core/hourly_*.py plus BEST600/BEST940 validation modules",
+        "audit_conclusion": "Strongest implemented area. Cached xlsm equivalence passed for BEST600 and BEST940; BEST640/BEST900 remain pending for final Clause 7.2 matrix."
+      },
+      {
+        "standard_part": "Clause 6.6 monthly method",
+        "implementation_status": "implemented as monthly helper/formula route and cached workbook monthly validation",
+        "code_area": "standard_core/monthly_*.py, best600_best940_monthly_method_cached_validation.py",
+        "audit_conclusion": "BEST600/BEST940 Calc_H_m/Calc_C_m cached equivalence passed. Full raw monthly input-to-output workflow should be hardened if monthly method is a public claim."
+      },
+      {
+        "standard_part": "Clause 7.1 reporting",
+        "implementation_status": "implemented as report/checklist structures",
+        "code_area": "standard_core/quality_control_report.py",
+        "audit_conclusion": "Suitable for audit output, not a legal certification engine."
+      },
+      {
+        "standard_part": "Clause 7.2 verification cases",
+        "implementation_status": "partially validated; reference data and some runnable cases; full matrix not complete",
+        "code_area": "hourly_verification_*.py, best600/best940/best900 validation modules",
+        "audit_conclusion": "BEST600/BEST940 xlsm equivalence passed; BEST900 input-only route unresolved; BEST640 pending. Final Clause 7.2 pass must remain blocked."
+      },
+      {
+        "standard_part": "Clause 7.3 alternative hourly procedures",
+        "implementation_status": "implemented as declaration/deviation-reporting hooks",
+        "code_area": "standard_core/hourly_alternative_validation.py",
+        "audit_conclusion": "No alternative method validation is claimed until Clause 7.2 multi-case validation is closed."
+      },
+      {
+        "standard_part": "Clause 8 compliance check",
+        "implementation_status": "implemented as metadata/reporting scaffold",
+        "code_area": "standard_core/compliance_check.py",
+        "audit_conclusion": "Not legal compliance/certification; provides structured applicability and assumptions checks."
+      },
+      {
+        "standard_part": "Annex A/B input and default choices",
+        "implementation_status": "implemented as data/choice metadata, not silently auto-applied",
+        "code_area": "data/annex_a_b_*.json, standard_core/tables.py",
+        "audit_conclusion": "Acceptable for auditable software: national/default choices must be explicit in input config."
+      },
+      {
+        "standard_part": "Annex C regional references",
+        "implementation_status": "implemented as reference metadata/data",
+        "code_area": "audit_inventory/table_inventory.csv, data/table metadata",
+        "audit_conclusion": "No calculation code required."
+      },
+      {
+        "standard_part": "Annex D multi-zone thermal coupling",
+        "implementation_status": "selected helper equations/procedures implemented; full coupled-zone orchestration pending",
+        "code_area": "standard_core/annex_d_thermal_coupling.py, thermal_coupling.py",
+        "audit_conclusion": "For modular tool, implement multi-zone as external orchestration calling the zone solver iteratively."
+      },
+      {
+        "standard_part": "Annex E windows/special elements",
+        "implementation_status": "selected helpers implemented; special elements/product-property routes external",
+        "code_area": "standard_core/annex_e_windows.py",
+        "audit_conclusion": "Connect ISO 10077 and ISO 52022 preprocessors here; do not embed detailed product-property solvers inside ISO 52016-1."
+      },
+      {
+        "standard_part": "Annex F solar shading",
+        "implementation_status": "Method 1/simple correlations and metadata implemented; Method 2 full direct/diffuse route external-reference-required",
+        "code_area": "standard_core/annex_f_shading.py",
+        "audit_conclusion": "Connect ISO 52010-1 and shading/geometry preprocessors; keep direct/diffuse irradiance and obstruction logic upstream."
+      },
+      {
+        "standard_part": "Annex G dynamic transparent elements",
+        "implementation_status": "selected helpers/route metadata implemented; dynamic product-property/control route external",
+        "code_area": "standard_core/annex_g_dynamic.py",
+        "audit_conclusion": "Connect ISO 52016-3/ISO 52022/EN 16798-1 controls as preprocessors producing explicit hourly states/properties."
+      }
+    ],
+    "validation_evidence_summary": [
+      {
+        "case": "BEST600 v3.00",
+        "hourly_output_t": "passed",
+        "output_details": "passed_after_744h_offset_correction",
+        "monthly_method": "passed_cached_Calc_H_m_Calc_C_m",
+        "claim": "cached_xlsm_equivalence_only"
+      },
+      {
+        "case": "BEST940 v2.93",
+        "hourly_output_t": "passed",
+        "output_details": "passed",
+        "monthly_method": "passed_cached_Calc_H_m_Calc_C_m",
+        "claim": "cached_xlsm_equivalence_only"
+      },
+      {
+        "case": "BEST900 v2.30",
+        "hourly_output_t": "failed_or_unresolved_against_clause72",
+        "output_details": "not_available",
+        "monthly_method": "not_available",
+        "claim": "no_pass_claim"
+      },
+      {
+        "case": "BEST640",
+        "hourly_output_t": "pending",
+        "output_details": "pending",
+        "monthly_method": "pending",
+        "claim": "no_pass_claim"
+      }
+    ],
+    "claim_gates": {
+      "all_inventory_rows_classified": true,
+      "all_equations_integrated_in_iso52016_core": false,
+      "all_equations_implemented_or_explicitly_externalized": true,
+      "annexes_inventoried_and_classified": true,
+      "cached_xlsm_equivalence_best600_best940_hourly_monthly": true,
+      "final_clause72_multi_case_validation_claim_allowed": false,
+      "whole_standard_fully_validated_claim_allowed": false,
+      "legal_certification_claim_allowed": false,
+      "modular_preprocessor_architecture_required": true
+    },
+    "preprocessor_insertion_points": [
+      {
+        "preprocessor": "ISO 52010-1",
+        "contract_block": "hourly_climate_and_solar",
+        "target_code": "standard_core/hourly_solar_gains.py; standard_core/hourly_time_loop_scaffold.py; future schemas/hourly_boundary_conditions.schema.json",
+        "expected_outputs": "Theta_e_air[9504], sky temperature/radiation terms, irradiance by required orientation/tilt, month/day/hour arrays",
+        "integration_phase": "P1",
+        "notes": "Must supply already-processed hourly climate/solar vectors; ISO 52016-1 should not calculate solar geometry internally."
+      },
+      {
+        "preprocessor": "ISO 6946",
+        "contract_block": "opaque_element_thermal_resistance",
+        "target_code": "standard_core/hourly_thermal_transmission.py; standard_core/monthly_transmission.py; element input schema",
+        "expected_outputs": "U/R values, layer/element thermal resistance, surface-resistance choices where not solved by ISO 52016-1",
+        "integration_phase": "P2",
+        "notes": "Used before node-property and matrix assembly."
+      },
+      {
+        "preprocessor": "ISO 13786",
+        "contract_block": "dynamic_thermal_properties",
+        "target_code": "standard_core/hourly_node_properties.py; standard_core/monthly_heat_capacity.py; hourly_state_vector.py",
+        "expected_outputs": "areal heat capacity, layer heat capacity, node capacity/resistance distribution inputs",
+        "integration_phase": "P2",
+        "notes": "Critical for BEST600/BEST900 lightweight/heavyweight sensitivity and Output_details equivalence."
+      },
+      {
+        "preprocessor": "ISO 13370",
+        "contract_block": "ground_boundary",
+        "target_code": "standard_core/hourly_adjacent_unconditioned_temperature.py; monthly_transmission.py; Input_GrFl/ground schema",
+        "expected_outputs": "ground heat-transfer coefficients, virtual ground temperature or virtual layer resistance, monthly/hourly ground boundary terms",
+        "integration_phase": "P2",
+        "notes": "Do not duplicate ISO 13370 inside ISO 52016-1; consume its validated outputs."
+      },
+      {
+        "preprocessor": "ISO 10077",
+        "contract_block": "window_frame_thermal_properties",
+        "target_code": "standard_core/annex_e_windows.py; hourly_thermal_transmission.py; element schema",
+        "expected_outputs": "window/door/frame U-values, frame/glazing split, thermal bridges where required",
+        "integration_phase": "P3",
+        "notes": "Feeds transparent-element thermal resistance and element properties."
+      },
+      {
+        "preprocessor": "ISO 52022",
+        "contract_block": "glazing_shading_solar_optical_properties",
+        "target_code": "standard_core/annex_e_windows.py; annex_f_shading.py; annex_g_dynamic.py; hourly_solar_gains.py",
+        "expected_outputs": "g-values, solar transmittance/absorptance, shading reduction factors, state-dependent transparent properties",
+        "integration_phase": "P3",
+        "notes": "Needed for Annex E/F/G closure as explicit inputs."
+      },
+      {
+        "preprocessor": "ISO 52016-3",
+        "contract_block": "adaptive_building_envelope_control_states",
+        "target_code": "standard_core/annex_g_dynamic.py; hourly_time_loop_scaffold.py; Input_p/Input_t compatible state vectors",
+        "expected_outputs": "hourly adaptive envelope state, control mode, effective g/U/shading multipliers",
+        "integration_phase": "P4",
+        "notes": "Keep control-state generator outside the core matrix solver."
+      },
+      {
+        "preprocessor": "EN 16798-1",
+        "contract_block": "use_profiles_and_setpoints",
+        "target_code": "standard_core/hourly_internal_heat_gains.py; hourly_ventilation.py; hourly_load_control.py; monthly_internal_gains.py; schemas/use_profile.schema.json",
+        "expected_outputs": "occupancy, internal gains, ventilation rates, heating/cooling setpoints, humidification/dehumidification setpoints",
+        "integration_phase": "P1",
+        "notes": "Must be explicit hourly/monthly time series before entering solver."
+      },
+      {
+        "preprocessor": "ISO 13789",
+        "contract_block": "aggregate_heat_transfer_coefficients",
+        "target_code": "standard_core/monthly_transmission.py; hourly_thermal_transmission.py; compliance_check.py",
+        "expected_outputs": "transmission/ventilation heat transfer coefficients and aggregation records where relevant",
+        "integration_phase": "P2",
+        "notes": "Useful for cross-checking and monthly/helper routes, not a replacement for hourly matrix assembly."
+      }
+    ],
+    "integration_roadmap": [
+      {
+        "phase": "P0 audit freeze",
+        "goal": "Keep v0.89/v0.90 validation claims frozen and conservative",
+        "actions": [
+          "Update final audit statement",
+          "Keep Code.txt historical/inactive",
+          "Block whole-standard and legal claims"
+        ],
+        "exit_criteria": "Full audit report and claim gates present."
+      },
+      {
+        "phase": "P1 strict boundary/use contracts",
+        "goal": "Define strict JSON schemas for climate/solar and use profiles",
+        "actions": [
+          "hourly_climate_and_solar.schema.json",
+          "use_profile.schema.json",
+          "unit/sign convention tests"
+        ],
+        "exit_criteria": "Minimal case and BEST600/BEST940 can consume contracts without spreadsheet-specific names."
+      },
+      {
+        "phase": "P2 opaque/ground/dynamic property contracts",
+        "goal": "Prepare interfaces for ISO 6946, ISO 13786, ISO 13370, ISO 13789",
+        "actions": [
+          "element_thermal_properties.schema.json",
+          "ground_boundary.schema.json",
+          "node_capacity_distribution.schema.json",
+          "preprocessor traceability IDs"
+        ],
+        "exit_criteria": "Matrix assembly accepts preprocessed envelope/ground data only."
+      },
+      {
+        "phase": "P3 transparent element and shading contracts",
+        "goal": "Prepare interfaces for ISO 10077 and ISO 52022 outputs",
+        "actions": [
+          "transparent_element.schema.json",
+          "shading_state_or_factor.schema.json",
+          "Annex E/F/G bridge tests"
+        ],
+        "exit_criteria": "Annex E/F/G external-reference-required rows are mapped to concrete preprocessor contracts."
+      },
+      {
+        "phase": "P4 adaptive control contract",
+        "goal": "Prepare ISO 52016-3 adaptive-state input route",
+        "actions": [
+          "hourly adaptive state vector",
+          "state-dependent U/g/shading factors",
+          "control-state provenance"
+        ],
+        "exit_criteria": "Hourly solver can run with explicit adaptive states without embedding control algorithms."
+      },
+      {
+        "phase": "P5 public API stabilization",
+        "goal": "Expose stable solver functions and result objects",
+        "actions": [
+          "ZoneInput",
+          "HourlyBoundaryConditions",
+          "ElementInput",
+          "SolverSettings",
+          "HourlyResult",
+          "AnnualSummary"
+        ],
+        "exit_criteria": "Other packages can call ISO 52016-1 through stable API only."
+      },
+      {
+        "phase": "P6 validation expansion",
+        "goal": "Resume unresolved hourly validation",
+        "actions": [
+          "BEST640",
+          "BEST900 load-sign/reference mapping",
+          "multi-case tolerance policy",
+          "monthly raw-input chain if needed"
+        ],
+        "exit_criteria": "Clause 7.2 pass/fail matrix approved or explicitly limited."
+      },
+      {
+        "phase": "P7 integrated tool assembly",
+        "goal": "Connect validated packages through orchestration layer",
+        "actions": [
+          "preprocessor registry",
+          "traceable pipeline runner",
+          "cross-package validation examples",
+          "final integration audit"
+        ],
+        "exit_criteria": "All standards remain independently reusable; integration adds no hidden monolith."
+      }
+    ]
+  },
+  "preprocessor_orchestrator_stub": {
+    "audit_id": "v0.92_preprocessor_contract_examples_and_orchestrator_stub_for_iso52016_hourly_solver",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "package_version": "v0.92",
+    "headline_conclusion": "Preprocessor contract examples and a dependency-free orchestrator stub are added for ISO 52016-1 as hourly zone solver. The stub assembles and validates SolverInputContract bundles but does not claim numerical solver validation or external-package integration.",
+    "architecture_decision": {
+      "iso52016_role": "hourly_zone_solver",
+      "external_packages_role": "validated_preprocessors",
+      "monolithic_integration_allowed": false,
+      "code_txt_validation_route": "inactive_historical_only"
+    },
+    "source_v091_contract_manifest": "data/preprocessor_contract_schema_hardening_v091.json",
+    "contract_blocks_reused": [
+      "hourly_climate_and_solar",
+      "use_profile",
+      "element_thermal_properties",
+      "ground_boundary",
+      "transparent_element_properties",
+      "adaptive_state",
+      "solver_settings",
+      "solver_result"
+    ],
+    "example_files": [
+      {
+        "path": "examples/preprocessor_contract_orchestrator_minimal_2h.json",
+        "purpose": "Small dependency-free smoke example with explicit arrays for every hourly contract block.",
+        "hours": 2,
+        "validation_scope": "schema_and_orchestrator_binding_smoke_only"
+      },
+      {
+        "path": "examples/preprocessor_contract_orchestrator_bestest_9504_manifest.json",
+        "purpose": "BESTEST-style 9504-hour integration manifest showing the future package handoff without embedding large arrays.",
+        "hours": 9504,
+        "validation_scope": "manifest_contract_planning_only"
+      },
+      {
+        "path": "examples/preprocessor_contract_orchestration_chain.json",
+        "purpose": "Traceable multi-standard package chain from external preprocessors into ISO 52016-1 solver input blocks.",
+        "hours": 8760,
+        "validation_scope": "integration_chain_documentation_only"
+      }
+    ],
+    "orchestrator_stub": {
+      "module": "standard_core/preprocessor_orchestrator_stub.py",
+      "entrypoint": "run_iso52016_hourly_solver_orchestrator_stub_v0_92",
+      "steps": [
+        "load_contract_bundle",
+        "check_required_contract_blocks",
+        "check_traceability_for_each_block",
+        "check_hourly_time_axis_consistency",
+        "check_orientation_references_against_solar_vectors",
+        "assemble_solver_input_contract_dataclasses",
+        "return_solver_call_plan_without_numerical_execution"
+      ],
+      "solver_facade_placeholder": "future_execute_iso52016_hourly_zone_solver_from_contract",
+      "actual_solver_execution_performed": false
+    },
+    "required_preprocessor_handoff_order": [
+      "ISO 52010-1 climate_and_solar",
+      "EN 16798-1 use_profile",
+      "ISO 6946 / ISO 13786 / ISO 13789 element_thermal_properties",
+      "ISO 13370 ground_boundary",
+      "ISO 10077 / ISO 52022 transparent_element_properties",
+      "ISO 52016-3 adaptive_state",
+      "ISO 52016-1 solver_settings"
+    ],
+    "claim_gates": {
+      "orchestrator_stub_available": true,
+      "contract_examples_available": true,
+      "solver_input_contract_assembly_allowed": true,
+      "preprocessor_numeric_validation_claim_allowed": false,
+      "external_package_runtime_integration_claim_allowed": false,
+      "hourly_solver_numerical_execution_claim_allowed": false,
+      "whole_standard_fully_validated_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "quality_gates": {
+      "traceability_required_per_block": true,
+      "time_axis_alignment_required": true,
+      "orientation_reference_check_required": true,
+      "no_hidden_default_preprocessor_outputs": true,
+      "no_monolithic_cross_standard_calculation_inside_iso52016": true
+    },
+    "next_recommended_step": "v0.93_solver_facade_binding_from_contracts_to_existing_hourly_time_loop_without_external_package_runtime_dependency"
+  },
+  "strict_ground_element_node_mapper": {
+    "audit_id": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "package_version": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "headline_conclusion": "Strict ISO 52016-1 ground-node formulation is now the only public ground route. The previous simplified equivalent-boundary ground fields are removed from the public GroundBoundaryContract schema and rejected by the mapper.",
+    "source_preprocessor": {
+      "standard": "ISO 13370",
+      "role": "preprocess ground resistances, capacities, and virtual ground temperature; ISO 52016-1 maps those values through Equations 48, 49, and 50"
+    },
+    "strict_required_fields": [
+      "areal_heat_capacity_j_m2k",
+      "effective_thermal_resistance_m2k_w",
+      "element_id",
+      "ground_areal_heat_capacity_j_m2k",
+      "ground_layer_thermal_resistance_m2k_w",
+      "ground_model",
+      "mass_distribution_class",
+      "virtual_ground_layer_thermal_resistance_m2k_w",
+      "virtual_ground_temperature_c"
+    ],
+    "rejected_simplified_fields": [
+      "equivalent_boundary_temperature_c",
+      "equivalent_boundary_temperature_c_series",
+      "heat_transfer_coefficient_w_k"
+    ],
+    "equation_binding": {
+      "ISO52016_EQ_48": "ground_node_conductances_48",
+      "ISO52016_EQ_49": "virtual_ground_combined_surface_conductance_49_w_m2k",
+      "ISO52016_EQ_50A_TO_50F": "ground_node_heat_capacities_50_j_m2k"
+    },
+    "code_targets": [
+      "schemas/ground_boundary.schema.json",
+      "standard_core/strict_ground_element_node_mapper.py",
+      "standard_core/hourly_node_properties.py",
+      "standard_core/preprocessor_contracts.py::GroundBoundaryContract",
+      "standard_core/preprocessor_orchestrator_stub.py",
+      "future solver facade / hourly_full_matrix_assembly.py"
+    ],
+    "claim_gates": {
+      "strict_ground_node_mapper_available": true,
+      "ground_boundary_schema_strict_only": true,
+      "equivalent_boundary_ground_route_allowed": false,
+      "simplified_ground_facade_removed_from_public_contract": true,
+      "strict_ground_numeric_validation_against_iso13370_package_claim_allowed": false,
+      "whole_standard_fully_validated_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "remaining_controlled_omissions": [
+      {
+        "area": "preprocessor_orchestrator_stub",
+        "status": "controlled_stub",
+        "action": "Bind SolverInputContract to the existing hourly solver facade in v0.94 or later."
+      },
+      {
+        "area": "BEST640/BEST900 Clause 7.2",
+        "status": "validation_pending",
+        "action": "Resume case validation after facade contracts are stable."
+      },
+      {
+        "area": "Annex F Method 2 direct/diffuse shading",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022/solar-shading preprocessor through transparent/adaptive contracts."
+      },
+      {
+        "area": "Annex G dynamic transparent product-property route",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022 / ISO 52016-3 preprocessors through transparent/adaptive contracts."
+      },
+      {
+        "area": "Clause 6.5.10 supply-air moisture dependency",
+        "status": "external_reference_required",
+        "action": "Connect ventilation/moisture preprocessor before latent route claims."
+      },
+      {
+        "area": "Monthly raw-input chain",
+        "status": "partly helper_based",
+        "action": "Monthly method passed cached workbook core checks, but full preprocessor-to-monthly raw chain is not yet claimed."
+      }
+    ],
+    "next_recommended_step": "v0.94_solver_facade_binding_from_contracts_to_existing_hourly_time_loop_without_external_package_runtime_dependency"
+  },
+  "monthly_raw_input_chain_gap_audit": {
+    "summary": {
+      "package_version": "v0.94_monthly_raw_input_chain_gap_audit_and_contract_plan",
+      "status": "monthly_raw_input_chain_gap_audit_completed",
+      "decision": "The monthly route is a preprocessed-input helper chain, not yet a full raw workbook/preprocessor input to Output_m solver facade.",
+      "architecture": "ISO 52016-1 remains the solver; monthly inputs from climate, envelope, ground, transparent-element, and use-profile packages must enter through explicit monthly contracts."
+    },
+    "implemented_chain": {
+      "monthly_core_equations": "implemented",
+      "cached_xlsm_monthly_validation": "passed_for_best600_v300_and_best940_v293",
+      "annual_monthly_loop": "implemented_as_precheck",
+      "modules": [
+        {
+          "module": "standard_core/monthly_energy.py",
+          "status": "implemented_core_monthly_heating_cooling_need_helpers"
+        },
+        {
+          "module": "standard_core/monthly_transmission.py",
+          "status": "implemented_preprocessed_monthly_transmission_helpers"
+        },
+        {
+          "module": "standard_core/monthly_ventilation.py",
+          "status": "implemented_method_a_method_b_external_reference"
+        },
+        {
+          "module": "standard_core/monthly_internal_gains.py",
+          "status": "implemented_preprocessed_monthly_internal_gain_helpers"
+        },
+        {
+          "module": "standard_core/monthly_solar_heat_gains.py",
+          "status": "implemented_preprocessed_monthly_solar_gain_helpers"
+        },
+        {
+          "module": "standard_core/monthly_heat_capacity.py",
+          "status": "implemented_simple_and_preprocessed_capacity_helpers"
+        },
+        {
+          "module": "standard_core/monthly_utilization_factors.py",
+          "status": "implemented_utilization_and_time_constant_helpers"
+        },
+        {
+          "module": "standard_core/monthly_intermittency.py",
+          "status": "implemented_helper_functions_not_yet_auto_selected_by_facade"
+        },
+        {
+          "module": "standard_core/monthly_wrapper.py",
+          "status": "implemented_one_month_integrated_precheck_no_long_unoccupied_period_default"
+        },
+        {
+          "module": "standard_core/monthly_annual_loop.py",
+          "status": "implemented_twelve_month_precheck_loop"
+        },
+        {
+          "module": "standard_core/monthly_input_builder.py",
+          "status": "implemented_preprocessed_input_builder_requires_upstream_terms"
+        }
+      ]
+    },
+    "current_monthly_input_builder_classification": {
+      "current_file": "standard_core/monthly_input_builder.py",
+      "current_function": "build_monthly_subresults_from_raw_zone_data",
+      "current_status_string": "monthly_raw_zone_input_builder_completed_no_full_standard_model",
+      "recommended_name": "monthly_preprocessed_input_builder",
+      "reason": "The builder still requires monthly climate, transmission, ventilation, internal-gain, solar-gain, heat-capacity, and control subblocks to be preprocessed upstream."
+    },
+    "missing_implementation_matrix": [
+      {
+        "block_id": "monthly_contract_schemas",
+        "target_files": [
+          "schemas/monthly_climate_and_solar.schema.json",
+          "schemas/monthly_use_profile.schema.json",
+          "schemas/monthly_element_thermal_properties.schema.json",
+          "schemas/monthly_ground_boundary.schema.json",
+          "schemas/monthly_transparent_element_properties.schema.json",
+          "schemas/monthly_control.schema.json",
+          "schemas/monthly_solver_input.schema.json",
+          "schemas/monthly_solver_result.schema.json"
+        ],
+        "source_preprocessors": [
+          "ISO 52010-1",
+          "EN 16798-1",
+          "ISO 6946",
+          "ISO 13786",
+          "ISO 13370",
+          "ISO 10077",
+          "ISO 52022"
+        ],
+        "required_fields": [
+          "12 monthly records",
+          "duration_h",
+          "temperature_c",
+          "monthly solar irradiation",
+          "monthly transmission coefficients",
+          "monthly ventilation coefficients",
+          "monthly gains",
+          "monthly control modes"
+        ],
+        "claim_impact": "Blocks full monthly preprocessor-contract claim."
+      },
+      {
+        "block_id": "monthly_public_api_dataclasses",
+        "target_files": [
+          "standard_core/monthly_preprocessor_contracts.py"
+        ],
+        "source_preprocessors": [
+          "all monthly preprocessor adapters"
+        ],
+        "required_fields": [
+          "MonthlyClimateAndSolarContract",
+          "MonthlyUseProfileContract",
+          "MonthlyElementThermalPropertiesContract",
+          "MonthlyGroundBoundaryContract",
+          "MonthlyTransparentElementContract",
+          "MonthlyControlContract",
+          "MonthlySolverInputContract",
+          "MonthlySolverResultContract"
+        ],
+        "claim_impact": "Blocks stable external package interface for Clause 6.6."
+      },
+      {
+        "block_id": "monthly_orchestrator",
+        "target_files": [
+          "standard_core/monthly_preprocessor_orchestrator.py"
+        ],
+        "source_preprocessors": [
+          "all monthly contract blocks"
+        ],
+        "required_fields": [
+          "zone_id consistency",
+          "12 month consistency",
+          "unit conventions",
+          "heating/cooling sign convention",
+          "traceability"
+        ],
+        "claim_impact": "Blocks controlled assembly of monthly contracts into solver input."
+      },
+      {
+        "block_id": "monthly_solver_facade",
+        "target_files": [
+          "standard_core/monthly_solver_facade.py"
+        ],
+        "source_preprocessors": [
+          "monthly_preprocessor_orchestrator"
+        ],
+        "required_fields": [
+          "MonthlySolverInputContract",
+          "monthly_input_builder bridge",
+          "monthly_annual_loop output",
+          "MonthlySolverResultContract"
+        ],
+        "claim_impact": "Blocks public raw monthly method execution route."
+      },
+      {
+        "block_id": "monthly_climate_solar_aggregation",
+        "target_files": [
+          "standard_core/monthly_preprocessor_orchestrator.py",
+          "monthly ISO 52010-1 adapter"
+        ],
+        "source_preprocessors": [
+          "ISO 52010-1"
+        ],
+        "required_fields": [
+          "monthly_external_air_temperature_c",
+          "annual_external_air_temperature_c",
+          "monthly_solar_irradiation_by_orientation_kwh_m2",
+          "month_duration_h"
+        ],
+        "claim_impact": "Blocks raw climate/solar to monthly method validation."
+      },
+      {
+        "block_id": "monthly_transmission_ground_transparent_binding",
+        "target_files": [
+          "standard_core/monthly_preprocessor_orchestrator.py",
+          "monthly element adapters"
+        ],
+        "source_preprocessors": [
+          "ISO 6946",
+          "ISO 13786",
+          "ISO 13370",
+          "ISO 10077",
+          "ISO 52022",
+          "ISO 13789"
+        ],
+        "required_fields": [
+          "monthly heat-transfer coefficients",
+          "ground monthly coefficient",
+          "transparent-element solar/thermal properties",
+          "thermal bridges",
+          "capacity data"
+        ],
+        "claim_impact": "Blocks full monthly envelope/ground/transparent-element route."
+      },
+      {
+        "block_id": "monthly_intermittency_branch_selection",
+        "target_files": [
+          "standard_core/monthly_wrapper.py",
+          "standard_core/monthly_input_builder.py",
+          "standard_core/monthly_annual_loop.py"
+        ],
+        "source_preprocessors": [
+          "EN 16798-1",
+          "operation schedule preprocessor"
+        ],
+        "required_fields": [
+          "has_long_unoccupied_period",
+          "heating_operation_mode",
+          "cooling_operation_mode",
+          "intermittent_cooling_reduction_factor",
+          "calculation_temperature_method"
+        ],
+        "claim_impact": "Blocks claims for intermittent or long-unoccupied monthly operation."
+      },
+      {
+        "block_id": "best600_best940_raw_xlsm_monthly_input_validation",
+        "target_files": [
+          "standard_core/best600_best940_monthly_raw_input_validation.py",
+          "tests/test_best600_best940_monthly_raw_input_validation.py"
+        ],
+        "source_preprocessors": [
+          "cached xlsm Method_input/Input_c/Input_z/Input_p/ClimDat_m"
+        ],
+        "required_fields": [
+          "workbook monthly inputs",
+          "monthly contracts",
+          "monthly facade output",
+          "Calc_H_m",
+          "Calc_C_m",
+          "Output_m"
+        ],
+        "claim_impact": "Blocks raw xlsm input to Output_m monthly validation claim."
+      }
+    ],
+    "claim_gates": {
+      "monthly_core_equation_claim_allowed": true,
+      "monthly_cached_xlsm_equivalence_claim_allowed": true,
+      "monthly_preprocessed_input_builder_claim_allowed": true,
+      "raw_workbook_input_to_monthly_method_claim_allowed": false,
+      "monthly_solver_facade_claim_allowed": false,
+      "monthly_intermitency_auto_selection_claim_allowed": false,
+      "full_clause66_monthly_raw_chain_validation_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "roadmap": [
+      {
+        "version": "v0.95",
+        "title": "monthly_preprocessor_contract_schemas_and_facade_stub",
+        "deliverable": "monthly JSON schemas, contract dataclasses, and no-execution facade stub"
+      },
+      {
+        "version": "v0.96",
+        "title": "monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+        "deliverable": "contract validation, twelve-month assembly, and bridge into existing monthly helpers"
+      },
+      {
+        "version": "v0.97",
+        "title": "best600_best940_xlsm_raw_monthly_input_extraction_to_monthly_contracts",
+        "deliverable": "extract workbook monthly inputs from Method_input/Input_c/Input_z/Input_p/ClimDat_m into monthly contracts"
+      },
+      {
+        "version": "v0.98",
+        "title": "best600_best940_raw_monthly_contract_to_output_m_validation",
+        "deliverable": "execute monthly facade from extracted contracts and compare against Calc_H_m/Calc_C_m/Output_m"
+      }
+    ],
+    "recommended_next_step": "v0.95_monthly_preprocessor_contract_schemas_and_facade_stub"
+  },
+  "monthly_preprocessor_orchestrator_binding": {
+    "audit_id": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+    "package_version": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+    "status": "monthly_contract_to_helper_binding_available_no_raw_workbook_validation_claim",
+    "binding_sequence": [
+      "load or receive MonthlySolverInputContract",
+      "validate month count, traceability and branch selectors",
+      "map contract monthly arrays to monthly integrated helper subresult mappings",
+      "execute monthly_annual_loop.run_monthly_annual_loop_6_6",
+      "assemble MonthlySolverResultContract",
+      "report conservative claim gates"
+    ],
+    "claim_gates": {
+      "monthly_preprocessor_orchestrator_available": true,
+      "monthly_contract_to_helper_binding_available": true,
+      "monthly_numeric_execution_from_contracts_claim_allowed": true,
+      "monthly_raw_workbook_input_validation_claim_allowed": false,
+      "long_unoccupied_period_branch_claim_allowed": false,
+      "best600_best940_raw_monthly_xlsm_to_output_m_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "remaining_blockers": [
+      "raw .xlsm Method_input/Input_c/Input_z/Input_p/ClimDat_m extraction to monthly contracts is not implemented",
+      "long-unoccupied-period and intermittent branch execution is not connected to the facade",
+      "monthly contract execution has not yet been compared to BEST600/BEST940 raw workbook monthly input extraction",
+      "external runtime adapters from ISO 52010-1, EN 16798-1, ISO 6946, ISO 13786, ISO 13370, ISO 10077 and ISO 52022 are not executed in-package"
+    ],
+    "implemented_files": [
+      "standard_core/monthly_preprocessor_orchestrator.py",
+      "tests/test_monthly_preprocessor_orchestrator.py",
+      "reports/monthly_preprocessor_orchestrator_binding_v0_96.json",
+      "reports/monthly_preprocessor_orchestrator_binding_v0_96.md"
+    ],
+    "next_steps": [
+      "v0.97_best600_best940_xlsm_raw_monthly_input_extraction_to_monthly_contracts",
+      "v0.98_best600_best940_raw_monthly_contract_to_output_m_validation"
+    ]
+  },
+  "examples_schema_status": [
+    {
+      "example_file": "examples/minimal_case_example.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    },
+    {
+      "example_file": "examples/monthly_preprocessor_contract_example_v095.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    },
+    {
+      "example_file": "examples/preprocessor_contract_example.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    },
+    {
+      "example_file": "examples/preprocessor_contract_orchestration_chain.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    },
+    {
+      "example_file": "examples/preprocessor_contract_orchestrator_bestest_9504_manifest.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    },
+    {
+      "example_file": "examples/preprocessor_contract_orchestrator_minimal_2h.json",
+      "schema_status": "checked_by_tests/test_schemas.py"
+    }
+  ],
+  "known_limitations": [
+    "Final multi-case Clause 7.2 validation remains blocked until BEST640 and BEST900 are resolved and tolerance policy is approved.",
+    "Whole-standard/full legal compliance is not claimed.",
+    "Five procedure/dependency rows are intentionally external-reference-required and must be supplied through validated preprocessors or explicit inputs.",
+    "Ground elements are strict-only from v0.93: the public GroundBoundaryContract rejects equivalent-boundary ground fields and maps ISO 13370 outputs through ISO 52016-1 Eq. 48/49/50.",
+    "The monthly route is classified in v0.94 as a preprocessed-input helper chain; v0.96 can execute the existing monthly helper chain from monthly contracts, but full raw workbook/preprocessor input to Output_m validation remains blocked until raw xlsm extraction and long-unoccupied branches are implemented.",
+    "Annex A/B default choices are inventoried as data but not applied silently; national choices must be explicit.",
+    "Annex D multi-zone thermal coupling is implemented as helper/orchestration logic, not as a monolithic coupled-zone solver inside ISO 52016-1.",
+    "Annex E/F/G product-property, direct/diffuse shading, and dynamic transparent-element routes now have explicit v0.91 preprocessor contract schemas and v0.92 orchestration examples but still require external validated package outputs.",
+    "Excel VBA macros were not re-executed in this environment; cached workbook evidence is used for BEST600/BEST940 equivalence."
+  ],
+  "next_steps": [
+    "Implement v0.97 raw BEST600/BEST940 xlsm monthly input extraction to monthly contracts before claiming raw monthly validation.",
+    "Use v0.96 monthly contract-to-helper execution only for preprocessed monthly contract bundles; keep long-unoccupied branch execution blocked until explicitly connected.",
+    "Use the v0.92 integration smoke examples for climate/solar, envelope, ground, transparent element, use profile, and solver settings contracts.",
+    "Keep ISO 52016-1 as the hourly zone solver and connect other validated standard packages only through explicit preprocessed inputs.",
+    "Resume BEST640/BEST900 Clause 7.2 validation after the solver contracts are stable."
+  ]
+}

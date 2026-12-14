@@ -1,0 +1,517 @@
+{
+  "source": {
+    "reference": "PD CEN/TR 15316-6-6:2017 / CEN/TR 15316-6-6:2017",
+    "title": "Energy performance of buildings - Method for calculation of system energy performance and system efficiencies - Part 6-6: Explanation and justification of EN 15316-4-3, Module M3-8-3, M8-8-3",
+    "normative_status": "informative_technical_report_no_normative_provision",
+    "sha256": "9df759c6217660e3cc7db9c009f5c621c201d4136cf8b10c65844bc73bdc4c52",
+    "size_bytes": 1619518,
+    "pdf_pages": 48,
+    "embedded_in_package": false,
+    "scope_page": "PDF page 9 / printed page 7",
+    "worked_examples_pages": "PDF pages 25-31 / printed pages 23-29",
+    "spreadsheet_information_page": "PDF page 35 / printed page 33"
+  },
+  "common_monthly": {
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "calculation_interval_h": [
+      744,
+      672,
+      744,
+      720,
+      744,
+      720,
+      744,
+      744,
+      720,
+      744,
+      720,
+      744
+    ],
+    "collector_plane_irradiance_w_m2": [
+      67.0,
+      108.0,
+      145.0,
+      184.0,
+      204.0,
+      209.0,
+      210.0,
+      200.0,
+      177.0,
+      121.0,
+      67.0,
+      53.0
+    ],
+    "outside_air_temperature_c": [
+      0.6,
+      1.1,
+      5.6,
+      8.3,
+      13.3,
+      16.7,
+      18.3,
+      18.3,
+      15.0,
+      9.4,
+      4.4,
+      1.7
+    ],
+    "water_heating_use_kwh": [
+      217,
+      196,
+      217,
+      210,
+      217,
+      210,
+      217,
+      217,
+      210,
+      217,
+      210,
+      217
+    ]
+  },
+  "method2": {
+    "common_input": {
+      "service": "WHS",
+      "storage_location": "HS",
+      "collector_module_area_m2": 2.0,
+      "peak_collector_efficiency": 0.8,
+      "first_order_loss_w_m2k": 3.5,
+      "second_order_loss_w_m2k2": 0.01,
+      "incidence_angle_modifier": 0.94,
+      "collector_pump_power_w": 41.0,
+      "storage_heat_loss_coefficient_w_k": 1.49,
+      "storage_heat_exchanger_w_k": 400.0,
+      "annual_pump_operation_time_h": 2000.0,
+      "recoverable_fraction": 1.0,
+      "collector_orientation_factor": 1.0,
+      "collector_module_count": 2,
+      "piping_heat_loss_coefficient_w_k": 7.0,
+      "collector_loop_efficiency": 0.9,
+      "backup_control_factor": 1.0,
+      "backup_insulation_factor": 0.02,
+      "distribution_return_temperature_c": 45.0,
+      "correction_factor": 1.08,
+      "heated_room_temperature_c": 20.0,
+      "hot_water_temperature_c": 60.0,
+      "service_temperature_c": 40.0,
+      "cold_water_temperature_c": 10.0
+    },
+    "examples": {
+      "example_1": {
+        "reference": "CEN/TR 15316-6-6:2017, 8.1.2.1, Table 7, printed pp. 25-26 / PDF pp. 27-28",
+        "layout": "SER",
+        "total_storage_volume_l": 150.0,
+        "backup_storage_volume_l": 0.0,
+        "printed_solar_storage_volume_l": 365.0,
+        "backup_set_temperature_c": 80.0,
+        "reference_values": {
+          "collector_area_m2": 4.0,
+          "storage_capacity_correction_factor": 1.19,
+          "collector_loop_heat_loss_coefficient": 5.73,
+          "x_factor": [
+            8.08,
+            7.99,
+            7.11,
+            6.58,
+            5.6,
+            4.94,
+            4.63,
+            4.63,
+            5.27,
+            6.36,
+            7.34,
+            7.87
+          ],
+          "y_factor": [
+            0.62,
+            1.0,
+            1.35,
+            1.71,
+            1.9,
+            1.94,
+            1.95,
+            1.86,
+            1.64,
+            1.12,
+            0.62,
+            0.49
+          ],
+          "backup_storage_heat_loss_kwh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "solar_auxiliary_energy_kwh": [
+            3.1,
+            5.1,
+            6.8,
+            8.6,
+            9.6,
+            9.8,
+            9.9,
+            9.4,
+            8.3,
+            5.7,
+            3.1,
+            2.5
+          ]
+        }
+      },
+      "example_2": {
+        "reference": "CEN/TR 15316-6-6:2017, 8.1.2.2, Table 8, printed p. 27 / PDF p. 29",
+        "layout": "PAR",
+        "total_storage_volume_l": 200.0,
+        "backup_storage_volume_l": 80.0,
+        "printed_solar_storage_volume_l": 150.0,
+        "backup_set_temperature_c": 65.0,
+        "reference_values": {
+          "collector_area_m2": 4.0,
+          "storage_capacity_correction_factor": 1.26,
+          "collector_loop_heat_loss_coefficient": 5.73,
+          "x_factor": [
+            8.55,
+            8.44,
+            7.51,
+            6.96,
+            5.92,
+            5.22,
+            4.89,
+            4.89,
+            5.57,
+            6.73,
+            7.76,
+            8.32
+          ],
+          "y_factor": [
+            0.62,
+            1.0,
+            1.35,
+            1.71,
+            1.9,
+            1.94,
+            1.95,
+            1.86,
+            1.64,
+            1.12,
+            0.62,
+            0.49
+          ],
+          "backup_storage_heat_loss_kwh": [
+            20.0,
+            18.0,
+            20.0,
+            19.3,
+            20.0,
+            19.3,
+            20.0,
+            20.0,
+            19.3,
+            20.0,
+            19.3,
+            20.0
+          ],
+          "solar_auxiliary_energy_kwh": [
+            3.1,
+            5.1,
+            6.8,
+            8.6,
+            9.6,
+            9.8,
+            9.9,
+            9.4,
+            8.3,
+            5.7,
+            3.1,
+            2.5
+          ]
+        }
+      }
+    }
+  },
+  "method3": {
+    "reference": "CEN/TR 15316-6-6:2017, 8.1.3.1, Table 9, printed pp. 28-29 / PDF pp. 30-31",
+    "product_system_process": {
+      "collector_module_area_m2": 2.0,
+      "collector_module_count": 3,
+      "collector_area_m2": 6.0,
+      "peak_collector_efficiency": 0.8,
+      "first_order_loss_w_m2k": 3.5,
+      "second_order_loss_w_m2k2": 0.0,
+      "incidence_angle_modifier": 0.94,
+      "collector_pump_power_w": 29.0,
+      "controller_power_w": 2.0,
+      "loop_heat_loss_coefficient_w_k": 4.0,
+      "collector_mass_flow_kg_s": 0.12,
+      "calculation_interval_h": 1.0,
+      "loop_ambient_temperature_c": 20.0,
+      "water_specific_heat_j_kgk_for_replay": 4180.0
+    },
+    "final_rows": [
+      {
+        "step": 7,
+        "solar_irradiance_w_m2": 11.9,
+        "outside_c": 8.7,
+        "average_collector_c": 10.0,
+        "t_star": 0.109,
+        "eta": 0.369,
+        "q_gen_kwh": 0.057,
+        "q_col_out_kwh": 0.026,
+        "q_loop_loss_kwh": -0.04,
+        "q_loop_out_kwh": 0.0,
+        "loop_inlet_c": 10.0,
+        "aux_numeric_labeled_kwh": 2.0,
+        "recoverable_kwh": -0.04
+      },
+      {
+        "step": 8,
+        "solar_irradiance_w_m2": 43.7,
+        "outside_c": 9.2,
+        "average_collector_c": 11.13,
+        "t_star": 0.044,
+        "eta": 0.597,
+        "q_gen_kwh": 0.21,
+        "q_col_out_kwh": 0.157,
+        "q_loop_loss_kwh": -0.035,
+        "q_loop_out_kwh": 0.192,
+        "loop_inlet_c": 12.3,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": -0.04
+      },
+      {
+        "step": 9,
+        "solar_irradiance_w_m2": 67.2,
+        "outside_c": 9.6,
+        "average_collector_c": 13.69,
+        "t_star": 0.061,
+        "eta": 0.539,
+        "q_gen_kwh": 0.323,
+        "q_col_out_kwh": 0.217,
+        "q_loop_loss_kwh": -0.025,
+        "q_loop_out_kwh": 0.243,
+        "loop_inlet_c": 15.1,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": -0.03
+      },
+      {
+        "step": 10,
+        "solar_irradiance_w_m2": 122.6,
+        "outside_c": 10.6,
+        "average_collector_c": 17.57,
+        "t_star": 0.057,
+        "eta": 0.553,
+        "q_gen_kwh": 0.588,
+        "q_col_out_kwh": 0.407,
+        "q_loop_loss_kwh": -0.01,
+        "q_loop_out_kwh": 0.416,
+        "loop_inlet_c": 20.0,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": -0.01
+      },
+      {
+        "step": 11,
+        "solar_irradiance_w_m2": 158.2,
+        "outside_c": 10.9,
+        "average_collector_c": 22.7,
+        "t_star": 0.075,
+        "eta": 0.491,
+        "q_gen_kwh": 0.759,
+        "q_col_out_kwh": 0.466,
+        "q_loop_loss_kwh": 0.011,
+        "q_loop_out_kwh": 0.455,
+        "loop_inlet_c": 25.4,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": 0.01
+      },
+      {
+        "step": 12,
+        "solar_irradiance_w_m2": 499.0,
+        "outside_c": 11.9,
+        "average_collector_c": 35.39,
+        "t_star": 0.047,
+        "eta": 0.587,
+        "q_gen_kwh": 2.395,
+        "q_col_out_kwh": 1.758,
+        "q_loop_loss_kwh": 0.062,
+        "q_loop_out_kwh": 1.697,
+        "loop_inlet_c": 45.3,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": 0.06
+      },
+      {
+        "step": 13,
+        "solar_irradiance_w_m2": 450.3,
+        "outside_c": 12.5,
+        "average_collector_c": 51.72,
+        "t_star": 0.087,
+        "eta": 0.447,
+        "q_gen_kwh": 2.161,
+        "q_col_out_kwh": 1.208,
+        "q_loop_loss_kwh": 0.127,
+        "q_loop_out_kwh": 1.081,
+        "loop_inlet_c": 58.1,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": 0.13
+      },
+      {
+        "step": 14,
+        "solar_irradiance_w_m2": 729.8,
+        "outside_c": 13.6,
+        "average_collector_c": 69.03,
+        "t_star": 0.076,
+        "eta": 0.486,
+        "q_gen_kwh": 3.503,
+        "q_col_out_kwh": 2.129,
+        "q_loop_loss_kwh": 0.196,
+        "q_loop_out_kwh": 1.933,
+        "loop_inlet_c": 80.0,
+        "aux_numeric_labeled_kwh": 31.0,
+        "recoverable_kwh": 0.2
+      },
+      {
+        "step": 15,
+        "solar_irradiance_w_m2": 287.0,
+        "outside_c": 13.2,
+        "average_collector_c": 80.0,
+        "t_star": 0.233,
+        "eta": -0.063,
+        "q_gen_kwh": 1.378,
+        "q_col_out_kwh": -0.108,
+        "q_loop_loss_kwh": 0.24,
+        "q_loop_out_kwh": 0.0,
+        "loop_inlet_c": 80.0,
+        "aux_numeric_labeled_kwh": 2.0,
+        "recoverable_kwh": 0.24
+      }
+    ],
+    "formula_58_transition_samples": [
+      {
+        "from_hour": 7,
+        "iteration": 1,
+        "previous_hour_loop_inlet_c": 10.0,
+        "current_loop_inlet_c": 12.6,
+        "loop_output_kwh": 0.218,
+        "next_printed_average_collector_c": 11.28
+      },
+      {
+        "from_hour": 7,
+        "iteration": 2,
+        "previous_hour_loop_inlet_c": 10.0,
+        "current_loop_inlet_c": 12.2,
+        "loop_output_kwh": 0.188,
+        "next_printed_average_collector_c": 11.11
+      }
+    ]
+  },
+  "tr_clause_11_spreadsheets": [
+    {
+      "file_name": "EN 15316-4-3 method 1.xlsm",
+      "method": 1,
+      "description": "Using system test data"
+    },
+    {
+      "file_name": "EN 15316-4-3 method 2.xlsm",
+      "method": 2,
+      "description": "Using component test data (monthly)"
+    },
+    {
+      "file_name": "EN 15316-4-3 method 3.xlsm",
+      "method": 3,
+      "description": "Using component test data (hourly)"
+    }
+  ],
+  "tr_clause_12_validation_results": "No results are available.",
+  "tr_clause_13_quality_issues": "No quality issues.",
+  "semantic_formula_crosswalk_notes": [
+    {
+      "tr_row_symbol": "Hloop",
+      "tr_printed_formula_reference": "(33)",
+      "final_standard_formula_reference": "(34)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "X",
+      "tr_printed_formula_reference": "(32)",
+      "final_standard_formula_reference": "(33)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "Y",
+      "tr_printed_formula_reference": "(34)",
+      "final_standard_formula_reference": "(35)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "Qsol;tmp",
+      "tr_printed_formula_reference": "(35)",
+      "final_standard_formula_reference": "(36)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "ftmp",
+      "tr_printed_formula_reference": "(36)",
+      "final_standard_formula_reference": "(37)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "Qsol;st;ls",
+      "tr_printed_formula_reference": "(37)",
+      "final_standard_formula_reference": "(38)",
+      "basis": "symbol/semantic mapping; numbering differs"
+    },
+    {
+      "tr_row_symbol": "Qbu;st;ls",
+      "tr_printed_formula_reference": "(39)",
+      "final_standard_formula_reference": "(32)",
+      "basis": "symbol/semantic mapping; final-standard formula position differs materially"
+    }
+  ],
+  "cross_document_conflicts": [
+    {
+      "id": "TR-M2-HLOOP",
+      "description": "Method 2 Tables 7/8 print Hloop = 5.73 W/(m2 K), while final EN 15316-4-3 Formula (34) evaluated from the displayed a1=3.50, a2=0.01, Hloop;p=7.0 W/K and Asol=4.0 m2 gives 5.65 W/(m2 K). No hidden-precision source is available."
+    },
+    {
+      "id": "TR-M2-VSTO-SOL",
+      "description": "The printed Vsto;sol entries in Method 2 Tables 7/8 do not agree with the final Formula (30) values implied by the same table inputs and the printed fsto results. The replay derives Vsto;sol=150 L for SER example 1 and 120 L for PAR example 2."
+    },
+    {
+      "id": "TR-M3-AUX-BRANCH",
+      "description": "Table 9 uses 31.00 when Qsol;loop;out is positive and 2.00 when it is zero, corresponding to pump+controller when circulating and controller-only when stopped. Final EN 15316-4-3 Clause 6.1.3.4.3 states the opposite branch condition for Formulae (59)/(60)."
+    },
+    {
+      "id": "TR-M3-AUX-UNIT",
+      "description": "Table 9 labels Wsol;aux as kWh but prints 2.00 and 31.00 for 2 W and 31 W over one hour, i.e. Wh-magnitude numeric values without /1000. The package core retains explicit W h to kWh normalization."
+    },
+    {
+      "id": "TR-M3-F58-UNIT",
+      "description": "Formula (58) remains dimensionally non-self-contained with Q in kWh, mass flow in kg/s and cw in J/(kg K). Table 9 iteration progression is closer to literal numeric evaluation than to SI-normalized evaluation, but hidden spreadsheet precision prevents an auditable exact reconstruction from the report alone."
+    },
+    {
+      "id": "TR-NO-VALIDATION-RESULTS",
+      "description": "CEN/TR 15316-6-6 Clause 12 explicitly states that no validation-test results are available; therefore the worked examples are validation references, not a published acceptance/tolerance set."
+    }
+  ]
+}

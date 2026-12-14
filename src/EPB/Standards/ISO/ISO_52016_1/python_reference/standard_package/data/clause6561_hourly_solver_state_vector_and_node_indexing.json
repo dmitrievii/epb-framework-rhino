@@ -1,0 +1,30 @@
+{
+  "package_version": "v0.46_hourly_solver_state_vector_and_node_indexing_clause_6_5_6_1",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.1",
+  "equation": "37",
+  "audit_ids": [
+    "ISO52016_PROC_6_5_6_1_STATE_VECTOR_METADATA",
+    "ISO52016_PROC_6_5_6_1_NODE_INDEX_ENTRIES",
+    "ISO52016_PROC_6_5_6_1_STATE_VECTOR_LAYOUT",
+    "ISO52016_PROC_6_5_6_1_STATE_VECTOR_INDEX_LOOKUP",
+    "ISO52016_PROC_6_5_6_1_STATE_VECTOR_LAYOUT_VALIDATION",
+    "ISO52016_PROC_6_5_6_1_STATE_VECTOR_INDEXING_SUMMARY"
+  ],
+  "source_basis": [
+    "Clause 6.5.6.1 states that the formulae of 6.5.6.2 and 6.5.6.3 form a square matrix [A] x [X] = [B].",
+    "The node-temperature vector X contains building-element node temperatures and the internal air temperature.",
+    "The construction-element node numbering note in Clause 6.5.5.5 states that layer/node numbering is from outside to inside."
+  ],
+  "ordering_rule": "node-major order for element-node temperatures, followed by the internal air-temperature unknown",
+  "index_base": "zero_based_python_indexing",
+  "state_variable_unit": "°C",
+  "release_gate": "indexing_only_no_matrix_a_or_vector_b_assembly_no_hourly_solution",
+  "known_limitations": [
+    "No matrix coefficients are assembled in v0.46.",
+    "No state vector is solved in v0.46.",
+    "Element node counts must be supplied explicitly or derived by the caller from Clause 6.5.7 helpers.",
+    "Clause 7.2 verification cases remain non-runnable."
+  ]
+}

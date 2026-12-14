@@ -1,0 +1,52 @@
+contract_id,guid,name,nickname,panel,subcategory,exposure,advanced,input_count,output_count,implementation_target
+eaw.project.metadata,527da24b-48bb-5084-8fad-fcd82efb02c5,EAW Project,EAW Project,01,01 Project,Primary,false,5,2,Phase4.1
+eaw.project.location,8c74158e-5813-5bd7-bc3e-1333cf7ba874,EAW Location,EAW Location,01,01 Project,Primary,false,5,3,Phase4.1
+eaw.project.use-profile,00089d9d-3cb0-56da-bc2e-670cded692c6,EAW Use Profile,EAW Use Profile,01,01 Project,Primary,false,3,2,Phase4.1
+eaw.project.model,41f58211-c0fe-50a9-853e-6498bedf3dcc,EAW Model,EAW Model,01,01 Project,Primary,false,4,2,Phase4.1
+eaw.geometry.zone,fe5794e8-9e8c-5957-9f40-f5b1698693a5,EAW Zone,EAW Zone,02,02 Geometry,Primary,false,9,2,Phase4.1
+eaw.geometry.opaque-construction,06abd34e-c0f0-58d8-9599-e4fff91f94b7,EAW Opaque Construction,EAW Opaque Construction,02,02 Geometry,Primary,false,6,2,Phase4.1
+eaw.geometry.window-construction,bee7dd61-24eb-5dc9-ac42-65608b436ac4,EAW Window Construction,EAW Window Construction,02,02 Geometry,Primary,false,6,2,Phase4.1
+eaw.geometry.fixed-shading,4b37d4b2-07b1-52aa-8642-0304710e789d,EAW Fixed Shading,EAW Fixed Shading,02,02 Geometry,Primary,false,6,2,Phase4.1
+eaw.geometry.solar-protection,90b6ceb3-2dc9-5c09-8228-0ded93377df5,EAW Solar Protection,EAW Solar Protection,02,02 Geometry,Primary,false,5,2,Phase4.1
+eaw.geometry.opaque-surface,e22df672-f344-50f1-8569-545362bc56c1,EAW Opaque Surface,EAW Opaque,02,02 Geometry,Primary,false,5,2,Phase4.1
+eaw.geometry.window,b840362e-9b1a-51ef-8a07-d206e2eb627c,EAW Window,EAW Window,02,02 Geometry,Primary,false,6,2,Phase4.1
+eaw.geometry.thermal-bridge,edeb7e0c-da66-5092-bb95-67ebcfecbb1d,EAW Thermal Bridge,EAW Thermal Bridge,02,02 Geometry,Primary,false,8,2,Phase4.1
+eaw.geometry.building,00e58afa-264c-5d82-b120-15279d1e0410,EAW Building,EAW Building,02,02 Geometry,Primary,false,4,2,Phase4.1
+eaw.profile.zone-use,b7c9d519-5726-576f-92bc-d1bd7ba846c9,EAW Zone Use,EAW Zone Use,03,03 Profiles,Primary,false,7,2,Phase4.1
+eaw.profile.ventilation,13b06907-5e5d-5b1f-ae9f-a04f8e73a58f,EAW Ventilation,EAW Ventilation,03,03 Profiles,Primary,false,10,2,Phase4.1
+eaw.profile.lighting,599a7219-ac12-5b22-819d-30ea74fe34bb,EAW Lighting,EAW Lighting,03,03 Profiles,Primary,false,13,2,Phase4.1
+eaw.system.presets,b2f02952-56c2-5b9f-88c5-efa966c8cab5,EAW System Presets,EAW Presets,04,04 Systems,Primary,false,6,2,Phase4.6
+eaw.system.building-systems,832df45b-03a9-5704-8b97-d6b6655e04b1,EAW Building Systems,EAW Systems,04,04 Systems,Primary,false,9,2,Phase4.1
+eaw.utility.unpack,47b1c57a-4ba7-51fe-9d00-99d15f8024f9,EAW Unpack,EAW Unpack,04,04 Systems,Secondary,false,2,6,Phase4.6
+eaw.renewable.solar-thermal,d16dad9e-e013-531f-81a2-372d20bfbd92,EAW Solar Thermal,EAW Solar Thermal,05,05 Renewables,Primary,false,6,2,Phase4.1
+eaw.renewable.photovoltaic,1a3c6ac4-d8fa-5a7f-943f-56b05c47eccd,EAW Photovoltaic,EAW PV,05,05 Renewables,Primary,false,5,2,Phase4.1
+eaw.renewable.battery,4d5e1f71-6642-501c-9c26-547c4e382fed,EAW Battery,EAW Battery,05,05 Renewables,Primary,false,7,2,Phase4.1
+eaw.renewable.chp-fuel-cell,5faa939b-9c36-5976-b921-d67f794e7184,EAW CHP / Fuel Cell,EAW CHP,05,05 Renewables,Primary,false,7,2,Phase4.1
+eaw.calculate.validate-model,8029d20a-3cf9-5695-9d0d-b968c0f4c219,EAW Validate Model,EAW Validate,06,06 Calculate,Primary,false,1,3,Phase4.1
+eaw.calculate.complete,fa3c305d-a701-5479-bcc3-73e5e9c327ce,EAW Complete Calculation,EAW Calculate,06,06 Calculate,Primary,false,2,3,Phase4.1
+eaw.result.scenario-selector,dc9362cc-97ca-53fd-bf4a-de618dbb1684,EAW Scenario Selector,EAW Scenario,07,07 Results,Primary,false,2,2,Phase4.1
+eaw.result.summary,2cb78c58-e931-5536-a882-c3d12c255688,EAW Result Summary,EAW Summary,07,07 Results,Primary,false,1,17,Phase4.1
+eaw.result.monthly,86c14ed0-2a1b-5b26-a381-255edfa8ffe4,EAW Monthly Results,EAW Monthly,07,07 Results,Primary,false,2,5,Phase4.1
+eaw.result.carrier-ledger,5fd0f8a8-4500-5f14-873c-d99798ef75dc,EAW Carrier Ledger,EAW Ledger,07,07 Results,Primary,false,3,4,Phase4.1
+eaw.result.compliance,10f550bb-a365-5c8c-a4eb-085b19e7e03d,EAW Compliance,EAW Compliance,07,07 Results,Primary,false,2,4,Phase4.1
+eaw.result.comparison,207cfa30-da27-524e-9222-0fcf1ebcb9b2,EAW Result Comparison,EAW Compare,07,07 Results,Primary,false,4,3,Phase4.1
+eaw.result.export,61b34f69-9138-5c55-995f-84609f03baab,EAW Export,EAW Export,07,07 Results,Primary,false,10,2,Phase4.1
+eaw.audit.interpretation-profile,9aafca73-3a00-5c78-b9e2-924e29a3b8b0,EAW Interpretation Profile,EAW Profiles,08,08 Audit,Secondary,false,1,3,Phase4.1
+eaw.audit.source-closure,cefcf435-891a-55bb-a2d8-ae9667dd3894,EAW Source Closure,EAW Source Closure,08,08 Audit,Secondary,false,1,4,Phase4.1
+eaw.audit.validation-replay,c8154fe8-8d42-5038-bf5f-8258473900ad,EAW Validation Case Replay,EAW Replay,08,08 Audit,Secondary,false,3,3,Phase4.1
+eaw.audit.identity-check,1a6bc3e3-137f-5ca5-becb-4195fbbb8c7b,EAW Identity Check,EAW Identity,08,08 Audit,Secondary,false,2,5,Phase4.1
+eaw.audit.evidence-export,00540b0b-3187-5d3b-8d59-984e457b1800,EAW Evidence Export,EAW Evidence,08,08 Audit,Secondary,false,4,3,Phase4.1
+eaw.system.advanced.heat-emission,d798dd2d-245d-5036-b5f4-553a124096de,EAW Heat Emission,EAW Emission,04,04 Systems Advanced,Secondary,true,6,2,Phase4.1
+eaw.system.advanced.heating-distribution,fe080fe1-4de8-5ee7-b1c3-485a9eddbcc0,EAW Heating Distribution,EAW H Distribution,04,04 Systems Advanced,Secondary,true,5,2,Phase4.1
+eaw.system.advanced.heating-storage,9826915e-50f5-5476-814a-5f78f558216c,EAW Heating Storage,EAW H Storage,04,04 Systems Advanced,Secondary,true,4,2,Phase4.1
+eaw.system.advanced.dhw-system,7a1b3641-ceb8-579c-822e-b19768798480,EAW DHW System,EAW DHW,04,04 Systems Advanced,Secondary,true,5,2,Phase4.1
+eaw.system.advanced.boiler,e34b73e8-0904-562f-89a8-afd3b6126158,EAW Boiler,EAW Boiler,04,04 Systems Advanced,Secondary,true,6,2,Phase4.1
+eaw.system.advanced.heat-pump,c9388ba5-18f5-58c6-a93a-ea064f3a1f72,EAW Heat Pump,EAW Heat Pump,04,04 Systems Advanced,Secondary,true,8,2,Phase4.1
+eaw.system.advanced.district-heat,ab537570-e002-5014-8883-3b7aade4f817,EAW District Heat,EAW District Heat,04,04 Systems Advanced,Secondary,true,4,2,Phase4.1
+eaw.system.advanced.electric-heating,6672b2ec-5fde-5f04-82f9-6801e2d7ae65,EAW Electric Heating,EAW Electric,04,04 Systems Advanced,Secondary,true,3,2,Phase4.1
+eaw.system.advanced.bivalent-generator,dd14f4e5-0703-50dd-b6da-0f18e65e4f60,EAW Bivalent Generator,EAW Bivalent,04,04 Systems Advanced,Secondary,true,4,2,Phase4.1
+eaw.system.advanced.heating-system,8096e5c2-f066-5ec8-90be-e8ef073e1601,EAW Heating System,EAW Heating System,04,04 Systems Advanced,Secondary,true,6,2,Phase4.1
+eaw.system.advanced.rlt-unit,60dd4d5b-390b-54c1-99c7-fd9b75746bf6,EAW RLT Unit,EAW RLT Unit,04,04 Systems Advanced,Secondary,true,26,2,Phase4.1
+eaw.system.advanced.cooling-distribution,1bf47df8-3a47-5390-9ce6-17a2f06f8249,EAW Cooling Distribution,EAW C Distribution,04,04 Systems Advanced,Secondary,true,5,2,Phase4.1
+eaw.system.advanced.cooling-generator,63be83e0-ff39-5a9d-b7dc-26f797a9ca47,EAW Cooling Generator,EAW C Generator,04,04 Systems Advanced,Secondary,true,5,2,Phase4.1
+eaw.system.advanced.cooling-system,d7564e56-05d9-5be9-ad12-933f45e613fa,EAW Cooling System,EAW Cooling System,04,04 Systems Advanced,Secondary,true,6,2,Phase4.1

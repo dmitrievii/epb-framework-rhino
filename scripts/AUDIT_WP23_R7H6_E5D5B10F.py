@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Independent arithmetic replay of conditional annual LE and Annex A. No HEB target enters calculation."""
+import csv,json,sys,hashlib,math
+from pathlib import Path
+E,N=map(Path,sys.argv[1:3]); data=json.loads((E/'target/b5-boundary-trace.json').read_text()); rows=[]; checks=[]; sums=[]
+def check(case,m,key,a,b):
+    err=abs(a-b); checks.append({'case':case,'month':m,'quantity':key,'independent':a,'compiled':b,'absError':err});assert math.isfinite(err) and err<1e-7,(case,m,key,a,b)
+def write(name,items):
+    with (E/name).open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=items[0]);w.writeheader();w.writerows(items)
+for entry in data:
+    x=entry['data']['b10D'];case=entry['id'];assert len(x['annualVariants'])==(2 if x['mode']=='Mechanical' else 0)
+    for v in x['annualVariants']:
+        night=v['night'];label=case+(' / Annex A' if night else ' / no night'); nd=[0,0,0,0,0,10,25,20,0,0,0,0] if night else [0]*12; vol=x['referenceVolume'];flow=vol*(.4 if night else x['ach']);nv=vol*1.5 if night else 0;design=max(flow,nv);h=v['dailyHours']; ps=design*1250/3.6e6; pe=design*1250/3.6e6;assert v['integrated'] and v['duplicateRejected'];assert v['rejected']==(4 if night else 3)
+        for i,p in enumerate(v['periods']):
+            d=x['calendar'][i];u=x['usageDays'][i];hd=x['heatingDays'][i];dc=d-hd;uh=u*hd/d;uc=u*dc/d;hh=h*uh;ch=h*(dc if night else uc);nh=8*nd[i];qH=(ps+pe)*hh;qC=(ps+pe)*(ch+nh);r=v['receipts'][i];assert nd[i]<=dc and hh+ch+nh<=24*d+1e-8
+            for key,a,b in [('dH',hd,p['rltHeatingDays']),('dC',dc,p['rltCoolingDays']),('usage heating',uh,p['usageDaysHeating']),('usage cooling',uc,p['usageDaysCooling']),('Eq39 design flow',design,r['designFlow']),('Eq44 heating',qH,v['heating'][i]),('Eq47 cooling',qC,v['cooling'][i]),('Annex A night hours',nh,r['nightHours']),('night volume',nv*nh,r['nightVolume']),('integrated flow volume',flow*(hh+ch)+nv*nh,r['integratedVolume']),('supply electricity',ps*(hh+ch+nh),r['supplyEnergy']),('extract electricity',pe*(hh+ch+nh),r['extractEnergy']),('technical grid delta',qC,v['technicalElectricity'][i]-v['technicalElectricityWithoutCooling'][i])]:check(label,i+1,key,a,b)
+            rows.append(dict(case=case,mechanicalNight=night,month=i+1,designFlow=design,powerKw=ps+pe,heatingHours=hh,ordinaryCoolingHours=ch,nightHours=nh,heatingFan=qH,coolingFan=qC,totalFan=qH+qC,sourceAdmission=False))
+        sums.append(dict(case=case,mechanicalNight=night,ordinaryHoursPerDay=h,designFlow=design,powerKw=ps+pe,annualHeatingFan=sum(v['heating']),annualCoolingFan=sum(v['cooling']),annualTotalFan=sum(v['heating'])+sum(v['cooling']),nightHours=sum(z['nightHours'] for z in v['receipts']),sourceAdmission=False))
+assert len(rows)==48 and len(sums)==4
+write('B10F_ANNUAL_MONTHLY.csv',rows);write('B10F_ANNUAL_FANS.csv',sums);write('B10F_INDEPENDENT_CHECKS.csv',checks)
+# Table 15 pp24–26 and H5056-1 Annex D p104: explicit data / still missing actual geometry and resolved scope.
+prov=[('unit count','36','H5056-2 Table 15 p24–25','declared, verified'),('unit BGF','81.79 m2 printed; exact fixture 81.79405','Table 15; Annex D','rounding consistent'),('combined boiler rating','24 kW/unit','Table 15 p25','declared, verified'),('DHW distribution and riser','unconditioned, 0/3 insulated','Table 15 p24','declared; retained'),('heating distribution and riser','unconditioned, 0/3 insulated','Table 15 p25','declared; retained'),('heating branch','2/3 insulated','Table 15 p25','declared; retained'),('DHW branch','steel','Table 15 p25','declared; retained'),('circulation / storage','none','Table 15 p25','declared; retained'),('pipe lengths','default lengths','Table 15 p25; Annex D','computed per mean unit; underlying intended topology not independently disclosed'),('shared heating/DHW two-pipe exception','not declared','H5056-1 §8.3 p48','not applied'),('pipe ambient','Eq.1 unconditioned environment','H5056-1 Eq.1; Eq.29–34','inherited implementation; July discrepancy open'),('storage-free generator temperature','not explicitly resolved','H5056-1 Eq.114','open; inherited analogy not admitted')]
+write('B10F_ANNEX_D_PROVENANCE.csv',[dict(parameter=a,value=b,source=c,status=d) for a,b,c,d in prov])
+summary=dict(stage='B10F',parent='B10E',annualConditionalProbes=len(sums),annualMonths=len(rows),independentAnnualChecks=len(checks),annualMaxAbsError=max(c['absError'] for c in checks),invalidAnnualInputsRejected=sum(v['rejected'] for e in data for v in e['data']['b10D']['annualVariants']),duplicateCoolingTransferRejected=4,annexDProvenanceRows=len(prov),newCaseAdmission=0,sourceAdmission=False,sourceHashes={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in N.glob('*.pdf') if f.name in ['OENORM_H_5057-1_2025_10_15_de.pdf','OENORM_H_5058-1_2025_10_15_de.pdf','OENORM_H_5050-1_2025_10_15_de.pdf','OENORM_H_5056-1_2025_10_15_de.pdf','OENORM_H_5056-2_2025_10_15_de.pdf','OENORM_B_8110-5_2025_10_15_de.pdf']})
+(E/'B10F_VERIFICATION_SUMMARY.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary,indent=2))

@@ -1,0 +1,20 @@
+oracle_key,python_module,python_function,normative_reference_from_python_docstring,csharp_method,independent_numeric_cases,test_status
+HR39a,heat_recovery,heat_recovery_supply_temperature_uncontrolled_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (39a), audit ID EN16798-5-1-EQ-065.",RecoveryUncontrolledC,24,PASS
+HR39b,heat_recovery,heat_recovery_supply_temperature_heating_limited_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (39b), audit ID EN16798-5-1-EQ-066.",RecoveryHeatingLimitedC,24,PASS
+HR39c,heat_recovery,heat_recovery_supply_temperature_cooling_limited_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (39c), audit ID EN16798-5-1-EQ-067.",RecoveryCoolingLimitedC,24,PASS
+HR39d,heat_recovery,heat_recovery_supply_temperature_otherwise_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (39d), audit ID EN16798-5-1-EQ-068.",RecoveryOtherwiseC,24,PASS
+HR_X,heat_recovery,supply_air_humidity_ratio_after_heat_recovery_kg_per_kg_dry_air,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (44), audit ID EN16798-5-1-EQ-073.",RecoveryHumidity,24,PASS
+ROTARY_X,heat_recovery,moisture_recovery_effectiveness_rotary,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (45a), audit ID EN16798-5-1-EQ-074.",RotaryMoistureEfficiency,24,PASS
+OTHER_X,heat_recovery,moisture_recovery_effectiveness_other,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.6, Equation (45b), audit ID EN16798-5-1-EQ-075.",OtherMoistureEfficiency,24,PASS
+MIN_VAR,recirculation,minimum_outdoor_air_fraction_variable,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.5, Equation (35a), audit ID EN16798-5-1-EQ-057.",MinOutdoorVariable,24,PASS
+MIN_FIXED,recirculation,minimum_outdoor_air_fraction_fixed,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.5, Equation (35b), audit ID EN16798-5-1-EQ-058.",MinOutdoorFixed,24,PASS
+MIX_T,recirculation,supply_air_temperature_after_recirculation_uncontrolled_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.5, Equation (36a), audit ID EN16798-5-1-EQ-060.",MixTemperature,24,PASS
+MIX_X,recirculation,supply_air_humidity_ratio_after_recirculation_kg_per_kg_dry_air,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.5, Equation (37), audit ID EN16798-5-1-EQ-062.",MixHumidity,24,PASS
+CURRENT_F,recirculation,current_outdoor_air_fraction,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.5, Equations (38a)-(38b); software selector audit ID PROC-6.4.3.2.5-EQ38.",CurrentOutdoorFraction,24,PASS
+COOL_TARGET,coils,required_supply_temperature_after_cooling_controlled_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.9.2, Equation (53b), audit ID EN16798-5-1-EQ-091.",ControlledCoolingTargetC,24,PASS
+COOL_X,coils,required_supply_humidity_ratio_after_cooling_kg_per_kg_dry_air,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.9.2, Equation (54), audit ID EN16798-5-1-EQ-092.",RequiredCoolingHumidity,24,PASS
+HUM_X,humidification,supply_air_humidity_ratio_after_humidifier_kg_per_kg_dry_air,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.9.3, Equation (65), audit ID EN16798-5-1-EQ-103.",HumidifierOutputHumidity,24,PASS
+HUM_DT,humidification,humidifier_supply_temperature_change_nonsteam_k,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.9.3, Equation (66b), audit ID EN16798-5-1-EQ-105.",NonSteamHumidifierTemperatureChangeK,24,PASS
+FAN_DT,fans,fan_temperature_rise_k,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.3, Equation (30b), audit ID EN16798-5-1-EQ-042.",FanTemperatureRiseK,24,PASS
+HEAT_T,coils,actual_supply_temperature_after_heating_c,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.9.4, Equation (69), audit ID EN16798-5-1-EQ-109.",ActualAfterHeatingC,24,PASS
+VARIABLE_Q,airflow,supply_airflow_variable_m3_h,"ÖNORM EN 16798-5-1:2017-12, Clause 6.4.3.2.1, Equation (23d), audit ID EN16798-5-1-EQ-029.",VariableSupplyFlow,24,PASS

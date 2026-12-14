@@ -1,0 +1,73 @@
+using IVANCALC.Eaw.Core.Primitives;
+
+namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+/// <summary>Single heating-only gas boiler at the post-local-loss boundary. An upstream
+/// ledger must exclude AHU heat and Eq104 and include the actual zone/circuit losses.
+/// No inference from B8110 useful demand, no user energy-input editor, no statutory posting.</summary>
+public static class H5056SharedHeatingGeneration
+{
+    public sealed record LocalInlet(H5056NativeGeneratorIdentity Owner, MonthlyValues<EnergyKWh> PreparedZoneHeat,
+        MonthlyValues<EnergyKWh> LocalAuxiliary, string SourceId);
+    public sealed record Source(string AhuOwnerId,string GeneratorId,H5056GeneratorClassification Generator,
+        IReadOnlyList<LocalInlet> LocalInlets, IReadOnlyList<double> HeatingDays,double DailyHeatingHours,
+        IReadOnlyList<double> CircuitMeanCelsius,IReadOnlyList<double> OutdoorCelsius,
+        double ReferenceAreaSquareMetres,double RoomCelsius,string CommonCalendarSourceId);
+    public sealed record AirInlet(string ZoneId,H5056AirHeatingCalculation AirHeating);
+    public sealed record Receipt(string AhuOwnerId,string GeneratorId,double NominalKw,string CoefficientSource,
+        IReadOnlyList<LocalInlet> LocalInlets,IReadOnlyList<AirInlet> AirInlets,
+        MonthlyValues<EnergyKWh> ZoneHeat,MonthlyValues<EnergyKWh> AhuHeat,MonthlyValues<EnergyKWh> RequiredHeat,
+        H5056HeatingGenerationDiagnostics Generation,MonthlyValues<EnergyKWh> GenerationLoss,
+        MonthlyValues<EnergyKWh> GasFuel,MonthlyValues<EnergyKWh> BurnerAuxiliary,MonthlyValues<EnergyKWh> LocalAuxiliary,
+        MonthlyValues<EnergyKWh> MinimumShortfall,string CommonCalendarSourceId)
+    {
+        public bool SourceInputsClosed=>false;
+        public bool StatutoryAdmission=>false;
+        public bool CapacityCompatible=>MinimumShortfall.AnnualSum<=1e-8;
+    }
+    private static void Require(bool ok,string detail){if(!ok)throw new InvalidOperationException("HF2C HF1 shared heating: "+detail);}
+    private static bool Positive(double x)=>double.IsFinite(x)&&x>0;
+    private static bool Energy(MonthlyValues<EnergyKWh> x)=>x is not null&&x.ToArray().All(v=>double.IsFinite(v)&&v>=0);
+    private static bool Text(string? x)=>!string.IsNullOrWhiteSpace(x);
+    private static MonthlyValues<EnergyKWh> M(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+    public static Receipt Calculate(Source s,IReadOnlyList<AirInlet> air)
+    {
+        ArgumentNullException.ThrowIfNull(s);ArgumentNullException.ThrowIfNull(air);
+        var c=s.Generator??throw new InvalidOperationException("HF2C HF1 missing generator");
+        Require(Text(s.AhuOwnerId)&&Text(s.GeneratorId)&&Text(s.CommonCalendarSourceId)&&
+            c.IndependentProductionGenerator&&!c.AutomaticNominalPower&&c.GeneratorKind==H5056GeneratorKind.Boiler&&
+            c.Fuel==H5056EnergyCarrier.NaturalGas&&c.Section18BoilerFamily==H5056Section18BoilerFamily.Standard&&
+            c.NominalPowerKilowatts is double kw&&Positive(kw)&&c.ConstructionYear.HasValue&&c.BoilerInstallation is not null,
+            "explicit canonical standard gas boiler nameplate, year and installation required");
+        var nominal=c.NominalPowerKilowatts!.Value;var installation=c.BoilerInstallation!.Validate(c);
+        Require(installation.BurnerFanType is H5056AuxiliaryBurnerFanType.None or H5056AuxiliaryBurnerFanType.GasOrOil,"unsupported burner");
+        var selector=new H5056Section18BoilerSelector(H5056Section18FuelClass.Gaseous,H5056Section18BoilerFamily.Standard,c.ConstructionYear!.Value,nominal);
+        Require(c.Section18BoilerSelector is null||c.Section18BoilerSelector==selector,"competing section 18 source");
+        var resolved=H5056Section18BoilerDefaultCatalog.Resolve(selector);var r=resolved.Row;
+        Require(r.C.HasValue&&r.D.HasValue,"missing printed part-load coefficients");
+        var local=s.LocalInlets.ToArray();var a=air.ToArray();
+        Require(local.Length>=2&&a.Length==local.Length&&local.Select(x=>x.Owner.ZoneId.Value).Distinct().Count()==local.Length&&
+            a.Select(x=>x.ZoneId).Distinct().Count()==a.Length&&a.Select(x=>x.ZoneId).ToHashSet().SetEquals(local.Select(x=>x.Owner.ZoneId.Value))&&
+            local.Select(x=>x.SourceId).Distinct().Count()==local.Length&&local.Select(x=>x.Owner.SystemId).Distinct().Count()==1,"complete unique shared zone roster and local source identities required");
+        foreach(var l in local){l.Owner.Validate();Require(l.Owner.GeneratorId==s.GeneratorId&&l.Owner.Kind==c.GeneratorKind&&l.Owner.Carrier==c.Fuel&&l.Owner.ServesHeating&&!l.Owner.ServesDhw&&Text(l.SourceId)&&Energy(l.PreparedZoneHeat)&&Energy(l.LocalAuxiliary),"conflicting owner or invalid post-local inlet");}
+        foreach(var b in a)Require(b.AirHeating.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING"&&Energy(b.AirHeating.IndirectSupply)&&b.AirHeating.DirectSupply.AnnualSum==0&&b.AirHeating.FrostProtectionElectricity.AnnualSum==0,"only existing indirect Eq188 boundary; no mixed/direct/frost substitution");
+        var days=s.HeatingDays.ToArray();var circuit=s.CircuitMeanCelsius.ToArray();var outdoor=s.OutdoorCelsius.ToArray();
+        var calendar=new[]{31,28,31,30,31,30,31,31,30,31,30,31};
+        Require(Positive(s.ReferenceAreaSquareMetres)&&Positive(s.DailyHeatingHours)&&s.DailyHeatingHours<=24&&double.IsFinite(s.RoomCelsius)&&
+            new[]{days,circuit,outdoor}.All(v=>v.Length==12&&v.All(double.IsFinite))&&days.Select((v,i)=>v>=0&&v<=calendar[i]).All(v=>v),"invalid explicit common monthly timebase");
+        var zh=M(m=>local.Sum(l=>l.PreparedZoneHeat[m]));var ah=M(m=>a.Sum(b=>b.AirHeating.IndirectSupply[m]));var q=M(m=>zh[m]+ah[m]);
+        Require(Enumerable.Range(0,12).All(m=>q[m]<=1e-8||days[m]>0),"positive heat outside common calendar");
+        var shortage=M(m=>Math.Max(0,q[m]-nominal*days[m]*s.DailyHeatingHours));
+        // Never clip or pretend unmet heat was delivered. Above-nameplate loss operator is not admitted.
+        Require(shortage.AnnualSum<=1e-8,"common boiler capacity shortfall at declared calendar");
+        var row=new H5056HeatingGenerationInput(H5056HeatingGenerationRoute.SeparateBoiler,1,nominal,installation.Modulating,installation.Placement,H5056BoilerFuel.Gas,
+            r.A,r.B,r.C!.Value,r.D!.Value,r.E,r.F,0,false,false,H5056CombinedBoilerDhwTemperatureBasis.NotApplicable,resolved.SourceNote);
+        var zero=new double[12];var calculation=H5056HeatingGenerationCalculator.Calculate(row,q.ToArray(),zero,q.ToArray(),days,days,s.DailyHeatingHours,circuit,outdoor,s.ReferenceAreaSquareMetres,0,s.RoomCelsius,s.RoomCelsius,zero,H5056NormativeDefaults.HigherToLowerHeatingValueFactor(H5056EnergyCarrier.NaturalGas));
+        var fuel=M(m=>q[m]+calculation.HeatingGenerationLosses[m]);
+        var fan=H5056NormativeEquationKernel.Table57HeatingBurnerFanPowerKilowatts(nominal,installation.BurnerFanAge==H5056AuxiliaryComponentAge.From2004,false,installation.BurnerFanType!=H5056AuxiliaryBurnerFanType.None);
+        var burner=M(m=>H5056NormativeEquationKernel.Eq248Or249HeatingBoilerAuxiliary(H5056NormativeEquationKernel.Eq250HeatingBoilerComponentPower(0,fan),calculation.Diagnostics.Months[m].RuntimeHours,installation.Modulating));
+        var localAux=M(m=>local.Sum(l=>l.LocalAuxiliary[m]));
+        Require(Energy(fuel)&&Energy(burner)&&calculation.DhwGenerationLosses.AnnualSum==0,"invalid common fuel/auxiliary result");
+        return new(s.AhuOwnerId,s.GeneratorId,nominal,resolved.SourceNote,Array.AsReadOnly(local),Array.AsReadOnly(a),zh,ah,q,calculation.Diagnostics,calculation.HeatingGenerationLosses,fuel,burner,localAux,shortage,s.CommonCalendarSourceId);
+    }
+}

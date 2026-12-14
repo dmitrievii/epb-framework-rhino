@@ -1,0 +1,9 @@
+{
+  "ANOM-001.eq48": "SignedEquationAllMonths",
+  "ANOM-001.eq62": "PrintedSignedEquationTerm",
+  "ANOM-005.eq95": "RejectUndefined",
+  "ANOM-008.muL": "PrintedDenominator",
+  "ANOM-009.cooling": "PrintedLossMinusUtilizedGains",
+  "ANOM-010.t": "CalendarMonthHours",
+  "transmission.thermalBridgeMethod": "TemporaryPercentageDefault"
+}

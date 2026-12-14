@@ -1,0 +1,27 @@
+{
+  "stage": "visualization_v3_4_partitioned_source_evidence_export",
+  "status": "SOURCE_REVIEWED_LINUX_STUB_CHECK_PENDING_WINDOWS_NATIVE_GATE",
+  "sourceProvenance": "One source-only V3.4 export evolution: resolved building model geometry and window performance, per-zone ISO 52016 thermal/Trace partitions, building hourly aggregation, honest M2 monthly physical channels. Previous V3.3R2 lock unchanged.",
+  "previousQualificationFile": "visualization_v3_3_r2_trace_result_lineage_source_locked.json",
+  "previousSourceCsFingerprintSha256": "5bd106055a0f5ff1c531a78b7bc549fa431ef6e3de4f77fb51d136a502e0152e",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "c3313047158cbdb2811790c4ff09c35e3afdf7d70c627114f524873525c8e009",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Phase44ComponentRuntime.cs",
+      "baselineSha256": "04971b90dc9ae09f6c373bfcd083c992d9e6a0a9b16e18ec9df1d8c05649e8bf",
+      "qualifiedSha256": "6e0a2b1bb9d191b58b9898783dffdcf4c03033a0a152a7c2be8c7b73d9b21897"
+    }
+  ],
+  "approvedV33AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV2Component",
+  "approvedV33R2AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV3Component",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4427,
+  "p4ExpectedSourceTypeCount": 2585,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Preserve all historical locks through V3.3R1. Qualify exactly five modified production files, one new GH V3 export type and the entire source fingerprint.",
+  "outputSchema": "V1 with extension_version=3; legacy inputs retained; zone-index.csv, trace-zone-index.csv and building-hourly.csv additive",
+  "sourceDataOwnership": "No H5050 postings or fabricated surface-physical values for M2-only; Validate Model/Result/Trace lineage unchanged."
+}

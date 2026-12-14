@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Method 3 iteration and Clause 7 quality-control smoke case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "method3_iteration_quality_control"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method3",
+        "storage_responses",
+        "quality_control"
+      ],
+      "properties": {
+        "method3": {
+          "type": "object"
+        },
+        "storage_responses": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object"
+          }
+        },
+        "quality_control": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

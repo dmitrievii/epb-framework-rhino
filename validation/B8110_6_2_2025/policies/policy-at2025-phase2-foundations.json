@@ -1,0 +1,11 @@
+{
+  "ANOM-001.eq48": "SignedEquationAllMonths",
+  "ANOM-001.eq62": "PrintedSignedEquationTerm",
+  "ANOM-005.eq95": "RejectUndefined",
+  "ANOM-008.muL": "PrintedDenominator",
+  "ANOM-009.cooling": "Iso52016Reconciled",
+  "ANOM-010.t": "CalendarMonthHours",
+  "transmission.thermalBridgeMethod": "TemporaryPercentageDefault",
+  "id": "AT2025_PHASE2_1_RECONCILED",
+  "description": "AT2025 Phase 2.1 reconciled B8110 execution: complete Part-2 corpus resolves common monthly t to calendar-month duration; cooling uses gains-minus-utilized-losses."
+}

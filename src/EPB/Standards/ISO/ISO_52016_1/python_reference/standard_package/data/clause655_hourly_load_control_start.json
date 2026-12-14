@@ -1,0 +1,50 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.25_hourly_load_control_clause_6_5_5_start",
+  "clause": "6.5.5",
+  "title": "Calculation of sensible heating and cooling loads and temperatures — load-control helper start",
+  "implemented_equations": [
+    "ISO52016_EQ_25",
+    "ISO52016_EQ_26",
+    "ISO52016_EQ_27",
+    "ISO52016_EQ_28",
+    "ISO52016_EQ_29",
+    "ISO52016_EQ_30",
+    "ISO52016_EQ_31",
+    "ISO52016_EQ_32",
+    "ISO52016_EQ_33",
+    "ISO52016_EQ_34",
+    "ISO52016_EQ_35",
+    "ISO52016_EQ_36"
+  ],
+  "implemented_tables_as_metadata": [
+    "ISO52016_TBL_A_10",
+    "ISO52016_TBL_B_10"
+  ],
+  "annex_a_b_metadata": {
+    "table_a_10": {
+      "description": "Normative template for alternative modelling choices for the 6.5.5.2 load/temperature calculation, long-wave radiation exchange, and conversion of physical element properties to node properties.",
+      "choice_type": "Yes/No with free-text reference to the alternative method if No",
+      "validation_note": "Alternative methods require validation using the verification cases in Clause 7.2."
+    },
+    "table_b_10": {
+      "default_choice_load_temperature_method_6_5_5_2": "Yes",
+      "default_choice_longwave_radiation_method_6_5_6_3_1": "Yes",
+      "default_choice_node_property_conversion_method_6_5_7_1": "Yes",
+      "alternative_method_reference": "Not applicable for the informative default choices"
+    }
+  },
+  "sign_convention": {
+    "combined_heating_cooling_load_w": "positive for heating, negative for cooling",
+    "separated_heating_load_w": "non-negative heating magnitude",
+    "separated_cooling_load_w": "non-negative cooling magnitude"
+  },
+  "limitations": {
+    "free_floating_temperature_solver": "not_implemented; explicit input required",
+    "upper_trial_temperature_solver": "not_implemented; explicit input required",
+    "full_hourly_matrix_solver": "not_implemented",
+    "node_balance_equations": "not_implemented",
+    "hourly_state_storage": "state carry-forward helper exists from v0.24; no matrix-state object is implemented"
+  }
+}

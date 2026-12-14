@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-6-2 candidate result bundle",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "standard",
+    "generatedBy",
+    "cases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        "1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ]
+    },
+    "standard": {
+      "const": "ÖNORM B 8110-6-2:2025-10"
+    },
+    "generatedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "caseId",
+          "heatingCases"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string"
+          },
+          "heatingCases": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "caseNumber",
+                "monthlyHeatingDemandKWh",
+                "annualSpecificHeatingDemandKWhPerM2A"
+              ],
+              "properties": {
+                "caseNumber": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "monthlyHeatingDemandKWh": {
+                  "$ref": "#/$defs/monthly"
+                },
+                "annualSpecificHeatingDemandKWhPerM2A": {
+                  "type": "number"
+                },
+                "scenarioId": {
+                  "type": "string"
+                },
+                "h5050ReferenceHeatingDemandKWhPerM2A": {
+                  "type": "number"
+                },
+                "pipeline": {
+                  "type": "object"
+                },
+                "rawUpstreamReplay": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "coolingDemand": {
+            "type": "object",
+            "required": [
+              "monthlyCoolingDemandKWh",
+              "annualSpecificCoolingDemandKWhPerM2A"
+            ],
+            "properties": {
+              "monthlyCoolingDemandKWh": {
+                "$ref": "#/$defs/monthly"
+              },
+              "annualSpecificCoolingDemandKWhPerM2A": {
+                "type": "number"
+              },
+              "pipeline": {
+                "type": "object"
+              },
+              "rawUpstreamReplay": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          "externalCoolingDemand": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "climateBasis",
+                "monthlyExternalCoolingDemandKWh",
+                "annualSpecificExternalCoolingDemandKWhPerM3A"
+              ],
+              "properties": {
+                "climateBasis": {
+                  "enum": [
+                    "Reference",
+                    "Site"
+                  ]
+                },
+                "monthlyExternalCoolingDemandKWh": {
+                  "$ref": "#/$defs/monthly"
+                },
+                "annualSpecificExternalCoolingDemandKWhPerM3A": {
+                  "type": "number"
+                },
+                "pipeline": {
+                  "type": "object"
+                },
+                "rawUpstreamReplay": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "scenarioFailures": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "candidateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policySet": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "diagnosticOnly": {
+      "type": "boolean"
+    },
+    "normativeAdmission": {
+      "type": "string"
+    },
+    "externalTransferMode": {
+      "type": "string"
+    },
+    "attemptedScenarioCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scenarioFailureCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "monthly": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    }
+  }
+}

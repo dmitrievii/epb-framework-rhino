@@ -1,0 +1,9 @@
+WP-23 R0 CLEAN REPLAY / 2026-11-17
+Full candidate zip extracted 3793 entries, CRC PASS.
+ContractScanner: CLEAN BUILD PASS 0 errors, 0 warnings; C# source 645, type 2786, public declarations incl enum members 13231, GH GUID 180, serialization 625, syntax errors 0.
+GhStubSnapshot tool: CLEAN BUILD PASS 0 errors, 0 warnings. The *existing captured headless stub snapshot* was reused; a new native Rhino GH snapshot was NOT run.
+Strict SHA of 2517 frozen source and contract files: PASS.
+Conservative static compatibility gate: PASS, 0 findings.
+Synthetic negative compatibility gate tests: 10/10 PASS.
+Bytewise comparison against worktree-generated artifacts: 8/8 PASS (baseline manifest, compatibility lock, source SHA, GH static, public API, rename crosswalk, project graph, persistence sites).
+No production source change in R0. Native Windows/Rhino .gh file migration test remains a separate release gate.

@@ -1,0 +1,199 @@
+Stage 7.2R11 Linux .NET 8.0.423 API stubs, 2026-11-01
+
+=== R11 actual ISO yearly ===
+PASS real ISO fixture materialized
+PASS baseline heating is finite and nonnegative
+PASS real ISO executed once for SITE and REFERENCE; fixed point agreed
+PASS real executor zone receipts attached only after R10 verification
+PASS strict R10 demand/delivery closure preserved
+PASS iterated physics does not fabricate H5050 national ownership
+PASS unmatched real ISO cannot masquerade as completed coupling
+PASS nonconvergence residual retained
+PASS yearly fixed point reached after independently reauthored fixture source
+PASS feedback reduces actual hourly terminal residual
+PASS missing complete climate scenario rejected
+PASS invalid iteration ceiling rejected
+PASS attempt to reuse unchanged, non-converged source rejected
+PASS topology-changing source update rejected
+PASS finite iteration cap yields HOLD
+Stage72R11 live ISO: 15/15 PASS
+
+=== R10 physical ISO regression ===
+PASS 8760 heating: W from signed kWh, no pump electricity in ISO sources
+PASS 8784 leap year full axis
+PASS cooling pipe exchange removes zone heat while positive motor heat adds
+PASS DHW draw is not sensible terminal gain
+PASS no actual ISO re-execution evidence
+PASS ISO run with altered terminal delivery must HOLD
+PASS no owner for conditioned heat partition
+PASS untrusted 60/40 split
+PASS missing ISO zone
+PASS incorrect zone count
+PASS replayed hour missing
+PASS all-zero hour is still an ISO zone receipt (no gap)
+R10: 12/12 PASS
+
+=== R10 live ISO regression ===
+PASS fixture resolves
+PASS ISO model contains 8760 source hours
+PASS source ISO thermal delivery nonnegative
+PASS R10 executed and verified entire ISO year
+PASS actual ISO delivery agrees with R9 source plan
+PASS 1W for 8760h gives 8.760kWh zone gain
+PASS real hourly ISO output exposed
+PASS native thermal ledger accepts actual execution
+PASS mismatched dynamic thermal duty rejected
+R10 LIVE ISO: 9/9 PASS
+
+=== R9 circuit regression ===
+PASS 8760h both climates: 2 branches per pump; no circuit electricity posting
+PASS 8784 leap year, exact year for both climates
+PASS cooling thermal source includes pump heat; no phantom heating
+PASS quarter duty yields physical cubic electric reduction
+PASS absence of actual SITE + REFERENCE hourly inputs returns HOLD
+PASS absence of physical topology returns HOLD
+PASS shared pump without independently verified hydraulic mixing
+PASS missing hourly row fails, not interpolated
+PASS duplicate circuit hour fails
+PASS negative independent source heat rejected
+PASS aggregate monthly H505x provenance rejected
+PASS topology mutation between hours rejected
+PASS flow greater than frozen rated design rejected
+PASS wrong hydraulic source pump linkage rejected
+PASS R9 source-side ISO source proof cannot impersonate R10 re-execution
+PASS heating+dhw shared pump and independent cooling pump in same climate years
+PASS ISO fake source without post-pump feedback provenance rejected
+Stage72R9: 17/17 PASS; failures=0
+
+=== R8 hydraulic regression ===
+PASS source-derived SITE/REFERENCE 8760 points, pump shared between Heating and DHW
+PASS 2028 leap-year 8784 exact complete hours for both climates
+PASS quarter-load network pressure reduces quadratically and electricity cubically
+PASS missing hourly thermal source is an explicit HOLD, no manufactured kWh
+PASS missing frozen national expenditure factor blocks instead of inserting default
+PASS missing frozen circuit physics blocks instead of guessing water properties
+PASS thermal pump feedback cannot be ignored
+PASS wrong topology on controls
+PASS invented national factor provenance
+PASS unsupported hourly control cannot be substituted
+PASS zero delta T is invalid
+PASS duplicate physical circuit data
+PASS duplicate physical pump control
+PASS exceeds rated flow
+PASS temperature unknown not converted from arbitrary monthly kWh
+PASS motor heat destination inconsistent with hardware
+PASS absent circuit hourly entry
+PASS duplicate native source hour
+Stage72R8: 18/18 PASS; failures=0
+
+=== R7 hydraulic regression ===
+PASS R7 actual source points -> R3 hydraulic/electric physical operator, SITE and REFERENCE
+PASS mismatched native monthly energy
+PASS monthly H5050 mismatch still rejected by downstream R6
+PASS missing true source does not fabricate 8760 hours
+PASS no genuine physical circuit plan is a HOLD
+PASS single missing hour
+PASS duplicate hour with matching year length
+PASS wrong year
+PASS unknown pump identifier
+PASS wrong climate pairing
+PASS invalid national coefficient provenance
+PASS mutable hourly method evidence
+PASS mutable simulation run
+PASS pump design pressure exceeded
+PASS pump flow exceeded
+PASS rated electrical power exceeded
+PASS hydraulic work cannot be heat only to the zone
+PASS electricity thermal partition conservation
+PASS operating duration is not annualized
+PASS off pump cannot circulate
+PASS NaN in native hydraulic input
+PASS leap year 8784 native operating points per independent climate
+PASS two physical pumps: shared heating/DHW and separate cooling have distinct hourly owners
+Stage72R7 NativeHydraulicProducer: 23/23 PASS; failures=0
+
+=== R6 physical pump regression ===
+PASS source-driven shared pump 8760 x 2: exact native monthly energy and no re-posting
+PASS leap year 8784 source hours per climate, no fabricated native ledger
+PASS no Zone Manager pump roster: explicit blocker
+PASS missing actual two-climate thermal plans is a blocker
+PASS missing actual hour series does NOT generate 8760 from H505x months
+PASS missing original H5050 native pair remains non-posting blocked
+PASS native H5050 identity not independently verified is a blocker
+PASS different H5050 kWh is rejected
+PASS missing one hour blocked
+PASS duplicate hour source blocked
+PASS different calendar year blocked
+PASS incorrect source method provenance blocked
+PASS source run immutable over whole year
+PASS method immutable over year
+PASS two distinct climate sources required
+PASS hourly pump electrical rating enforced
+PASS hourly electric heat split conservation enforced
+PASS hydraulic minimum input enforced
+PASS native hydraulic expenditure factor enforced
+PASS cannot circulate with declared zero active time
+PASS source thermal outputs must match circuits
+PASS frozen evidence must match circulation plans
+PASS explicit duplicate pump cannot be auto-merged
+PASS equipment node identity must be strict
+PASS electrical path is unique per physical device
+PASS cooling/heating shared source must not be guessed
+PASS invalid zone manager pump design values fail
+Stage72R6 NativePumpSource: 27/27 PASS; failures=0
+
+=== Grasshopper mono build ===
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:18.72
+
+=== Grasshopper cold-load ===
+Assembly types discovered: 4148
+MONOLITHIC GHA COLD-LOAD PASS
+Types: 4148
+Source-defined types: 2451
+Source-defined roster SHA-256: 2d32e9c7e5fb726566416d602fe84f4745873cbfabaa7770f5adc3f73e6ac6f1
+Concrete GH components: 135
+External IVANCALC assembly references: 0
+PriorityLoad: Proceed
+
+=== R11 test from clean ZIP ===
+PASS real ISO fixture materialized
+PASS baseline heating is finite and nonnegative
+PASS real ISO executed once for SITE and REFERENCE; fixed point agreed
+PASS real executor zone receipts attached only after R10 verification
+PASS strict R10 demand/delivery closure preserved
+PASS iterated physics does not fabricate H5050 national ownership
+PASS unmatched real ISO cannot masquerade as completed coupling
+PASS nonconvergence residual retained
+PASS yearly fixed point reached after independently reauthored fixture source
+PASS feedback reduces actual hourly terminal residual
+PASS missing complete climate scenario rejected
+PASS invalid iteration ceiling rejected
+PASS attempt to reuse unchanged, non-converged source rejected
+PASS topology-changing source update rejected
+PASS finite iteration cap yields HOLD
+Stage72R11 live ISO: 15/15 PASS
+
+=== Mono clean ZIP build ===
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:20.85
+
+=== Mono clean ZIP cold-load ===
+Assembly types discovered: 4148
+MONOLITHIC GHA COLD-LOAD PASS
+Types: 4148
+Source-defined types: 2451
+Source-defined roster SHA-256: 2d32e9c7e5fb726566416d602fe84f4745873cbfabaa7770f5adc3f73e6ac6f1
+Concrete GH components: 135
+External IVANCALC assembly references: 0
+PriorityLoad: Proceed
+
+Production H5050: HOLD. Actual Windows/Rhino8: NOT RUN. Native circuit recalculator: NOT CONNECTED TO STOCK CALCULATE.

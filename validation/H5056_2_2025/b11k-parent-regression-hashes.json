@@ -1,0 +1,72 @@
+{
+  "default": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "eb21efd45c926635379c21cb657451e7242bfb1c10e67cae204b1d042e643328",
+      "rows": 113
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "2bd2c5b660787e34e8081bf494658af4748856ee09e5c691f334dd15285482e0",
+      "rows": 1356
+    }
+  },
+  "hp-legacy": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "648b11638e306e4d9f8852fbe14f5f907fa1fb7399a2b00705269c7aed3bfc65",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "92ee695322711780af537a9bf88df46dcfe6abd427a4df17960155096c1f539c",
+      "rows": 24
+    }
+  },
+  "hp-monthly": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "21494fa2296073c36d0ae23cf6d7655f654a08aa4128adaba2c3321f4d5dabac",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "97c3f525c3f6cfe6d4bc64d8a62cb1fab2103a96ee379a148d1e529823540098",
+      "rows": 24
+    }
+  },
+  "hp-interval": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "dd81bdb43dc4af8adbefa29ae3368b632f62c2d5fd91b410626150d2b4cefb79",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "710de8eca36a3ba10dbbee5dbd232c9ae54b0a74b95dab8caaeea0691ef5aa99",
+      "rows": 24
+    }
+  },
+  "boiler-legacy": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "85ee29e074f1be83bf9d8b7284877b7a7a73995f4b39dece6dcc38aeeb42b8f2",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "cdddbba9a718300e442088762ad9f9ee3a7b8cd4612d4ce97f7b07192def3dfd",
+      "rows": 24
+    }
+  },
+  "boiler-monthly": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "2a2cf66513714190be5046312f80c740e3b424ea5c873a23a95b854dc8517c1c",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "f5ea9ecf201533f557b7037b8d10aac82a25ea416addc76c60b9341065fbf0e8",
+      "rows": 24
+    }
+  },
+  "boiler-interval": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "1ab1a657c8dd0d39d1e63c5c43c412d4cba239282c03f078bdf9e4b6219f52e0",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "aa15894392c04ff1648c221e1b2f8065e51d7c6c91b04415e168a6ba4346a42e",
+      "rows": 24
+    }
+  }
+}

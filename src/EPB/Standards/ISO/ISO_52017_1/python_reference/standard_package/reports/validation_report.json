@@ -1,0 +1,16 @@
+{
+  "validation_cases": [
+    {
+      "validation_case_id": "VAL-52017-001",
+      "standard_reference": "ISO 52017-1:2017 Clause 7.2",
+      "input_file": null,
+      "calculated_value": null,
+      "reference_value": null,
+      "absolute_error": null,
+      "relative_error": null,
+      "tolerance": null,
+      "pass_fail": "external_reference_required",
+      "comments": "The generic standard refers to BESTEST / ANSI ASHRAE 140 and ISO 52016-1 for relevant adopted validation cases; v1.0 provides an external-reference interface and JSON/CSV adapters, but does not invent BESTEST input data, calculated outputs, reference results or tolerances."
+    }
+  ]
+}

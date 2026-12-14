@@ -1,0 +1,115 @@
+PASS 1: R7F storage template creates ID and complete default values without prompts
+PASS 2: R7F storage templates coexist across services
+PASS 3: R7F tank-in-tank template creates a separate inner DHW inventory
+PASS 4: R7F switching a tank-in-tank to simple buffer removes unreferenced inner inventory
+PASS 5: R7F multi-generator selection persists stable IDs
+PASS 6: R7F unknown generator cannot be inserted by free text
+PASS 7: R7F generator template cannot run as certified hourly physical performance
+PASS 8: R7F generator IDs avoid existing model units
+PASS 9: same building-level registry contains H, C and DHW storage
+PASS 10: registry JSON roundtrip stable physical IDs
+PASS 11: no-storage graph is explicit OFF
+PASS 12: generator link persists
+PASS 13: cooling circuit link persists
+PASS 14: DHW service link persists
+PASS 15: duplicate physical ID rejected
+PASS 16: zero tank volume rejected
+PASS 17: missing heat capacity rejected
+PASS 18: negative UA rejected
+PASS 19: state exceeding temperature limits rejected
+PASS 20: target outside limits rejected
+PASS 21: negative hysteresis rejected
+PASS 22: missing source evidence rejected
+PASS 23: duplicate generator edges rejected
+PASS 24: mismatched heating/cooling service rejected
+PASS 25: unreferenced vapour barrier rejected
+PASS 26: documented condensation protection stored
+PASS 27: HX topology requires valid UA/approach
+PASS 28: HX attributes persist with explicit source
+PASS 29: booster source requires generator ID
+PASS 30: orphaned tank-to-tank connection rejected
+PASS 31: tank-in-tank distinct heating and potable inventories
+PASS 32: tank-in-tank without inner inventory rejected
+PASS 33: inner potable inventory cannot have two owners
+PASS 34: incomplete two-node partition rejected
+PASS 35: two-node research parameters persist, without claiming physical admission
+PASS 36: ice-storage cannot impersonate homogeneous sensible tank
+PASS 37: transactional tank volume editing: 550/550
+PASS 38: original registry preserved after edit: 500/500
+PASS 39: invalid edit leaves previous graph unchanged
+PASS 40: remove unreferenced cooling tank
+PASS 41: cannot delete an inner tank that outer tank references
+PASS 42: removing last tank leaves explicit no-storage mode
+PASS 43: all three storage branches linked to shared reversible HP
+PASS 44: unresolved physical generator edge rejected
+PASS 45: heating-only machine cannot feed chilled-water buffer
+PASS 46: no-loss standby stays constant: 35/35
+PASS 47: no-loss first law: 0/0
+PASS 48: warm tank loses heat to cooler ambient
+PASS 49: warm standby energy balance: -0.0299484684/-0.0299484684
+PASS 50: cooling storage physical step refuses missing vapour-tight evidence
+PASS 51: chilled tank gains heat from warmer ambient
+PASS 52: cold standby energy balance: 0.0159725165/0.0159725165
+PASS 53: hot tank charging at physically hot source: 4/4
+PASS 54: heating charge adds stored energy: 4/4
+PASS 55: hot tank useful heat discharge: 4/4
+PASS 56: heating discharge depletes tank: -4/-4
+PASS 57: cold tank charging removes sensible heat: 2/2
+PASS 58: cold charge decreases stored sensible energy: -2/-2
+PASS 59: cold tank serves thermal cooling load: 2/2
+PASS 60: cold discharge increases stored sensible energy: 2/2
+PASS 61: chiller-tank first-law residual: 0/0
+PASS 62: cold delivery first-law residual: 0/0
+PASS 63: source below tank cannot heat tank: 0/0
+PASS 64: source above tank cannot charge cooling store: 0/0
+PASS 65: maximum charge kW applied over duration: 1/1
+PASS 66: unmet demand not hidden by oversized heat storage: 5/5
+PASS 67: below target-minus-hysteresis triggers heating charge
+PASS 68: heating charge stops when at target
+PASS 69: cooling charge starts above cold target plus hysteresis
+PASS 70: tank-in-tank not silently simulated as one water inventory
+PASS 71: unqualified stratification fails closed
+PASS 72: indirect HX does not assume ideal full exchange
+PASS 73: four-port hydraulic mixing is not replaced with ideal direct flow
+PASS 74: booster heat extraction requires explicit intermediate-circuit coupling
+PASS 75: shared generator thermal budget allocated exactly once: 5/5
+PASS 76: no over-allocation to second storage: 0/0
+PASS 77: DHW first charges 3 kWh: 3/3
+PASS 78: heating buffer only receives remaining 2 kWh: 2/2
+PASS 79: fleet energy closure under shared generator: 0/0
+PASS 80: storage state missing fails closed
+PASS 81: orphaned demand ID fails closed
+PASS 82: same storage demand cannot be counted twice
+PASS 83: 8760-hour deterministic conservation: 0/0
+R7E STORAGE RESEARCH TESTS: 83/83 PASS
+PASS 84: coupled: only direct 2 kWh counted as zone delivered: 2/2
+PASS 85: coupled: 3 kWh placed into tank once: 3/3
+PASS 86: coupled: separate direct sink ledger: 2/2
+PASS 87: coupled: generator produces direct plus charge: 5/5
+PASS 88: coupled: HP electricity counted only once: 1.25/1.25
+PASS 89: coupled: no phantom heat or unassigned output: 0/0
+PASS 90: coupled: tank energy conservation: -0/0
+PASS 91: coupled: 3 kWh from tank + 2 kWh direct: 5/5
+PASS 92: coupled: generator only supplies residual demand: 2/2
+PASS 93: coupled: reduced compressor electricity: 0.5/0.5
+PASS 94: coupled: physical storage draw counted once: 3/3
+PASS 95: shared H/DHW HP: delivered heating correctly assigned: 2/2
+PASS 96: shared H/DHW HP: DHW direct output assigned: 1/1
+PASS 97: shared H/DHW HP: charges two tanks from one plant: 5/5
+PASS 98: shared H/DHW HP: direct split is independent of tank charging: 3/3
+PASS 99: shared H/DHW HP: 8 kWh output at COP 4 uses 2 kWh electricity: 2/2
+PASS 100: shared H/DHW HP: conservation closure: 0/0
+PASS 101: coupled cooling: thermal room load served by direct delivery: 2/2
+PASS 102: coupled cooling: cold storage charged separately: 3/3
+PASS 103: coupled cooling: charged cooling decreases stored sensible heat: -3/-3
+PASS 104: coupled cooling: EER 4 electricity once: 1.25/1.25
+PASS 105: coupled cooling: generator output fully allocated: 0/0
+PASS 106: cooling charging temperature infeasible -> no fake cooling
+PASS 107: heating storage charging cannot override unavailable generation temperature
+PASS 108: duplicate service/storage request rejected
+PASS 109: storage discharge exceeding zone load rejected
+PASS 110: unequal HP staging meets end use directly: 25/25
+PASS 111: unequal HP staging stores 4 kWh in shared buffer: 4/4
+PASS 112: staged HP total equals direct + stored heat: 29/29
+PASS 113: staged HP source-exact research allocation: 0/0
+R7E FULL RESEARCH TESTS: 113/113 PASS

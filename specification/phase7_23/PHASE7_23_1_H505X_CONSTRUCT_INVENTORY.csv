@@ -1,0 +1,28 @@
+provider,source_construct,canonical_target,status,phase_7_23_1_rule
+H5056,H5056HeatingDhwDefinition,EawTechnicalSystemModel bootstrap input,BOOTSTRAPPED,Zone-scoped legacy definition is decomposed; no shared plant identity is invented
+H5056,H5056HeatingEmissionInput,EawEmissionSystem,BOOTSTRAPPED,Emitter/control source retained in technology/source note
+H5056,H5056SurfaceHeatingEnvelopeAssociation,EawEmissionSystem future detail,DEFERRED_DETAIL,Envelope association remains provider detail until EN15316-2 enrichment
+H5056,H5056HeatingDistributionInput,EawDistributionCircuit,BOOTSTRAPPED,Supply/return temperatures and hydronic medium retained
+H5056,H5056HeatingDistributionAuthoringDefinition,EawDistributionCircuit,BOOTSTRAPPED,Applied before canonical circuit materialization
+H5056,H5056HeatingGenerationInput,EawGeneratorUnit future evidence,PARTIAL,Physical generator identity/ports bootstrap now; detailed loss equations remain provider-owned
+H5056,H5056GeneratorClassification,EawGeneratorUnit,BOOTSTRAPPED,Technology/carrier/nominal power retained where declared
+H5056,H5056StorageTopologyDescriptor,EawStorageUnit,BOOTSTRAPPED,Independent storage node; unresolved routing is fail-visible
+H5056,H5056SystemOverrides,EawGeneratorCapability / EawDispatchConstraint,PARTIAL,Nominal power and bivalence temperature mapped; equation-specific overrides remain provider detail
+H5056,H5056HeatingDhwPreset,bootstrap evidence only,RETAINED_PROVIDER,Presets do not become canonical technology IDs
+H5056,H5056SystemFeature,service/capability evidence,PARTIAL,Used to derive services but remains provider metadata
+H5056,H5056EnergyCarrier,EawEnergyPort.CarrierId,BOOTSTRAPPED,Mapped to extensible carrier ID + energy domain
+H5056,H5056GeneratorKind,EawGeneratorUnit.TechnologyId,BOOTSTRAPPED,Provider-neutral generator object; detailed subtype deferred
+H5057,H5057RltDefinition,EawDistributionCircuit,BOOTSTRAPPED,RLT becomes air circuit; zone membership is not guessed
+H5057,H5057AirHeatingDefinition,air-side transfer/emission future seam,DEFERRED_DETAIL,Needs explicit coil/terminal ownership before canonical connection
+H5057,H5057HumidifierDefinition,future transfer/process node,DEFERRED_DETAIL,Not forced into generator/emission in bootstrap
+H5057,H5057FrostProtectionDefinition,future air-process/auxiliary detail,DEFERRED_DETAIL,Retained in H5057 provider
+H5057,H5057HeatRecoveryKind,future transfer unit,DEFERRED_DETAIL,Heat recovery is not primary generation
+H5058,H5058CoolingDefinition,EawTechnicalSystemModel bootstrap input,BOOTSTRAPPED,Static/RLT topology decomposed
+H5058,H5058StaticCoolingSystemKind,EawEmissionSystem + EawDistributionCircuit,BOOTSTRAPPED,Hydronic vs direct-expansion topology retained
+H5058,H5058RltCoolingMediumKind,EawDistributionCircuit future source-side coil seam,PARTIAL,RLT air circuit retained; coil transfer remains explicit seam
+H5058,H5058GeneratorMachineDefinition,EawGeneratorUnit,BOOTSTRAPPED,Each physical machine retained as independent unit
+H5058,H5058PumpCircuitDefinition,detailed distribution submodel,DEFERRED_DETAIL,Reserved for EN15316-3/H5058 adapter enrichment
+H5058,H5058HeatRejectionKind,future rejection/transfer node,DEFERRED_DETAIL,Not collapsed into generator identity
+H5058,H5058PartLoadControlKind,generator performance/dispatch evidence,DEFERRED_DETAIL,Method-specific part-load logic stays provider-owned
+H5058,H5058CoolingTopology,EawEmissionSystem branches + circuits,BOOTSTRAPPED,RLT/static branches remain distinct
+H5058,H5058CoolingSystemKind,EawGeneratorUnit.TechnologyId + topology evidence,BOOTSTRAPPED,Does not become one flat canonical system preset

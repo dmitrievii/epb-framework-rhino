@@ -1,0 +1,53 @@
+{
+  "stage": "7.2R9",
+  "release_type": "partial_full_source",
+  "date": "2026-11-01",
+  "base_stage": "7.2R8",
+  "base_sha256": "205d769b2048acb93c7e2b3ce55b21dd79b43ae56c2bc053055985edd7ae1fac",
+  "normative_strategy": "one combined EN15316 + OENORM H505x physical execution; no competing engines",
+  "production_h5050_closure": "HOLD",
+  "implemented": [
+    "native hourly circuit source contract for SITE/REFERENCE",
+    "physical header mixing, thermal source balance and pump heat feedback",
+    "R9->R8->R7->R6->R4/R5 automatic conditional orchestration",
+    "Zone Manager routing edit/serialization/fingerprint",
+    "non-posting H5050 and independent ISO gates"
+  ],
+  "not_implemented": [
+    "automatic full production hourly source-year generator across all heating/DHW/cooling circuits",
+    "ISO52016 dynamic temperature feedback rerun",
+    "full independent H5050 native source-device identity for all auxiliaries",
+    "full source/storage/generator energy dispatch coupling",
+    "native Windows/Rhino8 test"
+  ],
+  "tests": {
+    "R9": "17/17 PASS",
+    "R8": "18/18 PASS",
+    "R7": "23/23 PASS",
+    "R6": "27/27 PASS",
+    "R5": "33/33 PASS",
+    "R4": "21/21 PASS",
+    "R3": "1357/1357 PASS",
+    "R2": "398/398 PASS",
+    "SharedThermal": "22/22 PASS",
+    "Stage7Integrated": "26/26 PASS",
+    "EN15316_3": "28/28 PASS",
+    "H5057_H5058": "105/105 PASS",
+    "EN15316_5_Stage6C9": "31/31 PASS",
+    "Orchestration_dotnet8": "0 errors 0 warnings",
+    "GH_stub_monolith": "0 errors 0 warnings",
+    "GH_stub_cold_load": "135 components 2439 source-defined types 0 external IVANCALC DLL",
+    "WindowsRhino8": "NOT RUN"
+  },
+  "source_type_inventory_sha256": "42454a8e9031ac350ba53fd57de1285ee6c8850083d1b517811010af1879a83f",
+  "root_bat_files": [
+    "build.bat",
+    "install.bat"
+  ],
+  "included_file_count": 3155,
+  "inventory_excludes": [
+    "docs/STAGE72R9_RELEASE_MANIFEST.json",
+    "docs/STAGE72R9_SOURCE_SHA256.txt"
+  ],
+  "clean_zip_validation": "PASS: R9 tests, monolithic strict-stub build, GH cold-load from clean archive"
+}

@@ -1,0 +1,110 @@
+{
+  "case_id": "minimal_surface_air_transient_conduction_builder_case",
+  "model": "surface_air_transient_conduction_builder_demo",
+  "status": "completed_surface_air_transient_conduction_builder_demo",
+  "outputs": {
+    "conduction_operators": {
+      "1": {
+        "surface_heat_flux_coefficient_w_m2k": -10.00000694443962,
+        "surface_known_heat_flux_w_m2": 200.00013888879243,
+        "node_temperature_response_to_internal_surface": [
+          0.49999965277801894
+        ],
+        "node_temperature_known_part_c": [
+          10.000006944439622
+        ],
+        "cell_thicknesses_m": [
+          0.1
+        ],
+        "interface_conductances_w_m2k": [
+          20.0,
+          20.0
+        ],
+        "storage_coefficients_w_m2k": [
+          2.777777777777778e-05
+        ],
+        "source_heat_fluxes_w_m2": [
+          0.0
+        ],
+        "notes": "One-cell demonstration construction with equal previous and boundary temperatures for a 20 °C equilibrium check."
+      }
+    },
+    "modified_surface_inputs": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -10.00000694443962,
+        "known_heat_flux_to_surface_w_m2": 200.00013888879243,
+        "source_note": "Internal surface row with convection plus derived transient conduction.; Transient conduction operator from Formulae (11)-(12) added to Formula (4) row."
+      }
+    ],
+    "system": {
+      "number_of_internal_surfaces": 1,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          -7.000006944439621,
+          -3.0
+        ],
+        [
+          30.0,
+          -30.0
+        ]
+      ],
+      "known_terms": [
+        -200.00013888879243,
+        -0.0
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Internal surface row with convection plus derived transient conduction.; Transient conduction operator from Formulae (11)-(12) added to Formula (4) row.",
+        "No non-surface air term is supplied in this equilibrium demonstration."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "transient_conduction_notes": [
+      "Transient conduction operators use a backward-Euler one-dimensional finite-volume numerical choice.",
+      "Other non-conduction surface terms and all non-surface air terms remain explicit inputs."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      20.000000000000004,
+      20.000000000000004
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 20.000000000000004,
+      "theta_int_a_c": 20.000000000000004
+    },
+    "residuals": [
+      0.0,
+      0.0
+    ],
+    "max_abs_residual": 0.0,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_transient_conduction_builder_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_transient_conduction_builder_case_outputs.json"
+  }
+}

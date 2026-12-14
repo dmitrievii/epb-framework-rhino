@@ -1,0 +1,156 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_3_EQ40_MATRIX_ASSEMBLY_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.50_hourly_solver_element_inside_node_row_coefficients_clause_6_5_6_3",
+  "clause": "6.5.6.3.4",
+  "equation": "40",
+  "zone_id": "ZT1",
+  "element_id": "opaque_wall_south",
+  "node_number": 3,
+  "state_vector_length": 8,
+  "inside_node_indices": {
+    "element_id": "opaque_wall_south",
+    "node_number": 3,
+    "previous_node_number": 2,
+    "next_node_number": 4,
+    "current_index": 4,
+    "previous_index": 3,
+    "next_index": 5,
+    "selection_rule": "explicit inside node pli = 2, ..., pln - 1 selected for Equation (40)"
+  },
+  "matrix_row_spec": {
+    "row_id": "element_inside_node_opaque_wall_south_node_3_eq40",
+    "row_index": 4,
+    "equation_reference": "40",
+    "row_kind": "element_internal_node",
+    "coefficient_by_index": {
+      "3": -1.5,
+      "4": 6.0,
+      "5": -2.5
+    },
+    "rhs_value": 38.0,
+    "notes": "Equation (40) inside construction-node row coefficients derived per unit area from explicit node capacity, time step, and neighbouring-node conductances, then mapped to the Equation (37) state-vector layout."
+  },
+  "inserted_row_count": 1,
+  "missing_row_indices": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+  ],
+  "validation": {
+    "valid": true,
+    "matrix_size": 8,
+    "inserted_row_count": 1,
+    "missing_row_indices": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7
+    ],
+    "complete_square_system_rows_inserted": false,
+    "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+    "errors": []
+  },
+  "residual_w_m2": -1.0,
+  "release_gate": "equation_40_inside_node_row_coefficients_only_no_equations_41_42_no_hourly_solution_no_clause_7_2_verification",
+  "matrix_a": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -1.5,
+      6.0,
+      -2.5,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "vector_b": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    38.0,
+    0.0,
+    0.0,
+    0.0
+  ]
+}

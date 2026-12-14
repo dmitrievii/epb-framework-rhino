@@ -1,0 +1,15 @@
+{
+  "Properties": {
+    "TargetFramework": "net8.0-windows",
+    "TargetExt": ".gha",
+    "AssemblyName": "IVANCALC.Eaw.Grasshopper",
+    "Version": "0.7.23-alpha.44",
+    "AssemblyVersion": "0.6.0.0",
+    "FileVersion": "0.7.23.44",
+    "InformationalVersion": "0.7.23-alpha.44",
+    "DistributionGhaName": "IVANCALC.Eaw-0.7.23-alpha.44-rhino8-net8.gha",
+    "RhinoSdkPackageVersion": "8.33.26188.13001",
+    "OutputPath": "bin/build-perf/native-audit/Release/net8.0-windows/",
+    "IntermediateOutputPath": "obj/build-perf/native-audit/Release/net8.0-windows/"
+  }
+}

@@ -1,0 +1,7 @@
+WP05R6 source setup: zones=2 steps=9504 init=744
+WP05 R7 accepted native lighting annual electricity=1174.5 kWh; independent hour sum PASS; missing hour HOLD; no H5059/H5050 posting
+WP05R6 REAL NATIVE CONTROLS PASS: total=9504; light full-on=2556; off=6948; blind closed=1584; blind open=7920
+WP05R6 REAL ISO7730/J2 TWO-ZONE PASS: annual=8760, preparatory=744; one accepted joint thermal+water+CO2+fan state per hour; fan electric=142.88311285913358 kWh
+WP05 R7 FULL STAGE-C M2 PASS: 8760+744 h, joint 2-zone ISO52016/7730/J2/simple shade/lux, physical light kWh=1435.5; national H5050 CLOSED=false
+WP05R6 PASS: rejected missing J2 real source
+ANNUAL_EXIT=0

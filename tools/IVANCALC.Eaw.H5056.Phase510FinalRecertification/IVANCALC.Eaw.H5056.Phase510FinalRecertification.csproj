@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/IVANCALC.Eaw.Orchestration/IVANCALC.Eaw.Orchestration.csproj" />
+    <ProjectReference Include="../../src/IVANCALC.Eaw.Serialization/IVANCALC.Eaw.Serialization.csproj" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../SharedValidation/H5056FixtureEquipment.cs" Link="H5056FixtureEquipment.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../SharedValidation/B12EReferenceEquipmentPlan.cs" Link="B12EReferenceEquipmentPlan.cs" /></ItemGroup>
+</Project>

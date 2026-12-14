@@ -1,0 +1,34 @@
+{
+  "audit_id": "ISO52016_DATA_7_2_VERIFICATION_RUNNER_CHECK_METADATA",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.63_hourly_method_verification_runner_clause_7_2_check",
+  "clause": "7.2",
+  "scope": "Runner check layer that compares supplied hourly-method solver outputs to digitized Clause 7.2 reference outputs.",
+  "required_case_identifiers": ["600", "640", "900", "940", "600FF", "900FF"],
+  "required_reference_tables": ["28", "29", "30", "31", "32", "33", "34"],
+  "input_reference_tables": ["23", "24", "25", "26", "27"],
+  "supported_metric_ids": [
+    "annual_heating_need_kwh",
+    "annual_cooling_need_kwh",
+    "monthly_heating_need_kwh",
+    "monthly_cooling_need_kwh",
+    "annual_average_operative_temperature_c",
+    "monthly_average_operative_temperature_c",
+    "heating_peak_kwh",
+    "cooling_peak_kwh",
+    "free_float_max_operative_temperature_c",
+    "free_float_min_operative_temperature_c",
+    "free_float_average_operative_temperature_c",
+    "january_4_hourly_signed_load_w",
+    "january_4_hourly_operative_temperature_c"
+  ],
+  "release_gates": [
+    "complete hourly input data for all six Clause 7.2 cases",
+    "end-to-end execution by the package hourly solver",
+    "all required Tables 28-34 metrics compared",
+    "explicit project tolerance policy",
+    "all supplied comparisons pass"
+  ],
+  "status": "runner_check_metadata_ready_not_final_verification"
+}

@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys
+R=Path(__file__).resolve().parents[1]
+checks=[]
+def t(p): return (R/p).read_text(encoding='utf-8')
+def ck(name,cond):
+    checks.append((name,bool(cond))); print(('PASS ' if cond else 'FAIL ')+name)
+cs=t('src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj')
+sysc=t('src/IVANCALC.Eaw.Grasshopper/Components/Systems/SystemsComponent.cs')
+mat=t('src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs')
+zone=t('src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs')
+phys=t('src/IVANCALC.Eaw.Grasshopper/Components/Building/BuildingPhysicalComponents.cs')
+stg=t('src/IVANCALC.Eaw.Grasshopper/Components/Envelope/EnvelopeAssignmentComponents.cs')
+calc=t('src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs')
+ck('alpha35 version','<Version>0.7.22-alpha.35</Version>' in cs and '<FileVersion>0.7.22.35</FileVersion>' in cs)
+ck('alpha35 identity','0.7.22-alpha.35-phase7.22-nonres-lighting-qa-system-defaults+AT2025+SIA2024' in cs)
+ck('default heating selector','V("District heating", "DISTRICT_HEATING", true)' in sysc)
+ck('default cooling selector','V("Water-cooled central compression", "WATER_COOLED_CENTRAL_COMPRESSION", true)' in sysc)
+ck('default ventilation selector','V("Natural ventilation", "NATURAL", true)' in sysc)
+ck('default DHW selector','V("Shared heating generator", "SHARED_HEATING_GENERATOR", true)' in sysc)
+ck('unconnected system defaults',all(x in sysc for x in ['"DISTRICT_HEATING", null, null, "UNCONNECTED_DEFAULT_PRESET"','"WATER_COOLED_CENTRAL_COMPRESSION", null, null, "UNCONNECTED_DEFAULT_PRESET"','"NATURAL", null, null, "UNCONNECTED_DEFAULT_PRESET"','"SHARED_HEATING_GENERATOR", null, null, "UNCONNECTED_DEFAULT_PRESET"']))
+ck('nonres lighting auto materializer','ResolveLighting(authored, zones, diagnostics)' in mat and 'UsageProfileGroup.NonResidential' in mat and 'BuildDefaultLighting(zone)' in mat)
+ck('nonres H5059 provenance','EAW-STAGED-RESOLVE-110' in mat and 'GrasshopperStageD/Systems/H5059_LED_DEFAULT' in mat)
+ck('explicit lighting remains authoritative','authoredZoneIds' in zone and 'baseResolved.Systems.Lighting' in zone)
+ck('CALC-005 remains fail closed','EAW-GH-CALC-005' in calc and 'requires an H 5059 lighting definition' in calc)
+ck('QA preview default false','ScheduleBooleanToggle(d,this,14,"QA Preview",false)' in phys and 'EawDataAccess.Boolean(da,14,false)' in phys)
+ck('window QA fill outward','outwardOffset' in phys and 'Transform.Translation(normal*outwardOffset)' in phys)
+ck('window QA label separated','row.Opening' in phys and 'plane.Origin+=plane.YAxis' in phys)
+ck('compact U labels','U = {u:0.###}' in phys and '[OVERRIDE]' in phys)
+ck('native alpha34 CS1628 hotfix retained','var frameOrigin=origin;var frameX=xAxis;var frameY=yAxis;' in stg)
+passed=sum(v for _,v in checks)
+print(f'PHASE 7.22 NONRES LIGHTING / QA / SYSTEM DEFAULTS ALPHA35 STATIC GATE: {passed}/{len(checks)} PASS')
+sys.exit(0 if passed==len(checks) else 1)

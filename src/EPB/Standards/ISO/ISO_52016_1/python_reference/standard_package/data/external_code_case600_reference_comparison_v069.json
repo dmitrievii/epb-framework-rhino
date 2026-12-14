@@ -1,0 +1,215 @@
+{
+  "package_version": "v0.69_external_code_case600_reference_table_comparison_and_tolerance_draft",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_identifier": "600",
+  "status": "screening_comparison_and_tolerance_draft_created_no_final_clause72_validation_claim",
+  "validation_order": [
+    "external_code_first",
+    "reference_table_scalar_screening",
+    "draft_tolerance_policy",
+    "official_input_mapping_before_final_validation",
+    "excel_macro_workbooks_after_code_adapter"
+  ],
+  "default_summary_snapshot": {
+    "package_version": "v0.69_external_code_case600_reference_table_comparison_and_tolerance_draft",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "case_identifier": "600",
+    "status": "screening_comparison_only_input_basis_not_compatible",
+    "metadata_status": "metadata_file_not_yet_written_runtime_fallback",
+    "comparison": {
+      "audit_id": "ISO52016_PROC_7_2_CASE600_EXTERNAL_REFERENCE_COMPARISON",
+      "package_version": "v0.69_external_code_case600_reference_table_comparison_and_tolerance_draft",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "case_identifier": "600",
+      "status": "screening_comparison_only_input_basis_not_compatible",
+      "input_basis_compatible_with_reference_tables": false,
+      "normalized_external_metrics": {
+        "case_identifier": "600",
+        "status": "normalized_to_available_reference_metric_subset",
+        "available_metrics": {
+          "annual_heating_need_kwh": 3591.6145964686657,
+          "annual_cooling_need_kwh": 2322.9682706783524
+        },
+        "missing_required_for_full_clause72_case600": [
+          "monthly_heating_need_kwh[1..12]",
+          "monthly_cooling_need_kwh[1..12]",
+          "annual_average_operative_temperature_c",
+          "monthly_average_operative_temperature_c[1..12]",
+          "heating_peak_kwh",
+          "cooling_peak_kwh",
+          "january_4_hourly_signed_load_w[1..24]"
+        ],
+        "input_basis_compatible_with_reference_tables": false,
+        "input_basis": "v0.68_deterministic_adapter_candidate_not_official_drycold"
+      },
+      "tolerance_policy": {
+        "policy_id": "clause72_tolerance_policy_draft_v0_69",
+        "approval_status": "draft_not_approved_for_final_validation",
+        "final_validation_use_allowed": false,
+        "rules": {
+          "annual_energy_need_kwh": {
+            "absolute_tolerance_kwh": 50.0,
+            "relative_tolerance_percent": 1.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "monthly_energy_need_kwh": {
+            "absolute_tolerance_kwh": 10.0,
+            "relative_tolerance_percent": 2.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "peak_load_kwh": {
+            "absolute_tolerance_kwh": 0.05,
+            "relative_tolerance_percent": 2.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "hourly_load_w": {
+            "absolute_tolerance_w": 25.0,
+            "relative_tolerance_percent": 2.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "annual_or_monthly_temperature_c": {
+            "absolute_tolerance_k": 0.2,
+            "relative_tolerance_percent": 0.0,
+            "use_larger_of_absolute_or_relative": false
+          },
+          "hourly_temperature_c": {
+            "absolute_tolerance_k": 0.3,
+            "relative_tolerance_percent": 0.0,
+            "use_larger_of_absolute_or_relative": false
+          }
+        },
+        "decision_rules": [
+          "If input_basis_compatible is False, scalar rows are screening_only and pass/fail is not_applicable.",
+          "If the selected reference metric is missing from the external result, the row is not_available.",
+          "If input_basis_compatible is True, a row passes only if the absolute error magnitude is less than or equal to the effective tolerance.",
+          "The effective tolerance is the larger of the absolute tolerance and the relative tolerance where use_larger_of_absolute_or_relative is True."
+        ],
+        "release_blockers_before_final_use": [
+          "replace deterministic v0.68 weather/solar data with official Clause 7.2/BESTEST DRYCOLD input",
+          "validate that package solver, external Code.txt, and Excel macro workbook use exactly the same neutral input case",
+          "approve tolerances separately for annual, monthly, peak, hourly load, and temperature metrics",
+          "extend comparisons to cases 640, 900, 940, 600FF, and 900FF"
+        ]
+      },
+      "comparison_rows": [
+        {
+          "case_identifier": "600",
+          "metric_id": "annual_heating_need_kwh",
+          "metric_class": "annual_energy_need_kwh",
+          "calculated_value": 3591.6145964686657,
+          "reference_value": 5133.0,
+          "absolute_error": -1541.3854035313343,
+          "absolute_error_magnitude": 1541.3854035313343,
+          "relative_error_percent": -30.02893831153973,
+          "effective_tolerance": 51.33,
+          "tolerance_rule": {
+            "absolute_tolerance_kwh": 50.0,
+            "relative_tolerance_percent": 1.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "within_draft_tolerance_if_basis_compatible": false,
+          "input_basis_compatible": false,
+          "pass_fail": "not_applicable_screening_only",
+          "classification": "screening_delta_input_mapping_not_yet_comparable"
+        },
+        {
+          "case_identifier": "600",
+          "metric_id": "annual_cooling_need_kwh",
+          "metric_class": "annual_energy_need_kwh",
+          "calculated_value": 2322.9682706783524,
+          "reference_value": 7503.0,
+          "absolute_error": -5180.031729321648,
+          "absolute_error_magnitude": 5180.031729321648,
+          "relative_error_percent": -69.03947393471475,
+          "effective_tolerance": 75.03,
+          "tolerance_rule": {
+            "absolute_tolerance_kwh": 50.0,
+            "relative_tolerance_percent": 1.0,
+            "use_larger_of_absolute_or_relative": true
+          },
+          "within_draft_tolerance_if_basis_compatible": false,
+          "input_basis_compatible": false,
+          "pass_fail": "not_applicable_screening_only",
+          "classification": "screening_delta_input_mapping_not_yet_comparable"
+        }
+      ],
+      "missing_rows_for_full_case600": [
+        {
+          "metric_id": "monthly_heating_need_kwh[1..12]",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "monthly_cooling_need_kwh[1..12]",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "annual_average_operative_temperature_c",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "monthly_average_operative_temperature_c[1..12]",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "heating_peak_kwh",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "cooling_peak_kwh",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        },
+        {
+          "metric_id": "january_4_hourly_signed_load_w[1..24]",
+          "status": "not_available_from_v0_68_recorded_external_code_result"
+        }
+      ],
+      "all_available_rows_pass_draft_tolerance": false,
+      "verification_passed": false,
+      "final_clause_7_2_validation_claimed": false,
+      "release_blockers": [
+        "official DRYCOLD/BESTEST hourly weather and element-indexed solar input not yet used in the external-code run",
+        "monthly, peak, hourly January 4, and operative-temperature outputs are not yet extracted from Code.txt",
+        "draft tolerance policy is not approved for final validation",
+        "cases 640, 900, 940, 600FF, and 900FF are not yet compared",
+        "Excel macro workbook outputs are not yet executed/extracted"
+      ]
+    },
+    "headline_deltas": [
+      {
+        "metric_id": "annual_heating_need_kwh",
+        "calculated_value": 3591.6145964686657,
+        "reference_value": 5133.0,
+        "absolute_error_magnitude": 1541.3854035313343,
+        "relative_error_percent": -30.02893831153973,
+        "pass_fail": "not_applicable_screening_only"
+      },
+      {
+        "metric_id": "annual_cooling_need_kwh",
+        "calculated_value": 2322.9682706783524,
+        "reference_value": 7503.0,
+        "absolute_error_magnitude": 5180.031729321648,
+        "relative_error_percent": -69.03947393471475,
+        "pass_fail": "not_applicable_screening_only"
+      }
+    ],
+    "claim_status": {
+      "screening_comparison_created": true,
+      "tolerance_policy_drafted": true,
+      "case600_validation_claim_allowed": false,
+      "full_clause_7_2_validation_claim_allowed": false,
+      "legal_certification": false
+    },
+    "next_step": "v0.70_external_code_case600_official_input_extraction_or_excel_macro_case600_output_details"
+  },
+  "claims": {
+    "screening_comparison_created": true,
+    "tolerance_policy_drafted": true,
+    "case600_validation_claim_allowed": false,
+    "full_clause_7_2_validation_claim_allowed": false,
+    "legal_certification": false
+  },
+  "next_step": "v0.70_external_code_case600_official_input_extraction_or_excel_macro_case600_output_details"
+}

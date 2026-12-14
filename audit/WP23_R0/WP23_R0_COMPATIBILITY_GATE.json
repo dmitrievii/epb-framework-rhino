@@ -1,0 +1,7 @@
+{
+  "verdict": "STATIC_COMPATIBILITY_GATE_PASS",
+  "findings_count": 0,
+  "findings": [],
+  "requires_native_rhino_test": true,
+  "note": "A static PASS does not establish saved .gh binary compatibility, behavior, physical-energy equivalence or ABI identity."
+}

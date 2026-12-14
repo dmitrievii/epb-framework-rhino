@@ -1,0 +1,7 @@
+{
+  "case_id": "TR-VALIDATION-REPLAY-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "companion_tr_validation_replay",
+  "inputs": {}
+}

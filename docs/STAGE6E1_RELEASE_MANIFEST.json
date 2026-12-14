@@ -1,0 +1,42 @@
+{
+  "stage": "6E1",
+  "baseline": "IVANCALC_Eaw_EPB_EN15316_4_4_STAGE6D3_CHP_STORAGE_H5056_H5050_FULL_SOURCE.zip",
+  "primary_standard": "BS EN 15316-4-5:2017",
+  "python_reference": "BS_EN_15316_4_5_2017_v1.0_final_audit_validated.zip: discovered in library; raw materialization blocked",
+  "capability": "Frozen District Energy Contract + normative inventories; no numerical indicator execution and no H505x posting",
+  "equation_status": {
+    "1": "not_yet_implemented",
+    "2": "not_yet_implemented",
+    "3": "not_yet_implemented",
+    "4": "not_yet_implemented",
+    "5": "not_yet_implemented",
+    "6": "not_yet_implemented",
+    "7": "not_yet_implemented",
+    "8": "not_yet_implemented",
+    "9": "not_yet_implemented",
+    "10": "not_yet_implemented",
+    "11": "not_yet_implemented",
+    "12": "not_yet_implemented",
+    "13": "not_yet_implemented",
+    "14": "not_yet_implemented",
+    "15": "not_yet_implemented",
+    "16": "not_yet_implemented",
+    "17": "not_yet_implemented",
+    "18": "not_yet_implemented",
+    "19": "not_yet_implemented",
+    "20": "not_yet_implemented",
+    "21": "not_yet_implemented",
+    "22": "not_yet_implemented"
+  },
+  "files": [
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part45FrozenDistrictEnergyContract.cs",
+    "tests/IVANCALC.Epb.EN15316Part45Stage6E1.Tests",
+    "audit_inventory/en15316_4_5",
+    "docs/EN15316_4_5_STAGE6E1_NORMATIVE_AUDIT_AND_FROZEN_DISTRICT_CONTRACT.md"
+  ],
+  "uncertainties": [
+    "Python ZIP content inaccessible",
+    "no numeric parity",
+    "no Rhino native run"
+  ]
+}

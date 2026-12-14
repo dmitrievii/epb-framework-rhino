@@ -1,0 +1,121 @@
+{
+  "case_id": "minimal_surface_air_internal_longwave_radiosity_builder_case",
+  "model": "surface_air_internal_longwave_radiosity_builder_demo",
+  "status": "completed_surface_air_internal_longwave_radiosity_builder_demo",
+  "outputs": {
+    "longwave_linearization": {
+      "reference_surface_temperatures_c": [
+        20.0,
+        20.0
+      ],
+      "reference_radiosities_w_m2": [
+        418.7382685853159,
+        418.7382685853159
+      ],
+      "reference_longwave_fluxes_w_m2": [
+        0.0,
+        0.0
+      ],
+      "coefficient_matrix_w_m2k": [
+        [
+          -5.713638322842448,
+          5.713638322842448
+        ],
+        [
+          5.713638322842448,
+          -5.713638322842448
+        ]
+      ],
+      "known_flux_terms_w_m2": [
+        0.0,
+        0.0
+      ],
+      "notes": [
+        "Formula (30) radiosities are solved at explicit reference surface temperatures.",
+        "Formula (29) fluxes are tangent-linearized into full surface-to-surface coefficients for Formula (10).",
+        "The linearization reproduces the reference long-wave flux exactly at the reference temperatures."
+      ]
+    },
+    "system": {
+      "number_of_internal_surfaces": 2,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_is_2_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          -3.7136383228424483,
+          5.713638322842448,
+          -3.0
+        ],
+        [
+          5.713638322842448,
+          -3.7136383228424483,
+          -3.0
+        ],
+        [
+          30.0,
+          30.0,
+          -60.0
+        ]
+      ],
+      "known_terms": [
+        -20.0,
+        -20.0,
+        -0.0
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13), Formula (29) and Formula (30)",
+        "Formula (4) with Formula (13), Formula (29) and Formula (30)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Prescribed non-long-wave conductance term equivalent to 1 W/(m2 K) to a 20 degC boundary.",
+        "Second surface with identical non-long-wave boundary term for a stable reference solution.",
+        "No additional known air heat-flow terms in this minimal v0.12 case."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows include Formula (13) convection plus linearized Formulae (29)-(30) internal long-wave coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "The radiosity operator is tangent-linear at the explicitly supplied reference surface temperatures."
+    ],
+    "internal_longwave_notes": [
+      "Internal long-wave exchange is no longer a manually supplied known surface flux in this builder.",
+      "View factors and long-wave properties remain explicit inputs from geometry/surface-property preprocessing."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_is_2_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      20.0,
+      20.0,
+      20.0
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 20.0,
+      "theta_is_2_c": 20.0,
+      "theta_int_a_c": 20.0
+    },
+    "residuals": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_abs_residual": 0.0,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_internal_longwave_radiosity_builder_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_internal_longwave_radiosity_builder_case_outputs.json"
+  }
+}

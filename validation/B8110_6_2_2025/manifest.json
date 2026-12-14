@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "standard": "ÖNORM B 8110-6-2:2025-10",
+  "fixtureCount": 8,
+  "caseIds": [
+    "B8110_6_2_EFH_V1",
+    "B8110_6_2_EFH_V2",
+    "B8110_6_2_MFH_V1",
+    "B8110_6_2_MFH_V2_1",
+    "B8110_6_2_MFH_V2_2",
+    "B8110_6_2_MFH_V2_3",
+    "B8110_6_2_NWG_V1",
+    "B8110_6_2_NWG_V2"
+  ],
+  "coverage": {
+    "heatingMonthlyVectors": 32,
+    "coolingMonthlyVectors": 2,
+    "externalCoolingMonthlyVectors": 4,
+    "totalMonthlyDisplayValues": 456,
+    "annualSpecificIndicators": 38
+  },
+  "normativeDependencies": [
+    "ÖNORM B 8110-5:2025-10",
+    "ÖNORM B 8110-6-1:2025-10",
+    "ÖNORM H 5050-1:2025-10",
+    "ÖNORM H 5056-2:2025-10",
+    "ÖNORM H 5059-1:2025-10",
+    "ÖNORM H 5059-2:2025-10"
+  ],
+  "files": [
+    {
+      "file": "B8110_6_2_EFH_V1.json",
+      "sha256": "92f265396c21c669a01a9231de3f2ff49c502fcfa1f0efe02049e2dcaa375b47"
+    },
+    {
+      "file": "B8110_6_2_EFH_V2.json",
+      "sha256": "c40107daddca13350442cb103961a1ab9a727ba5f788666d75e3ee498fe5514a"
+    },
+    {
+      "file": "B8110_6_2_MFH_V1.json",
+      "sha256": "ceaecf74aba5f35723b7803549aa8661ad69f5838307b0fd5a2c219241868b3b"
+    },
+    {
+      "file": "B8110_6_2_MFH_V2_1.json",
+      "sha256": "a15de08de1f73aa4887261960fe78c746bfc25a5cdd26b12cc8475f912cc9448"
+    },
+    {
+      "file": "B8110_6_2_MFH_V2_2.json",
+      "sha256": "4540d14a6a761400dfbe9efb32b467de74a8ced213ea2ddf3f0274bcc78e208f"
+    },
+    {
+      "file": "B8110_6_2_MFH_V2_3.json",
+      "sha256": "9e0c959cbf22ee349e1f42b01e909394b244e089c30cb5954e048a514f33e26a"
+    },
+    {
+      "file": "B8110_6_2_NWG_V1.json",
+      "sha256": "08a9e0db3f93722c5219fe91045e1a6a1dcc85ec9d82963bda5fb0493698fa11"
+    },
+    {
+      "file": "B8110_6_2_NWG_V2.json",
+      "sha256": "3c7f2ab966711c277b05638fbac65b21be6820c7a65d450ddcd1e3a0075ca31d"
+    }
+  ],
+  "sourcePdfSha256": "efb7a36edcdd7f6692270166dcd6b3754fb8e73e1db3d5a059eec1de4df4b6de",
+  "sourcePdfPages": 16
+}

@@ -1,0 +1,8 @@
+[project]
+name = "iso13790-audit-scaffold"
+version = "0.21.0"
+description = "Audit-driven ISO 13790:2008 implementation scaffold"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

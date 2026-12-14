@@ -1,0 +1,11 @@
+{
+  "Properties": {
+    "TargetFramework": "net8.0-windows",
+    "TargetExt": ".gha",
+    "AssemblyVersion": "0.6.0.0",
+    "FileVersion": "0.7.23.44",
+    "InformationalVersion": "0.7.23-alpha.44",
+    "OutputPath": "bin/build-perf/qualification-probe/Debug/net8.0-windows/",
+    "BaseIntermediateOutputPath": "obj/build-perf/qualification-probe/"
+  }
+}

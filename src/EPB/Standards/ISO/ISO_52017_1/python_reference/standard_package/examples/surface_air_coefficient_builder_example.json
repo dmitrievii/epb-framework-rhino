@@ -1,0 +1,34 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_coefficient_builder_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_coefficient_builder_demo",
+  "calculation_level": "surface_air_formula_10_coefficient_builder",
+  "description": "Minimal v0.8 retained case that builds Formula (10) surface and air rows from explicit Formula (4), Formula (3), and Formula (13) surface-air coupling terms. Non-convective terms are supplied as explicit linear/known row data.",
+  "inputs": {
+    "solve": true,
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": 2.0,
+        "known_heat_flux_to_surface_w_m2": -45.0,
+        "source_note": "Demonstration row: convective coupling plus explicit additional linearized surface term."
+      },
+      {
+        "surface_index": 2,
+        "area_m2": 5.0,
+        "convective_coefficient_w_m2k": 4.0,
+        "additional_surface_temperature_coefficient_w_m2k": 1.0,
+        "known_heat_flux_to_surface_w_m2": -30.0,
+        "source_note": "Demonstration row: convective coupling plus explicit additional linearized surface term."
+      }
+    ],
+    "air_balance_terms": {
+      "known_heat_flow_to_air_w": -70.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "Demonstration air row with supplied non-surface term; no full HVAC or ventilation derivation is hidden."
+    }
+  }
+}

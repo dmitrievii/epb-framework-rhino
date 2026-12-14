@@ -1,0 +1,59 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.3",
+  "title": "Energy balance on building element level",
+  "implementation_version": "v0.27_hourly_building_element_balance_clause_6_5_6_3",
+  "scope": "Selected helper implementation for building-element node balance rows. Full hourly matrix assembly is not yet implemented.",
+  "equations": [
+    {
+      "audit_id": "ISO52016_EQ_39",
+      "equation": "39",
+      "short_description": "Internal surface-node balance row with storage, internal convection, internal long-wave radiation, adjacent construction conductance, and non-convective gain distribution.",
+      "implementation_status": "implemented",
+      "function": "standard_core.hourly_building_element_balance.assemble_internal_surface_node_balance_39"
+    },
+    {
+      "audit_id": "ISO52016_EQ_40",
+      "equation": "40",
+      "short_description": "Inside construction-node balance row for opaque elements.",
+      "implementation_status": "implemented",
+      "function": "standard_core.hourly_building_element_balance.assemble_inside_node_balance_40"
+    },
+    {
+      "audit_id": "ISO52016_EQ_41",
+      "equation": "41",
+      "short_description": "External surface-node balance row with external surface exchange, absorbed solar radiation, and sky-radiation heat flow.",
+      "implementation_status": "implemented",
+      "function": "standard_core.hourly_building_element_balance.assemble_external_surface_node_balance_41"
+    },
+    {
+      "audit_id": "ISO52016_EQ_42",
+      "equation": "42",
+      "short_description": "Internal-partition external-side adiabatic parameter substitution.",
+      "implementation_status": "implemented",
+      "function": "standard_core.hourly_building_element_balance.internal_partition_external_surface_parameters_42"
+    }
+  ],
+  "tables": [
+    {
+      "audit_id": "ISO52016_TBL_A_12",
+      "table": "A.12",
+      "short_description": "Normative template for specification of internal partitions in Clause 6.5.6.3.1.",
+      "implementation_status": "implemented_as_data"
+    },
+    {
+      "audit_id": "ISO52016_TBL_B_12",
+      "table": "B.12",
+      "short_description": "Informative default specification of internal partitions in Clause 6.5.6.3.1.",
+      "implementation_status": "implemented_as_data",
+      "default_policy": "Metadata only; not applied silently."
+    }
+  ],
+  "limitations": [
+    "The helper functions return local row coefficients but do not assemble the complete Equation (37) matrix automatically.",
+    "Node heat capacities and conductances must be supplied explicitly; Clause 6.5.7 conversion rules are not yet implemented.",
+    "External boundary-condition selection from Clause 6.5.7 is not automated.",
+    "Clause 7.2 verification cases are not runnable in this version."
+  ]
+}

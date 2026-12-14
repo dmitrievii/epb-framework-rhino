@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "0.6.0-alpha.87-phase5.9-h5056-annex-ab-section18-cross-standard-coupling",
+  "status": "FROZEN",
+  "format": "GH_IO_CHUNK_V1",
+  "rootChunk": "IVANCALC_EAW_GOO",
+  "requiredFields": [
+    {
+      "key": "contract_type_id",
+      "type": "string",
+      "rule": "Must equal the frozen Goo typeId."
+    },
+    {
+      "key": "schema_major",
+      "type": "int32",
+      "rule": "Must equal 1."
+    },
+    {
+      "key": "schema_minor",
+      "type": "int32",
+      "rule": "Backward-compatible reader may accept greater known minor versions."
+    },
+    {
+      "key": "schema_patch",
+      "type": "int32",
+      "rule": "Informational."
+    },
+    {
+      "key": "normative_edition",
+      "type": "string",
+      "rule": "AT2025 / OIB-Richtlinie 6:2025."
+    },
+    {
+      "key": "core_contract_fingerprint",
+      "type": "string",
+      "rule": "Lower-case SHA-256."
+    },
+    {
+      "key": "payload",
+      "type": "GH_IO chunk",
+      "rule": "Named fields only; no positional binary blob and no JSON."
+    }
+  ],
+  "failurePolicy": [
+    "Unknown schema major: fail closed with EAW-GH-SER-001.",
+    "Unknown typeId: fail closed with EAW-GH-SER-002.",
+    "Fingerprint mismatch: load metadata only and emit EAW-GH-SER-003; calculation is blocked.",
+    "Missing normative edition: fail closed with EAW-GH-SER-004."
+  ],
+  "nonPersistentTypes": [
+    "eaw.gh.result",
+    "eaw.gh.scenario-result",
+    "eaw.gh.validation-replay-result"
+  ],
+  "geometryUnitPolicy": "Rhino geometry is serialized by Rhino/Grasshopper; adapter-derived scalar geometry is persisted in SI units with the model fingerprint."
+}

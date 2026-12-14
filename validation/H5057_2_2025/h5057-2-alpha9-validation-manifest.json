@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "sourceStandard": "ÖNORM H 5057-1:2025-10",
+  "validationStandard": "ÖNORM H 5057-2:2025-10",
+  "purpose": "Validation-only registry. Published H 5057-2 result values are not referenced by production code.",
+  "variants": [
+    {
+      "id": "H5057-V1",
+      "variant": 1,
+      "identity": "Office / air renewal via RLT; H 5057-2 ventilation variant 1",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5057-V2",
+      "variant": 2,
+      "identity": "Office / process ventilation KVS; H 5057-2 ventilation variant 2",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5057-V3",
+      "variant": 3,
+      "identity": "Office / process ventilation KVS with heating-humidification-cooling; H 5057-2 ventilation variant 3",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5057-V4",
+      "variant": 4,
+      "identity": "Office / process ventilation VVS with heating-humidification-cooling; H 5057-2 ventilation variant 4",
+      "inputIdentityClosed": false
+    }
+  ],
+  "summary": {
+    "validationVariantsRegistered": 4,
+    "publishedTargetSetsTranscribed": 0,
+    "compiledProductionExecutions": 0,
+    "numericallyAccepted": 0
+  },
+  "productionSafety": {
+    "validationTargetLookupUsed": false,
+    "publicH5057ComponentAdded": false,
+    "integrationOwnedByCompleteCalculation": true
+  },
+  "claimBoundary": "Alpha.9 closes the H 5057 orchestration/transfer boundary and fan-final-energy hand-off. Full H 5057-1 default/table/moisture/VVS source closure and H 5057-2 numerical acceptance remain false."
+}

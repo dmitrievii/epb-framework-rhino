@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.5",
+  "regulatoryTarget": "OIB-Richtlinie 6:2025",
+  "sourceStandard": "ÖNORM H 5056-1:2025-10",
+  "validationStandard": "ÖNORM H 5056-2:2025-10",
+  "claimBoundary": "Executable H 5056-1 source-surface closure candidate. H 5056-2 full-HEB numerical acceptance is independent and is not inferred from source coverage.",
+  "h5056_1ExecutableSourceCoverage": {
+    "implemented": 18,
+    "total": 18,
+    "state": "source-surface-closed-candidate",
+    "note": "All registered H 5056-1 section/annex families have typed executable branches. Several presets still use candidate/default parameterization that requires official H 5056-2 numerical acceptance before production validation can be claimed."
+  },
+  "h5056_2ValidationCorpus": {
+    "equipmentConfigurationsRegistered": 22,
+    "validationGroupsRegistered": 16,
+    "prebalanceNumericallyAcceptedConfigurations": 3,
+    "publishedFullHebEvidenceBlocksTranscribed": 4,
+    "publishedFullHebCaseVectorsTranscribed": 11,
+    "fullHebNumericallyAcceptedCases": 0,
+    "state": "partial-pending-compiled-numerical-acceptance",
+    "note": "Published H 5056-2 values are validation-only oracle data and are not read by production source."
+  },
+  "runtimeGates": {
+    "dotnetCompiledValidation": "not-run-in-packaging-environment",
+    "rhino8GrasshopperLoad": "not-run-in-packaging-environment"
+  },
+  "productionSafety": {
+    "validationResultLookupUsed": false,
+    "publicTransportComponentsAdded": false,
+    "publicHeatingDhwComponentCount": 1,
+    "numericalAcceptanceAutoPromoted": false
+  }
+}

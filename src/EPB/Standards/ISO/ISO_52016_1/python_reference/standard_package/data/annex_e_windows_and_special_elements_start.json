@@ -1,0 +1,87 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "annex": "E",
+  "title": "Heat transfer and solar heat gains of windows and special elements",
+  "implemented_scope": {
+    "equations": ["E.1", "E.2", "E.3", "E.4", "E.5", "E.6", "E.7", "E.8", "E.9", "E.10", "E.11"],
+    "procedures": ["E.3.4 conservative approximation"],
+    "classification_note": "Special elements in E.3.5 are classified as external_reference_required/no_code in this package version because ISO 52016-1 does not provide normative procedures for them."
+  },
+  "table_a21": {
+    "title": "Choice of glazing area or frame area fraction; hourly method template",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_A21",
+    "notes": "Template metadata only; project choice must be explicit."
+  },
+  "table_a22": {
+    "title": "Factors related to solar energy transmittance; hourly method template",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_A22",
+    "notes": "Template metadata only; product and climate choices must be explicit."
+  },
+  "table_a42": {
+    "title": "Choice of glazing area or frame area fraction; monthly method template",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_A42",
+    "notes": "Template metadata only; project choice must be explicit."
+  },
+  "table_a43": {
+    "title": "Factors related to solar energy transmittance; monthly method template",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_A43",
+    "notes": "Template metadata only; product and climate choices must be explicit."
+  },
+  "table_b21": {
+    "title": "Informative default choice of glazing area or frame area fraction; hourly method",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_B21",
+    "free_choice_each_window": false,
+    "same_choice_all_windows": true,
+    "only_glazing_area_allowed": false,
+    "only_fixed_frame_fraction": false,
+    "fixed_frame_fraction": 0.25,
+    "notes": "Informative default data. Must be explicitly selected by caller if used."
+  },
+  "table_b22": {
+    "title": "Informative default factors related to solar energy transmittance; hourly method",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_B22",
+    "correction_factor_fw": 0.9,
+    "weighting_factor_ag": 0.75,
+    "representative_altitude_angle_deg": 45.0,
+    "normal_incidence_g_values": {
+      "single_glazing": 0.85,
+      "double_glazing": 0.75,
+      "double_glazing_selective_low_e": 0.67,
+      "triple_glazing": 0.7,
+      "triple_glazing_two_selective_low_e": 0.5,
+      "double_window": 0.75
+    },
+    "notes": "Short normalized default values only; not applied silently."
+  },
+  "table_b42": {
+    "title": "Informative default choice of glazing area or frame area fraction; monthly method",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_B42",
+    "fixed_frame_fraction": 0.25,
+    "notes": "Informative default value for fixed frame fraction. Must be explicitly selected by caller."
+  },
+  "table_b43": {
+    "title": "Informative default factors related to solar energy transmittance; monthly method",
+    "status": "implemented_as_data",
+    "audit_id": "ISO52016_TBL_B43",
+    "correction_factor_fw": 0.9,
+    "weighting_factor_ag": 0.75,
+    "representative_altitude_angle_deg": 45.0,
+    "normal_incidence_g_values": {
+      "single_glazing": 0.85,
+      "double_glazing": 0.75,
+      "double_glazing_selective_low_e": 0.67,
+      "triple_glazing": 0.7,
+      "triple_glazing_two_selective_low_e": 0.5,
+      "double_window": 0.75
+    },
+    "notes": "Short normalized default values only; not applied silently."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "4.0",
+  "release": "v0.6.0-alpha.12",
+  "integrationSurfaceClosed": true,
+  "tables7To18SourceClosed": true,
+  "tables7To18SourceValues": 5904,
+  "fullSourceSurfaceClosed": false,
+  "remainingSourceGate": "Exact site degree-hour materialization / heat+moisture recovery free-state route",
+  "validationVariantsRegistered": 4,
+  "inputIdentitiesClosed": 4,
+  "validationClimateTargetSetsTranscribed": 8,
+  "validationClimateTargetSetsExpected": 8,
+  "validationOracleClosed": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.12 closes all eight exact 2025 H 5057-2 reference/site validation target sets. Numerical acceptance remains a separate compiled .NET gate; the H 5057-1 free heat+moisture recovery/site-degree-hour source route remains fail-closed."
+}

@@ -1,0 +1,150 @@
+  Determining projects to restore...
+  Restored /tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj (in 91 ms).
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(308,19): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(496,243): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(595,47): warning CS8604: Possible null reference argument for parameter 'source' in 'Candidate Enumerable.Single<Candidate>(IEnumerable<Candidate> source)'. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(598,41): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(677,116): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(707,84): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+  Replay -> /tmp/a45-hf14/bin/Replay.dll
+
+Build succeeded.
+
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(308,19): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(496,243): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(595,47): warning CS8604: Possible null reference argument for parameter 'source' in 'Candidate Enumerable.Single<Candidate>(IEnumerable<Candidate> source)'. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(598,41): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(677,116): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Program.cs(707,84): warning CS8602: Dereference of a possibly null reference. [/tmp/a45d2/validation/REF15B4_FINAL_RC2_HF14_Public/Replay.csproj]
+    6 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.89
+PASS mixed CAV/VAV exact passport ownership
+PASS mixed passport roundtrip
+PASS duplicate zone passport rejected
+PASS one shared heating and cooling owner
+PASS overlapping zone rejected
+PASS duplicate coil ID rejected
+PASS competing generator rejected
+PASS negative available heat rejected
+PASS invalid chiller rating rejected
+PASS wrong frozen owner rejected despite exact building roster
+PASS activeAir owner-keyed source passport roundtrip
+PASS legacy absent contract unchanged
+PASS derived exact AHU and zone source identities
+PASS canonical source order deterministic
+PASS partially declared group rejected
+PASS missing generator ID rejected
+PASS competing generator rejected in authoring
+PASS invalid section changeover rejected
+PASS new ordinary execution remains explicitly held
+PASS legacy no new execution guard
+PASS resolved existing Building source identities and ratings
+PASS missing existing cooling generator rejected
+PASS competing singleton rejected
+PASS missing physical pressure network rejected
+PASS equal fraction under shared shortage
+PASS no artificial limit when capacity sufficient
+PASS zero capacity
+PASS nonfinite demand rejected
+PASS negative room demand rejected
+PASS combined chiller resolved from exact Building rating and FC roster
+PASS competing FC chiller rating rejected
+PASS FC fan/chiller identity collision rejected
+PASS typed synthetic materialization ready
+PASS exact fan roster does not conflict with plant IDs
+PASS fan/generator duplicate rejected
+PASS missing normative calendar stays absent; no physical fallback
+PASS independent normative declaration survives existing passport persistence
+PASS typed native heating survives passport persistence
+PASS typed indirect heater bound to both physical owners without asserting whole normative closure
+PASS direct electric declaration rejected on water coil
+PASS duplicated external common duct area not admitted
+PASS physical and normative calendars stay independently bound
+PASS native H5057 receives only declared normative calendar
+PASS declared normative union 12/12 months
+PASS all 17520 physical branch-hour commands unchanged
+PASS physical source cannot be relabelled normative
+PASS CAV normative source on VAV rejected
+PASS forged physical AHU identity rejected
+PASS missing declared normative calendar rejected
+PASS legacy non-grouped CAV binding unchanged
+PASS owner authoring splits one building preset into two RLT and three branches
+PASS owner authoring exact physical design flow
+PASS airtightness reference volume conserved
+PASS owner authoring does not assert statutory closure
+PASS missing volume rejected
+PASS duplicate template ownership rejected
+PASS inconsistent airtightness ownership rejected
+PASS legacy authoring object unchanged
+initial: Zone Assignment Plan: zones=3; system-bindings=0; overrides=0; calculation-ready=True Placeholder=False
+presets: Zone Assignment Plan: zones=3; system-bindings=0; overrides=0; calculation-ready=False Placeholder=True
+heat: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+ratings: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+base: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS ordinary Zone Manager base plan
+air-template: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+cold-rating: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+fc: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+group: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS ordinary Zone Manager group plan ready
+PASS shared generator rating property editable
+group-nameplate: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z1
+group-weight-Z1: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z2
+group-weight-Z2: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z3
+group-weight-Z3: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS rated ordinary group plan ready
+PASS declared shared generator nameplate frozen
+PASS dispatch weights normalized
+group-dhw: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS public group DHW plan ready
+PASS one shared district and potable owner
+PASS authoring evidence fixture requires direct district DHW
+hf10-explicit-lengths: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS ordinary Zone Manager explicit geometry declaration
+PASS existing heating pipe editors populate native rows
+PASS existing DHW pipe editors populate native rows
+PASS declared network evidence survives ordinary passport persistence
+hf10-network-bound: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS actual Zone Manager publishes authored evidence on the frozen canonical adapter
+PASS actual managed plan retains only two AHU service-boundary holds
+PASS shared heating declaration persistence helper
+PASS physical passport roundtrip
+PASS ordinary Zone Manager component projects physical group owners
+PASS ordinary Zone Manager group owner binding exact
+EPB MODEL: Accepted · HOURLY_EPW · Resolved
+EAW-R7G-UNIFIED-EXECUTION: HOURLY_EPW one-capacity-per-service applied; Not installed=0 W; unspecified installed=1 MW numeric ceiling; source-authored rated power is exact. Draft plant/controls excluded.
+EAW-STAGEC-MODEL-HOURLY-ACCEPTED: Canonical EPB Model received native HOURLY_EPW climate (8760 samples). Climate transport accepted; model readiness is evaluated independently: Resolved.
+EAW-STAGEC-RESOLUTION: ANNEXD_INTERZONE_AIRFLOW=UNSUPPLIED_NO_NUMERICAL_DEFAULT
+EAW-STAGEC-RESOLUTION: ANNEXD_TRANSMISSION_BOUNDARY=PREVIOUS_HOUR_ADJACENT_SURFACE_NODE
+EAW-STAGEC-RESOLUTION: SYSTEM:R7G_ACTUAL_HVAC_ZONE:Z1:R7G_UNIFIED_ZONE_CAPACITY;PH=200W;PC=600W;H_INSTALLED=True;C_INSTALLED=True;H_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z1:Heating;C_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z1:Cooling
+EAW-STAGEC-RESOLUTION: SYSTEM:R7G_ACTUAL_HVAC_ZONE:Z2:R7G_UNIFIED_ZONE_CAPACITY;PH=200W;PC=600W;H_INSTALLED=True;C_INSTALLED=True;H_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z2:Heating;C_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z2:Cooling
+EAW-STAGEC-RESOLUTION: SYSTEM:R7G_ACTUAL_HVAC_ZONE:Z3:R7G_UNIFIED_ZONE_CAPACITY;PH=200W;PC=600W;H_INSTALLED=True;C_INSTALLED=True;H_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z3:Heating;C_SRC=ZONE_MANAGER_ZONE_EMITTER_CEILING:Z3:Cooling
+EAW-STAGEC-RESOLUTION: SYSTEM:R7G_UNIFIED_HVAC: HOURLY_EPW one zone-side emitter rating per installed service; no rating = 1000000 W numerical ceiling, Not installed = 0 W; no research generator, storage, curve, hydraulic or controller execution.
+EAW-STAGEC-ZONE-CAPACITY: Z1: Cvol=1.719 Wh/(m³K) = 6188.4 J/(m³K); owner=EN_ISO_13786_KAPPA_INT_EFF_24H.
+EAW-STAGEC-ZONE-CAPACITY: Z2: Cvol=1.719 Wh/(m³K) = 6188.4 J/(m³K); owner=EN_ISO_13786_KAPPA_INT_EFF_24H.
+EAW-STAGEC-ZONE-CAPACITY: Z3: Cvol=1.719 Wh/(m³K) = 6188.4 J/(m³K); owner=EN_ISO_13786_KAPPA_INT_EFF_24H.
+PASS ordinary EPB publicModel resolved directly from manager plan
+PASS public Calculate offers only ISO52016
+PASS ordinary EPB Model transports frozen grouped canonical graph
+PASS public graph equals actual Zone Manager graph
+PASS ordinary EPB Model carries exact authored network evidence
+HF10 MANAGER EVIDENCE COMPLETE
+HF12 COUPLED STATE: PRINTED_AND_ELIGIBLE_DENOMINATORS_DIFFER STEPS=2
+PASS HF12 native mixed route produces an explicit coupled receipt
+PASS HF12 coupled receipt never posts statutory energy
+PASS HF12 retains actual mixed coil roster
+PASS HF12 missing distribution evidence rejected before coupling
+PASS external stage11 cannot use private mixed replay permission
+HF12 synthetic dry: heat=1391.150383460736 cool=220.49202433836192 steam=0 cap=0
+PASS HF12 synthetic dry sensible-only VAV treatment 12 months
+PASS HF12 no Eq104 heating correction outside heating periods
+PASS HF12 actual unequal recovery cannot select fabricated catalog rows
+PASS HF12 inconsistent night calendar and duty rejected
+PASS HF12 forged fan receipt rejected
+PASS HF12 unsupported active cooling characteristic rejected rather than posting zero
+HF12 NATIVE ONLY COMPLETE

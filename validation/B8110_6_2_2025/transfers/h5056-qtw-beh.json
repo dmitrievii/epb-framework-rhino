@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "B8110-6-2-H5056-QTW-beh-2025",
+  "records": [
+    {
+      "id": "H5056_QTW_beh_EFH_A1",
+      "buildingFamily": "EFH",
+      "source": "ÖNORM H 5056-2:2025-10, 4.1.2, Ausstattung 1",
+      "sourceCalculationStandard": "ÖNORM H 5056-1:2025-10, equation (21)",
+      "conditionedGrossFloorAreaSquareMetres": 192.0,
+      "referenceFloorAreaSquareMetres": 153.60000000000002,
+      "assumptions": {
+        "heatingSetpointCelsius": 20.0,
+        "dhwMeanTemperatureCelsius": 55,
+        "pipeInsulationClass": "1/3",
+        "branchPipeMaterial": "Steel",
+        "branchPipeHeatEmissionWattsPerMetre": 2.42,
+        "pipeHeatEmissionWattsPerMetreKelvin": 0.45,
+        "conditionedRiserFittingEquivalentLengthFactor": 1.13,
+        "storageRecoverableLossesKWh": 0.0
+      },
+      "decompositionWatts": {
+        "emissionControlLoss": 12.748800000000003,
+        "branchLineLoss": 74.34240000000001,
+        "conditionedDistributionAndRiserLoss": 273.36960000000005,
+        "totalRecoverableEquivalentPower": 360.46080000000006
+      },
+      "monthlyOperatingHours": [
+        744,
+        672,
+        744,
+        720,
+        744,
+        720,
+        744,
+        744,
+        720,
+        744,
+        720,
+        744
+      ],
+      "monthlyRecoverableDhwLossesKWh": [
+        268.18283520000006,
+        242.22965760000002,
+        268.18283520000006,
+        259.53177600000004,
+        268.18283520000006,
+        259.53177600000004,
+        268.18283520000006,
+        268.18283520000006,
+        259.53177600000004,
+        268.18283520000006,
+        259.53177600000004,
+        268.18283520000006
+      ],
+      "annualRecoverableDhwLossesKWh": 3157.6366080000007,
+      "independenceStatement": "Computed solely from H 5056-1 equations/default tables and H 5056-2 Ausstattung-1 inputs; no B 8110-6-2 expected demand value is used."
+    },
+    {
+      "id": "H5056_QTW_beh_MFH_A1",
+      "buildingFamily": "MFH",
+      "source": "ÖNORM H 5056-2:2025-10, 5.1.2, Ausstattung 1",
+      "sourceCalculationStandard": "ÖNORM H 5056-1:2025-10, equation (21)",
+      "conditionedGrossFloorAreaSquareMetres": 2944.5858,
+      "referenceFloorAreaSquareMetres": 2355.66864,
+      "assumptions": {
+        "heatingSetpointCelsius": 20.0,
+        "dhwMeanTemperatureCelsius": 60,
+        "pipeInsulationClass": "2/3",
+        "branchPipeMaterial": "Steel",
+        "branchPipeHeatEmissionWattsPerMetre": 2.42,
+        "pipeHeatEmissionWattsPerMetreKelvin": 0.3,
+        "conditionedRiserFittingEquivalentLengthFactor": 1.2,
+        "storageRecoverableLossesKWh": 0.0
+      },
+      "decompositionWatts": {
+        "emissionControlLoss": 195.52049712,
+        "branchLineLoss": 1140.14362176,
+        "conditionedDistributionAndRiserLoss": 0.0,
+        "totalRecoverableEquivalentPower": 1335.6641188800002
+      },
+      "monthlyOperatingHours": [
+        744,
+        672,
+        744,
+        720,
+        744,
+        720,
+        744,
+        744,
+        720,
+        744,
+        720,
+        744
+      ],
+      "monthlyRecoverableDhwLossesKWh": [
+        993.7341044467202,
+        897.5662878873601,
+        993.7341044467202,
+        961.6781655936002,
+        993.7341044467202,
+        961.6781655936002,
+        993.7341044467202,
+        993.7341044467202,
+        961.6781655936002,
+        993.7341044467202,
+        961.6781655936002,
+        993.7341044467202
+      ],
+      "annualRecoverableDhwLossesKWh": 11700.417681388803,
+      "independenceStatement": "Computed solely from H 5056-1 equations/default tables and H 5056-2 Ausstattung-1 inputs; no B 8110-6-2 expected demand value is used."
+    },
+    {
+      "id": "H5056_QTW_beh_NWG_A1",
+      "buildingFamily": "NWG",
+      "source": "ÖNORM H 5056-2:2025-10, 6.1.2, Ausstattung 1",
+      "sourceCalculationStandard": "ÖNORM H 5056-1:2025-10, equation (21)",
+      "conditionedGrossFloorAreaSquareMetres": 3033.8676,
+      "referenceFloorAreaSquareMetres": 2427.0940800000003,
+      "assumptions": {
+        "heatingSetpointCelsius": 20.0,
+        "dhwMeanTemperatureCelsius": 60,
+        "pipeInsulationClass": "3/3",
+        "branchPipeMaterial": "Steel",
+        "branchPipeHeatEmissionWattsPerMetre": 2.42,
+        "pipeHeatEmissionWattsPerMetreKelvin": 0.24,
+        "conditionedRiserFittingEquivalentLengthFactor": 1.35,
+        "storageRecoverableLossesKWh": 0.0
+      },
+      "decompositionWatts": {
+        "emissionControlLoss": 201.44880864000004,
+        "branchLineLoss": 352.414060416,
+        "conditionedDistributionAndRiserLoss": 3145.513927680001,
+        "totalRecoverableEquivalentPower": 3699.376796736001
+      },
+      "monthlyOperatingHours": [
+        322,
+        280,
+        322,
+        308,
+        322,
+        308,
+        322,
+        322,
+        308,
+        322,
+        308,
+        322
+      ],
+      "monthlyRecoverableDhwLossesKWh": [
+        1191.1993285489923,
+        1035.8255030860803,
+        1191.1993285489923,
+        1139.4080533946883,
+        1191.1993285489923,
+        1139.4080533946883,
+        1191.1993285489923,
+        1191.1993285489923,
+        1139.4080533946883,
+        1191.1993285489923,
+        1139.4080533946883,
+        1191.1993285489923
+      ],
+      "annualRecoverableDhwLossesKWh": 13931.85301650778,
+      "independenceStatement": "Computed solely from H 5056-1 equations/default tables and H 5056-2 Ausstattung-1 inputs; no B 8110-6-2 expected demand value is used."
+    }
+  ]
+}

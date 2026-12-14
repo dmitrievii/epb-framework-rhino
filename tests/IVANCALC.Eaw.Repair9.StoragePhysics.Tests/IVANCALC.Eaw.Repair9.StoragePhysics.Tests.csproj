@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/PhysicalStorageRuntime.cs" Link="PhysicalStorageRuntime.cs" />
+  <!-- Source-compile fixture: Batch E keeps the old DTO/facade and now also compiles its source-exact physical executor. -->
+  <Compile Include="../../src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/HomogeneousWaterStoragePhysicalModel.cs" Link="HomogeneousWaterStoragePhysicalModel.cs" />
+ </ItemGroup>
+</Project>

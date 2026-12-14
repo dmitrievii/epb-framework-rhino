@@ -1,0 +1,95 @@
+{
+  "stage": "EN 15316-4-2 Stage 6B.2",
+  "source": "BS EN 15316-4-2:2017 (inc. Oct 2017 corrigendum)",
+  "source_package": "BS_EN_15316-4-2_2017_standard_package_v1.1_companion_spreadsheet_replay.zip",
+  "reference_package_sha256": "82057087ebeca0418a454f63ba2c89ab53766fdcf7cd388003be5fcb11e94244",
+  "method_a": "Source-backed full-load 2D COP/capacity interpolation (Eqs 5/6/8/9); explicit continuous modulation net factor (Eq 21); compressor electricity from heat / COP (Eq 22); separate evidenced auxiliary electricity; no other posting",
+  "method_b": "Independent verified bin durations and heating weights; Eq 56 demand; same compressor kernel as A; cannot auto-generate unresolved Eq55/58 weights from arbitrary historical weather",
+  "calculate": "Read-only actual StageH generator heat; exact prepared-weather and same-heating-system circuit contracts required; MethodB native bin injection and certification deferred",
+  "scope_boundary": "COMPRESSOR_ONLY_NO_NATIONAL_POSTING; no second dispatcher; no inferred cycling, standby, backup, defrost, recovery, heating/DHW split",
+  "conflicts": [
+    {
+      "eq": "17",
+      "clause": "6.7.2.7.1.2",
+      "source_problem": "Sum of compressor power kW and energy reference kWh before multiplication by time h",
+      "physical_test": "Dimensional homogeneity: kW + kWh is invalid",
+      "physical_resolution": "Convert all contributions to the same energy or power basis and prove measured reference auxiliary runtime and ownership",
+      "status": "HOLD_CONFLICT_AND_MISSING_REFERENCE_OPERATION",
+      "executable": false
+    },
+    {
+      "eq": "19",
+      "clause": "6.7.2.7.1.3",
+      "source_problem": "Denominator adds LRmin*P100 [kW] to auxiliary power*time [kWh]",
+      "physical_test": "Cannot add power to energy; needs single time or power base",
+      "physical_resolution": "Require explicitly measured/source-backed net COP correction at minimum continuous load. Do NOT execute printed Eq19.",
+      "status": "HOLD_EQ19_DERIVATION__EXPLICIT_SOURCE_FACTOR_ONLY",
+      "executable": false
+    },
+    {
+      "eq": "28",
+      "clause": "6.7.2.7.2",
+      "source_problem": "LR*(1-LR) does not vanish at LRmin where prose demands zero; printed kWh vs power kW",
+      "physical_test": "Evaluate LR=LRmin=0.4 => 0.24 != 0; dimensional type inconsistent",
+      "physical_resolution": "Cycling/transient power depends on cycle count, ON/OFF times and measurements. Do not fit artificial polynomial.",
+      "status": "HOLD_TRANSIENT_AND_CYCLING",
+      "executable": false
+    },
+    {
+      "eq": "55",
+      "clause": "7.6.1.2",
+      "source_problem": "Printed cumulative-degree-hour numerator subtracts identical lower bound twice",
+      "physical_test": "Histogram measure must be nonnegative, monotone and conserved: sum (C_upper-C_lower)/C_total=1",
+      "physical_resolution": "Single physical cumulative difference algorithm for independently verified source histograms; not called literal EN2017 Eq55 compliance.",
+      "status": "PHYSICALLY_RESOLVED__NORMATIVE_SOURCE_DEVIATION_DOCUMENTED",
+      "executable": true,
+      "code": "StageGEn15316Part42HeatPumpNumericalRuntime.PhysicalWeightsFromCumulativeDegreeHours"
+    },
+    {
+      "eq": "58",
+      "clause": "7.6.1.2",
+      "source_problem": "Self-referential effective time and inconsistent hour/second unit labelling",
+      "physical_test": "Physical use duration = verified bin duration minus verified cutout duration; 0 <= t_eff <= t_bin",
+      "physical_resolution": "One hours-based effective-duration calculation. No inferred cutout. Not a literal repair of printed source.",
+      "status": "PHYSICALLY_RESOLVED__NORMATIVE_SOURCE_DEVIATION_DOCUMENTED",
+      "executable": true,
+      "code": "StageGEn15316Part42HeatPumpNumericalRuntime.PhysicalEffectiveBinHours"
+    },
+    {
+      "eq": "D.5",
+      "clause": "D.3.1",
+      "source_problem": "Two printed forms of thermally-driven three-temperature Carnot COP not algebraically equivalent",
+      "physical_test": "Absolute temperatures must be Kelvin, heat-exergy conservation; equality fails with source variable definitions",
+      "physical_resolution": "Not applicable to supported electrically driven HP. Thermally driven generator stays HOLD pending exact cycle thermodynamics.",
+      "status": "HOLD_THERMALLY_DRIVEN_OUT_OF_SCOPE",
+      "executable": false
+    }
+  ],
+  "not_a_normative_source_certification": true,
+  "validation": {
+    "new_csharp_checks": 76,
+    "python_reference_pass": 303,
+    "python_reference_skip_missing_workbook": 2,
+    "stage6B1": 49,
+    "stage6A1": 50,
+    "stage6A2": 35,
+    "stage6A3": 50,
+    "stage6A4": 37,
+    "legacy_stage4C_through5F": 333,
+    "grasshopper_stub_build": "PASS 0 warnings 0 errors"
+  },
+  "numerical_parity_example": {
+    "source_temperature_c": 5,
+    "sink_temperature_c": 40,
+    "full_load_cop": 3.5,
+    "full_load_capacity_kw": 9,
+    "continuous_load_fraction": 0.7,
+    "source_measured_minimum_factor": 0.85,
+    "effective_cop": 3.2375,
+    "useful_output_kwh": 6.3,
+    "compressor_electricity_kwh": 1.945945945945946,
+    "independent_generator_auxiliary_kwh": 0.15,
+    "source_heat_kwh": 4.354054054054053,
+    "energy_residual_kwh": 0.0
+  }
+}

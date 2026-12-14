@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "1.5.0",
+  "projectId": "B8110_6_2_MFH_V1-heating-2",
+  "metadata": {
+    "projectName": "B8110_6_2_MFH_V1 Qh_ref_RK",
+    "projectNumber": "B8110_6_2_MFH_V1",
+    "preparedBy": "IVANCALC validation materializer",
+    "createdAtUtc": "2026-07-28T00:00:00+00:00",
+    "notes": "Machine-materialized B 8110-6-2 validation execution input.",
+    "inputDocuments": [
+      {
+        "id": "DOC-B8110-6-2",
+        "title": "ÖNORM B 8110-6-2:2025-10 B8110_6_2_MFH_V1",
+        "kind": "other",
+        "revision": "2025-10",
+        "documentDate": "2025-10-15"
+      }
+    ]
+  },
+  "regulatoryContext": {
+    "countryCode": "AT",
+    "bundeslandCode": "ST",
+    "normativeProfileId": "AT-OIB6-2025-ONORM-2025-10",
+    "normPackageEdition": "2025-10",
+    "assessmentDate": "2026-07-28",
+    "assessmentType": "newBuilding",
+    "buildingCategory": "multiFamilyHouse"
+  },
+  "location": {
+    "municipality": "Schladming",
+    "elevationMetres": 750.0,
+    "climateRegion": "alpineCentral"
+  },
+  "building": {
+    "name": "B8110_6_2_MFH_V1",
+    "conditionedGrossFloorAreaSquareMetres": 2944.5858,
+    "conditionedGrossVolumeCubicMetres": 9177.29241,
+    "thermalEnvelopeAreaSquareMetres": 3872.8882,
+    "numberOfConditionedStoreys": 3,
+    "provenance": {
+      "evidenceType": "designValue",
+      "sourceId": "B8110-6-2-validation-materialization",
+      "documentReferenceId": "DOC-B8110-6-2",
+      "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+    },
+    "referenceFloorAreaBasis": "grossFloorAreaFactor",
+    "numberOfDwellingUnits": 10
+  },
+  "useZones": [
+    {
+      "id": "Z1",
+      "name": "Validation zone",
+      "usageProfileId": "WG_10_PLUS",
+      "conditionedGrossFloorAreaSquareMetres": 2944.5858,
+      "conditionedGrossVolumeCubicMetres": 9177.29241,
+      "constructionMassClass": "medium",
+      "isHeated": true,
+      "isCooled": false,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    }
+  ],
+  "opaqueElements": [
+    {
+      "id": "WALL-N",
+      "zoneId": "Z1",
+      "name": "North external wall net",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 92.069,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 0.0,
+      "tiltDegrees": 90.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    },
+    {
+      "id": "WALL-E",
+      "zoneId": "Z1",
+      "name": "East external wall net",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 646.9365,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 90.0,
+      "tiltDegrees": 90.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    },
+    {
+      "id": "WALL-S",
+      "zoneId": "Z1",
+      "name": "South external wall net",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 92.069,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 90.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    },
+    {
+      "id": "WALL-W",
+      "zoneId": "Z1",
+      "name": "West external wall net",
+      "boundaryType": "outdoorAir",
+      "areaSquareMetres": 715.8765,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0,
+      "azimuthDegrees": 270.0,
+      "tiltDegrees": 90.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    },
+    {
+      "id": "TOP",
+      "zoneId": "Z1",
+      "name": "Top floor to closed attic",
+      "boundaryType": "unconditionedSpace",
+      "areaSquareMetres": 981.5286,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 0.9,
+      "temperatureCorrectionFactorCooling": 0.0,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 0.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    },
+    {
+      "id": "BOTTOM",
+      "zoneId": "Z1",
+      "name": "Bottom floor to closed garage",
+      "boundaryType": "unconditionedSpace",
+      "areaSquareMetres": 981.5286,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 1.39,
+      "temperatureCorrectionFactorHeating": 0.9,
+      "temperatureCorrectionFactorCooling": 0.9,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 0.0,
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      }
+    }
+  ],
+  "transparentElements": [
+    {
+      "id": "WIN-N",
+      "zoneId": "Z1",
+      "name": "North windows",
+      "boundaryType": "outdoorAir",
+      "grossAreaSquareMetres": 8.35,
+      "effectiveGlazingFraction": 0.7,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 2.9,
+      "solarEnergyTransmittance": 0.77,
+      "azimuthDegrees": 0.0,
+      "tiltDegrees": 90.0,
+      "shading": {
+        "controlMode": "none",
+        "fixedShadingFactorHeating": 0.5,
+        "fixedShadingFactorCooling": 1.0
+      },
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied. Permanent shading materialized per B 8110-6-1:2025-10 §9.3.1.2.2: Fs,h=0.5, Fs,c=1.0."
+      },
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0
+    },
+    {
+      "id": "WIN-E",
+      "zoneId": "Z1",
+      "name": "East windows",
+      "boundaryType": "outdoorAir",
+      "grossAreaSquareMetres": 207.56,
+      "effectiveGlazingFraction": 0.7,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 2.9,
+      "solarEnergyTransmittance": 0.77,
+      "azimuthDegrees": 90.0,
+      "tiltDegrees": 90.0,
+      "shading": {
+        "controlMode": "none",
+        "fixedShadingFactorHeating": 0.5,
+        "fixedShadingFactorCooling": 1.0
+      },
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied. Permanent shading materialized per B 8110-6-1:2025-10 §9.3.1.2.2: Fs,h=0.5, Fs,c=1.0."
+      },
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0
+    },
+    {
+      "id": "WIN-S",
+      "zoneId": "Z1",
+      "name": "South windows",
+      "boundaryType": "outdoorAir",
+      "grossAreaSquareMetres": 8.35,
+      "effectiveGlazingFraction": 0.7,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 2.9,
+      "solarEnergyTransmittance": 0.77,
+      "azimuthDegrees": 180.0,
+      "tiltDegrees": 90.0,
+      "shading": {
+        "controlMode": "none",
+        "fixedShadingFactorHeating": 0.5,
+        "fixedShadingFactorCooling": 1.0
+      },
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied. Permanent shading materialized per B 8110-6-1:2025-10 §9.3.1.2.2: Fs,h=0.5, Fs,c=1.0."
+      },
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0
+    },
+    {
+      "id": "WIN-W",
+      "zoneId": "Z1",
+      "name": "West windows",
+      "boundaryType": "outdoorAir",
+      "grossAreaSquareMetres": 138.62,
+      "effectiveGlazingFraction": 0.7,
+      "thermalTransmittanceWattsPerSquareMetreKelvin": 2.9,
+      "solarEnergyTransmittance": 0.77,
+      "azimuthDegrees": 270.0,
+      "tiltDegrees": 90.0,
+      "shading": {
+        "controlMode": "none",
+        "fixedShadingFactorHeating": 0.5,
+        "fixedShadingFactorCooling": 1.0
+      },
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "Prepared exclusively from registered validation inputs; no expected result values copied. Permanent shading materialized per B 8110-6-1:2025-10 §9.3.1.2.2: Fs,h=0.5, Fs,c=1.0."
+      },
+      "temperatureCorrectionFactorHeating": 1.0,
+      "temperatureCorrectionFactorCooling": 1.0
+    }
+  ],
+  "linearThermalBridges": [],
+  "pointThermalBridges": [],
+  "airTightnessDefinitions": [
+    {
+      "id": "AIR-1",
+      "zoneIds": [
+        "Z1"
+      ],
+      "airChangeRateAt50PascalPerHour": 2.0,
+      "referenceVolumeCubicMetres": 9177.29241,
+      "evidenceType": "designValue",
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "VALIDATION_EXECUTION_ASSUMPTION: n50 is not stated in B 8110-6-2; 2.0 1/h selects equation (22), nInf=0.11 1/h, for HR scenarios."
+      }
+    }
+  ],
+  "ventilationDefinitions": [
+    {
+      "id": "VENT-1",
+      "zoneIds": [
+        "Z1"
+      ],
+      "mode": "natural",
+      "hygienicAirChangeRatePerHour": 0.38,
+      "nightVentilationAvailable": true,
+      "summerBypassAvailable": false,
+      "evidenceType": "designValue",
+      "provenance": {
+        "evidenceType": "designValue",
+        "sourceId": "B8110-6-2-validation-materialization",
+        "documentReferenceId": "DOC-B8110-6-2",
+        "note": "H 5050-1 reference ventilation rate: residential 3-10 units for BGF<=1000; floor-apartment profile for BGF>1000/NWG>1000."
+      },
+      "heatRecoveryDuctCorrectionFactor": 1.0,
+      "mechanicalVentilatedVolumeFraction": 0.0,
+      "groundHeatExchangerEfficiencyHeating": 0.0,
+      "groundHeatExchangerEfficiencyCooling": 0.0
+    }
+  ],
+  "externalBalanceTransfers": {
+    "zoneTransfers": [
+      {
+        "zoneId": "Z1",
+        "recoverableDomesticHotWaterLosses": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "lightingHeatGains": {
+          "january": 0.0,
+          "february": 0.0,
+          "march": 0.0,
+          "april": 0.0,
+          "may": 0.0,
+          "june": 0.0,
+          "july": 0.0,
+          "august": 0.0,
+          "september": 0.0,
+          "october": 0.0,
+          "november": 0.0,
+          "december": 0.0
+        },
+        "sourceId": "B8110_NO_EXTERNAL_TRANSFER"
+      }
+    ]
+  }
+}

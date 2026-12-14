@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /mnt/data/r7h2_work/src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj (in 90 ms).
+  Restored /mnt/data/r7h2_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/IVANCALC.Eaw.Grasshopper.ApiStubs.csproj (in 82 ms).
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /mnt/data/r7h2_work/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper -> /mnt/data/r7h2_work/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Debug/net8.0/IVANCALC.Eaw.Grasshopper.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.46

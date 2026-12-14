@@ -1,0 +1,106 @@
+PASS mixed CAV/VAV exact passport ownership
+PASS mixed passport roundtrip
+PASS duplicate zone passport rejected
+PASS one shared heating and cooling owner
+PASS overlapping zone rejected
+PASS duplicate coil ID rejected
+PASS competing generator rejected
+PASS negative available heat rejected
+PASS invalid chiller rating rejected
+PASS wrong frozen owner rejected despite exact building roster
+PASS activeAir owner-keyed source passport roundtrip
+PASS legacy absent contract unchanged
+PASS derived exact AHU and zone source identities
+PASS canonical source order deterministic
+PASS partially declared group rejected
+PASS missing generator ID rejected
+PASS competing generator rejected in authoring
+PASS invalid section changeover rejected
+PASS new ordinary execution remains explicitly held
+PASS legacy no new execution guard
+PASS resolved existing Building source identities and ratings
+PASS missing existing cooling generator rejected
+PASS competing singleton rejected
+PASS missing physical pressure network rejected
+PASS equal fraction under shared shortage
+PASS no artificial limit when capacity sufficient
+PASS zero capacity
+PASS nonfinite demand rejected
+PASS negative room demand rejected
+PASS combined chiller resolved from exact Building rating and FC roster
+PASS competing FC chiller rating rejected
+PASS FC fan/chiller identity collision rejected
+PASS typed synthetic materialization ready
+PASS exact fan roster does not conflict with plant IDs
+PASS fan/generator duplicate rejected
+PASS missing normative calendar stays absent; no physical fallback
+PASS independent normative declaration survives existing passport persistence
+PASS typed native heating survives passport persistence
+PASS typed indirect heater bound to both physical owners without asserting whole normative closure
+PASS direct electric declaration rejected on water coil
+PASS duplicated external common duct area not admitted
+PASS physical and normative calendars stay independently bound
+PASS native H5057 receives only declared normative calendar
+PASS declared normative union 12/12 months
+PASS all 17520 physical branch-hour commands unchanged
+PASS physical source cannot be relabelled normative
+PASS CAV normative source on VAV rejected
+PASS forged physical AHU identity rejected
+PASS missing declared normative calendar rejected
+PASS legacy non-grouped CAV binding unchanged
+PASS owner authoring splits one building preset into two RLT and three branches
+PASS owner authoring exact physical design flow
+PASS airtightness reference volume conserved
+PASS owner authoring does not assert statutory closure
+PASS missing volume rejected
+PASS duplicate template ownership rejected
+PASS inconsistent airtightness ownership rejected
+PASS legacy authoring object unchanged
+initial: Zone Assignment Plan: zones=3; system-bindings=0; overrides=0; calculation-ready=True Placeholder=False
+presets: Zone Assignment Plan: zones=3; system-bindings=0; overrides=0; calculation-ready=False Placeholder=True
+heat: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+ratings: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+base: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS ordinary Zone Manager base plan
+air-template: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+cold-rating: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+fc: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+group: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS ordinary Zone Manager group plan ready
+PASS shared generator rating property editable
+group-nameplate: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z1
+group-weight-Z1: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z2
+group-weight-Z2: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS shared heating weight editable Z3
+group-weight-Z3: Zone Assignment Plan: zones=3; system-bindings=1; overrides=0; calculation-ready=True Placeholder=False
+PASS rated ordinary group plan ready
+PASS declared shared generator nameplate frozen
+PASS dispatch weights normalized
+PASS exact owner roster True/False
+PASS owner materialization independent of common source pair
+PASS canonical graph has one node per declared physical source
+PASS every air path connects to its explicit source
+PASS room heating ownership independent of air path
+PASS paired execution remains held for independent source groups
+PASS monthly admission not fabricated
+PASS exact owner roster False/True
+PASS owner materialization independent of common source pair
+PASS canonical graph has one node per declared physical source
+PASS every air path connects to its explicit source
+PASS room heating ownership independent of air path
+PASS paired execution remains held for independent source groups
+PASS monthly admission not fabricated
+PASS exact owner roster True/True
+PASS owner materialization independent of common source pair
+PASS canonical graph has one node per declared physical source
+PASS every air path connects to its explicit source
+PASS room heating ownership independent of air path
+PASS paired execution remains held for independent source groups
+PASS monthly admission not fabricated
+PASS missing independent heating source rejected
+PASS missing independent cooling source rejected
+PASS duplicate cooling owner rejected
+PASS overlapping room owner rejected
+INDEPENDENT GRAPH PASS 25/25

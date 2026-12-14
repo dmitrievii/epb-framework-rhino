@@ -1,0 +1,96 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.10",
+  "implemented_in": "standard_core/monthly_utilization_factors.py",
+  "equations": [
+    {
+      "audit_id": "ISO52016_EQ_127",
+      "equation_number": "127",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_128",
+      "equation_number": "128",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_129",
+      "equation_number": "129",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_130",
+      "equation_number": "130",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_131",
+      "equation_number": "131",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_132",
+      "equation_number": "132",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_133",
+      "equation_number": "133",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_134",
+      "equation_number": "134",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_135",
+      "equation_number": "135",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_136",
+      "equation_number": "136",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_137",
+      "equation_number": "137",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_138",
+      "equation_number": "138",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_139",
+      "equation_number": "139",
+      "status": "implemented"
+    }
+  ],
+  "tables": {
+    "ISO52016_TBL_A_34": {
+      "status": "implemented_as_data",
+      "a_h_0": "template_value",
+      "tau_h_0_h": "template_value"
+    },
+    "ISO52016_TBL_A_35": {
+      "status": "implemented_as_data",
+      "a_c_0": "template_value",
+      "tau_c_0_h": "template_value"
+    },
+    "ISO52016_TBL_B_34": {
+      "status": "implemented_as_data",
+      "a_h_0": 1.0,
+      "tau_h_0_h": 15.0
+    },
+    "ISO52016_TBL_B_35": {
+      "status": "implemented_as_data",
+      "a_c_0": 1.0,
+      "tau_c_0_h": 15.0
+    }
+  },
+  "copyright_note": "Only short descriptions and traceability metadata are stored; no large standard text is reproduced."
+}

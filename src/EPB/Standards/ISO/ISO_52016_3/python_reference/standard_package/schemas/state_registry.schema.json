@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Table 13 / Table 18 state registry schema",
+  "properties": {
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "state_number",
+          "description"
+        ],
+        "properties": {
+          "state_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "substates": {
+            "type": "object"
+          },
+          "primary_state_id": {
+            "type": "string",
+            "description": "Table 18 primary covering state identifier."
+          },
+          "secondary_option_1_state_id": {
+            "type": "string",
+            "description": "Table 18 secondary option 1 property-state identifier."
+          },
+          "secondary_option_2_state_id": {
+            "type": "string",
+            "description": "Table 18 secondary option 2 covering-state identifier."
+          },
+          "combined_state_id": {
+            "type": "string",
+            "description": "Machine-readable combined state identifier generated from Table 18 dimensions."
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "states"
+  ]
+}

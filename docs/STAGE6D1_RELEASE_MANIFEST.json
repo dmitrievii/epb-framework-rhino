@@ -1,0 +1,48 @@
+{
+  "release": "Stage 6D.1 EN 15316-4-4:2017 Normative Audit & Frozen CHP Generation Contract",
+  "release_date": "2026-10-31",
+  "source_predecessor": "IVANCALC_Eaw_EPB_EN15316_5_STAGE6C9_SHARED_HEATING_DHW_PHYSICAL_CARRIER_SOURCE.zip",
+  "predecessor_sha256": "b0b721ad682a3c0032d3683f3825497b2146d8f4a2954fa581745ba261da4b01",
+  "reference_python_zip": "standard_package_v0.9_final_audit_original_normative_priority.zip",
+  "reference_python_sha256": "33f13e4ce270b2d848d32e95ffadde70fe0351d5162ae2bbff951ddadc230066",
+  "standard": "BS EN 15316-4-4:2017, user Library original (not redistributed)",
+  "python_v0_9_tests": {
+    "passed": 205,
+    "failed": 0
+  },
+  "csharp_stage6d1_contract": {
+    "passed": 43,
+    "failed": 0
+  },
+  "regressions": {
+    "Stage6C1": 13,
+    "Stage6C9": 31,
+    "StageH": 114,
+    "Stage6B6": 30
+  },
+  "monolithic_stub_compilation": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "cold_load": {
+    "components": 133,
+    "source_types": 2264,
+    "assembly_types": 3788,
+    "external_ivancalc_dll_references": 0,
+    "source_roster_sha256": "9f5f4de614a696d0477bc17475893f6dc652a36ed4ac7f5f40d8cc35d106555d"
+  },
+  "limits": [
+    "no numerical CHP port in Stage 6D.1",
+    "no native Rhino8 test",
+    "no new H5056/H5050 posting",
+    "no independent clean final EN validation fixture"
+  ],
+  "new_paths": [
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part44FrozenChpContract.cs",
+    "tests/IVANCALC.Epb.EN15316Part44Stage6D1.Tests",
+    "scripts/RUN_STAGE6D1_CHPCONTRACT.bat",
+    "validation/EN15316_4_4_2017",
+    "docs/EN15316_4_4_STAGE6D1_NORMATIVE_AUDIT_AND_FROZEN_CHP_CONTRACT.md",
+    "specification/phase7_23/phase7_23_12_en15316_4_4_stage6d1_frozen_chp_monolithic_component_snapshot.json"
+  ]
+}

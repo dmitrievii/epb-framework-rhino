@@ -1,0 +1,45 @@
+{
+  "package_version": "v0.50_hourly_solver_element_inside_node_row_coefficients_clause_6_5_6_3",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.3.4",
+  "equation": "40",
+  "title": "Inside construction-node row coefficients for the hourly Matrix A / Vector B system",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ40_INSIDE_NODE_INDEX_LOOKUP",
+      "status": "implemented",
+      "description": "Resolve Equation (37) state-vector indices for the selected inside node pli and its adjacent nodes pli-1 and pli+1."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ40_BUILD_INSIDE_NODE_ROW_SPEC",
+      "status": "implemented",
+      "description": "Map Equation (40) local coefficients to a MatrixAssemblyRowSpec in the state-vector-indexed Matrix A / Vector B scaffold."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ40_ROW_RESIDUAL",
+      "status": "implemented",
+      "description": "Evaluate a diagnostic residual for a supplied state-vector temperature vector."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ40_MATRIX_ASSEMBLY_SUMMARY",
+      "status": "implemented",
+      "description": "Summarize the inside-node row coefficients and partial matrix insertion."
+    }
+  ],
+  "coefficient_mapping": {
+    "previous_node": "A[row, pli-1] receives the negative conductance to the previous node.",
+    "current_node": "A[row, pli] receives the storage coefficient plus both neighbouring-node conductances.",
+    "next_node": "A[row, pli+1] receives the negative conductance to the next node.",
+    "rhs": "B[row] receives the storage coefficient multiplied by the same node temperature from the previous time interval."
+  },
+  "applicability": [
+    "Opaque or ground-contact building elements with at least one inside construction node.",
+    "Inside nodes pli = 2 to pln - 1 only."
+  ],
+  "non_applicability": [
+    "Windows and doors with two end nodes only.",
+    "External surface node, internal surface node, and internal-partition override rows."
+  ],
+  "release_gate": "Equation (40) row coefficients only; no full Matrix A / Vector B system solve and no Clause 7.2 verification execution."
+}

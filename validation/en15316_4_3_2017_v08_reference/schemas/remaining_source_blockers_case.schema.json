@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BS EN 15316-4-3 v0.5 remaining-source-blockers smoke case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "v05_source_blocker_smoke"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formula_38",
+        "formula_58",
+        "auxiliary_branch",
+        "annex_f_heat_pump_f5"
+      ],
+      "properties": {
+        "formula_38": {
+          "type": "object"
+        },
+        "formula_58": {
+          "type": "object"
+        },
+        "auxiliary_branch": {
+          "type": "object"
+        },
+        "annex_f_heat_pump_f5": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

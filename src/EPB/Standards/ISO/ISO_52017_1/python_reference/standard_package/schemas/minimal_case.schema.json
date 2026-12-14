@@ -1,0 +1,1964 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/iso52017-1/minimal_case.schema.json",
+  "title": "ISO 52017-1 v0.18 minimal case schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "standard",
+    "model",
+    "calculation_level",
+    "description",
+    "inputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.17",
+        "0.18"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "type": "string",
+      "enum": [
+        "ISO 52017-1"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "enum": [
+        "calculation_procedure_scaffold",
+        "global_balance_assembly_demo",
+        "surface_air_coefficient_builder_demo",
+        "surface_air_transient_conduction_builder_demo",
+        "surface_air_external_boundary_builder_demo",
+        "surface_air_internal_longwave_radiosity_builder_demo",
+        "surface_air_internal_shortwave_distribution_builder_demo",
+        "surface_air_derived_air_balance_terms_builder_demo",
+        "surface_air_load_control_setpoint_solver_demo",
+        "hourly_load_control_time_series_driver_demo",
+        "hourly_load_control_aggregation_report_demo",
+        "latent_moisture_time_series_driver_demo",
+        "bestest_validation_interface_demo",
+        "bestest_case_template_external_data_adapter_demo",
+        "bestest_external_model_output_adapter_demo"
+      ]
+    },
+    "calculation_level": {
+      "type": "string",
+      "enum": [
+        "generic_hourly_subhourly_scaffold",
+        "formula_10_global_balance_assembly",
+        "surface_air_formula_10_coefficient_builder",
+        "surface_air_transient_conduction_operator_builder",
+        "surface_air_external_surface_boundary_terms_builder",
+        "surface_air_internal_longwave_radiosity_builder",
+        "surface_air_internal_shortwave_distribution_builder",
+        "surface_air_derived_air_balance_terms_builder",
+        "surface_air_load_control_setpoint_solver",
+        "hourly_load_control_time_series_driver",
+        "hourly_load_control_aggregation_and_reporting",
+        "latent_moisture_time_series_driver",
+        "bestest_external_reference_validation_interface",
+        "bestest_case_template_external_data_adapter",
+        "bestest_external_model_output_adapter"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "calculation_procedure_scaffold"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "generic_hourly_subhourly_scaffold"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time_interval_s",
+              "calculation_period_type",
+              "initialization_cycle_repetitions",
+              "boundary_condition_type",
+              "load_solution_mode",
+              "moisture_solution_mode",
+              "time_steps"
+            ],
+            "properties": {
+              "time_interval_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3600
+              },
+              "calculation_period_type": {
+                "type": "string",
+                "enum": [
+                  "annual_cycle",
+                  "short_cycle"
+                ]
+              },
+              "initialization_cycle_repetitions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "boundary_condition_type": {
+                "type": "string",
+                "enum": [
+                  "similar_zone",
+                  "defined_adjacent_temperature",
+                  "thermally_unconditioned_space",
+                  "ground_iso13370",
+                  "multi_zone_required"
+                ]
+              },
+              "load_solution_mode": {
+                "type": "string"
+              },
+              "moisture_solution_mode": {
+                "type": "string"
+              },
+              "time_steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "air_fraction",
+                    "internal_air_temperature_c",
+                    "surface_temperatures_c",
+                    "surface_areas_m2",
+                    "convective_coefficient_w_m2k",
+                    "surface_temperature_c",
+                    "adjacent_air_temperature_c",
+                    "ventilation"
+                  ],
+                  "properties": {
+                    "air_fraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "internal_air_temperature_c": {
+                      "type": "number"
+                    },
+                    "surface_temperatures_c": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "surface_areas_m2": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "convective_coefficient_w_m2k": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "surface_temperature_c": {
+                      "type": "number"
+                    },
+                    "adjacent_air_temperature_c": {
+                      "type": "number"
+                    },
+                    "ventilation": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "specific_heat_capacity_air_j_kgk",
+                        "dry_air_density_kg_m3",
+                        "volume_air_flow_rate_m3_s",
+                        "supply_air_temperature_c",
+                        "latent_heat_of_vaporization_j_kg",
+                        "supply_moisture_content_kg_kg",
+                        "internal_moisture_content_kg_kg"
+                      ],
+                      "properties": {
+                        "specific_heat_capacity_air_j_kgk": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "dry_air_density_kg_m3": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "volume_air_flow_rate_m3_s": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "supply_air_temperature_c": {
+                          "type": "number"
+                        },
+                        "latent_heat_of_vaporization_j_kg": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "supply_moisture_content_kg_kg": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "internal_moisture_content_kg_kg": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "global_balance_assembly_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "formula_10_global_balance_assembly"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "number_of_internal_surfaces",
+              "coefficient_matrix",
+              "known_terms"
+            ],
+            "properties": {
+              "number_of_internal_surfaces": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "coefficient_matrix": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "known_terms": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "row_source_formulas": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "row_notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_coefficient_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_formula_10_coefficient_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "surface_index",
+                    "area_m2",
+                    "convective_coefficient_w_m2k"
+                  ],
+                  "properties": {
+                    "surface_index": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "area_m2": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "convective_coefficient_w_m2k": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "additional_surface_temperature_coefficient_w_m2k": {
+                      "type": "number"
+                    },
+                    "known_heat_flux_to_surface_w_m2": {
+                      "type": "number"
+                    },
+                    "source_note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "air_balance_terms": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "known_heat_flow_to_air_w": {
+                    "type": "number"
+                  },
+                  "air_capacity_heat_flow_w": {
+                    "type": "number"
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_transient_conduction_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_transient_conduction_operator_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "transient_conduction_operators",
+              "air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1
+              },
+              "transient_conduction_operators": {
+                "type": "array",
+                "minItems": 1
+              },
+              "air_balance_terms": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_external_boundary_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_external_surface_boundary_terms_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "external_boundary_conduction_operators",
+              "air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1
+              },
+              "external_boundary_conduction_operators": {
+                "type": "array",
+                "minItems": 1
+              },
+              "air_balance_terms": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_internal_longwave_radiosity_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_internal_longwave_radiosity_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "internal_longwave_radiosity",
+              "air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1
+              },
+              "internal_longwave_radiosity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "view_factor_matrix",
+                  "surface_reflectances",
+                  "surface_emissivities",
+                  "reference_surface_temperatures_c"
+                ],
+                "properties": {
+                  "view_factor_matrix": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "surface_reflectances": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "surface_emissivities": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "reference_surface_temperatures_c": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": -273.15
+                    }
+                  },
+                  "stefan_boltzmann_w_m2k4": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "air_balance_terms": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_internal_shortwave_distribution_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_internal_shortwave_distribution_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "internal_shortwave_distribution",
+              "air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1
+              },
+              "internal_shortwave_distribution": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "direct_irradiance_w_m2",
+                  "direct_solar_transmittance",
+                  "sunlit_glazing_area_m2",
+                  "diffuse_irradiance_w_m2",
+                  "diffuse_solar_transmittance",
+                  "glazing_area_m2",
+                  "solar_to_air_factor",
+                  "solar_loss_factor",
+                  "surface_distributions"
+                ],
+                "properties": {
+                  "direct_irradiance_w_m2": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "direct_solar_transmittance": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "sunlit_glazing_area_m2": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "diffuse_irradiance_w_m2": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "diffuse_solar_transmittance": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "glazing_area_m2": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "solar_to_air_factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "solar_loss_factor": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "surface_distributions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "surface_index",
+                        "distribution_factor"
+                      ],
+                      "properties": {
+                        "surface_index": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "distribution_factor": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "air_balance_terms": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_derived_air_balance_terms_builder_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_derived_air_balance_terms_builder"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "derived_air_balance_terms"
+            ],
+            "properties": {
+              "solve": {
+                "type": "boolean"
+              },
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "surface_index",
+                    "area_m2",
+                    "convective_coefficient_w_m2k"
+                  ],
+                  "properties": {
+                    "surface_index": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "area_m2": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "convective_coefficient_w_m2k": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "additional_surface_temperature_coefficient_w_m2k": {
+                      "type": "number"
+                    },
+                    "known_heat_flux_to_surface_w_m2": {
+                      "type": "number"
+                    },
+                    "source_note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "derived_air_balance_terms": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ventilation_terms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "air_specific_heat_j_kgk",
+                        "dry_air_density_kg_m3",
+                        "volume_air_flow_rate_m3_s",
+                        "supply_air_temperature_c"
+                      ],
+                      "properties": {
+                        "air_specific_heat_j_kgk": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "dry_air_density_kg_m3": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "volume_air_flow_rate_m3_s": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "supply_air_temperature_c": {
+                          "type": "number"
+                        },
+                        "reference_internal_air_temperature_c": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "thermal_bridge_terms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "linear_bridge_lengths_m",
+                        "linear_thermal_transmittances_w_mk",
+                        "external_air_temperature_c"
+                      ],
+                      "properties": {
+                        "linear_bridge_lengths_m": {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "linear_thermal_transmittances_w_mk": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "point_thermal_transmittances_w_k": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "external_air_temperature_c": {
+                          "type": "number"
+                        },
+                        "reference_internal_air_temperature_c": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "convective_internal_gain_w": {
+                    "type": "number"
+                  },
+                  "solar_to_air_heat_flow_w": {
+                    "type": "number"
+                  },
+                  "ventilated_air_layer_heat_flow_w": {
+                    "type": "number"
+                  },
+                  "air_capacity_heat_flow_w": {
+                    "type": "number"
+                  },
+                  "prescribed_sensible_load": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "total_sensible_load_w",
+                      "convective_fraction"
+                    ],
+                    "properties": {
+                      "total_sensible_load_w": {
+                        "type": "number"
+                      },
+                      "convective_fraction": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "source_note": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "surface_air_load_control_setpoint_solver_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "surface_air_load_control_setpoint_solver"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "surface_balance_terms",
+              "air_balance_terms",
+              "load_control"
+            ],
+            "properties": {
+              "surface_balance_terms": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "surface_index",
+                    "area_m2",
+                    "convective_coefficient_w_m2k"
+                  ],
+                  "properties": {
+                    "surface_index": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "area_m2": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "convective_coefficient_w_m2k": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "additional_surface_temperature_coefficient_w_m2k": {
+                      "type": "number"
+                    },
+                    "known_heat_flux_to_surface_w_m2": {
+                      "type": "number"
+                    },
+                    "source_note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "air_balance_terms": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "known_heat_flow_to_air_w": {
+                    "type": "number"
+                  },
+                  "additional_air_temperature_coefficient_w_k": {
+                    "type": "number"
+                  },
+                  "air_capacity_heat_flow_w": {
+                    "type": "number"
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "load_control": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target_type",
+                  "setpoint_temperature_c",
+                  "convective_fraction",
+                  "radiative_fraction"
+                ],
+                "properties": {
+                  "target_type": {
+                    "type": "string",
+                    "enum": [
+                      "air_temperature",
+                      "operative_temperature"
+                    ]
+                  },
+                  "setpoint_temperature_c": {
+                    "type": "number"
+                  },
+                  "convective_fraction": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "radiative_fraction": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "operative_air_fraction": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "minimum_sensible_load_w": {
+                    "type": "number"
+                  },
+                  "maximum_sensible_load_w": {
+                    "type": "number"
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "hourly_load_control_time_series_driver_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "hourly_load_control_time_series_driver"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time_interval_s",
+              "previous_state_mode",
+              "time_steps"
+            ],
+            "properties": {
+              "time_interval_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3600
+              },
+              "initialization_step_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "previous_state_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "carry_forward_solution",
+                  "explicit_per_step"
+                ]
+              },
+              "initial_air_temperature_c": {
+                "type": "number"
+              },
+              "source_note": {
+                "type": "string"
+              },
+              "air_node_capacity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "specific_heat_capacity_air_j_kgk",
+                  "dry_air_density_kg_m3",
+                  "internal_air_volume_m3"
+                ],
+                "properties": {
+                  "specific_heat_capacity_air_j_kgk": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "dry_air_density_kg_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "internal_air_volume_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "time_steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "surface_balance_terms",
+                    "air_balance_terms",
+                    "load_control"
+                  ],
+                  "properties": {
+                    "time_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "initialization",
+                        "actual"
+                      ]
+                    },
+                    "previous_air_temperature_c": {
+                      "type": "number"
+                    },
+                    "source_note": {
+                      "type": "string"
+                    },
+                    "surface_balance_terms": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "surface_index",
+                          "area_m2",
+                          "convective_coefficient_w_m2k"
+                        ],
+                        "properties": {
+                          "surface_index": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "area_m2": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "convective_coefficient_w_m2k": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "additional_surface_temperature_coefficient_w_m2k": {
+                            "type": "number"
+                          },
+                          "known_heat_flux_to_surface_w_m2": {
+                            "type": "number"
+                          },
+                          "source_note": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "air_balance_terms": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "known_heat_flow_to_air_w": {
+                          "type": "number"
+                        },
+                        "additional_air_temperature_coefficient_w_k": {
+                          "type": "number"
+                        },
+                        "air_capacity_heat_flow_w": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "load_control": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "target_type",
+                        "setpoint_temperature_c",
+                        "convective_fraction",
+                        "radiative_fraction"
+                      ],
+                      "properties": {
+                        "target_type": {
+                          "type": "string",
+                          "enum": [
+                            "air_temperature",
+                            "operative_temperature"
+                          ]
+                        },
+                        "setpoint_temperature_c": {
+                          "type": "number"
+                        },
+                        "convective_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "radiative_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "operative_air_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "minimum_sensible_load_w": {
+                          "type": "number"
+                        },
+                        "maximum_sensible_load_w": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "hourly_load_control_aggregation_report_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "hourly_load_control_aggregation_and_reporting"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time_interval_s",
+              "previous_state_mode",
+              "time_steps"
+            ],
+            "properties": {
+              "time_interval_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3600
+              },
+              "initialization_step_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "previous_state_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "carry_forward_solution",
+                  "explicit_per_step"
+                ]
+              },
+              "initial_air_temperature_c": {
+                "type": "number"
+              },
+              "source_note": {
+                "type": "string"
+              },
+              "air_node_capacity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "specific_heat_capacity_air_j_kgk",
+                  "dry_air_density_kg_m3",
+                  "internal_air_volume_m3"
+                ],
+                "properties": {
+                  "specific_heat_capacity_air_j_kgk": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "dry_air_density_kg_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "internal_air_volume_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "time_steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "surface_balance_terms",
+                    "air_balance_terms",
+                    "load_control"
+                  ],
+                  "properties": {
+                    "time_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "initialization",
+                        "actual"
+                      ]
+                    },
+                    "previous_air_temperature_c": {
+                      "type": "number"
+                    },
+                    "source_note": {
+                      "type": "string"
+                    },
+                    "surface_balance_terms": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "surface_index",
+                          "area_m2",
+                          "convective_coefficient_w_m2k"
+                        ],
+                        "properties": {
+                          "surface_index": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "area_m2": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "convective_coefficient_w_m2k": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "additional_surface_temperature_coefficient_w_m2k": {
+                            "type": "number"
+                          },
+                          "known_heat_flux_to_surface_w_m2": {
+                            "type": "number"
+                          },
+                          "source_note": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "air_balance_terms": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "known_heat_flow_to_air_w": {
+                          "type": "number"
+                        },
+                        "additional_air_temperature_coefficient_w_k": {
+                          "type": "number"
+                        },
+                        "air_capacity_heat_flow_w": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "load_control": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "target_type",
+                        "setpoint_temperature_c",
+                        "convective_fraction",
+                        "radiative_fraction"
+                      ],
+                      "properties": {
+                        "target_type": {
+                          "type": "string",
+                          "enum": [
+                            "air_temperature",
+                            "operative_temperature"
+                          ]
+                        },
+                        "setpoint_temperature_c": {
+                          "type": "number"
+                        },
+                        "convective_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "radiative_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "operative_air_fraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "minimum_sensible_load_w": {
+                          "type": "number"
+                        },
+                        "maximum_sensible_load_w": {
+                          "type": "number"
+                        },
+                        "source_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "aggregation": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "include_initialization_in_totals": {
+                    "type": "boolean"
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "latent_moisture_time_series_driver_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "latent_moisture_time_series_driver"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time_interval_s",
+              "previous_state_mode",
+              "initial_internal_moisture_content_kg_kg",
+              "storage",
+              "time_steps"
+            ],
+            "properties": {
+              "time_interval_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 3600
+              },
+              "previous_state_mode": {
+                "type": "string",
+                "enum": [
+                  "carry_forward_solution",
+                  "explicit_per_step"
+                ]
+              },
+              "initial_internal_moisture_content_kg_kg": {
+                "type": "number",
+                "minimum": 0
+              },
+              "initialization_step_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latent_heat_of_vaporization_j_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "source_note": {
+                "type": "string"
+              },
+              "storage": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "dry_air_density_kg_m3",
+                  "internal_air_volume_m3"
+                ],
+                "properties": {
+                  "dry_air_density_kg_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "internal_air_volume_m3": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              },
+              "time_steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "volume_air_flow_rate_m3_s",
+                    "supply_moisture_content_kg_kg",
+                    "internal_moisture_production_kg_s",
+                    "moisture_absorption_kg_s",
+                    "control_mode"
+                  ],
+                  "properties": {
+                    "time_index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "initialization",
+                        "actual"
+                      ]
+                    },
+                    "volume_air_flow_rate_m3_s": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "supply_moisture_content_kg_kg": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "internal_moisture_production_kg_s": {
+                      "type": "number"
+                    },
+                    "moisture_absorption_kg_s": {
+                      "type": "number"
+                    },
+                    "control_mode": {
+                      "type": "string",
+                      "enum": [
+                        "setpoint_moisture_content",
+                        "prescribed_moisture_load"
+                      ]
+                    },
+                    "target_internal_moisture_content_kg_kg": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "prescribed_moisture_load_kg_s": {
+                      "type": "number"
+                    },
+                    "previous_internal_moisture_content_kg_kg": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "source_note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "aggregation": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "include_initialization_in_totals": {
+                    "type": "boolean"
+                  },
+                  "source_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "bestest_validation_interface_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "bestest_external_reference_validation_interface"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "validation_cases"
+            ],
+            "properties": {
+              "validation_cases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "validation_case_id",
+                    "standard_reference",
+                    "external_suite",
+                    "input_file",
+                    "targets",
+                    "comments"
+                  ],
+                  "properties": {
+                    "validation_case_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "standard_reference": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "external_suite": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "input_file": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "comments": {
+                      "type": "string"
+                    },
+                    "targets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "target_id",
+                          "quantity_name",
+                          "unit",
+                          "calculated_value",
+                          "reference_value",
+                          "tolerance_abs",
+                          "tolerance_rel",
+                          "source_reference",
+                          "comments"
+                        ],
+                        "properties": {
+                          "target_id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quantity_name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "unit": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "calculated_value": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "reference_value": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tolerance_abs": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "tolerance_rel": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "source_reference": {
+                            "type": "string"
+                          },
+                          "comments": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "bestest_case_template_external_data_adapter_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "bestest_case_template_external_data_adapter"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_template",
+              "calculated_values_by_target",
+              "external_reference_file"
+            ],
+            "properties": {
+              "external_reference_file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "calculated_values_by_target": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "case_template": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "validation_case_id",
+                  "standard_reference",
+                  "external_suite",
+                  "external_case_id",
+                  "input_file",
+                  "target_templates",
+                  "comments"
+                ],
+                "properties": {
+                  "validation_case_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "standard_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "external_suite": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "external_case_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "input_file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "comments": {
+                    "type": "string"
+                  },
+                  "target_templates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "target_id",
+                        "quantity_name",
+                        "unit",
+                        "result_key",
+                        "comments"
+                      ],
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quantity_name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "result_key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "comments": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model": {
+            "const": "bestest_external_model_output_adapter_demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calculation_level": {
+            "const": "bestest_external_model_output_adapter"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_template",
+              "external_model_output_file",
+              "external_reference_file"
+            ],
+            "properties": {
+              "external_model_output_file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "external_reference_file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "case_template": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "validation_case_id",
+                  "standard_reference",
+                  "external_suite",
+                  "target_templates"
+                ],
+                "properties": {
+                  "validation_case_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "standard_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "external_suite": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "external_case_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "input_file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "comments": {
+                    "type": "string"
+                  },
+                  "target_templates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "target_id",
+                        "quantity_name",
+                        "unit"
+                      ],
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quantity_name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "result_key": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "comments": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

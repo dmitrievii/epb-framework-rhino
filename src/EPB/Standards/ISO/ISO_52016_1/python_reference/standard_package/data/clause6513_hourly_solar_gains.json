@@ -1,0 +1,86 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.13",
+  "title": "Solar gains",
+  "package_version_added": "v0.35_hourly_solar_gains_clause_6_5_13",
+  "implemented_scope": "Selected hourly solar-gain helper equations and Annex A/B sky-radiation metadata. This is not a full hourly solar preprocessing or full hourly thermal solver.",
+  "equations": {
+    "67": {
+      "audit_id": "ISO52016_EQ_67",
+      "short_description": "Overall hourly solar heat gains equal direct hourly solar heat gains for a conditioned zone when no adjacent internal unconditioned-zone attribution is applied.",
+      "function": "standard_core/hourly_solar_gains.py::overall_solar_heat_gains_without_unconditioned_zones_67_w",
+      "status": "implemented"
+    },
+    "68": {
+      "audit_id": "ISO52016_EQ_68",
+      "short_description": "Overall hourly solar heat gains with attributed solar gains from adjacent internal thermally unconditioned zones.",
+      "function": "standard_core/hourly_solar_gains.py::overall_solar_heat_gains_with_unconditioned_zones_68_w",
+      "status": "implemented"
+    },
+    "69": {
+      "audit_id": "ISO52016_EQ_69",
+      "short_description": "Direct hourly solar gains through transparent elements using explicit g-values, irradiance, obstacle-shading factor, window area, and frame fraction.",
+      "function": "standard_core/hourly_solar_gains.py::direct_solar_heat_gains_windows_69_w",
+      "status": "implemented"
+    },
+    "70": {
+      "audit_id": "ISO52016_EQ_70",
+      "short_description": "Extra heat-flow density due to thermal radiation to the sky from view factor, external radiative coefficient, and sky-air temperature difference.",
+      "function": "standard_core/hourly_solar_gains.py::sky_radiation_heat_flow_density_70_w_m2",
+      "status": "implemented"
+    }
+  },
+  "tables": {
+    "table_a18": {
+      "audit_id": "ISO52016_TBL_A_18",
+      "title": "View factor to the sky template",
+      "normative_status": "normative template",
+      "source_reference": "Annex A, Table A.18",
+      "status": "implemented_as_data"
+    },
+    "table_a19": {
+      "audit_id": "ISO52016_TBL_A_19",
+      "title": "Difference between external air temperature and sky temperature template",
+      "normative_status": "normative template",
+      "source_reference": "Annex A, Table A.19",
+      "status": "implemented_as_data"
+    },
+    "table_b18": {
+      "audit_id": "ISO52016_TBL_B_18",
+      "title": "View factor to the sky informative defaults",
+      "normative_status": "informative default",
+      "source_reference": "Annex B, Table B.18",
+      "defaults": {
+        "unshaded_horizontal_roof": 1.0,
+        "unshaded_vertical_wall": 0.5
+      },
+      "unit": "dimensionless",
+      "status": "implemented_as_data"
+    },
+    "table_b19": {
+      "audit_id": "ISO52016_TBL_B_19",
+      "title": "Difference between external air temperature and sky temperature informative defaults",
+      "normative_status": "informative default",
+      "source_reference": "Annex B, Table B.19",
+      "defaults_k": {
+        "sub_polar_areas": 9.0,
+        "tropics": 13.0,
+        "intermediate_zones": 11.0
+      },
+      "unit": "K",
+      "status": "implemented_as_data"
+    }
+  },
+  "input_dependencies": [
+    "Annex E for transparent-element g-values and frame fraction routes",
+    "Annex F for obstacle-shading factors",
+    "EPB M1-13 for solar irradiance, sky temperature, and climatic input preprocessing",
+    "Clause 6.4.5 for adjacent thermally unconditioned-zone adjustment and distribution factors"
+  ],
+  "limitations": [
+    "No solar-position or tilted-plane irradiance calculation is implemented in this module.",
+    "No g-value, frame-fraction, or shading-factor derivation is implemented here.",
+    "No full hourly matrix assembly or full hourly temperature/load simulation is implemented."
+  ]
+}

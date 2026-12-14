@@ -1,0 +1,33 @@
+{
+  "package_version": "v0.65_clause_7_2_case_600_solver_generated_execution_binding",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "case_identifier": "600",
+  "clause": "7.2",
+  "purpose": "Bind package-generated hourly solver/postprocessing outputs to digitized Clause 7.2 case 600 reference metrics before any full Clause 7.2 verification claim.",
+  "binding_routes": [
+    "hourly_energy_need_postprocessing_input",
+    "operative_temperature_series_c",
+    "january_4_hourly_signed_load_w",
+    "solver_generated_outputs"
+  ],
+  "required_reference_tables": ["28", "29", "30", "31", "33"],
+  "release_gates": {
+    "case_600_solver_binding": [
+      "case_600_solver_binding_executed",
+      "full_year_case_600_hourly_series_available",
+      "solver_outputs_generated_by_package",
+      "explicit_tolerance_policy_defined",
+      "all_digitized_case_600_metrics_compared"
+    ],
+    "full_clause_7_2": [
+      "cases_600_640_900_940_600FF_900FF_executed",
+      "july_27_hourly_outputs_available",
+      "final_tolerance_policy_approved"
+    ]
+  },
+  "claims": {
+    "case_600_binding_claim_allowed": "Only if all case-600 binding gates pass.",
+    "full_clause_7_2_verification_claim_allowed": "Never in this release; remaining cases remain explicit blockers.",
+    "legal_certification": false
+  }
+}

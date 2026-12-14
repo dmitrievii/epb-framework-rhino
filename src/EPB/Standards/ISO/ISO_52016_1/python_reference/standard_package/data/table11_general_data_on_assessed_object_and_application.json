@@ -1,0 +1,52 @@
+{
+  "audit_id": "ISO52016_TBL_11",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "clause": "6.3.2",
+  "table_number": "11",
+  "title": "General data on the assessed object and application",
+  "copyright_note": "Short identifiers and metadata only; source standard text is not reproduced.",
+  "fields": [
+    {
+      "key": "object_type",
+      "identifier": "EPB_OBJECT_TYPE",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Object type for the assessed object."
+    },
+    {
+      "key": "building_category",
+      "identifier": "BLDNGCAT_TYPE",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Building category."
+    },
+    {
+      "key": "space_category",
+      "identifier": "SPACECAT_TYPE",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Space category for each space or group of spaces if different from building category."
+    },
+    {
+      "key": "application_type",
+      "identifier": "EPB_APPLIC_TYPE",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Application type."
+    },
+    {
+      "key": "assessment_type",
+      "identifier": "EPB_ASSESS_TYPE",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Assessment type."
+    },
+    {
+      "key": "calculation_case",
+      "identifier": "CASE_IDENTIFIER",
+      "unit": "n/a",
+      "source": "ISO 52000-1",
+      "description": "Calculation case identifier."
+    }
+  ]
+}

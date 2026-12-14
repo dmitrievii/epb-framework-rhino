@@ -1,0 +1,15 @@
+{
+  "package_version": "v1.0_final_audit_validated",
+  "validation_cases": [],
+  "summary": {
+    "validation_cases_total": 0,
+    "validation_cases_passed": 0,
+    "validation_cases_failed": 0,
+    "status": "no_worked_validation_examples_available_in_v1_0"
+  },
+  "comments": [
+    "Core equations, implemented table lookups, Annex C data, reference-control state logic, HC/OCC mode derivation helpers, the time-history engine, Table 34 ventilated-cavity rules, Clause 6.10 performance indicators, Table 18 state-dimension metadata, DAY/RAD/GLARE/DAYL mode derivation helpers, Clause 6.2 aggregation support, Clause 6.4.2 model classification, Clause 6.4.3.3 ventilated-cavity state setup, and Clause 6.5.2 detailed-model convergence checking are covered by unit tests in v1.0.",
+    "ISO 52016-3 states that worked examples are provided in ISO/TR 52016-4; this source is not included in v1.0.",
+    "No validation input values or tolerances were invented."
+  ]
+}

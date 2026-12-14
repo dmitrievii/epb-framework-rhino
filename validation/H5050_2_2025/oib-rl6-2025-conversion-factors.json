@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "edition": "OIB-Richtlinie 6:2025-09",
+  "sourceSection": "7",
+  "sourcePdfSha256": "bc35d3dee230bd379eee954db3adef35bf93d26e8afa65c012a0d5b0d86d722d",
+  "rows": [
+    {
+      "carrier": "SolidFossil",
+      "primaryTotal": 1.46,
+      "primaryNonRenewable": 1.46,
+      "primaryRenewable": 0.0,
+      "co2eq_g_per_kWh": 360
+    },
+    {
+      "carrier": "LiquidFossil",
+      "primaryTotal": 1.2,
+      "primaryNonRenewable": 1.2,
+      "primaryRenewable": 0.0,
+      "co2eq_g_per_kWh": 271
+    },
+    {
+      "carrier": "GaseousFossil",
+      "primaryTotal": 1.1,
+      "primaryNonRenewable": 1.1,
+      "primaryRenewable": 0.0,
+      "co2eq_g_per_kWh": 201
+    },
+    {
+      "carrier": "SolidBiogenic",
+      "primaryTotal": 1.13,
+      "primaryNonRenewable": 0.1,
+      "primaryRenewable": 1.03,
+      "co2eq_g_per_kWh": 9
+    },
+    {
+      "carrier": "Electricity",
+      "primaryTotal": 1.43,
+      "primaryNonRenewable": 0.43,
+      "primaryRenewable": 1.0,
+      "co2eq_g_per_kWh": 74
+    },
+    {
+      "carrier": "DistrictHeatRenewable",
+      "primaryTotal": 1.27,
+      "primaryNonRenewable": 0.07,
+      "primaryRenewable": 1.2,
+      "co2eq_g_per_kWh": 25
+    },
+    {
+      "carrier": "DistrictHeatNonRenewable",
+      "primaryTotal": 1.19,
+      "primaryNonRenewable": 0.8,
+      "primaryRenewable": 0.39,
+      "co2eq_g_per_kWh": 118
+    },
+    {
+      "carrier": "DistrictHeatChp",
+      "primaryTotal": 0.71,
+      "primaryNonRenewable": 0.05,
+      "primaryRenewable": 0.66,
+      "co2eq_g_per_kWh": 22
+    },
+    {
+      "carrier": "WasteHeat",
+      "primaryTotal": 0.3,
+      "primaryNonRenewable": 0.0,
+      "primaryRenewable": 0.3,
+      "co2eq_g_per_kWh": 22
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+[
+  {
+    "equation": "1",
+    "inputs": [
+      0,
+      293.15,
+      1.2
+    ],
+    "python_function": "standard_core.air_properties.air_density_kg_m3",
+    "csharp_operator": "En16798Part7Method1Expanded.AirDensity",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "2",
+    "inputs": [
+      0.7,
+      0.7,
+      0,
+      0.7,
+      0.6
+    ],
+    "python_function": "standard_core.wind.site_wind_speed_zone_height_m_s",
+    "csharp_operator": "En16798Part7Method1Expanded.CorrectWind",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "5",
+    "inputs": [
+      1.2,
+      283.64,
+      0,
+      0.6,
+      0.6,
+      4.0,
+      9.81
+    ],
+    "python_function": "standard_core.pressure.external_path_pressure_pa",
+    "csharp_operator": "En16798Part7Method1Expanded.ExternalPressure",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "7",
+    "inputs": [
+      20.64,
+      0.1,
+      0.1,
+      0,
+      0,
+      1.2,
+      0.000278,
+      0,
+      1
+    ],
+    "python_function": "standard_core.mechanical.required_supply_air_temperature_c",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.VentilationSupplyTemperatureC",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "8",
+    "inputs": [
+      0.1,
+      1.5,
+      20.64,
+      20.64
+    ],
+    "python_function": "standard_core.mechanical.ventilation_emission_loss_energy_kwh",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.VentilationEmissionLossKWh",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "9",
+    "inputs": [
+      0.8,
+      1.1,
+      0,
+      120
+    ],
+    "python_function": "standard_core.mechanical.required_outdoor_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.RequiredOutdoorM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "20",
+    "inputs": [
+      2,
+      0.1,
+      0,
+      1.2,
+      0.000278,
+      34.64,
+      292.64,
+      1,
+      125,
+      273.15
+    ],
+    "python_function": "standard_core.mechanical.load_control_distributed_supply_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.LoadControlledSupplyM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "25",
+    "inputs": [
+      100,
+      0,
+      0.65
+    ],
+    "python_function": "standard_core.natural_duct.transfer_device_pressure_loss_pa",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.NaturalDuctTransferLossPa",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "26",
+    "inputs": [
+      0.6,
+      250,
+      0,
+      50,
+      0.65
+    ],
+    "python_function": "standard_core.natural_duct.transfer_device_flow_coefficient_m3_h_pan",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.AirTransferCoefficientM3HPerPaPowN",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "35",
+    "inputs": [
+      2,
+      0.7,
+      1.1,
+      12
+    ],
+    "python_function": "standard_core.combustion.combustion_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.CombustionM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "40",
+    "inputs": [
+      -1,
+      1.5
+    ],
+    "python_function": "standard_core.windows.window_free_opening_area_m2",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.FreeWindowAreaM2",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "44",
+    "inputs": [
+      [
+        1.0,
+        2.0,
+        3.0
+      ],
+      [
+        0.2
+      ]
+    ],
+    "python_function": "standard_core.windows.window_stack_effective_height_m",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.WindowEffectiveStackHeightM",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "45",
+    "inputs": [
+      0,
+      1.11,
+      1.5,
+      0.04,
+      0.6,
+      0.04,
+      4.0,
+      292.64,
+      283.64
+    ],
+    "python_function": "standard_core.windows.single_sided_window_inflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.SingleSidedWindowM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "47",
+    "inputs": [
+      1.2,
+      1.11,
+      0.6,
+      0.4,
+      0.6,
+      12,
+      -0.5,
+      1.5,
+      0.04,
+      4.0,
+      292.64,
+      283.64
+    ],
+    "python_function": "standard_core.windows.cross_window_inflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.CrossWindowM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "49",
+    "inputs": [
+      0,
+      1
+    ],
+    "python_function": "standard_core.windows.cross_ventilation_orientation_bin_deg",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.OrientationBin",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "51",
+    "inputs": [
+      [
+        1,
+        2,
+        3
+      ],
+      1.5
+    ],
+    "python_function": "standard_core.windows.equivalent_cross_window_area_candidate_m2",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.CrossWindowEquivalentAreaCandidateM2",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "53",
+    "inputs": [
+      30,
+      0,
+      -4,
+      0.65
+    ],
+    "python_function": "standard_core.windows.window_segment_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.WindowSegmentAirflowM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "54",
+    "inputs": [
+      0.6,
+      -2,
+      1.2,
+      0.65
+    ],
+    "python_function": "standard_core.windows.window_flow_coefficient_m3_h_pan",
+    "csharp_operator": "En16798Part7Method1Expanded.WindowFlowCoefficient",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "55",
+    "inputs": [
+      4.0,
+      4.0,
+      0,
+      1
+    ],
+    "python_function": "standard_core.windows.window_segment_height_m",
+    "csharp_operator": "En16798Part7Method1Expanded.WindowSegmentHeight",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "58",
+    "inputs": [
+      30,
+      -5,
+      0
+    ],
+    "python_function": "standard_core.openings.ventilation_opening_path_airflow_m3_h",
+    "csharp_operator": "En16798Part7NativeAirflowKernel.LeakageVolumeFlowM3PerHour",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "59",
+    "inputs": [
+      0.6,
+      250,
+      1.2,
+      0,
+      0.65
+    ],
+    "python_function": "standard_core.openings.ventilation_opening_flow_coefficient_m3_h_pan",
+    "csharp_operator": "En16798Part7Method1Expanded.OpeningFlowCoefficient",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "62",
+    "inputs": [
+      30,
+      -5,
+      0
+    ],
+    "python_function": "standard_core.leakage.leakage_path_airflow_m3_h",
+    "csharp_operator": "En16798Part7NativeAirflowKernel.LeakageVolumeFlowM3PerHour",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "65",
+    "inputs": [
+      20,
+      0
+    ],
+    "python_function": "standard_core.mass_balance.volume_to_mass_inflow_kg_h",
+    "csharp_operator": "En16798Part7NativeAirflowKernel.SignedMassFlowKgPerHour",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "66",
+    "inputs": [
+      -20,
+      0
+    ],
+    "python_function": "standard_core.mass_balance.volume_to_mass_outflow_kg_h",
+    "csharp_operator": "En16798Part7NativeAirflowKernel.SignedMassFlowKgPerHour",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "68",
+    "inputs": [
+      40,
+      0
+    ],
+    "python_function": "standard_core.mass_balance.total_incoming_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.TotalIncomingM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "69",
+    "inputs": [
+      -40,
+      0
+    ],
+    "python_function": "standard_core.mass_balance.total_outgoing_airflow_m3_h",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.TotalOutgoingM3H",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "A.1",
+    "inputs": [
+      3,
+      1.5,
+      0,
+      0.65
+    ],
+    "python_function": "standard_core.leakage.zone_leakage_coefficient_m3_h_pan",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.LeakageCoefficient",
+    "expected_error_type": "ValueError"
+  },
+  {
+    "equation": "B.5",
+    "inputs": [
+      80,
+      -1,
+      70
+    ],
+    "python_function": "standard_core.defaults.default_facade_leakage_coefficient_m3_h_pan",
+    "csharp_operator": "En16798Part7AuxiliaryOperators.InformativeFacadeLeakageAllocation",
+    "expected_error_type": "ValueError"
+  }
+]

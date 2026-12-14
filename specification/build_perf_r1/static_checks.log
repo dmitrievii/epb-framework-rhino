@@ -1,0 +1,32 @@
+WP23 R7F4 HF3 SOURCE LOCK PASS 682 C# files
+PASS Frozen HF3 source and reviewed files
+PASS build launcher routes Standard
+PASS build_fast launcher routes Fast
+PASS build_qualification launcher routes Qualification
+PASS Conditional isolation only
+PASS Isolated intermediates
+PASS Isolated outputs
+PASS All bin/obj excluded from default items
+PASS Referenced project exists: src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.BuildingCreator.R7F4HF2.JunctionMath.Tests/JunctionMath.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.Grasshopper.R7F4HF3.ManualBoundary.Tests/ManualBoundary.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.R7C.Generation.Tests/R7C.Tests.csproj
+PASS Referenced project exists: tests/IVANCALC.Eaw.R7E.Storage.Tests/R7E.Tests.csproj
+PASS Referenced project exists: tools/IVANCALC.Eaw.BuildPerfGate/BuildPerfGate.csproj
+PASS Native production property pair
+PASS Stub property pair
+PASS Auto publication disabled
+PASS Native shape gate precedes publish
+PASS Original qualification entry point retained
+PASS No forced restore or global build server shutdown in routine mode
+PASS Safe policy default
+PASS Host fallback constrained to compiler signature
+PASS Install/build common lock
+PASS Install checksum before deleting existing installed GHA
+PASS Native metadata gate independent of Rhino packages
+PASS Native GH/Rhino references and no external IVANCALC
+PASS Per-run CSV JSON evidence
+PASS Clean and warm benchmark cases
+STATIC CONTRACT CHECKS PASS: 30/30 (no build execution)

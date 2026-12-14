@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.Phase7232.TopologyResolver.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Phase7232.TopologyResolver.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+  </ItemGroup>
+</Project>

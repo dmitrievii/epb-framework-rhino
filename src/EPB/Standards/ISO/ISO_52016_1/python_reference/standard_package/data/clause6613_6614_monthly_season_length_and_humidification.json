@@ -1,0 +1,44 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ISO 52016-1:2017 / ÖNORM edition 2018-02-01",
+  "scope": "Clauses 6.6.13 and 6.6.14 monthly season-length and latent humidification/dehumidification helpers",
+  "equations_and_procedures": [
+    {
+      "audit_id": "ISO52016_PROC_6613_HEATING_SEASON_LENGTH",
+      "clause": "6.6.13",
+      "description": "Heating season length approximated by months with positive heating need."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6613_COOLING_SEASON_LENGTH",
+      "clause": "6.6.13",
+      "description": "Cooling season length approximated by months with positive cooling need."
+    },
+    {
+      "audit_id": "ISO52016_EQ_159",
+      "clause": "6.6.14.1",
+      "description": "Monthly latent energy need for humidification."
+    },
+    {
+      "audit_id": "ISO52016_EQ_160",
+      "clause": "6.6.14.2",
+      "description": "Monthly latent energy need for dehumidification."
+    },
+    {
+      "audit_id": "ISO52016_EQ_161",
+      "clause": "6.6.14.3",
+      "description": "Annual latent energy need from monthly needs."
+    }
+  ],
+  "tables": [
+    "A.39",
+    "A.40",
+    "A.41",
+    "B.39",
+    "B.40",
+    "B.41"
+  ],
+  "unit_notes": [
+    "Equation (159) returns kWh; implementation evaluates J/s times hours as Wh and divides by 1000.",
+    "Annex B defaults are data only and are not applied unless explicitly selected."
+  ]
+}

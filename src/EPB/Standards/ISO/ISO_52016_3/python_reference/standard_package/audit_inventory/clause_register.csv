@@ -1,0 +1,21 @@
+clause_id,standard,clause,annex,page_start,page_end,title,normative_status,contains_equations,contains_tables,contains_validation_example,implementation_relevance,comments
+ISO52016-3-CL-001,ISO 52016-3,1,None,1,1,Scope,normative,no,no,no,documentation,Defines model applicability and exclusions.
+ISO52016-3-CL-002,ISO 52016-3,2,None,1,1,Normative references,normative,no,no,no,external_reference,"Requires ISO 52016-1, ISO 52000-1, ISO 7345 and ISO 15099."
+ISO52016-3-CL-003,ISO 52016-3,3,None,2,4,Terms and definitions,normative,no,no,no,documentation,"Defines adaptive elements, chromogenic glazing, dynamic shading and ventilated cavity."
+ISO52016-3-CL-004,ISO 52016-3,4,None,4,7,"Symbols, subscripts and abbreviated terms",normative,no,yes,no,documentation,Tables 2 to 5 are notation/reference tables.
+ISO52016-3-CL-005,ISO 52016-3,5,None,7,8,Description of the method,normative,no,no,no,procedure,Defines calculation workflow steps and states worked examples are in ISO/TR 52016-4.
+ISO52016-3-CL-006,ISO 52016-3,6.1,None,9,10,Output data,normative,yes,yes,no,code_and_schema,Table 6 and KPI procedures require output schemas and post-processing functions.
+ISO52016-3-CL-007,ISO 52016-3,6.2,None,10,10,Calculation time intervals,normative,yes,no,no,code,Hourly timestep and aggregation requirements.
+ISO52016-3-CL-008,ISO 52016-3,6.3,None,10,15,Input data,normative,no,yes,no,schema,Tables 7 to 17 define input-data requirements and external sources.
+ISO52016-3-CL-009,ISO 52016-3,6.4,None,15,24,Properties of adaptive element,normative,yes,yes,no,code_and_schema,"Defines simplified/detailed classification, shading states, chromogenic properties and ventilated cavity state concepts."
+ISO52016-3-CL-010,ISO 52016-3,6.5,None,25,25,Connection to ISO 52016-1 thermal-zone model,normative,yes,no,no,external_interface,Requires integration with ISO 52016-1 hourly solver and detailed model convergence.
+ISO52016-3-CL-011,ISO 52016-3,6.6,None,25,26,Selection of control type,normative,no,yes,no,data,Table 21 defines control levels and identifiers.
+ISO52016-3-CL-012,ISO 52016-3,6.7,None,26,26,Environmentally activated adaptive element control,normative,yes,no,no,code,Formula (1) for continuous property with hysteresis.
+ISO52016-3-CL-013,ISO 52016-3,6.8,None,27,42,Actively controlled adaptive element control scenario,normative,yes,yes,no,code_and_data,Tables 22 to 34 plus Annex C drive reference control scenario implementation.
+ISO52016-3-CL-014,ISO 52016-3,6.9,None,42,42,Hourly calculation procedures,normative,no,no,no,external_interface,Applies ISO 52016-1 hourly method with additions from this document.
+ISO52016-3-CL-015,ISO 52016-3,6.10,None,42,43,Post-processing performance characteristics,normative,yes,no,no,code,Defines KPI post-processing and weighted mean properties.
+ISO52016-3-CL-016,ISO 52016-3,7,None,43,43,Quality control,normative,no,no,no,tests,Defines plausibility checks for fixed extreme states and short state-change series.
+ISO52016-3-CL-017,ISO 52016-3,8,None,43,44,Conformance check,normative,no,no,no,reports,Defines reporting requirements and comparison consistency checks.
+ISO52016-3-CL-018,ISO 52016-3,Annex A,A,45,45,Input and method selection data sheet template,normative,no,yes,no,external_reference,Requires national/application choices.
+ISO52016-3-CL-019,ISO 52016-3,Annex B,B,46,47,Informative default choices,informative,no,yes,no,external_reference,Reference document choices for EPB modules.
+ISO52016-3-CL-020,ISO 52016-3,Annex C,C,48,53,Reference control scenarios,normative,no,yes,no,data_and_lookup,Tables C.1 to C.5 are central data for active shading/chromogenic reference scenarios.

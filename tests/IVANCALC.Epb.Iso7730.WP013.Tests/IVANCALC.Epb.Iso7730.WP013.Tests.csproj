@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.BuildingIntegration\IVANCALC.Eaw.BuildingIntegration.csproj" />
+    <ProjectReference Include="..\..\src\EPB\Standards\ISO\ISO_7730\IVANCALC.Epb.Iso7730\IVANCALC.Epb.Iso7730.csproj" />
+  </ItemGroup>
+</Project>

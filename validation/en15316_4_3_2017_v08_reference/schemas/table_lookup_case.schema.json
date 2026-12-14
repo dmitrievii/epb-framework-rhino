@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BS EN 15316-4-3 v0.5 table lookup case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "table_lookup"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "table_number"
+      ],
+      "properties": {
+        "section": {
+          "enum": [
+            "main",
+            "A",
+            "B",
+            "C",
+            "F"
+          ]
+        },
+        "table_number": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

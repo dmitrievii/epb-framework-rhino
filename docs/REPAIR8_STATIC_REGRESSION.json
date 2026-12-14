@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": []
+  },
+  "checks": {
+    "actual_generator_resolved_before_legacy_gate": true,
+    "legacy_guard_conditional": true,
+    "legacy_source_closure_conditional": true,
+    "dedicated_room_heater_only_legacy": true,
+    "explicit_heating_storage_not_ignored": true,
+    "unknown_year_cannot_become_2025_in_actual_boiler": true,
+    "generic_gas_hp_no_absorption_silent_alias": true,
+    "historical_explicit_validation_gas_still_exists": true,
+    "actual_hp_f0_no_oib_036_constant": true,
+    "explicit_year_notice": true,
+    "gas_hp_unknown_subtype_notice": true,
+    "emission_numeric_consequence": true,
+    "distribution_numeric_consequence": true,
+    "generation_f0_line": true,
+    "generator_age_display": true,
+    "storage_effect_line": true,
+    "actual_post_calculate_E_D_G_S_result": true,
+    "actual_monthly_ledger_is_source": true,
+    "no_new_gh_component_id_changed": true,
+    "regression_project_available": true,
+    "regression_runner_available": true
+  },
+  "notice": "Static source-contract audit; no .NET compile or H5056-2 numerical comparison"
+}

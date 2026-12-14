@@ -1,0 +1,6 @@
+{
+  "permanentShadingFactorMethod": "preparedProjectFactors",
+  "includeOpaqueCoolingGains": true,
+  "includeAdditionalTransfers": true,
+  "requireClimateSurfaceForEveryOutdoorTransparentElement": true
+}

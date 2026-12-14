@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseGrasshopperStubs>true</UseGrasshopperStubs>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/IVANCALC.Eaw.Normative.At2025/IVANCALC.Eaw.Normative.At2025.csproj" />
+    <ProjectReference Include="../../src/IVANCALC.Eaw.Grasshopper.Contracts/IVANCALC.Eaw.Grasshopper.Contracts.csproj" />
+  </ItemGroup>
+</Project>

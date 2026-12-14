@@ -1,0 +1,11 @@
+audit_id,table_number,description,mode_identifier,value_1,value_2,value_3,comment,is_imposed_condition
+ISO52016-3-TBL-022,Table 22,Daytime or night time,DAY-MODE,DA,NI,n.a.,DA = daytime after sunrise; NI = night time after sunset.,false
+ISO52016-3-TBL-022,Table 22,Heating or cooling mode of the thermal zone,HC-MODE,HE,NE,CO,HE = heating; NE = neutral; CO = cooling.,false
+ISO52016-3-TBL-022,Table 22,Operating temperature,TINT-MODE,TN,TH,TV,TN = no excess/fine; TH = high; TV = very high.,false
+ISO52016-3-TBL-022,Table 22,Level of solar irradiance or illuminance,RAD-MODE,RL,RH,n.a.,RL = low radiation/illuminance; RH = high radiation/illuminance.,false
+ISO52016-3-TBL-022,Table 22,Occupancy,OCC-MODE,OCC-AW,OCC-SLP,UNOCC,OCC-AW = occupied awake; OCC-SLP = occupied sleeping; UNOCC = unoccupied.,false
+ISO52016-3-TBL-022,Table 22,Glare occurrence,GLARE-MODE,GY,GN,n.a.,GY = glare protection needed; GN = glare protection not needed.,false
+ISO52016-3-TBL-022,Table 22,Daylight level,DAYL-MODE,DN,DL,n.a.,DN = daylight level fine; DL = daylight level low. Annex C state strings use L-identifiers and will be handled in the Annex C version.,false
+ISO52016-3-TBL-022,Table 22,Heat flow direction,HFLOW-MODE,HFLIN,HFLOUT,n.a.,HFLIN = inward heat flow; HFLOUT = outward heat flow.,false
+ISO52016-3-TBL-022,Table 22,Peak shaving required,PEAK-MODE,PKY,PKN,n.a.,PKY = peak shaving required; PKN = peak shaving not required. Ignored in reference scenario.,true
+ISO52016-3-TBL-022,Table 22,Protection against view in required,NOVIEWIN-MODE,NVWY,NVWN,n.a.,NVWY = protection against view in required; NVWN = not required.,true

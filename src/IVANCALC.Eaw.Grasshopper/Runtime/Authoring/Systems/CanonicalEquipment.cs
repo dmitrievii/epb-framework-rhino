@@ -1,0 +1,174 @@
+using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.Eaw.Orchestration;
+using Route = IVANCALC.Eaw.Grasshopper.Runtime.PhysicalGraphExecution.Route;
+namespace IVANCALC.Eaw.Grasshopper.Runtime;
+
+/// <summary>Transitional contract over existing typed sources; no second persisted equipment registry.</summary>
+public static class CanonicalEquipment
+{
+    public enum Owner { Building, Zone, Functional, Project }
+    public enum Binding { ExistingLegacyRoute, PendingSharedAdapter, MethodSpecific, Unverified }
+    public sealed record Property(string Key, Owner Owner, string Unit, Binding Monthly, Binding Hourly, string Note);
+    public sealed record Asset(string Id,string Kind,Owner Owner,string OwnerId,string SourcePath,string IdentityAuthority);
+    public sealed record Connection(string ZoneId,string Service,string AssetId,string Role);
+    public enum RatingState { Unresolved, NotInstalled, Unlimited, Rated }
+    public sealed record Terminal(string ZoneId,string Service,bool? Installed,double? DeclaredWatts,string Source,bool DormantForMonthly=false)
+    {
+        public RatingState State=>Installed==false||DeclaredWatts==0?RatingState.NotInstalled:
+            Installed!=true||DeclaredWatts is double w&&(!double.IsFinite(w)||w<0)?RatingState.Unresolved:
+            DeclaredWatts is null?RatingState.Unlimited:RatingState.Rated;
+        public double? EffectiveWatts=>State==RatingState.NotInstalled?0:State==RatingState.Rated?DeclaredWatts:null;
+    }
+    public sealed record Endpoint(string Key,string ZoneId,string Service,string IdentityAuthority,IReadOnlyList<string> ConnectedBuildingAssets);
+    public sealed record Contract(EawZoneAssignmentPlan Source,Route MonthlyRoute,IReadOnlyList<Asset> Assets,
+        IReadOnlyList<Connection> Connections,IReadOnlyList<Terminal> Terminals,IReadOnlyList<Endpoint> Endpoints,IReadOnlyList<string> Findings)
+    {
+        public bool HourlyPhysicalAdapterPending=>MonthlyRoute!=Route.None;
+    }
+    private const Binding L=Binding.ExistingLegacyRoute,P=Binding.PendingSharedAdapter,U=Binding.Unverified,M=Binding.MethodSpecific;
+    public static IReadOnlyList<Property> Registry {get;}=Array.AsReadOnly(new Property[] {
+        new($"{nameof(EawZoneHvacLimit)}.{nameof(EawZoneHvacLimit.HeatingEmitterCapWatts)}",Owner.Zone,"W",P,L,"Legacy resolved ceiling; do not infer nameplate."),
+        new($"{nameof(EawZoneHvacLimit)}.{nameof(EawZoneHvacLimit.CoolingEmitterCapWatts)}",Owner.Zone,"W",P,L,"Legacy resolved ceiling; do not infer nameplate."),
+        new($"{nameof(EawZoneHvacLimit)}.{nameof(EawZoneHvacLimit.HeatingInstalled)}",Owner.Zone,"bool",P,L,"Explicit installation state."),
+        new($"{nameof(EawZoneHvacLimit)}.{nameof(EawZoneHvacLimit.CoolingInstalled)}",Owner.Zone,"bool",P,L,"Explicit installation state."),
+        new("EawHeatGeneratorData.RatedPowerKilowatts",Owner.Building,"kW",L,L,"Separate from design-point and hard limits; no common admission implied."),
+        new("EawHeatGeneratorData.MaximumAvailableThermalPowerKilowatts",Owner.Building,"kW",L,L,"Design point, not nameplate."),
+        new("EawHeatGeneratorData.AbsoluteThermalPowerLimitKilowatts",Owner.Building,"kW",L,U,"Hard limit; hourly mapping requires qualification."),
+        new("EawHeatGeneratorData.DeclaredHeatConversionEfficiency",Owner.Building,"1",L,U,"Not a heat pump COP."),
+        new("EawHeatGeneratorData.HeatPumpCutoutTemperatureCelsius",Owner.Building,"degC",M,L,"Distinct hourly compressor cutout."),
+        new("EawHeatEmissionData.DesignSupplyTemperatureCelsius",Owner.Zone,"degC",L,U,"Emitter requirement; circuit authority to reconcile."),
+        new("EawHeatEmissionData.DesignReturnTemperatureCelsius",Owner.Zone,"degC",L,U,"Emitter requirement; circuit authority to reconcile."),
+        new("EawHeatingDistributionData.PipeLengthsMetres",Owner.Building,"m",L,P,"Hourly UA not inferred."),
+        new("EawHeatingStorageData.VolumeLitres",Owner.Building,"L",L,P,"Shared storage binding pending."),
+        new("EawCoolingGeneratorData.RatedCapacityKilowatts",Owner.Building,"kW",L,P,"Cooling common adapter pending."),
+        new("EawCoolingGeneratorData.DeclaredEerOrCop",Owner.Building,"1",L,U,"Cooling performance mapping pending."),
+        new("EawCoolingDistributionData.DesignFlowCubicMetresPerSecond",Owner.Building,"m3/s",U,U,"Consumption unverified."),
+        new("EawRltSystemData.DesignAirFlowCubicMetresPerHour",Owner.Building,"m3/h",L,L,"Owner flow; separate terminal allocation."),
+        new("EawRltSystemData.HeatRecoveryFraction",Owner.Building,"1",L,L,"Do not duplicate normative correction."),
+        new("EawVentilationPhysicalCustomization.HeatRecoveryDuctCorrectionFactor",Owner.Building,"1",L,U,"Hourly applicability unverified."),
+        new("Ref14c4OrdinaryTerminals.AirAllocation.FlowM3h",Owner.Zone,"m3/h",P,L,"Existing conservative local hourly allocation."),
+        new("EawSolarThermalData.CollectorAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
+        new("EawPhotovoltaicData.TotalAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
+    });
+    public static Property Lookup(string key)=>Registry.SingleOrDefault(x=>x.Key==key)
+        ??throw new KeyNotFoundException("REF15B1 property not classified: "+key);
+    public static Contract Resolve(EawZoneAssignmentPlan source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var route=PhysicalGraphExecution.Select(source);
+        var assets=new List<Asset>();var links=new List<Connection>();var findings=new List<string>();var terminals=new List<Terminal>();
+        var roster=source.Rows.GroupBy(r=>r.ZoneId,StringComparer.Ordinal).ToDictionary(g=>g.Key,g=>g.Select(r=>r.BuildingId).Distinct(StringComparer.Ordinal).ToArray(),StringComparer.Ordinal);
+        foreach(var pair in roster)if(pair.Value.Length!=1)findings.Add("Conflicting zone/building ownership: "+pair.Key);
+        string Building(string id)=>roster.TryGetValue(id,out var b)&&b.Length==1?b[0]:"";
+        if(route!=Route.None&&route!=Route.OrdinaryShared)
+        {
+            var g=PhysicalGraphExecution.Describe(source);
+            var groups=source.IndependentMonthlyPlantGroups?.Groups??(source.SharedMonthlyPlan is {} sh?new[]{sh}:Array.Empty<H5056SharedMonthlyPlan>());
+            foreach(var n in g.Nodes)
+            {
+                var declared=groups.Where(group=>group.Owner.BuildingEquipment.Any(a=>a.Id==n.Id)).Select(group=>group.BuildingId).Distinct(StringComparer.Ordinal).ToArray();
+                var bs=g.Links.Where(l=>l.NodeId==n.Id).Select(l=>Building(l.ZoneId)).Distinct(StringComparer.Ordinal).ToArray();
+                var b=declared.Length==1?declared[0]:bs.Length==1?bs[0]:"";
+                if(string.IsNullOrEmpty(b))findings.Add("Unresolved building owner: "+n.Id);
+                if(declared.Length>1||bs.Any(x=>x!=b))findings.Add("Conflicting declared building and service owner: "+n.Id);
+                assets.Add(new(n.Id,n.Kind,Owner.Building,b,n.PropertyPath,n.IdentityAuthority));
+            }
+            links.AddRange(g.Links.Select(l=>new Connection(l.ZoneId,l.Service,l.NodeId,l.Role)));
+            foreach(var group in groups)
+                foreach(var e in group.Owner.ZoneEmitters)
+                {
+                    assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/owner/zoneEmitters","Declared physical ID"));
+                    foreach(var plant in e.PlantIds)links.Add(new(e.ZoneId,e.Service.ToString(),plant,"Plant"));
+                }
+        }
+        else if(source.BuildingOwnershipView is {} old)
+        {
+            foreach(var e in old.BuildingEquipment)
+            {
+                var bs=e.ServedZoneIds.Select(Building).Distinct(StringComparer.Ordinal).ToArray();
+                var single=roster.Values.SelectMany(x=>x).Distinct(StringComparer.Ordinal).ToArray();
+                // A legacy asset may have no direct zone connection (e.g. plant/storage).
+                // Only a unique known building roster establishes the owner in that case.
+                var b=!string.IsNullOrWhiteSpace(e.BuildingId)?e.BuildingId!:bs.Length==1?bs[0]:
+                    bs.Length==0&&single.Length==1?single[0]:"";
+                if(string.IsNullOrWhiteSpace(b))findings.Add("Unresolved ordinary building owner: "+e.Id);
+                if(bs.Any(x=>x!=b))findings.Add("Conflicting ordinary building and service owner: "+e.Id);
+                assets.Add(new(e.Id,e.Kind,Owner.Building,b,"/R7HBuildingOwnership/BuildingEquipment","Existing physical ID"));
+            }
+            foreach(var e in old.ZoneEmitters){assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/R7HBuildingOwnership/ZoneEmitters","Existing physical ID"));
+                foreach(var id in e.CircuitIds.Concat(e.GeneratorIds).Concat(e.StorageIds).Concat(e.PlantIds).Distinct(StringComparer.Ordinal))links.Add(new(e.ZoneId,e.Service.ToString(),id,"Existing path"));}
+            findings.AddRange(old.Findings.Where(f=>f.IsError).Select(f=>f.Code+": "+f.Message));
+        }
+        foreach(var l in source.ZoneHvacLimits.Values.OrderBy(l=>l.ZoneId,StringComparer.Ordinal))
+        {
+            if(!roster.ContainsKey(l.ZoneId))findings.Add("Terminal outside zone roster: "+l.ZoneId);
+            void Add(string service,bool? installed,double? watts,string provenance){
+                if(watts is double w&&(!double.IsFinite(w)||w<0))findings.Add("Invalid terminal capacity: "+l.ZoneId+"/"+service);
+                terminals.Add(new(l.ZoneId,service,installed,watts,provenance,route!=Route.None));}
+            Add("Heating",l.HeatingInstalled,l.HeatingEmitterCapWatts,l.HeatingCapSource);
+            Add("Cooling",l.CoolingInstalled,l.CoolingEmitterCapWatts,l.CoolingCapSource);
+        }
+        if(source.Systems is {} systems)
+            foreach(var d in systems.Dhw.Where(x=>!x.IsPlaceholder&&x.Data?.ResolvedHourlyDirectDhw?.IndependentGenerator is not null).Select(x=>x.Data!))
+            {
+                var g=d.ResolvedHourlyDirectDhw!.IndependentGenerator!;
+                var buildings=d.ZoneIds.Select(z=>Building(z.Value)).Distinct(StringComparer.Ordinal).ToArray();
+                if(buildings.Length!=1||string.IsNullOrWhiteSpace(buildings[0])||assets.Any(a=>a.Id==g.Id))findings.Add("Unresolved or duplicate independent DHW generator: "+g.Id);
+                else
+                {
+                    assets.Add(new(g.Id,"Generator",Owner.Building,buildings[0],"/Systems/Dhw/ResolvedHourlyDirectDhw/IndependentGenerator","Explicit physical ID"));
+                    foreach(var z in d.ZoneIds)links.Add(new(z.Value,"DHW",g.Id,"Independent generator"));
+                }
+            }
+        if(source.Systems is {} sharedSystems)
+            foreach(var d in sharedSystems.Cooling.Where(x=>!x.IsPlaceholder&&x.Data?.SharedHydronicCooling is not null).Select(x=>x.Data!))
+            {
+                var branches=d.SharedHydronicCooling!.Branches;var bs=d.ZoneIds.Select(z=>Building(z.Value)).Distinct(StringComparer.Ordinal).ToArray();
+                if(bs.Length!=1||string.IsNullOrWhiteSpace(bs[0])){findings.Add("Unresolved shared cooling building owner: "+d.Generator.Machine.Id);continue;}
+                var path="/Systems/Cooling/SharedHydronicCooling";
+                void AddShared(string id,string kind,Owner owner,string ownerId)
+                {
+                    if(assets.Any(a=>a.Id==id))findings.Add("Duplicate shared cooling equipment: "+id);
+                    else assets.Add(new(id,kind,owner,ownerId,path,"Explicit physical ID"));
+                }
+                AddShared(d.Generator.Machine.Id,"Generator",Owner.Building,bs[0]);
+                foreach(var branch in branches)
+                {
+                    var physical=branch.Physical;
+                    AddShared(physical.CircuitId,"Distribution",Owner.Building,bs[0]);AddShared(physical.Distribution.Supply.Id,"Pipe",Owner.Building,bs[0]);AddShared(physical.Distribution.Return.Id,"Pipe",Owner.Building,bs[0]);AddShared(physical.Distribution.Circulator.Id,"Pump",Owner.Building,bs[0]);AddShared(physical.TerminalId,"Emitter",Owner.Zone,branch.ZoneId);
+                    foreach(var id in new[]{d.Generator.Machine.Id,physical.CircuitId,physical.Distribution.Supply.Id,physical.Distribution.Return.Id,physical.Distribution.Circulator.Id,physical.TerminalId})links.Add(new(branch.ZoneId,"Cooling",id,"Shared physical cooling"));
+                }
+            }
+        foreach(var group in assets.GroupBy(a=>a.Id,StringComparer.Ordinal).Where(g=>g.Select(a=>(a.Owner,a.OwnerId,a.Kind)).Distinct().Count()>1))findings.Add("Conflicting physical ID: "+group.Key);
+        foreach(var l in links.Where(l=>!roster.ContainsKey(l.ZoneId)||assets.All(a=>a.Id!=l.AssetId)))findings.Add("Unresolved service link: "+l.ZoneId+"/"+l.AssetId);
+        // Endpoints are roles in a view, not invented physical IDs. Actual building connections
+        // remain those of the source graph. Ordinary terminal capacities stay separate from
+        // installed monthly emissions; the legacy ordinary preset may deliberately be OFF.
+        var endpoints=links.GroupBy(l=>(l.ZoneId,l.Service)).Select(g=>new Endpoint(
+            "zone-role:"+Uri.EscapeDataString(g.Key.ZoneId)+":"+Uri.EscapeDataString(g.Key.Service),
+            g.Key.ZoneId,g.Key.Service,"Derived zone/service role; not a physical ID",g.Select(l=>l.AssetId).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal).ToArray())).ToArray();
+        return new(source,route,Array.AsReadOnly(assets.Distinct().OrderBy(a=>a.Id,StringComparer.Ordinal).ToArray()),
+            links.AsReadOnly(),terminals.AsReadOnly(),Array.AsReadOnly(endpoints),Array.AsReadOnly(findings.Distinct().ToArray()));
+    }
+    /// <summary>Keep existing saved schema and strict parsers. No replacement physical IDs.</summary>
+    public static EawZoneAssignmentPlan AttachLegacy(EawZoneAssignmentPlan plan,string? saved,H5056InstalledPhysicalSelection? local=null,H5056SharedMonthlyPlan? shared=null,bool? automatic=null)
+        =>PhysicalGraphExecution.Attach(plan,saved,local,shared,automatic);
+    public static string NormalizeLegacy(string saved)=>MonthlyEquipmentAuthoring.Canonical(saved);
+    // Declaration checksum, not a pure physical fingerprint: legacy climate/reference metadata is retained.
+    public static string DeclarationFingerprint(Contract contract)
+    {
+        var baseFingerprint=EawFingerprint.Of(new {
+        contract.MonthlyRoute, Saved=MonthlyEquipmentAuthoring.Seed(contract.Source),
+        Terminals=contract.Terminals.OrderBy(x=>x.ZoneId,StringComparer.Ordinal).ThenBy(x=>x.Service,StringComparer.Ordinal),
+        contract.Assets, Connections=contract.Connections.OrderBy(x=>x.ZoneId,StringComparer.Ordinal).ThenBy(x=>x.Service,StringComparer.Ordinal).ThenBy(x=>x.AssetId,StringComparer.Ordinal).ThenBy(x=>x.Role,StringComparer.Ordinal)
+        });
+        return contract.MonthlyRoute==Route.OrdinaryShared?EawFingerprint.Of(new{Base=baseFingerprint,District=contract.Source.OrdinaryDistrictEvidence}):baseFingerprint;
+    }
+    /// <summary>Production monthly adapter. Existing exclusive dispatch and arithmetic preserved.</summary>
+    public static EawModel BindMonthly(EawModel model,EawZoneAssignmentPlan? source)
+        {
+        if(source is null)return model;
+        var contract=Resolve(source);
+        return PhysicalGraphExecution.BindSelected(model,contract.Source,contract.MonthlyRoute);
+    }
+}

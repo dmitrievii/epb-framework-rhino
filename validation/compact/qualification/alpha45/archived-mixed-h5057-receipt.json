@@ -1,0 +1,2387 @@
+{
+  "GroupedRltDiagnostic": {
+    "ClimateOverride": false,
+    "DemandOverride": false,
+    "Coils": [
+      {
+        "CircuitId": "CAV:HeatingCoil",
+        "AhuId": "CAV",
+        "GeneratorId": "G1",
+        "ZoneIds": [
+          "Z1",
+          "Z2"
+        ],
+        "Kind": "ConstantVolumeProcess",
+        "CommonFan": {
+          "OwnerKey": "RLT:AHU:CAV",
+          "Months": [
+            {
+              "Index": 0,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 1,
+              "DesignFlow": 400,
+              "IntegratedVolume": 112000,
+              "CommonCavHours": 280,
+              "CubicMoment": 0,
+              "SupplyKwh": 140,
+              "ExtractKwh": 93.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 116.66666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 116.66666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 2,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 3,
+              "DesignFlow": 400,
+              "IntegratedVolume": 123200,
+              "CommonCavHours": 308,
+              "CubicMoment": 0,
+              "SupplyKwh": 154,
+              "ExtractKwh": 102.66666666666666,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 4,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 5,
+              "DesignFlow": 400,
+              "IntegratedVolume": 123200,
+              "CommonCavHours": 308,
+              "CubicMoment": 0,
+              "SupplyKwh": 154,
+              "ExtractKwh": 102.66666666666666,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 128.33333333333331
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 128.33333333333331
+                }
+              ]
+            },
+            {
+              "Index": 6,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 134.16666666666666
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 134.16666666666666
+                }
+              ]
+            },
+            {
+              "Index": 7,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 134.16666666666666
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 134.16666666666666
+                }
+              ]
+            },
+            {
+              "Index": 8,
+              "DesignFlow": 400,
+              "IntegratedVolume": 123200,
+              "CommonCavHours": 308,
+              "CubicMoment": 0,
+              "SupplyKwh": 154,
+              "ExtractKwh": 102.66666666666666,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 9,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 10,
+              "DesignFlow": 400,
+              "IntegratedVolume": 123200,
+              "CommonCavHours": 308,
+              "CubicMoment": 0,
+              "SupplyKwh": 154,
+              "ExtractKwh": 102.66666666666666,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 128.33333333333331,
+                  "CoolingKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 11,
+              "DesignFlow": 400,
+              "IntegratedVolume": 128800,
+              "CommonCavHours": 322,
+              "CubicMoment": 0,
+              "SupplyKwh": 161,
+              "ExtractKwh": 107.33333333333333,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 134.16666666666666,
+                  "CoolingKwh": 0
+                }
+              ]
+            }
+          ],
+          "SourceInputsClosed": false,
+          "ClosedCavCalendarSource": "VALIDATION_ONLY:RC2HF3:DECLARED_NORMATIVE_OVERLAP",
+          "AnnualKwh": 3138.333333333333
+        },
+        "CommonTreatment": {
+          "OwnerKey": "RLT:AHU:CAV",
+          "Months": [
+            {
+              "Index": 0,
+              "HeatingKwh": 526.262529741479,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 194.14351152,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 263.1312648707395,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 97.07175576
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 263.1312648707395,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 97.07175576
+                }
+              ]
+            },
+            {
+              "Index": 1,
+              "HeatingKwh": 344.1574457799112,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 149.28464319999998,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 172.0787228899556,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 74.64232159999999
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 172.0787228899556,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 74.64232159999999
+                }
+              ]
+            },
+            {
+              "Index": 2,
+              "HeatingKwh": 286.08087680455117,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 131.11894096,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 143.04043840227558,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 65.55947048
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 143.04043840227558,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 65.55947048
+                }
+              ]
+            },
+            {
+              "Index": 3,
+              "HeatingKwh": 217.71387550564506,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 79.68186688,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 108.85693775282253,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 39.84093344
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 108.85693775282253,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 39.84093344
+                }
+              ]
+            },
+            {
+              "Index": 4,
+              "HeatingKwh": 100.66258356153347,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 37.774979200000004,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 50.33129178076673,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 18.887489600000002
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 50.33129178076673,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 18.887489600000002
+                }
+              ]
+            },
+            {
+              "Index": 5,
+              "HeatingKwh": 0,
+              "CoolingKwh": 109.63304286512357,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 0,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 54.816521432561785,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 54.816521432561785,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 6,
+              "HeatingKwh": 0,
+              "CoolingKwh": 130.39074564645162,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 0,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 65.19537282322581,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 65.19537282322581,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 7,
+              "HeatingKwh": 0,
+              "CoolingKwh": 153.33951688022708,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 0,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 76.66975844011354,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 0,
+                  "CoolingKwh": 76.66975844011354,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 0
+                }
+              ]
+            },
+            {
+              "Index": 8,
+              "HeatingKwh": 117.49828231533985,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 28.240470719999987,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 58.749141157669925,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 14.120235359999993
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 58.749141157669925,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 14.120235359999993
+                }
+              ]
+            },
+            {
+              "Index": 9,
+              "HeatingKwh": 215.0463636760866,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 83.10495423999998,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 107.5231818380433,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 41.55247711999999
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 107.5231818380433,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 41.55247711999999
+                }
+              ]
+            },
+            {
+              "Index": 10,
+              "HeatingKwh": 354.41514573769007,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 131.59869184,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 177.20757286884503,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 65.79934592
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 177.20757286884503,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 65.79934592
+                }
+              ]
+            },
+            {
+              "Index": 11,
+              "HeatingKwh": 480.9704384646974,
+              "CoolingKwh": 0,
+              "SteamUsefulKwh": 0,
+              "HeatingCorrectionKwh": 177.04536303999996,
+              "Branches": [
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z1",
+                  "HeatingKwh": 240.4852192323487,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 88.52268151999998
+                },
+                {
+                  "VentilationId": "AHU:VENT:CAV:Z2",
+                  "HeatingKwh": 240.4852192323487,
+                  "CoolingKwh": 0,
+                  "SteamUsefulKwh": 0,
+                  "HeatingCorrectionKwh": 88.52268151999998
+                }
+              ]
+            }
+          ],
+          "SourceInputsClosed": false,
+          "AnnualHeatingKwh": 2642.807541586934,
+          "AnnualCoolingKwh": 393.36330539180227,
+          "AnnualSteamUsefulKwh": 0,
+          "AnnualHeatingCorrectionKwh": 1011.9934215999999
+        },
+        "IndirectHeatingCandidates": [
+          {
+            "ZoneId": "Z1",
+            "VentilationId": "AHU:VENT:CAV:Z1",
+            "Candidate": {
+              "UsefulAirHeating": {
+                "January": 263.1312648707395,
+                "February": 172.0787228899556,
+                "March": 143.04043840227558,
+                "April": 108.85693775282253,
+                "May": 50.33129178076673,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 58.749141157669925,
+                "October": 107.5231818380433,
+                "November": 177.20757286884503,
+                "December": 240.4852192323487
+              },
+              "AirHeatingCorrection": {
+                "January": 97.07175576,
+                "February": 74.64232159999999,
+                "March": 65.55947048,
+                "April": 39.84093344,
+                "May": 18.887489600000002,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 14.120235359999993,
+                "October": 41.55247711999999,
+                "November": 65.79934592,
+                "December": 88.52268151999998
+              },
+              "EmissionLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "DistributionLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "TransferLoss": {
+                "January": 13.156563243536988,
+                "February": 8.603936144497787,
+                "March": 7.152021920113786,
+                "April": 5.442846887641132,
+                "May": 2.516564589038339,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 2.9374570578834986,
+                "October": 5.37615909190217,
+                "November": 8.86037864344226,
+                "December": 12.024260961617445
+              },
+              "TotalLoss": {
+                "January": 110.228319003537,
+                "February": 83.24625774449777,
+                "March": 72.71149240011378,
+                "April": 45.28378032764113,
+                "May": 21.40405418903834,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 17.05769241788349,
+                "October": 46.92863621190216,
+                "November": 74.65972456344225,
+                "December": 100.54694248161742
+              },
+              "RecoverableLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "DirectSupply": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "IndirectSupply": {
+                "January": 276.2878281142765,
+                "February": 180.68265903445337,
+                "March": 150.19246032238937,
+                "April": 114.29978464046367,
+                "May": 52.84785636980508,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 61.68659821555342,
+                "October": 112.89934092994548,
+                "November": 186.06795151228727,
+                "December": 252.5094801939661
+              },
+              "FrostProtectionElectricity": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "SourceClosed": false,
+              "InterpretationProfileId": "HF2C-SHARED-INDIRECT-NONPOSTING",
+              "Source": "Existing H5056 Eq.26,179-184,188 shared reference pre-generator candidate; no AP admission or statutory posting."
+            }
+          },
+          {
+            "ZoneId": "Z2",
+            "VentilationId": "AHU:VENT:CAV:Z2",
+            "Candidate": {
+              "UsefulAirHeating": {
+                "January": 263.1312648707395,
+                "February": 172.0787228899556,
+                "March": 143.04043840227558,
+                "April": 108.85693775282253,
+                "May": 50.33129178076673,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 58.749141157669925,
+                "October": 107.5231818380433,
+                "November": 177.20757286884503,
+                "December": 240.4852192323487
+              },
+              "AirHeatingCorrection": {
+                "January": 97.07175576,
+                "February": 74.64232159999999,
+                "March": 65.55947048,
+                "April": 39.84093344,
+                "May": 18.887489600000002,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 14.120235359999993,
+                "October": 41.55247711999999,
+                "November": 65.79934592,
+                "December": 88.52268151999998
+              },
+              "EmissionLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "DistributionLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "TransferLoss": {
+                "January": 13.156563243536988,
+                "February": 8.603936144497787,
+                "March": 7.152021920113786,
+                "April": 5.442846887641132,
+                "May": 2.516564589038339,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 2.9374570578834986,
+                "October": 5.37615909190217,
+                "November": 8.86037864344226,
+                "December": 12.024260961617445
+              },
+              "TotalLoss": {
+                "January": 110.228319003537,
+                "February": 83.24625774449777,
+                "March": 72.71149240011378,
+                "April": 45.28378032764113,
+                "May": 21.40405418903834,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 17.05769241788349,
+                "October": 46.92863621190216,
+                "November": 74.65972456344225,
+                "December": 100.54694248161742
+              },
+              "RecoverableLoss": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "DirectSupply": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "IndirectSupply": {
+                "January": 276.2878281142765,
+                "February": 180.68265903445337,
+                "March": 150.19246032238937,
+                "April": 114.29978464046367,
+                "May": 52.84785636980508,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 61.68659821555342,
+                "October": 112.89934092994548,
+                "November": 186.06795151228727,
+                "December": 252.5094801939661
+              },
+              "FrostProtectionElectricity": {
+                "January": 0,
+                "February": 0,
+                "March": 0,
+                "April": 0,
+                "May": 0,
+                "June": 0,
+                "July": 0,
+                "August": 0,
+                "September": 0,
+                "October": 0,
+                "November": 0,
+                "December": 0
+              },
+              "SourceClosed": false,
+              "InterpretationProfileId": "HF2C-SHARED-INDIRECT-NONPOSTING",
+              "Source": "Existing H5056 Eq.26,179-184,188 shared reference pre-generator candidate; no AP admission or statutory posting."
+            }
+          }
+        ],
+        "Night": [],
+        "Blockers": [
+          "STATUTORY_FAN_AND_TREATMENT_SOURCE_OPEN",
+          "AHU_HYDRAULIC_DISTRIBUTION_SOURCE_OPEN"
+        ]
+      },
+      {
+        "CircuitId": "VAV:HeatingCoil",
+        "AhuId": "VAV",
+        "GeneratorId": "G1",
+        "ZoneIds": [
+          "Z3"
+        ],
+        "Kind": "VariableVolumeProcess",
+        "CommonFan": null,
+        "CommonTreatment": null,
+        "IndirectHeatingCandidates": [],
+        "Night": [
+          {
+            "ZoneId": "Z3",
+            "VentilationId": "AHU:VENT:VAV:Z3",
+            "State": "CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE",
+            "CoolingDemand": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              48.71148257286136,
+              66.12624669292511,
+              60.65772890805851,
+              0,
+              0,
+              0,
+              0
+            ],
+            "AvailableDays": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              30,
+              31,
+              31,
+              0,
+              0,
+              0,
+              0
+            ],
+            "CalendarDays": [
+              31,
+              28,
+              31,
+              30,
+              31,
+              30,
+              31,
+              31,
+              30,
+              31,
+              30,
+              31
+            ],
+            "Strict": {
+              "AnnualDemand": 175.49545817384498,
+              "EligibleDemand": 175.49545817384498,
+              "CandidateDays": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                15.266101866029144,
+                20.723861494513102,
+                19.01003663945775,
+                0,
+                0,
+                0,
+                0
+              ],
+              "State": "CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE"
+            },
+            "Comparison": {
+              "AnnualDemand": 175.49545817384498,
+              "EligibleDemand": 175.49545817384498,
+              "PrintedDays": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                15.266101866029144,
+                20.723861494513102,
+                19.01003663945775,
+                0,
+                0,
+                0,
+                0
+              ],
+              "ProseDays": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                15.266101866029144,
+                20.723861494513102,
+                19.01003663945775,
+                0,
+                0,
+                0,
+                0
+              ],
+              "BoundedProseDays": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                15.266101866029144,
+                20.723861494513102,
+                19.01003663945775,
+                0,
+                0,
+                0,
+                0
+              ],
+              "DenominatorsAgree": true,
+              "CapApplied": false
+            }
+          }
+        ],
+        "Blockers": [
+          "STATUTORY_FAN_AND_TREATMENT_SOURCE_OPEN",
+          "AHU_HYDRAULIC_DISTRIBUTION_SOURCE_OPEN",
+          "NIGHT_CALENDAR_NOT_APPLIED:CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE",
+          "VVS_LOAD_DEPENDENT_FLOW_EQ23_24_OPEN",
+          "COMMON_TREATMENT_CANDIDATE_UNAVAILABLE"
+        ]
+      }
+    ],
+    "SourceInputsClosed": false,
+    "StatutoryAdmission": false,
+    "CoupledVvs": {
+      "State": "PRINTED_AND_ELIGIBLE_DENOMINATORS_DIFFER",
+      "Converged": false,
+      "ZoneId": "Z3",
+      "VentilationId": "AHU:VENT:VAV:Z3",
+      "Iterations": [
+        {
+          "Index": 1,
+          "InputNightDays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "CandidateNightDays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            15.266101866029144,
+            20.723861494513102,
+            19.01003663945775,
+            0,
+            0,
+            0,
+            0
+          ],
+          "AvailableDays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            30,
+            31,
+            31,
+            0,
+            0,
+            0,
+            0
+          ],
+          "InputHeatingAch": [
+            0.8655913978494623,
+            0.8333333333333334,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623
+          ],
+          "InputCoolingAch": [
+            0.8655913978494623,
+            0.8333333333333334,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623
+          ],
+          "InputDayCoolingAch": [
+            0.8655913978494623,
+            0.8333333333333334,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623,
+            0.8555555555555555,
+            0.8655913978494623
+          ],
+          "InputNightCoolingAch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "CandidateHeatingAch": [
+            1.2484491315136477,
+            1.2019230769230769,
+            1.2484491315136477,
+            1.233974358974359,
+            0.45443548387096777,
+            0,
+            0,
+            0,
+            0.44916666666666666,
+            1.2484491315136477,
+            1.233974358974359,
+            1.2484491315136477
+          ],
+          "CandidateCoolingAch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.44916666666666666,
+            0.5129017002832488,
+            0.476333412197906,
+            0,
+            0,
+            0,
+            0
+          ],
+          "HeatingDemand": [
+            255.4729085083863,
+            196.56167494319135,
+            155.28075064828778,
+            79.31060623988961,
+            21.450455539717986,
+            0,
+            0,
+            0,
+            12.757626596139275,
+            81.75790752743347,
+            159.72931437454332,
+            228.09889775659425
+          ],
+          "CoolingDemand": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            48.71148257286136,
+            66.12624669292511,
+            60.65772890805851,
+            0,
+            0,
+            0,
+            0
+          ],
+          "NightResidual": 20.723861494513102,
+          "AchResidual": 0.8655913978494623,
+          "CalendarState": "CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE",
+          "Inputs": [
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 23,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 255.4729085083863,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 60.37562322580645,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 28,
+              "UsageDays": 20,
+              "HeatingUsageDays": 20,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 196.56167494319135,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 40.014,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 23,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 155.28075064828778,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 32.812838709677415,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 30,
+              "UsageDays": 22,
+              "HeatingUsageDays": 22,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 79.31060623988961,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 25.081056000000004,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 23,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 21.450455539717986,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 10.718860645161293,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 30,
+              "UsageDays": 22,
+              "HeatingUsageDays": 0,
+              "CoolingUsageDays": 22,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 0,
+              "CoolingDemand": 48.71148257286136,
+              "HeatingLeEnergy": 5.405399999999999,
+              "CoolingLeEnergy": 6.4064,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 0,
+              "CoolingUsageDays": 23,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 0,
+              "CoolingDemand": 66.12624669292511,
+              "HeatingLeEnergy": 3.5000361290322584,
+              "CoolingLeEnergy": 12.152903225806453,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 0,
+              "CoolingUsageDays": 23,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 0,
+              "CoolingDemand": 60.65772890805851,
+              "HeatingLeEnergy": 5.906310967741937,
+              "CoolingLeEnergy": 10.532516129032258,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 30,
+              "UsageDays": 22,
+              "HeatingUsageDays": 22,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 12.757626596139275,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 12.972959999999997,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 23,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 81.75790752743347,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 24.719005161290323,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 30,
+              "UsageDays": 22,
+              "HeatingUsageDays": 22,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 159.72931437454332,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 41.729688,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            },
+            {
+              "CalendarDays": 31,
+              "UsageDays": 23,
+              "HeatingUsageDays": 23,
+              "CoolingUsageDays": 0,
+              "DailyRltHours": 14,
+              "DailyUsageHours": 12,
+              "ZoneVolume": 104,
+              "HeatingDemand": 228.09889775659425,
+              "CoolingDemand": 0,
+              "HeatingLeEnergy": 56.43808258064516,
+              "CoolingLeEnergy": 0,
+              "RoomHeatingTemperature": 20,
+              "RoomCoolingTemperature": 26,
+              "ZoneInletHeatingTemperature": 21,
+              "ZoneInletCoolingTemperature": 22,
+              "HygienicAch": 1.05,
+              "DesignFlow": 300,
+              "NightHours": 0,
+              "NightFlow": 156,
+              "SupplySfp": 1714.2857142857144,
+              "ExtractSfp": 1142.857142857143,
+              "SupplyConstantPressureFraction": 0.4,
+              "ExtractConstantPressureFraction": 0.4
+            }
+          ],
+          "Months": [
+            {
+              "RequiredHeatingAch": 17.134960133443748,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.2484491315136477,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 96600,
+              "MeanFlow": 129.83870967741936,
+              "CubicMoment": 2594066847.0343394,
+              "SupplyEnergy": 26.635132847728066,
+              "ExtractEnergy": 17.75675523181871,
+              "HeatingFanEnergy": 44.391888079546774,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 26.635132847728066,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.18904113848106,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 162.25328528257984,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 15.811618752342369,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.2019230769230769,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 84000,
+              "MeanFlow": 125,
+              "CubicMoment": 2150400000,
+              "SupplyEnergy": 22.82666666666667,
+              "ExtractEnergy": 15.217777777777778,
+              "HeatingFanEnergy": 38.04444444444445,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 22.82666666666667,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.200746965452847,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 127.98767494319134,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 10.756084000116843,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.2484491315136477,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 96600,
+              "MeanFlow": 129.83870967741936,
+              "CubicMoment": 2594066847.0343394,
+              "SupplyEnergy": 26.635132847728066,
+              "ExtractEnergy": 17.75675523181871,
+              "HeatingFanEnergy": 44.391888079546774,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 26.635132847728066,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.18904113848106,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 89.62391193861038,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 4.979354307447112,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.233974358974359,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 92400,
+              "MeanFlow": 128.33333333333334,
+              "CubicMoment": 2444945066.6666675,
+              "SupplyEnergy": 25.361730370370374,
+              "ExtractEnergy": 16.90782024691358,
+              "HeatingFanEnergy": 42.269550617283954,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 25.361730370370374,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.192712937026663,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 22.8135502398896,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 0.9425320830074946,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 109.2,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 0.45443548387096777,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 35162.4,
+              "MeanFlow": 47.26129032258065,
+              "CubicMoment": 336384854.6369692,
+              "SupplyEnergy": 7.765488427418951,
+              "ExtractEnergy": 5.1769922849459675,
+              "HeatingFanEnergy": 12.942480712364919,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 7.765488427418951,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.350451850688522,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": false,
+              "HeatingEquivalentCapacityShortfall": 0,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 0,
+              "RequiredCoolingAch": 0.9711125862387004,
+              "OperatingHeatingFlow": 109.2,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 0,
+              "CoolingMonthlyAch": 0.44916666666666666,
+              "IntegratedVolume": 33633.6,
+              "MeanFlow": 46.71333333333333,
+              "CubicMoment": 318881733.2009642,
+              "SupplyEnergy": 7.418722962542744,
+              "ExtractEnergy": 4.94581530836183,
+              "HeatingFanEnergy": 0,
+              "CoolingFanEnergy": 12.364538270904575,
+              "HeatingSupplyFanEnergy": 0,
+              "CoolingSupplyFanEnergy": 7.418722962542744,
+              "HeatingOutletTemperature": 21,
+              "CoolingOutletTemperature": 21.351250730839297,
+              "NightVolume": 0,
+              "CapacityLimited": false,
+              "HeatingEquivalentCapacityShortfall": 0,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 0,
+              "RequiredCoolingAch": 1.1850896428904878,
+              "OperatingHeatingFlow": 109.2,
+              "OperatingCoolingFlow": 123.24932286061073,
+              "HeatingMonthlyAch": 0,
+              "CoolingMonthlyAch": 0.5129017002832488,
+              "IntegratedVolume": 39686.281961116656,
+              "MeanFlow": 53.34177682945787,
+              "CubicMoment": 418366096.304818,
+              "SupplyEnergy": 8.88743813959307,
+              "ExtractEnergy": 5.924958759728714,
+              "HeatingFanEnergy": 0,
+              "CoolingFanEnergy": 14.812396899321785,
+              "HeatingSupplyFanEnergy": 0,
+              "CoolingSupplyFanEnergy": 8.88743813959307,
+              "HeatingOutletTemperature": 21,
+              "CoolingOutletTemperature": 21.34134611134421,
+              "NightVolume": 0,
+              "CapacityLimited": false,
+              "HeatingEquivalentCapacityShortfall": 0,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 0,
+              "RequiredCoolingAch": 1.1005964555131742,
+              "OperatingHeatingFlow": 109.2,
+              "OperatingCoolingFlow": 114.46203137337011,
+              "HeatingMonthlyAch": 0,
+              "CoolingMonthlyAch": 0.476333412197906,
+              "IntegratedVolume": 36856.77410222517,
+              "MeanFlow": 49.53867486858222,
+              "CubicMoment": 365852288.1274659,
+              "SupplyEnergy": 8.181773759558656,
+              "ExtractEnergy": 5.45451583970577,
+              "HeatingFanEnergy": 0,
+              "CoolingFanEnergy": 13.636289599264426,
+              "HeatingSupplyFanEnergy": 0,
+              "CoolingSupplyFanEnergy": 8.181773759558656,
+              "HeatingOutletTemperature": 21,
+              "CoolingOutletTemperature": 21.34709314487083,
+              "NightVolume": 0,
+              "CapacityLimited": false,
+              "HeatingEquivalentCapacityShortfall": 0,
+              "CoolingEquivalentCapacityShortfall": 1.4210854715202004E-14,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 0,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 109.2,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 0.44916666666666666,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 33633.6,
+              "MeanFlow": 46.71333333333333,
+              "CubicMoment": 318881733.2009642,
+              "SupplyEnergy": 7.418722962542744,
+              "ExtractEnergy": 4.94581530836183,
+              "HeatingFanEnergy": 12.364538270904575,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 7.418722962542744,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.351250730839297,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": false,
+              "HeatingEquivalentCapacityShortfall": 0,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 5.009599783429284,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.2484491315136477,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 96600,
+              "MeanFlow": 129.83870967741936,
+              "CubicMoment": 2594066847.0343394,
+              "SupplyEnergy": 26.635132847728066,
+              "ExtractEnergy": 17.75675523181871,
+              "HeatingFanEnergy": 44.391888079546774,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 26.635132847728066,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.18904113848106,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 24.194902366143147,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 10.83471917554351,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.233974358974359,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 92400,
+              "MeanFlow": 128.33333333333334,
+              "CubicMoment": 2444945066.6666675,
+              "SupplyEnergy": 25.361730370370374,
+              "ExtractEnergy": 16.90782024691358,
+              "HeatingFanEnergy": 42.269550617283954,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 25.361730370370374,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.192712937026663,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 86.58362637454331,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            },
+            {
+              "RequiredHeatingAch": 15.076587151143615,
+              "RequiredCoolingAch": 0,
+              "OperatingHeatingFlow": 300,
+              "OperatingCoolingFlow": 109.2,
+              "HeatingMonthlyAch": 1.2484491315136477,
+              "CoolingMonthlyAch": 0,
+              "IntegratedVolume": 96600,
+              "MeanFlow": 129.83870967741936,
+              "CubicMoment": 2594066847.0343394,
+              "SupplyEnergy": 26.635132847728066,
+              "ExtractEnergy": 17.75675523181871,
+              "HeatingFanEnergy": 44.391888079546774,
+              "CoolingFanEnergy": 0,
+              "HeatingSupplyFanEnergy": 26.635132847728066,
+              "CoolingSupplyFanEnergy": 0,
+              "HeatingOutletTemperature": 20.18904113848106,
+              "CoolingOutletTemperature": 22,
+              "NightVolume": 0,
+              "CapacityLimited": true,
+              "HeatingEquivalentCapacityShortfall": 138.8168151759491,
+              "CoolingEquivalentCapacityShortfall": 0,
+              "HeatingResidualWithoutPeriod": 0,
+              "CoolingResidualWithoutPeriod": 0
+            }
+          ]
+        },
+        {
+          "Index": 2,
+          "InputNightDays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            7.633050933014572,
+            10.361930747256551,
+            9.505018319728874,
+            0,
+            0,
+            0,
+            0
+          ],
+          "CandidateNightDays": [],
+          "AvailableDays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            30,
+            31,
+            31,
+            0,
+            0,
+            0,
+            0
+          ],
+          "InputHeatingAch": [
+            1.057020264681555,
+            1.017628205128205,
+            1.057020264681555,
+            1.0447649572649573,
+            0.660013440860215,
+            0.42777777777777776,
+            0.43279569892473113,
+            0.43279569892473113,
+            0.6523611111111111,
+            1.057020264681555,
+            1.0447649572649573,
+            1.057020264681555
+          ],
+          "InputCoolingAch": [
+            0.43279569892473113,
+            0.4166666666666667,
+            0.43279569892473113,
+            0.42777777777777776,
+            0.43279569892473113,
+            0.7795786266613539,
+            0.856374464344687,
+            0.8242691521160853,
+            0.42777777777777776,
+            0.43279569892473113,
+            0.42777777777777776,
+            0.43279569892473113
+          ],
+          "InputDayCoolingAch": [
+            0.43279569892473113,
+            0.4166666666666667,
+            0.43279569892473113,
+            0.42777777777777776,
+            0.43279569892473113,
+            0.6523611111111111,
+            0.6892465490663555,
+            0.6709624050236841,
+            0.42777777777777776,
+            0.43279569892473113,
+            0.42777777777777776,
+            0.43279569892473113
+          ],
+          "InputNightCoolingAch": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.12721751555024285,
+            0.16712791527833146,
+            0.1533067470924012,
+            0,
+            0,
+            0,
+            0
+          ],
+          "CandidateHeatingAch": [],
+          "CandidateCoolingAch": [],
+          "HeatingDemand": [
+            281.96307873714187,
+            216.90782914608207,
+            173.02283099234987,
+            89.77531127812102,
+            17.27811646707373,
+            0,
+            0,
+            0,
+            10.047046508102099,
+            92.65938652612124,
+            177.5701552940041,
+            252.2279840587026
+          ],
+          "CoolingDemand": [
+            0,
+            0,
+            0,
+            0,
+            45.90276131589912,
+            50.617952387269995,
+            66.40539923067124,
+            61.86091569567291,
+            47.82956399139113,
+            0,
+            0,
+            0
+          ],
+          "NightResidual": null,
+          "AchResidual": null,
+          "CalendarState": "PRINTED_AND_ELIGIBLE_DENOMINATORS_DIFFER",
+          "Inputs": [],
+          "Months": []
+        }
+      ],
+      "Blockers": [
+        "PRINTED_AND_ELIGIBLE_DENOMINATORS_DIFFER",
+        "STATUTORY_POSTING_HOLD",
+        "VVS_UNEQUAL_HEAT_MOISTURE_RECOVERY_NO_CHARACTERISTIC_ROWS",
+        "VVS_DRY_MOISTURE_RECOVERY_NO_TABLE4_VARIANT",
+        "VVS_CAPACITY_LIMITED"
+      ],
+      "Treatment": null,
+      "CavFans": null,
+      "CavTreatment": null,
+      "SourceInputsClosed": false,
+      "StatutoryAdmission": false
+    },
+    "HistoricalRecovery": {
+      "State": "HISTORICAL_BRANCH_SCOPE_HOLD_NO_REPLAY",
+      "Branches": [],
+      "SharedFanOwners": [
+        "RLT:AHU:CAV"
+      ],
+      "Findings": [
+        "REF11_VARIANT4_SCOPE_MISMATCH:AHU:VENT:VAV:Z3: actual humidifier=None, requirement=None, sensible=0.73, moisture=0.5",
+        "SHARED_FAN_AND_COIL_OWNERS_REQUIRE_COMMON_SETTLEMENT_NOT_LEGACY_BRANCH_SUM"
+      ],
+      "EvidenceAuthority": "REF11F/G_AP_EQUIVALENT_COMPARATIVE",
+      "StatutoryAdmission": false
+    }
+  },
+  "Diagnostics": [
+    {
+      "Code": "EAW-HF8-SHARED-CIRCUIT",
+      "Severity": "Warning",
+      "Message": "Circuit \u0027CAV:HeatingCoil\u0027 (AirHeating) has no local-network settlement claim; shared main/direct DHW/AHU branch must be settled explicitly.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-HF8-SHARED-CIRCUIT",
+      "Severity": "Warning",
+      "Message": "Circuit \u0027VAV:HeatingCoil\u0027 (AirHeating) has no local-network settlement claim; shared main/direct DHW/AHU branch must be settled explicitly.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-HF11-AHU-PREBALANCE-ONLY",
+      "Severity": "Warning",
+      "Message": "Native DHW prebalance admitted for RLT diagnostics only; common AHU generation boundaries remain open.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-TRN-CALC-018",
+      "Severity": "Information",
+      "Message": "Percentage-default thermal bridges are evaluated at whole-building level; any zone allocation is reporting-only.",
+      "ObjectId": null,
+      "PropertyPath": "zones",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "6",
+        "Equation": null,
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z1\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z1",
+      "PropertyPath": "result.zones[Z1].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z2\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z2",
+      "PropertyPath": "result.zones[Z2].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z3\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z3",
+      "PropertyPath": "result.zones[Z3].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z1",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z2",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z3",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-DEMAND-014",
+      "Severity": "Information",
+      "Message": "Cooling demand uses the EN ISO 52016-1 Eq. (101)-reconciled gain-minus-utilized-loss expression. B 8110-6-1 f_corr remains a distinct Austrian calibration multiplier.",
+      "ObjectId": null,
+      "PropertyPath": "options.coolingBalancePolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "10.3.1",
+        "Equation": "(88)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-DEMAND-014",
+      "Severity": "Information",
+      "Message": "Cooling demand uses the EN ISO 52016-1 Eq. (101)-reconciled gain-minus-utilized-loss expression. B 8110-6-1 f_corr remains a distinct Austrian calibration multiplier.",
+      "ObjectId": null,
+      "PropertyPath": "options.coolingBalancePolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "10.3.1",
+        "Equation": "(88)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z1\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z1",
+      "PropertyPath": "result.zones[Z1].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z2\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z2",
+      "PropertyPath": "result.zones[Z2].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-HLOSS-013",
+      "Severity": "Information",
+      "Message": "Zone \u0027Z3\u0027 contains negative signed heating heat-transfer values. These are retained for the later monthly balance.",
+      "ObjectId": "Z3",
+      "PropertyPath": "result.zones[Z3].totalHeatTransferHeating",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "8.1",
+        "Equation": "(47)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z1",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z2",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-TGAIN-012",
+      "Severity": "Warning",
+      "Message": "Equation (62) printed signed-term policy is active. The added transmission term is negative when the outdoor temperature exceeds the heating setpoint; ANOM-001 remains validation-pending.",
+      "ObjectId": "Z3",
+      "PropertyPath": "options.heatingTransmissionGainPolicy",
+      "NormReference": {
+        "DocumentId": "ONORM_B_8110_6_1_2025_10",
+        "Edition": "2025-10",
+        "Section": "9.1",
+        "Equation": "(62)",
+        "Table": null,
+        "Annex": null,
+        "Note": null
+      }
+    },
+    {
+      "Code": "EAW-CLIM-008",
+      "Severity": "Warning",
+      "Message": "No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.",
+      "ObjectId": null,
+      "PropertyPath": "location.cadastralCommunityNumber",
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 7 has H5050HeatingMonth=False and H5056 fH=0.6873243629136399. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z1",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 8 has H5050HeatingMonth=False and H5056 fH=1. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z1",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 7 has H5050HeatingMonth=False and H5056 fH=0.6873243629136399. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z2",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 8 has H5050HeatingMonth=False and H5056 fH=1. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z2",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 7 has H5050HeatingMonth=False and H5056 fH=0.5558227953657039. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z3",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-010",
+      "Severity": "Warning",
+      "Message": "Month 8 has H5050HeatingMonth=False and H5056 fH=1. H 5056-1 \u00A78.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+      "ObjectId": "Z3",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-101",
+      "Severity": "Information",
+      "Message": "Reference-climate Annex-C daily series is not required for the Phase-1 Eq.59\u201363 dHeiz/fH contract and remains independently unresolved. Phase-1 AT25-X-003: H 5056-1 \u00A78.1 delegates the heated-month decision to H 5050-1; Eq.(59) assigns the full calendar month when the H 5050/B 8110 useful-heating month state is positive. fH is independently calculated from Eq.(60)\u2013(63), including the printed cyclic gamma replacement rule. Any disagreement between the H 5050 month state and fH is retained as warning EAW-H5056-PERIOD-010; fH does not override dHeiz. Eq.(5)\u2013(6) heating-limit/circuit-temperature values are materialized separately in H5056HeatingDistributionDiagnostics; HeatingBoundaryTemperatureCelsius remains null here to avoid duplicating that calculation.",
+      "ObjectId": "Z1",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-101",
+      "Severity": "Information",
+      "Message": "Reference-climate Annex-C daily series is not required for the Phase-1 Eq.59\u201363 dHeiz/fH contract and remains independently unresolved. Phase-1 AT25-X-003: H 5056-1 \u00A78.1 delegates the heated-month decision to H 5050-1; Eq.(59) assigns the full calendar month when the H 5050/B 8110 useful-heating month state is positive. fH is independently calculated from Eq.(60)\u2013(63), including the printed cyclic gamma replacement rule. Any disagreement between the H 5050 month state and fH is retained as warning EAW-H5056-PERIOD-010; fH does not override dHeiz. Eq.(5)\u2013(6) heating-limit/circuit-temperature values are materialized separately in H5056HeatingDistributionDiagnostics; HeatingBoundaryTemperatureCelsius remains null here to avoid duplicating that calculation.",
+      "ObjectId": "Z2",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5056-PERIOD-101",
+      "Severity": "Information",
+      "Message": "Reference-climate Annex-C daily series is not required for the Phase-1 Eq.59\u201363 dHeiz/fH contract and remains independently unresolved. Phase-1 AT25-X-003: H 5056-1 \u00A78.1 delegates the heated-month decision to H 5050-1; Eq.(59) assigns the full calendar month when the H 5050/B 8110 useful-heating month state is positive. fH is independently calculated from Eq.(60)\u2013(63), including the printed cyclic gamma replacement rule. Any disagreement between the H 5050 month state and fH is retained as warning EAW-H5056-PERIOD-010; fH does not override dHeiz. Eq.(5)\u2013(6) heating-limit/circuit-temperature values are materialized separately in H5056HeatingDistributionDiagnostics; HeatingBoundaryTemperatureCelsius remains null here to avoid duplicating that calculation.",
+      "ObjectId": "Z3",
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-H5057-EQ104-002",
+      "Severity": "Error",
+      "Message": "H 5057 Eq.(104) for zone \u0027Z3\u0027 requires exact monthly night-ventilation use days when night ventilation is active; no usage-day proxy is inserted.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "HF2A_HF1_COMMON_FAN_NONPOSTING",
+      "Severity": "Error",
+      "Message": "Shared fan candidate is non-statutory: no independent branch fan energy posting; common air treatment and carrier settlement remain open.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    },
+    {
+      "Code": "EAW-HF11-MIXED-RLT-HOLD",
+      "Severity": "Error",
+      "Message": "Common AHU source closure required before shared generator or H5050 execution.",
+      "ObjectId": null,
+      "PropertyPath": null,
+      "NormReference": null
+    }
+  ],
+  "Exception": null,
+  "Final": null,
+  "HasGenerator": false
+}

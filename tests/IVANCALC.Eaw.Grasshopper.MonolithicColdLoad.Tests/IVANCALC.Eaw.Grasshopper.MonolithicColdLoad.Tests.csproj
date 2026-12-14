@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\IVANCALC.Eaw.Grasshopper.ApiStubs\IVANCALC.Eaw.Grasshopper.ApiStubs.csproj" />
+  </ItemGroup>
+</Project>

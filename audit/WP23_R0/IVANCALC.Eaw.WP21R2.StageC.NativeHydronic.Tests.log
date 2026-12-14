@@ -1,0 +1,4 @@
+WP21 R2C: executing genuine Stage-C only, no duplicate direct annual ISO pass
+WP21 R2C input fail-closed: 5/5 PASS
+WP21 R2C Stage-C authoritative year: physical native lighting=1435.5 kWh, H5050 closed=False
+WP21 R2C ACTUAL STAGE-C TWO ZONE 8760+744 PASS: receipts=19008, room=8069.035010169898, generator=8040.5783964797965, pump electric=28.456613690121923, generator carrier=5410.604803263672, physical SHA256=0e20c65a4b2166ff16234e3de95c0d41b7a8402da5904402b441be471c4933d0; negative audit 8/8 PASS; HP electricity=896.7396640329621, fuel=4513.8651392307065; NATIONAL AC HOLD

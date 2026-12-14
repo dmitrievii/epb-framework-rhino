@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+  </ItemGroup>
+</Project>

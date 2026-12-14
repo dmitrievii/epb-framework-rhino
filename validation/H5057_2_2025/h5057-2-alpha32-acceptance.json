@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.32",
+  "standard": "ÖNORM H 5057-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationClimateTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published H5057 output field.",
+  "currentBlocker": "Alpha.32 materializes the source-closed B 8110-5:2025-10 Annex-C site-climate temperature-frequency series and removes the H 5056 AnnualHeatingDays/demand-sign heating-period proxies. The exact final-2025 H 5056 heating-boundary temperature, monthly dHeiz and fH mappings remain deliberately source-open; reference-climate Annex-C regional-amplitude identity and H 5057-2 Qh* mapping also remain open. Numerical acceptance therefore stays fail-closed.",
+  "compiledExecutionPerformed": false,
+  "acceptanceEvidence": null
+}

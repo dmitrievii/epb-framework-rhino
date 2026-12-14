@@ -1,0 +1,14 @@
+{
+  "window_segment_height_1": 1.5999999999999999,
+  "window_segment_height_3": 2.4,
+  "window_flow_coefficient": 3020.9270100417853,
+  "opening_flow_coefficient": 55.770960185386805,
+  "single_sided_flow": 2276.839915321233,
+  "cross_flow": 7098.484345266952,
+  "natural_duct_cowl_zero": -0.0925925925925926,
+  "natural_duct_transfer": -0.25,
+  "required_supply_temp": 110.77380952380955,
+  "required_outdoor": 97.77777777777779,
+  "method1_window_pressure": 0.331497072475031,
+  "method1_window_residual": -1.94447125068109e-09
+}

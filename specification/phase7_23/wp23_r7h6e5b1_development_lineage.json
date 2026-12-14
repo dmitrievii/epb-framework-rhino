@@ -1,0 +1,38 @@
+{
+  "stage": "WP23_R7H6_E5B1",
+  "status": "DEVELOPMENT_ONLY_NATIVE_PUBLICATION_HOLD",
+  "parent": "WP23_R7H6_E5A_HF3",
+  "sourceCsFileCount": 715,
+  "unchangedCsFileCount": 710,
+  "parentSourceFingerprint": "61b82ad084ad9f77e375b8638fadc4581af2c4e792e58352cbbcd12d5df24b1c",
+  "candidateSourceFingerprint": "c3b4e9fdfc083e2d9243f466e2986bc9f44b529863918012db2f0501f0120325",
+  "changedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageHNativeAhuAuthoring.cs",
+      "parentSha256": "17dc76ce4c19cbc2d3c5b832e8fcd8bec72ef733caa8211ee384d33e27c2d3e7",
+      "candidateSha256": "79fdfaca348093b606584c701ad4589db1c706007ce7a85d72ad23feb104f97f"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJAirNetwork.cs",
+      "parentSha256": "ee5e69da4373ba787b3277e61b86d82867d43068aa56b19d9e5484e134b4b517",
+      "candidateSha256": "a94cfef88d6aec8e098b8e96c62f4659759e4bb5c45af540a279e65e32a561d8"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "fd79d57c14c60f37f48b54f6c9a4baee70f98193c8a0757800fce8ae9b143587",
+      "candidateSha256": "5be14aa2e890404af881b092e5695f18d892266f730263b4e3e93db6196d68a6"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageDSystemPresetMaterializer.cs",
+      "parentSha256": "54d7138df7fa6d173d03ac4484bc2b5afa8536ee206473bcf339cd2dd2e3ad24",
+      "candidateSha256": "3861fd29be82b4d55aff70ef8dd35962766e6c630b03683fa0917571dc776d4a"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGZoneAssignmentRuntime.cs",
+      "parentSha256": "2c96e9af6427f0357e161fa33dc12efae6226fcf4bd2b29823b5a414870d189e",
+      "candidateSha256": "aa14a3e22bd8b059286bb7bc7888a6fdcf09cd74f3fb915542cfe9f25b37d9f9"
+    }
+  ],
+  "equationsChanged": false,
+  "nativeAdmission": false
+}

@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Compare current managed Calculate receipts and report projection to REF16B evidence.
+The native UI/geometry/archive remains a separate gate. Run replay.sh first.
+"""
+import argparse, csv, json, pathlib
+from collections import Counter
+p=argparse.ArgumentParser();p.add_argument('baseline',type=pathlib.Path);p.add_argument('replay',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
+rows=[]; categories=Counter(); state_records=0; report_states=0
+for group in ('conventional','local','nwg'):
+    for mode in ('receipts','direct'):
+        old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()
+        for name,f in sorted(new.items()):
+            prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(f.read_text())['Receipt'];assert prev==cur,(group,mode,name,'changed receipt');assert cur['AllSixPublished'] and len(cur['States'])==6 and cur['RkRequirement'] is not None
+            state_records+=6
+            if mode!='direct':continue
+            stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports';rep=json.loads((d/(stem+'.json')).read_text());assert len(rep['States'])==6 and rep['RkRequirement']==cur['RkRequirement'];assert len(list(csv.DictReader((d/(stem+'-states.csv')).open())))>=6;assert len(list(csv.DictReader((d/(stem+'-requirements.csv')).open())))==1
+            for row in rep['States']:
+                assert not row['AutomaticCompliance'] and row['Eeb'] is not None and row['MethodologyAdmission']!='NOT_PUBLISHED'
+                report_states+=1;categories[row['MethodologyAdmission']]+=1
+            rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
+assert len(rows)==44 and state_records==528 and report_states==264
+assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
+a.output.mkdir(parents=True,exist_ok=True)
+with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+result={'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
+(a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))

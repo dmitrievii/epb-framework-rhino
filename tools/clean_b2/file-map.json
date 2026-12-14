@@ -1,0 +1,17 @@
+{
+  "src/IVANCALC.Eaw.BuildingIntegration/EawWp05R7GlobalLightingElectricity.cs": "src/IVANCALC.Eaw.BuildingIntegration/EawGlobalLightingElectricity.cs",
+  "src/IVANCALC.Eaw.BuildingIntegration/EawWp05R7SourceExactEnergyClosure.cs": "src/IVANCALC.Eaw.BuildingIntegration/EawSourceExactEnergyClosure.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/BuildingDispatcher.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/BuildingDispatcher.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/BuildingGenerationRegistry.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/BuildingGenerationRegistry.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/PreparedPlant.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/PreparedPlant.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7CHourlyDispatcher.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/GeneratorHourlyDispatcher.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7CPhysicalPlant.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/PhysicalGenerationPlant.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7CResearchCoupledHour.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/CoordinatedGeneratorResearchHour.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7CSupplyTemperatureCoordinator.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/GeneratorSupplyTemperatureCoordinator.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7DPlantTableAuthoring.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/Physical/GenerationPlantTableAuthoring.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/R7E/R7ECoupledResearchHour.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/Physical/CoupledStorageResearchHour.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/R7E/R7EPhysicalStoragePlant.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/Physical/PhysicalStoragePlant.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/R7E/R7EStorageResearchHour.cs": "src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/Physical/StorageResearchHour.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Goo/EawStage4C2SourceContracts.cs": "src/IVANCALC.Eaw.Grasshopper/Goo/EawSourceContracts.cs",
+  "src/IVANCALC.Eaw.Grasshopper/Goo/EawStage4C3HydraulicContracts.cs": "src/IVANCALC.Eaw.Grasshopper/Goo/EawHydraulicContracts.cs"
+}

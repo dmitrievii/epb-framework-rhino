@@ -1,0 +1,64 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.5",
+  "title": "Heat transfer by transmission",
+  "copyright_note": "This file stores short implementation metadata and does not reproduce copyrighted standard text.",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_106",
+      "equation_number": "106",
+      "function": "standard_core.monthly_transmission.monthly_transmission_heat_transfer_heating_kwh",
+      "description": "Monthly heat transfer by transmission for heating mode; signed kWh.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_107",
+      "equation_number": "107",
+      "function": "standard_core.monthly_transmission.monthly_transmission_heat_transfer_cooling_kwh",
+      "description": "Monthly heat transfer by transmission for cooling mode; signed kWh.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_108",
+      "equation_number": "108",
+      "function": "standard_core.monthly_transmission.monthly_transmission_coefficient_excluding_ground_w_k",
+      "description": "Overall transmission coefficient excluding ground-connected elements plus thermal bridges.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_109",
+      "equation_number": "109",
+      "function": "standard_core.monthly_transmission.element_transmission_to_outdoor_w_k",
+      "description": "Element coefficient for elements connected to outdoor environment.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_110",
+      "equation_number": "110",
+      "function": "standard_core.monthly_transmission.element_transmission_to_external_unconditioned_w_k",
+      "description": "Adjusted element coefficient for external-type adjacent thermally unconditioned zones.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_111",
+      "equation_number": "111",
+      "function": "standard_core.monthly_transmission.element_transmission_to_internal_unconditioned_w_k",
+      "description": "Adjusted element coefficient for internal-type adjacent thermally unconditioned zones.",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_112",
+      "equation_number": "112",
+      "function": "standard_core.monthly_transmission.thermal_bridges_heat_transfer_coefficient_w_k",
+      "description": "Thermal bridge coefficient by summing length times linear thermal transmittance.",
+      "status": "implemented"
+    }
+  ],
+  "external_dependencies_not_implemented": [
+    "ISO 13789 U-values and ground heat-transfer coefficient calculation",
+    "ISO 10077-1, ISO 15099, and ISO 10292 product-level U-value calculation routes",
+    "Annex G monthly weighted U-values for dynamic windows and shutters",
+    "Clause 6.6.11 internal calculation temperatures"
+  ]
+}

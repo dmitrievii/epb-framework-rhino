@@ -1,0 +1,13 @@
+{
+  "standard":"EN 15316-4-10:2017",
+  "stage":"6G.1",
+  "execution_mode":"frozen_inputs_only",
+  "method_selection":["clauses5_5_to5_8_simplified","product_declared_discrete_power_curve"],
+  "weather_receipt":"mandatory per month; actual source and calendar days checked",
+  "annex_b_default_policy":"only explicitly selected; coefficients alpha=0.14, shape=2, fmean=0.2",
+  "manufacturer_curve_policy":"contiguous evidenced class powers; no extrapolation or inferred rated power",
+  "outbound_energy":"not emitted",
+  "national_energy_accounting":"not emitted",
+  "rhino_zone_manager_editor":"not implemented",
+  "validation_limitations":["Annex C full fallback FAIL", "Annex C printed product-class precision FAIL", "no independent external manufacturer curve", "no native Rhino 8 test"]
+}

@@ -1,0 +1,23 @@
+from pathlib import Path
+import sys
+R=Path(__file__).resolve().parents[1]; checks=[]
+def ck(n,c): checks.append((n,bool(c))); print(('PASS' if c else 'FAIL'),n)
+contracts=(R/'src/IVANCALC.Eaw.Grasshopper/Goo/PhysicalSystemEditorContracts.cs').read_text()
+runtime=(R/'src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Equipment/PhysicalSystemEditorRuntime.cs').read_text()
+plan=(R/'src/IVANCALC.Eaw.Grasshopper/Goo/ZoneAssignmentContracts.cs').read_text()
+stageg=(R/'src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs').read_text()
+ui=(R/'src/IVANCALC.Eaw.Grasshopper/Components/Systems/ZoneManagerAndAssignmentComponents.cs').read_text()
+ck('schema frozen','7.23.5-zone-manager-physical-editor-1' in contracts)
+for x in ['Emissions','Circuits','Plants','Generators']: ck('layer '+x,x in contracts and x in runtime)
+ck('explicit editor connections','EawPhysicalSystemEditorConnection' in contracts and 'FromNodeId' in contracts and 'ToNodeId' in contracts)
+ck('canonical IDs authoritative','CanonicalConnectionId' in contracts and 'CanonicalModel' in runtime)
+ck('H505x traceability retained','H505xPayloadFingerprints' in contracts and 'CanonicalBindings' in runtime)
+ck('zone ownership projected','ZoneEmissionAssignments' in runtime and 'ZoneIds' in contracts)
+ck('plant generator links projected','GeneratorUnitIds' in runtime)
+ck('plant circuit links projected','CircuitIds' in runtime)
+ck('Assignment Plan exposes editor','PhysicalSystemEditor' in plan)
+ck('Stage G materializes editor','StageGPhysicalSystemEditorRuntime.Resolve' in stageg)
+for x in ['Heating Emission','Heating Circuit','Heating Plant','Heating Generator','Cooling Emission','Cooling Circuit','Cooling Plant','Cooling Generator']: ck('Rhino preview '+x,x in ui)
+for x in ['_tabEmissions','_tabCircuits','_tabPlants','_tabGenerators']: ck('Zone Manager tab '+x,x in ui)
+ck('numerical boundary unchanged','numerical routes remain unchanged' in stageg)
+failed=[n for n,v in checks if not v];print(f'SUMMARY {len(checks)-len(failed)}/{len(checks)} PASS');sys.exit(bool(failed))

@@ -1,0 +1,57 @@
+{
+  "stage": "WP23_R7H6_E5A",
+  "parent": "WP23_R7H6_E4E3D9",
+  "parentZipSha256": "e0c82a333ba8dcfc5b23db88d6a07e308cfe02c48caeafc531aebe12781ab62a",
+  "sourceCsFileCount": 715,
+  "sourceCsFingerprintSha256": "61b82ad084ad9f77e375b8638fadc4581af2c4e792e58352cbbcd12d5df24b1c",
+  "status": "INFRASTRUCTURE_IMPLEMENTED_HEADLESS_PASS_NATIVE_HOLD",
+  "changedParentFiles": [
+    {
+      "path": "scripts/BUILD_GHA.bat",
+      "beforeSha256": "1f782a0c2a4bc6dc11bd0218a853b744216aeca81576a9b37546baa7dedbfb61",
+      "afterSha256": "02da8902da6038406d73a78ffbb69f2e9a2b0435c257047296ca43afc01a96af"
+    },
+    {
+      "path": "scripts/BUILD_PERF.ps1",
+      "beforeSha256": "13a2aa98f7298c8695ee1f7ea0d37551ea4e0460b8c117da71606f1f9c44da0e",
+      "afterSha256": "b835b933743cfd6f75ca9cad980c6ebbf70b8e8f0c4156f5997606e5e8105fd1"
+    },
+    {
+      "path": "scripts/INSTALL_GHA.bat",
+      "beforeSha256": "7b4215268c6651483f5cd88016eb74a16d510ded724c8518e8de8e4b6e2385a0",
+      "afterSha256": "6ec847006a4d92f7894c82c17da23c78ea5ac72088a4d72b5a49ce187866a154"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj",
+      "beforeSha256": "b45fe48da36ed9ee4aa5796b9d325b217fe6da5b659dee76eacccaba6a821a73",
+      "afterSha256": "60182cceff19157a6f1007f83ce9e0b049dbeb4d1840eb0d413a4d702ea8fbb7"
+    },
+    {
+      "path": "tools/IVANCALC.Eaw.BuildPerfGate/Program.cs",
+      "beforeSha256": "dcfd06c41a307a0b48e4c1ff1420433f22a5951068be1d713b86c30ec445baf4",
+      "afterSha256": "22e859b0662e9260ff98f85d0dedd255b700f434af68da1f048253feef4c8bb5"
+    }
+  ],
+  "addedFiles": [
+    {
+      "path": "scripts/INSTALL_E5A.ps1",
+      "sha256": "04c44e0bb94d3ebc4599c62179acbb010b80727e3ea5eb7f5c499b0af4040bd0"
+    },
+    {
+      "path": "scripts/TEST_WP23_R7H6_E5A_GATE.py",
+      "sha256": "d65d11807e000f10ab3370039a833be26e1c21d3a6a741d5594e90f79679325c"
+    },
+    {
+      "path": "scripts/rhino/TEST_WP23_R7H6_E5A_NATIVE_LOAD.py",
+      "sha256": "52109733e5affc6bd08a6f923caaadbe9ed2654c63eb7ee627e86aea96f38e74"
+    },
+    {
+      "path": "R7H6E5A_README.md",
+      "sha256": "116289bc7cf04ca79828024b96f85b78c0647823fe0b3d74f5bfd5d32c64e22d"
+    },
+    {
+      "path": "reports/R7H6E5A_verification.md",
+      "sha256": "e6f33a74272cb802353de8908ead799a64dc2122b1e9ea629f579372622cbf0e"
+    }
+  ]
+}

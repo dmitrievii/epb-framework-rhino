@@ -1,0 +1,19 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+artifacts/*.zip
+
+/runs/
+/artifacts/
+/dist/
+**/__pycache__/
+# Local-only secrets and editors (not part of release inputs)
+.env
+.env.local
+*.pfx
+*.p12
+*.key
+.DS_Store
+Thumbs.db

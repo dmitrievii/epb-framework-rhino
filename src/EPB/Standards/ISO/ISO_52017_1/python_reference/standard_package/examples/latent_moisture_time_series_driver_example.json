@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_latent_moisture_time_series_case",
+  "standard": "ISO 52017-1",
+  "model": "latent_moisture_time_series_driver_demo",
+  "calculation_level": "latent_moisture_time_series_driver",
+  "description": "Minimal v0.15 demonstration of ISO 52017-1 Formulae (33)-(34) latent/moisture time-series handling with explicit absorption/desorption input and aggregation.",
+  "inputs": {
+    "time_interval_s": 3600.0,
+    "previous_state_mode": "carry_forward_solution",
+    "initial_internal_moisture_content_kg_kg": 0.01,
+    "initialization_step_count": 1,
+    "latent_heat_of_vaporization_j_kg": 2466000.0,
+    "source_note": "Minimal v0.15 latent-moisture example. Absorption is explicitly set to zero for every time step.",
+    "storage": {
+      "dry_air_density_kg_m3": 1.2,
+      "internal_air_volume_m3": 100.0,
+      "source_note": "Dry-air storage term for Formula (34)."
+    },
+    "time_steps": [
+      {
+        "time_index": 0,
+        "timestamp": "warmup_00",
+        "role": "initialization",
+        "volume_air_flow_rate_m3_s": 0.1,
+        "supply_moisture_content_kg_kg": 0.008,
+        "internal_moisture_production_kg_s": 1e-05,
+        "moisture_absorption_kg_s": 0.0,
+        "control_mode": "setpoint_moisture_content",
+        "target_internal_moisture_content_kg_kg": 0.01,
+        "source_note": "Initialization step; moisture absorption/desorption explicitly zero."
+      },
+      {
+        "time_index": 1,
+        "timestamp": "actual_01",
+        "role": "actual",
+        "volume_air_flow_rate_m3_s": 0.1,
+        "supply_moisture_content_kg_kg": 0.0085,
+        "internal_moisture_production_kg_s": 1.2e-05,
+        "moisture_absorption_kg_s": 0.0,
+        "control_mode": "setpoint_moisture_content",
+        "target_internal_moisture_content_kg_kg": 0.01,
+        "source_note": "Actual setpoint step with explicit zero absorption."
+      },
+      {
+        "time_index": 2,
+        "timestamp": "actual_02",
+        "role": "actual",
+        "volume_air_flow_rate_m3_s": 0.08,
+        "supply_moisture_content_kg_kg": 0.011,
+        "internal_moisture_production_kg_s": 6e-06,
+        "moisture_absorption_kg_s": 0.0,
+        "control_mode": "setpoint_moisture_content",
+        "target_internal_moisture_content_kg_kg": 0.01,
+        "source_note": "Actual step where humid supply air can require dehumidification."
+      }
+    ],
+    "aggregation": {
+      "include_initialization_in_totals": false,
+      "source_note": "Reported totals exclude initialization by default."
+    }
+  }
+}

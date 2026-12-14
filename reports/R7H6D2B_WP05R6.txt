@@ -1,0 +1,3 @@
+WP05R6 source setup: zones=2 steps=9504 init=744
+WP05R6 REAL ISO7730/J2 TWO-ZONE PASS: annual=8760, preparatory=744; one accepted joint thermal+water+CO2+fan state per hour; fan electric=142.88311285913358 kWh
+WP05R6 PASS: rejected missing J2 real source

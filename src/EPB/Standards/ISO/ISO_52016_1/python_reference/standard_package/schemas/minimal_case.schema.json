@@ -1,0 +1,2552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ISO 52016-1 minimal case schema including v0.73 BESTEST940 workbook validation source metadata",
+  "type": "object",
+  "required": [
+    "case_id",
+    "standard",
+    "calculation_method",
+    "audit_mode",
+    "assessed_object",
+    "elementary_spaces",
+    "thermal_zones"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "type": "string",
+      "const": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1"
+    },
+    "calculation_method": {
+      "type": "string",
+      "enum": [
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_and_monthly_core_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_and_monthly_integrated_precheck",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_and_annual_loop",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_and_raw_input_builder",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_and_annex_g_helpers",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_and_hourly_scaffold_helpers",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_and_material_boundary_metadata",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_and_hourly_node_properties",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_and_hourly_adjacent_unconditioned_temperature",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_and_state_vector_indexing",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_and_matrix_assembly_scaffold",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_and_matrix_assembly_scaffold_zone_air_row_coefficients",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_matrix_assembly_scaffold_zone_air_row_coefficients_and_element_internal_surface_row_coefficients",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_matrix_assembly_scaffold_zone_air_row_coefficients_and_element_internal_surface_row_coefficients_single_step_result_extraction",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_matrix_assembly_scaffold_zone_air_row_coefficients_and_element_internal_surface_row_coefficients_single_step_result_extraction_dynamic_previous_state_matrix_reassembly",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_matrix_assembly_scaffold_zone_air_row_coefficients_and_element_internal_surface_row_coefficients_single_step_result_extraction_dynamic_previous_state_matrix_reassembly_clause72_input_package",
+        "zoning_geometry_adjacent_unconditioned_residential_spatial_average_thermal_coupling_annex_d_monthly_transmission_monthly_ventilation_monthly_internal_gains_monthly_solar_heat_gains_monthly_heat_capacity_monthly_utilization_monthly_intermittency_monthly_overheating_monthly_season_humidity_monthly_core_monthly_integrated_precheck_annual_loop_raw_input_builder_annex_e_annex_f_annex_g_hourly_scaffold_material_boundary_metadata_hourly_node_properties_hourly_thermal_transmission_hourly_adjacent_unconditioned_temperature_hourly_ventilation_hourly_internal_environment_capacity_hourly_internal_heat_gains_hourly_solar_gains_hourly_moisture_hourly_key_monthly_data_quality_control_verification_compliance_hourly_solver_integration_plan_state_vector_indexing_matrix_assembly_scaffold_zone_air_coefficients_element_rows_linear_solution_time_loop_load_control_energy_need_clause72_runner_check"
+      ]
+    },
+    "audit_mode": {
+      "type": "string",
+      "enum": [
+        "v0.61_hourly_method_verification_case_input_package_clause_7_2",
+        "v0.63_hourly_method_verification_runner_clause_7_2_check",
+        "v0.62_hourly_method_verification_reference_tables_23_26_and_28_34_digitization",
+        "v0.64_clause_7_2_end_to_end_case_600_execution_trial",
+        "v0.65_clause_7_2_case_600_solver_generated_execution_binding",
+        "v0.66_clause_7_2_case_600_full_year_hourly_input_route",
+        "v0.67_external_detailed_solver_and_excel_validation_intake",
+        "v0.68_external_code_to_neutral_case_schema_mapping_and_case600_adapter",
+        "v0.69_external_code_case600_reference_table_comparison_and_tolerance_draft",
+        "v0.72_excel_tables_only_validation_source_policy_and_neutral_schema"
+      ]
+    },
+    "assessed_object": {
+      "type": "object",
+      "required": [
+        "object_type",
+        "building_category",
+        "application_type",
+        "assessment_type",
+        "calculation_case"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "object_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "building_category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "application_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assessment_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calculation_case": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "elementary_spaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "space_id",
+          "space_category",
+          "useful_floor_area_m2",
+          "air_volume_m3"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "space_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "space_category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "useful_floor_area_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "air_volume_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "thermal_zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "zone_id",
+          "space_ids",
+          "useful_floor_area_m2",
+          "air_volume_m3"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "zone_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "space_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "useful_floor_area_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "air_volume_m3": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "adjacent_unconditioned_zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unconditioned_zone_id",
+          "external_air_temperature_c",
+          "calculation_temperatures_adjacent_conditioned_zones_c",
+          "heat_transfer_conditioned_to_unconditioned_w_k"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "unconditioned_zone_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external_air_temperature_c": {
+            "type": "number"
+          },
+          "calculation_temperatures_adjacent_conditioned_zones_c": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "heat_transfer_conditioned_to_unconditioned_w_k": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "heat_transfer_unconditioned_to_external_w_k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "transmission_heat_transfer_unconditioned_to_external_w_k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ventilation_contribution_factor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "use_table_b5_default_ventilation_contribution_factor": {
+            "type": "boolean"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "heat_transfer_unconditioned_to_external_w_k"
+            ]
+          },
+          {
+            "required": [
+              "transmission_heat_transfer_unconditioned_to_external_w_k"
+            ]
+          }
+        ]
+      }
+    },
+    "residential_spatial_temperature_averaging": {
+      "type": "object",
+      "required": [
+        "option",
+        "transmission_heat_transfer_w_k",
+        "ventilation_heat_transfer_w_k",
+        "useful_floor_area_m2",
+        "full_conditioning_heating_setpoint_c",
+        "monthly_external_air_temperature_c",
+        "full_conditioning_cooling_setpoint_c"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "option": {
+          "type": "string",
+          "enum": [
+            "B_single_zone_adjustment"
+          ]
+        },
+        "use_table_b6_defaults": {
+          "type": "boolean"
+        },
+        "fraction_time_moderate_conditioning": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fraction_space_moderate_conditioning": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "internal_heat_transfer_coefficient_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transmission_heat_transfer_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ventilation_heat_transfer_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "full_conditioning_heating_setpoint_c": {
+          "type": "number"
+        },
+        "monthly_external_air_temperature_c": {
+          "type": "number"
+        },
+        "full_conditioning_cooling_setpoint_c": {
+          "type": "number"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "use_table_b6_defaults": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "fraction_time_moderate_conditioning",
+              "fraction_space_moderate_conditioning",
+              "internal_heat_transfer_coefficient_w_m2k"
+            ]
+          }
+        }
+      ]
+    },
+    "thermal_coupling": {
+      "type": "object",
+      "required": [
+        "selection"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "use_table_b7_default": {
+          "type": "boolean"
+        },
+        "selection": {
+          "type": "string",
+          "enum": [
+            "thermally_uncoupled",
+            "thermally_coupled",
+            "both_methods_allowed"
+          ]
+        },
+        "coupling_properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "zone_from_id",
+              "zone_to_id",
+              "transmission_heat_transfer_w_k",
+              "ventilation_heat_transfer_from_to_w_k",
+              "ventilation_heat_transfer_to_from_w_k"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "zone_from_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "zone_to_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "transmission_heat_transfer_w_k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ventilation_heat_transfer_from_to_w_k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "ventilation_heat_transfer_to_from_w_k": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "annex_d_monthly_thermal_coupling": {
+      "type": "object",
+      "required": [
+        "source_zone_id",
+        "adjacent_zone_id",
+        "transmission_heat_transfer_w_k",
+        "net_air_flow_z_to_y_m3_s",
+        "net_air_flow_y_to_z_m3_s",
+        "air_density_kg_m3",
+        "specific_heat_air_j_kgk",
+        "source_zone_setpoint_temperature_c",
+        "adjacent_zone_actual_mean_temperature_c",
+        "duration_h",
+        "zone_setpoint_temperatures_c",
+        "previous_actual_mean_temperatures_c",
+        "updated_actual_mean_temperatures_c",
+        "acceptable_temperature_difference_c"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adjacent_zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transmission_heat_transfer_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "net_air_flow_z_to_y_m3_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "net_air_flow_y_to_z_m3_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "air_density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "specific_heat_air_j_kgk": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source_zone_setpoint_temperature_c": {
+          "type": "number"
+        },
+        "adjacent_zone_actual_mean_temperature_c": {
+          "type": "number"
+        },
+        "duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "zone_setpoint_temperatures_c": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "previous_actual_mean_temperatures_c": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "updated_actual_mean_temperatures_c": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "acceptable_temperature_difference_c": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "monthly_core_energy_need": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "q_h_tr_kwh",
+        "q_h_ve_kwh",
+        "q_h_int_kwh",
+        "q_h_sol_kwh",
+        "gamma_h",
+        "eta_h_gn",
+        "q_c_tr_kwh",
+        "q_c_ve_kwh",
+        "q_c_int_kwh",
+        "q_c_sol_kwh",
+        "gamma_c",
+        "eta_c_ht",
+        "a_c_red"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "q_h_tr_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_h_ve_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_h_int_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_h_sol_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gamma_h": {
+          "type": "number"
+        },
+        "eta_h_gn": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "q_c_tr_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_c_ve_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_c_int_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_c_sol_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gamma_c": {
+          "type": "number"
+        },
+        "eta_c_ht": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "a_c_red": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "monthly_heating_needs_kwh": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "monthly_cooling_needs_kwh": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "monthly_transmission_heat_transfer": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "ground_heat_transfer_coefficient_w_k",
+        "calculation_temperature_heating_c",
+        "calculation_temperature_cooling_c",
+        "monthly_external_air_temperature_c",
+        "annual_external_air_temperature_c",
+        "duration_h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "element_id",
+              "connection_type",
+              "area_m2"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "element_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "connection_type": {
+                "type": "string",
+                "enum": [
+                  "outdoor",
+                  "external_unconditioned",
+                  "internal_unconditioned"
+                ]
+              },
+              "area_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "u_value_w_m2k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "u_value_heating_w_m2k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "u_value_cooling_w_m2k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "adjustment_factor_unconditioned_zone": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "element_heat_transfer_coefficients_heating_w_k": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "element_heat_transfer_coefficients_cooling_w_k": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "thermal_bridges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "length_m",
+              "linear_thermal_transmittance_w_mk"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "length_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "linear_thermal_transmittance_w_mk": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "ground_heat_transfer_coefficient_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "calculation_temperature_heating_c": {
+          "type": "number"
+        },
+        "calculation_temperature_cooling_c": {
+          "type": "number"
+        },
+        "monthly_external_air_temperature_c": {
+          "type": "number"
+        },
+        "annual_external_air_temperature_c": {
+          "type": "number"
+        },
+        "duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "elements"
+          ]
+        },
+        {
+          "required": [
+            "element_heat_transfer_coefficients_heating_w_k",
+            "element_heat_transfer_coefficients_cooling_w_k"
+          ]
+        }
+      ]
+    },
+    "monthly_ventilation_heat_transfer": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "method",
+        "calculation_temperature_heating_c",
+        "calculation_temperature_cooling_c",
+        "monthly_external_air_temperature_c",
+        "duration_h",
+        "heating_airflow_elements",
+        "cooling_airflow_elements"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "method_a",
+            "method_b",
+            "both_methods"
+          ]
+        },
+        "air_density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "specific_heat_air_j_kgk": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "calculation_temperature_heating_c": {
+          "type": "number"
+        },
+        "calculation_temperature_cooling_c": {
+          "type": "number"
+        },
+        "monthly_external_air_temperature_c": {
+          "type": "number"
+        },
+        "duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "use_table_b28_default_dynamics_factor": {
+          "type": "boolean"
+        },
+        "table_b28_default_dynamics_factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "heating_airflow_elements": {
+          "$ref": "#/$defs/monthlyVentilationAirflowElements"
+        },
+        "cooling_airflow_elements": {
+          "$ref": "#/$defs/monthlyVentilationAirflowElements"
+        }
+      }
+    },
+    "monthly_internal_heat_gains": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "useful_floor_area_m2",
+        "specific_gains_heating_kwh_m2",
+        "specific_gains_cooling_kwh_m2"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "specific_gains_heating_kwh_m2": {
+          "$ref": "#/$defs/monthlySpecificInternalGains"
+        },
+        "specific_gains_cooling_kwh_m2": {
+          "$ref": "#/$defs/monthlySpecificInternalGains"
+        },
+        "adjacent_unconditioned_zone_gain_terms_heating": {
+          "$ref": "#/$defs/adjacentInternalGainTerms"
+        },
+        "adjacent_unconditioned_zone_gain_terms_cooling": {
+          "$ref": "#/$defs/adjacentInternalGainTerms"
+        },
+        "subperiod_scaling_example": {
+          "type": "object"
+        }
+      }
+    },
+    "monthly_solar_heat_gains": {
+      "type": "object"
+    },
+    "monthly_internal_effective_heat_capacity": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "method"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "detailed"
+          ]
+        },
+        "construction_class": {
+          "type": "string",
+          "enum": [
+            "very_light",
+            "light",
+            "medium",
+            "heavy",
+            "very_heavy"
+          ]
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "internal_areal_heat_capacity_j_m2k",
+              "area_m2"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "element_id": {
+                "type": "string"
+              },
+              "internal_areal_heat_capacity_j_m2k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "area_m2": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "monthly_utilization_factors": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "q_h_ht_kwh",
+        "q_h_gn_kwh",
+        "q_c_ht_kwh",
+        "q_c_gn_kwh",
+        "internal_effective_heat_capacity_j_k",
+        "heating_transmission_excluding_ground_w_k",
+        "heating_ground_heat_transfer_adjusted_w_k",
+        "heating_ventilation_heat_transfer_w_k",
+        "cooling_transmission_excluding_ground_w_k",
+        "cooling_ground_heat_transfer_adjusted_w_k",
+        "cooling_ventilation_heat_transfer_w_k"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "q_h_ht_kwh": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "q_h_gn_kwh": {
+          "type": "number"
+        },
+        "q_c_ht_kwh": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "q_c_gn_kwh": {
+          "type": "number"
+        },
+        "internal_effective_heat_capacity_j_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "heating_transmission_excluding_ground_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "heating_ground_heat_transfer_adjusted_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "heating_ventilation_heat_transfer_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooling_transmission_excluding_ground_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooling_ground_heat_transfer_adjusted_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooling_ventilation_heat_transfer_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "use_table_b34_b35_defaults": {
+          "type": "boolean"
+        },
+        "a_h_0": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tau_h_0_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "a_c_0": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tau_c_0_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "monthly_calculation_temperature_and_intermittency": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "normal_heating_setpoint_c",
+        "cooling_setpoint_c",
+        "external_air_temperature_c",
+        "duration_h",
+        "q_h_gn_kwh",
+        "h_h_tr_w_k",
+        "h_h_ve_w_k",
+        "tau_h_h"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normal_heating_setpoint_c": {
+          "type": "number"
+        },
+        "cooling_setpoint_c": {
+          "type": "number"
+        },
+        "external_air_temperature_c": {
+          "type": "number"
+        },
+        "duration_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "q_h_gn_kwh": {
+          "type": "number"
+        },
+        "h_h_tr_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h_h_ve_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tau_h_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heating_reduction_periods": {
+          "type": "array"
+        },
+        "use_table_b37_default": {
+          "type": "boolean"
+        },
+        "b_c_red_wknd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cooling_weekend_reduction_duration_h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooling_weekend_repetitions_per_week": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_h_nd_occupied_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_h_nd_unoccupied_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fraction_heating_unoccupied": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "q_c_nd_occupied_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_c_nd_unoccupied_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fraction_cooling_unoccupied": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "q_c_nd_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "q_c_gn_kwh": {
+          "type": "number"
+        },
+        "q_c_ht_kwh": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "monthly_overheating_indicator": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "boundary_condition_method",
+        "ventilation_heat_transfer_coefficient_overheating_w_k",
+        "total_heat_gains_overheating_kwh",
+        "total_heat_transfer_overheating_kwh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundary_condition_method": {
+          "type": "string",
+          "enum": [
+            "method_a",
+            "method_b"
+          ]
+        },
+        "method_b_details_or_reference": {
+          "type": "string"
+        },
+        "cooling_setpoint_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cooling_transmission_heat_transfer_coefficient_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transmission_heat_transfer_coefficient_overheating_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ventilation_heat_transfer_coefficient_overheating_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_heat_gains_overheating_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_heat_transfer_overheating_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "monthly_accumulated_overtemperatures_kh": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "cooling_transmission_heat_transfer_coefficient_w_k"
+          ]
+        },
+        {
+          "required": [
+            "transmission_heat_transfer_coefficient_overheating_w_k"
+          ]
+        }
+      ]
+    },
+    "monthly_season_length_and_humidification": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Clause 6.6.13 season-length and Clause 6.6.14 monthly humidification/dehumidification precheck inputs."
+    },
+    "monthly_integrated_precheck": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "control_parameters"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "month_label": {
+          "type": "string"
+        },
+        "control_parameters": {
+          "type": "object",
+          "required": [
+            "a_h_0",
+            "tau_h_0_h",
+            "a_c_0",
+            "tau_c_0_h",
+            "heating_ground_heat_transfer_adjusted_w_k",
+            "cooling_ground_heat_transfer_adjusted_w_k"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "a_h_0": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tau_h_0_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "a_c_0": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tau_c_0_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "heating_ground_heat_transfer_adjusted_w_k": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cooling_ground_heat_transfer_adjusted_w_k": {
+              "type": "number",
+              "minimum": 0
+            },
+            "intermittent_cooling_reduction_factor": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "monthly_annual_precheck": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "zone_id",
+        "months"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "months": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "monthly_raw_zone_input_builder": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "annual_raw_zone_input_builder": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "annex_e_windows_special_elements_start": {
+      "type": "object",
+      "description": "Selected Annex E window and thermally unconditioned-zone helper inputs. Every default must be explicitly selected; missing blocks are skipped.",
+      "additionalProperties": true
+    },
+    "annex_f_solar_shading_reduction_factors_start": {
+      "type": "object",
+      "description": "Optional v0.22 Annex F Method 1 solar-shading helper precheck block with explicit inputs.",
+      "additionalProperties": true
+    },
+    "annex_g_dynamic_transparent_building_elements_start": {
+      "type": "object",
+      "description": "Optional v0.23 Annex G selected dynamic transparent-element helper precheck inputs. Values are explicitly supplied; no default operation fractions are applied silently."
+    },
+    "hourly_method_scaffold_clause_6_5": {
+      "type": "object",
+      "description": "Explicit inputs for Clause 6.5 hourly-method scaffold precheck. This is not a full hourly solver."
+    },
+    "hourly_load_control_clause_6_5_5_start": {
+      "type": "object",
+      "description": "v0.25 Clause 6.5.5 hourly load-control precheck using explicit upstream operative temperatures.",
+      "required": [
+        "free_floating_operative_temperature_c",
+        "heating_setpoint_c",
+        "cooling_setpoint_c",
+        "useful_floor_area_m2",
+        "available_heating_power_w",
+        "available_cooling_power_w",
+        "upper_trial_operative_temperature_c"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "free_floating_operative_temperature_c": {
+          "type": "number"
+        },
+        "heating_setpoint_c": {
+          "type": "number"
+        },
+        "cooling_setpoint_c": {
+          "type": "number"
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "available_heating_power_w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "available_cooling_power_w": {
+          "type": "number",
+          "maximum": 0
+        },
+        "upper_trial_operative_temperature_c": {
+          "type": "number"
+        },
+        "fallback_specific_load_w_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internal_air_temperature_c": {
+          "type": "number"
+        },
+        "mean_radiant_temperature_c": {
+          "type": "number"
+        },
+        "surface_temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "element_areas_m2": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "hourly_zone_energy_balance_clause_6_5_6": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "internal_thermal_capacity_j_k",
+        "time_step_s",
+        "element_areas_m2",
+        "internal_convective_heat_transfer_coefficients_w_m2k",
+        "ventilation_heat_transfer_coefficients_w_k",
+        "supply_temperatures_c",
+        "thermal_bridge_heat_transfer_coefficient_w_k",
+        "previous_internal_air_temperature_c",
+        "external_air_temperature_c",
+        "internal_heat_gain_w",
+        "solar_heat_gain_w",
+        "heating_cooling_load_w",
+        "convective_fraction_internal_gains",
+        "convective_fraction_solar_gains",
+        "convective_fraction_heating_cooling_system"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "internal_thermal_capacity_j_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "element_areas_m2": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "internal_convective_heat_transfer_coefficients_w_m2k": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "ventilation_heat_transfer_coefficients_w_k": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "supply_temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "thermal_bridge_heat_transfer_coefficient_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "previous_internal_air_temperature_c": {
+          "type": "number"
+        },
+        "external_air_temperature_c": {
+          "type": "number"
+        },
+        "internal_heat_gain_w": {
+          "type": "number"
+        },
+        "solar_heat_gain_w": {
+          "type": "number"
+        },
+        "heating_cooling_load_w": {
+          "type": "number"
+        },
+        "convective_fraction_internal_gains": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "convective_fraction_solar_gains": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "convective_fraction_heating_cooling_system": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "internal_air_temperature_c": {
+          "type": "number"
+        },
+        "internal_surface_temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "matrix_a": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "vector_b": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "hourly_building_element_balance_clause_6_5_6_3": {
+      "type": "object",
+      "description": "Optional v0.27 Clause 6.5.6.3 building-element node-balance precheck input with explicit upstream coefficients."
+    },
+    "materials_boundary_condition_tables": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include_summary": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hourly_node_properties_clause_6_5_7": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional v0.29 Clause 6.5.7 hourly node-property precheck input for opaque, ground, and transparent elements."
+    },
+    "hourly_thermal_transmission_properties_clause_6_5_8": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional v0.30 Clause 6.5.8 hourly thermal-transmission property precheck input."
+    },
+    "hourly_adjacent_unconditioned_zone_temperature_clause_6_5_9": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Explicit precheck inputs for ISO 52016-1 Clause 6.5.9 Equations (58)-(60)."
+    },
+    "hourly_ventilation_heat_transfer_supply_moisture_clause_6_5_10": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "air_density_kg_m3": {
+          "type": "number"
+        },
+        "specific_heat_air_j_kgk": {
+          "type": "number"
+        },
+        "adjacent_conditioned_airflow_action": {
+          "type": "string",
+          "enum": [
+            "thermally_coupled",
+            "not_thermally_coupled"
+          ]
+        },
+        "airflow_elements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "air_volume_flow_rate_m3_s",
+              "source_type"
+            ],
+            "properties": {
+              "element_id": {
+                "type": "string"
+              },
+              "air_volume_flow_rate_m3_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "coefficient_method": {
+                "type": "string",
+                "enum": [
+                  "eq61",
+                  "eq62_internal_unconditioned"
+                ]
+              },
+              "adjustment_factor_b_ztu": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "exterior",
+                  "external_unconditioned_zone",
+                  "system_specific"
+                ]
+              },
+              "external_air_temperature_c": {
+                "type": "number"
+              },
+              "unconditioned_zone_temperature_c": {
+                "type": "number"
+              },
+              "system_supply_temperature_c": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "airflow_elements"
+      ]
+    },
+    "hourly_internal_environment_capacity_clause_6_5_11": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "use_table_b17_default": {
+          "type": "boolean"
+        },
+        "areal_heat_capacity_air_and_furniture_j_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "useful_floor_area_m2"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "areal_heat_capacity_air_and_furniture_j_m2k"
+          ]
+        },
+        {
+          "properties": {
+            "use_table_b17_default": {
+              "const": true
+            }
+          },
+          "required": [
+            "use_table_b17_default"
+          ]
+        }
+      ]
+    },
+    "hourly_internal_heat_gains_clause_6_5_12": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "specific_internal_heat_flow_occupants_w_m2": {
+          "type": "number"
+        },
+        "specific_internal_heat_flow_appliances_w_m2": {
+          "type": "number"
+        },
+        "specific_internal_heat_flow_lighting_w_m2": {
+          "type": "number"
+        },
+        "specific_internal_heat_flow_hot_water_systems_w_m2": {
+          "type": "number"
+        },
+        "specific_internal_heat_flow_hvac_w_m2": {
+          "type": "number"
+        },
+        "specific_internal_heat_flow_processes_w_m2": {
+          "type": "number"
+        },
+        "useful_floor_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "adjacent_unconditioned_zone_gains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "adjustment_factor_b": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "distribution_factor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "direct_internal_heat_gains_w": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "adjustment_factor_b",
+              "distribution_factor",
+              "direct_internal_heat_gains_w"
+            ]
+          }
+        }
+      },
+      "required": [
+        "specific_internal_heat_flow_occupants_w_m2",
+        "specific_internal_heat_flow_appliances_w_m2",
+        "specific_internal_heat_flow_lighting_w_m2",
+        "specific_internal_heat_flow_hot_water_systems_w_m2",
+        "specific_internal_heat_flow_hvac_w_m2",
+        "specific_internal_heat_flow_processes_w_m2",
+        "useful_floor_area_m2"
+      ]
+    },
+    "package_version": {
+      "const": "v0.57_hourly_solver_time_loop_scaffold_clause_6_5_4_6_5_5_6_5_6"
+    },
+    "hourly_solar_gains_clause_6_5_13": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Clause 6.5.13 hourly solar-gain precheck input block with explicit upstream g-values, irradiance, shading factors, adjacent-zone terms, and optional sky-radiation terms."
+    },
+    "hourly_moisture_content_and_latent_heat_load_clause_6_5_14": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Clause 6.5.14 hourly moisture-content and latent-heat-load precheck input block with explicit upstream moisture setpoints, air-flow terms, G_abs, optional central system data, and optional local/no-system Eq. (84) data."
+    },
+    "hourly_key_monthly_data_from_hourly_output_clause_6_5_15": {
+      "type": "object",
+      "description": "Explicit input block for ISO 52016-1 Clause 6.5.15 hourly key monthly data helper equations (85)-(94).",
+      "additionalProperties": true
+    },
+    "quality_control_calculation_report_clause_7_1": {
+      "type": "object",
+      "description": "Explicit input block for ISO 52016-1 Clause 7.1 quality-control calculation-report helper. It assembles/checks report completeness only and does not calculate a thermal model.",
+      "additionalProperties": true
+    },
+    "hourly_method_verification_cases_clause_7_2_scaffold": {
+      "type": "object",
+      "description": "Explicit input block for ISO 52016-1 Clause 7.2 hourly method verification-case scaffold. It prepares case metadata, source-status blockers, and optional scalar comparisons only; it does not run the full hourly solver.",
+      "additionalProperties": true
+    },
+    "hourly_method_validation_alternative_procedures_clause_7_3": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Clause 7.3 alternative hourly-method validation declaration/report scaffold input."
+    },
+    "compliance_check_clause_8": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "input_source_checks": {
+          "type": "array"
+        },
+        "calculation_procedure_checks": {
+          "type": "array"
+        },
+        "delegated_epb_checks": {
+          "type": "array"
+        }
+      }
+    },
+    "non_annex_f_g_table_metadata_closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include_summary": {
+          "type": "boolean"
+        },
+        "include_rows": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "include_summary"
+      ]
+    },
+    "hourly_solver_integration_plan_clause_6_5": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "include_steps": {
+          "type": "boolean"
+        },
+        "include_dependency_graph": {
+          "type": "boolean"
+        },
+        "target_solver_scope": {
+          "type": "string"
+        },
+        "available_artifacts": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "hourly_solver_state_vector_and_node_indexing_clause_6_5_6_1": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "element_node_specs"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "include_entries": {
+          "type": "boolean"
+        },
+        "element_node_specs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "element_id",
+              "node_count"
+            ],
+            "properties": {
+              "element_id": {
+                "type": "string"
+              },
+              "node_count": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "element_type": {
+                "type": "string"
+              },
+              "zone_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hourly_solver_matrix_assembly_scaffold_clause_6_5_6_2_6_5_6_3": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array"
+        },
+        "row_specs": {
+          "type": "array"
+        },
+        "require_all_rows": {
+          "type": "boolean"
+        },
+        "include_matrix_values": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hourly_solver_zone_air_balance_row_coefficients_clause_6_5_6_2": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "element_node_specs",
+        "element_couplings",
+        "ventilation_flows",
+        "internal_thermal_capacity_j_k",
+        "time_step_s",
+        "thermal_bridge_heat_transfer_coefficient_w_k",
+        "previous_internal_air_temperature_c",
+        "external_air_temperature_c",
+        "internal_heat_gain_w",
+        "solar_heat_gain_w",
+        "heating_cooling_load_w",
+        "convective_fraction_internal_gains",
+        "convective_fraction_solar_gains",
+        "convective_fraction_heating_cooling_system"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "element_id",
+              "node_count"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "element_id": {
+                "type": "string"
+              },
+              "node_count": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "element_type": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "element_couplings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "element_id",
+              "area_m2",
+              "internal_convective_heat_transfer_coefficient_w_m2k"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "element_id": {
+                "type": "string"
+              },
+              "area_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "internal_convective_heat_transfer_coefficient_w_m2k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "internal_surface_node_number": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "ventilation_flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "heat_transfer_coefficient_w_k",
+              "supply_temperature_c"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "flow_id": {
+                "type": "string"
+              },
+              "heat_transfer_coefficient_w_k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "supply_temperature_c": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "internal_thermal_capacity_j_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thermal_bridge_heat_transfer_coefficient_w_k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "previous_internal_air_temperature_c": {
+          "type": "number"
+        },
+        "external_air_temperature_c": {
+          "type": "number"
+        },
+        "internal_heat_gain_w": {
+          "type": "number"
+        },
+        "solar_heat_gain_w": {
+          "type": "number"
+        },
+        "heating_cooling_load_w": {
+          "type": "number"
+        },
+        "convective_fraction_internal_gains": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "convective_fraction_solar_gains": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "convective_fraction_heating_cooling_system": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "state_vector_temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "include_matrix_values": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hourly_solver_element_internal_surface_row_coefficients_clause_6_5_6_3": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array"
+        },
+        "radiative_surfaces": {
+          "type": "array"
+        },
+        "areal_heat_capacity_j_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "conductance_to_previous_node_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internal_convective_heat_transfer_coefficient_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "internal_radiative_heat_transfer_coefficient_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "hourly_solver_element_inside_node_row_coefficients_clause_6_5_6_3": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array"
+        },
+        "node_number": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "areal_heat_capacity_j_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "conductance_to_previous_node_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "conductance_to_next_node_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "previous_inside_node_temperature_c": {
+          "type": "number"
+        }
+      }
+    },
+    "hourly_solver_element_external_surface_row_coefficients_clause_6_5_6_3": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array"
+        },
+        "external_surface_node_number": {
+          "type": "integer",
+          "const": 1
+        },
+        "next_construction_node_number": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "areal_heat_capacity_j_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "conductance_to_next_node_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "external_convective_heat_transfer_coefficient_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "external_radiative_heat_transfer_coefficient_w_m2k": {
+          "type": "number",
+          "minimum": 0
+        },
+        "previous_external_surface_temperature_c": {
+          "type": "number"
+        },
+        "external_environment_temperature_c": {
+          "type": "number"
+        },
+        "solar_absorption_coefficient": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "diffuse_solar_irradiance_w_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "direct_solar_irradiance_w_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "obstacle_shading_reduction_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sky_heat_flow_rate_w_m2": {
+          "type": "number"
+        }
+      }
+    },
+    "hourly_solver_internal_partition_external_surface_override_clause_6_5_6_3": {
+      "type": "object",
+      "description": "Optional Clause 6.5.6.3 Equation (42) internal-partition external-side override row coefficient precheck input.",
+      "additionalProperties": true
+    },
+    "hourly_solver_complete_element_row_set_clause_6_5_6_3": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "hourly_solver_full_matrix_assembly_clause_6_5_6": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "element_node_specs",
+        "zone_air_input",
+        "element_row_inputs",
+        "radiative_surfaces",
+        "common_terms"
+      ],
+      "properties": {
+        "zone_id": {
+          "type": "string"
+        },
+        "element_node_specs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "zone_air_input": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "element_row_inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "radiative_surfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "common_terms": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "state_vector_temperatures_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "include_matrix_values": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hourly_solver_linear_solution_clause_6_5_6_1": {
+      "type": "object",
+      "description": "Optional Clause 6.5.6.1 Equation (37) one-hour linear solution input. Must provide explicit matrix_a/vector_b or explicit v0.54-style full matrix assembly inputs."
+    },
+    "hourly_solver_single_step_result_extraction_clause_6_5_5_6_5_6": {
+      "type": "object",
+      "description": "Optional Clause 6.5.5 / 6.5.6 one-hour result-extraction input. Must provide explicit element surface areas and either a solved state vector or v0.55-style linear-solution inputs."
+    },
+    "hourly_solver_time_loop_scaffold_clause_6_5_4_6_5_5_6_5_6": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "previous_state_tolerance_c": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hourly_steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "hourly_steps"
+      ]
+    },
+    "hourly_solver_dynamic_previous_state_matrix_reassembly_clause_6_5_6": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "initial_previous_state_vector_c": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          }
+        },
+        "solve_reassembled_system": {
+          "type": "boolean"
+        },
+        "residual_tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pivot_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hourly_assembly_steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "initial_previous_state_vector_c",
+        "hourly_assembly_steps"
+      ],
+      "description": "Optional Clause 6.5.6 dynamic previous-state Matrix A / Vector B reassembly input. It injects X(t-Δt) into next-hour previous-temperature fields and optionally solves Equation (37)."
+    },
+    "hourly_solver_load_control_iteration_clause_6_5_5": {
+      "type": "object",
+      "description": "v0.59 Clause 6.5.5 load-control iteration input around dynamic hourly Matrix A / Vector B reassembly."
+    },
+    "hourly_energy_need_postprocessing_clause_6_5_4_2_6_5_15": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "use_hourly_load_control_iteration_result": {
+          "type": "boolean"
+        },
+        "signed_combined_load_series_w": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "heating_load_series_w": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "cooling_load_series_w": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "month_index_series": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "time_interval_h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "hourly_method_verification_case_input_package_clause_7_2": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "case_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readiness_flags": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "tolerance_policy": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "comparison_input": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "hourly_method_verification_reference_tables_23_26_and_28_34_digitization": {
+      "type": "object",
+      "description": "v0.62 Clause 7.2 digitized verification input/reference tables 23-26 and 28-34 summary input.",
+      "additionalProperties": true,
+      "properties": {
+        "case_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "600",
+              "640",
+              "900",
+              "940",
+              "600FF",
+              "900FF"
+            ]
+          }
+        },
+        "comparison": {
+          "type": "object"
+        }
+      }
+    },
+    "hourly_method_verification_runner_clause_7_2_check": {
+      "type": "object",
+      "description": "Clause 7.2 verification runner check input with explicit comparison rows and readiness flags."
+    },
+    "clause_7_2_end_to_end_case_600_execution_trial": {
+      "type": "object",
+      "description": "Optional v0.64 Clause 7.2 case 600 execution-trial input. Solver outputs and tolerance policy must be explicit; reference-value smoke checks are not final verification.",
+      "properties": {
+        "solver_outputs": {
+          "type": "object"
+        },
+        "tolerance_policy": {
+          "type": "object"
+        },
+        "source": {
+          "type": "string"
+        },
+        "solver_execution_status": {
+          "type": "string"
+        },
+        "readiness_flags": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "clause_7_2_case_600_solver_generated_execution_binding": {
+      "type": "object",
+      "description": "Optional v0.65 Clause 7.2 case 600 solver-generated execution-binding input. Full Clause 7.2 verification remains blocked unless all six cases are executed and all required metrics pass.",
+      "properties": {
+        "solver_generated_outputs": {
+          "type": "object"
+        },
+        "hourly_energy_need_postprocessing_input": {
+          "type": "object"
+        },
+        "operative_temperature_series_c": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "operative_temperature_month_index_series": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "january_4_hourly_signed_load_w": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "tolerance_policy": {
+          "type": "object"
+        },
+        "source": {
+          "type": "string"
+        },
+        "solver_execution_status": {
+          "type": "string"
+        },
+        "readiness_flags": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "clause_7_2_case_600_full_year_hourly_input_route": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "hours_per_year": {
+          "type": "integer"
+        },
+        "time_step_h": {
+          "type": "number"
+        },
+        "readiness_flags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "external_detailed_solver_and_excel_validation_intake_v0_67": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "include_summary": {
+          "type": "boolean"
+        },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "code_text": {
+          "type": "string"
+        },
+        "external_code_smoke_result": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "external_code_case600_adapter_v0_68": {
+      "type": "object",
+      "description": "Optional v0.68 external Code.txt-to-neutral-case-schema case600 adapter input block. Empty object uses package metadata and deterministic adapter candidate."
+    },
+    "external_code_case600_reference_comparison_v0_69": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "input_basis_compatible": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "external_code_case600_official_input_or_excel_macro_output_details_v0_70": {
+      "type": "object",
+      "description": "v0.70 cached Excel Output_details and official input extraction metadata override; when present, run_case writes extraction reports.",
+      "additionalProperties": true
+    },
+    "external_code_case600_excel_v3_exact_input_mapping_v0_71": {
+      "type": "object"
+    },
+    "excel_only_validation_policy_v0_72": {
+      "type": "object"
+    },
+    "best940_v293_full_solver_binding_v0_75": {
+      "type": "object"
+    },
+    "best940_v293_full_time_loop_execution_v0_76": {
+      "type": "object"
+    },
+    "best600_v300_output_details_node_temperature_comparison_v0_81": {
+      "type": "object",
+      "description": "Optional v0.81 BESTEST600 v3.00 Output_details selected node-temperature comparison control block."
+    }
+  },
+  "$defs": {
+    "monthlyVentilationAirflowElements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "airflow_rate_m3_s"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "airflow_rate_m3_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "temperature_adjustment_factor": {
+            "type": "number"
+          },
+          "supply_temperature_c": {
+            "type": "number"
+          },
+          "adjustment_factor_unconditioned_zone": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "dynamics_correction_factor": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "temperature_adjustment_factor"
+            ]
+          },
+          {
+            "required": [
+              "supply_temperature_c"
+            ]
+          },
+          {
+            "required": [
+              "adjustment_factor_unconditioned_zone"
+            ]
+          }
+        ]
+      }
+    },
+    "monthlySpecificInternalGains": {
+      "type": "object",
+      "required": [
+        "occupants",
+        "appliances",
+        "lighting",
+        "hot_water",
+        "hvac",
+        "processes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "occupants": {
+          "type": "number"
+        },
+        "appliances": {
+          "type": "number"
+        },
+        "lighting": {
+          "type": "number"
+        },
+        "hot_water": {
+          "type": "number"
+        },
+        "hvac": {
+          "type": "number"
+        },
+        "processes": {
+          "type": "number"
+        }
+      }
+    },
+    "adjacentInternalGainTerms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "adjustment_factor_unconditioned_zone",
+          "distribution_factor",
+          "max_gain_reduction_factor",
+          "direct_internal_heat_gains_unconditioned_zone_kwh"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "unconditioned_zone_id": {
+            "type": "string"
+          },
+          "adjustment_factor_unconditioned_zone": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "distribution_factor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "max_gain_reduction_factor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "direct_internal_heat_gains_unconditioned_zone_kwh": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

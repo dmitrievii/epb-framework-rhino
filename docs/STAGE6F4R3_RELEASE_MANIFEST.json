@@ -1,0 +1,22 @@
+{
+  "stage": "6F.4R3",
+  "standard": "EN 15316-4-8:2017",
+  "base_sha256": "8775606f5a7017270908c773b81f84180106b9745570bcd717c8a6e9f3a4788",
+  "package_status": "controlled positive numerical native calculate route validated, native Rhino 8 pending",
+  "verification": {
+    "R3_controlled_H5056_to_H5050": "18/18 PASS",
+    "R2_contract": "9/9 PASS",
+    "R1_storage": "23/23 PASS",
+    "F3_coupling": "47/47 PASS",
+    "grasshopper_api_stub_build": "0 errors; 0 warnings",
+    "grasshopper_cold_load": "PASS: 135 concrete components; 2359 source-defined types; 0 external IVANCALC DLL",
+    "native_windows_rhino_8": "NOT TESTED",
+    "complete_dotnet_solution": "NOT VERIFIED"
+  },
+  "limitations": [
+    "heating-only direct-room source; no heating/DHW shared storage attribution",
+    "controlled hourly fixture is not independent ISO 52016 annual Rhino end-to-end test",
+    "full certification-level six-scenario H5050 closure unverified"
+  ],
+  "release_date": "2026-10-31"
+}

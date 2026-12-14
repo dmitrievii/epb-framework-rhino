@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <EpbVersionPrefix>0.7.23</EpbVersionPrefix>
+    <EpbVersionSuffix>alpha.45</EpbVersionSuffix>
+    <EpbProductVersion Condition="'$(EpbVersionSuffix)' == ''">$(EpbVersionPrefix)</EpbProductVersion>
+    <EpbProductVersion Condition="'$(EpbVersionSuffix)' != ''">$(EpbVersionPrefix)-$(EpbVersionSuffix)</EpbProductVersion>
+    <EpbFileVersion>0.7.23.45</EpbFileVersion>
+  </PropertyGroup>
+</Project>

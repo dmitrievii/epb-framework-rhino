@@ -1,0 +1,192 @@
+{
+  "package_version": "v0.84_best900_validation",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_id": "BESTEST900",
+  "validation_intent": "Validate the heavy-weight continuously controlled BESTEST900 hourly-method route while keeping ISO 52016-1 as the hourly zone solver and using other standards packages only as future preprocessors.",
+  "architecture_policy": {
+    "iso52016_1_role": "hourly_zone_solver",
+    "other_standard_packages_role": "preprocessors_to_be_called_through_explicit_interfaces",
+    "monolithic_integration_allowed": false,
+    "code_txt_used_for_validation": false
+  },
+  "available_sources": {
+    "input_workbook_v230": {
+      "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+      "exists_in_supplied_files": true,
+      "role": "input_dataset_only",
+      "sha256": "d3df6910e0905cf05cf5c39e9ade18b2a2ce6b89014191433c6adbe3be4785a8",
+      "size_bytes": 1218674,
+      "contains_vba": false,
+      "contains_cached_output_t": false,
+      "contains_cached_output_m": false,
+      "contains_output_details": false,
+      "sheet_manifest": [
+        {
+          "sheet": "INFO",
+          "dimension": "B1:I60",
+          "cell_count": 123,
+          "cached_value_cell_count": 49,
+          "formula_cell_count": 0
+        },
+        {
+          "sheet": "Explanation",
+          "dimension": "A1:K105",
+          "cell_count": 178,
+          "cached_value_cell_count": 96,
+          "formula_cell_count": 0
+        },
+        {
+          "sheet": "Method_input",
+          "dimension": "A1:M59",
+          "cell_count": 686,
+          "cached_value_cell_count": 368,
+          "formula_cell_count": 1
+        },
+        {
+          "sheet": "Input_GrFl",
+          "dimension": "A1:J29",
+          "cell_count": 190,
+          "cached_value_cell_count": 113,
+          "formula_cell_count": 1
+        },
+        {
+          "sheet": "Input_0",
+          "dimension": "A1:AC49",
+          "cell_count": 1046,
+          "cached_value_cell_count": 526,
+          "formula_cell_count": 23
+        },
+        {
+          "sheet": "Input_p",
+          "dimension": "A1:AC9520",
+          "cell_count": 237867,
+          "cached_value_cell_count": 209214,
+          "formula_cell_count": 28526
+        },
+        {
+          "sheet": "CalcShad",
+          "dimension": "B3:D5",
+          "cell_count": 9,
+          "cached_value_cell_count": 1,
+          "formula_cell_count": 0
+        },
+        {
+          "sheet": "AdaptW",
+          "dimension": "A1:V26",
+          "cell_count": 424,
+          "cached_value_cell_count": 325,
+          "formula_cell_count": 22
+        }
+      ]
+    },
+    "calculation_workbook_with_inputs_and_outputs": {
+      "file_name": null,
+      "exists_in_supplied_files": false,
+      "required_for_cached_workbook_equivalence": true,
+      "searched_sources": [
+        "direct /mnt/data uploaded files",
+        "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+        "Demo_XLS_on_ISO_52016-1_MultiZone_2026-02-16.zip"
+      ],
+      "finding": "No BESTEST900 .xlsm calculation workbook with both inputs and cached outputs was available in the supplied material. The v3.00 archive contains calculated workbooks for BEST600 and BEST940 only."
+    }
+  },
+  "clause72_reference_targets": {
+    "source": "digitized ISO 52016-1 Clause 7.2 Tables 28-34 already included in the audit package",
+    "annual_heating_need_kwh": 3360.0,
+    "annual_cooling_need_kwh": 76.0,
+    "annual_average_operative_temperature_c": 24.2,
+    "heating_peak_kw": 4.067,
+    "cooling_peak_kw": 4.043,
+    "monthly_heating_need_kwh": [
+      84.0,
+      53.0,
+      121.0,
+      147.0,
+      175.0,
+      308.0,
+      638.0,
+      656.0,
+      626.0,
+      418.0,
+      84.0,
+      48.0
+    ],
+    "monthly_cooling_need_kwh": [
+      16.0,
+      14.0,
+      13.0,
+      5.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      6.0,
+      5.0,
+      13.0
+    ],
+    "january_4_daily_heating_kwh": 50.862,
+    "january_4_daily_cooling_kwh": 0.0
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "source_availability",
+      "status": "input_workbook_available_output_workbook_missing",
+      "evidence": "BESTEST900 v2.30 .xlsx input workbook is present; no BESTEST900 .xlsm calculated workbook is available.",
+      "claim_allowed": true,
+      "claim_text": "BESTEST900 input-source registration and reference-target preparation are implemented."
+    },
+    {
+      "validation_layer": "cached_Output_t_equivalence",
+      "status": "blocked_no_cached_output_t_source",
+      "evidence": "No single BESTEST900 workbook containing Output_t is available.",
+      "claim_allowed": false,
+      "claim_text": "No BESTEST900 cached Output_t equivalence claim is allowed in v0.84."
+    },
+    {
+      "validation_layer": "cached_Output_details_node_temperature_equivalence",
+      "status": "blocked_no_output_details_source",
+      "evidence": "No single BESTEST900 workbook containing Output_details is available.",
+      "claim_allowed": false,
+      "claim_text": "No BESTEST900 node-temperature equivalence claim is allowed in v0.84."
+    },
+    {
+      "validation_layer": "Clause_7_2_reference_target_registration",
+      "status": "registered_for_future_solver_comparison",
+      "evidence": "Reference annual, monthly, peak, and selected daily values are registered from digitized Clause 7.2 tables.",
+      "claim_allowed": true,
+      "claim_text": "BESTEST900 Clause 7.2 reference targets are available for a future solver run."
+    },
+    {
+      "validation_layer": "solver_execution_against_reference_tables",
+      "status": "not_executed_in_v0_84",
+      "evidence": "The BESTEST900 .xlsx input has not yet been transformed into a full 9504 h solver-ready input vector and executed.",
+      "claim_allowed": false,
+      "claim_text": "No BESTEST900 solver pass/fail claim is allowed in v0.84."
+    },
+    {
+      "validation_layer": "multi_case_Clause_7_2_validation",
+      "status": "not_claimed",
+      "evidence": "BEST600 and BEST940 have cached-workbook equivalence evidence; BEST900 and BEST640 remain incomplete.",
+      "claim_allowed": false,
+      "claim_text": "Final Clause 7.2 validation remains blocked."
+    }
+  ],
+  "claim_gates": {
+    "best900_input_source_registered": true,
+    "best900_reference_targets_registered": true,
+    "best900_cached_workbook_equivalence_claim_allowed": false,
+    "best900_solver_reference_table_pass_fail_claim_allowed": false,
+    "final_multi_case_Clause_7_2_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false,
+    "blocking_items": [
+      "Supply a BESTEST900 .xlsm calculation workbook containing Method_input/Input_* plus cached Output_t/Output_m/Output_details, or execute the package solver from the BESTEST900 input workbook against the digitized Clause 7.2 reference tables.",
+      "Bind the BESTEST900 .xlsx input workbook into the full 9504 h package time-loop input route.",
+      "Approve explicit tolerances for reference-table pass/fail comparison."
+    ]
+  },
+  "recommended_next_step": "v0.85_best900_v230_input_workbook_to_9504_hour_solver_input_binding_or_provide_best900_xlsm",
+  "validation_status": "blocked_for_cached_workbook_equivalence_reference_targets_registered"
+}

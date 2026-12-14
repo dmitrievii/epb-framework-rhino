@@ -1,0 +1,1753 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.28_materials_and_boundary_condition_tables_clause_6_3_4_6_3_5",
+  "implemented_scope": "Input metadata tables for Clause 6.3.4 and 6.3.5: Tables 13-19.",
+  "copyright_note": "Short metadata only; no large standard text is reproduced.",
+  "tables": {
+    "13": [
+      {
+        "key": "air_furniture_areal_heat_capacity",
+        "table_number": "13",
+        "clause": "6.3.4",
+        "symbol": "kappa_m_int",
+        "unit": "J/(m2*K)",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "thermal_zone",
+        "source_origin": "Local or Table A.17",
+        "varies_over_time": false,
+        "short_description": "Areal thermal capacity of air and furniture per thermally conditioned zone.",
+        "audit_id": "ISO52016_TBL_13"
+      },
+      {
+        "key": "internal_heat_capacity_class",
+        "table_number": "13",
+        "clause": "6.3.4",
+        "symbol": "n/a",
+        "unit": "identifier",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "thermal_zone",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Internal heat-capacity class for a thermally conditioned zone.",
+        "audit_id": "ISO52016_TBL_13"
+      }
+    ],
+    "14": [
+      {
+        "key": "opaque_element_thermal_resistance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "R_c_k",
+        "unit": "(m2*K)/W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "building_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal resistance per opaque building element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "ground_contact_effective_thermal_resistance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "R_c_fl_eff_k",
+        "unit": "(m2*K)/W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Effective thermal resistance for a ground-contact element including ground effect.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "ground_layer_thermal_resistance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "R_gr_k",
+        "unit": "(m2*K)/W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal resistance of a 0.5 m ground layer.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "ground_layer_areal_heat_capacity",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "kappa_gr_k",
+        "unit": "J/(m2*K)",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal capacity of a 0.5 m ground layer.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "virtual_ground_layer_thermal_resistance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "R_gr_vi_k",
+        "unit": "(m2*K)/W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal resistance of a virtual ground layer.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "virtual_ground_temperature_monthly",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "theta_gr_vi_k_m",
+        "unit": "degC",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Virtual ground temperature per month for a ground-contact element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "internal_convective_heat_transfer_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "h_ci_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "surface_coefficient",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Internal convective heat-transfer coefficient per construction element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "internal_long_wave_radiative_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "h_ri_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "surface_coefficient",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Internal long-wave radiative heat-transfer coefficient per construction element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "mass_distribution_class",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "n/a",
+        "unit": "identifier",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "building_element",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Class for distribution of thermal mass in an opaque element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "areal_heat_capacity_class_opaque_element",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "n/a",
+        "unit": "identifier",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "building_element",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Class for areal heat capacity per opaque element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "opaque_element_thermal_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_c_op_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "building_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal transmittance per opaque element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "monthly_ground_transmission_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_gr_an_ztc_m",
+        "unit": "W/K",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": true,
+        "short_description": "Monthly ground transmission heat-transfer coefficient based on annual temperature difference.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "adjusted_ground_coefficient_heating",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_gr_H_adj_ztc",
+        "unit": "W/K",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Average adjusted ground heat-transfer coefficient for heating season.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "adjusted_ground_coefficient_cooling",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_gr_C_adj_ztc",
+        "unit": "W/K",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "ground_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Average adjusted ground heat-transfer coefficient for cooling season.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "construction_element_area",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "A_el_k",
+        "unit": "m2",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "building_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Area per construction element or projected area for protruded components.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "external_convective_heat_transfer_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "h_ce_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "surface_coefficient",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "External convective heat-transfer coefficient per construction element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "external_long_wave_radiative_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "h_re_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "surface_coefficient",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "External long-wave radiative heat-transfer coefficient per construction element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "window_thermal_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_w_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal transmittance per window.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "window_closed_shutter_thermal_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_wsht_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal transmittance per window with closed shutter.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "door_thermal_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_d_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "building_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal transmittance per door.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "curtain_wall_thermal_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_cw_k",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "curtain_wall",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Thermal transmittance per curtain wall.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "window_glazed_area",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "A_gl_k",
+        "unit": "m2",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Glazed area per window element.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "linear_thermal_bridge_transmittance",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "Psi_tb_k",
+        "unit": "W/(m*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_bridge",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Linear thermal transmittance per linear thermal bridge.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "linear_thermal_bridge_length",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "l_tb_k",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_bridge",
+        "source_origin": "M2-5.1",
+        "varies_over_time": false,
+        "short_description": "Length per linear thermal bridge.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "thermal_bridge_zone_coefficient",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_tr_tb_zt",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_bridge",
+        "source_origin": "M2-5.1",
+        "varies_over_time": true,
+        "short_description": "Overall heat-transfer coefficient for thermal bridges per thermal zone.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "conditioned_to_unconditioned_heat_transfer",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_ztc_j_ztu_m",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "unconditioned_zone",
+        "source_origin": "M2-5.1",
+        "varies_over_time": true,
+        "short_description": "Heat-transfer coefficient between conditioned and unconditioned zone per month.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "unconditioned_to_external_heat_transfer",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_ztu_e_m",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "unconditioned_zone",
+        "source_origin": "M2-5.1",
+        "varies_over_time": true,
+        "short_description": "Heat-transfer coefficient between unconditioned zone and external environment per month.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "unconditioned_to_external_transmission",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_tr_ztu_e_m",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "unconditioned_zone",
+        "source_origin": "M2-5.1",
+        "varies_over_time": true,
+        "short_description": "Transmission component of heat-transfer coefficient from unconditioned zone to external environment.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "external_element_tilt_angle",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "beta_ic_k",
+        "unit": "deg",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "orientation",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Tilt angle per external building element from horizontal.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "external_element_orientation_angle",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "gamma_ic_k",
+        "unit": "deg",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "orientation",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Geographical azimuth angle of the inclined surface normal.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "opaque_external_solar_absorption_class",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "a_sol_k",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_property",
+        "source_origin": "Local or Table A.15/A.29",
+        "varies_over_time": false,
+        "short_description": "Solar absorption coefficient class for opaque external surface.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "non_scattering_glazing_g_value_normal",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "g_gl_n_k",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "M2-8",
+        "varies_over_time": false,
+        "short_description": "Total solar energy transmittance at normal incidence for non-scattering glazing.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "scattering_glazing_g_value",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "g_gl_x_k",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "M2-8/ISO15099",
+        "varies_over_time": false,
+        "short_description": "Total solar energy transmittance for scattering glazing or blinds.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "shaded_glazing_g_value",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "g_gl_sh_k",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "transparent_element",
+        "source_origin": "ISO52022-3/ISO15099",
+        "varies_over_time": false,
+        "short_description": "Total solar energy transmittance including solar protection device.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "interzone_transmission_heat_transfer",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_tr_zy",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_coupling",
+        "source_origin": "M2-2",
+        "varies_over_time": false,
+        "short_description": "Transmission heat-transfer coefficient between thermally coupled zones.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "interzone_ventilation_heat_transfer_z_to_y",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_ve_z_to_y",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_coupling",
+        "source_origin": "M2-2",
+        "varies_over_time": false,
+        "short_description": "Ventilation heat-transfer coefficient from zone z to zone y.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "interzone_ventilation_heat_transfer_y_to_z",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "H_ve_y_to_z",
+        "unit": "W/K",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "thermal_coupling",
+        "source_origin": "M2-2",
+        "varies_over_time": false,
+        "short_description": "Ventilation heat-transfer coefficient from zone y to zone z.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "dynamic_element_u_value_by_state",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "U_dyn_k_i",
+        "unit": "W/(m2*K)",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "dynamic_transparent_element",
+        "source_origin": "M2-5/Annex G",
+        "varies_over_time": true,
+        "short_description": "Thermal transmittance per dynamic window or facade state.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "dynamic_element_g_value_by_state",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "g_dyn_k_i",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "dynamic_transparent_element",
+        "source_origin": "M2-8/Annex G",
+        "varies_over_time": true,
+        "short_description": "Total solar energy transmittance per dynamic window or facade state.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "dynamic_element_solar_transmittance_by_state",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "tau_sol_dyn_k_i",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "dynamic_transparent_element",
+        "source_origin": "M2-8/Annex G",
+        "varies_over_time": true,
+        "short_description": "Solar transmittance per dynamic window or facade state.",
+        "audit_id": "ISO52016_TBL_14"
+      },
+      {
+        "key": "dynamic_element_visual_transmittance_by_state",
+        "table_number": "14",
+        "clause": "6.3.4",
+        "symbol": "tau_vis_dyn_k_i",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "dynamic_transparent_element",
+        "source_origin": "M2-8/Annex G",
+        "varies_over_time": true,
+        "short_description": "Visual transmittance per dynamic window or facade state.",
+        "audit_id": "ISO52016_TBL_14"
+      }
+    ],
+    "15": [
+      {
+        "key": "weather_station_latitude",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "phi_w",
+        "unit": "deg",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "M1-13",
+        "varies_over_time": false,
+        "short_description": "Latitude of the weather station.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "shaded_surface_base_height",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "H0_ic_k",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Base height of shaded surface from ground level.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "shaded_surface_height",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "H_ic_k",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Height of shaded surface or vertical projection if tilted.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "shaded_surface_width",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "W_ic_k",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Width of shaded surface.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "shaded_surface_tilt_angle",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "beta_ic_k",
+        "unit": "deg",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Tilt angle per external building element.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "shaded_surface_orientation_angle",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "gamma_ic_k",
+        "unit": "deg",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Orientation angle per external building element.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "simple_overhang_depth",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "D_k_ovh_q",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Depth of a simple overhang or similar shading object.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "simple_overhang_vertical_distance",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "L_k_ovh_q",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Vertical distance between facade edge and simple overhang.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "right_side_fin_depth",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "D_k_finr_r",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Depth of a right side fin.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "right_side_fin_distance",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "L_k_finr_r",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Horizontal distance between facade edge and right side fin.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "left_side_fin_depth",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "D_k_finl_l",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Depth of a left side fin.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "left_side_fin_distance",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "L_k_finl_l",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Horizontal distance between facade edge and left side fin.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "skyline_obstacle_height",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "H_k_obst_p_i",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Height from ground level per skyline obstacle.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "skyline_obstacle_distance",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "L_k_obst_p_i",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Horizontal distance between shaded surface and skyline obstacle.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "skyline_overhang_lowest_height",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "H_k_ovh_q_i",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Lowest height from ground level per skyline overhang.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "skyline_overhang_distance",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "L_k_ovh_q_i",
+        "unit": "m",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Horizontal distance between shaded surface and skyline overhang.",
+        "audit_id": "ISO52016_TBL_15"
+      },
+      {
+        "key": "skyline_segment_upper_azimuth",
+        "table_number": "15",
+        "clause": "6.3.4",
+        "symbol": "gamma_sh_obst_max_i",
+        "unit": "deg",
+        "calculation_methods": [
+          "H",
+          "M"
+        ],
+        "topic": "solar_shading",
+        "source_origin": "Local",
+        "varies_over_time": false,
+        "short_description": "Upper boundary geographical azimuth angle of a skyline segment.",
+        "audit_id": "ISO52016_TBL_15"
+      }
+    ],
+    "16": [
+      {
+        "key": "hourly_heating_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_int_set_H_ztc_t",
+        "unit": "degC",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Heating temperature set-point per thermally conditioned zone and hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_cooling_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_int_set_C_ztc_t",
+        "unit": "degC",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Cooling temperature set-point per thermally conditioned zone and hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "available_heating_power",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "Phi_H_avail_ztc_t",
+        "unit": "W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "technical_system",
+        "source_origin": "M3-1",
+        "varies_over_time": true,
+        "short_description": "Available heating power per thermally conditioned zone and hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "available_cooling_power",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "Phi_C_avail_ztc_t",
+        "unit": "W",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "technical_system",
+        "source_origin": "M4-1",
+        "varies_over_time": true,
+        "short_description": "Available cooling power per thermally conditioned zone and hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "heating_system_convective_fraction",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "f_H_c_ztc",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "technical_system",
+        "source_origin": "M3-5 or Table A.11",
+        "varies_over_time": false,
+        "short_description": "Convective fraction of heating system per thermally conditioned zone.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "cooling_system_convective_fraction",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "f_C_c_ztc",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "technical_system",
+        "source_origin": "M4-5 or Table A.11",
+        "varies_over_time": false,
+        "short_description": "Convective fraction of cooling system per thermally conditioned zone.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_humidification_relative_humidity_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "phi_int_set_HU_ztc_t",
+        "unit": "%",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Relative humidity set-point for humidification per hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_dehumidification_relative_humidity_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "phi_int_set_DHU_ztc_t",
+        "unit": "%",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Relative humidity set-point for dehumidification per hour.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_airflow_entering_zone",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "q_V_k_t",
+        "unit": "m3/s",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ventilation",
+        "source_origin": "M5-5",
+        "varies_over_time": true,
+        "short_description": "Volume flow rate for each air-flow element entering a thermal zone.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_supply_temperature",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_sup_k_t",
+        "unit": "degC",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ventilation",
+        "source_origin": "M5-5",
+        "varies_over_time": true,
+        "short_description": "Supply temperature for each ventilation-system air-flow element.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_supply_air_moisture_content",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "x_a_sup_k_t",
+        "unit": "kg/kg dry air",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "ventilation",
+        "source_origin": "M5-5",
+        "varies_over_time": true,
+        "short_description": "Supply air moisture content for air-flow element entering a thermal zone.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_central_supply_moisture_content",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "x_a_sup_ss_zt_t",
+        "unit": "kg/kg dry air",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "humidification",
+        "source_origin": "M5-6",
+        "varies_over_time": true,
+        "short_description": "System-specific moisture content of mechanical supply air for central humidity control.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_local_humidification_moisture_supply",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "G_HU_ss_ztc_t",
+        "unit": "kg/s",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "humidification",
+        "source_origin": "M6-5",
+        "varies_over_time": true,
+        "short_description": "Local-system moisture supply for humidification.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "hourly_local_dehumidification_moisture_removal",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "G_DHU_ss_ztc_t",
+        "unit": "kg/s",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "dehumidification",
+        "source_origin": "M7-5",
+        "varies_over_time": true,
+        "short_description": "Local-system moisture removal for dehumidification.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_normal_heating_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_int_set_H_ztc",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Normal heating temperature set-point for monthly method.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_reduced_heating_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_int_set_H_low_ztc",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Reduced heating set-point for monthly method.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_reduced_heating_duration",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "Delta_t_H_red_y_ztc",
+        "unit": "h",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Duration of reduced heating set-point period.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_reduced_heating_repetitions",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "n_rep_H_red_y_ztc",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Number of weekly repetitions of heating reduction period.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_normal_cooling_setpoint",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_int_set_C_ztc",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Normal cooling temperature set-point for monthly method.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_weekend_cooling_reduction_hours",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "Delta_t_C_red_wknd_ztc",
+        "unit": "h",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "M1-6",
+        "varies_over_time": false,
+        "short_description": "Weekend hours with reduced cooling set-point or interruption.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_unoccupied_fraction",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "f_H_C_nocc_ztc_m",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "conditions_of_use",
+        "source_origin": "Local",
+        "varies_over_time": true,
+        "short_description": "Fraction of the month that is an unoccupied heating/cooling period.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_airflow_for_heating_cooling",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "q_V_k_H_C_m",
+        "unit": "m3/s",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "ventilation",
+        "source_origin": "M5-5",
+        "varies_over_time": true,
+        "short_description": "Monthly time-average airflow rate entering the thermal zone.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_mean_supply_temperature",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "theta_sup_k_H_C_m",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "ventilation",
+        "source_origin": "M5-2",
+        "varies_over_time": true,
+        "short_description": "Monthly mean supply temperature for an air-flow element.",
+        "audit_id": "ISO52016_TBL_16"
+      },
+      {
+        "key": "monthly_dehumidification_fraction_for_cooling",
+        "table_number": "16",
+        "clause": "6.3.5",
+        "symbol": "f_DHU_C_ss",
+        "unit": "dimensionless",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "dehumidification",
+        "source_origin": "M7-5",
+        "varies_over_time": false,
+        "short_description": "Fraction of sensible energy need added for dehumidification per cooling-system type.",
+        "audit_id": "ISO52016_TBL_16"
+      }
+    ],
+    "17": [
+      {
+        "key": "hourly_external_air_temperature",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "theta_e_a_t",
+        "unit": "degC",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "External air temperature for each hour.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "hourly_external_air_moisture_content",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "x_a_e_t",
+        "unit": "kg/kg dry air",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Moisture content or mixing ratio of external air per hour.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "hourly_direct_solar_irradiance_per_element",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "I_sol_dir_tot_k_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Direct solar irradiance component per building element and hour.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "hourly_diffuse_solar_irradiance_per_element",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "I_sol_dif_tot_k_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Diffuse solar irradiance component per building element and hour.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "hourly_solar_altitude_angle",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "alpha_sol_t",
+        "unit": "deg",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Solar altitude angle from horizontal per hour.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "hourly_solar_azimuth_angle",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "phi_sol_t",
+        "unit": "deg",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Solar azimuth angle per hour using the standard convention.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "monthly_duration",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "Delta_t_m",
+        "unit": "h",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Duration per month.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "monthly_mean_external_air_temperature",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "theta_e_a_m",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Monthly mean external air temperature.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "annual_mean_external_air_temperature",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "theta_e_a_an",
+        "unit": "degC",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": false,
+        "short_description": "Annual mean external air temperature.",
+        "audit_id": "ISO52016_TBL_17"
+      },
+      {
+        "key": "monthly_total_solar_irradiation_per_element",
+        "table_number": "17",
+        "clause": "6.3.5",
+        "symbol": "H_sol_k_m",
+        "unit": "kWh/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "climate",
+        "source_origin": "M1-13",
+        "varies_over_time": true,
+        "short_description": "Total solar irradiation per building element and month.",
+        "audit_id": "ISO52016_TBL_17"
+      }
+    ],
+    "18": [
+      {
+        "key": "hourly_specific_occupant_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_oc_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow rate due to occupants.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_specific_appliance_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_A_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow rate due to appliances.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_specific_lighting_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_L_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M9-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow rate due to lighting.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_specific_hot_water_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_WA_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M3-1 and M8-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow due to hot and mains water and sewage systems.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_specific_hvac_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_HVAC_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M3-1/M4-1/M5-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow rate due to HVAC recoverable losses.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_specific_process_heat_flow",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "q_int_proc_zt_t",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat flow due to processes and goods.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "hourly_zone_moisture_production",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "G_int_ztc_t",
+        "unit": "kg/s",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "moisture",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Moisture production in the zone per hour.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_occupant_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_oc_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to occupants for monthly heating/cooling.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_appliance_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_A_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to appliances for monthly heating/cooling.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_lighting_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_L_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M9-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to lighting for monthly heating/cooling.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_hot_water_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_WA_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M3-1 and M8-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to hot and mains water/sewage systems.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_hvac_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_HVAC_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M3-1/M4-1/M5-1",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to HVAC recoverable losses.",
+        "audit_id": "ISO52016_TBL_18"
+      },
+      {
+        "key": "monthly_specific_process_heat_gain",
+        "table_number": "18",
+        "clause": "6.3.5",
+        "symbol": "Q_H_C_spec_int_proc_zt_m",
+        "unit": "W/m2",
+        "calculation_methods": [
+          "M"
+        ],
+        "topic": "internal_gains",
+        "source_origin": "M1-6",
+        "varies_over_time": true,
+        "short_description": "Specific internal heat gain due to processes and goods.",
+        "audit_id": "ISO52016_TBL_18"
+      }
+    ],
+    "19": [
+      {
+        "key": "shutter_switching_criteria",
+        "table_number": "19",
+        "clause": "6.3.5",
+        "symbol": "n/a",
+        "unit": "criterion",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "dynamic_element_control",
+        "source_origin": "M1-6/M10-1 or Table A.23",
+        "varies_over_time": true,
+        "short_description": "Criteria for switching of shutters.",
+        "audit_id": "ISO52016_TBL_19"
+      },
+      {
+        "key": "solar_blind_switching_criteria",
+        "table_number": "19",
+        "clause": "6.3.5",
+        "symbol": "n/a",
+        "unit": "criterion",
+        "calculation_methods": [
+          "H"
+        ],
+        "topic": "dynamic_element_control",
+        "source_origin": "M1-6/M10-1 or Table A.24",
+        "varies_over_time": true,
+        "short_description": "Criteria for switching of solar blinds.",
+        "audit_id": "ISO52016_TBL_19"
+      }
+    ]
+  },
+  "summary": {
+    "tables_implemented": [
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    "field_counts_by_table": {
+      "13": 2,
+      "14": 41,
+      "15": 17,
+      "16": 24,
+      "17": 10,
+      "18": 13,
+      "19": 2
+    },
+    "total_fields": 109,
+    "method_counts": {
+      "H": 83,
+      "M": 69
+    },
+    "external_or_default_origins": [
+      "ISO52022-3/ISO15099",
+      "M1-13",
+      "M1-6",
+      "M1-6/M10-1 or Table A.23",
+      "M1-6/M10-1 or Table A.24",
+      "M2-2",
+      "M2-5.1",
+      "M2-5/Annex G",
+      "M2-8",
+      "M2-8/Annex G",
+      "M2-8/ISO15099",
+      "M3-1",
+      "M3-1 and M8-1",
+      "M3-1/M4-1/M5-1",
+      "M3-5 or Table A.11",
+      "M4-1",
+      "M4-5 or Table A.11",
+      "M5-2",
+      "M5-5",
+      "M5-6",
+      "M6-5",
+      "M7-5",
+      "M9-1"
+    ],
+    "status": "implemented_as_data",
+    "comment": "Input metadata only; values are not calculated and national/default choices are not applied silently."
+  }
+}

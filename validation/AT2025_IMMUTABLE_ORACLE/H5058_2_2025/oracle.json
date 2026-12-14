@@ -1,0 +1,2216 @@
+{
+  "schemaVersion": "1.0",
+  "corpusId": "AT2025-H5058-2-IMMUTABLE-ORACLE",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "sourcePdfSha256": "f53ad93034d76ddc48d66f4e5106d689081dac12daf4c35b65c8554063b5ed7e",
+  "validationOnly": true,
+  "productionLookupForbidden": true,
+  "configurationTable": {
+    "tableNumber": 1,
+    "page": 5,
+    "sourceTableSha256": "5403abce8b902be60b7458e9668e5068f4402b1e328e60e98efd23de3c4a48f2",
+    "rawSourceTableRef": "source-tables.json#table-1"
+  },
+  "resultTables": [
+    {
+      "tableNumber": 2,
+      "page": 8,
+      "title": "Basisergebnisse für die Kühlvariante 1 mit Referenzklima",
+      "variant": 1,
+      "surface": "base",
+      "climate": "reference",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 90297.45,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 66782.37,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 48766.91,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 20190.55,
+          "Qc": 10903.64,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 2329.87,
+          "Qc": 31751.6,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 0.0,
+          "Qc": 47237.95,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 61796.97,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 0.0,
+          "Qc": 49546.2,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 1637.43,
+          "Qc": 19837.39,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 25843.85,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 57440.67,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 82214.77,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 395503.87,
+        "Qc": 221073.75,
+        "QLF_h": 0.0,
+        "QLF_c": 0.0,
+        "QH_RLT": 0.0,
+        "QC_RLT": 0.0,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "e75ab98de711eb8d4469ff19885c7a7f1ab04887e1fb684e32ee7ea4fc0819d3"
+    },
+    {
+      "tableNumber": 3,
+      "page": 9,
+      "title": "Basisergebnisse für die Kühlvariante 1 mit Standortklima ZA 750 m",
+      "variant": 1,
+      "surface": "base",
+      "climate": "site",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 110643.75,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 84557.75,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 67756.56,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 39489.3,
+          "Qc": 7052.29,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 17259.33,
+          "Qc": 16714.31,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 4074.94,
+          "Qc": 24870.04,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 34431.93,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 1845.88,
+          "Qc": 28451.48,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 11934.42,
+          "Qc": 13363.17,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 42097.9,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 76303.59,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 106727.78,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 562691.21,
+        "Qc": 124883.22,
+        "QLF_h": 0.0,
+        "QLF_c": 0.0,
+        "QH_RLT": 0.0,
+        "QC_RLT": 0.0,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "00738eb367f5354495c2de96e9c08c66fe47e3c2bf9ca653799e772957d55f9f"
+    },
+    {
+      "tableNumber": 4,
+      "page": 9,
+      "title": "Endergebnisse für die Kühlvariante 1 mit Referenzklima",
+      "variant": 1,
+      "surface": "final",
+      "climate": "reference",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_KKM_electric": 3773.41,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 167.92,
+          "QLF_c": 0.0,
+          "QKEB": 3941.33
+        },
+        "Mai": {
+          "QC_KKM_electric": 10988.23,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 511.2,
+          "QLF_c": 0.0,
+          "QKEB": 11499.43
+        },
+        "Juni": {
+          "QC_KKM_electric": 16347.58,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 727.46,
+          "QLF_c": 0.0,
+          "QKEB": 17075.04
+        },
+        "Juli": {
+          "QC_KKM_electric": 21385.99,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 994.93,
+          "QLF_c": 0.0,
+          "QKEB": 22380.92
+        },
+        "August": {
+          "QC_KKM_electric": 17146.39,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 797.69,
+          "QLF_c": 0.0,
+          "QKEB": 17944.08
+        },
+        "September": {
+          "QC_KKM_electric": 6865.1,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 305.5,
+          "QLF_c": 0.0,
+          "QKEB": 7170.6
+        },
+        "Oktober": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 76506.7,
+        "QC_rejection": 0.0,
+        "Qkon_pump": 0.0,
+        "Qmech_pump": 0.0,
+        "QU_Vent": 3504.7,
+        "QLF_c": 0.0,
+        "QKEB": 80011.4
+      },
+      "sourceTableSha256": "986d71982bb6fddcbc5c00b7e20700173e2b8f029a8018e87908f7e1b1b42ed3"
+    },
+    {
+      "tableNumber": 5,
+      "page": 10,
+      "title": "Endergebnisse für die Kühlvariante 1 mit Standortklima ZA 750 m (θne = −13,40 °C)",
+      "variant": 1,
+      "surface": "final",
+      "climate": "site",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_KKM_electric": 2440.58,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 108.61,
+          "QLF_c": 0.0,
+          "QKEB": 2549.18
+        },
+        "Mai": {
+          "QC_KKM_electric": 5784.3,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 269.1,
+          "QLF_c": 0.0,
+          "QKEB": 6053.4
+        },
+        "Juni": {
+          "QC_KKM_electric": 8606.74,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 383.0,
+          "QLF_c": 0.0,
+          "QKEB": 8989.74
+        },
+        "Juli": {
+          "QC_KKM_electric": 11915.81,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 554.35,
+          "QLF_c": 0.0,
+          "QKEB": 12470.16
+        },
+        "August": {
+          "QC_KKM_electric": 9846.17,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 458.07,
+          "QLF_c": 0.0,
+          "QKEB": 10304.23
+        },
+        "September": {
+          "QC_KKM_electric": 4624.57,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 205.79,
+          "QLF_c": 0.0,
+          "QKEB": 4830.37
+        },
+        "Oktober": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 43218.17,
+        "QC_rejection": 0.0,
+        "Qkon_pump": 0.0,
+        "Qmech_pump": 0.0,
+        "QU_Vent": 1978.92,
+        "QLF_c": 0.0,
+        "QKEB": 45197.09
+      },
+      "sourceTableSha256": "ab3e069bc7e79e1b46421eba005f40be2e2dcbbae99c0c370c0fd1564aa52935"
+    },
+    {
+      "tableNumber": 6,
+      "page": 10,
+      "title": "Basisergebnisse für die Kühlvariante 2 mit Referenzklima",
+      "variant": 2,
+      "surface": "base",
+      "climate": "reference",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 81767.96,
+          "Qc": 0.0,
+          "QLF_h": 15324.05,
+          "QLF_c": 0.0,
+          "QH_RLT": 65144.19,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 7728.0
+        },
+        "Februar": {
+          "Qh_star": 60261.15,
+          "Qc": 0.0,
+          "QLF_h": 12448.71,
+          "QLF_c": 0.0,
+          "QH_RLT": 52010.59,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 5720.0
+        },
+        "März": {
+          "Qh_star": 43019.51,
+          "Qc": 3955.94,
+          "QLF_h": 11682.54,
+          "QLF_c": 0.0,
+          "QH_RLT": 34057.73,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 3232.1
+        },
+        "April": {
+          "Qh_star": 16896.41,
+          "Qc": 12940.23,
+          "QLF_h": 11365.93,
+          "QLF_c": 0.0,
+          "QH_RLT": 9172.19,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 802.76
+        },
+        "Mai": {
+          "Qh_star": 1607.2,
+          "Qc": 37001.0,
+          "QLF_h": 14897.37,
+          "QLF_c": 0.0,
+          "QH_RLT": 818.96,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 87.18
+        },
+        "Juni": {
+          "Qh_star": 0.0,
+          "Qc": 52758.7,
+          "QLF_h": 0.0,
+          "QLF_c": 16736.34,
+          "QH_RLT": 0.0,
+          "QC_RLT": 25469.23,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 66960.62,
+          "QLF_h": 0.0,
+          "QLF_c": 19816.72,
+          "QH_RLT": 0.0,
+          "QC_RLT": 28535.3,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 0.0,
+          "Qc": 54705.43,
+          "QLF_h": 0.0,
+          "QLF_c": 17320.53,
+          "QH_RLT": 0.0,
+          "QC_RLT": 30925.18,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 1125.57,
+          "Qc": 23356.18,
+          "QLF_h": 14508.76,
+          "QLF_c": 0.0,
+          "QH_RLT": 746.06,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 89.57
+        },
+        "Oktober": {
+          "Qh_star": 22255.29,
+          "Qc": 4915.14,
+          "QLF_h": 11170.68,
+          "QLF_c": 0.0,
+          "QH_RLT": 14059.3,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 274.34
+        },
+        "November": {
+          "Qh_star": 51668.06,
+          "Qc": 0.0,
+          "QLF_h": 12112.94,
+          "QLF_c": 0.0,
+          "QH_RLT": 44104.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 3217.11
+        },
+        "Dezember": {
+          "Qh_star": 74436.4,
+          "Qc": 0.0,
+          "QLF_h": 14553.05,
+          "QLF_c": 0.0,
+          "QH_RLT": 62954.14,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 6502.32
+        }
+      },
+      "sum": {
+        "Qh_star": 353037.57,
+        "Qc": 256593.24,
+        "QLF_h": 118064.04,
+        "QLF_c": 53873.59,
+        "QH_RLT": 283067.14,
+        "QC_RLT": 84929.7,
+        "QSt_RLT": 27653.38
+      },
+      "sourceTableSha256": "1bbc762f52fa34383fea9f304b677622b18f52df1ee87b8392a8897fa32fa0a5"
+    },
+    {
+      "tableNumber": 7,
+      "page": 11,
+      "title": "Basisergebnisse für die Kühlvariante 2 mit Standortklima ZA 750 m",
+      "variant": 2,
+      "surface": "base",
+      "climate": "site",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 100358.66,
+          "Qc": 0.0,
+          "QLF_h": 17336.27,
+          "QLF_c": 0.0,
+          "QH_RLT": 65639.18,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 7728.0
+        },
+        "Februar": {
+          "Qh_star": 76562.53,
+          "Qc": 0.0,
+          "QLF_h": 14137.53,
+          "QLF_c": 0.0,
+          "QH_RLT": 52651.53,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 5720.0
+        },
+        "März": {
+          "Qh_star": 60347.84,
+          "Qc": 0.0,
+          "QLF_h": 13152.05,
+          "QLF_c": 0.0,
+          "QH_RLT": 49521.25,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 4546.31
+        },
+        "April": {
+          "Qh_star": 34355.92,
+          "Qc": 8236.88,
+          "QLF_h": 10861.55,
+          "QLF_c": 0.0,
+          "QH_RLT": 25025.74,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 1655.38
+        },
+        "Mai": {
+          "Qh_star": 14092.35,
+          "Qc": 19911.14,
+          "QLF_h": 12616.05,
+          "QLF_c": 0.0,
+          "QH_RLT": 5198.67,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 106.78
+        },
+        "Juni": {
+          "Qh_star": 2974.19,
+          "Qc": 29223.68,
+          "QLF_h": 14508.76,
+          "QLF_c": 0.0,
+          "QH_RLT": 474.35,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 24.94
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 39778.36,
+          "QLF_h": 0.0,
+          "QLF_c": 15169.52,
+          "QH_RLT": 0.0,
+          "QC_RLT": 29295.91,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 1256.71,
+          "Qc": 33239.92,
+          "QLF_h": 14897.37,
+          "QLF_c": 0.0,
+          "QH_RLT": 635.92,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 34.41
+        },
+        "September": {
+          "Qh_star": 9618.6,
+          "Qc": 15893.15,
+          "QLF_h": 14474.48,
+          "QLF_c": 0.0,
+          "QH_RLT": 801.71,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 89.57
+        },
+        "Oktober": {
+          "Qh_star": 37048.58,
+          "Qc": 3451.01,
+          "QLF_h": 11303.98,
+          "QLF_c": 0.0,
+          "QH_RLT": 27208.87,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 459.99
+        },
+        "November": {
+          "Qh_star": 68890.22,
+          "Qc": 0.0,
+          "QLF_h": 13758.07,
+          "QLF_c": 0.0,
+          "QH_RLT": 56377.99,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 4031.38
+        },
+        "Dezember": {
+          "Qh_star": 96882.12,
+          "Qc": 0.0,
+          "QLF_h": 16948.32,
+          "QLF_c": 0.0,
+          "QH_RLT": 63643.08,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 6502.32
+        }
+      },
+      "sum": {
+        "Qh_star": 502387.72,
+        "Qc": 149734.14,
+        "QLF_h": 153994.43,
+        "QLF_c": 15169.52,
+        "QH_RLT": 347178.28,
+        "QC_RLT": 29295.91,
+        "QSt_RLT": 30899.08
+      },
+      "sourceTableSha256": "c86b73c5230204e0f6773799fe04feb47c48025e3d07e10d874dc8f6dbb48f5b"
+    },
+    {
+      "tableNumber": 8,
+      "page": 11,
+      "title": "Endergebnisse für die Kühlvariante 2 mit Referenzklima",
+      "variant": 2,
+      "surface": "final",
+      "climate": "reference",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Mai": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Juni": {
+          "QC_KKM_electric": 9135.43,
+          "QC_rejection": 5048.65,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 227.34,
+          "QU_Vent": 0.0,
+          "QLF_c": 16736.34,
+          "QKEB": 31147.77
+        },
+        "Juli": {
+          "QC_KKM_electric": 13778.83,
+          "QC_rejection": 7614.8,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 316.7,
+          "QU_Vent": 0.0,
+          "QLF_c": 19816.72,
+          "QKEB": 41527.05
+        },
+        "August": {
+          "QC_KKM_electric": 11348.11,
+          "QC_rejection": 6271.48,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 271.27,
+          "QU_Vent": 0.0,
+          "QLF_c": 17320.53,
+          "QKEB": 35211.38
+        },
+        "September": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Oktober": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 34262.37,
+        "QC_rejection": 18934.93,
+        "Qkon_pump": 0.0,
+        "Qmech_pump": 815.31,
+        "QU_Vent": 0.0,
+        "QLF_c": 53873.59,
+        "QKEB": 107886.2
+      },
+      "sourceTableSha256": "5c41509bdd83506aaa6579900f926ba6fef0511c10d906f183745be7ae9d5a12"
+    },
+    {
+      "tableNumber": 9,
+      "page": 12,
+      "title": "Endergebnisse für die Kühlvariante 2 mit Standortklima ZA 750 m (θne = −13,40 °C)",
+      "variant": 2,
+      "surface": "final",
+      "climate": "site",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Mai": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Juni": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Juli": {
+          "QC_KKM_electric": 4431.13,
+          "QC_rejection": 16528.83,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 141.99,
+          "QU_Vent": 0.0,
+          "QLF_c": 15169.52,
+          "QKEB": 36271.47
+        },
+        "August": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "September": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Oktober": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 4431.13,
+        "QC_rejection": 16528.83,
+        "Qkon_pump": 0.0,
+        "Qmech_pump": 141.99,
+        "QU_Vent": 0.0,
+        "QLF_c": 15169.52,
+        "QKEB": 36271.47
+      },
+      "sourceTableSha256": "cf5f1e0fbdbe00305f64141f3dd63e285be9ed92272168f43b4025905ba990ca"
+    },
+    {
+      "tableNumber": 10,
+      "page": 12,
+      "title": "Basisergebnisse für die Kühlvariante 3 mit Referenzklima",
+      "variant": 3,
+      "surface": "base",
+      "climate": "reference",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 83468.57,
+          "Qc": 0.0,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 35690.44,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 61569.11,
+          "Qc": 0.0,
+          "QLF_h": 7362.19,
+          "QLF_c": 0.0,
+          "QH_RLT": 27012.18,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 44164.98,
+          "Qc": 3973.18,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 26446.12,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 17549.73,
+          "Qc": 13013.15,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 18186.51,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 1740.92,
+          "Qc": 37173.7,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 1405.79,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 0.0,
+          "Qc": 52928.35,
+          "QLF_h": 0.0,
+          "QLF_c": 8098.4,
+          "QH_RLT": 0.0,
+          "QC_RLT": 10530.06,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 67112.86,
+          "QLF_h": 0.0,
+          "QLF_c": 8466.51,
+          "QH_RLT": 0.0,
+          "QC_RLT": 11779.53,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 0.0,
+          "Qc": 54861.25,
+          "QLF_h": 0.0,
+          "QLF_c": 8466.51,
+          "QH_RLT": 0.0,
+          "QC_RLT": 12307.29,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 1220.21,
+          "Qc": 23474.89,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 1458.02,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 22969.17,
+          "Qc": 4939.85,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 17903.85,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 52821.07,
+          "Qc": 0.0,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 25506.98,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 75987.26,
+          "Qc": 0.0,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 32606.37,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 361491.02,
+        "Qc": 257477.23,
+        "QLF_h": 73989.96,
+        "QLF_c": 25031.43,
+        "QH_RLT": 186216.28,
+        "QC_RLT": 34616.89,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "40a768903ca7baf41b153cf4402588a76dd3c804461d9d6e1556ec69897634db"
+    },
+    {
+      "tableNumber": 11,
+      "page": 13,
+      "title": "Basisergebnisse für die Kühlvariante 3 mit Standortklima ZA 750 m",
+      "variant": 3,
+      "surface": "base",
+      "climate": "site",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 102409.31,
+          "Qc": 0.0,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 35690.44,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 78166.15,
+          "Qc": 0.0,
+          "QLF_h": 7362.19,
+          "QLF_c": 0.0,
+          "QH_RLT": 27012.18,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 61824.83,
+          "Qc": 0.0,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 26446.12,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 35379.85,
+          "Qc": 8280.31,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 21212.65,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 14716.04,
+          "Qc": 20023.58,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 9018.14,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 3182.96,
+          "Qc": 29369.84,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 877.23,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 39951.42,
+          "QLF_h": 0.0,
+          "QLF_c": 8466.51,
+          "QH_RLT": 0.0,
+          "QC_RLT": 11779.53,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 1365.09,
+          "Qc": 33398.26,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 618.7,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 10073.64,
+          "Qc": 15982.3,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 6074.66,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 38054.82,
+          "Qc": 3465.79,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 17903.85,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 70370.96,
+          "Qc": 0.0,
+          "QLF_h": 8098.4,
+          "QLF_c": 0.0,
+          "QH_RLT": 25506.98,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 98845.15,
+          "Qc": 0.0,
+          "QLF_h": 8466.51,
+          "QLF_c": 0.0,
+          "QH_RLT": 32606.37,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 514388.8,
+        "Qc": 150471.5,
+        "QLF_h": 90554.88,
+        "QLF_c": 8466.51,
+        "QH_RLT": 202967.34,
+        "QC_RLT": 11779.53,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "3edfdb144cda7ea76b82c64c890f222a356b7a23ed83d60def297b65b03bdd8b"
+    },
+    {
+      "tableNumber": 12,
+      "page": 13,
+      "title": "Endergebnisse für die Variante 3 mit Referenzklima",
+      "variant": 3,
+      "surface": "final",
+      "climate": "reference",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 1170.26,
+          "QC_rejection": 302.2,
+          "Qkon_pump": 152.17,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 1624.63
+        },
+        "April": {
+          "QC_KKM_electric": 3832.9,
+          "QC_rejection": 989.76,
+          "Qkon_pump": 259.49,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 5082.15
+        },
+        "Mai": {
+          "QC_KKM_electric": 10949.15,
+          "QC_rejection": 2827.39,
+          "Qkon_pump": 562.78,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 14339.32
+        },
+        "Juni": {
+          "QC_KKM_electric": 15537.26,
+          "QC_rejection": 4012.17,
+          "Qkon_pump": 618.19,
+          "Qmech_pump": 167.89,
+          "QU_Vent": 0.0,
+          "QLF_c": 8098.4,
+          "QKEB": 28433.91
+        },
+        "Juli": {
+          "QC_KKM_electric": 19688.73,
+          "QC_rejection": 5084.2,
+          "Qkon_pump": 729.81,
+          "Qmech_pump": 243.58,
+          "QU_Vent": 0.0,
+          "QLF_c": 8466.51,
+          "QKEB": 34212.83
+        },
+        "August": {
+          "QC_KKM_electric": 16096.35,
+          "QC_rejection": 4156.54,
+          "Qkon_pump": 620.16,
+          "Qmech_pump": 197.73,
+          "QU_Vent": 0.0,
+          "QLF_c": 8466.51,
+          "QKEB": 29537.29
+        },
+        "September": {
+          "QC_KKM_electric": 6914.3,
+          "QC_rejection": 1785.47,
+          "Qkon_pump": 388.88,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 9088.65
+        },
+        "Oktober": {
+          "QC_KKM_electric": 1454.98,
+          "QC_rejection": 375.72,
+          "Qkon_pump": 164.13,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 1994.83
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 75643.94,
+        "QC_rejection": 19533.45,
+        "Qkon_pump": 3495.61,
+        "Qmech_pump": 609.19,
+        "QU_Vent": 0.0,
+        "QLF_c": 25031.43,
+        "QKEB": 124313.62
+      },
+      "sourceTableSha256": "669905285e42139edc3529d3f3186cabe5d0bdb7e506b5e05106eb1050d6f84e"
+    },
+    {
+      "tableNumber": 13,
+      "page": 14,
+      "title": "Endergebnisse für die Kühlvariante 3 mit Standortklima ZA 750 m",
+      "variant": 3,
+      "surface": "final",
+      "climate": "site",
+      "columns": [
+        "QC_KKM_electric",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_KKM_electric": 2438.88,
+          "QC_rejection": 924.69,
+          "Qkon_pump": 211.48,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 3575.05
+        },
+        "Mai": {
+          "QC_KKM_electric": 5897.75,
+          "QC_rejection": 2236.09,
+          "Qkon_pump": 359.32,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 8493.16
+        },
+        "Juni": {
+          "QC_KKM_electric": 8650.6,
+          "QC_rejection": 3279.81,
+          "Qkon_pump": 467.94,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 12398.35
+        },
+        "Juli": {
+          "QC_KKM_electric": 11742.65,
+          "QC_rejection": 4452.14,
+          "Qkon_pump": 539.06,
+          "Qmech_pump": 115.03,
+          "QU_Vent": 0.0,
+          "QLF_c": 8466.51,
+          "QKEB": 25315.39
+        },
+        "August": {
+          "QC_KKM_electric": 9837.13,
+          "QC_rejection": 3729.68,
+          "Qkon_pump": 521.97,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 14088.78
+        },
+        "September": {
+          "QC_KKM_electric": 4707.43,
+          "QC_rejection": 1784.79,
+          "Qkon_pump": 305.14,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 6797.36
+        },
+        "Oktober": {
+          "QC_KKM_electric": 1020.81,
+          "QC_rejection": 387.03,
+          "Qkon_pump": 157.96,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 1565.81
+        },
+        "November": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_KKM_electric": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_KKM_electric": 44295.26,
+        "QC_rejection": 16794.23,
+        "Qkon_pump": 2562.87,
+        "Qmech_pump": 115.03,
+        "QU_Vent": 0.0,
+        "QLF_c": 8466.51,
+        "QKEB": 72233.89
+      },
+      "sourceTableSha256": "9432e745bcbadc407c2a28bfde1aed8838d4e3cd8194f92b35713b7c6b149b50"
+    },
+    {
+      "tableNumber": 14,
+      "page": 14,
+      "title": "Basisergebnisse für die Kühlvariante 4 mit Referenzklima",
+      "variant": 4,
+      "surface": "base",
+      "climate": "reference",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 90297.45,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 66782.37,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 48766.91,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 20190.55,
+          "Qc": 10903.64,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 2329.87,
+          "Qc": 31751.6,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 0.0,
+          "Qc": 47237.95,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 61796.97,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 0.0,
+          "Qc": 49546.2,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 1637.43,
+          "Qc": 19837.39,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 25843.85,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 57440.67,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 82214.77,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 395503.87,
+        "Qc": 221073.75,
+        "QLF_h": 0.0,
+        "QLF_c": 0.0,
+        "QH_RLT": 0.0,
+        "QC_RLT": 0.0,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "b7b8f62a504b42e4a17681ea35e4aae87bcda60a4b3c1adef1c28484a55f09cd"
+    },
+    {
+      "tableNumber": 15,
+      "page": 15,
+      "title": "Basisergebnisse für die Kühlvariante 4 mit Standortklima ZA 750 m",
+      "variant": 4,
+      "surface": "base",
+      "climate": "site",
+      "columns": [
+        "Qh_star",
+        "Qc",
+        "QLF_h",
+        "QLF_c",
+        "QH_RLT",
+        "QC_RLT",
+        "QSt_RLT"
+      ],
+      "monthly": {
+        "Jänner": {
+          "Qh_star": 110643.75,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Februar": {
+          "Qh_star": 84557.75,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "März": {
+          "Qh_star": 67756.56,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "April": {
+          "Qh_star": 39489.3,
+          "Qc": 7052.29,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Mai": {
+          "Qh_star": 17259.33,
+          "Qc": 16714.31,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juni": {
+          "Qh_star": 4074.94,
+          "Qc": 24870.04,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Juli": {
+          "Qh_star": 0.0,
+          "Qc": 34431.93,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "August": {
+          "Qh_star": 1845.88,
+          "Qc": 28451.48,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "September": {
+          "Qh_star": 11934.42,
+          "Qc": 13363.17,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Oktober": {
+          "Qh_star": 42097.9,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "November": {
+          "Qh_star": 76303.59,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        },
+        "Dezember": {
+          "Qh_star": 106727.78,
+          "Qc": 0.0,
+          "QLF_h": 0.0,
+          "QLF_c": 0.0,
+          "QH_RLT": 0.0,
+          "QC_RLT": 0.0,
+          "QSt_RLT": 0.0
+        }
+      },
+      "sum": {
+        "Qh_star": 562691.21,
+        "Qc": 124883.22,
+        "QLF_h": 0.0,
+        "QLF_c": 0.0,
+        "QH_RLT": 0.0,
+        "QC_RLT": 0.0,
+        "QSt_RLT": 0.0
+      },
+      "sourceTableSha256": "6a479631e0e8a24cfcc500eba3cdb261a9d1050fd6951fbcdc6089684b9aedee"
+    },
+    {
+      "tableNumber": 16,
+      "page": 15,
+      "title": "Endergebnisse für die Kühlvariante 4 mit Referenzklima",
+      "variant": 4,
+      "surface": "final",
+      "climate": "reference",
+      "columns": [
+        "QC_AKM_heat",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_AKM_heat": 17596.84,
+          "QC_rejection": 459.35,
+          "Qkon_pump": 221.61,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 18277.8
+        },
+        "Mai": {
+          "QC_AKM_heat": 51242.31,
+          "QC_rejection": 1337.62,
+          "Qkon_pump": 382.3,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 52962.23
+        },
+        "Juni": {
+          "QC_AKM_heat": 76234.96,
+          "QC_rejection": 1990.03,
+          "Qkon_pump": 490.5,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 78715.49
+        },
+        "Juli": {
+          "QC_AKM_heat": 99731.02,
+          "QC_rejection": 2603.37,
+          "Qkon_pump": 604.65,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 102939.04
+        },
+        "August": {
+          "QC_AKM_heat": 79960.12,
+          "QC_rejection": 2087.27,
+          "Qkon_pump": 513.99,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 82561.38
+        },
+        "September": {
+          "QC_AKM_heat": 32014.57,
+          "QC_rejection": 835.7,
+          "Qkon_pump": 287.72,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 33138.0
+        },
+        "Oktober": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_AKM_heat": 356779.82,
+        "QC_rejection": 9313.33,
+        "Qkon_pump": 2500.77,
+        "Qmech_pump": 0.0,
+        "QU_Vent": 0.0,
+        "QLF_c": 0.0,
+        "QKEB": 368593.93
+      },
+      "sourceTableSha256": "5a99114e451f555f5b915336934588bb206369e20473cfa22bc09c52225b40de"
+    },
+    {
+      "tableNumber": 17,
+      "page": 16,
+      "title": "Endergebnisse für die Kühlvariante 4 mit Standortklima ZA 750 m",
+      "variant": 4,
+      "surface": "final",
+      "climate": "site",
+      "columns": [
+        "QC_AKM_heat",
+        "QC_rejection",
+        "Qkon_pump",
+        "Qmech_pump",
+        "QU_Vent",
+        "QLF_c",
+        "QKEB"
+      ],
+      "monthly": {
+        "Jänner": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Februar": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "März": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "April": {
+          "QC_AKM_heat": 11381.33,
+          "QC_rejection": 525.93,
+          "Qkon_pump": 193.1,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 12100.37
+        },
+        "Mai": {
+          "QC_AKM_heat": 26974.38,
+          "QC_rejection": 1246.49,
+          "Qkon_pump": 271.01,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 28491.89
+        },
+        "Juni": {
+          "QC_AKM_heat": 40136.52,
+          "QC_rejection": 1854.72,
+          "Qkon_pump": 324.97,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 42316.2
+        },
+        "Juli": {
+          "QC_AKM_heat": 55567.95,
+          "QC_rejection": 2567.81,
+          "Qkon_pump": 402.13,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 58537.9
+        },
+        "August": {
+          "QC_AKM_heat": 45916.41,
+          "QC_rejection": 2121.81,
+          "Qkon_pump": 357.88,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 48396.1
+        },
+        "September": {
+          "QC_AKM_heat": 21566.15,
+          "QC_rejection": 996.58,
+          "Qkon_pump": 239.81,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 22802.54
+        },
+        "Oktober": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "November": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        },
+        "Dezember": {
+          "QC_AKM_heat": 0.0,
+          "QC_rejection": 0.0,
+          "Qkon_pump": 0.0,
+          "Qmech_pump": 0.0,
+          "QU_Vent": 0.0,
+          "QLF_c": 0.0,
+          "QKEB": 0.0
+        }
+      },
+      "sum": {
+        "QC_AKM_heat": 201542.75,
+        "QC_rejection": 9313.33,
+        "Qkon_pump": 1788.91,
+        "Qmech_pump": 0.0,
+        "QU_Vent": 0.0,
+        "QLF_c": 0.0,
+        "QKEB": 212644.99
+      },
+      "sourceTableSha256": "c57dc128c82b141da675637cd39ae38badc6ec5cfcd89b9bf1c48989a43a7e9f"
+    }
+  ],
+  "summary": {
+    "numberedTables": 17,
+    "configurationTables": 1,
+    "resultTables": 16,
+    "validationStates": 8,
+    "monthlyDisplayCells": 1344,
+    "publishedSumCells": 112
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_BEST940_V293_FULL_NEUTRAL_INPUT_TO_HOURLY_SOLVER_BINDING_V075",
+  "package_version": "v0.75_best940_v293_full_neutral_input_to_hourly_solver_binding",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "workbook_source": {
+    "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+    "case_id": "BESTEST940",
+    "workbook_version": "v2.93",
+    "role": "single_macro_calculation_workbook_with_inputs_and_cached_outputs",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only",
+    "input_file_copied_into_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+    "climate_file_copied_into_workbook": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "input_copied_at": "2025-08-12 // 22:28:20",
+    "calculation_started_at": "12-8-2025 23:20:53",
+    "calculation_ended_at": "12-8-2025 23:22:58"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_outputs_used_as_reference_targets": true
+  },
+  "neutral_input_schema_source": {
+    "source_data_file": "data/best940_v293_neutral_input_extraction_v074.json",
+    "case_id": "BESTEST940_v293_single_workbook_cached",
+    "active_element_count": 7,
+    "total_macro_steps": 9504,
+    "initialization_hours": 744,
+    "full_year_hours": 8760
+  },
+  "solver_binding_manifest": {
+    "status": "passed_full_neutral_input_to_package_hourly_solver_interface_binding_check",
+    "meaning": "Every workbook input block needed by the package hourly solver interface is assigned to an explicit package input field or to an explicit release-gated item. This is an input binding, not yet a numerical equivalence claim.",
+    "package_hourly_solver_route": [
+      "best940_v293_neutral_case_schema_v0_74",
+      "hourly_state_vector.initialize_previous_state_vector",
+      "hourly_node_properties / hourly_thermal_transmission preprocessing",
+      "hourly_full_matrix_assembly Equation (37) rows (38)-(42)",
+      "hourly_linear_solution Equation (37)",
+      "hourly_load_control_iteration Clause 6.5.5",
+      "hourly_energy_need_postprocessing Clause 6.5.4.2 / 6.5.15"
+    ],
+    "sheet_to_solver_mapping": [
+      {
+        "sheet": "Method_input",
+        "package_field": "method_choices, calculation period, setpoint/control flags",
+        "status": "bound_from_v074_metadata"
+      },
+      {
+        "sheet": "Input_GrFl",
+        "package_field": "ground floor effective resistance and virtual ground route",
+        "status": "bound_as_release_gated_ground_route"
+      },
+      {
+        "sheet": "Input_0",
+        "package_field": "zone constants, element properties, node classes, surface coefficients",
+        "status": "bound_from_v074_metadata"
+      },
+      {
+        "sheet": "Input_p",
+        "package_field": "hourly use profile: gains, ventilation, setpoints, operation flags",
+        "status": "bound_from_v074_profile_summary_and_time_axis"
+      },
+      {
+        "sheet": "Input_t",
+        "package_field": "9504-hour solver step records after workbook preprocessing",
+        "status": "binding_interface_declared"
+      },
+      {
+        "sheet": "ClimDat_t",
+        "package_field": "9504-hour climate/solar series including 744 h initialization",
+        "status": "binding_interface_declared"
+      },
+      {
+        "sheet": "Output_t",
+        "package_field": "hourly comparison target",
+        "status": "cached_reference_target"
+      },
+      {
+        "sheet": "Output_m",
+        "package_field": "monthly/annual comparison target",
+        "status": "cached_reference_target"
+      }
+    ],
+    "required_solver_inputs": [
+      "time_index",
+      "duration_s",
+      "month_index",
+      "external_air_temperature_c",
+      "element_incident_solar_w_m2",
+      "ventilation_heat_transfer_w_k",
+      "internal_gains_w",
+      "heating_setpoint_c",
+      "cooling_setpoint_c",
+      "available_heating_power_w",
+      "available_cooling_power_w",
+      "previous_state_vector_c",
+      "element_node_properties",
+      "surface_heat_transfer_coefficients",
+      "ground_virtual_temperature_c",
+      "thermal_bridge_h_w_k"
+    ],
+    "binding_coverage": {
+      "method_and_case_metadata": true,
+      "zone_geometry_and_capacity": true,
+      "active_element_table": true,
+      "operation_profile_summary": true,
+      "time_axis_with_initialization": true,
+      "cached_output_targets": true,
+      "full_raw_9504_hour_climate_vector_embedded_in_package": false,
+      "full_raw_9504_hour_profile_vector_embedded_in_package": false,
+      "full_matrix_time_loop_executed": false
+    }
+  },
+  "derived_solver_input_contract": {
+    "case_id": "BESTEST940_v293_package_hourly_solver_binding",
+    "thermal_zone": {
+      "useful_floor_area_m2": 48.0,
+      "air_volume_m3": 129.6,
+      "c_int_per_area_j_m2k": 10000.0,
+      "c_int_total_j_k": 480000.0,
+      "f_int_convective": 0.4,
+      "f_sol_convective": 0.1,
+      "f_heating_convective": 1.0,
+      "f_cooling_convective": 1.0,
+      "max_heating_power_w": 100000.0,
+      "max_cooling_power_w": 100000.0,
+      "thermal_bridge_h_w_k": 0.0004995
+    },
+    "calculation_period": {
+      "initialization_hours": 744,
+      "full_year_hours": 8760,
+      "total_rows_in_macro_time_axis": 9504,
+      "first_timestep": 1,
+      "last_timestep": 9504,
+      "full_year_output_t_rows": "751:9510"
+    },
+    "elements": [
+      {
+        "element_index": 1,
+        "name": "ground fl - as external element",
+        "subtype": "OP",
+        "mass_class": "I",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 25.175,
+        "kappa_m_j_m2k": 110000.0,
+        "area_m2": 48.0,
+        "solar_absorptance": 0.0,
+        "g_value": 0.0,
+        "orientation_tilt_id": "HOR",
+        "hci_w_m2k": 0.7,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.0
+      },
+      {
+        "element_index": 2,
+        "name": "wall S",
+        "subtype": "OP",
+        "mass_class": "I",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 1.797,
+        "kappa_m_j_m2k": 175000.0,
+        "area_m2": 9.6,
+        "solar_absorptance": 0.6,
+        "g_value": 0.0,
+        "orientation_tilt_id": "SV",
+        "hci_w_m2k": 2.5,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.5
+      },
+      {
+        "element_index": 3,
+        "name": "window S",
+        "subtype": "W",
+        "mass_class": "F",
+        "u_value_w_m2k": 2.984,
+        "rc_m2k_w": null,
+        "kappa_m_j_m2k": 0.0,
+        "area_m2": 12.0,
+        "solar_absorptance": 0.0,
+        "g_value": 0.71,
+        "orientation_tilt_id": "SV",
+        "hci_w_m2k": 2.5,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.5
+      },
+      {
+        "element_index": 4,
+        "name": "wall E",
+        "subtype": "OP",
+        "mass_class": "I",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 1.797,
+        "kappa_m_j_m2k": 175000.0,
+        "area_m2": 16.2,
+        "solar_absorptance": 0.6,
+        "g_value": 0.0,
+        "orientation_tilt_id": "EV",
+        "hci_w_m2k": 2.5,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.5
+      },
+      {
+        "element_index": 5,
+        "name": "wall W",
+        "subtype": "OP",
+        "mass_class": "I",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 1.797,
+        "kappa_m_j_m2k": 175000.0,
+        "area_m2": 16.2,
+        "solar_absorptance": 0.6,
+        "g_value": 0.0,
+        "orientation_tilt_id": "WV",
+        "hci_w_m2k": 2.5,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.5
+      },
+      {
+        "element_index": 6,
+        "name": "wall N",
+        "subtype": "OP",
+        "mass_class": "I",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 1.797,
+        "kappa_m_j_m2k": 175000.0,
+        "area_m2": 21.6,
+        "solar_absorptance": 0.6,
+        "g_value": 0.0,
+        "orientation_tilt_id": "NV",
+        "hci_w_m2k": 2.5,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 0.5
+      },
+      {
+        "element_index": 7,
+        "name": "flat roof",
+        "subtype": "OP",
+        "mass_class": "D",
+        "u_value_w_m2k": null,
+        "rc_m2k_w": 2.992,
+        "kappa_m_j_m2k": 50000.0,
+        "area_m2": 48.0,
+        "solar_absorptance": 0.6,
+        "g_value": 0.0,
+        "orientation_tilt_id": "HOR",
+        "hci_w_m2k": 5.0,
+        "hri_w_m2k": 5.13,
+        "hce_w_m2k": 20.0,
+        "hre_w_m2k": 4.14,
+        "sky_view_factor": 1.0
+      }
+    ],
+    "input_profile_summary": {
+      "source_sheet": "Input_p/Input_t",
+      "profile_rows_total_including_initialization": 9504,
+      "profile_rows_full_year": 8760,
+      "occupant_density_p_m2_average": 0.03125,
+      "ventilation_flow_l_s_m2_average": 0.3075,
+      "ventilation_flow_m3_h_m2_average": 1.107,
+      "internal_gain_w_m2_average": 4.166666666666667,
+      "internal_gain_w_total": 200.0,
+      "heating_setpoint_c_reduced": 10.0,
+      "heating_setpoint_c_normal": 20.0,
+      "cooling_setpoint_c": 27.0,
+      "humidification_setpoint_percent_rh": 0.0,
+      "dehumidification_setpoint_percent_rh": 100.0
+    },
+    "initial_previous_state_vector": {
+      "status": "declared",
+      "temperature_c": 20.0,
+      "state_vector_length_rule": "1 zone-air node + sum(element Pln nodes); detailed Pln values remain generated by package node-property route"
+    },
+    "load_sign_convention": "positive heating load, negative cooling load; cooling energy reported as positive magnitude after aggregation"
+  },
+  "cached_excel_reference_targets": {
+    "annual": {
+      "heating_kwh": 1289.1894698920553,
+      "cooling_kwh": 3216.7755731418215,
+      "average_operative_temperature_c": 23.8641838665977,
+      "max_heating_load_w": 8954.45510127396,
+      "max_cooling_load_w_signed": -3866.390366860697
+    },
+    "monthly": {
+      "month_labels": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "heating_kwh": [
+        353.3973856408965,
+        331.4182070613222,
+        118.43081637151175,
+        63.394838665761256,
+        1.2449768244557373,
+        5.435779590819683,
+        0.0,
+        0.0,
+        0.0,
+        24.649203312184724,
+        116.77801557254442,
+        274.4402468525589
+      ],
+      "cooling_kwh": [
+        45.95997796099464,
+        22.64644711382994,
+        94.75839910051498,
+        136.83701537883957,
+        180.76224038982434,
+        326.1171150572072,
+        662.5511140720565,
+        669.2400695798632,
+        615.0985070418545,
+        384.76721622382837,
+        52.87771643539511,
+        25.159754787613277
+      ],
+      "average_operative_temperature_c": [
+        21.2642066628818,
+        21.018489006067288,
+        22.33633873428462,
+        23.67025031170386,
+        24.639749629024973,
+        25.832220056168307,
+        26.735107365764595,
+        26.701380084420673,
+        26.217205775499284,
+        24.775069999581557,
+        22.10358233552055,
+        21.076606438254878
+      ]
+    }
+  },
+  "binding_checks": {
+    "input_blocks_present": true,
+    "active_element_count_matches_v074": true,
+    "time_axis_matches_workbook": true,
+    "profile_summary_bound": true,
+    "cached_reference_targets_available": true,
+    "code_txt_excluded": true,
+    "ready_for_next_numerical_solver_run": false,
+    "reason_not_ready_for_final_numeric_run": "v0.75 binds the full neutral input schema to the package hourly solver interface, but does not embed/extract all 9504 raw hourly climate/profile vectors into data JSON and does not execute the full Matrix A / Vector B time loop. This prevents an honest Output_t-equivalent numeric comparison in this version."
+  },
+  "package_solver_execution_status": {
+    "status": "input_binding_completed_numeric_solver_execution_not_performed",
+    "package_solver_outputs_available": false,
+    "output_t_equivalent_series_generated": false,
+    "output_t_equivalent_compared_to_cached_excel": false,
+    "postprocessing_from_cached_output_t_still_passes_from_v074": true,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "next_step": "v0.76_best940_v293_extract_full_9504_hour_input_vectors_and_execute_package_time_loop"
+}

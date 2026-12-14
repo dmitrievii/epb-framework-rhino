@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "minimal_case.schema.json",
+  "title": "BS EN 15316-4-3 v0.5 audit-only case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "audit_only"
+    },
+    "inputs": {
+      "type": "object",
+      "maxProperties": 0
+    }
+  }
+}

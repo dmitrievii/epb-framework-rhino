@@ -1,0 +1,210 @@
+PASS legacy Preview boolean input removed
+PASS Preview View remains the sole preview control
+PASS Preview View defaults to None
+PASS fresh editor has no active set
+PASS Functional Default owns AT2025 HOTEL fallback while inactive
+PASS Systems Default still owns fallback while inactive
+PASS Functional Default can be explicitly activated
+PASS Functional Default profile can be edited
+PASS Functional Default can be deactivated again
+PASS deactivation changes editor selection only, not Default ownership/configuration
+PASS Systems mode starts with no active System Set
+PASS Systems Default can be explicitly activated
+PASS Systems Default service template can be edited
+PASS Systems Default can be deactivated again
+PASS Systems Default edit persists when editor selection is cleared
+PASS essential emission visible
+PASS modified control visible
+PASS EN2 mode visible
+PASS disabled EN2 passport hidden
+PASS enabled EN2 passport visible
+PASS disabled cooling EN2 hidden
+PASS enabled cooling EN2 visible
+PASS C4 mode visible
+PASS disabled C4 passport hidden
+PASS active C4 passport visible
+PASS unconfigured technical inventory advanced
+PASS configured technical inventory visible
+PASS derived source row advanced
+PASS R6 Basic includes Heating/HeatingPreset
+PASS R6 Basic includes Heating/HeatingEmission
+PASS R6 Basic includes Heating/HeatingDistribution
+PASS R6 Basic includes Heating/HeatingFlowDesign
+PASS R6 Basic includes Heating/HeatingReturnDesign
+PASS R6 Basic includes Heating/HeatingGeneratorMaxAvailable
+PASS R6 Basic includes Cooling/CoolingPreset
+PASS R6 Basic includes Cooling/CoolingEmission
+PASS R6 Basic includes Cooling/CoolingDistribution
+PASS R6 Basic includes DHW/DhwMode
+PASS R6 Basic includes DHW/DhwCirculation
+PASS R6 Basic includes DHW/DhwStorageVolume
+PASS R6 Basic includes Ventilation/VentPreset
+PASS R6 Basic includes Ventilation/VentAirflow
+PASS R6 Basic includes Ventilation/VentRecovery
+PASS R6 Basic includes Ventilation/VentFans
+PASS R6 Basic includes Ventilation/VentBypass
+PASS R6 Basic includes Lighting/LightingMethod
+PASS R6 Basic includes Lighting/LightingLamp
+PASS R6 Basic includes Lighting/LightingPower
+PASS R6 Basic includes Lighting/LightingDimming
+PASS R6 Basic includes Lighting/LightingOccupancy
+PASS R6 Advanced retains Heating/HeatingEn2AuthorityReference
+PASS R6 Advanced retains Heating/HeatingC4Branches
+PASS R6 Advanced retains Heating/HeatingStorageHxUa
+PASS R6 Advanced retains Heating/Stage72R8HydraulicInventory
+PASS R6 Advanced retains Heating/HeatingDhwAuthored24h
+PASS R6 Advanced retains Cooling/CoolingEn2AuthorityReference
+PASS R6 Advanced retains Ventilation/StageHNativeAhuInventory
+PASS R6 Advanced retains Ventilation/BuildingN50
+PASS R6 Advanced retains Ventilation/VentGhe
+PASS R6 Advanced retains DHW/DhwBranchMaterial
+PASS R6 Advanced retains Lighting/LightingDeskModel
+PASS R6 Advanced retains Heating/Static:Heating:Emission:Test
+PASS R6 inactive emitter excluded from Basic
+PASS R6 provider-owned lighting excludes inactive custom watts
+PASS R6 source passport stays Advanced when enabled
+PASS R6 active EN2 mode visible in Basic
+PASS R6 dormant EN2 mode hidden in Basic
+PASS R6 active C4 mode visible
+PASS R6 dormant C4 mode hidden
+PASS R6 active storage UA visible
+PASS R6 dormant storage UA hidden
+PASS R6 DHW does not expose space heating generator efficiency
+PASS R6 Cooling does not expose heating circuit inputs
+PASS R7A Heating native Emission Power
+PASS R7A Heating native Emission Convective
+PASS R7A Heating native Emission Sensor
+PASS R7A Heating native Emission Control
+PASS R7A Heating native Emission Actuator
+PASS R7A Heating exactly one rated power
+PASS R7A Heating no preliminary mode
+PASS R7A Heating no rejected fields
+PASS R7A Cooling native Emission Power
+PASS R7A Cooling native Emission Convective
+PASS R7A Cooling native Emission Sensor
+PASS R7A Cooling native Emission Control
+PASS R7A Cooling native Emission Actuator
+PASS R7A Cooling exactly one rated power
+PASS R7A Cooling no preliminary mode
+PASS R7A Cooling no rejected fields
+PASS R7A replaces legacy HeatingControl row in Basic
+PASS R7A heating power written
+PASS R7A cooling power W/m² mode
+PASS R7A heating PI control stored
+PASS R7A invalid power rejected
+PASS R7A invalid sensor rejected
+PASS R7B heating distribution FlowDesign
+PASS R7B heating distribution ReturnDesign
+PASS R7B heating distribution DistributionLength
+PASS R7B heating distribution PipeInsulation
+PASS R7B heating distribution DistributionLocation
+PASS R7B heating distribution SupplyControl
+PASS R7B heating distribution PumpControl
+PASS R7B DX hides hydronic cooling fields
+PASS R7B hydronic cooling distribution FlowDesign
+PASS R7B hydronic cooling distribution ReturnDesign
+PASS R7B hydronic cooling distribution DistributionLength
+PASS R7B hydronic cooling distribution PipeInsulation
+PASS R7B hydronic cooling distribution DistributionLocation
+PASS R7B hydronic cooling distribution SupplyControl
+PASS R7B hydronic cooling distribution PumpControl
+PASS R7B hydronic cooling distribution CondensationProtection
+PASS R7B cooling supply stored
+PASS R7B cooling control stored
+PASS R7B insulation stored
+PASS R7B pump authoring stored
+PASS R7B condensation declaration stored
+PASS R7B length stored
+PASS R7B impossible cooling supply-return rejected
+PASS R7B negative pipe length rejected
+PASS R7B invalid pump control rejected
+PASS R7B Cooling Basic/Advanced separation
+PASS R7B Heating Basic/Advanced separation
+PASS R7B Info warns unqualified physical coupling
+PASS R7C one System Set plant JSON persisted in editor state
+PASS R7C Heating uses shared Generator row
+PASS R7D Heating displays shared physical generator groups without duplicate unit state
+PASS R7D Heating has per-generator service and rated-capacity rows
+PASS R7D Heating has editable plant and dispatch controls
+PASS R7D Heating splits Basic/Advanced generator controls
+PASS R7C Heating discloses Calculate HOLD
+PASS R7C Heating generator editor visible in Basic
+PASS R7C Cooling uses shared Generator row
+PASS R7D Cooling displays shared physical generator groups without duplicate unit state
+PASS R7D Cooling has per-generator service and rated-capacity rows
+PASS R7D Cooling has editable plant and dispatch controls
+PASS R7D Cooling splits Basic/Advanced generator controls
+PASS R7C Cooling discloses Calculate HOLD
+PASS R7C Cooling generator editor visible in Basic
+PASS R7C DHW uses shared Generator row
+PASS R7D DHW displays shared physical generator groups without duplicate unit state
+PASS R7D DHW has per-generator service and rated-capacity rows
+PASS R7D DHW has editable plant and dispatch controls
+PASS R7D DHW splits Basic/Advanced generator controls
+PASS R7C DHW discloses Calculate HOLD
+PASS R7C DHW generator editor visible in Basic
+PASS R7C invalid source cannot replace valid plant
+PASS R7C rejected edit preserves previous authored graph
+PASS R7D edited supply/return links persist through the same System Set state
+PASS R7D replaces native raw JSON dialog, retaining data contract only
+PASS R7D provides a numeric point-grid editor in native code
+PASS R7C graph reset is explicit
+PASS R6 district overview does not invent supplier/meter
+PASS HF2 removes three duplicate H5056 pseudo-input loss rows
+PASS HF2 preserves canonical H5056 selection rows
+PASS HF2 H5056 emitter numeric value and Table 23 source remain in canonical Info
+PASS HF2 Heating full frozen normative passport remains authored
+PASS HF2 Heating OFF overview is one opt-in mode
+PASS HF2 Heating active normative overview is five fields
+PASS HF2 Heating equipment-specific and provenance technical fields remain collapsed
+PASS HF2 Cooling full frozen normative passport remains authored
+PASS HF2 Cooling OFF overview is one opt-in mode
+PASS HF2 Cooling active normative overview is five fields
+PASS HF2 Cooling equipment-specific and provenance technical fields remain collapsed
+PASS HF2 native UI maintains an opt-in source-field expander
+PASS HF2 full text search still exposes collapsed technical source settings
+PASS R7F1 shows effective default P control
+PASS R7F1 shows numeric default convective fraction
+PASS R7F1 shows actual default actuator
+PASS R7F1 unresolved boiler efficiency is not a fabricated number
+PASS R7F1 retains full boiler diagnostic in Info
+PASS R7F1 resolved heating supply design temperature shown
+PASS R7F1 resolved heating return design temperature shown
+PASS R7F1 irrelevant default subtype inactive
+PASS R7F1 relevant controller parameters in Basic
+PASS R7F1 symmetric cooling controller settings
+PASS R7F1 generator removal visible in Basic
+PASS R7F1 admission warnings visible in Basic
+PASS R7F1 generator technology not replaced by source explanation
+PASS R7F1 template storage numeric volume visible
+PASS R7F1 template storage target visible
+PASS R7F1 add storage concise action
+PASS R7F1 research-only fields marked independently of override status
+PASS R7F1 source path controls not misclassified as research-only
+PASS R7F1 compact layout dimensions
+PASS R7F1 accepted generator source inputs not hidden by research plant
+PASS R7F1 accepted storage source inputs not hidden by research storage
+PASS R7F1B curve canonical sorting and JSON round trip
+PASS R7F1B linear interpolation
+PASS R7F1B endpoint clamp
+PASS R7F1B duplicate outdoor temperature rejected
+PASS R7F1B incomplete table rejected
+PASS R7F1B non-finite rejected
+PASS R7F1B heating temperature bounds
+PASS R7F1B cooling temperature bounds
+PASS R7F1B finite numerical parser
+PASS R7F1B heating curve state round trip
+PASS R7F1B curve row summary
+PASS R7F1B no implicit Calculate admission
+PASS R7F1B heating and cooling states independent
+PASS R7F1B explicit curve reset
+PASS R7F1B boiler Pn source is auto sizing, not max output
+PASS R7F1B curve visible in Basic mode when applicable
+PASS R7F1B persisted point with absent outdoor temperature rejected
+PASS R7F1B actual declared Pn resolves §18 table
+PASS R7F1B automatic nominal rating is not treated as declared
+PASS R7F1B missing year not filled by assumption
+PASS R7F1B historical insulation separate from current rows
+PASS R7F1B unrounded authored number retained for re-editing
+R6 ASSEMBLY TYPES: 4940
+PHASE 7.23.11 REPAIR11 ZONE MANAGER DEFAULT ACTIVATION RUNTIME TESTS PASS: 208/208

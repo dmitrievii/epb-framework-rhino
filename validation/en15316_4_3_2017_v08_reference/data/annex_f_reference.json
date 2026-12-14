@@ -1,0 +1,281 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "annex": "F",
+  "normative_status": "informative",
+  "informative_only": true,
+  "automatic_application": false,
+  "tables": {
+    "F.2": {
+      "title": "Daily heat use for each load profile",
+      "complete": true,
+      "rows": {
+        "M": 5.85,
+        "L": 11.66,
+        "XL": 19.07,
+        "XXL": 24.53
+      },
+      "unit": "kWh"
+    },
+    "F.4": {
+      "title": "Monthly average outside air temperature for three climate zones",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "unit": "degC",
+      "rows": {
+        "Average": [
+          2.8,
+          2.6,
+          7.4,
+          12.2,
+          16.3,
+          19.8,
+          21.0,
+          22.0,
+          17.0,
+          11.9,
+          5.6,
+          3.2
+        ],
+        "Colder": [
+          -3.8,
+          -4.1,
+          -0.6,
+          5.2,
+          11.0,
+          16.5,
+          19.3,
+          18.4,
+          12.8,
+          6.7,
+          1.2,
+          -3.5
+        ],
+        "Warmer": [
+          9.5,
+          10.1,
+          11.6,
+          15.3,
+          21.4,
+          26.5,
+          28.8,
+          27.9,
+          23.6,
+          19.0,
+          14.5,
+          10.4
+        ]
+      }
+    },
+    "F.5": {
+      "title": "Adjustment factors",
+      "complete": true,
+      "rows": [
+        {
+          "type": "Outdoor air",
+          "climate": "Average",
+          "f": 0.919
+        },
+        {
+          "type": "Outdoor air",
+          "climate": "Colder",
+          "f": 0.84
+        },
+        {
+          "type": "Outdoor air",
+          "climate": "Warmer",
+          "f": 1.059
+        },
+        {
+          "type": "Exhaust air",
+          "climate": "All",
+          "f": 0.888
+        },
+        {
+          "type": "Brine",
+          "climate": "All",
+          "f": 0.931
+        },
+        {
+          "type": "Water",
+          "climate": "All",
+          "f": 0.914
+        }
+      ]
+    },
+    "F.6": {
+      "title": "Load profile selection",
+      "complete": true,
+      "rows": [
+        {
+          "profile": "L",
+          "capacity_at_40c": 130,
+          "minimum_volume_55c_l": 87
+        },
+        {
+          "profile": "XL",
+          "capacity_at_40c": 210,
+          "minimum_volume_55c_l": 140
+        },
+        {
+          "profile": "XXL",
+          "capacity_at_40c": 300,
+          "minimum_volume_55c_l": 200
+        }
+      ],
+      "source_note": "Source table labels the middle column Capacity @ 40°C without exposing a unit in the retrieved table; this package therefore stores the values without inventing that unit."
+    },
+    "F.1": {
+      "title": "Settings for method 2 for compliance with the European regulation",
+      "complete": true,
+      "kind": "mixed_constants_and_expressions",
+      "rows": [
+        {
+          "parameter": "Qx;sol;us,m",
+          "expression": "30.5 * 0.6 * Qref * 1.09",
+          "unit": "kWh"
+        },
+        {
+          "parameter": "theta_x;low,m",
+          "value": 10.0,
+          "unit": "degC"
+        },
+        {
+          "parameter": "Isol;S45,m",
+          "reference": "Table F.3",
+          "unit": "W/m2"
+        },
+        {
+          "parameter": "theta_e,m",
+          "reference": "Table F.4",
+          "unit": "degC"
+        },
+        {
+          "parameter": "STO_LOC",
+          "allowed_values": [
+            "HS",
+            "OUTSIDE"
+          ]
+        },
+        {
+          "parameter": "f_x;use,m",
+          "value": 1.0,
+          "unit": "dimensionless"
+        },
+        {
+          "parameter": "Hloop;p",
+          "expression": "6 + 0.3 * Asol",
+          "unit": "W/K"
+        },
+        {
+          "parameter": "eta_loop",
+          "expression": "1 - eta_o * a1 / 100",
+          "unit": "dimensionless"
+        },
+        {
+          "parameter": "f_app",
+          "value": 1.08,
+          "unit": "dimensionless"
+        },
+        {
+          "parameter": "theta_x;high,m",
+          "value": 40.0,
+          "unit": "degC"
+        },
+        {
+          "parameter": "theta_x;bu;set",
+          "value": 60.0,
+          "unit": "degC"
+        },
+        {
+          "parameter": "theta_i;hr",
+          "value": 20.0,
+          "unit": "degC"
+        },
+        {
+          "parameter": "theta_W;srv",
+          "value": 40.0,
+          "unit": "degC"
+        }
+      ],
+      "procedure": "standard_core.annex_f.annex_f_method2_prescribed_settings"
+    },
+    "F.3": {
+      "title": "Monthly average solar irradiance on the collector plane for three climate zones",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "unit": "W/m2",
+      "rows": {
+        "Average": [
+          70,
+          104,
+          149,
+          192,
+          221,
+          222,
+          232,
+          217,
+          176,
+          129,
+          80,
+          56
+        ],
+        "Colder": [
+          22,
+          75,
+          124,
+          192,
+          234,
+          237,
+          238,
+          181,
+          120,
+          64,
+          23,
+          13
+        ],
+        "Warmer": [
+          128,
+          137,
+          182,
+          227,
+          248,
+          268,
+          268,
+          263,
+          243,
+          175,
+          126,
+          109
+        ]
+      }
+    }
+  },
+  "unresolved_tables": {}
+}

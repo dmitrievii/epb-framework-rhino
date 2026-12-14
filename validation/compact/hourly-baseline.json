@@ -1,0 +1,62 @@
+{
+  "public-baseline/public-plant.csv": {
+    "sha256": "640de1502b4ad76970832d7cc24b863c93976b07c4764d726a1c8ef87e4499cc",
+    "normalizedNewlineSha256": "640de1502b4ad76970832d7cc24b863c93976b07c4764d726a1c8ef87e4499cc"
+  },
+  "public-baseline/public-ahu.csv": {
+    "sha256": "a701f22742dc72f80eb2505cff277f042e9d93db38e9d92a9aeb90214091531b",
+    "normalizedNewlineSha256": "a701f22742dc72f80eb2505cff277f042e9d93db38e9d92a9aeb90214091531b"
+  },
+  "public-baseline/public-devices.csv": {
+    "sha256": "c4cc843182decae2c59949556ffa8c752ba3d37ac9dd0c0c5a9c15e6a865501e",
+    "normalizedNewlineSha256": "c4cc843182decae2c59949556ffa8c752ba3d37ac9dd0c0c5a9c15e6a865501e"
+  },
+  "public-baseline/public-zones.csv": {
+    "sha256": "3eaca450ba06e8c60bffd3bd9c1230545d9d861e4e008227d02e8dcc3a906970",
+    "normalizedNewlineSha256": "3eaca450ba06e8c60bffd3bd9c1230545d9d861e4e008227d02e8dcc3a906970"
+  },
+  "public-baseline/device-months.json": {
+    "sha256": "1f6fb69e2dc23a505766b43fffbdea145400079b287799ea5e2beee0b32b4959",
+    "normalizedNewlineSha256": "1f6fb69e2dc23a505766b43fffbdea145400079b287799ea5e2beee0b32b4959"
+  },
+  "public-variable/public-plant.csv": {
+    "sha256": "31d1e9d8291d007f24d6ec410b52bdcb2e34f5854248f60e226710001d28f85e",
+    "normalizedNewlineSha256": "31d1e9d8291d007f24d6ec410b52bdcb2e34f5854248f60e226710001d28f85e"
+  },
+  "public-variable/public-ahu.csv": {
+    "sha256": "6001b459d99616dae0092403205f3aef888471f0e34b7a0bf1cad3f442d048c0",
+    "normalizedNewlineSha256": "6001b459d99616dae0092403205f3aef888471f0e34b7a0bf1cad3f442d048c0"
+  },
+  "public-variable/public-devices.csv": {
+    "sha256": "da8bd125bf9e2132c67991427b2093f5573271cff541f79752362a15040d4c4b",
+    "normalizedNewlineSha256": "da8bd125bf9e2132c67991427b2093f5573271cff541f79752362a15040d4c4b"
+  },
+  "public-variable/public-zones.csv": {
+    "sha256": "604cdec832995a25eab043156cea5518bfa2608ca81cf04f26f7b068eedbf7b7",
+    "normalizedNewlineSha256": "604cdec832995a25eab043156cea5518bfa2608ca81cf04f26f7b068eedbf7b7"
+  },
+  "public-variable/device-months.json": {
+    "sha256": "42c442464bc2645f2d3d117621cc25f3a64a169b7fa3e784e5096efc50f74e37",
+    "normalizedNewlineSha256": "42c442464bc2645f2d3d117621cc25f3a64a169b7fa3e784e5096efc50f74e37"
+  },
+  "public-three/public-plant.csv": {
+    "sha256": "287ed279612a79b8a5fa9b058461193019413882871de240a33481d84ffda922",
+    "normalizedNewlineSha256": "287ed279612a79b8a5fa9b058461193019413882871de240a33481d84ffda922"
+  },
+  "public-three/public-ahu.csv": {
+    "sha256": "e5ddb5b2279afb29bdf3db21b16b863a8d61f325ff0be743fb13a2945e6d1b3a",
+    "normalizedNewlineSha256": "e5ddb5b2279afb29bdf3db21b16b863a8d61f325ff0be743fb13a2945e6d1b3a"
+  },
+  "public-three/public-devices.csv": {
+    "sha256": "1d53f7b20bdec0c5b44087fc9362010744def8b90e57bf76a0a60ed42fd6a5d1",
+    "normalizedNewlineSha256": "1d53f7b20bdec0c5b44087fc9362010744def8b90e57bf76a0a60ed42fd6a5d1"
+  },
+  "public-three/public-zones.csv": {
+    "sha256": "16a5fad310f7dd2fd9ff31c30fa2829002f74f7ea5954fc7e4f464de2db4a1a2",
+    "normalizedNewlineSha256": "16a5fad310f7dd2fd9ff31c30fa2829002f74f7ea5954fc7e4f464de2db4a1a2"
+  },
+  "public-three/device-months.json": {
+    "sha256": "58d3a5d2edced981e8ee3523d212d1544ab9189106525fd3e73aa9e26ff363ac",
+    "normalizedNewlineSha256": "58d3a5d2edced981e8ee3523d212d1544ab9189106525fd3e73aa9e26ff363ac"
+  }
+}

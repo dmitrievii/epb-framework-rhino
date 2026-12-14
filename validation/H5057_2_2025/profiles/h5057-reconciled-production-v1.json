@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "AT2025-H5057-ReconciledProduction-v1",
+  "validationOnly": false,
+  "productionEligible": true,
+  "usesPublishedGeneratorSnapshot": false,
+  "claim": "Source-grounded H5057-1 execution. V1/V3 numerical guards pass; V2/V4 hidden Part-2 generator states are documented and remain fail-visible.",
+  "numericalStatus": {
+    "V1": "PASS",
+    "V2": "OPEN_PART2_GENERATOR_STATE",
+    "V3": "PASS",
+    "V4": "OPEN_PART2_GENERATOR_STATE"
+  },
+  "resolvedDecisions": [
+    "AT25-H57-003",
+    "AT25-H57-007",
+    "AT25-H57-009"
+  ],
+  "openDecisions": [
+    "AT25-H57-008",
+    "AT25-H57-010",
+    "AT25-H57-011"
+  ],
+  "forbiddenCompatibilityPayloads": [
+    "monthly published output vectors",
+    "target-derived hidden efficiency as generic input",
+    "variant-specific output substitution"
+  ]
+}

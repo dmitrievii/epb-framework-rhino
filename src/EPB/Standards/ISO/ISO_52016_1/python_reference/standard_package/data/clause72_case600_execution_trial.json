@@ -1,0 +1,44 @@
+{
+  "audit_id": "ISO52016_DATA_7_2_CASE600_EXECUTION_TRIAL_METADATA",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.64_clause_7_2_end_to_end_case_600_execution_trial",
+  "clause": "7.2",
+  "case_identifier": "600",
+  "bestest_case_identifier": "600",
+  "construction_type": "lightweight",
+  "thermostat_control_strategy": "continuous",
+  "source_tables": ["27", "28", "29", "30", "31", "33"],
+  "available_digitized_case600_metrics": [
+    "annual_heating_need_kwh",
+    "annual_cooling_need_kwh",
+    "annual_average_operative_temperature_c",
+    "heating_peak_kwh",
+    "cooling_peak_kwh",
+    "monthly_heating_need_kwh",
+    "monthly_cooling_need_kwh",
+    "monthly_average_operative_temperature_c",
+    "january_4_hourly_signed_load_w"
+  ],
+  "not_digitized_or_not_executed_in_this_step": [
+    "July 27 hourly sensible heating/cooling loads and operative temperatures",
+    "remaining Clause 7.2 cases 640, 900, 940, 600FF, and 900FF"
+  ],
+  "release_gates": {
+    "case_600_trial": [
+      "complete_case_600_hourly_input_data_available",
+      "case_600_executed_end_to_end_by_package",
+      "solver_outputs_generated_by_package",
+      "explicit_tolerance_policy_defined",
+      "all_digitized_case_600_metrics_compared",
+      "all_case_600_comparisons_pass"
+    ],
+    "full_clause_7_2": [
+      "case_600_trial_passed",
+      "july_27_hourly_outputs_available",
+      "remaining_five_clause72_cases_executed",
+      "all_six_cases_pass_with_project_tolerances"
+    ]
+  },
+  "status": "case_600_execution_trial_metadata_ready_no_final_clause_7_2_verification_claim"
+}

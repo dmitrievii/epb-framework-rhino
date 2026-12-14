@@ -1,0 +1,58 @@
+{
+  "parent": "WP23_R7F2_MULTI_EMITTER_CIRCUITS_FULL_SOURCE.zip",
+  "parentZipSha256": "997da215a649307a6f408dafb40594df15f148c187eabebc296964c10806b351",
+  "sourceCsFileCount": 679,
+  "sourceCsFingerprintSha256": "37ab2f5f0ff0584669918f8afa046ee759b22c612d5a3c4a227b45321d367307",
+  "changedFiles": [
+    {
+      "path": "WP23_R7F3_QUALIFICATION_REPORT.md",
+      "parentSha256": null,
+      "candidateSha256": "27b18ac60d3cc4713936965b70a20a5888d0748bbc6d201c81c1da1504cdd9dd"
+    },
+    {
+      "path": "scripts/CHECK_WP23_R7F3_SOURCE_GATE.py",
+      "parentSha256": null,
+      "candidateSha256": "7b65a6a9f8d264e356fa26165208d7b3419abaf1a9f19366a5a72eb458c933c7"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3_qualification_evidence/build_and_ui_271.log",
+      "parentSha256": null,
+      "candidateSha256": "60be505ae101f2e8ccd8e56bbaf086adcad4318a9a0fba35fa793dc257ede7c0"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3_qualification_evidence/generation_storage.log",
+      "parentSha256": null,
+      "candidateSha256": "40f2d9b8af0c0def0bea159133dd66c34a4debd6e7169db99d84005db3a0aba4"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3_qualification_evidence/native_stub_parse.log",
+      "parentSha256": null,
+      "candidateSha256": "a95d0ed5a5005c288db3d00ada320632eb967ffa86371285730606185ed77330"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageCEpbModelComponent.cs",
+      "parentSha256": "37e73ebf709e8b9fc554f43f138615ecdf75e631ebbe67dfcc1332d44d49df28",
+      "candidateSha256": "9915a8307c897f351817bd3682bddc8540bc25926776d87065b4ac343c24b2c6"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "cfe4b03da061698be7b8c51c7ae71a7ad3b122d30ed48e1a90a0d640d3afaa31",
+      "candidateSha256": "8f819a18f96ea83dd05efff2340564bd1101a36f103bb2d982b3517e84701eff"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/ZoneAssignmentContracts.cs",
+      "parentSha256": "1a4bda9587372d5862ff215f8762062fa0b5d8cf92fb715efc33487847adfb32",
+      "candidateSha256": "943cd5690fc88590fb332947019b61bbeeecf215bc7d5d24c9a637ce95b28f40"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGEquipmentAdmission.cs",
+      "parentSha256": null,
+      "candidateSha256": "1569770780e2de0c2d46d0e349697ae1833258353110b5434b93c33d6dd0b2a9"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+      "parentSha256": "ab262030a4cd5be4faa9cc4e9501a93bdb0e414be82f95a6fde49dfddb1eff28",
+      "candidateSha256": "d20aca9cabc422bd98433073a520d23a2010b2bed5303dc27daa1f9ce573768d"
+    }
+  ]
+}

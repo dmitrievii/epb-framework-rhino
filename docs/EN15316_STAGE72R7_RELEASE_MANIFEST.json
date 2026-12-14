@@ -1,0 +1,96 @@
+{
+  "stage": "7.2R7",
+  "date": "2026-11-01",
+  "classification": "SOURCE-VALIDATED NATIVE HYDRAULIC SOURCE ADAPTER — AUTOMATIC PRODUCTION H5050 CLOSURE HOLD",
+  "base_archive": "IVANCALC_Eaw_EPB_EN15316_STAGE72R6_NATIVE_PUMP_SOURCE_PARTIAL_FULL_SOURCE.zip",
+  "base_sha256": "78feb4c7cdb4918acaac5e8b735d0bf56999d5f5205403f1b039f3ec0e8145cf",
+  "new_functionality": [
+    "source-level native pump hydraulic operating points to R3 effective equations",
+    "R7 original-source input mutually exclusive with R6 pre-computed hourly evidence",
+    "R7 to R6 R4 R5 native H5050 equality, non-additive",
+    "physical hydraulic-to-fluid first law, provenance/calendar/topology checks"
+  ],
+  "no_parallel_en_and_h505x_engine": true,
+  "actual_native_hourly_hydraulics_generated_by_ordinary_gh_calculate": false,
+  "automatic_production_h5050_electrical_device_closure": false,
+  "original_native_h5050_rows_reposted": false,
+  "windows_rhino_8_native_tested": false,
+  "synthetic_fixture_validation_not_independent_normative_reference": true,
+  "root_bat_scripts": [
+    "build.bat",
+    "install.bat"
+  ],
+  "concrete_gh_components": 135,
+  "source_defined_types": 2430,
+  "source_type_roster_sha256": "d27e1e0aac3bd5d30549e8fd4b7ae7017a65deb1ecec88e4bbf7cadbf019921f",
+  "current_tests": {
+    "R7_native_hydraulic": "23/23 PASS",
+    "R6_native_source": "27/27 PASS",
+    "R5_device_ownership": "33/33 PASS",
+    "R4_shared_pump": "21/21 PASS",
+    "R3_clause_pump": "1357/1357 PASS",
+    "R2_effective_equations": "398/398 PASS",
+    "SharedThermal": "22/22 PASS",
+    "Stage7Integrated": "26/26 PASS",
+    "EN15316Part3": "28/28 PASS",
+    "H5057H5058": "105 checks; 0 failures",
+    "EN15316Part5Stage6C9": "31/31 PASS",
+    "Grasshopper_stub_monolith": "0 errors; 0 warnings",
+    "Grasshopper_stub_cold_load": "135 components; 2430 source-defined types; no external IVANCALC references"
+  },
+  "source_changes": [
+    {
+      "path": "README.md",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/EN15316_STAGE72R7_PARTIAL_FULL_AUDIT.md",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/STAGE72R7_NATIVE_HOURLY_HYDRAULIC_PRODUCER.md",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/RUN_STAGE72R7_NATIVE_HOURLY.bat",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/RUN_STAGE72R7_NATIVE_HOURLY.sh",
+      "change": "ADDED"
+    },
+    {
+      "path": "specification/phase7_23/phase7_23_12_stage72r7_native_hourly_hydraulic_partial_monolithic_component_snapshot.json",
+      "change": "ADDED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/At2025EawCalculationOrchestrator.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawOrchestrationResult.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/Stage72R7NativeHourlyHydraulicAdapter.cs",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R7.NativeHydraulicProducer.Tests/IVANCALC.Eaw.Stage72R7.NativeHydraulicProducer.Tests.csproj",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R7.NativeHydraulicProducer.Tests/Program.cs",
+      "change": "ADDED"
+    }
+  ],
+  "source_files": 3136
+}

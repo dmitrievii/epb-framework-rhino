@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>IVANCALC.Eaw.H5057H5058.Validation.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Orchestration\IVANCALC.Eaw.Orchestration.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Serialization\IVANCALC.Eaw.Serialization.csproj" />
+  </ItemGroup>
+</Project>

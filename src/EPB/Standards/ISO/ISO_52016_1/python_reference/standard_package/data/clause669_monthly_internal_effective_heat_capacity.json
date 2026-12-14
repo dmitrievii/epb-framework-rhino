@@ -1,0 +1,56 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.9",
+  "title": "Internal effective heat capacity of a zone",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_126",
+      "equation": "126",
+      "status": "implemented",
+      "description": "Detailed-method summation of internal areal heat capacity times area for each element."
+    },
+    {
+      "audit_id": "ISO52016_TBL_21",
+      "table": "21",
+      "status": "implemented_as_data",
+      "description": "Default monthly-method internal effective heat capacity classes."
+    },
+    {
+      "audit_id": "ISO52016_TBL_A_32",
+      "table": "A.32",
+      "status": "implemented_as_data",
+      "description": "Normative data-sheet method-choice template."
+    },
+    {
+      "audit_id": "ISO52016_TBL_A_33",
+      "table": "A.33",
+      "status": "implemented_as_data",
+      "description": "Normative data-sheet class-specification template."
+    },
+    {
+      "audit_id": "ISO52016_TBL_B_32",
+      "table": "B.32",
+      "status": "implemented_as_data",
+      "description": "Informative default method choice."
+    },
+    {
+      "audit_id": "ISO52016_TBL_B_33",
+      "table": "B.33",
+      "status": "implemented_as_data",
+      "description": "Informative class specifications referencing Table B.14 construction classes."
+    }
+  ],
+  "table21_specific_heat_capacity_j_m2k": {
+    "very_light": 80000.0,
+    "light": 110000.0,
+    "medium": 165000.0,
+    "heavy": 260000.0,
+    "very_heavy": 370000.0
+  },
+  "external_references_not_implemented": [
+    "ISO 13786:2016 Clause 7 determination of internal areal heat capacity",
+    "ISO 13786:2016 Annex C simplified determination of internal areal heat capacity",
+    "Table B.14 construction class specification details are not expanded into a construction classifier"
+  ]
+}

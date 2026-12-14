@@ -1,0 +1,139 @@
+{
+  "case_id": "minimal_surface_air_external_boundary_builder_case",
+  "model": "surface_air_external_boundary_builder_demo",
+  "status": "completed_surface_air_external_boundary_builder_demo",
+  "outputs": {
+    "external_boundary_operators": {
+      "1": {
+        "internal_surface_operator": {
+          "surface_heat_flux_coefficient_w_m2k": -5.00001562498372,
+          "surface_known_heat_flux_w_m2": 100.0003124996745,
+          "node_temperature_response_to_internal_surface": [
+            0.749999218750814
+          ],
+          "node_temperature_known_part_c": [
+            5.000015624983725
+          ],
+          "cell_thicknesses_m": [
+            0.1
+          ],
+          "interface_conductances_w_m2k": [
+            20.0,
+            20.0
+          ],
+          "storage_coefficients_w_m2k": [
+            2.777777777777778e-05
+          ],
+          "source_heat_fluxes_w_m2": [
+            0.0
+          ],
+          "notes": "One-cell demonstration construction; external boundary at 20 degC with no solar or sky correction for an equilibrium check."
+        },
+        "external_boundary_terms": {
+          "external_convective_coefficient_w_m2k": 10.0,
+          "external_air_temperature_c": 20.0,
+          "shortwave_heat_flux_w_m2": 0.0,
+          "longwave_coefficient_w_m2k": 0.0,
+          "sky_correction_w_m2": 0.0,
+          "known_received_heat_flux_w_m2": 200.0,
+          "total_environment_coefficient_w_m2k": 10.0,
+          "notes": "Zero-radiation external boundary for equilibrium; all radiation inputs remain explicit."
+        },
+        "external_surface_temperature_response_to_internal_surface": 0.4999994791672093,
+        "external_surface_temperature_known_part_c": 10.000010416655817,
+        "cell_thicknesses_m": [
+          0.1
+        ],
+        "interface_conductances_w_m2k": [
+          20.0,
+          20.0
+        ],
+        "storage_coefficients_w_m2k": [
+          2.777777777777778e-05
+        ],
+        "source_heat_fluxes_w_m2": [
+          0.0
+        ],
+        "notes": "One-cell demonstration construction; external boundary at 20 degC with no solar or sky correction for an equilibrium check."
+      }
+    },
+    "modified_surface_inputs": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -5.00001562498372,
+        "known_heat_flux_to_surface_w_m2": 100.0003124996745,
+        "source_note": "Internal surface row with convection plus derived conduction using an explicit external-surface boundary.; Transient conduction operator from Formulae (11)-(12) added to Formula (4) row."
+      }
+    ],
+    "system": {
+      "number_of_internal_surfaces": 1,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          -2.00001562498372,
+          -3.0
+        ],
+        [
+          30.0,
+          -30.0
+        ]
+      ],
+      "known_terms": [
+        -100.0003124996745,
+        -0.0
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Internal surface row with convection plus derived conduction using an explicit external-surface boundary.; Transient conduction operator from Formulae (11)-(12) added to Formula (4) row.",
+        "No non-surface air term is supplied in this equilibrium demonstration."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "external_boundary_notes": [
+      "External surface temperature is solved from Formula (9) terms instead of being prescribed.",
+      "The conduction discretization remains a documented backward-Euler one-dimensional finite-volume numerical choice.",
+      "Solar projection, sky temperature and external convective coefficients remain explicit input/preprocessing responsibilities."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      20.000000000000018,
+      20.000000000000018
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 20.000000000000018,
+      "theta_int_a_c": 20.000000000000018
+    },
+    "residuals": [
+      0.0,
+      0.0
+    ],
+    "max_abs_residual": 0.0,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_external_boundary_builder_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_external_boundary_builder_case_outputs.json"
+  }
+}

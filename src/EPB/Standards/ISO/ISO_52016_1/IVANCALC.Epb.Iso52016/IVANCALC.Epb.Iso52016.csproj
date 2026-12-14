@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>IVANCALC.Epb.Iso52016</AssemblyName>
+    <RootNamespace>IVANCALC.Epb.Iso52016</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+    <ProjectReference Include="..\..\ISO_52010_1\IVANCALC.Epb.Iso52010\IVANCALC.Epb.Iso52010.csproj" />
+    <ProjectReference Include="..\..\ISO_52017_1\IVANCALC.Epb.Iso52017\IVANCALC.Epb.Iso52017.csproj" />
+    <ProjectReference Include="..\..\ISO_13789\IVANCALC.Epb.Iso13789\IVANCALC.Epb.Iso13789.csproj" />
+    <ProjectReference Include="..\..\ISO_13786\IVANCALC.Epb.Iso13786\IVANCALC.Epb.Iso13786.csproj" />
+    <ProjectReference Include="..\..\ISO_13370\IVANCALC.Epb.Iso13370\IVANCALC.Epb.Iso13370.csproj" />
+    <ProjectReference Include="..\..\ISO_10077_1\IVANCALC.Epb.Iso10077\IVANCALC.Epb.Iso10077.csproj" />
+    <ProjectReference Include="..\..\ISO_52022\IVANCALC.Epb.Iso52022\IVANCALC.Epb.Iso52022.csproj" />
+    <ProjectReference Include="..\..\..\CEN\EN_16798_1\IVANCALC.Epb.En16798\IVANCALC.Epb.En16798.csproj" />
+  </ItemGroup>
+</Project>

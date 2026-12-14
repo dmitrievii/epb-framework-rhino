@@ -1,0 +1,546 @@
+{
+  "package_version": "v0.73_best940_v293_single_workbook_cached_input_output_validation_source",
+  "audit_id": "ISO52016_PROC_7_2_BEST940_V293_SINGLE_WORKBOOK_SUMMARY_V073",
+  "status": "best940_v293_single_workbook_cached_input_output_source_registered",
+  "source_register": {
+    "audit_id": "ISO52016_PROC_7_2_BEST940_V293_SINGLE_WORKBOOK_SOURCE_REGISTER",
+    "status": "single_xlsm_source_registered_for_input_and_output_validation",
+    "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+    "case_id": "BESTEST940",
+    "workbook_version": "v2.93",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only",
+    "input_sheets": [
+      "Method_input",
+      "Input_GrFl",
+      "Input_0",
+      "Input_p",
+      "Input_t",
+      "ClimDat_t",
+      "ClimDat_m",
+      "AdaptW",
+      "CalcShad"
+    ],
+    "output_sheets": [
+      "Output_t",
+      "Output_m",
+      "Method_output",
+      "Output_details"
+    ],
+    "calculation_sheets": [
+      "Calc_GrFl",
+      "Calc_H_m",
+      "Calc_C_m"
+    ],
+    "code_txt_used_for_validation": false
+  },
+  "cached_outputs": {
+    "audit_id": "ISO52016_PROC_7_2_BEST940_V293_CACHED_OUTPUT_EXTRACT",
+    "status": "cached_excel_outputs_available",
+    "annual_heating_kwh": 1289.1894698920553,
+    "annual_cooling_kwh": 3216.7755731418215,
+    "annual_average_operative_temperature_c": 23.8641838665977,
+    "peak_heating_kw_equivalent": 8.95445510127396,
+    "peak_cooling_kw_equivalent_magnitude": 3.8663903668606974,
+    "monthly_heating_kwh": [
+      353.3973856408965,
+      331.4182070613222,
+      118.43081637151175,
+      63.394838665761256,
+      1.2449768244557373,
+      5.435779590819683,
+      0.0,
+      0.0,
+      0.0,
+      24.649203312184724,
+      116.77801557254442,
+      274.4402468525589
+    ],
+    "monthly_cooling_kwh": [
+      45.95997796099464,
+      22.64644711382994,
+      94.75839910051498,
+      136.83701537883957,
+      180.76224038982434,
+      326.1171150572072,
+      662.5511140720565,
+      669.2400695798632,
+      615.0985070418545,
+      384.76721622382837,
+      52.87771643539511,
+      25.159754787613277
+    ],
+    "monthly_average_operative_temperature_c": [
+      21.2642066628818,
+      21.018489006067288,
+      22.33633873428462,
+      23.67025031170386,
+      24.639749629024973,
+      25.832220056168307,
+      26.735107365764595,
+      26.701380084420673,
+      26.217205775499284,
+      24.775069999581557,
+      22.10358233552055,
+      21.076606438254878
+    ],
+    "january_4_hourly_signed_load_w": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      457.5200030200474,
+      8954.45510127396,
+      5012.039427844706,
+      3643.385932593187,
+      1732.7024539939302,
+      894.8015114982088,
+      304.14337583770106,
+      0.0,
+      54.978784332674536,
+      597.0166784137604,
+      1818.141556785046,
+      2398.927864665934,
+      2569.1685023843224,
+      2697.606144666331,
+      2870.53637546706,
+      2962.925520789676,
+      3047.901553189769,
+      3143.878309714721
+    ],
+    "january_4_heating_kwh": 43.16012909647104,
+    "january_4_cooling_kwh": 0.0,
+    "january_4_hour_count": 24
+  },
+  "reference_screening": {
+    "audit_id": "ISO52016_PROC_7_2_BEST940_V293_CACHED_OUTPUT_REFERENCE_SCREENING",
+    "status": "screening_cached_workbook_vs_digitized_clause72_reference_not_python_solver_validation",
+    "annual_heating": {
+      "excel": 1289.1894698920553,
+      "reference": 1303,
+      "difference": -13.810530107944714,
+      "relative_difference_percent": -1.0599025409013596
+    },
+    "annual_cooling": {
+      "excel": 3216.7755731418215,
+      "reference": 3261,
+      "difference": -44.224426858178504,
+      "relative_difference_percent": -1.35616151052372
+    },
+    "annual_average_operative_temperature": {
+      "excel": 23.8641838665977,
+      "reference": 23.8,
+      "difference": 0.06418386659769837
+    },
+    "peak_heating": {
+      "excel_kwh_equivalent": 8.95445510127396,
+      "reference_kwh": 9.793,
+      "difference": -0.83854489872604
+    },
+    "peak_cooling": {
+      "excel_kwh_equivalent_magnitude": 3.8663903668606974,
+      "reference_kwh": 4.047,
+      "difference": -0.18060963313930234
+    },
+    "january_4_heating": {
+      "excel": 43.16012909647104,
+      "reference": 42.233,
+      "difference": 0.9271290964710417
+    },
+    "january_4_cooling": {
+      "excel": 0.0,
+      "reference": 0.0,
+      "difference": 0.0
+    },
+    "monthly_heating": [
+      {
+        "month_or_hour": 1,
+        "excel": 353.397386,
+        "reference": 350,
+        "difference": 3.397386,
+        "relative_difference_percent": 0.970682
+      },
+      {
+        "month_or_hour": 2,
+        "excel": 331.418207,
+        "reference": 333,
+        "difference": -1.581793,
+        "relative_difference_percent": -0.475013
+      },
+      {
+        "month_or_hour": 3,
+        "excel": 118.430816,
+        "reference": 118,
+        "difference": 0.430816,
+        "relative_difference_percent": 0.365099
+      },
+      {
+        "month_or_hour": 4,
+        "excel": 63.394839,
+        "reference": 69,
+        "difference": -5.605161,
+        "relative_difference_percent": -8.123422
+      },
+      {
+        "month_or_hour": 5,
+        "excel": 1.244977,
+        "reference": 4,
+        "difference": -2.755023,
+        "relative_difference_percent": -68.875579
+      },
+      {
+        "month_or_hour": 6,
+        "excel": 5.43578,
+        "reference": 8,
+        "difference": -2.56422,
+        "relative_difference_percent": -32.052755
+      },
+      {
+        "month_or_hour": 7,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 8,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 9,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 10,
+        "excel": 24.649203,
+        "reference": 27,
+        "difference": -2.350797,
+        "relative_difference_percent": -8.706654
+      },
+      {
+        "month_or_hour": 11,
+        "excel": 116.778016,
+        "reference": 120,
+        "difference": -3.221984,
+        "relative_difference_percent": -2.684987
+      },
+      {
+        "month_or_hour": 12,
+        "excel": 274.440247,
+        "reference": 272,
+        "difference": 2.440247,
+        "relative_difference_percent": 0.89715
+      }
+    ],
+    "monthly_cooling": [
+      {
+        "month_or_hour": 1,
+        "excel": 45.959978,
+        "reference": 63,
+        "difference": -17.040022,
+        "relative_difference_percent": -27.047654
+      },
+      {
+        "month_or_hour": 2,
+        "excel": 22.646447,
+        "reference": 34,
+        "difference": -11.353553,
+        "relative_difference_percent": -33.392803
+      },
+      {
+        "month_or_hour": 3,
+        "excel": 94.758399,
+        "reference": 108,
+        "difference": -13.241601,
+        "relative_difference_percent": -12.260742
+      },
+      {
+        "month_or_hour": 4,
+        "excel": 136.837015,
+        "reference": 141,
+        "difference": -4.162985,
+        "relative_difference_percent": -2.952471
+      },
+      {
+        "month_or_hour": 5,
+        "excel": 180.76224,
+        "reference": 173,
+        "difference": 7.76224,
+        "relative_difference_percent": 4.486844
+      },
+      {
+        "month_or_hour": 6,
+        "excel": 326.117115,
+        "reference": 306,
+        "difference": 20.117115,
+        "relative_difference_percent": 6.574221
+      },
+      {
+        "month_or_hour": 7,
+        "excel": 662.551114,
+        "reference": 638,
+        "difference": 24.551114,
+        "relative_difference_percent": 3.848137
+      },
+      {
+        "month_or_hour": 8,
+        "excel": 669.24007,
+        "reference": 656,
+        "difference": 13.24007,
+        "relative_difference_percent": 2.018303
+      },
+      {
+        "month_or_hour": 9,
+        "excel": 615.098507,
+        "reference": 625,
+        "difference": -9.901493,
+        "relative_difference_percent": -1.584239
+      },
+      {
+        "month_or_hour": 10,
+        "excel": 384.767216,
+        "reference": 412,
+        "difference": -27.232784,
+        "relative_difference_percent": -6.609899
+      },
+      {
+        "month_or_hour": 11,
+        "excel": 52.877716,
+        "reference": 68,
+        "difference": -15.122284,
+        "relative_difference_percent": -22.238652
+      },
+      {
+        "month_or_hour": 12,
+        "excel": 25.159755,
+        "reference": 36,
+        "difference": -10.840245,
+        "relative_difference_percent": -30.111792
+      }
+    ],
+    "january_4_hourly_load": [
+      {
+        "month_or_hour": 1,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 2,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 3,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 4,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 5,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 6,
+        "excel": 0.0,
+        "reference": 588,
+        "difference": -588.0,
+        "relative_difference_percent": -100.0
+      },
+      {
+        "month_or_hour": 7,
+        "excel": 457.520003,
+        "reference": 914,
+        "difference": -456.479997,
+        "relative_difference_percent": -49.943107
+      },
+      {
+        "month_or_hour": 8,
+        "excel": 8954.455101,
+        "reference": 9793,
+        "difference": -838.544899,
+        "relative_difference_percent": -8.562697
+      },
+      {
+        "month_or_hour": 9,
+        "excel": 5012.039428,
+        "reference": 5425,
+        "difference": -412.960572,
+        "relative_difference_percent": -7.612176
+      },
+      {
+        "month_or_hour": 10,
+        "excel": 3643.385933,
+        "reference": 3848,
+        "difference": -204.614067,
+        "relative_difference_percent": -5.317413
+      },
+      {
+        "month_or_hour": 11,
+        "excel": 1732.702454,
+        "reference": 1791,
+        "difference": -58.297546,
+        "relative_difference_percent": -3.255028
+      },
+      {
+        "month_or_hour": 12,
+        "excel": 894.801511,
+        "reference": 810,
+        "difference": 84.801511,
+        "relative_difference_percent": 10.469322
+      },
+      {
+        "month_or_hour": 13,
+        "excel": 304.143376,
+        "reference": 145,
+        "difference": 159.143376,
+        "relative_difference_percent": 109.754052
+      },
+      {
+        "month_or_hour": 14,
+        "excel": 0.0,
+        "reference": 0,
+        "difference": 0.0,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 15,
+        "excel": 54.978784,
+        "reference": 0,
+        "difference": 54.978784,
+        "relative_difference_percent": null
+      },
+      {
+        "month_or_hour": 16,
+        "excel": 597.016678,
+        "reference": 336,
+        "difference": 261.016678,
+        "relative_difference_percent": 77.683535
+      },
+      {
+        "month_or_hour": 17,
+        "excel": 1818.141557,
+        "reference": 1705,
+        "difference": 113.141557,
+        "relative_difference_percent": 6.635868
+      },
+      {
+        "month_or_hour": 18,
+        "excel": 2398.927865,
+        "reference": 2391,
+        "difference": 7.927865,
+        "relative_difference_percent": 0.331571
+      },
+      {
+        "month_or_hour": 19,
+        "excel": 2569.168502,
+        "reference": 2614,
+        "difference": -44.831498,
+        "relative_difference_percent": -1.715053
+      },
+      {
+        "month_or_hour": 20,
+        "excel": 2697.606145,
+        "reference": 2762,
+        "difference": -64.393855,
+        "relative_difference_percent": -2.331421
+      },
+      {
+        "month_or_hour": 21,
+        "excel": 2870.536375,
+        "reference": 2943,
+        "difference": -72.463625,
+        "relative_difference_percent": -2.462237
+      },
+      {
+        "month_or_hour": 22,
+        "excel": 2962.925521,
+        "reference": 3040,
+        "difference": -77.074479,
+        "relative_difference_percent": -2.535345
+      },
+      {
+        "month_or_hour": 23,
+        "excel": 3047.901553,
+        "reference": 3128,
+        "difference": -80.098447,
+        "relative_difference_percent": -2.560692
+      },
+      {
+        "month_or_hour": 24,
+        "excel": 3143.87831,
+        "reference": 0,
+        "difference": 3143.87831,
+        "relative_difference_percent": null
+      }
+    ],
+    "final_clause_7_2_validation_claimed": false
+  },
+  "neutral_schema_route": {
+    "audit_id": "ISO52016_PROC_7_2_BEST940_V293_NEUTRAL_SCHEMA_ROUTE",
+    "status": "same_workbook_input_output_route_ready_for_next_solver_mapping",
+    "case_id": "BESTEST940_v293_single_workbook_cached",
+    "source_register": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "input_sections": [
+      "Method_input",
+      "Input_GrFl",
+      "Input_0",
+      "Input_p",
+      "Input_t",
+      "ClimDat_t"
+    ],
+    "reference_output_sections": [
+      "Output_t",
+      "Output_m",
+      "Method_output",
+      "Output_details"
+    ],
+    "sheet_dimensions": {
+      "Method_input": "A1:M244",
+      "Input_GrFl": "A1:I55",
+      "Input_0": "A1:AG103",
+      "Input_p": "A1:AC9520",
+      "Input_t": "A1:AP9515",
+      "ClimDat_t": "A1:AZ9524",
+      "ClimDat_m": "A3:U83",
+      "Output_t": "A1:CJ9517",
+      "Output_m": "A1:BR85",
+      "Method_output": "A1:L88",
+      "Output_details": "A1:BC67"
+    },
+    "comparison_basis": "same_xlsm_cached_input_and_output_values",
+    "python_package_comparison_status": "pending_next_version_no_solver_result_compared_in_v0_73"
+  },
+  "claims": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "cached_outputs_extracted": true,
+    "excel_vba_macro_executed": false,
+    "python_solver_compared_to_excel": false,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "next_step": "v0.74_best940_v293_neutral_input_extraction_and_package_solver_cached_excel_comparison"
+}

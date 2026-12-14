@@ -1,0 +1,57 @@
+{
+  "case_id": "calculation_procedure_scaffold_case",
+  "model": "calculation_procedure_scaffold",
+  "status": "completed_calculation_procedure_scaffold",
+  "outputs": {
+    "status": "completed_calculation_procedure_scaffold",
+    "initialization_strategy": "short_cycle_repetition_used",
+    "boundary_condition_status": "supported_scaffold",
+    "actual_time_step_results": [
+      {
+        "time_index": 0,
+        "phase": "actual",
+        "mean_radiant_temperature_c": 21.0,
+        "operative_temperature_c": 20.5,
+        "surface_convective_flux_w_m2": 6.0,
+        "sensible_ventilation_heat_flow_w": -600.0,
+        "latent_ventilation_heat_flow_w": -591.84,
+        "procedure_notes": [
+          "Selected outputs are calculated by audited equation kernels only.",
+          "No hidden national choices, convergence criteria, or full transient node-state solver are applied."
+        ]
+      }
+    ],
+    "initialization_time_step_results": [
+      {
+        "time_index": 0,
+        "phase": "initialization",
+        "mean_radiant_temperature_c": 21.0,
+        "operative_temperature_c": 20.5,
+        "surface_convective_flux_w_m2": 6.0,
+        "sensible_ventilation_heat_flow_w": -600.0,
+        "latent_ventilation_heat_flow_w": -591.84,
+        "procedure_notes": [
+          "Selected outputs are calculated by audited equation kernels only.",
+          "No hidden national choices, convergence criteria, or full transient node-state solver are applied."
+        ]
+      }
+    ],
+    "procedure_notes": [
+      "The scaffold follows the ISO 52017-1 sequence of starting-condition classification followed by internal-condition calculation.",
+      "The package does not infer that initialization has converged; convergence criteria remain application-specific.",
+      "Sensible load solution mode declared by user: given_as_input.",
+      "Moisture load solution mode declared by user: given_as_input."
+    ],
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/calculation_procedure_scaffold_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/calculation_procedure_scaffold_case_outputs.json"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "stage": "Phase 7.22 Stage D",
+  "release": "0.7.22-alpha.7-phase7.22-stage-d-final-architecture",
+  "production": [
+    {"concept":"Systems","class":"StageDSystemsComponent","category":"EAW","subcategory":"04 Systems","exposure":"Primary","guid":"46e822b0-b052-59c6-9c10-948f44e4dc6d"},
+    {"concept":"Heating","class":"StageDHeatingAssemblerComponent","category":"EAW","subcategory":"04 Systems Advanced","exposure":"Secondary"},
+    {"concept":"DHW","class":"StageDDhwAssemblerComponent","category":"EAW","subcategory":"04 Systems Advanced","exposure":"Secondary"},
+    {"concept":"Cooling Generator","class":"StageDCoolingGeneratorComponent","category":"EAW","subcategory":"04 Systems Advanced","exposure":"Secondary"},
+    {"concept":"Cooling","class":"StageDCoolingAssemblerComponent","category":"EAW","subcategory":"04 Systems Advanced","exposure":"Secondary"},
+    {"concept":"Photovoltaic","class":"StageDPhotovoltaicComponent","category":"EAW","subcategory":"05 Renewables","exposure":"Primary"},
+    {"concept":"Solar Thermal","class":"StageDSolarThermalComponent","category":"EAW","subcategory":"05 Renewables","exposure":"Primary"}
+  ],
+  "hiddenCompatibility": [
+    "HourlySystemContextComponent",
+    "EawSystemPresetsComponent",
+    "EawSystemBuildingSystemsComponent",
+    "EawSystemAdvancedHeatingSystemComponent",
+    "EawSystemAdvancedDhwSystemComponent",
+    "EawSystemAdvancedCoolingGeneratorComponent",
+    "EawSystemAdvancedCoolingSystemComponent",
+    "EawRenewablePhotovoltaicComponent",
+    "EawRenewableSolarThermalComponent"
+  ],
+  "workflowRules": {
+    "hourlyFull": "exactly one StageDSystemsComponent; no HourlySystemContextComponent; Systems -> EPB Model",
+    "advanced": "canonical Stage-D assemblers and renewables only; no legacy Building Systems collector",
+    "presetBinding": "deferred to EPB Model through StageDSystemPresetMaterializer"
+  }
+}

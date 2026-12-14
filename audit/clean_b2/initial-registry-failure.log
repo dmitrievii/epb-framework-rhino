@@ -1,0 +1,201 @@
+GUARD PASS missing provenance
+GUARD PASS incompatible profile
+GUARD PASS DHW override without owner
+DRAFT PASS 1 PelletLowTemperature
+SAVE PASS 1
+PERSIST PASS 1
+FAIL 1: System.InvalidOperationException: REF15B1 1: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 2 GasInstantaneous
+SAVE PASS 2
+PERSIST PASS 2
+FAIL 2: System.InvalidOperationException: REF15B1 2: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 3 DistrictSecondaryResidential
+SAVE PASS 3
+PERSIST PASS 3
+FAIL 3: System.InvalidOperationException: REF15B1 3: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+GUARD PASS missing independent classes
+DRAFT PASS 4 SolidStoveElectricDhw
+SAVE PASS 4
+PERSIST PASS 4
+FAIL 4: System.InvalidOperationException: REF15B1 4: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 5 PelletLowTemperature
+SAVE PASS 5
+PERSIST PASS 5
+FAIL 5: System.InvalidOperationException: REF15B1 5: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 6 GasInstantaneous
+SAVE PASS 6
+PERSIST PASS 6
+FAIL 6: System.InvalidOperationException: REF15B1 6: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 7 DistrictSecondaryResidential
+SAVE PASS 7
+PERSIST PASS 7
+FAIL 7: System.InvalidOperationException: REF15B1 7: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 9 PelletCondensing
+SAVE PASS 9
+PERSIST PASS 9
+FAIL 9: System.InvalidOperationException: REF15B1 9: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 10 DistrictSecondaryMfh
+SAVE PASS 10
+PERSIST PASS 10
+FAIL 10: System.InvalidOperationException: REF15B1 10: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 11 GasRoomHeaterElectricDhw
+SAVE PASS 11
+PERSIST PASS 11
+FAIL 11: System.InvalidOperationException: REF15B1 11: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 12 WoodStoveElectricDhw
+SAVE PASS 12
+PERSIST PASS 12
+FAIL 12: System.InvalidOperationException: REF15B1 12: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 13 DistrictTertiary
+SAVE PASS 13
+PERSIST PASS 13
+FAIL 13: System.InvalidOperationException: REF15B1 13: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 14 GasCondensingMfh
+SAVE PASS 14
+PERSIST PASS 14
+FAIL 14: System.InvalidOperationException: REF15B1 14: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 15 PelletCondensing
+SAVE PASS 15
+PERSIST PASS 15
+FAIL 15: System.InvalidOperationException: REF15B1 15: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 16 DistrictSecondaryMfh
+SAVE PASS 16
+PERSIST PASS 16
+FAIL 16: System.InvalidOperationException: REF15B1 16: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 17 GasCombinationMfh
+SAVE PASS 17
+PERSIST PASS 17
+FAIL 17: System.InvalidOperationException: REF15B1 17: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 18 DistrictTertiaryTwoPipe
+SAVE PASS 18
+PERSIST PASS 18
+FAIL 18: System.InvalidOperationException: REF15B1 18: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 19 GasCondensingMfh
+SAVE PASS 19
+PERSIST PASS 19
+FAIL 19: System.InvalidOperationException: REF15B1 19: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 21 PelletCondensing
+SAVE PASS 21
+PERSIST PASS 21
+FAIL 21: System.InvalidOperationException: REF15B1 21: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 22 DistrictSecondaryMfh
+SAVE PASS 22
+PERSIST PASS 22
+FAIL 22: System.InvalidOperationException: REF15B1 22: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 23 GasCombinationMfh
+SAVE PASS 23
+PERSIST PASS 23
+FAIL 23: System.InvalidOperationException: REF15B1 23: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 24 DistrictTertiaryTwoPipe
+SAVE PASS 24
+PERSIST PASS 24
+FAIL 24: System.InvalidOperationException: REF15B1 24: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 25 GasCondensingMfh
+SAVE PASS 25
+PERSIST PASS 25
+FAIL 25: System.InvalidOperationException: REF15B1 25: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 27 PelletCondensing
+SAVE PASS 27
+PERSIST PASS 27
+FAIL 27: System.InvalidOperationException: REF15B1 27: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 28 DistrictSecondaryMfh
+SAVE PASS 28
+PERSIST PASS 28
+FAIL 28: System.InvalidOperationException: REF15B1 28: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 29 GasCondensingMfh
+SAVE PASS 29
+PERSIST PASS 29
+FAIL 29: System.InvalidOperationException: REF15B1 29: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 30 DistrictSecondaryOffice
+SAVE PASS 30
+PERSIST PASS 30
+FAIL 30: System.InvalidOperationException: REF15B1 30: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+DRAFT PASS 31 DistrictSecondaryOffice
+SAVE PASS 31
+PERSIST PASS 31
+FAIL 31: System.InvalidOperationException: REF15B1 31: unresolved registry property EawR7GZoneHvacLimit.HeatingEmitterCapWatts
+   at Probe.<>c__DisplayClass0_0.<Check>g__Require|0(Boolean ok, String detail) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 9
+   at Probe.Check(EawZoneAssignmentPlan plan, String id, String output) in /tmp/epb-monthly-g3375rjo/conventional/Probe.cs:line 14
+   at Program.<Main>$(String[] args) in /tmp/epb-monthly-g3375rjo/conventional/Program.cs:line 52
+SUMMARY drafts=28 saved=28 calculate=0 persisted=28 guards=4 failures=28

@@ -1,0 +1,14 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text.Json;
+using Grasshopper.Kernel;
+var stub=typeof(GH_Component).Assembly;
+var a=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(args[0]));
+var types=a.GetTypes();
+using var doc=JsonDocument.Parse(File.ReadAllText(args[1]));
+var e=doc.RootElement.GetProperty("concreteComponentTypes").EnumerateArray().Select(x=>x.GetString()!).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+var actual=types.Where(x=>!x.IsAbstract&&typeof(GH_Component).IsAssignableFrom(x)).Select(x=>x.FullName!).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+var refs=a.GetReferencedAssemblies().Where(x=>((x.Name??"").StartsWith("IVANCALC.Eaw.",StringComparison.OrdinalIgnoreCase)||(x.Name??"").StartsWith("IVANCALC.Epb.",StringComparison.OrdinalIgnoreCase))&&x.Name!=stub.GetName().Name).Select(x=>x.FullName).ToArray();
+var resources=a.GetManifestResourceNames();var suffixes=new[]{"normative-package-manifest.json","equation-specification.json","component.json","goo.json","enums.json","serialization.json","clean-policy.json"};var missingResources=suffixes.Where(s=>!resources.Any(r=>r.EndsWith(s,StringComparison.Ordinal))).ToArray();
+var missing=e.Except(actual).ToArray();var unexpected=actual.Except(e).ToArray();var pass=refs.Length==0&&missingResources.Length==0&&missing.Length==0&&unexpected.Length==0&&actual.Length==doc.RootElement.GetProperty("concreteComponentCount").GetInt32();
+Console.WriteLine(JsonSerializer.Serialize(new {Status=pass?"PASS":"FAIL",TypeCount=types.Length,Expected=e.Length,Actual=actual.Length,ExternalIvancalcReferences=refs,MissingResources=missingResources,Missing=missing,Unexpected=unexpected,ResourceCount=resources.Length,Components=actual}));return pass?0:1;

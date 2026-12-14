@@ -1,0 +1,45 @@
+{
+  "status": "FAIL",
+  "scope": "full",
+  "nativeRhino": "NOT_RUN",
+  "newStatutoryMultiAhuAdmission": false,
+  "stages": {
+    "package_integrity": {
+      "status": "PASS",
+      "files": 7065
+    },
+    "managed_build": {
+      "status": "PASS"
+    },
+    "wire_compatibility": {
+      "status": "PASS",
+      "checks": 346,
+      "properties": 167
+    },
+    "ahu_checks": {
+      "status": "PASS",
+      "passed": 58
+    },
+    "native_source_syntax": {
+      "status": "PASS",
+      "passed": 5
+    },
+    "rebind": {
+      "status": "PASS",
+      "passed": 32,
+      "new_since_hf3": 12
+    },
+    "monthly_request_module": {
+      "status": "PASS",
+      "passed": 35,
+      "ordinaryCalculateIntegrated": false
+    },
+    "ordinary_monthly": {
+      "status": "PASS",
+      "projects": 15,
+      "states": 90,
+      "targeted": 155
+    }
+  },
+  "error": "monthly-replay/conventional-run failed (1); see /mnt/data/cleanb2/runs/validation/20261213T140413_915059Z/monthly-replay/conventional-run.log"
+}

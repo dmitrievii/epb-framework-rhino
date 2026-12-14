@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper.Contracts.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper.Contracts.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Grasshopper.Contracts\IVANCALC.Eaw.Grasshopper.Contracts.csproj" />
+  </ItemGroup>
+</Project>

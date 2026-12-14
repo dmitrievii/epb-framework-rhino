@@ -1,0 +1,233 @@
+{
+  "source_file": {
+    "filename": "Demo_EN_151931_V26a_2016-07-14.xls",
+    "sha256": "7800b81218bc38c769607bd586ebd640b0c91bf7ce3df7caabe2a2eda03489df",
+    "size_bytes": 3164672,
+    "container_format": "OLE Compound Document / BIFF8 .xls",
+    "workbook_metadata": {
+      "title": "Lighitng Energy",
+      "subject": "EN 15193",
+      "author": "Peter Raynham for CEN 169 WG 9 EP",
+      "creating_application": "Microsoft Excel",
+      "last_saved_by": "Annet van der Horn-de Vries",
+      "last_saved_date": "2016-08-29"
+    },
+    "info_sheet_classification": {
+      "standard_label": "EN 15193-1:2016",
+      "producer": "CEN TC 169 WG9 EP",
+      "status": "draft development spreadsheet",
+      "scope": "Method 2 calculation example with default/user-specified inputs",
+      "authority_rule": "In case of differences, the standard is the reference rather than the spreadsheet.",
+      "intended_role": "demonstrate calculation-chain inputs, outputs and equations for review/software translation; not a full energy-performance calculation"
+    },
+    "sheet_count": 37,
+    "selected_sheets": [
+      "INFO",
+      "Method Sheet Input",
+      "Method Sheet Calculation",
+      "Method Sheet Output",
+      "Installed Power Estimation",
+      "Summary Report",
+      "Tables for Estimation"
+    ]
+  },
+  "default_method2_case": {
+    "inputs": {
+      "room_length_m": {
+        "value": 17.0,
+        "cell": "Method Sheet Input!E14"
+      },
+      "room_width_m": {
+        "value": 10.0,
+        "cell": "Method Sheet Input!E15"
+      },
+      "luminaire_height_above_workplane_m": {
+        "value": 2.5,
+        "cell": "Method Sheet Input!E16"
+      },
+      "area_m2": {
+        "value": 170.0,
+        "cell": "Method Sheet Input!E18"
+      },
+      "daylight_hours_h": {
+        "value": 2250.0,
+        "cell": "Method Sheet Input!E23"
+      },
+      "night_hours_h": {
+        "value": 250.0,
+        "cell": "Method Sheet Input!E24"
+      },
+      "annual_hours_h": {
+        "value": 8760.0,
+        "cell": "Method Sheet Input!E26"
+      },
+      "upward_flux_fraction_percent": {
+        "value": 30.0,
+        "cell": "Installed Power Estimation!C9"
+      },
+      "maintained_task_illuminance_lx": {
+        "value": 300.0,
+        "cell": "Installed Power Estimation!C13"
+      },
+      "task_area_m2": {
+        "value": 170.0,
+        "derivation": "whole 170 m2 zone is task area; spreadsheet FCA=1"
+      },
+      "maintenance_factor": {
+        "value": 0.8,
+        "cell": "Method Sheet Calculation!E53"
+      },
+      "light_source_efficiency_factor": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E37"
+      },
+      "absence_factor": {
+        "value": 0.0,
+        "cell": "Method Sheet Calculation!E48"
+      },
+      "occupancy_control_factor": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E49"
+      },
+      "occupancy_factor": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E50"
+      },
+      "constant_illuminance_factor": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E54"
+      },
+      "daylight_supply_factor": {
+        "value": 0.7633752432071005,
+        "cell": "Method Sheet Calculation!E65"
+      },
+      "daylight_control_factor": {
+        "value": 0.5,
+        "cell": "Method Sheet Calculation!E67"
+      },
+      "emergency_standby_energy_density_kwh_m2_year": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E32"
+      },
+      "control_standby_energy_density_kwh_m2_year": {
+        "value": 1.5,
+        "cell": "Method Sheet Calculation!E33"
+      }
+    },
+    "cached_intermediates": {
+      "room_index": {
+        "value": 2.5185185185185186,
+        "cell": "Method Sheet Calculation!E30"
+      },
+      "power_density_per_lux_w_lm": {
+        "value": 0.027962962962962964,
+        "cell": "Method Sheet Calculation!E34"
+      },
+      "maintenance_factor_multiplier": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E35"
+      },
+      "area_correction_factor": {
+        "value": 1.0,
+        "cell": "Method Sheet Calculation!E36"
+      },
+      "lighting_power_density_w_m2": {
+        "value": 8.38888888888889,
+        "cell": "Method Sheet Calculation!E38"
+      },
+      "estimated_connected_load_w": {
+        "value": 1426.111111111111,
+        "cell": "Method Sheet Calculation!E39"
+      },
+      "daylight_dependency_factor": {
+        "value": 0.6183123783964497,
+        "cell": "Method Sheet Calculation!E68"
+      }
+    },
+    "cached_outputs": {
+      "estimated_connected_load_w": {
+        "value": 1426.111111111111,
+        "cell": "Method Sheet Output!E13"
+      },
+      "lighting_power_density_w_m2": {
+        "value": 8.38888888888889,
+        "cell": "Method Sheet Output!E14"
+      },
+      "equivalent_emergency_standby_power_w": {
+        "value": 19.40639269406393,
+        "cell": "Method Sheet Output!E15"
+      },
+      "equivalent_control_standby_power_w": {
+        "value": 29.10958904109589,
+        "cell": "Method Sheet Output!E16"
+      },
+      "annual_energy_kwh": {
+        "value": 2765.537621957386,
+        "cell": "Method Sheet Output!E17"
+      },
+      "leni_kwh_m2_year": {
+        "value": 16.26786836445521,
+        "cell": "Method Sheet Output!E18"
+      },
+      "summary_area_m2": {
+        "value": 170.0,
+        "cell": "Summary Report!C4"
+      },
+      "summary_annual_energy_kwh": {
+        "value": 2765.537621957386,
+        "cell": "Summary Report!D4"
+      },
+      "summary_leni_kwh_m2_year": {
+        "value": 16.26786836445521,
+        "cell": "Summary Report!E4"
+      }
+    }
+  },
+  "interpolation_evidence": {
+    "table": "EN 15193-1 Table C.1",
+    "room_index": 2.5185185185185186,
+    "upward_flux_fraction_percent": 30,
+    "lower_grid": {
+      "room_index": 2.5,
+      "value_w_lm": 0.028
+    },
+    "upper_grid": {
+      "room_index": 3.0,
+      "value_w_lm": 0.027
+    },
+    "linear_interpolation_value_w_lm": 0.027962962962962964,
+    "spreadsheet_cached_value_w_lm": 0.027962962962962964,
+    "interpretation": "The cached spreadsheet value exactly equals linear interpolation on the room-index axis. This is treated as companion calculation-chain clarification because EN 15193-1 does not explicitly state the Table C.1 interpolation rule."
+  },
+  "source_conflict_adjudications": [
+    {
+      "finding_id": "CC-003",
+      "topic": "CEN/TR J.2.1 office power density 12.6 versus 12.15 W/m2",
+      "status": "adjudicated_source_error_in_tr",
+      "decision": "Retain the derived Annex C power-density path; do not use 12.15 W/m2 as an accepted validation input.",
+      "basis": "J.2.1 derives Pj=12.6 W/m2 from C.2. The supplied CEN development spreadsheet implements the same Table C.1 -> C.2 calculation chain and provides no evidence for a 12.15 substitution. Its observed Table C.1 behavior is linear interpolation in k, which would produce approximately 12.636 W/m2 for the office geometry before reporting precision, again not 12.15.",
+      "validation_implication": "The published 18.02 kWh/(m2 year) office LENI remains unsuitable as a direct numerical acceptance target."
+    },
+    {
+      "finding_id": "CC-005",
+      "topic": "CEN/TR J.2.1 factory Table B.4 room-index 3.2 -> eta_R 0.92",
+      "status": "not_adjudicated_by_supplied_spreadsheet",
+      "decision": "Keep the normative Table B.4 API fail-closed for non-tabulated room index unless an explicit companion-specific policy is requested.",
+      "basis": "The supplied workbook snapshot does not provide a sufficiently traceable B.4 interpolation/rounding rule for eta_R."
+    },
+    {
+      "finding_id": "CC-004",
+      "topic": "Residential worked-example total area 70.0 versus listed 70.28 m2",
+      "status": "not_adjudicated_by_supplied_spreadsheet",
+      "decision": "Continue replaying each companion example with the total area explicitly printed in that example and retain the discrepancy in the audit.",
+      "basis": "The supplied workbook default case is unrelated to the residential Annex J geometry and therefore supplies no independent basis for choosing 70.0 or 70.28 m2."
+    },
+    {
+      "finding_id": "CC-006",
+      "topic": "Annex M benchmark values versus direct Equation (32)",
+      "status": "adjudicated_as_non_direct_eq32_dataset",
+      "decision": "Keep Annex M as an informative benchmark linked to expenditure-factor examples, not as a direct Equation (32) validation set.",
+      "basis": "The Technical Report links Annex M to expenditure-factor examples; the supplied spreadsheet is a Method 2 demonstration tool and does not support reinterpreting Annex M as a direct Equation (32) acceptance dataset."
+    }
+  ]
+}

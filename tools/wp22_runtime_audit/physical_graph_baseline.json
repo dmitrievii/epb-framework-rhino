@@ -1,0 +1,1687 @@
+{
+  "schema": "WP22-R1-physical-dependency-graph-1.0",
+  "source_archive_sha256": "41e78c2e9f5922c3ac4b87a4980df395cd6f7e7305f30c5e940e4efaa5cfbb74",
+  "source_contract": "single-hour physical dependencies are separate from syntax-only method calls and from lagged edges",
+  "qualification": "STATIC_SOURCE_REVIEW_ONLY; runtime instrumentation not executed",
+  "nodes": [
+    {
+      "id": "mat",
+      "label": "Материал: λ, ρ, c",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "lay",
+      "label": "Слой: материал + толщина",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "con",
+      "label": "Многослойная конструкция",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "res",
+      "label": "R, U, теплоёмкость",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "fw",
+      "label": "Физические объёмы и узлы стены",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "face",
+      "label": "Контракт поверхности и стороны",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "pair",
+      "label": "Единый PairId межзонной стены",
+      "group": "Envelope",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "wall",
+      "label": "Общие температурные узлы перегородки",
+      "group": "Envelope",
+      "scope": "hour_state",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "clim",
+      "label": "Климат и часы",
+      "group": "Climate",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "solar",
+      "label": "Облучённость поверхности",
+      "group": "Solar",
+      "scope": "hour_input",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "shade",
+      "label": "Управление солнцезащитой",
+      "group": "Solar",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "tau",
+      "label": "Активные оптические коэффициенты",
+      "group": "Solar",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "solgain",
+      "label": "Солнечные притоки",
+      "group": "Solar",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "win",
+      "label": "Окно и светопропускание",
+      "group": "Solar",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "zone",
+      "label": "Геометрия и объём зоны",
+      "group": "Thermal",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "matrix",
+      "label": "Единая матрица ISO 52016",
+      "group": "Thermal",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "air",
+      "label": "Температура воздуха зоны",
+      "group": "Thermal",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "mrt",
+      "label": "Средняя радиационная температура",
+      "group": "Thermal",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "walls",
+      "label": "Температуры поверхностей",
+      "group": "Thermal",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "load",
+      "label": "Тепловая нагрузка/потребность",
+      "group": "Thermal",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "available",
+      "label": "Доступная мощность эмиссии",
+      "group": "Hydronics",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "hydro",
+      "label": "Гидравлический рабочий режим",
+      "group": "Hydronics",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "pump",
+      "label": "Физический насос и сеть",
+      "group": "Hydronics",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "emit",
+      "label": "Эмиссия C.4, обратка",
+      "group": "Hydronics",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "gen",
+      "label": "Генератор и паспорт",
+      "group": "Generation",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "genstep",
+      "label": "Режим генератора и доступность",
+      "group": "Generation",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "gencommit",
+      "label": "Принятый расход генератора",
+      "group": "Generation",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "pumpcommit",
+      "label": "Принятая энергия насоса",
+      "group": "Hydronics",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "occ",
+      "label": "Профиль присутствия и людей",
+      "group": "Occupancy",
+      "scope": "hour_input",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "people",
+      "label": "Физиология ISO 7730 / EAW",
+      "group": "Occupancy",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "vapor",
+      "label": "Выделение влаги людьми",
+      "group": "Occupancy",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "humanheat",
+      "label": "Явное тепло людей",
+      "group": "Occupancy",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "humidity",
+      "label": "Влажность зоны / J2",
+      "group": "Ventilation",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "co2",
+      "label": "CO₂ зоны",
+      "group": "Ventilation",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "ahu",
+      "label": "Замороженная сеть AHU",
+      "group": "Ventilation",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "stagej",
+      "label": "Рабочая точка Stage J",
+      "group": "Ventilation",
+      "scope": "hour_preparation",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "flow",
+      "label": "Механическая подача и вытяжка",
+      "group": "Ventilation",
+      "scope": "hour_preparation",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "ventheat",
+      "label": "Тепловое влияние вентиляции",
+      "group": "Ventilation",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "fanenergy",
+      "label": "Электроэнергия вентилятора",
+      "group": "Ventilation",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "daylight",
+      "label": "Освещённость рабочей плоскости",
+      "group": "Lighting",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "lightctl",
+      "label": "Контроллер света",
+      "group": "Lighting",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "lightheat",
+      "label": "Тепловыделение освещения",
+      "group": "Lighting",
+      "scope": "hour_iteration",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "lightelectric",
+      "label": "Электроэнергия светильника",
+      "group": "Lighting",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "lighting",
+      "label": "Замороженный паспорт светильника",
+      "group": "Lighting",
+      "scope": "static",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "accepted",
+      "label": "Принятый час ISO/Stage J",
+      "group": "Ledger",
+      "scope": "accepted_hour",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "month",
+      "label": "Проекция физических месяцев",
+      "group": "Ledger",
+      "scope": "month",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "h5056",
+      "label": "ÖNORM H 5056 — национальные показатели",
+      "group": "Normative",
+      "scope": "month",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "h5059",
+      "label": "ÖNORM H 5059 — оценка освещения",
+      "group": "Normative",
+      "scope": "month",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "h5050",
+      "label": "H 5050 / AC, национальный расчёт",
+      "group": "Normative",
+      "scope": "month",
+      "qualification": "CODE_REVIEWED"
+    },
+    {
+      "id": "export",
+      "label": "Экспорт и визуализатор",
+      "group": "Results",
+      "scope": "output",
+      "qualification": "CODE_REVIEWED"
+    }
+  ],
+  "edges": [
+    {
+      "source": "mat",
+      "target": "lay",
+      "kind": "constitutes",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Core/IVANCALC.Epb.Core/Building/EpbConstructionContracts.cs",
+        "line": 93,
+        "excerpt": "public sealed record EpbMaterialLayer("
+      },
+      "note": ""
+    },
+    {
+      "source": "lay",
+      "target": "con",
+      "kind": "assemblage",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Core/IVANCALC.Epb.Core/Building/EpbConstructionContracts.cs",
+        "line": 161,
+        "excerpt": "public sealed record EpbOpaqueConstruction("
+      },
+      "note": ""
+    },
+    {
+      "source": "con",
+      "target": "res",
+      "kind": "property_calculation",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/ConstructionAuthoringProperties.cs",
+        "line": 103,
+        "excerpt": "? material.ThicknessMetres / lambda"
+      },
+      "note": ""
+    },
+    {
+      "source": "con",
+      "target": "fw",
+      "kind": "physical_discretization",
+      "temporal": "static",
+      "feature": "shared_interzone",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016SharedInterzoneMapper.cs",
+        "line": 130,
+        "excerpt": "var cells=(int)Math.Ceiling(ml.ThicknessMetres/maximumCellThicknessMetres);"
+      },
+      "note": ""
+    },
+    {
+      "source": "mat",
+      "target": "fw",
+      "kind": "finite_volume_properties",
+      "temporal": "static",
+      "feature": "shared_interzone",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016SharedInterzoneMapper.cs",
+        "line": 132,
+        "excerpt": "list.Add(new(ml.Id,ml.ThicknessMetres,lambda,dyn.DensityKilogramsPerCubicMetre,"
+      },
+      "note": ""
+    },
+    {
+      "source": "fw",
+      "target": "wall",
+      "kind": "physical_thermal_nodes",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016LayeredWallDiscretization.cs",
+        "line": 23,
+        "excerpt": "public static Iso52016LayeredWallDiscretization FromLayers(IReadOnlyList<Iso52016PhysicalWallLayer> layers)"
+      },
+      "note": ""
+    },
+    {
+      "source": "con",
+      "target": "face",
+      "kind": "assignment",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 492,
+        "excerpt": "var perf=a.ThermalPerformance.For(ConstructionAssignmentMaterializer.DirectionFor(role));"
+      },
+      "note": ""
+    },
+    {
+      "source": "res",
+      "target": "face",
+      "kind": "thermal_contract",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 492,
+        "excerpt": "var perf=a.ThermalPerformance.For(ConstructionAssignmentMaterializer.DirectionFor(role));"
+      },
+      "note": ""
+    },
+    {
+      "source": "face",
+      "target": "pair",
+      "kind": "shared_boundary",
+      "temporal": "static",
+      "feature": "shared_interzone",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016SharedInterzoneMapper.cs",
+        "line": 25,
+        "excerpt": "if(string.IsNullOrWhiteSpace(p.PairId) || !physicalIds.Add(p.PairId))"
+      },
+      "note": ""
+    },
+    {
+      "source": "pair",
+      "target": "wall",
+      "kind": "one_shared_wall",
+      "temporal": "static",
+      "feature": "shared_interzone",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016UnifiedMultizoneDispatcher.cs",
+        "line": 61,
+        "excerpt": "var walls=EawIso52016SharedInterzoneMapper.BuildLayered(materialization,layerOwners);"
+      },
+      "note": ""
+    },
+    {
+      "source": "face",
+      "target": "matrix",
+      "kind": "opaque_element",
+      "temporal": "hour_input",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 525,
+        "excerpt": "return new($\"GR:{b.BoundaryId}\",Iso52016ElementKind.StrictGround,b.NetOpaqueAreaM2,rc,null,(a.ResolvedArealHeatCapacityJoulesPerSquareMetreKelvin ?? (a.Construction is not null ? ConstructionAssignmentMaterializer.ArealH"
+      },
+      "note": ""
+    },
+    {
+      "source": "wall",
+      "target": "matrix",
+      "kind": "thermal_mass_coupling",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 179,
+        "excerpt": "foreach(var w in walls)for(var j=0;j<w.Capacitances.Length;j++)"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "wall",
+      "kind": "simultaneous_wall_state",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 394,
+        "excerpt": "acceptedState=state;"
+      },
+      "note": ""
+    },
+    {
+      "source": "zone",
+      "target": "matrix",
+      "kind": "zone_geometry",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 65,
+        "excerpt": "public static EawIso52016HourlyMaterialization Materialize(EawResolvedEpbModel resolved, EawIncidentSolarField? incidentSolarField = null)"
+      },
+      "note": ""
+    },
+    {
+      "source": "clim",
+      "target": "matrix",
+      "kind": "weather_boundary",
+      "temporal": "hour_input",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 930,
+        "excerpt": "inputs.ToDictionary(x=>x.Key,x=>x.Value.Boundary.OutdoorAirTemperatureCelsius,StringComparer.Ordinal));"
+      },
+      "note": ""
+    },
+    {
+      "source": "clim",
+      "target": "solar",
+      "kind": "weather_irradiance",
+      "temporal": "hour_input",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 392,
+        "excerpt": "using var profile=EpbExecutionProfiler.Measure(\"Materializer.ISO52010SharedSkyHourlyBatch\");"
+      },
+      "note": ""
+    },
+    {
+      "source": "solar",
+      "target": "solgain",
+      "kind": "irradiance_to_heat",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 224,
+        "excerpt": "var irradiation=e.Input.Kind==Iso52016ElementKind.StrictGround ? 0 : boundary.IncidentSolarIrradianceByOrientationWattsPerSquareMetre[e.Input.SolarOrientationId][h];"
+      },
+      "note": ""
+    },
+    {
+      "source": "win",
+      "target": "solgain",
+      "kind": "glazing_transmittance",
+      "temporal": "static",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/Iso52016HourlyMaterializer.cs",
+        "line": 531,
+        "excerpt": "var w=r.ConstructionContext.ResolveWindow(o.OpeningId);"
+      },
+      "note": ""
+    },
+    {
+      "source": "solgain",
+      "target": "matrix",
+      "kind": "thermal_source",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 219,
+        "excerpt": "var solar=new double[zones.Length];"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "air",
+      "kind": "solver_output",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 402,
+        "excerpt": "guessAir[id]+=settings!.Relaxation*(accepted.AirTemperatureCelsius[id]-guessAir[id]);"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "mrt",
+      "kind": "solver_output",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 403,
+        "excerpt": "guessMrt[id]+=settings.Relaxation*(accepted.MeanRadiantTemperatureCelsius[id]-guessMrt[id]);"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "walls",
+      "kind": "solver_output",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 394,
+        "excerpt": "acceptedState=state;"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "matrix",
+      "kind": "thermal_state_in_equations",
+      "temporal": "same_hour",
+      "feature": "coupled_candidate_iteration",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 402,
+        "excerpt": "guessAir[id]+=settings!.Relaxation*(accepted.AirTemperatureCelsius[id]-guessAir[id]);"
+      },
+      "note": ""
+    },
+    {
+      "source": "mrt",
+      "target": "matrix",
+      "kind": "thermal_state_in_equations",
+      "temporal": "same_hour",
+      "feature": "coupled_candidate_iteration",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 403,
+        "excerpt": "guessMrt[id]+=settings.Relaxation*(accepted.MeanRadiantTemperatureCelsius[id]-guessMrt[id]);"
+      },
+      "note": ""
+    },
+    {
+      "source": "wall",
+      "target": "air",
+      "kind": "interzone_thermal_coupling",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 190,
+        "excerpt": "foreach(var w in walls)for(var j=0;j<w.Capacitances.Length;j++)sum+=w.Input.AreaSquareMetres*w.Capacitances[j]*x[w.Offset+j];"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "emit",
+      "kind": "emitter_ambient_temperature",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 234,
+        "excerpt": "_trial=_circuits.ToDictionary(c=>c.ZoneId,c=>Evaluate(c,hour,provisionalAirCelsius[c.ZoneId]),"
+      },
+      "note": ""
+    },
+    {
+      "source": "pump",
+      "target": "hydro",
+      "kind": "hydraulic_network",
+      "temporal": "hour_input",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 180,
+        "excerpt": "var point=StageGEn15316C3SharedHydraulicsRuntime.Solve(c.Pump,demand,emitters,hour,"
+      },
+      "note": ""
+    },
+    {
+      "source": "hydro",
+      "target": "emit",
+      "kind": "flow_to_emitter",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 185,
+        "excerpt": "var fraction=point.BranchFlowM3h[c.ZoneId]/nominal;"
+      },
+      "note": ""
+    },
+    {
+      "source": "gen",
+      "target": "genstep",
+      "kind": "generator_properties",
+      "temporal": "hour_input",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 192,
+        "excerpt": "var plant=StageHUniversalHourlyGenerationRuntime.Step(c.Generation,"
+      },
+      "note": ""
+    },
+    {
+      "source": "clim",
+      "target": "genstep",
+      "kind": "ambient_generator_temperature",
+      "temporal": "hour_input",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 163,
+        "excerpt": "var outside=input.Boundary.OutdoorAirTemperatureCelsius[hour];"
+      },
+      "note": ""
+    },
+    {
+      "source": "genstep",
+      "target": "available",
+      "kind": "generator_capacity_limit",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 194,
+        "excerpt": "var maxGenerationKw=plant.DeliveredHeatKilowattHours/dt;"
+      },
+      "note": ""
+    },
+    {
+      "source": "emit",
+      "target": "available",
+      "kind": "C4_capacity",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 199,
+        "excerpt": "var watts=Math.Min(c.Terminal.AvailableHeatingWatts[hour],1000*on.HeatPowerKw*limit);"
+      },
+      "note": ""
+    },
+    {
+      "source": "available",
+      "target": "matrix",
+      "kind": "physical_terminal_cap",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 213,
+        "excerpt": "ActualAvailableHeatingWatts=trials[zone].AvailableWatts,"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "load",
+      "kind": "accepted_HVAC_heat",
+      "temporal": "same_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 249,
+        "excerpt": "var room=Math.Max(0,accepted.DeliveredHvacWatts[c.ZoneId])*dt/1000d;"
+      },
+      "note": ""
+    },
+    {
+      "source": "load",
+      "target": "gencommit",
+      "kind": "accepted_heat_request",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 260,
+        "excerpt": "var genRequest=Math.Max(0,room-pumpKwh);"
+      },
+      "note": ""
+    },
+    {
+      "source": "genstep",
+      "target": "gencommit",
+      "kind": "plant_source_state",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 262,
+        "excerpt": "var step=StageHUniversalHourlyGenerationRuntime.Step(c.Generation,"
+      },
+      "note": ""
+    },
+    {
+      "source": "hydro",
+      "target": "pumpcommit",
+      "kind": "pump_electricity",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 258,
+        "excerpt": "var pumpKwh=trial.PumpPowerW*onHours/1000;"
+      },
+      "note": ""
+    },
+    {
+      "source": "load",
+      "target": "pumpcommit",
+      "kind": "duty_from_delivered_heat",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 252,
+        "excerpt": "var onHours=room>0?room/trial.OnPowerKw:0;"
+      },
+      "note": ""
+    },
+    {
+      "source": "gencommit",
+      "target": "accepted",
+      "kind": "atomic_receipt",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 285,
+        "excerpt": "_accepted.AddRange(prepared);"
+      },
+      "note": ""
+    },
+    {
+      "source": "pumpcommit",
+      "target": "accepted",
+      "kind": "atomic_receipt",
+      "temporal": "accepted_hour",
+      "feature": "hydronic_R2C",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2CSameHourHydronicSource.cs",
+        "line": 285,
+        "excerpt": "_accepted.AddRange(prepared);"
+      },
+      "note": ""
+    },
+    {
+      "source": "matrix",
+      "target": "accepted",
+      "kind": "commit_once",
+      "temporal": "accepted_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 426,
+        "excerpt": "physicalHourlySource?.CommitAcceptedHour(h,previousAir,acceptedHour);"
+      },
+      "note": ""
+    },
+    {
+      "source": "solar",
+      "target": "shade",
+      "kind": "incident_solar_control",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 162,
+        "excerpt": "var closed=controller.Resolve(series[hour],.5*(air[zone]+mrt[zone]));"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "shade",
+      "kind": "operative_temperature_control",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 162,
+        "excerpt": "var closed=controller.Resolve(series[hour],.5*(air[zone]+mrt[zone]));"
+      },
+      "note": ""
+    },
+    {
+      "source": "mrt",
+      "target": "shade",
+      "kind": "operative_temperature_control",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 162,
+        "excerpt": "var closed=controller.Resolve(series[hour],.5*(air[zone]+mrt[zone]));"
+      },
+      "note": ""
+    },
+    {
+      "source": "shade",
+      "target": "tau",
+      "kind": "shade_transmittance",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 170,
+        "excerpt": "solar.Add(elem.ElementId,active.TotalSolarEnergyTransmittance);"
+      },
+      "note": ""
+    },
+    {
+      "source": "tau",
+      "target": "solgain",
+      "kind": "window_optics_to_solar",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 196,
+        "excerpt": "SolarTransmittanceByElementId=solar.Count>0?solar:null,"
+      },
+      "note": ""
+    },
+    {
+      "source": "tau",
+      "target": "daylight",
+      "kind": "optics_to_daylight",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 184,
+        "excerpt": "var newW=luminaire.ResolveInternalHeatGainsWatts(new Iso52016HourlyInternalGainsObservation("
+      },
+      "note": ""
+    },
+    {
+      "source": "lighting",
+      "target": "lightctl",
+      "kind": "installed_lighting",
+      "temporal": "hour_input",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 125,
+        "excerpt": "var controller=new EawLuxClosedLoopLightingController(definition,"
+      },
+      "note": ""
+    },
+    {
+      "source": "daylight",
+      "target": "lightctl",
+      "kind": "lux_feedback",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 184,
+        "excerpt": "var newW=luminaire.ResolveInternalHeatGainsWatts(new Iso52016HourlyInternalGainsObservation("
+      },
+      "note": ""
+    },
+    {
+      "source": "lightctl",
+      "target": "lightheat",
+      "kind": "electric_heat_gain",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 186,
+        "excerpt": "var delta=newW-old;"
+      },
+      "note": ""
+    },
+    {
+      "source": "lightheat",
+      "target": "matrix",
+      "kind": "gains_to_thermal",
+      "temporal": "same_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 194,
+        "excerpt": "AdditionalConvectiveHeatWatts=conv,"
+      },
+      "note": ""
+    },
+    {
+      "source": "lightctl",
+      "target": "lightelectric",
+      "kind": "accepted_lighting_energy",
+      "temporal": "accepted_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 223,
+        "excerpt": "AcceptedLightingByHour.Add(new Dictionary<string,LightingHour>(_lastLighting!,StringComparer.Ordinal));"
+      },
+      "note": ""
+    },
+    {
+      "source": "lightelectric",
+      "target": "accepted",
+      "kind": "lighting_receipt",
+      "temporal": "accepted_hour",
+      "feature": "solar_lighting_controls",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016GlobalNativeControls.cs",
+        "line": 223,
+        "excerpt": "AcceptedLightingByHour.Add(new Dictionary<string,LightingHour>(_lastLighting!,StringComparer.Ordinal));"
+      },
+      "note": ""
+    },
+    {
+      "source": "occ",
+      "target": "people",
+      "kind": "actual_occupancy",
+      "temporal": "hour_input",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 116,
+        "excerpt": "pressure,_persons[id][hour],_profiles[id],_humanSettings.HumanBodyAreaM2,"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "people",
+      "kind": "body_heat_environment",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 115,
+        "excerpt": "human=EawIso7730HumanSourceModel.Calculate(air[id],mrt[id],ratio,"
+      },
+      "note": ""
+    },
+    {
+      "source": "mrt",
+      "target": "people",
+      "kind": "radiant_temperature",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 115,
+        "excerpt": "human=EawIso7730HumanSourceModel.Calculate(air[id],mrt[id],ratio,"
+      },
+      "note": ""
+    },
+    {
+      "source": "humidity",
+      "target": "people",
+      "kind": "humidity_affects_person",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 115,
+        "excerpt": "human=EawIso7730HumanSourceModel.Calculate(air[id],mrt[id],ratio,"
+      },
+      "note": ""
+    },
+    {
+      "source": "people",
+      "target": "vapor",
+      "kind": "person_vapor",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 119,
+        "excerpt": "nonHuman+human.WaterVaporKgH,duration);"
+      },
+      "note": ""
+    },
+    {
+      "source": "vapor",
+      "target": "humidity",
+      "kind": "humidity_balance",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 118,
+        "excerpt": "end=_stageJ.PreviewZoneHumidityRatio(hour,id,actualAirflow[id],"
+      },
+      "note": ""
+    },
+    {
+      "source": "people",
+      "target": "humanheat",
+      "kind": "person_sensible_gains",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 126,
+        "excerpt": "if(!double.IsFinite(human.ConvectiveGainW)||!double.IsFinite(human.RadiantGainW))"
+      },
+      "note": ""
+    },
+    {
+      "source": "humanheat",
+      "target": "matrix",
+      "kind": "body_heat_to_thermal",
+      "temporal": "same_hour",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 129,
+        "excerpt": "AdditionalConvectiveHeatWatts=original.AdditionalConvectiveHeatWatts+human.ConvectiveGainW,"
+      },
+      "note": ""
+    },
+    {
+      "source": "ahu",
+      "target": "stagej",
+      "kind": "frozen_AHU_demand",
+      "temporal": "hour_input",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 125,
+        "excerpt": "actual=En16798Part51StageJAirNetwork.Dispatch(network,demand);"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "stagej",
+      "kind": "previous_accepted_temperature",
+      "temporal": "lag_one_hour",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 101,
+        "excerpt": "public IReadOnlyDictionary<string,En16798Part7Method1Expanded.Input> ResolveHour("
+      },
+      "note": ""
+    },
+    {
+      "source": "co2",
+      "target": "stagej",
+      "kind": "previous_accepted_CO2",
+      "temporal": "lag_one_hour",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 110,
+        "excerpt": "var commanded=_closedLoop?.RequiredOutdoorFractions(step);"
+      },
+      "note": ""
+    },
+    {
+      "source": "stagej",
+      "target": "flow",
+      "kind": "solved_duct_flow",
+      "temporal": "hour_preparation",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 141,
+        "excerpt": ".Sum(d=>Math.Max(0,actual.Flow(d.Id)));"
+      },
+      "note": ""
+    },
+    {
+      "source": "stagej",
+      "target": "fanenergy",
+      "kind": "fan_power_receipt",
+      "temporal": "accepted_hour",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 22,
+        "excerpt": "double FanElectricKwh, double MaxContinuityResidualM3H);"
+      },
+      "note": ""
+    },
+    {
+      "source": "flow",
+      "target": "ventheat",
+      "kind": "mechanical_air_exchange",
+      "temporal": "same_hour",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 150,
+        "excerpt": "new En16798Part7Method1Expanded.MechanicalPath("
+      },
+      "note": ""
+    },
+    {
+      "source": "ventheat",
+      "target": "matrix",
+      "kind": "ventilation_heat",
+      "temporal": "same_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 202,
+        "excerpt": "var physicalHour=physicalHourlySource?.Preview(h,previousAir);"
+      },
+      "note": ""
+    },
+    {
+      "source": "stagej",
+      "target": "humidity",
+      "kind": "AHU_humidity_source",
+      "temporal": "hour_preparation",
+      "feature": "human_J2",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/EawIso52016HumanJ2CoupledSource.cs",
+        "line": 108,
+        "excerpt": "var ratio=_stageJ.ClosedLoop!.PreviousHumidityRatio[id];"
+      },
+      "note": ""
+    },
+    {
+      "source": "stagej",
+      "target": "co2",
+      "kind": "accepted_co2_state",
+      "temporal": "accepted_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJ2ClosedLoop.cs",
+        "line": 21,
+        "excerpt": "public sealed class En16798Part51StageJ2ClosedLoop"
+      },
+      "note": ""
+    },
+    {
+      "source": "fanenergy",
+      "target": "accepted",
+      "kind": "AHU_receipt",
+      "temporal": "accepted_hour",
+      "feature": "stage_J",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part51StageJCalculateBridge.cs",
+        "line": 22,
+        "excerpt": "double FanElectricKwh, double MaxContinuityResidualM3H);"
+      },
+      "note": ""
+    },
+    {
+      "source": "accepted",
+      "target": "month",
+      "kind": "calendar_aggregation",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2E1UnifiedPhysicalMonth.cs",
+        "line": 56,
+        "excerpt": "public static Proof Project(EawIso52016HourlyMaterialization materialization,"
+      },
+      "note": ""
+    },
+    {
+      "source": "gencommit",
+      "target": "month",
+      "kind": "generator_months",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2E1UnifiedPhysicalMonth.cs",
+        "line": 107,
+        "excerpt": "if(!double.IsFinite(r.GeneratorCarrierKwh)||r.GeneratorCarrierKwh<0||"
+      },
+      "note": ""
+    },
+    {
+      "source": "pumpcommit",
+      "target": "month",
+      "kind": "pump_months",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2E1UnifiedPhysicalMonth.cs",
+        "line": 108,
+        "excerpt": "!double.IsFinite(r.PumpElectricityKwh)||r.PumpElectricityKwh<0||"
+      },
+      "note": ""
+    },
+    {
+      "source": "lightelectric",
+      "target": "month",
+      "kind": "lamp_months",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2E1UnifiedPhysicalMonth.cs",
+        "line": 59,
+        "excerpt": "WP21R2DPhysicalNationalCandidates.LightingPreparation? lighting=null,"
+      },
+      "note": ""
+    },
+    {
+      "source": "month",
+      "target": "export",
+      "kind": "engineering_results",
+      "temporal": "output",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageCCalculateRuntime.cs",
+        "line": 1049,
+        "excerpt": "WP21R2E1PhysicalMonthlyClosure=e1Physical,"
+      },
+      "note": ""
+    },
+    {
+      "source": "month",
+      "target": "h5050",
+      "kind": "prospective_unified_final_energy",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "UNQUALIFIED_ROUTE",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/WP21R2E1UnifiedPhysicalMonth.cs",
+        "line": 13,
+        "excerpt": "/// device energy source. Not a second carrier ledger and NEVER a monthly dispatch."
+      },
+      "note": "Engineering projection does not yet replace original H5050; full AC HOLD"
+    },
+    {
+      "source": "h5056",
+      "target": "h5050",
+      "kind": "regulatory_heating",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageCCalculateRuntime.cs",
+        "line": 542,
+        "excerpt": "var downstream = Phase44ComponentRuntime.ExecuteComplete(downstreamModel, cancellationToken);"
+      },
+      "note": ""
+    },
+    {
+      "source": "h5059",
+      "target": "h5050",
+      "kind": "regulatory_lighting",
+      "temporal": "aggregation",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageCCalculateRuntime.cs",
+        "line": 542,
+        "excerpt": "var downstream = Phase44ComponentRuntime.ExecuteComplete(downstreamModel, cancellationToken);"
+      },
+      "note": ""
+    },
+    {
+      "source": "air",
+      "target": "air",
+      "kind": "thermal_state_to_next_hour",
+      "temporal": "lag_one_hour",
+      "feature": "core",
+      "confidence": "SOURCE_CONFIRMED",
+      "evidence": {
+        "file": "src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/Iso52016UnifiedMultizoneMatrix.cs",
+        "line": 429,
+        "excerpt": "prev=acceptedState;lastEnergy=acceptedEnergy;"
+      },
+      "note": ""
+    },
+    {
+      "source": "gencommit",
+      "target": "fanenergy",
+      "kind": "requested_integration",
+      "temporal": "future",
+      "feature": "unqualified",
+      "confidence": "OPEN_GAP",
+      "evidence": null,
+      "note": "A shared generator between AHU and heating would need unified source ownership"
+    },
+    {
+      "source": "month",
+      "target": "h5056",
+      "kind": "requested_integration",
+      "temporal": "future",
+      "feature": "unqualified",
+      "confidence": "OPEN_GAP",
+      "evidence": null,
+      "note": "Method-specific national bridge still incomplete for nonresidential HP/boiler"
+    },
+    {
+      "source": "lightelectric",
+      "target": "h5059",
+      "kind": "requested_integration",
+      "temporal": "future",
+      "feature": "unqualified",
+      "confidence": "OPEN_GAP",
+      "evidence": null,
+      "note": "FastTrack is a different basis, not strict physical equality"
+    }
+  ],
+  "same_hour_scc": [
+    {
+      "id": "WP22-SCC-01",
+      "members": [
+        "air",
+        "available",
+        "daylight",
+        "emit",
+        "humanheat",
+        "humidity",
+        "lightctl",
+        "lightheat",
+        "matrix",
+        "mrt",
+        "people",
+        "shade",
+        "solgain",
+        "tau",
+        "vapor",
+        "wall"
+      ],
+      "size": 16,
+      "note": "Strongly connected in curated, source-anchored same-hour graph; exact solver scheduling must be checked against the owning runtime."
+    }
+  ],
+  "type_call_scc": [
+    {
+      "members": [
+        "IVANCALC.Eaw.Grasshopper.Goo.EawEn15316Part2EmissionAuthoring",
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageGEn15316Part2AnnexBResolver",
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageGEn15316Part2HourlyRuntime"
+      ],
+      "size": 3
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.Grasshopper.Runtime.Phase44CalculationWorker",
+        "IVANCALC.Eaw.Grasshopper.Runtime.Phase44ComponentRuntime",
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageCCalculateRuntime"
+      ],
+      "size": 3
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageGEn15316Part42HeatPumpContractRuntime",
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageGEn15316Part4BoilerContractRuntime",
+        "IVANCALC.Eaw.Grasshopper.Runtime.StageGUniversalGenerationRuntime"
+      ],
+      "size": 3
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.BuildingIntegration.ConstructionAssignmentMaterializer",
+        "IVANCALC.Eaw.BuildingIntegration.EawResolvedEpbModelMaterializer"
+      ],
+      "size": 2
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.BuildingIntegration.EawHourlyTraceReader",
+        "IVANCALC.Eaw.BuildingIntegration.EawHourlyTraceSession"
+      ],
+      "size": 2
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.BuildingIntegration.Sia2024CanonicalProfileRuntime",
+        "IVANCALC.Eaw.BuildingIntegration.Sia2024UserCodeProfileLibrary"
+      ],
+      "size": 2
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.Grasshopper.Runtime.EawAuditEvidenceExporter",
+        "IVANCALC.Eaw.Grasshopper.Runtime.Phase45ComponentRuntime"
+      ],
+      "size": 2
+    },
+    {
+      "members": [
+        "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050EnergyFlowFactory",
+        "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050NativeGenerationLineage"
+      ],
+      "size": 2
+    }
+  ],
+  "conditional_solver_scc": {
+    "core_only": [
+      {
+        "members": [
+          "matrix",
+          "wall"
+        ],
+        "size": 2
+      }
+    ],
+    "hydronic_R2C": [
+      {
+        "members": [
+          "air",
+          "available",
+          "emit",
+          "matrix",
+          "mrt",
+          "wall"
+        ],
+        "size": 6
+      }
+    ],
+    "solar_lighting": [
+      {
+        "members": [
+          "air",
+          "daylight",
+          "lightctl",
+          "lightheat",
+          "matrix",
+          "mrt",
+          "shade",
+          "solgain",
+          "tau",
+          "wall"
+        ],
+        "size": 10
+      }
+    ],
+    "people_J2": [
+      {
+        "members": [
+          "air",
+          "humanheat",
+          "humidity",
+          "matrix",
+          "mrt",
+          "people",
+          "vapor",
+          "wall"
+        ],
+        "size": 8
+      }
+    ],
+    "all_potential_opt_in": [
+      {
+        "members": [
+          "air",
+          "available",
+          "daylight",
+          "emit",
+          "humanheat",
+          "humidity",
+          "lightctl",
+          "lightheat",
+          "matrix",
+          "mrt",
+          "people",
+          "shade",
+          "solgain",
+          "tau",
+          "vapor",
+          "wall"
+        ],
+        "size": 16
+      }
+    ]
+  },
+  "summary": {
+    "physical_nodes": 50,
+    "physical_edges": 83,
+    "same_hour_scc": 1,
+    "syntax_files": 644,
+    "declared_types": 2783,
+    "methods": 5804,
+    "contract_surface_entries": 22933,
+    "type_call_edges": 1308,
+    "type_call_scc": 8,
+    "linked_anchor_evidence": 80
+  }
+}

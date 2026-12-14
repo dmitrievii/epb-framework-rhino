@@ -1,0 +1,39 @@
+{
+  "ISO52016_TBL_A_27": {
+    "audit_id": "ISO52016_TBL_A_27",
+    "annex": "A",
+    "table": "A.27",
+    "title": "Monthly ventilation heat transfer coefficient",
+    "method_a": "choice field",
+    "method_b": "choice field; only outside CEN area",
+    "both_methods": "choice field; only outside CEN area",
+    "only_one_yes_per_column": true
+  },
+  "ISO52016_TBL_B_27": {
+    "audit_id": "ISO52016_TBL_B_27",
+    "annex": "B",
+    "table": "B.27",
+    "title": "Monthly ventilation heat transfer coefficient",
+    "default_selection": "method_a",
+    "method_a": true,
+    "method_b": false,
+    "both_methods": false,
+    "method_b_only_outside_cen_area": true
+  },
+  "ISO52016_TBL_A_28": {
+    "audit_id": "ISO52016_TBL_A_28",
+    "annex": "A",
+    "table": "A.28",
+    "title": "Dynamics correction factor for ventilation",
+    "parameter": "f_ve_dyn_k",
+    "value_source": "normative template value to be supplied"
+  },
+  "ISO52016_TBL_B_28": {
+    "audit_id": "ISO52016_TBL_B_28",
+    "annex": "B",
+    "table": "B.28",
+    "title": "Dynamics correction factor for ventilation",
+    "parameter": "f_ve_dyn_k",
+    "default_value": 1.0
+  }
+}

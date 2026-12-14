@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.H5056.Phase54.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.H5056.Phase54.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+    <Compile Include="..\..\src\IVANCALC.Eaw.Orchestration\National\H5050\H5050B12LGainBoundary.cs" Link="H5050B12LGainBoundary.cs" />
+    <Compile Include="..\..\src\IVANCALC.Eaw.Grasshopper\Runtime\National\AT\OibReferenceEquipmentCatalog.cs" Link="OibReferenceEquipmentCatalog.cs" />
+    <Compile Include="..\..\src\IVANCALC.Eaw.Grasshopper\Runtime\Authoring\Systems\SystemPresetCatalog.cs" Link="SystemPresetCatalog.cs" />
+  </ItemGroup>
+</Project>

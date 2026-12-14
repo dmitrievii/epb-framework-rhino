@@ -1,0 +1,13 @@
+# E5D4B — normative ventilation and cooling partial qualification
+
+Scope: national monthly operators only; do not alter the hourly physical solver. Parent E5D4A6. Sources: H5057-1:2025 §§5.1.1.3, 8.3.2, Eq.104 and Table 4; H5057-2:2025 Table 1; H5058-2:2025 Table 1 (variant 4 footnote a); H5056-1:2025 §11 and Annex B. Licensed PDFs not bundled.
+
+- Heating/humidification mode has no active cooling; ordinary out-of-heating ventilation uses hygienic flow. Night ventilation requires explicit monthly days; validate all 12 months against calendar. Residential Annex A is not an NWG schedule.
+- Heat-and-moisture characteristic catalog assumes equal heat and moisture recovery; explicit catalog index cannot bypass this. Separate monthly characteristics required for unequal coefficients.
+- H5058 propagates unresolved upstream RLT source status. H5058-2 direct-electric absorption comparison uses the raw machine boundary; integrated Annex B result reported separately.
+- Annex B loss delta is total heating plus DHW generation loss (baseline versus provision rerun); service reassignment is not incremental loss. Reject duplicate application and missing baseline. Existing serialized receipt property names retained for compatibility; their semantics now cover total generation loss.
+- §11 indirect air heating tested; direct and combined topology remain HOLD. No tolerance relaxation or oracle target modification.
+
+Reproduce from source root with .NET 8 and original project dependencies. In shell, set `E5D4B_TARGETED=1` then `dotnet run --project tests/IVANCALC.Eaw.H5057H5058.Validation.Tests -c Release`. Separately set `H5057_H5058_NUMERICAL_CLOSURE=1` and `E5D4B_EVIDENCE_DIR` to an external directory, run same project (nonzero expected, three failing groups). Unset other probe flags between runs. Run `python validation/audit_e5d4b.py . <evidence-directory>` to independently check receipts. Actual qualification used focused Linux projects referencing inherited compiled Core/EPB dependencies, with normative and orchestration rebuilt; full monolith and native Rhino not tested. B8110 executor replay uses existing fixture manifest and policy; historical insulation diagnostic remains source HOLD. Archived alpha32 reports in the parent are preserved; fresh reports in evidence use legacy filenames but E5D4B release metadata.
+
+H5057/H5058 each 0/4 strict acceptance. QhStar mapping, site degree-hour transform, NWG night schedules, unequal-recovery characteristics, §11 direct/combined topology and integrated heating source closure remain unresolved. No statutory admission. Independent arithmetic is not validation of sources.

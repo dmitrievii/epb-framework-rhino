@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "source": "ÖNORM H 5059-2:2025-10, sections 4-5",
+  "buildingUse": "OFFICE",
+  "grossFloorAreaSquareMetres": 3033.8676,
+  "monthlyUsageDays": [23,20,23,22,23,22,23,23,22,23,22,23],
+  "variants": [
+    {
+      "id": 1,
+      "segments": [
+        {"share":0.90,"luminaire":"ClosedOpalBatten","lamp":"CompactFluorescentEvg","occupancy":"ManualOnOff","constantLight":"NonDimmable","emergency":false},
+        {"share":0.10,"luminaire":"DirectIndirectPendant","lamp":"StandardIncandescent","occupancy":"ManualOnOff","constantLight":"NonDimmable","emergency":false}
+      ],
+      "publishedAnnualSpecificKilowattHoursPerSquareMetreYear": 32.1,
+      "publishedAnnualAbsoluteKilowattHours": 97416.9,
+      "publishedMonthlyAbsoluteKilowattHours": [8329.3,7242.9,8329.3,7967.2,8329.3,7967.2,8329.3,8329.3,7967.2,8329.3,7967.2,8329.3]
+    },
+    {
+      "id": 2,
+      "segments": [
+        {"share":1.00,"luminaire":"RasterPrismatic","lamp":"LedUnspecified","occupancy":"AutoOnDimmed","constantLight":"LedL80DimmableEnclosedSurfaceClean","emergency":true}
+      ],
+      "publishedAnnualSpecificKilowattHoursPerSquareMetreYear": 12.5,
+      "publishedAnnualAbsoluteKilowattHours": 37883.4,
+      "publishedMonthlyAbsoluteKilowattHours": [3239.1,2816.6,3239.1,3098.3,3239.1,3098.3,3239.1,3239.1,3098.3,3239.1,3098.3,3239.1]
+    },
+    {
+      "id": 3,
+      "segments": [
+        {"share":0.80,"luminaire":"RasterPrismatic","lamp":"LedUnspecified","occupancy":"AutoOnDimmed","constantLight":"LedL80DimmableEnclosedSurfaceClean","emergency":true},
+        {"share":0.10,"luminaire":"ClosedOpalBatten","lamp":"FluorescentT16Evg","occupancy":"ManualOnOffMotionAutoOff","constantLight":"FluorescentOpenSuspendedHfDimmableVeryClean","emergency":true},
+        {"share":0.10,"luminaire":"DirectIndirectPendant","lamp":"StandardIncandescent","occupancy":"ManualOnOff","constantLight":"NonDimmable","emergency":true}
+      ],
+      "publishedAnnualSpecificKilowattHoursPerSquareMetreYear": 17.7,
+      "publishedAnnualAbsoluteKilowattHours": 53803.6,
+      "publishedMonthlyAbsoluteKilowattHours": [4600.3,4000.3,4600.3,4400.3,4600.3,4400.3,4600.3,4600.3,4400.3,4600.3,4400.3,4600.3]
+    }
+  ]
+}

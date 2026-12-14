@@ -1,0 +1,8 @@
+[
+  {
+    "elementId": "WALL-NORTH",
+    "orientationTiltFactor": 0.54,
+    "irradiationCorrectionKiloKelvinHoursPerMonth": 0.9,
+    "sourceId": "B8110-6-1 Tables 16/17 exact nodes"
+  }
+]

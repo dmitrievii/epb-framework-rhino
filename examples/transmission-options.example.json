@@ -1,0 +1,5 @@
+{
+  "calculationPath": "simplifiedTemperatureCorrectionFactors",
+  "thermalBridgeMethod": "explicitValues",
+  "negativeLinearBridgePolicy": "preserveSignedValues"
+}

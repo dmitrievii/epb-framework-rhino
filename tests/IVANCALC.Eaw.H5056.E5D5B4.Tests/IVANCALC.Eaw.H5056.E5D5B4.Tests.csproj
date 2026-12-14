@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.H5056.E5D5B4.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.H5056.E5D5B4.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+  </ItemGroup>
+</Project>

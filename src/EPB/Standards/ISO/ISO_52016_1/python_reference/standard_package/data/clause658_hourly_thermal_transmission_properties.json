@@ -1,0 +1,74 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.8",
+  "title": "Thermal transmission properties",
+  "package_version": "v0.30_hourly_thermal_transmission_properties_clause_6_5_8",
+  "implemented_audit_ids": [
+    "ISO52016_EQ_53",
+    "ISO52016_EQ_54",
+    "ISO52016_EQ_55",
+    "ISO52016_EQ_56",
+    "ISO52016_EQ_57",
+    "ISO52016_PROC_HOURLY_THERMAL_TRANSMISSION_658_START"
+  ],
+  "external_reference_required": [
+    {
+      "audit_id": "ISO52016_EXT_658_OPAQUE_PROPERTIES",
+      "standard_reference": "Clause 6.5.8.1",
+      "description": "Opaque-element area and thermal resistance are obtained from ISO 13789; this package accepts them as explicit inputs."
+    },
+    {
+      "audit_id": "ISO52016_EXT_658_GROUND_PROPERTIES",
+      "standard_reference": "Clause 6.5.8.2",
+      "description": "Ground-contact effective resistance, ground-layer properties, virtual ground properties, and virtual ground temperature are obtained via ISO 13789/ISO 13370 route; this package accepts them as explicit inputs."
+    },
+    {
+      "audit_id": "ISO52016_EXT_658_TRANSPARENT_PRODUCT_PROPERTIES",
+      "standard_reference": "Clause 6.5.8.3",
+      "description": "Window, door, curtain-wall, shutter, and dynamic façade U-values are obtained from external product/property standards or Annex G state logic; this package converts explicit U-values only."
+    }
+  ],
+  "constants": {
+    "vertical_internal_surface_resistance_m2k_w": 0.13,
+    "vertical_external_surface_resistance_m2k_w": 0.04
+  },
+  "implemented_equations": {
+    "ISO52016_EQ_53": {
+      "equation_number": "53",
+      "short_description": "Thermal resistance of window, door, or curtain-wall element from U-value and vertical surface resistances.",
+      "function": "standard_core/hourly_thermal_transmission.py::transparent_element_thermal_resistance_53_m2k_w",
+      "units": "U in W/(m2.K), R in m2.K/W"
+    },
+    "ISO52016_EQ_54": {
+      "equation_number": "54",
+      "short_description": "Corrected thermal resistance for Method 2 internal adjacent thermally unconditioned zone.",
+      "function": "standard_core/hourly_thermal_transmission.py::corrected_thermal_resistance_internal_unconditioned_zone_54_m2k_w",
+      "units": "m2.K/W"
+    },
+    "ISO52016_EQ_55": {
+      "equation_number": "55",
+      "short_description": "Combined internal surface heat-transfer coefficient.",
+      "function": "standard_core/hourly_thermal_transmission.py::combined_internal_surface_coefficient_55_w_m2k",
+      "units": "W/(m2.K)"
+    },
+    "ISO52016_EQ_56": {
+      "equation_number": "56",
+      "short_description": "Combined external surface heat-transfer coefficient.",
+      "function": "standard_core/hourly_thermal_transmission.py::combined_external_surface_coefficient_56_w_m2k",
+      "units": "W/(m2.K)"
+    },
+    "ISO52016_EQ_57": {
+      "equation_number": "57",
+      "short_description": "Overall heat-transfer coefficient for linear thermal bridges.",
+      "function": "standard_core/hourly_thermal_transmission.py::thermal_bridge_heat_transfer_coefficient_57_w_k",
+      "units": "W/K"
+    }
+  },
+  "limitations": [
+    "No ISO 13789 calculation route is implemented here.",
+    "No ISO 13370 ground-contact property calculation route is implemented here.",
+    "No product-standard U-value calculation route is implemented here.",
+    "No full hourly matrix assembly or simulation is implemented by this module."
+  ]
+}

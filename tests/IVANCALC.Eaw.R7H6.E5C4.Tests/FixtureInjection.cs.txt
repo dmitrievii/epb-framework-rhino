@@ -1,0 +1,84 @@
+    if(Environment.GetEnvironmentVariable("R7H6_E5C4_PROBE")=="1")
+    {
+        int n4=0;void C4(bool ok,string title){if(!ok)throw new Exception("E5C4 FAIL: "+title);Console.WriteLine("E5C4 PASS "+(++n4)+": "+title);}
+        void Reject4(Action action,string title){try{action();}catch(Exception e) when(e is InvalidOperationException or ArgumentException or System.Text.Json.JsonException){C4(true,title);return;}throw new Exception("E5C4 accepted invalid "+title);}
+        var lux4=Enumerable.Range(0,24).Select(h=>h<12?300d:600d).ToArray();
+        var neutral4=light with {DaylightFactor=1};
+        var activeUses=uses.ToDictionary(p=>p.Key,p=>p.Value with {OperatingProfile=p.Value.OperatingProfile! with {LightingRuntimeControl=p.Key=="Z1"?lightControl:null}});
+        var adv4=new PB.AdvancedSource([new("Z1",lux4,ev2,false)],[],[],ev2);
+        var pass4=new PB.Passport(Lighting:[neutral4],ComfortZones:comfort){Advanced=adv4};
+        var save4=PB.Save(pass4);C4(PB.Save(PB.Parse(save4)!)==save4,"advanced source persistence round trip");
+        C4(!PB.Save(new PB.Passport()).Contains("Advanced"),"historical compact serialization preserved");
+        Reject4(()=>PB.Merge(pass4,new PB.Passport(){Advanced=adv4}),"duplicate persistent/external advanced owner rejected");
+        var activeModel=Model(d3cPlan with {IndoorConditionsByZoneId=activeUses,Systems=d3cPlan.Systems! with {R7H6ProfileSources=pass4}},hp,d4climate);
+        var activeMat=BI.EawIso52016HourlyMaterializer.Materialize(activeModel.ResolvedEpbModel!);
+        var activeReq=BR.Resolve(activeModel,null,activeMat);
+        C4(activeReq.Environmental.Daylight.Single().Lux.SequenceEqual(lux4)&&activeReq.Supplemental!.Lighting!.CircuitHoursByZoneId["Z1"].All(x=>x.OccupancyFactor==1&&x.DaylightFactor==1&&x.ConstantLightFactor==1),"task-lux schedule and neutral operation factors");
+        var activeRun=D4Solve(activeModel,Native.Route,true);
+        C4(activeRun.State==Native.Status.Completed&&activeRun.PhysicalResult!.Lighting.Count==24,"persistent task-lux actual Calculate: "+activeRun.Summary);
+        C4(activeRun.PhysicalResult!.Lighting.Take(12).All(x=>x.DaylightLux==300)&&activeRun.PhysicalResult.Lighting.Skip(12).All(x=>x.DaylightLux==600),"hourly desk source actually reaches lighting controller");
+        var badLight=Model(d3cPlan with {IndoorConditionsByZoneId=activeUses,Systems=d3cPlan.Systems! with {R7H6ProfileSources=pass4 with {Lighting=[light]}}},hp,d4climate);
+        C4(D4Solve(badLight,Native.Route,false).State==Native.Status.Hold,"task-lux with non-neutral factors rejected");
+        var missingDesk=Model(d3cPlan with {IndoorConditionsByZoneId=activeUses,Systems=d3cPlan.Systems! with {R7H6ProfileSources=pass4 with {Advanced=null}}},hp,d4climate);
+        C4(D4Solve(missingDesk,Native.Route,false).State==Native.Status.Hold,"active task-lux missing daylight owner rejected");
+        var advancedAir=air with {RecoveryControl24=Enumerable.Range(0,24).Select(h=>h<12?BI.En16798Part51StageGSharedAhu.HeatRecoveryControl.Bypassed:BI.En16798Part51StageGSharedAhu.HeatRecoveryControl.Uncontrolled).ToArray()};
+        var z4=advancedAir.Zones[0];var w4=new BI.En16798Part7Method1Expanded.WindowPath("WIN-VENT",1.5,1,2,0,10,.65,ev2);
+        z4=z4 with {ExteriorTemplate=z4.ExteriorTemplate with {Windows=[w4]},WindowAvailability=[new("WIN-VENT",Enumerable.Range(0,24).Select(h=>h>=12).ToArray())]};
+        advancedAir=advancedAir with {Zones=advancedAir.Zones.Select((z,i)=>i==0?z4:z).ToArray()};
+        var air4=BR.Resolve(airModel,Boundary(airModel,new PB.Passport(Air:[advancedAir]),airMat),airMat);
+        C4(air4.Supplemental!.AhuHours![ahuId].Take(24).Select(x=>x.RecoveryControl).SequenceEqual(advancedAir.RecoveryControl24!),"hourly recovery mode from explicitly authored local schedule");
+        var winRows4=air4.Supplemental.ExteriorAirflow![z4.ZoneId];
+        C4(winRows4.Skip(744).Take(12).All(x=>x.Windows.Count==0)&&winRows4.Skip(756).Take(12).All(x=>x.Windows.Count==1&&x.Windows[0]==w4),"window schedule filters only sourced physical apertures");
+        C4(D4Solve(airModel,Native.Route,false,Boundary(airModel,new PB.Passport(Air:[advancedAir]),airMat)).State==Native.Status.PreflightReady,"annual scheduled ventilation preflight");
+        Reject4(()=>BR.Resolve(airModel,Boundary(airModel,new PB.Passport(Air:[advancedAir with {RecoveryControl24=[]}]),airMat),airMat),"invalid recovery schedule rejected");
+        Reject4(()=>BR.Resolve(airModel,Boundary(airModel,new PB.Passport(Air:[advancedAir with {Zones=advancedAir.Zones.Select((z,i)=>i==0?z with {WindowAvailability=[new("MISSING",Enumerable.Repeat(true,24).ToArray())]}:z).ToArray()}]),airMat),airMat),"foreign window availability owner rejected");
+        var adaptive4=new PB.AdaptiveSource("SHADE","Z1","WIN:O1",envSettings with {ControlType=Iso52016Part3ControlType.Passive,PassiveStateNumber=17},envBindings.Select(b=>b with {ElementId="WIN:O1"}).ToArray(),Enumerable.Repeat(envSignals[0],24).ToArray(),ev2);
+        var coupled4=new PB.AdvancedSource([], [adaptive4], ["L1"],ev2);
+        var coupledPass=new PB.Passport(Lighting:[neutral4],ComfortZones:comfort){Advanced=coupled4};
+        C4(PB.Save(PB.Parse(PB.Save(coupledPass))!)==PB.Save(coupledPass),"simplified adaptive catalog round trip");
+        var missingOptical=System.Text.RegularExpressions.Regex.Replace(PB.Save(coupledPass),"\"DaylightTransmittance\":[^,}]+,", "");
+        Reject4(()=>PB.Parse(missingOptical),"missing visible transmittance is not implicit zero");
+        var building4=D4Building();var host4=building4.Boundaries.Single(b=>b.BoundaryId=="EXT-A");host4.OpeningAreaM2=4;host4.NetOpaqueAreaM2=16;host4.OpeningIds=["O1"];host4.SurfaceElementIds=["SE-EXT-A","SE-WIN-O1"];
+        building4.SurfaceElements.Single(e=>e.SurfaceElementId=="SE-EXT-A").AreaM2=16;
+        building4.Openings=[new OpeningRecord{OpeningId="O1",SourceOpeningId="O1",SourceAreaM2=4,BuildingId="B",StoreyId="S",ZoneId="Z1",HostBoundaryId="EXT-A",SurfaceElementId="SE-WIN-O1",GeometryRevision="OG",AreaM2=4,WidthM=2,HeightM=2,TiltDegrees=90,AzimuthDegrees=180,Representation=OpeningRepresentationKind.PlanarExact2D}];
+        building4.SurfaceElements=building4.SurfaceElements.Append(new SurfaceElementRecord{SurfaceElementId="SE-WIN-O1",ParentBoundaryId="EXT-A",BuildingId="B",StoreyId="S",ZoneId="Z1",GeometryRevision="OG",SurfaceDomainId="SD-EXT-A",Kind=SurfaceElementKind.Window,Condition=BoundaryConditionKind.Outdoors,AreaM2=4,TiltDegrees=90,AzimuthDegrees=180}).ToArray();
+        var fperf4=new EpbFenestrationThermalPerformance("FIX",EpbFenestrationProductKind.Window,1.4,null,null,1.1,1.3,.04,null,EpbThermalTransmittanceSourceKind.ProjectOverride,d4src,Array.Empty<EpbFenestrationComponentValue>(),Array.Empty<string>());
+        var construction4=BI.ConstructionAssignmentMaterializer.Create(building4,d4construction.OpaqueConstructions.Values,new BI.EawAssignedWindowConstruction(BI.EawConstructionRole.Window,"WIN",fperf4,.6,.6,1,"Outdoors",d4src));
+        var windowUses=activeUses.ToDictionary(p=>p.Key,p=>p.Value with {OperatingProfile=p.Value.OperatingProfile! with {LightingRuntimeControl=p.Key=="Z1"?lightControl with {DeskIlluminanceModel=lightControl.DeskIlluminanceModel! with {TransparentElementId="WIN:O1"}}:null}});
+        var hyd4=new IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6StaticHydronicAuthoring.Inventory(hp.WaterCapacityKwhM3K,hp.FluidEvidence,hp.Circuits.ToArray(),hp.Terminals.ToArray(),hp.Tanks.ToArray(),hp.Mode);
+        EawModel WindowModel(PB.Passport passport,EpbClimateDataset? climate=null){var da4=new GH_TestDataAccess().WithInput(0,climate??d4climate).WithInput(1,building4).WithInput(2,construction4).WithInput(3,d3cPlan with {IndoorConditionsByZoneId=windowUses,Systems=d3cPlan.Systems! with {R7H6StaticHydronic=hyd4,R7H6ProfileSources=passport}}).WithInput(5,true);new StageCEpbModelComponent().TestSolve(da4);return ((EawModelGoo)da4.Data[0]!).Value;}
+        var windowModel4=WindowModel(coupledPass);var winMat4=BI.EawIso52016HourlyMaterializer.Materialize(windowModel4.ResolvedEpbModel!);
+        var winReq4=BR.Resolve(windowModel4,null,winMat4);C4(winReq4.Environmental.Adaptive.Single().Signals.Count==24&&winReq4.Environmental.CoupledLightingIds.Single()=="L1","adaptive source and coupled lighting bound to prepared calendar");
+        var winRun4=D4Solve(windowModel4,Native.Route,true);C4(winRun4.State==Native.Status.Completed&&winRun4.PhysicalResult!.Envelope.Count==24&&winRun4.PhysicalResult.Lighting.Count==24,"actual adaptive envelope with state-coupled lighting: "+winRun4.Summary);
+        C4(winRun4.PhysicalResult!.Envelope.All(r=>r.States.ContainsKey("WIN:O1"))&&winRun4.PhysicalResult.Lighting.All(l=>l.DaylightLux.HasValue),"selected window and computed lux receipts retained");
+        var dynamicSource=adaptive4 with {Settings=envSettings,Signals24=Enumerable.Range(0,24).Select(h=>envSignals[h<12?0:1]).ToArray()};
+        var dynamicClimate=d4climate with {Samples=d4climate.Samples.Select(w=>w with {GlobalHorizontalIrradianceWm2=w.Timestamp.Hour is >=10 and <=14?150:0,DiffuseHorizontalIrradianceWm2=w.Timestamp.Hour is >=10 and <=14?150:0}).ToArray()};
+        var dynamicModel=WindowModel(coupledPass with {Advanced=coupled4 with {Adaptive=[dynamicSource]}},dynamicClimate);
+        var dynamicRun=D4Solve(dynamicModel,Native.Route,true);
+        C4(dynamicRun.State==Native.Status.Completed&&dynamicRun.PhysicalResult!.Envelope.Count==24,"automatic adaptive optical controller executes: "+dynamicRun.Summary);
+        var states4=dynamicRun.PhysicalResult!.Envelope.Select(r=>r.States["WIN:O1"].StateId).Distinct().ToArray();
+        C4(states4.Length>1&&dynamicRun.PhysicalResult.Lighting.Any(x=>x.DaylightLux>0),"multiple automatic states and nonzero optical daylight receipts: "+string.Join(",",states4));
+        if(Environment.GetEnvironmentVariable("R7H6_E5C4_ANNUAL_AIR")=="1")
+        {
+            var scheduledAirRun=D4Solve(airModel,Native.Route,true,Boundary(airModel,new PB.Passport(Air:[advancedAir]),airMat));
+            C4(scheduledAirRun.State==Native.Status.Completed&&scheduledAirRun.PhysicalResult!.Ventilation.Count==9504,"annual scheduled ventilation physical execution: "+scheduledAirRun.Summary);
+            var airPhysical=scheduledAirRun.PhysicalResult!;
+            // ExecutedRecoveryControl is an override-only receipt; null means the requested mode was retained.
+            var recoveryRows=airPhysical.Ventilation.Select(r=>(Mode:r.SupplyByAhu[ahuId].ExecutedRecoveryControl??air4.Supplemental!.AhuHours![ahuId][r.YearHour].RecoveryControl, Requested:air4.Supplemental!.AhuHours![ahuId][r.YearHour].RecoveryControl, Sensible:r.SupplyByAhu[ahuId].RecoverySensibleKwh, Moisture:r.SupplyByAhu[ahuId].RecoveryMoistureKg)).ToArray();
+            C4(recoveryRows.All(r=>r.Mode==r.Requested)&&recoveryRows.Where(r=>r.Mode==BI.En16798Part51StageGSharedAhu.HeatRecoveryControl.Bypassed).All(r=>r.Sensible==0&&r.Moisture==0)&&recoveryRows.Any(r=>r.Mode==BI.En16798Part51StageGSharedAhu.HeatRecoveryControl.Uncontrolled&&Math.Abs(r.Sensible)>1e-8),"annual executed recovery modes and physical recovery receipts match explicit schedule");
+            Console.WriteLine(FormattableString.Invariant($"E5C4 ANNUAL AIR thermalResidual={airPhysical.Thermal.MaxAbsoluteHourlyResidualJoules:R} ledgerResidual={airPhysical.Ledger.Max(x=>x.MaxNodeResidualKwh):R}"));
+        }
+        var ambiguous4=WindowModel(coupledPass with {Advanced=coupled4 with {Daylight=[new("Z1",lux4,ev2,false)]}});C4(D4Solve(ambiguous4,Native.Route,false).State==Native.Status.Hold,"independent and state-coupled desk owner conflict rejected");
+        var scratch4=Path.Combine(Path.GetTempPath(),"e5c4-owned-"+Guid.NewGuid());Directory.CreateDirectory(scratch4);
+        try{
+            var budget4=BR.Estimate(2,24,0);var disk4=new BR.Boundary(activeModel.R7H6PhysicalSnapshot!.Fingerprint,ev2,activeMat.PreparedWeatherSamples.Select(w=>w.Timestamp).ToArray(),[],Resources:new BR.ResourcePolicy(budget4.WorkingBytes+512L*1024*1024,null,scratch4));
+            var diskRun4=D4Solve(activeModel,Native.Route,true,disk4);
+            C4(diskRun4.State==Native.Status.Completed&&diskRun4.ResourceAdmission?.ActualScratchBytes>0&&!diskRun4.EvidenceReleased&&Directory.EnumerateDirectories(scratch4).Count()==1,"owned automatic disk result: "+diskRun4.Summary);
+            C4(diskRun4.PhysicalResult!.Ledger.Count==24,"disk result readable before explicit release");
+            var alias4=diskRun4 with {Message="alias"};diskRun4.Dispose();diskRun4.Dispose();
+            C4(diskRun4.EvidenceReleased&&alias4.EvidenceReleased&&!Directory.EnumerateFileSystemEntries(scratch4).Any(),"idempotent owned disposal invalidates aliases and removes scratch");
+            Reject4(()=>IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6PhysicalExport.Reconcile(alias4,activeModel),"released evidence export rejected with explicit diagnostic");
+            activeRun.Dispose();C4(!activeRun.EvidenceReleased&&activeRun.PhysicalResult!.Ledger.Count==24,"RAM result is not invalidated by disk lease disposal API");
+        }finally{Directory.Delete(scratch4,true);}
+        Console.WriteLine($"E5C4 TARGETED FINAL: {n4}/{n4} PASS");
+    }

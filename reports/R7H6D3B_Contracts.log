@@ -1,0 +1,139 @@
+PASS H5056 bootstrap EfhPelletLowTemperature70_55
+PASS H5056 EfhPelletLowTemperature70_55 conditioning derived from emission
+PASS H5056 EfhPelletLowTemperature70_55 one explicit zone/emission assignment
+PASS H5056 EfhPelletLowTemperature70_55 generator unit materialized
+PASS H5056 EfhPelletLowTemperature70_55 plant assembly materialized
+PASS H5056 bootstrap EfhGasCombination70_55
+PASS H5056 EfhGasCombination70_55 conditioning derived from emission
+PASS H5056 EfhGasCombination70_55 one explicit zone/emission assignment
+PASS H5056 EfhGasCombination70_55 generator unit materialized
+PASS H5056 EfhGasCombination70_55 plant assembly materialized
+PASS H5056 bootstrap EfhDistrictHeating70_55
+PASS H5056 EfhDistrictHeating70_55 conditioning derived from emission
+PASS H5056 EfhDistrictHeating70_55 one explicit zone/emission assignment
+PASS H5056 EfhDistrictHeating70_55 generator unit materialized
+PASS H5056 EfhDistrictHeating70_55 plant assembly materialized
+PASS H5056 bootstrap EfhWorstCase
+PASS H5056 EfhWorstCase conditioning derived from emission
+PASS H5056 EfhWorstCase one explicit zone/emission assignment
+PASS H5056 EfhWorstCase generator unit materialized
+PASS H5056 EfhWorstCase plant assembly materialized
+PASS H5056 bootstrap MfhPelletCondensing70_55
+PASS H5056 MfhPelletCondensing70_55 conditioning derived from emission
+PASS H5056 MfhPelletCondensing70_55 one explicit zone/emission assignment
+PASS H5056 MfhPelletCondensing70_55 generator unit materialized
+PASS H5056 MfhPelletCondensing70_55 plant assembly materialized
+PASS H5056 bootstrap MfhDistrictHeating
+PASS H5056 MfhDistrictHeating conditioning derived from emission
+PASS H5056 MfhDistrictHeating one explicit zone/emission assignment
+PASS H5056 MfhDistrictHeating generator unit materialized
+PASS H5056 MfhDistrictHeating plant assembly materialized
+PASS H5056 bootstrap MfhGasRoomHeaterWithElectricBoiler
+PASS H5056 MfhGasRoomHeaterWithElectricBoiler conditioning derived from emission
+PASS H5056 MfhGasRoomHeaterWithElectricBoiler one explicit zone/emission assignment
+PASS H5056 MfhGasRoomHeaterWithElectricBoiler generator unit materialized
+PASS H5056 MfhGasRoomHeaterWithElectricBoiler plant assembly materialized
+PASS H5056 bootstrap MfhGasCombinationPost1994
+PASS H5056 MfhGasCombinationPost1994 conditioning derived from emission
+PASS H5056 MfhGasCombinationPost1994 one explicit zone/emission assignment
+PASS H5056 MfhGasCombinationPost1994 generator unit materialized
+PASS H5056 MfhGasCombinationPost1994 plant assembly materialized
+PASS H5056 bootstrap MfhOldIndividualStoveWithElectricBoiler
+PASS H5056 MfhOldIndividualStoveWithElectricBoiler conditioning derived from emission
+PASS H5056 MfhOldIndividualStoveWithElectricBoiler one explicit zone/emission assignment
+PASS H5056 MfhOldIndividualStoveWithElectricBoiler generator unit materialized
+PASS H5056 MfhOldIndividualStoveWithElectricBoiler plant assembly materialized
+PASS H5056 bootstrap MfhDistrictHeatingTertiary
+PASS H5056 MfhDistrictHeatingTertiary conditioning derived from emission
+PASS H5056 MfhDistrictHeatingTertiary one explicit zone/emission assignment
+PASS H5056 MfhDistrictHeatingTertiary generator unit materialized
+PASS H5056 MfhDistrictHeatingTertiary plant assembly materialized
+PASS H5056 bootstrap MfhDistrictHeatingTertiaryTwoPipe
+PASS H5056 MfhDistrictHeatingTertiaryTwoPipe conditioning derived from emission
+PASS H5056 MfhDistrictHeatingTertiaryTwoPipe one explicit zone/emission assignment
+PASS H5056 MfhDistrictHeatingTertiaryTwoPipe generator unit materialized
+PASS H5056 MfhDistrictHeatingTertiaryTwoPipe plant assembly materialized
+PASS H5056 bootstrap MfhCondensingBoilerImprovedPost1999
+PASS H5056 MfhCondensingBoilerImprovedPost1999 conditioning derived from emission
+PASS H5056 MfhCondensingBoilerImprovedPost1999 one explicit zone/emission assignment
+PASS H5056 MfhCondensingBoilerImprovedPost1999 generator unit materialized
+PASS H5056 MfhCondensingBoilerImprovedPost1999 plant assembly materialized
+PASS H5056 bootstrap MfhGasHeatPump
+PASS H5056 MfhGasHeatPump conditioning derived from emission
+PASS H5056 MfhGasHeatPump one explicit zone/emission assignment
+PASS H5056 MfhGasHeatPump generator unit materialized
+PASS H5056 MfhGasHeatPump plant assembly materialized
+PASS H5056 bootstrap NwgDistrictHeating60_35
+PASS H5056 NwgDistrictHeating60_35 conditioning derived from emission
+PASS H5056 NwgDistrictHeating60_35 one explicit zone/emission assignment
+PASS H5056 NwgDistrictHeating60_35 generator unit materialized
+PASS H5056 NwgDistrictHeating60_35 plant assembly materialized
+PASS H5056 bootstrap EfhGroundwaterHeatPump
+PASS H5056 EfhGroundwaterHeatPump conditioning derived from emission
+PASS H5056 EfhGroundwaterHeatPump one explicit zone/emission assignment
+PASS H5056 EfhGroundwaterHeatPump generator unit materialized
+PASS H5056 EfhGroundwaterHeatPump plant assembly materialized
+PASS H5056 bootstrap EfhBivalentAlternativeHeatPumpLogBoiler
+PASS H5056 EfhBivalentAlternativeHeatPumpLogBoiler conditioning derived from emission
+PASS H5056 EfhBivalentAlternativeHeatPumpLogBoiler one explicit zone/emission assignment
+PASS H5056 EfhBivalentAlternativeHeatPumpLogBoiler generator unit materialized
+PASS H5056 EfhBivalentAlternativeHeatPumpLogBoiler plant assembly materialized
+PASS H5056 bootstrap EfhSolarThermalWoodChip
+PASS H5056 EfhSolarThermalWoodChip conditioning derived from emission
+PASS H5056 EfhSolarThermalWoodChip one explicit zone/emission assignment
+PASS H5056 EfhSolarThermalWoodChip generator unit materialized
+PASS H5056 EfhSolarThermalWoodChip plant assembly materialized
+PASS H5056 bootstrap EfhPvDirectElectric
+PASS H5056 EfhPvDirectElectric conditioning derived from emission
+PASS H5056 EfhPvDirectElectric one explicit zone/emission assignment
+PASS H5056 EfhPvDirectElectric generator unit materialized
+PASS H5056 EfhPvDirectElectric plant assembly materialized
+PASS H5056 bootstrap EfhPvDirectElectricBattery
+PASS H5056 EfhPvDirectElectricBattery conditioning derived from emission
+PASS H5056 EfhPvDirectElectricBattery one explicit zone/emission assignment
+PASS H5056 EfhPvDirectElectricBattery generator unit materialized
+PASS H5056 EfhPvDirectElectricBattery plant assembly materialized
+PASS H5056 bootstrap EfhPvDirectElectricBatterySolarMandate
+PASS H5056 EfhPvDirectElectricBatterySolarMandate conditioning derived from emission
+PASS H5056 EfhPvDirectElectricBatterySolarMandate one explicit zone/emission assignment
+PASS H5056 EfhPvDirectElectricBatterySolarMandate generator unit materialized
+PASS H5056 EfhPvDirectElectricBatterySolarMandate plant assembly materialized
+PASS H5056 bootstrap EfhPvDirectElectricBatterySolarMandateMonthlyConversion
+PASS H5056 EfhPvDirectElectricBatterySolarMandateMonthlyConversion conditioning derived from emission
+PASS H5056 EfhPvDirectElectricBatterySolarMandateMonthlyConversion one explicit zone/emission assignment
+PASS H5056 EfhPvDirectElectricBatterySolarMandateMonthlyConversion generator unit materialized
+PASS H5056 EfhPvDirectElectricBatterySolarMandateMonthlyConversion plant assembly materialized
+PASS H5056 bootstrap EfhHydrogenFuelCell
+PASS H5056 EfhHydrogenFuelCell conditioning derived from emission
+PASS H5056 EfhHydrogenFuelCell one explicit zone/emission assignment
+PASS H5056 EfhHydrogenFuelCell generator unit materialized
+PASS H5056 EfhHydrogenFuelCell plant assembly materialized
+PASS direct electric does not fabricate hydronic circuit
+PASS direct electric emission uses DirectLocal supply mode
+PASS direct electric generator connects directly to emission
+PASS bivalent H5056 bootstrap valid
+PASS bivalent topology keeps two physical generator units
+PASS bivalent topology uses explicit dispatch policy
+PASS bivalence temperature stays dispatch constraint
+PASS storage bootstrap valid
+PASS storage is independent canonical node
+PASS storage exposes charge/discharge ports
+PASS unresolved storage hydraulic routing is fail-visible
+PASS H5057 bootstrap valid
+PASS H5057 becomes air distribution circuit
+PASS H5057 does not guess zone membership
+PASS H5057 missing zone mapping is explicit
+PASS H5058 central cooling bootstrap valid
+PASS cooling state derived from emission assignments
+PASS central cooling uses hydronic circuit
+PASS central cooling generator/circuit/two emissions connected
+PASS H5058 direct DX bootstrap valid
+PASS split/DX uses refrigerant circuit
+PASS split/DX emission uses refrigerant supply mode
+PASS split/DX generator -> refrigerant circuit -> indoor emission
+PASS H5058 combined RLT/static bootstrap valid
+PASS combined cooling retains two emission branches
+PASS combined cooling retains static and air circuits
+PASS RLT cooling-coil transfer seam is explicit
+PASS validator fails closed on output -> output connection
+PASS: 138/138

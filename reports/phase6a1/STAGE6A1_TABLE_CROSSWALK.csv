@@ -1,0 +1,56 @@
+AuditId,Clause,Table,Topic,ReferenceStatus,EPBStage6A1Status,Action
+EN15316-4-1-TBL-1,1,1,EPB modular context,no_code_informative,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-2,4.1,2,Symbols and units,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-3,4.2,3,Indices and subscripts,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-4,5.1,4,Output contract,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-5,5.3,5,Input contract,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-6,6.12,6,DHW test-cycle input contract,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A1,A.1.1,A.1,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A2,A.1.1,A.2,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A3,A.1.1,A.3,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A4,A.1.1,A.4,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A5,A.1.1,A.5,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A6,A.1.2,A.6,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A7,A.1.3,A.7,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A8,A.1.3,A.8,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A9,A.2,A.9,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A10,A.4,A.10,Annex A parameter/default template,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-A10a,A.4,A.10a,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A10b,A.4,A.10b,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A10c,A.4,A.10c,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A10d,A.4,A.10d,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A10e,A.4,A.10e,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A11,A.5,A.11,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A12,A.6,A.12,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A13,A.6,A.13,Annex A parameter/default template,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-A13a,A.6,A.13a,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A13b,A.6,A.13b,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A14,A.6,A.14,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A15,A.7,A.15,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A16,A.7,A.16,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-A17,A.8,A.17,Annex A parameter/default template,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B1,B.1.1,B.1,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B2,B.1.1,B.2,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B3,B.1.1,B.3,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B4,B.1.1,B.4,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B5,B.1.1,B.5,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B6,B.1.2,B.6,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B7,B.1.3,B.7,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B8,B.1.3,B.8,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B9,B.2,B.9,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B10,B.4,B.10,Annex B informative defaults,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-B10a,B.4,B.10a,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B10b,B.4,B.10b,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B10c,B.4,B.10c,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B10d,B.4,B.10d,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B10e,B.4,B.10e,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B11,B.5,B.11,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B12,B.6,B.12,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B13,B.6,B.13,Annex B informative defaults,no_code_explanatory,TRACE_ONLY_NO_RUNTIME_SELECTION,Documentation only
+EN15316-4-1-TBL-B13a,B.6,B.13a,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B13b,B.6,B.13b,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B14,B.6,B.14,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B15,B.7,B.15,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B16,B.7,B.16,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-B17,B.8,B.17,Annex B informative defaults,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection
+EN15316-4-1-TBL-C1,C,C.1,DHW/general boundary conditions,implemented_as_data,TRACE_ONLY_NO_RUNTIME_SELECTION,Require explicit source-backed selection before numeric connection

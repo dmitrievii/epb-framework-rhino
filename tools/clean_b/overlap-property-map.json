@@ -1,0 +1,5 @@
+{
+  "CanonicalHeating": "Ref15b2CanonicalHeating",
+  "HeatingCoil": "Ref15b4Hf2aHeatingCoil",
+  "CoolingCoil": "Ref15b4Hf2bCoolingCoil"
+}

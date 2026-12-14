@@ -1,0 +1,9 @@
+rule_id,day_mode,hc_mode,rad_mode,heat_flow_mode,main_function,candidate_avf_modes,requires_iso52016_1_air_path_choice,source_table,audit_id,comments
+T34-DA-HE-RL,DA,HE,RL,ANY,warm_up_internal_surface,AVF-IE|AVF-II,yes,Table 34,ISO52016-3-TBL-034,Choice between exhaust and internal circulation depends on whether ventilation air is extracted via the cavity according to ISO 52016-1.
+T34-DA-HE-RH,DA,HE,RH,ANY,harvest_solar_heat,AVF-EI|AVF-II,yes,Table 34,ISO52016-3-TBL-034,Choice between supply and internal circulation depends on whether ventilation air is supplied via the cavity according to ISO 52016-1.
+T34-DA-CO-RL-HFLOUT,DA,CO,RL,HFLOUT,cool_down_cavity,AVF-EI|AVF-EE,yes,Table 34,ISO52016-3-TBL-034,Outward heat-flow case; choice depends on supply/external circulation context from ISO 52016-1.
+T34-DA-CO-RL-HFLIN,DA,CO,RL,HFLIN,cool_down_internal_surface,AVF-IE|AVF-II,yes,Table 34,ISO52016-3-TBL-034,Inward heat-flow case; choice depends on exhaust/internal circulation context from ISO 52016-1.
+T34-DA-CO-RH,DA,CO,RH,ANY,reject_solar_heat,AVF-IE|AVF-EE,yes,Table 34,ISO52016-3-TBL-034,Choice between exhaust and external circulation depends on whether ventilation air is extracted via the cavity according to ISO 52016-1.
+T34-NI-HE,NI,HE,ANY,ANY,warm_up_internal_surface,AVF-IE|AVF-II,yes,Table 34,ISO52016-3-TBL-034,Night heating case; choice depends on exhaust/internal circulation context from ISO 52016-1.
+T34-NI-CO-HFLOUT,NI,CO,ANY,HFLOUT,cool_down_cavity,AVF-EI|AVF-EE,yes,Table 34,ISO52016-3-TBL-034,Night cooling outward heat-flow case; choice depends on supply/external circulation context from ISO 52016-1.
+T34-NI-CO-HFLIN,NI,CO,ANY,HFLIN,cool_down_internal_surface,AVF-IE|AVF-II,yes,Table 34,ISO52016-3-TBL-034,Night cooling inward heat-flow case; choice depends on exhaust/internal circulation context from ISO 52016-1.

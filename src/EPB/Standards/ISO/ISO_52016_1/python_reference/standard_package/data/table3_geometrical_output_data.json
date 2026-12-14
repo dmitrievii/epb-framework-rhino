@@ -1,0 +1,28 @@
+{
+  "audit_id": "ISO52016_TBL_3",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "clause": "6.1.2",
+  "table_number": "3",
+  "title": "Output data: geometrical data, per thermal zone",
+  "copyright_note": "Short identifiers and metadata only; source standard text is not reproduced.",
+  "fields": [
+    {
+      "key": "useful_floor_area_per_thermal_zone_m2",
+      "symbol": "Ause;zt",
+      "unit": "m2",
+      "validity_interval": "0 to infinity",
+      "varying": "No",
+      "calculation_method": "H+M",
+      "description": "Useful floor area per thermal zone."
+    },
+    {
+      "key": "air_volume_per_thermal_zone_m3",
+      "symbol": "Vint;a;zt",
+      "unit": "m3",
+      "validity_interval": "0 to infinity",
+      "varying": "No",
+      "calculation_method": "H+M",
+      "description": "Air volume per thermal zone."
+    }
+  ]
+}

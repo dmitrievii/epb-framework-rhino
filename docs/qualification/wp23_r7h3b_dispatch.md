@@ -1,0 +1,22 @@
+# WP-23 R7H3 B — circuit-specific generator dispatch, shared capacity and numerical bivalence
+
+Parent: R7H3 A full-source candidate. Date: 2026-11-24. Status: opt-in research dispatch source candidate, not production admission.
+
+## Implementation
+
+- `R7H3BuildingDispatcher.Step` consumes the building-owned registry and explicit generation-side target requests (circuit ID, H/C/DHW, demand kW, sink °C, priority). DHW targets are explicit storage IDs; no storage thermal balance is performed.
+- `StageGEquipmentAdmission.DispatchDraft` is the canonical-draft research bridge. It rejects unresolved/ambiguous draft topology, wrong or unknown target kind/service, and unresolved supplier connections. It does not change `RequireAcceptedCalculation` or post a separate energy ledger. Accepted-circuit boundaries are excluded from this bridge.
+- The existing R7C hourly dispatcher is reused; each generator has one shared hour capacity budget. Each allocation reduces the remaining fraction by allocated kW / capacity at the actual operating point. Each target receives generator IDs, delivered kWh, unmet kWh and allocation fractions. Unit energy flows remain in the existing R7C result; separate auxiliaries are counted once per active unit. Target and unit energy and fraction closure are checked.
+- Priority: existing plant service order, then ascending explicit circuit priority, then ordinal target ID. Dispatch is sequential, deterministic and not a global allocation optimum. Independent responsibility and overlapping plant owners are checked; bivalent targets require enabled primary and backup. Parallel policy uses primary before residual backup below the threshold; alternative changes eligibility at threshold. Existing R7C temperature eligibility convention is retained, including plant-wide application to services and cutout strictly below its configured value. No additional hysteresis or minimum run-time invented.
+- Heating/cooling mode interlock retained. Distinct heating sinks cannot be supplied by one unit in one hour unless the existing source-evidenced H/DHW changeover applies across services; different heating circuit sinks and different cooling circuit sinks are held to one active outlet. Explicit unmet energy records this restriction. No mixing-valve/header temperature inference or hydronic transfer model.
+- Multi-target operation with part-load curves or nonzero minimum modulation is blocked pending a joint unit operating-point model; serial booster topology and special simultaneous heating/cooling remain outside the new circuit execution scope. Existing legacy R7C scalar dispatch behavior is retained. Manufacturer maps use existing no-extrapolation logic. Direct registry API treats unconnected requests as unmet; canonical bridge requires known draft targets.
+
+## Verification
+
+.NET 8.0.423 Linux SDK: generation 119/119 PASS (33 new assertions); topology 12/12 PASS (5 new). Ordinary and monolithic Grasshopper stub builds: 0 errors, 0 warnings. Logs included. Tests cover shared capacity, independent routing, deterministic priority, H/C/DHW interlocks, operating point capacity fractions, auxiliary ownership, HP/boiler bivalence, threshold and cutout, unresolved topology, and numerical draft admission. Full regression campaign not rerun. Existing HF1 regression blockers remain: system-authoring assertions, hourly Annex D boundary exception, older test compilation errors. Windows Rhino build, native loading and UI save/reopen not tested. No compiled Windows GHA included.
+
+## Remaining work
+
+R7H3B implements generation-side numerical execution through an explicit research entry point. It does not wire that entry point to production Calculate. Joint modulation, allocation optimization, storage charging/discharging, hydraulic/temperature coupling and the global hourly ledger remain open. R7H4 must resolve physical supply/header temperature and emitter output before production admission; do not assume circuit request temperatures are achieved at terminals. No Austrian monthly engine changes.
+
+Windows: extract full source to one root; run build_fast.bat and build.bat. Standard gate includes generation and topology tests; do not install on failed required qualification. Focused commands: `dotnet run --project tests/IVANCALC.Eaw.R7C.Generation.Tests/R7C.Tests.csproj` and `dotnet run --project tests/IVANCALC.Eaw.R7H3.Topology.Tests/R7H3.Tests.csproj -p:UseGrasshopperStubs=true`.

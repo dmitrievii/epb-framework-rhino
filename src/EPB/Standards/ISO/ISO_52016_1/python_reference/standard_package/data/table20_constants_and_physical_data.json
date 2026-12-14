@@ -1,0 +1,55 @@
+{
+  "audit_id": "ISO52016_TBL_20",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.3.6",
+  "table_number": "20",
+  "description": "Constants and physical data implemented as normalized SI package data.",
+  "constants": {
+    "atmospheric_pressure_pa": {
+      "symbol": "p_atm",
+      "value": 101325.0,
+      "unit": "Pa"
+    },
+    "specific_heat_air_j_kgk": {
+      "symbol": "c_a",
+      "value": 1006.0,
+      "unit": "J/(kg*K)"
+    },
+    "air_density_20c_sea_level_kg_m3": {
+      "symbol": "rho_a",
+      "value": 1.204,
+      "unit": "kg/m3"
+    },
+    "latent_heat_vaporization_water_j_kg": {
+      "symbol": "h_we",
+      "value": 2466000.0,
+      "unit": "J/kg"
+    },
+    "stefan_boltzmann_constant_w_m2k4": {
+      "symbol": "sigma",
+      "value": 5.67e-08,
+      "unit": "W/(m2*K4)"
+    }
+  },
+  "monthly_mean_solar_declination_deg": {
+    "1": -20.8,
+    "2": -13.3,
+    "3": -2.4,
+    "4": 9.5,
+    "5": 18.8,
+    "6": 23.1,
+    "7": 21.1,
+    "8": 13.3,
+    "9": 2.0,
+    "10": -9.8,
+    "11": -19.1,
+    "12": -23.1
+  },
+  "implemented_functions": [
+    "standard_core.tables.list_physical_constants",
+    "standard_core.tables.get_physical_constant",
+    "standard_core.tables.get_monthly_solar_declination_deg",
+    "standard_core.tables.air_density_at_altitude_kg_m3"
+  ]
+}

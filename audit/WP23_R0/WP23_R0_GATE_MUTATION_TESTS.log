@@ -1,0 +1,11 @@
+PASS baseline-static-no-changes 
+PASS changed-GH-GUID GH_GUID_OR_PORT_DRIFT
+PASS removed-GH-owner GH_GUID_OR_PORT_DRIFT
+PASS changed-port-registration GH_GUID_OR_PORT_DRIFT
+PASS removed-public-method PUBLIC_API_REMOVED
+PASS modified-public-API PUBLIC_API_REMOVED,PUBLIC_API_ADDED
+PASS changed-GH-persistence-key SERIALIZATION_SITE_REMOVED,SERIALIZATION_SITE_ADDED
+PASS serialization-operation-removed SERIALIZATION_SITE_REMOVED
+PASS removed-public-enum-member PUBLIC_API_REMOVED
+PASS altered-GH-registration-body GH_GUID_OR_PORT_DRIFT
+10 / 10 PASS

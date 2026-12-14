@@ -1,0 +1,156 @@
+{
+  "status": "PASS_MANAGED_NATIVE_PENDING",
+  "productVersion": "0.7.23-alpha.44",
+  "baseZipSha256": "9e6610da0d1b526158032cab3d8835d351c70894c9b006f0948b3c99761cf891",
+  "qualifiedInputManifestSha256": "e15844c1b9477686cc47b7bfd4b23c54fe8ff7f0d9c3a277e9454e66ac6ad6ea",
+  "changedInfrastructureFiles": [
+    "validation/compact/validate.py",
+    "validation/native/NATIVE_AHU_ROUNDTRIP.py",
+    "validation/native/collect.ps1",
+    "validation/native/native-checklist.csv"
+  ],
+  "sourceFilesUnchanged": 1825,
+  "nativeInputManifestByteExact": true,
+  "originalArchiveFilesVerified": 20516,
+  "D2SnapshotFilesVerified": 7141,
+  "ESnapshotFilesVerified": 5325,
+  "duplicateCopies": 295,
+  "duplicateCompressedBytesApprox": 2174901,
+  "historyCompressedBytes": 31732024,
+  "negativeUnexpectedSource": "PASS_REJECTED",
+  "nativeRhino": "NOT_RUN",
+  "newStatutoryMultiAhuAdmission": false,
+  "fullHistoricalHourly": "NOT_RUN",
+  "fullSolution": "PASS_PRIOR_F_UNCHANGED_SOURCE_NOT_REPEATED_IN_Q",
+  "qualifiedManagedDependencyClosure": 25,
+  "summary": {
+    "validationFormat": "EPB-SUITES-1",
+    "status": "PASS_MANAGED",
+    "scope": "full",
+    "nativeRhino": "NOT_RUN",
+    "newStatutoryMultiAhuAdmission": false,
+    "stages": {
+      "package_integrity": {
+        "status": "PASS",
+        "files": 5332,
+        "nativeInputs": 2320,
+        "exactRoster": true,
+        "manifestSha256": "e15844c1b9477686cc47b7bfd4b23c54fe8ff7f0d9c3a277e9454e66ac6ad6ea"
+      },
+      "frozen_inputs": {
+        "status": "PASS",
+        "files": 255
+      },
+      "managed_build": {
+        "status": "PASS",
+        "productVersion": "0.7.23-alpha.44",
+        "assemblies": 25,
+        "negativeVersionChecks": 3
+      },
+      "ordinary_route": {
+        "status": "PASS",
+        "checks": 54,
+        "routeCases": 10,
+        "disabledRoutes": 5,
+        "epwFailure": true
+      },
+      "wire_compatibility": {
+        "status": "PASS",
+        "checks": 396,
+        "properties": 167
+      },
+      "diagnostic_registry": {
+        "status": "PASS",
+        "codes": 309,
+        "checks": 2227,
+        "uiKeys": 57
+      },
+      "ahu_checks": {
+        "status": "PASS",
+        "passed": 58
+      },
+      "native_source_syntax": {
+        "status": "PASS",
+        "passed": 5
+      },
+      "rebind": {
+        "status": "PASS",
+        "passed": 32,
+        "new_since_hf3": 12
+      },
+      "monthly_request_module": {
+        "status": "PASS",
+        "passed": 35,
+        "ordinaryCalculateIntegrated": false
+      },
+      "ordinary_run_disabled": {
+        "status": "PASS",
+        "projects": 15
+      },
+      "ordinary_monthly": {
+        "status": "PASS",
+        "projects": 15,
+        "states": 90,
+        "targeted": 155
+      },
+      "equipment_properties": {
+        "status": "PASS",
+        "passed": 40
+      },
+      "equipment_interface": {
+        "status": "PASS",
+        "passed": 28
+      },
+      "guards": {
+        "status": "PASS",
+        "passed": 24
+      },
+      "monthly_historical": {
+        "status": "PASS",
+        "managed_configurations": 44,
+        "exact_full_receipts": 88,
+        "exact_state_records_both_paths": 528,
+        "direct_report_states": 264,
+        "direct_report_annual_indicator_comparisons": 1584,
+        "rk_requirement_exports": 44,
+        "equipment_chunk_roundtrips": 38,
+        "methodology_admission": {
+          "COMPARATIVE_METHOD_RESULT": 241,
+          "HISTORICALLY_VALIDATED_ACCOUNTING": 2,
+          "ENGINEERING_SITE_SIZING_EXTENSION": 9,
+          "DECLARED_PHYSICAL_ENGINEERING": 6,
+          "EQUIPMENT_ENERGY_WITH_SHORTFALL": 6
+        },
+        "native_original_cases": 0,
+        "native_manual_ui": "NOT_RUN",
+        "statutory_source_closed_states": 0
+      },
+      "hourly_baseline": {
+        "status": "PASS",
+        "passed": 92,
+        "monthly_vectors": 132,
+        "device_receipts": 104544
+      },
+      "hourly_variable": {
+        "status": "PASS",
+        "passed": 95,
+        "monthly_vectors": 132,
+        "device_receipts": 104544
+      },
+      "hourly_three": {
+        "status": "PASS",
+        "passed": 93,
+        "monthly_vectors": 168,
+        "device_receipts": 133056
+      },
+      "hourly_reference": {
+        "status": "PASS",
+        "exports": 15,
+        "byte_exact": 15,
+        "newline_normalized_exact": 15,
+        "monthly_vectors": 432,
+        "device_receipts": 342144
+      }
+    }
+  }
+}

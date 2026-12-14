@@ -1,0 +1,45 @@
+{
+  "raw_files_preserved": 18,
+  "scalar_records": 43617,
+  "numeric_records": 38612,
+  "distinct_observation_keys": 43617,
+  "html_xml_value_multiset_agreement": 43617,
+  "mapped_oracle_cells": 8246,
+  "comparison_by_standard": {
+    "H5056": {
+      "MATCH": 1362,
+      "DIFFERENT": 3,
+      "MISSING": 104
+    },
+    "H5050 indicators": {
+      "MATCH": 3157,
+      "DIFFERENT": 3,
+      "MISSING": 64
+    },
+    "H5050 certificate": {
+      "MATCH": 867,
+      "MISSING": 59,
+      "DIFFERENT": 5
+    },
+    "H5058": {
+      "MATCH": 1456
+    },
+    "B8110": {
+      "MATCH": 494
+    },
+    "H5057": {
+      "MATCH": 672
+    }
+  },
+  "comparison_total": {
+    "MATCH": 8008,
+    "DIFFERENT": 11,
+    "MISSING": 227
+  },
+  "vendor_html_classes": {
+    "unflagged": 43594,
+    "fail": 22,
+    "fail_large": 1
+  },
+  "production_admission": "HOLD"
+}

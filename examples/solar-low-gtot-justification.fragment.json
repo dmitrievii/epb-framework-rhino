@@ -1,0 +1,7 @@
+{
+  "controlMode": "normativeAutomatic",
+  "fixedShadingFactorHeating": 1.0,
+  "fixedShadingFactorCooling": 1.0,
+  "totalSolarEnergyTransmittanceActivated": 0.08,
+  "lowTotalSolarEnergyTransmittanceJustification": "Product-specific calculation according to ÖNORM EN ISO 52022-3 under the project design conditions."
+}

@@ -1,0 +1,48 @@
+{
+  "stage": "6G.3",
+  "date": "2026-10-31",
+  "standard": "EN 15316-4-10:2017",
+  "title": "Wind + PV + CHP Unified Physical Electricity Bus with H5050 National Ownership Hold",
+  "status": "PARTIAL_PHYSICAL_BUS_CLOSED__H5050_WIND_NATIONAL_CREDIT_BLOCKED",
+  "baseline_zip_sha256": "26d0b299f2572900b2b0b7635bbb63ffc317c5c1b69d13426e9e8b1733f722a9",
+  "tests": {
+    "new_stage6g3": 29,
+    "prior_stage6g2": 419,
+    "prior_stage6g1": 54,
+    "prior_stage6f4r3": 18,
+    "prior_stage6f2": 749,
+    "prior_stage6e1": 46
+  },
+  "grasshopper_stub_assembly_build": "PASS 0 errors 0 warnings",
+  "cold_load": {
+    "grasshopper_components": 135,
+    "source_defined_types": 2381,
+    "external_ivancalc_dll": 0,
+    "source_type_sha256": "d9d7617a997dfbef83dce687ac7a9482b5cff735971181ff6da1202c22376867"
+  },
+  "native_rhino8_verified": false,
+  "h5050_final_energy_unchanged": true,
+  "h5050_primary_energy_unchanged": true,
+  "h5050_co2_unchanged": true,
+  "national_wind_legal_credit_authorized": false,
+  "wind_pv_chp_device_level_lineage_closed": false,
+  "added_or_modified_sources": [
+    "src/IVANCALC.Eaw.Orchestration/Stage6G3UnifiedWindPvChpElectricalBus.cs",
+    "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+    "src/IVANCALC.Eaw.Orchestration/At2025EawCalculationOrchestrator.cs",
+    "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5050_1_2025/H5050Contracts.cs",
+    "tests/IVANCALC.Eaw.Stage6G3.UnifiedElectricalBus.Tests/Program.cs",
+    "tests/IVANCALC.Eaw.Stage6G3.UnifiedElectricalBus.Tests/IVANCALC.Eaw.Stage6G3.UnifiedElectricalBus.Tests.csproj",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+    "specification/phase7_23/phase7_23_12_en15316_4_10_stage6g3_unified_electrical_bus_monolithic_component_snapshot.json",
+    "docs/EN15316_4_10_STAGE6G3_UNIFIED_WIND_PV_CHP_AUDIT.md",
+    "README.md"
+  ],
+  "limitations": [
+    "No proven OIB/H5050 national wind electricity credit; certification held",
+    "Only H5050 aggregate CHP/PV, not individually authenticated device ledger",
+    "No hourly coincidence without meters",
+    "No battery/curtailment dispatch",
+    "No native Rhino8/UI validation"
+  ]
+}

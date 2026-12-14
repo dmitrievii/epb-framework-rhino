@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlyTransparentElementContract.schema.json",
+  "title": "MonthlyTransparentElementContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "month_count",
+    "solar_heat_gains_heating_kwh",
+    "solar_heat_gains_cooling_kwh",
+    "transparent_elements",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month_count": {
+      "type": "integer",
+      "const": 12
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "solar_heat_gains_heating_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "solar_heat_gains_cooling_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "transparent_elements": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

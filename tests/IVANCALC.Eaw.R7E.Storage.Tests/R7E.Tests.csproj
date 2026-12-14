@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/*.cs" Link="Generation/%(Filename)%(Extension)" />
+    <Compile Include="../../src/IVANCALC.Eaw.Grasshopper/Runtime/Storage/R7E/*.cs" Link="R7E/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

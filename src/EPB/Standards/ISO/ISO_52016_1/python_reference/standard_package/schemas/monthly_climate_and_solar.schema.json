@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlyClimateAndSolarContract.schema.json",
+  "title": "MonthlyClimateAndSolarContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "month_count",
+    "month_durations_h",
+    "monthly_external_air_temperature_c",
+    "annual_external_air_temperature_c",
+    "monthly_solar_irradiation_by_orientation_kwh_m2",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month_count": {
+      "type": "integer",
+      "const": 12
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "month_durations_h": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "monthly_external_air_temperature_c": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "annual_external_air_temperature_c": {
+      "type": "number"
+    },
+    "monthly_solar_irradiation_by_orientation_kwh_m2": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 12,
+        "maxItems": 12,
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

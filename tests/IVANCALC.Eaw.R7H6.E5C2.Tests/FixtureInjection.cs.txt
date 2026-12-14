@@ -1,0 +1,86 @@
+if(Environment.GetEnvironmentVariable("R7H6_E5C2_PROBE")=="1")
+{
+    int n2=0;void C2(bool ok,string title){if(!ok)throw new Exception("E5C2 FAIL: "+title);Console.WriteLine("E5C2 PASS "+(++n2)+": "+title);}
+    void Reject2(Action a,string title){try{a();}catch(Exception ex) when(ex is InvalidOperationException or System.Text.Json.JsonException){C2(true,title);return;}throw new Exception("E5C2 accepted invalid "+title);}
+    const string ev2="MODEL:E5C2 synthetic qualification";
+    var s2=new EpbHourlyOperatingState(new DateOnly(2025,1,1),1,EpbOperationalDayType.Weekday,.25,0,0,null,null,null,2,3,20,26,null);
+    var e2=PB.Emissions(s2,100,2);C2(e2.MoistureKgH==.2&&e2.Co2KgH==.6,"correct g/m2/h and L/m2/h conversion, no duplicate occupancy modulation");
+    Reject2(()=>PB.Emissions(s2 with {MoistureProductionGm2h=null},100,2),"missing moisture does not become zero");
+    Reject2(()=>PB.Emissions(s2 with {Co2ProductionLm2h=null},100,2),"missing CO2 does not become zero");
+    Reject2(()=>PB.Emissions(s2,100,0),"missing CO2 reference density rejected");
+    C2(PB.Emissions(s2 with {MoistureProductionGm2h=0,Co2ProductionLm2h=0},100,2)==(0d,0d),"explicit zero emissions admitted");
+    var uses=d4uses.ToDictionary(p=>p.Key,p=>p.Value with {ProfileId="Use",OperatingProfile=p.Value.OperatingProfile! with {MoistureProductionGm2h=.1,Co2ProductionLm2h=.2,DomesticHotWaterLm2Year=365,HumanPhysiology=new(1.2,.7,.5,20,26,0,ev2),LightingRuntimeControl=null}});
+    EawModel Model(EawZoneAssignmentPlan plan,Hydro.Passport hyd,EpbClimateDataset climate)
+    {
+        var h=new IVANCALC.Eaw.Grasshopper.Runtime.Generation.R7H6StaticHydronicAuthoring.Inventory(hyd.WaterCapacityKwhM3K,hyd.FluidEvidence,hyd.Circuits.ToArray(),hyd.Terminals.ToArray(),hyd.Tanks.ToArray(),hyd.Mode);
+        plan=plan with {Systems=plan.Systems! with {R7H6StaticHydronic=h}};
+        var da=new GH_TestDataAccess().WithInput(0,climate).WithInput(1,d4building).WithInput(2,d4construction).WithInput(3,plan).WithInput(5,true);
+        new StageCEpbModelComponent().TestSolve(da);var model=((EawModelGoo)da.Data[0]!).Value;
+        if(model.R7H6PhysicalSnapshot is null)throw new Exception("E5C2 missing snapshot: "+string.Join(" | ",da.Data.Select(p=>p.Value?.ToString())));
+        return model with {NativeWP05SharedWallLayersByPairId=d4owners};
+    }
+    BR.Boundary Boundary(EawModel model,PB.Passport passport,BI.EawIso52016HourlyMaterialization mat)=>new(model.R7H6PhysicalSnapshot!.Fingerprint,ev2,mat.PreparedWeatherSamples.Skip(mat.InputsByZoneId.Values.First().InitializationHours).Select(w=>w.Timestamp).ToArray(),[],Profiles:passport);
+    var m2=Model(d3cPlan with {IndoorConditionsByZoneId=uses},hp,d4climate);
+    var mat2=BI.EawIso52016HourlyMaterializer.Materialize(m2.ResolvedEpbModel!);
+    var light=new PB.Light("Z1",1,.8,5,2,Enumerable.Repeat(.5,24).ToArray(),.8,.5,.6,ev2);
+    var comfort=uses.Keys.Select(z=>new PB.Comfort(z,Enumerable.Range(0,24).Select(h=>h>=12).ToArray(),Enumerable.Repeat(.1,24).ToArray(),Enumerable.Repeat(800d,24).ToArray(),ev2)).ToArray();
+    var b2=Boundary(m2,new(Lighting:[light],ComfortZones:comfort),mat2);
+    var r2=BR.Resolve(m2,b2,mat2);var lamps=r2.Supplemental!.Lighting!.CircuitHoursByZoneId["Z1"];
+    C2(lamps.Count==24&&lamps.All(l=>l.InstalledPowerW==100&&l.CircuitId=="L1")&&lamps.Select(l=>l.OccupancyFactor).SequenceEqual(mat2.OperatingStatesByZoneId["Z1"].Select(x=>x.LightingFactor)),"lighting rating and resolved diversity with exact hour axis");
+    C2(r2.Environmental.Comfort.Count==2&&r2.Environmental.Comfort.All(c=>c.CoolingClothing.Take(12).All(x=>!x)&&c.CoolingClothing.Skip(12).All(x=>x)),"comfort local-clock schedule materialization");
+    var json2=System.Text.Json.JsonSerializer.Serialize(new{b2.SnapshotFingerprint,b2.Evidence,b2.WeatherTimestamps,b2.Dhw,b2.Profiles});
+    C2(BR.Parse(json2).Profiles!.Lighting!.Single().DaylightFactor==.8,"compact JSON roundtrip");
+    Reject2(()=>BR.Parse(json2.Replace("\"ControlStandbyW\":5,","")),"missing explicit standby rating rejected");
+    Reject2(()=>BR.Resolve(m2,b2 with {Profiles=new(Lighting:[light,light])},mat2),"duplicate lamp owner rejected");
+    Reject2(()=>BR.Resolve(m2,b2 with {Profiles=new(ComfortZones:[comfort[0]])},mat2),"missing comfort zone rejected");
+    var pf2=D4Solve(m2,Native.Route,false,b2);C2(pf2.State==Native.Status.PreflightReady,"native preflight lighting and comfort: "+pf2.Summary);
+    var auto2=D4Solve(m2,Native.Route,true,b2);var ref2=D4Solve(m2,Native.Route,true,r2);
+    C2(auto2.State==Native.Status.Completed&&ref2.State==Native.Status.Completed&&auto2.AcceptedEvidenceFingerprint==ref2.AcceptedEvidenceFingerprint,"native scheduled lighting/comfort physical parity: "+auto2.Summary);
+    var climate2=D4Climate(d4src,8760,ahu:true);
+    _=VentFactory(exactChain:true);
+    var vents=new EawVentilation(IsPlaceholder:false){CoreVentilation=new IVANCALC.Eaw.Core.Model.VentilationDefinition(new VentilationId("VENT_E5C2"),new[]{new ZoneId("Z1"),new ZoneId("Z2")},IVANCALC.Eaw.Core.Model.VentilationMode.Mechanical,.1,160,.5,false,false,IVANCALC.Eaw.Core.Model.EvidenceType.DesignValue)};
+    var airModel=Model(d3cAhuPlan with {IndoorConditionsByZoneId=uses,Systems=d3cFrozen! with {Ventilation=[vents]}},hp,climate2);
+    var airMat=BI.EawIso52016HourlyMaterializer.Materialize(airModel.ResolvedEpbModel!);
+    var airzones=uses.Keys.Select(z=>new PB.AirZone(z,100,.006,d3cVentModel!.NativeEn16798Part7PhysicalAirflowByZoneId[z][0],0,ev2)).ToArray();
+    var air=new PB.AirUnit(ahuId,.8,420,101325,2,.5,0,15,.003,.002,false,true,airzones,ev2);
+    var airB=Boundary(airModel,new(Air:[air]),airMat);var ar=BR.Resolve(airModel,airB,airMat);
+    var ah=ar.Supplemental!.AhuHours![ahuId];var ad=ar.Supplemental.AhuDemands![ahuId];
+    C2(ah.Count==8760&&ad.Count==8760&&ar.Supplemental.ExteriorAirflow!["Z1"].Count==9504,"annual ventilation source and exterior replay axis");
+    C2(ah.Select((x,h)=>x.Hour==h&&x.OutdoorAmbientX==climate2.Samples[h].MoistureMixingRatioKgKg&&x.ZoneMoistureGenerationKgH["Z1"]==airMat.OperatingStatesByZoneId["Z1"][h+744].MoistureProductionGm2h*airMat.InputsByZoneId["Z1"].Zone.UsefulFloorAreaSquareMetres/1000).All(x=>x),"hourly weather and profile moisture exactly reconciled");
+    C2(ad.All(x=>x.RequiredTotalSupplyM3H>=200&&x.RequiredOutdoorFraction==.8)&&ad.Select((d,h)=>d.ZoneMinimumSupplyM3H["Z1"]==Math.Max(100,airMat.ScheduledVentilationAirflowCubicMetresPerSecondByZoneId["Z1"][h+744]*3600/.8)).All(x=>x),"scheduled outdoor request translated to network targets, never actual flow");
+    Reject2(()=>BR.Resolve(airModel,airB with {Profiles=new(Air:[air with {Zones=[airzones[0]]}])},airMat),"missing AHU zone rejected");
+    Reject2(()=>BR.Resolve(airModel,airB with {Profiles=new(Air:[air with {VerifiedNoInterzoneAirflow=false}])},airMat),"absence of interzone air transfer requires explicit evidence");
+    Reject2(()=>BR.Resolve(airModel,airB with {Supplemental=new Native.Sources(ev2,AhuHours:ar.Supplemental.AhuHours)},airMat),"duplicate ventilation source rejected");
+    var lowFlow=J.Dispatch(ventilationNetwork,ad[0]);
+    var terminalLow=ventilationNetwork.Ducts.Where(d=>d.Kind==J.PathKind.TerminalVav).Sum(d=>Math.Max(0,lowFlow.Flow(d.Id)));
+    C2(lowFlow.OutdoorIntakeM3H/terminalLow+1e-9>=ad[0].RequiredOutdoorFraction,"actual terminal outdoor fraction satisfies existing Stage I tolerance at reduced flow");
+    if(Environment.GetEnvironmentVariable("R7H6_E5C2_AIR_DIAGNOSTIC")=="1")
+    {
+        foreach(var target in ad.GroupBy(d=>d.RequiredTotalSupplyM3H).Select(g=>g.First()))
+        {
+            var actual=J.Dispatch(ventilationNetwork,target);var terminalSupply=ventilationNetwork.Ducts.Where(d=>d.Kind==J.PathKind.TerminalVav).Sum(d=>Math.Max(0,actual.Flow(d.Id)));
+            Console.WriteLine($"E5C2 AIR DIAG hour={target.Hour} requested={target.RequiredTotalSupplyM3H:R} requestedFraction={target.RequiredOutdoorFraction:R} fanSupply={actual.SupplyM3H:R} terminalSupply={terminalSupply:R} networkFraction={actual.OutdoorFraction:R} terminalFraction={actual.OutdoorIntakeM3H/terminalSupply:R} continuity={actual.MaximumContinuityResidualM3H:R}");
+        }
+    }
+    var apf=D4Solve(airModel,Native.Route,false,airB);C2(apf.State==Native.Status.PreflightReady,"annual AHU native preflight: "+apf.Summary);
+    var dhwModel=Model(hDhwPlan with {IndoorConditionsByZoneId=uses,Systems=d4plan.Systems},hDhwPassport,climate2);
+    var dhwMat=BI.EawIso52016HourlyMaterializer.Materialize(dhwModel.ResolvedEpbModel!);
+    var draw=new PB.Dhw("D1",uses.Keys.ToArray(),Enumerable.Range(0,24).Select(h=>h==7?1d:0d).ToArray(),10,45,ev2);
+    var db=Boundary(dhwModel,new(DomesticHotWater:[draw]),dhwMat);var drawResolved2=BR.Resolve(dhwModel,db,dhwMat);
+    var dp=drawResolved2.Hydronic.Dhw.Single();C2(Math.Abs(dp.LitresByLocalHour.Sum()*365-dhwMat.InputsByZoneId.Values.Sum(z=>z.Zone.UsefulFloorAreaSquareMetres*365))<1e-8&&dp.LitresByLocalHour[7]>0,"DHW annual litres preserved without normative heat conversion");
+    Reject2(()=>BR.Resolve(dhwModel,db with {Profiles=new(DomesticHotWater:[draw with {DailyDrawFractions24=Enumerable.Repeat(1d,24).ToArray()}])},dhwMat),"non-normalized DHW daily shape rejected");
+    Reject2(()=>BR.Resolve(dhwModel,db with {Profiles=new(DomesticHotWater:[draw with {ZoneIds=["Z1"]}])},dhwMat),"unassigned positive DHW profile demand rejected");
+    Reject2(()=>BR.Resolve(dhwModel,db with {Dhw=[dp]},dhwMat),"duplicate DHW profile owner rejected");
+    if(Environment.GetEnvironmentVariable("R7H6_E5C2_ANNUAL")=="1"||Environment.GetEnvironmentVariable("R7H6_E5C2_ANNUAL_AHU")=="1")
+    {
+        var a2=D4Solve(airModel,Native.Route,true,airB);C2(a2.State==Native.Status.Completed&&a2.PhysicalResult!.Ledger.Count==9504,"annual automatic AHU execution: "+a2.Summary);
+        var a3=D4Solve(airModel,Native.Route,true,ar);C2(a3.State==Native.Status.Completed&&a2.AcceptedEvidenceFingerprint==a3.AcceptedEvidenceFingerprint,"annual automatic/explicit AHU evidence parity");
+    }
+    if(Environment.GetEnvironmentVariable("R7H6_E5C2_ANNUAL")=="1"||Environment.GetEnvironmentVariable("R7H6_E5C2_ANNUAL_DHW")=="1")
+    {
+        var dbRun=db with {HydronicHours=climate2.Samples.Select(w=>new Hydro.Hour(w.Timestamp.Hour,[1d],ExternalChargeKw:new Dictionary<string,double>{{"D1",w.Timestamp.Hour==7?2:0}})).ToArray()};
+        var dhwRun=D4Solve(dhwModel,Native.Route,true,dbRun);C2(dhwRun.State==Native.Status.Completed&&dhwRun.PhysicalResult!.Ledger.Count==9504,"annual automatic DHW execution: "+dhwRun.Summary);
+        var drRun=BR.Resolve(dhwModel,dbRun,dhwMat);var dref=D4Solve(dhwModel,Native.Route,true,drRun);C2(dref.State==Native.Status.Completed&&dhwRun.AcceptedEvidenceFingerprint==dref.AcceptedEvidenceFingerprint,"annual automatic/explicit DHW evidence parity");
+    }
+    Console.WriteLine($"E5C2 TARGETED FINAL: {n2}/{n2} PASS");
+}

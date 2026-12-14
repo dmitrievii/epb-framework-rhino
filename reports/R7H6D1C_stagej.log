@@ -1,0 +1,3 @@
+Stage J physical graph + H/G/I coupling: 38/38 PASS
+Stage J.2 causal source-backed physical loop: 58/58 PASS
+Stage J.2 annual two-zone native airflow, CO2, humidity and fan identity: 8760/8760 hours PASS; assertions=71

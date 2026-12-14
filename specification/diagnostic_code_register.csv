@@ -1,0 +1,309 @@
+﻿code,subsystem,default_severity,condition,implementation_source
+EAW-AIR-001,Airtightness,Error,Air-tightness definition identifier is required.,AirAndVentilationValidationRules.cs
+EAW-AIR-002,Airtightness,Error,Duplicate air-tightness definition identifier '{id}'.,AirAndVentilationValidationRules.cs
+EAW-AIR-003,Airtightness,Error,Air-tightness definition '{id}' n50 must be positive.,AirAndVentilationValidationRules.cs
+EAW-AIR-004,Airtightness,Warning,Air-tightness definition '{id}' n50 exceeds 20 1/h; verify the input and units.,AirAndVentilationValidationRules.cs
+EAW-AIR-005,Airtightness,Error,Air-tightness definition '{id}' reference volume must be positive.,AirAndVentilationValidationRules.cs
+EAW-AIR-006,Airtightness,Error,Air-tightness reference volume does not close against assigned zone volumes.,manual/orchestrated
+EAW-AIR-010,Airtightness,Error,A zone has no air-tightness definition.,manual/orchestrated
+EAW-AIR-011,Airtightness,Error,A zone is assigned to overlapping air-tightness definitions.,manual/orchestrated
+EAW-CLIM-001,Climate location,Error,Climate location is required.,LocationAndZoneValidationRules.cs
+EAW-CLIM-002,Climate location,Error,Municipality is required.,LocationAndZoneValidationRules.cs
+EAW-CLIM-003,Climate location,Error,Elevation must be finite and within -500..5000 m.,LocationAndZoneValidationRules.cs
+EAW-CLIM-004,Climate location,Error,Cadastral community number must be positive.,LocationAndZoneValidationRules.cs
+EAW-CLIM-005,Climate location,Error,Latitude and longitude must either both be specified or both be omitted.,LocationAndZoneValidationRules.cs
+EAW-CLIM-006,Climate location,Error,Latitude must be within -90..90 degrees.,LocationAndZoneValidationRules.cs
+EAW-CLIM-007,Climate location,Error,Longitude must be within -180..180 degrees.,LocationAndZoneValidationRules.cs
+EAW-CLIM-008,Climate location,Warning,No cadastral community number is supplied; site-climate lookup cannot be reproduced until a KGNR is assigned.,LocationAndZoneValidationRules.cs
+EAW-CORE-001,Core,Error,Project identifier is required.,ProjectRootValidationRules.cs
+EAW-DEMAND-001,MonthlyDemand,Error,Prepared project is not calculation-ready.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-002,MonthlyDemand,Error,Equality tolerance is invalid.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-003,MonthlyDemand,Error,Upstream building category does not match the project.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-004,MonthlyDemand,Error,Upstream climate bases do not match.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-005,MonthlyDemand,Error,Duplicate heat-transfer result exists for a zone.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-006,MonthlyDemand,Error,Duplicate total-gain result exists for a zone.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-007,MonthlyDemand,Error,Duplicate thermal-storage result exists for a zone.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-008,MonthlyDemand,Error,A zone is missing a required upstream result.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-009,MonthlyDemand,Error,A monthly upstream value is non-finite or a time constant is negative.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-010,MonthlyDemand,Error,Utilization-factor denominator is zero or non-finite.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-011,MonthlyDemand,Error,A utilization factor or demand result is non-finite.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-012,MonthlyDemand,Error,Equation (95) reaches undefined gamma_h equals zero.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-013,MonthlyDemand,Warning,Printed cooling balance term order is active.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-014,MonthlyDemand,Information,Validation-candidate cooling balance is active.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-015,MonthlyDemand,Information,Absolute printed cooling audit branch is active.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-016,MonthlyDemand,Warning,Printed cooling balance produced a negative signed demand.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-017,MonthlyDemand,Information,Equation (95) audit-only zero-demand limit is active.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-018,MonthlyDemand,Information,Finite analytic gain-loss ratio limit is used for zero heat transfer.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-019,MonthlyDemand,Error,Heat-transfer zone vectors do not close to the building result.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-020,MonthlyDemand,Error,Total-gain zone vectors do not close to the building result.,B8110MonthlyDemandCalculator.cs
+EAW-DEMAND-021,MonthlyDemand,Error,Thermal-storage zone capacities do not close to the building result.,B8110MonthlyDemandCalculator.cs
+EAW-ENV-000,Opaque envelope,Error,At least one opaque or transparent envelope element is required.,EnvelopeValidationRules.cs
+EAW-ENV-010,Opaque envelope,Error,{kind} identifier is required.,EnvelopeValidationRules.cs
+EAW-ENV-011,Opaque envelope,Error,Element identifier '{id.Value}' is duplicated across the envelope and thermal-bridge collections.,EnvelopeValidationRules.cs
+EAW-ENV-012,Opaque envelope,Error,Opaque element '{id}' name is required.,EnvelopeValidationRules.cs
+EAW-ENV-013,Opaque envelope,Error,Opaque element '{id}' area must be positive.,EnvelopeValidationRules.cs
+EAW-ENV-014,Opaque envelope,Error,Opaque element '{id}' U-value must be positive.,EnvelopeValidationRules.cs
+EAW-ENV-015,Opaque envelope,Warning,Opaque element '{id}' U-value exceeds 10 W/(m²·K); verify units and input preparation.,EnvelopeValidationRules.cs
+EAW-ENV-016,Opaque envelope,Warning,Opaque element '{id}' borders a conditioned space and normally should not contribute to the external thermal envelope; retain only when required by the selected zoning method.,EnvelopeValidationRules.cs
+EAW-ENV-020,Opaque envelope,Error,Element '{id}' heating temperature-correction factor must be within 0..1.,EnvelopeValidationRules.cs
+EAW-ENV-021,Opaque envelope,Error,Element '{id}' cooling temperature-correction factor must be within 0..1.,EnvelopeValidationRules.cs
+EAW-GEO-000,Geometry,Error,Building definition is required.,LocationAndZoneValidationRules.cs
+EAW-GEO-001,Geometry,Error,Conditioned gross floor area must be positive.,LocationAndZoneValidationRules.cs
+EAW-GEO-002,Geometry,Error,Conditioned gross volume must be positive.,LocationAndZoneValidationRules.cs
+EAW-GEO-003,Geometry,Error,Thermal envelope area must be positive.,LocationAndZoneValidationRules.cs
+EAW-GEO-004,Geometry,Error,Building name is required.,LocationAndZoneValidationRules.cs
+EAW-GEO-005,Geometry,Error,Number of conditioned storeys must be positive.,LocationAndZoneValidationRules.cs
+EAW-GEO-010,Geometry,Error,Element '{id}' azimuth must be finite.,EnvelopeValidationRules.cs
+EAW-GEO-011,Geometry,Error,Element '{id}' tilt must be within 0..90 degrees from horizontal.,EnvelopeValidationRules.cs
+EAW-GEO-012,Geometry,Warning,"Element '{id}' azimuth will be normalized to the interval [0,360).",EnvelopeValidationRules.cs
+EAW-GEO-020,Geometry,Error,Sum of zone floor areas ({area:G17} m²) does not match building floor area ({b.ConditionedGrossFloorAreaSquareMetres:G17} m²).,LocationAndZoneValidationRules.cs
+EAW-GEO-021,Geometry,Error,Sum of zone volumes ({volume:G17} m³) does not match building volume ({b.ConditionedGrossVolumeCubicMetres:G17} m³).,LocationAndZoneValidationRules.cs
+EAW-GEO-022,Geometry,Error or warning by rule/policy,Envelope element areas do not close against declared thermal-envelope area.,manual/orchestrated
+EAW-GEO-023,Geometry,Error,Number of dwelling units is non-positive.,LocationAndZoneValidationRules.cs
+EAW-GEO-024,Geometry,Warning,Dwelling-unit count is supplied for a non-residential building.,LocationAndZoneValidationRules.cs
+EAW-GEO-030,,Error,,
+EAW-GEO-031,,Error,,
+EAW-GEO-032,,Error,,
+EAW-GEO-033,,Warning,,
+EAW-GEO-034,,Warning,,
+EAW-GEO-035,,Error,,
+EAW-GEO-036,,Error,,
+EAW-GEO-037,,Error,,
+EAW-GEO-038,,Error,,
+EAW-GEO-CALC-001,,Error,,
+EAW-GEO-CALC-002,,Information,,
+EAW-HLOSS-001,MonthlyHeatLossCalculation,Error,Prepared project validation contains errors.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-002,MonthlyHeatLossCalculation,Error,Ventilation result building category does not match project.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-003,MonthlyHeatLossCalculation,Error,Duplicate transmission result exists for a zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-004,MonthlyHeatLossCalculation,Error,Duplicate ventilation result exists for a zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-005,MonthlyHeatLossCalculation,Error,Transmission result contains an unknown zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-006,MonthlyHeatLossCalculation,Error,Ventilation result contains an unknown zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-007,MonthlyHeatLossCalculation,Error,Transmission result is missing a project zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-008,MonthlyHeatLossCalculation,Error,Ventilation result is missing a project zone.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-009,MonthlyHeatLossCalculation,Error,Usage profile cannot be resolved.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-010,MonthlyHeatLossCalculation,Error,Cooled zone has no cooling setpoint.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-011,MonthlyHeatLossCalculation,Error,Zone transmission conductances do not close to building result.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-012,MonthlyHeatLossCalculation,Warning,Literal printed equation (48) branch is active.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-013,MonthlyHeatLossCalculation,Information,Signed heating heat-transfer vector contains negative values.,B8110MonthlyHeatLossCalculator.cs
+EAW-HLOSS-014,MonthlyHeatLossCalculation,Error,Zone ventilation conductances do not close to building result.,B8110MonthlyHeatLossCalculator.cs
+EAW-IGAIN-001,InternalHeatGainCalculation,Error,Prepared project validation contains errors.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-002,InternalHeatGainCalculation,Error,Annual lighting input references an unknown zone.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-003,InternalHeatGainCalculation,Error,Duplicate annual lighting input exists for a zone.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-004,InternalHeatGainCalculation,Error,Annual lighting energy demand BelEB is invalid.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-005,InternalHeatGainCalculation,Error,"Lighting room-load factor is outside (0,1].",B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-006,InternalHeatGainCalculation,Error,Annual lighting input source identifier is missing.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-007,InternalHeatGainCalculation,Error,Usage profile cannot be resolved.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-008,InternalHeatGainCalculation,Error,Usage-profile group does not match building category.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-009,InternalHeatGainCalculation,Error,Residential zone received a separate annual BelEB input.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-010,InternalHeatGainCalculation,Error,Residential zone received a separate monthly lighting transfer.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-011,InternalHeatGainCalculation,Error,Annual and prepared monthly lighting inputs conflict.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-012,InternalHeatGainCalculation,Error,Non-residential zone has no lighting-gain source.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-013,InternalHeatGainCalculation,Error,Annual usage-day denominator is non-positive.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-014,InternalHeatGainCalculation,Warning,Printed room-load-factor denominator policy is active below mu_L=1.,B8110InternalHeatGainCalculator.cs
+EAW-IGAIN-015,InternalHeatGainCalculation,Information,Audit-only room-load-factor multiplier policy is active.,B8110InternalHeatGainCalculator.cs
+EAW-IND-001,EnergyIndicators,Error,Prepared project validation contains errors.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-002,EnergyIndicators,Error,Monthly-demand building category mismatch.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-003,EnergyIndicators,Error,External-cooling building category mismatch.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-004,EnergyIndicators,Error,Ordinary and external-cooling climate basis mismatch.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-005,EnergyIndicators,Error,Thermal-envelope area is not positive and finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-006,EnergyIndicators,Error,Conditioned gross floor area is not positive and finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-007,EnergyIndicators,Error,Conditioned gross volume is not positive and finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-008,EnergyIndicators,Error,Annual heating demand is not finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-009,EnergyIndicators,Error,Annual cooling demand is not finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-010,EnergyIndicators,Error,Annual external cooling demand is not finite.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-011,EnergyIndicators,Error,Annual heating demand is negative.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-012,EnergyIndicators,Error,Annual cooling demand is negative.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-013,EnergyIndicators,Error,Annual external cooling demand is negative.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-014,EnergyIndicators,Error,Equation (104) produced a non-finite mean thermal transmittance.,B8110EnergyIndicatorCalculator.cs
+EAW-IND-015,EnergyIndicators,Error,Equation (104) does not close to the transmission-kernel mean U-value.,B8110EnergyIndicatorCalculator.cs
+EAW-KBSTAR-001,ExternalCoolingDemand,Error,Prepared project validation contains errors.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-002,ExternalCoolingDemand,Error,Solar-gain climate basis does not match the climate result.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-003,ExternalCoolingDemand,Error,Solar-gain building category does not match the prepared project.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-004,ExternalCoolingDemand,Warning,Printed cooling-balance order selected for equation (108).,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-005,ExternalCoolingDemand,Error,Equation (108) scenario inputs could not be constructed.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-006,ExternalCoolingDemand,Error,Equation (108) scenario produced negative monthly cooling demand.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-007,ExternalCoolingDemand,Error,Production KB* orchestration is restricted to non-residential buildings.,B8110ExternalCoolingDemandCalculator.cs
+EAW-KBSTAR-008,ExternalCoolingDemand,Error,Derived equation (108) project could not activate cooling calculation for every zone.,B8110ExternalCoolingDemandCalculator.cs
+EAW-META-001,Metadata,Error,Project metadata is required.,ProjectRootValidationRules.cs
+EAW-META-002,Metadata,Error,Project name is required.,ProjectRootValidationRules.cs
+EAW-META-003,Metadata,Error,Project creation timestamp is required.,ProjectRootValidationRules.cs
+EAW-META-010,Metadata,Error,Input document identifier is required.,ProjectRootValidationRules.cs
+EAW-META-011,Metadata,Error,Duplicate input document identifier '{id}'.,ProjectRootValidationRules.cs
+EAW-META-012,Metadata,Error,Input document '{id}' title is required.,ProjectRootValidationRules.cs
+EAW-META-013,Metadata,Error,Input document '{id}' SHA-256 must contain exactly 64 hexadecimal characters.,ProjectRootValidationRules.cs
+EAW-PROV-001,Provenance,Error,Required value provenance is missing.,ProvenanceValidationRules.cs
+EAW-PROV-002,Provenance,Error,Provenance source identifier is required.,ProvenanceValidationRules.cs
+EAW-PROV-003,Provenance,Error,Provenance evidence type '{provenance.EvidenceType}' does not match declared evidence type '{declaredEvidenceType.Value}'.,ProvenanceValidationRules.cs
+EAW-PROV-004,Provenance,Error,Provenance references unknown input document '{documentId.Value}'.,ProvenanceValidationRules.cs
+EAW-REG-001,Regulatory,Error,Regulatory context is required.,ProjectRootValidationRules.cs
+EAW-REG-002,Regulatory,Error,Country code is required.,ProjectRootValidationRules.cs
+EAW-REG-003,Regulatory,Error,Country code must be a two-letter code.,ProjectRootValidationRules.cs
+EAW-REG-004,Regulatory,Error,Bundesland code is required.,ProjectRootValidationRules.cs
+EAW-REG-005,Regulatory,Error,Normative profile identifier is required.,ProjectRootValidationRules.cs
+EAW-REG-006,Regulatory,Error,Normative package edition is required.,ProjectRootValidationRules.cs
+EAW-REG-007,Regulatory,Error,Assessment date is outside the supported evidence range 2000..2100.,ProjectRootValidationRules.cs
+EAW-SCHEMA-001,Schema,Error,Project schema version is required.,ProjectRootValidationRules.cs
+EAW-SCHEMA-002,Schema,Error,Unsupported project schema version '{p.SchemaVersion.Value}'.,ProjectRootValidationRules.cs
+EAW-SGAIN-001,SolarHeatGainCalculation,Error,Prepared project is invalid.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-002,SolarHeatGainCalculation,Error,Detailed shading references an unknown transparent element.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-003,SolarHeatGainCalculation,Error,Duplicate detailed shading input.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-004,SolarHeatGainCalculation,Error,Climate irradiation is missing for an outdoor transparent element.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-005,SolarHeatGainCalculation,Error,Detailed shading is selected but the element has no input.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-006,SolarHeatGainCalculation,Error,Detailed shading angle is outside the table domain.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-007,SolarHeatGainCalculation,Error,Detailed shading source identifier is missing.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-008,SolarHeatGainCalculation,Error,Simplified multi-family shading lacks a valid dwelling-unit count.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-009,SolarHeatGainCalculation,Error,Movable shading control mode cannot be resolved.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-010,SolarHeatGainCalculation,Error,Opaque solar input references an unknown element.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-011,SolarHeatGainCalculation,Error,Duplicate opaque solar input.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-012,SolarHeatGainCalculation,Error,Opaque solar factors or source are invalid.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-013,SolarHeatGainCalculation,Error,Opaque solar input is assigned to a non-outdoor element.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-014,SolarHeatGainCalculation,Error,Additional solar transfer references an unknown zone.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-015,SolarHeatGainCalculation,Error,Duplicate additional solar transfer.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-016,SolarHeatGainCalculation,Error,Additional solar transfer source identifier is missing.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-017,SolarHeatGainCalculation,Error,Additional solar transfer contains non-finite or negative values.,B8110SolarHeatGainCalculator.cs
+EAW-SGAIN-018,SolarHeatGainCalculation,Warning,Unconditioned transparent element is excluded from direct collector calculation.,B8110SolarHeatGainCalculator.cs
+EAW-SHADE-001,Shading,Error,Transparent element '{id}' requires a shading definition.,EnvelopeValidationRules.cs
+EAW-SHADE-002,Shading,Error,Transparent element '{id}' heating shading factor must be within 0..1.,EnvelopeValidationRules.cs
+EAW-SHADE-003,Shading,Error,Transparent element '{id}' cooling shading factor must be within 0..1.,EnvelopeValidationRules.cs
+EAW-SHADE-004,Shading,Error,Transparent element '{id}' activated total solar transmittance must be within 0..1.,EnvelopeValidationRules.cs
+EAW-SHADE-005,Shading,Error,Transparent element '{id}' activated total solar transmittance cannot exceed the unshaded g-value.,EnvelopeValidationRules.cs
+EAW-SHADE-006,Shading,Error,Transparent element '{id}' user-defined shading control requires a 12-month activation vector.,EnvelopeValidationRules.cs
+EAW-SHADE-007,Shading,Warning,Transparent element '{id}' supplies a user-defined activation vector that is not used by control mode '{s.ControlMode}'.,EnvelopeValidationRules.cs
+EAW-SHADE-008,Shading,Error,Transparent element '{id}' shading activation fraction for month {i + 1} must be within 0..1.,EnvelopeValidationRules.cs
+EAW-SHADE-009,Shading,Warning,Transparent element '{id}' uses control mode None but also supplies shading reductions.,EnvelopeValidationRules.cs
+EAW-SHADE-010,Shading,Error,Active movable shading has no g_tot value.,EnvelopeValidationRules.cs
+EAW-SHADE-011,Shading,Error,g_tot below 0.10 has no normative justification.,EnvelopeValidationRules.cs
+EAW-SHADE-012,Shading,Warning,Justified g_tot below the normative default minimum of 0.10 is used.,EnvelopeValidationRules.cs
+EAW-SHADE-013,Shading,Warning,Low-g_tot justification is supplied without an activated g_tot.,EnvelopeValidationRules.cs
+EAW-TB-001,Thermal bridges,Error,Linear thermal bridge '{id}' name is required.,EnvelopeValidationRules.cs
+EAW-TB-002,Thermal bridges,Error,Linear thermal bridge '{id}' length must be non-negative.,EnvelopeValidationRules.cs
+EAW-TB-003,Thermal bridges,Error,Linear thermal bridge '{id}' psi-value must be finite.,EnvelopeValidationRules.cs
+EAW-TB-004,Thermal bridges,Warning,Linear thermal bridge '{id}' absolute psi-value exceeds 5 W/(m·K); verify units and reference dimensions.,EnvelopeValidationRules.cs
+EAW-TB-005,Thermal bridges,Warning,Linear thermal bridge '{id}' has zero length and contributes no heat transfer.,EnvelopeValidationRules.cs
+EAW-TB-010,Thermal bridges,Error,Point thermal bridge '{id}' name is required.,EnvelopeValidationRules.cs
+EAW-TB-011,Thermal bridges,Error,Point thermal bridge '{id}' count must be non-negative.,EnvelopeValidationRules.cs
+EAW-TB-012,Thermal bridges,Error,Point thermal bridge '{id}' chi-value must be finite.,EnvelopeValidationRules.cs
+EAW-TB-013,Thermal bridges,Warning,Point thermal bridge '{id}' absolute chi-value exceeds 20 W/K; verify units and reference dimensions.,EnvelopeValidationRules.cs
+EAW-TB-014,Thermal bridges,Warning,Point thermal bridge '{id}' has zero count and contributes no heat transfer.,EnvelopeValidationRules.cs
+EAW-TGAIN-001,Total heat gains,Error,Prepared project validation contains errors.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-002,Total heat gains,Error,Internal-gain building category differs from the prepared project.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-003,Total heat gains,Error,Solar-gain building category differs from the prepared project.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-004,Total heat gains,Error,Solar-gain climate basis differs from the climate result.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-005,Total heat gains,Error,Duplicate transmission result exists for one zone.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-006,Total heat gains,Error,Duplicate internal-gain result exists for one zone.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-007,Total heat gains,Error,Duplicate solar-gain result exists for one zone.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-008,Total heat gains,Error,A project zone is missing one or more upstream gain/conductance results.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-009,Total heat gains,Error,A zone usage profile cannot be resolved.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-010,Total heat gains,Error,Transmission zone conductances do not close to the building result.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-011,Total heat gains,Error,Internal or solar zone vectors do not close to the building result.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-012,Total heat gains,Warning,Printed signed equation (62) branch is active while ANOM-001 remains validation-pending.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-013,Total heat gains,Information,An audit-only alternative to the printed equation (62) branch is active.,B8110TotalHeatGainCalculator.cs
+EAW-TGAIN-014,Total heat gains,Error,The internal-gain zone set differs from the prepared-project zone set.,B8110TotalHeatGainCalculator.cs
+EAW-TRN-CALC-001,,Error,Prepared project contains validation errors; transmission calculation blocked.,
+EAW-TRN-CALC-002,,Error,Positive geometry envelope area required.,
+EAW-TRN-CALC-003,,Error,Percentage-default bridges are incompatible with detailed path.,
+EAW-TRN-CALC-004,,Error,Detailed path requires prepared detailed components.,
+EAW-TRN-CALC-005,,Error,Detailed unconditioned-space IDs invalid or duplicated.,
+EAW-TRN-CALC-006,,Error,Detailed unconditioned-space physical input invalid.,
+EAW-TRN-CALC-007,,Error,Detailed ground conductance invalid.,
+EAW-TRN-CALC-008,,Error,Signed bridges create negative total conductance.,
+EAW-TRN-CALC-009,,Warning,Explicit bridges ignored by percentage-default method.,
+EAW-TRN-CALC-010,,Information,Negative psi-values excluded by selected policy.,
+EAW-TRN-CALC-014,,Error,Detailed project has unconditioned boundary without detailed space input.,
+EAW-TRN-CALC-015,,Error,Detailed project has ground boundary without prepared ground conductance.,
+EAW-TRN-CALC-016,,Error,Equation (4) denominator is non-positive.,
+EAW-TRN-CALC-017,,Error,Percentage-default bridge method has zero envelope area.,
+EAW-TRN-CALC-018,,Information,Zone default-bridge allocation is reporting-only.,
+EAW-TSTORE-001,Thermal storage,Error,Prepared project validation contains errors.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-002,Thermal storage,Error,Ventilation building category differs from the prepared project.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-003,Thermal storage,Error,Duplicate transmission result exists for one zone.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-004,Thermal storage,Error,Duplicate ventilation result exists for one zone.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-005,Thermal storage,Error,A project zone is missing a transmission or ventilation result.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-006,Thermal storage,Error,"Explicit effective heat capacity is absent, non-finite, or non-positive.",B8110ThermalStorageCalculator.cs
+EAW-TSTORE-007,Thermal storage,Error,The monthly heating denominator LT+LV is non-positive.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-008,Thermal storage,Error,The monthly cooling denominator LT+LV is non-positive.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-009,Thermal storage,Error,Transmission zone conductances do not close to the building result.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-010,Thermal storage,Error,Ventilation zone vectors do not close to the building result.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-011,Thermal storage,Error,The aggregate monthly heating denominator LT+LV is non-positive.,B8110ThermalStorageCalculator.cs
+EAW-TSTORE-012,Thermal storage,Error,The aggregate monthly cooling denominator LT+LV is non-positive.,B8110ThermalStorageCalculator.cs
+EAW-VENT-001,Ventilation,Error,Ventilation definition identifier is required.,AirAndVentilationValidationRules.cs
+EAW-VENT-002,Ventilation,Error,Duplicate ventilation definition identifier '{id}'.,AirAndVentilationValidationRules.cs
+EAW-VENT-003,Ventilation,Error,Ventilation definition '{id}' hygienic air-change rate must be positive.,AirAndVentilationValidationRules.cs
+EAW-VENT-004,Ventilation,Error,Natural ventilation definition '{id}' must not specify mechanical airflow.,AirAndVentilationValidationRules.cs
+EAW-VENT-005,Ventilation,Error,Natural ventilation definition '{id}' must not specify heat-recovery efficiency.,AirAndVentilationValidationRules.cs
+EAW-VENT-006,Ventilation,Error,Natural ventilation definition '{id}' cannot provide a mechanical summer bypass.,AirAndVentilationValidationRules.cs
+EAW-VENT-007,Ventilation,Error,Mechanical or mixed ventilation definition '{id}' requires positive mechanical airflow.,AirAndVentilationValidationRules.cs
+EAW-VENT-008,Ventilation,Error,Ventilation definition '{id}' heat-recovery efficiency must be within 0..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-009,Ventilation,Warning,Ventilation definition '{id}' declares a summer bypass but no heat-recovery efficiency.,AirAndVentilationValidationRules.cs
+EAW-VENT-010,Ventilation,Error,A zone has no ventilation definition.,manual/orchestrated
+EAW-VENT-011,Ventilation,Error,A zone is assigned to overlapping ventilation definitions.,manual/orchestrated
+EAW-VENT-012,Ventilation,Warning,Ventilation definition '{id}' provides night ventilation but none of its assigned zones is marked as cooled.,AirAndVentilationValidationRules.cs
+EAW-VENT-013,VentilationInput,Error,Mechanical ventilated volume fraction is outside 0..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-014,VentilationInput,Error,Heat-recovery duct correction factor is outside 0..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-015,VentilationInput,Error,Heating ground heat-exchanger efficiency is outside 0..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-016,VentilationInput,Error,Cooling ground heat-exchanger efficiency is outside -1..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-017,VentilationInput,Error,Moisture recovery efficiency is outside 0..1.,AirAndVentilationValidationRules.cs
+EAW-VENT-018,VentilationInput,Error,Natural ventilation specifies moisture recovery.,AirAndVentilationValidationRules.cs
+EAW-VENT-019,VentilationInput,Error,Natural ventilation has non-zero mechanical volume fraction.,AirAndVentilationValidationRules.cs
+EAW-VENT-020,VentilationInput,Error,Mechanical mode does not cover the full effective air volume.,AirAndVentilationValidationRules.cs
+EAW-VENT-021,VentilationInput,Error,Mixed mode volume fraction is not strictly between zero and one.,AirAndVentilationValidationRules.cs
+EAW-VENT-022,VentilationInput,Error,Moisture recovery or EWT is specified without temperature recovery.,AirAndVentilationValidationRules.cs
+EAW-VNT-CALC-001,VentilationCalculation,Error,Prepared project contains validation errors.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-002,VentilationCalculation,Error,Air volumetric heat capacity is invalid.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-003,VentilationCalculation,Error,Duplicate ventilation zone assignment reached calculation.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-004,VentilationCalculation,Error,Duplicate airtightness zone assignment reached calculation.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-005,VentilationCalculation,Error,Geometry result is missing a zone.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-006,VentilationCalculation,Error,Zone has no ventilation definition.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-007,VentilationCalculation,Error,Zone has no airtightness definition.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-008,VentilationCalculation,Error,Usage profile cannot be resolved.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-009,VentilationCalculation,Error,Total-system temperature efficiency is invalid.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-010,VentilationCalculation,Error,Residential effective airflow is negative.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-011,VentilationCalculation,Error/Warning,Residential mechanical airflow is insufficient.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-012,VentilationCalculation,Error,Non-residential RLT transfer is missing.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-013,VentilationCalculation,Error,RLT transfer contains negative air-change rates.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-014,VentilationCalculation,Error,RLT transfer identity/source is missing.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-CALC-015,VentilationCalculation,Error,Duplicate RLT transfer exists.,B8110VentilationConductanceCalculator.cs
+EAW-VNT-DUCT-001,VentilationDuctCalculation,Error,Duct ID is missing.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-002,VentilationDuctCalculation,Error,Duct length is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-003,VentilationDuctCalculation,Error,Insulation conductivity is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-004,VentilationDuctCalculation,Error,Round duct dimensions are invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-005,VentilationDuctCalculation,Error,Rectangular duct dimensions are invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-006,VentilationDuctCalculation,Error,Duct resistance is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-007,VentilationDuctCalculation,Error,Effective air volume is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-008,VentilationDuctCalculation,Error,Mechanical air-change rate is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-009,VentilationDuctCalculation,Error,Supply denominator air-change rate is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-010,VentilationDuctCalculation,Error,Heat-recovery efficiency is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-011,VentilationDuctCalculation,Error,Temperature input is not finite.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-012,VentilationDuctCalculation,Error,Indoor and outdoor temperatures are equal.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-013,VentilationDuctCalculation,Error,Detailed external correction factor is implausible.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-VNT-DUCT-014,VentilationDuctCalculation,Error,Air volumetric heat capacity is invalid.,B8110HeatRecoveryDuctCorrectionCalculator.cs
+EAW-WIN-001,Transparent envelope,Error,Transparent element '{id}' name is required.,EnvelopeValidationRules.cs
+EAW-WIN-002,Transparent envelope,Error,Transparent element '{id}' gross area must be positive.,EnvelopeValidationRules.cs
+EAW-WIN-003,Transparent envelope,Error,Transparent element '{id}' effective glazing fraction must be within 0..1.,EnvelopeValidationRules.cs
+EAW-WIN-004,Transparent envelope,Error,Transparent element '{id}' effective glazing fraction must be greater than zero.,EnvelopeValidationRules.cs
+EAW-WIN-005,Transparent envelope,Error,Transparent element '{id}' U-value must be positive.,EnvelopeValidationRules.cs
+EAW-WIN-006,Transparent envelope,Error,Transparent element '{id}' g-value must be within 0..1.,EnvelopeValidationRules.cs
+EAW-WIN-007,Transparent envelope,Warning,Transparent element '{id}' has zero solar transmittance; verify whether it should instead be modeled as opaque.,EnvelopeValidationRules.cs
+EAW-WIN-008,Transparent envelope,Error,Transparent element '{id}' cannot use the ground boundary type.,EnvelopeValidationRules.cs
+EAW-XFER-001,External transfers,Error,External balance-transfer collection is required.,ExternalTransferValidationRules.cs
+EAW-XFER-002,External transfers,Error,External balance transfers contain duplicate entries for zone '{zoneId}'.,ExternalTransferValidationRules.cs
+EAW-XFER-003,External transfers,Error,External balance transfer for zone '{zoneId}' requires a source identifier.,ExternalTransferValidationRules.cs
+EAW-XFER-004,External transfers,Error,External balance transfer '{property}' for zone '{zoneId}' must be non-negative in month {i + 1}.,ExternalTransferValidationRules.cs
+EAW-ZONE-001,Zones,Error,At least one use zone is required.,LocationAndZoneValidationRules.cs
+EAW-ZONE-002,Zones,Error,Zone identifier is required.,LocationAndZoneValidationRules.cs
+EAW-ZONE-003,Zones,Error,Duplicate zone identifier '{id}'.,LocationAndZoneValidationRules.cs
+EAW-ZONE-004,Zones,Error,Zone '{id}' name is required.,LocationAndZoneValidationRules.cs
+EAW-ZONE-005,Zones,Error,Zone '{id}' usage profile identifier is required.,LocationAndZoneValidationRules.cs
+EAW-ZONE-006,Zones,Error,Zone '{id}' floor area must be positive.,LocationAndZoneValidationRules.cs
+EAW-ZONE-007,Zones,Error,Zone '{id}' volume must be positive.,LocationAndZoneValidationRules.cs
+EAW-ZONE-008,Zones,Error,"Zone '{id}' must be heated, cooled, or both.",LocationAndZoneValidationRules.cs
+EAW-ZONE-009,Zones,Error,Zone '{id}' requires a positive explicit heat capacity.,LocationAndZoneValidationRules.cs
+EAW-ZONE-010,Zones,Error,Object '{objectId}' references unknown zone '{zoneId}'.,ProjectValidationContext.cs
+EAW-ZONE-011,Zones,Warning,Zone '{id}' supplies explicit heat capacity although its mass class is '{z.ConstructionMassClass}'; the later solver must ignore the explicit value.,LocationAndZoneValidationRules.cs
+EAW-ZONE-020,Zones,Error,Definition '{objectId}' must reference at least one zone.,AirAndVentilationValidationRules.cs
+EAW-ZONE-021,Zones,Error,Definition '{objectId}' repeats zone '{zone.Value}'.,AirAndVentilationValidationRules.cs
+EAW-ENV-017,Envelope,Error,Opaque-element heating U·f cap must be positive when supplied.,EnvelopeValidationRules.cs
+EAW-ENV-018,Envelope,Error,Opaque-element cooling U·f cap must be positive when supplied.,EnvelopeValidationRules.cs
+EAW-GH-SYS-436,Systems,Information,"Zone retains useful heating need while Heating is explicitly NOT_INSTALLED; H 5056 system materialization is intentionally skipped.",Phase43ComponentRuntime.cs
+EAW-GH-CALC-006,Calculation,Information,"Zone retains useful heating need while Heating is explicitly NOT_INSTALLED; no H 5056 delivered-system definition is required.",Phase44ComponentRuntime.cs
+EAW-STAGEC-AT-HEATING-110,StageC,Information,"AT2025 zone has no installed heating system; useful heating-need balance remains active and H 5056 is not materialized.",StageCAt2025AuthoringRuntime.cs

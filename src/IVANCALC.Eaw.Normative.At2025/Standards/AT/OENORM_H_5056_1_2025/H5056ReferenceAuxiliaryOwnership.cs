@@ -1,0 +1,46 @@
+namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+/// <summary>Conditional reference-only equipment ownership. OIB RL6 §8.1 and §8.2.3–5
+/// prescribe a central combined plant, indirect store, gas/solid burner fan and pellet blower.
+/// The district charging loop is a single-pump topology candidate, not an OIB pump-count rule.
+/// Component age is inherited only from the same-technology actual fixture in this scope.</summary>
+public static class H5056ReferenceAuxiliaryOwnership
+{
+    public static bool IsPellet(H5056HeatingDhwPreset p) => p is H5056HeatingDhwPreset.EfhPelletLowTemperature70_55 or H5056HeatingDhwPreset.MfhPelletCondensing70_55;
+    public static bool IsDistrict(H5056HeatingDhwPreset p) => p is H5056HeatingDhwPreset.EfhDistrictHeating70_55 or H5056HeatingDhwPreset.MfhDistrictHeating or H5056HeatingDhwPreset.NwgDistrictHeating60_35;
+    public static bool IsGas(H5056HeatingDhwPreset p) => p is H5056HeatingDhwPreset.EfhGasCombination70_55 or H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999;
+    public static bool IsEfh(H5056HeatingDhwPreset p) => p is H5056HeatingDhwPreset.EfhGasCombination70_55 or H5056HeatingDhwPreset.EfhDistrictHeating70_55 or H5056HeatingDhwPreset.EfhPelletLowTemperature70_55;
+    public static bool Supports(H5056HeatingDhwPreset p) => IsPellet(p) || IsDistrict(p) || IsGas(p);
+    public static bool CanMaterializeFrom(H5056HeatingDhwPreset actual,H5056HeatingDhwPreset reference) => Supports(reference) &&
+        (actual==reference || (actual==H5056HeatingDhwPreset.MfhGasCombinationPost1994 && reference==H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) ||
+        (actual is H5056HeatingDhwPreset.MfhDistrictHeatingTertiary or H5056HeatingDhwPreset.MfhDistrictHeatingTertiaryTwoPipe && reference==H5056HeatingDhwPreset.MfhDistrictHeating));
+    internal static void RequireDefinition(H5056HeatingDhwDefinition d, double? annexDUnits, bool mixedPellet=false)
+    {
+        var efh=IsEfh(d.Preset);
+        if (!Supports(d.Preset) || d.ActualAuxiliaryPreset is not {} actual || (mixedPellet ? actual!=H5056HeatingDhwPreset.EfhWorstCase || d.Preset!=H5056HeatingDhwPreset.EfhPelletLowTemperature70_55 : !CanMaterializeFrom(actual,d.Preset)) || annexDUnits.HasValue || !d.SourceId.StartsWith("REF6E:STORED_REFERENCE:",StringComparison.Ordinal) ||
+            d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.StorageTopology.Count!=0 ||
+            d.DhwTopology is not { GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator, LossInput:{SystemUnitCount:1,StorageType:H5056DhwStorageType.IndirectPost1994,StorageLocation:H5056PipeLocation.Unconditioned,StorageConnectionsInsulated:true} } ||
+            d.DhwTopology.LossInput.SingleFamilyHouse!=efh || d.DhwTopology.LossInput.LocalStorageUnitCount.HasValue ||
+            d.Overrides is not { NominalHeatingPowerKilowatts:>0,NominalDhwPowerKilowatts:>0 } ||
+            d.Overrides.HeatingFlowTemperatureCelsius!=(efh?55:60) || d.Overrides.HeatingReturnTemperatureCelsius!=(efh?45:35) ||
+            d.HeatingEmissionAuthoring?.EmitterType!=H5056EmitterType.RadiatorOrIndividualHeater || d.HeatingDistributionAuthoring is null ||
+            d.UseOibReferenceBoilerCoefficients!=!IsDistrict(d.Preset) || (d.HeatingStorageAuthoring is not null)!=IsPellet(d.Preset))
+            throw new InvalidOperationException("REF6E requires an explicit central single-zone stored reference definition.");
+    }
+    public static H5056AuxiliaryEnergyInput Resolve(H5056HeatingDhwPreset p, bool circulation, H5056AuxiliaryComponentAge age, bool historicalEq236=false, bool districtDesignRuntime=false, bool districtSeparateExchangerPump=false, H5056DistrictDhwPumpTopology referenceTopology=H5056DistrictDhwPumpTopology.None, double? referenceHeatingRatingKw=null)
+    {
+        if (!Supports(p) || !Enum.IsDefined(age) || historicalEq236 && !IsPellet(p) || (districtDesignRuntime || districtSeparateExchangerPump) && !IsDistrict(p) || districtDesignRuntime && districtSeparateExchangerPump) throw new ArgumentException("Unsupported REF6E auxiliary topology.");
+        var pellet=IsPellet(p); var district=IsDistrict(p);
+        if ((referenceTopology!=H5056DistrictDhwPumpTopology.None)!=referenceHeatingRatingKw.HasValue || (referenceHeatingRatingKw is double rating && (!district || !double.IsFinite(rating) || rating<=0 || districtDesignRuntime || districtSeparateExchangerPump || historicalEq236)))
+            throw new ArgumentException("REF6F isolated independent heating exchanger rating and topology required.");
+        var charging=referenceTopology==H5056DistrictDhwPumpTopology.None?(Storage:true,Exchanger:districtSeparateExchangerPump):H5056DistrictReferenceHydraulics.ResolveChargingTopology(referenceTopology);
+        return new H5056AuxiliaryEnergyInput(1,true,false,pellet,circulation,charging.Storage,charging.Exchanger,false,
+            district?H5056AuxiliaryBurnerFanType.None:pellet?H5056AuxiliaryBurnerFanType.SolidFuel:H5056AuxiliaryBurnerFanType.GasOrOil,
+            pellet?H5056AuxiliaryBiomassFeedType.Blower:H5056AuxiliaryBiomassFeedType.None,age,false,
+            "")
+            {SharedBlower=pellet&&!historicalEq236,HistoricalEq236=historicalEq236,DistrictDesignRuntime=districtDesignRuntime,DistrictHeatingExchangerRatingKw=referenceHeatingRatingKw,
+             Source=referenceTopology==H5056DistrictDhwPumpTopology.None ? "REF6E OIB central reference: explicit hydronic, indirect-storage charge, circulation and buffer topology; district charging loop candidate; auxiliary age inherited from actual; " +
+                (district?(districtSeparateExchangerPump?"separate exchanger pump witness; ":districtDesignRuntime?"design heating rating hydronic timebase witness; ":"integrated single charging loop; "):"") +
+                (pellet?(historicalEq236?"historical 2024 Eq172 nominal-DHW binding + literal split (not 2025 authority)":"one shared blower Eq253, heating ledger owner; no duplicate Eq236") : "no biomass feed") : $"REF6F Eq80 independent PH,WT candidate={referenceHeatingRatingKw:R} kW; DHW charge topology={referenceTopology}; source admission HOLD"};
+    }
+}

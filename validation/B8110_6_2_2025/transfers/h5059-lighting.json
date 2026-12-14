@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "B8110-6-2-H5059-lighting-2025",
+  "records": [
+    {
+      "id": "H5059_LIGHTING_NWG_V1",
+      "label": "NWG variant 1",
+      "source": "ÖNORM H 5059-1:2025-10, Table 7 benchmark/default for office",
+      "conditionedGrossFloorAreaSquareMetres": 3033.8676,
+      "annualSpecificLightingEnergyKWhPerM2A": 25.76,
+      "annualLightingEnergyKWh": 78152.429376,
+      "monthlyUsageDays": [
+        23,
+        20,
+        23,
+        22,
+        23,
+        22,
+        23,
+        23,
+        22,
+        23,
+        22,
+        23
+      ],
+      "annualUsageDays": 269,
+      "monthlyLightingHeatGainsCoolingCaseKWh": [
+        6682.177976386617,
+        5810.589544684015,
+        6682.177976386617,
+        6391.648499152417,
+        6682.177976386617,
+        6391.648499152417,
+        6682.177976386617,
+        6682.177976386617,
+        6391.648499152417,
+        6682.177976386617,
+        6391.648499152417,
+        6682.177976386617
+      ],
+      "distributionRule": "BelEB * BGF * dNutz,month / dNutz,year",
+      "independenceStatement": "Computed from H 5059 inputs only; B 8110-6-2 heating/cooling oracle values are not read."
+    },
+    {
+      "id": "H5059_LIGHTING_NWG_V2",
+      "label": "NWG variant 2",
+      "source": "ÖNORM H 5059-2:2025-10, 4.2.2 + H 5059-1 equations (1)-(2)",
+      "conditionedGrossFloorAreaSquareMetres": 3033.8676,
+      "annualSpecificLightingEnergyKWhPerM2A": 12.48683101851852,
+      "annualLightingEnergyKWh": 37883.39205375834,
+      "monthlyUsageDays": [
+        23,
+        20,
+        23,
+        22,
+        23,
+        22,
+        23,
+        23,
+        22,
+        23,
+        22,
+        23
+      ],
+      "annualUsageDays": 269,
+      "monthlyLightingHeatGainsCoolingCaseKWh": [
+        3239.100435823204,
+        2816.609074628873,
+        3239.100435823204,
+        3098.26998209176,
+        3239.100435823204,
+        3098.26998209176,
+        3239.100435823204,
+        3239.100435823204,
+        3098.26998209176,
+        3239.100435823204,
+        3098.26998209176,
+        3239.100435823204
+      ],
+      "distributionRule": "BelEB * BGF * dNutz,month / dNutz,year",
+      "independenceStatement": "Computed from H 5059 inputs only; B 8110-6-2 heating/cooling oracle values are not read.",
+      "calculationInputs": {
+        "maintainedIlluminanceLux": 380.0,
+        "lampEfficacyLumensPerWatt": 90.0,
+        "luminaireEfficiency": 0.6,
+        "correctionFactorFC": 0.85,
+        "occupancyFactorFO": 0.95,
+        "daylightFactorFD": 0.67,
+        "dayLightingHours": 2250.0,
+        "nightLightingHours": 250.0,
+        "emergencyLightingKWhPerM2A": 1.0,
+        "controlParasiticKWhPerM2A": 1.5
+      },
+      "publishedH5059_2MonthlyRoundedKWh": [
+        3239.1,
+        2816.6,
+        3239.1,
+        3098.3,
+        3239.1,
+        3098.3,
+        3239.1,
+        3239.1,
+        3098.3,
+        3239.1,
+        3098.3,
+        3239.1
+      ],
+      "publishedH5059_2AnnualRoundedKWh": 37883.4
+    }
+  ]
+}

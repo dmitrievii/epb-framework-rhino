@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>IVANCALC.Eaw.InternalGainRunner</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Serialization\IVANCALC.Eaw.Serialization.csproj" />
+  </ItemGroup>
+</Project>

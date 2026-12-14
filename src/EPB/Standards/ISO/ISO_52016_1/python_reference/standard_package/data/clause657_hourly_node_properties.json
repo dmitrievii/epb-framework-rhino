@@ -1,0 +1,67 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.7",
+  "title": "Type of construction dependent properties of the nodes",
+  "package_version": "v0.29_hourly_node_properties_clause_6_5_7",
+  "scope": "Selected node-count, node-conductance, and node-heat-capacity helper equations for opaque, ground-coupled, and transparent elements. This is not a full hourly solver.",
+  "implemented_audit_ids": [
+    "ISO52016_EQ_43",
+    "ISO52016_EQ_44",
+    "ISO52016_EQ_45",
+    "ISO52016_EQ_46",
+    "ISO52016_EQ_47A",
+    "ISO52016_EQ_47B",
+    "ISO52016_EQ_48",
+    "ISO52016_EQ_49",
+    "ISO52016_EQ_50A",
+    "ISO52016_EQ_50B",
+    "ISO52016_EQ_50C",
+    "ISO52016_EQ_50D",
+    "ISO52016_EQ_50E",
+    "ISO52016_EQ_50F",
+    "ISO52016_EQ_51",
+    "ISO52016_EQ_52",
+    "ISO52016_TBL_A_13",
+    "ISO52016_TBL_A_14",
+    "ISO52016_TBL_A_15",
+    "ISO52016_TBL_B_13",
+    "ISO52016_TBL_B_14",
+    "ISO52016_TBL_B_15"
+  ],
+  "equations": {
+    "43": "Opaque element node conductances from thermal resistance.",
+    "44_to_47b": "Opaque element node heat capacity distribution for mass distribution classes I, E, IE, D, and M.",
+    "48": "Ground-coupled element node conductances from effective and fixed-ground resistances.",
+    "49": "Virtual-ground layer combined conductance.",
+    "50a_to_50f": "Ground-coupled element node heat capacity distribution including fixed-ground and virtual-ground nodes.",
+    "51": "Transparent/door/curtain-wall node conductance from thermal resistance.",
+    "52": "Transparent/door/curtain-wall node heat capacities set to zero."
+  },
+  "tables": {
+    "A.13": "Normative template for distribution-of-mass classes of opaque and ground floor elements.",
+    "A.14": "Normative template for specific areal heat-capacity classes of opaque and ground floor elements.",
+    "A.15": "Normative template for solar absorption coefficient categories of external opaque surfaces.",
+    "B.13": "Informative default distribution-of-mass class descriptions.",
+    "B.14": {
+      "very_light": 50000,
+      "light": 75000,
+      "medium": 110000,
+      "heavy": 175000,
+      "very_heavy": 250000,
+      "unit": "J/(m2.K)"
+    },
+    "B.15": {
+      "category_1_light_colour": 0.3,
+      "category_2_intermediate_colour": 0.6,
+      "category_3_dark_colour": 0.9,
+      "informative_default_category_when_no_differentiation": "category_2_intermediate_colour"
+    }
+  },
+  "limitations": [
+    "Surface heat-transfer coefficients are not derived here; ISO 13789 route remains external.",
+    "Thermal resistance and ground properties must be supplied explicitly or by future upstream modules.",
+    "Construction class and areal heat-capacity class are not inferred from material layers.",
+    "No automatic full hourly matrix assembly is performed in this version."
+  ]
+}

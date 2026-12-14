@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivancalc.local/schemas/b8110-6-2-validation-fixture.schema.json",
+  "title": "ÖNORM B 8110-6-2:2025 validation fixture",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "standard",
+    "caseId",
+    "section",
+    "buildingCategory",
+    "variant",
+    "sourceTables",
+    "roundingContract",
+    "comparisonContract",
+    "inputContract",
+    "expected"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "standard": {
+      "const": "ÖNORM B 8110-6-2:2025-10"
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "section": {
+      "type": "string",
+      "minLength": 1
+    },
+    "buildingCategory": {
+      "enum": [
+        "SingleFamilyHouse",
+        "MultiFamilyHouse",
+        "NonResidentialBuilding"
+      ]
+    },
+    "variant": {
+      "type": "string"
+    },
+    "sourceTables": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 21
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "roundingContract": {
+      "type": "object",
+      "required": [
+        "monthlyDecimals",
+        "annualSpecificDecimals",
+        "annualIsRoundedAfterUnroundedMonthlySummation"
+      ],
+      "properties": {
+        "monthlyDecimals": {
+          "const": 2
+        },
+        "annualSpecificDecimals": {
+          "const": 2
+        },
+        "annualIsRoundedAfterUnroundedMonthlySummation": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "comparisonContract": {
+      "type": "object",
+      "required": [
+        "monthlyDisplayToleranceKWh",
+        "annualSpecificDisplayTolerance",
+        "comparisonMode"
+      ],
+      "properties": {
+        "monthlyDisplayToleranceKWh": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "annualSpecificDisplayTolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "comparisonMode": {
+          "const": "DisplayedRoundingInterval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputContract": {
+      "type": "object"
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "heatingCases"
+      ],
+      "properties": {
+        "heatingCases": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": [
+              "caseNumber",
+              "scenarioId",
+              "climateBasis",
+              "referenceEquipment",
+              "includesRecoverableDhwLosses",
+              "monthlyHeatingDemandKWh",
+              "annualSpecificHeatingDemandKWhPerM2A"
+            ],
+            "properties": {
+              "caseNumber": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "scenarioId": {
+                "type": "string"
+              },
+              "climateBasis": {
+                "enum": [
+                  "Reference",
+                  "Site"
+                ]
+              },
+              "referenceEquipment": {
+                "type": "boolean"
+              },
+              "includesRecoverableDhwLosses": {
+                "type": "boolean"
+              },
+              "monthlyHeatingDemandKWh": {
+                "$ref": "#/$defs/monthly"
+              },
+              "annualSpecificHeatingDemandKWhPerM2A": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "coolingDemand": {
+          "type": "object",
+          "required": [
+            "climateBasis",
+            "monthlyCoolingDemandKWh",
+            "annualSpecificCoolingDemandKWhPerM2A"
+          ],
+          "properties": {
+            "climateBasis": {
+              "const": "Reference"
+            },
+            "monthlyCoolingDemandKWh": {
+              "$ref": "#/$defs/monthly"
+            },
+            "annualSpecificCoolingDemandKWhPerM2A": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "externalCoolingDemand": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "climateBasis",
+              "monthlyExternalCoolingDemandKWh",
+              "annualSpecificExternalCoolingDemandKWhPerM3A"
+            ],
+            "properties": {
+              "climateBasis": {
+                "enum": [
+                  "Reference",
+                  "Site"
+                ]
+              },
+              "monthlyExternalCoolingDemandKWh": {
+                "$ref": "#/$defs/monthly"
+              },
+              "annualSpecificExternalCoolingDemandKWhPerM3A": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "monthly": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    }
+  }
+}

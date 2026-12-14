@@ -1,0 +1,236 @@
+[
+  {
+    "file": "heating.physical.zip",
+    "status": "PASS",
+    "native_e3_projection_checked": true,
+    "reporting_hours": 8760,
+    "initialization_hours": 744,
+    "months": 12,
+    "physical_purchased_kwh": 288.2908816330705,
+    "unconverted_kwh": 0,
+    "annual_reference_primary_kwh": 412.25596073529084,
+    "annual_reference_co2_kg": 21.333525240847216,
+    "monthly_physical": [
+      {
+        "purchasedKwh": 62.807817094244875,
+        "roomHeatingKwh": 251.2312683769795,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-01",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 40.06205266329547,
+        "roomHeatingKwh": 160.24821065318187,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-02",
+        "hours": 672
+      },
+      {
+        "purchasedKwh": 16.605319420386493,
+        "roomHeatingKwh": 66.42127768154597,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-03",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 1.0039941798724596,
+        "roomHeatingKwh": 4.015976719489839,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-04",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 0.0,
+        "roomHeatingKwh": 0.0,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-05",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 0.0,
+        "roomHeatingKwh": 0.0,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-06",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 0.0,
+        "roomHeatingKwh": 0.0,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-07",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 0.0924976220663226,
+        "roomHeatingKwh": 0.3699904882652904,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-08",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 7.318039089990902,
+        "roomHeatingKwh": 29.272156359963606,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-09",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 34.862030253802544,
+        "roomHeatingKwh": 139.44812101521018,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-10",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 56.128363583601185,
+        "roomHeatingKwh": 224.51345433440474,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-11",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 69.41076772581054,
+        "roomHeatingKwh": 277.6430709032422,
+        "roomCoolingKwh": 0.0,
+        "period": "2025-12",
+        "hours": 744
+      }
+    ],
+    "accepted_evidence_fingerprint": "6d310beb3f6dbc9355a27058482497cc4f1e1ab48a9d53110fabff73e1c1bc3a"
+  },
+  {
+    "file": "e2-steam.physical.zip",
+    "status": "PASS",
+    "native_e3_projection_checked": true,
+    "reporting_hours": 8760,
+    "initialization_hours": 744,
+    "months": 12,
+    "physical_purchased_kwh": 2727.8269573547004,
+    "unconverted_kwh": 0,
+    "annual_reference_primary_kwh": 3900.7925490172215,
+    "annual_reference_co2_kg": 201.8591948442478,
+    "monthly_physical": [
+      {
+        "purchasedKwh": 229.76785420192058,
+        "roomHeatingKwh": 260.45030449392596,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-01",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 209.31062875109714,
+        "roomHeatingKwh": 242.35892968873344,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 10.960896328919242,
+        "ahuAuxiliaryElectricityKwh": 3.3599999999999506,
+        "humidificationElectricityKwh": 134.40000000000092,
+        "period": "2025-02",
+        "hours": 672
+      },
+      {
+        "purchasedKwh": 233.84051603346435,
+        "roomHeatingKwh": 276.74095182010154,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-03",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 223.43995673636545,
+        "roomHeatingKwh": 256.38455696440656,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 11.743817495270585,
+        "ahuAuxiliaryElectricityKwh": 3.5999999999999455,
+        "humidificationElectricityKwh": 144.00000000000037,
+        "period": "2025-04",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 231.27009404431328,
+        "roomHeatingKwh": 266.4592638634977,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-05",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 225.54949278613034,
+        "roomHeatingKwh": 264.82270116346655,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 11.743817495270585,
+        "ahuAuxiliaryElectricityKwh": 3.5999999999999455,
+        "humidificationElectricityKwh": 144.00000000000037,
+        "period": "2025-06",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 230.29493535629933,
+        "roomHeatingKwh": 262.5586291114416,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-07",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 233.01339925745734,
+        "roomHeatingKwh": 273.43248471607467,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-08",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 224.12295024956396,
+        "roomHeatingKwh": 259.11653101719963,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 11.743817495270585,
+        "ahuAuxiliaryElectricityKwh": 3.5999999999999455,
+        "humidificationElectricityKwh": 144.00000000000037,
+        "period": "2025-09",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 229.9366571481829,
+        "roomHeatingKwh": 261.1255162789756,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-10",
+        "hours": 744
+      },
+      {
+        "purchasedKwh": 226.19993602641344,
+        "roomHeatingKwh": 267.4244741246,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 11.743817495270585,
+        "ahuAuxiliaryElectricityKwh": 3.5999999999999455,
+        "humidificationElectricityKwh": 144.00000000000037,
+        "period": "2025-11",
+        "hours": 720
+      },
+      {
+        "purchasedKwh": 231.08053676339844,
+        "roomHeatingKwh": 265.70103473983784,
+        "roomCoolingKwh": 0.0,
+        "fanElectricityKwh": 12.135278078446257,
+        "ahuAuxiliaryElectricityKwh": 3.719999999999943,
+        "humidificationElectricityKwh": 148.8000000000001,
+        "period": "2025-12",
+        "hours": 744
+      }
+    ],
+    "accepted_evidence_fingerprint": "63a1b3bcd1d3c18fa2c83ad63aac3e1c8852c8c667d8f8bae844010e1dc4e6a2"
+  }
+]

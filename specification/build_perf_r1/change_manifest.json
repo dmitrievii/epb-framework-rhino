@@ -1,0 +1,79 @@
+{
+  "stage": "WP23_BUILD_PERF_R1",
+  "status": "STATIC_ONLY_WINDOWS_PENDING",
+  "parent": "WP23_R7F4_HF3_MANUAL_BOUNDARY_FULL_SOURCE.zip",
+  "parentZipSha256": "fc7f992e1fa370f2fa4473cb96bd04165b2eca04d973a67e132cb9e5470df2c0",
+  "changedFiles": [
+    {
+      "path": "Directory.Build.props",
+      "parentSha256": "e7f412314d601a682b176148a62aa39276ecec3e8fce16c71acf732c4709811b",
+      "candidateSha256": "7a908ca4f96edc2de53fd5394322e1d66a0a13e01cf6ada62e54b99cf0853eca"
+    },
+    {
+      "path": "WP23_BUILD_PERF_R1_REPORT.md",
+      "parentSha256": null,
+      "candidateSha256": "59d52b1708eb75c8193636937c3df50ae9d24b90600f98b8aeb6438d3732b85e"
+    },
+    {
+      "path": "benchmark_build.bat",
+      "parentSha256": null,
+      "candidateSha256": "b8bca0bbd62517cc8cf65a8392d58c593138a1049e93a678197736cb4aea4f23"
+    },
+    {
+      "path": "build.bat",
+      "parentSha256": "4ba1994993562fd49709767d73ee2a7a6164cba4f51129c25c1c36408c2c224c",
+      "candidateSha256": "87018d88b1b776ade8012ed4d480eab09def639592d08b3735698eaac0b050fd"
+    },
+    {
+      "path": "build_fast.bat",
+      "parentSha256": null,
+      "candidateSha256": "dfe7a4f9af255a0036a32ceda2f3bbd28b9ce7a1c54d715a6fe6586a180bfefe"
+    },
+    {
+      "path": "build_qualification.bat",
+      "parentSha256": null,
+      "candidateSha256": "17af80445eb3057f89ccc850e972db54e56e6d8d39d97292308f5d7f29cf5b02"
+    },
+    {
+      "path": "scripts/BENCHMARK_BUILD_PERF.ps1",
+      "parentSha256": null,
+      "candidateSha256": "580d1459449b02458ba043c38934b5160c417c94319dcff9c7586d7cc1624d64"
+    },
+    {
+      "path": "scripts/BUILD_PERF.ps1",
+      "parentSha256": null,
+      "candidateSha256": "4bf848243afc3a41e3382a1be113e4eabdfb263043433017bcd00d6889af8a34"
+    },
+    {
+      "path": "scripts/CHECK_WP23_BUILD_PERF_R1.py",
+      "parentSha256": null,
+      "candidateSha256": "9a6f061354dbcb998b2ac003fe919d912e0740b437ce825f5a136a1211736d61"
+    },
+    {
+      "path": "scripts/INSTALL_GHA.bat",
+      "parentSha256": "8f05dca7a908698e783b9feb5280f9d2e770a42bbea6fecf31760cd6e4379e40",
+      "candidateSha256": "7b4215268c6651483f5cd88016eb74a16d510ded724c8518e8de8e4b6e2385a0"
+    },
+    {
+      "path": "scripts/VERIFY_DISTRIBUTION_SHA256.ps1",
+      "parentSha256": null,
+      "candidateSha256": "142f219d0c46db97e39bb97a409d7f8670e071b8fa78d6deca2b45f55f1371da"
+    },
+    {
+      "path": "specification/build_perf_r1/static_checks.log",
+      "parentSha256": null,
+      "candidateSha256": "1c266c5bc56ce356d5d1a832a9dfc6a882e4d0a1064e26382df2e952642b3df5"
+    },
+    {
+      "path": "tools/IVANCALC.Eaw.BuildPerfGate/BuildPerfGate.csproj",
+      "parentSha256": null,
+      "candidateSha256": "0cac0e8649a8eb1c8b66497c0f50d3013533882bb7983afabdb4729deac903f4"
+    },
+    {
+      "path": "tools/IVANCALC.Eaw.BuildPerfGate/Program.cs",
+      "parentSha256": null,
+      "candidateSha256": "96a0a174c75806caa7f122ce3c2595bc4e2440de1508583a2ba90e1f362c8224"
+    }
+  ],
+  "removedFiles": []
+}

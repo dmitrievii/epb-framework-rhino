@@ -1,0 +1,5245 @@
+{
+  "coverage": {
+    "total_equation_rows": 154,
+    "implemented_equation_rows": 153,
+    "not_implemented_equation_rows": 1,
+    "implemented_ids": [
+      "ANNEX_J_TABLE_J4_ARITHMETIC",
+      "ANNEX_J_TABLE_J5_ARITHMETIC",
+      "EQ_1",
+      "EQ_10",
+      "EQ_11",
+      "EQ_12",
+      "EQ_13",
+      "EQ_14",
+      "EQ_15",
+      "EQ_16",
+      "EQ_17",
+      "EQ_18",
+      "EQ_19",
+      "EQ_2",
+      "EQ_20",
+      "EQ_21",
+      "EQ_22",
+      "EQ_23",
+      "EQ_24",
+      "EQ_25",
+      "EQ_26",
+      "EQ_27",
+      "EQ_28",
+      "EQ_29",
+      "EQ_3",
+      "EQ_30",
+      "EQ_31",
+      "EQ_32",
+      "EQ_33",
+      "EQ_34",
+      "EQ_35",
+      "EQ_36",
+      "EQ_37",
+      "EQ_38",
+      "EQ_39",
+      "EQ_4",
+      "EQ_40",
+      "EQ_41",
+      "EQ_42",
+      "EQ_43",
+      "EQ_44",
+      "EQ_45",
+      "EQ_46",
+      "EQ_47",
+      "EQ_48",
+      "EQ_49",
+      "EQ_5",
+      "EQ_50",
+      "EQ_51",
+      "EQ_52",
+      "EQ_53",
+      "EQ_54",
+      "EQ_55",
+      "EQ_56",
+      "EQ_57",
+      "EQ_58",
+      "EQ_59",
+      "EQ_6",
+      "EQ_60",
+      "EQ_61",
+      "EQ_62",
+      "EQ_63",
+      "EQ_64",
+      "EQ_65",
+      "EQ_66",
+      "EQ_67",
+      "EQ_68",
+      "EQ_69",
+      "EQ_7",
+      "EQ_70",
+      "EQ_71",
+      "EQ_72",
+      "EQ_73",
+      "EQ_74",
+      "EQ_75",
+      "EQ_76",
+      "EQ_77",
+      "EQ_78",
+      "EQ_8",
+      "EQ_9",
+      "EQ_B_1",
+      "EQ_B_2",
+      "EQ_B_3",
+      "EQ_B_4",
+      "EQ_C_1",
+      "EQ_C_10",
+      "EQ_C_11",
+      "EQ_C_12",
+      "EQ_C_13",
+      "EQ_C_2",
+      "EQ_C_3",
+      "EQ_C_4",
+      "EQ_C_5",
+      "EQ_C_6",
+      "EQ_C_7",
+      "EQ_C_8",
+      "EQ_C_9",
+      "EQ_D_1",
+      "EQ_D_2",
+      "EQ_E_1",
+      "EQ_E_10",
+      "EQ_E_11",
+      "EQ_E_12",
+      "EQ_E_13",
+      "EQ_E_14",
+      "EQ_E_15",
+      "EQ_E_16",
+      "EQ_E_17",
+      "EQ_E_18",
+      "EQ_E_19",
+      "EQ_E_2",
+      "EQ_E_20",
+      "EQ_E_21",
+      "EQ_E_3",
+      "EQ_E_4",
+      "EQ_E_5",
+      "EQ_E_6",
+      "EQ_E_7",
+      "EQ_E_8",
+      "EQ_E_9",
+      "EQ_G_1",
+      "EQ_G_2",
+      "EQ_G_3",
+      "EQ_G_4",
+      "EQ_G_5",
+      "EQ_G_6",
+      "EQ_G_7",
+      "EQ_I_1",
+      "EQ_I_10",
+      "EQ_I_11",
+      "EQ_I_12",
+      "EQ_I_13",
+      "EQ_I_14",
+      "EQ_I_15",
+      "EQ_I_16",
+      "EQ_I_17",
+      "EQ_I_18",
+      "EQ_I_19",
+      "EQ_I_2",
+      "EQ_I_20",
+      "EQ_I_21",
+      "EQ_I_22",
+      "EQ_I_23",
+      "EQ_I_24",
+      "EQ_I_25",
+      "EQ_I_26",
+      "EQ_I_27",
+      "EQ_I_28",
+      "EQ_I_3",
+      "EQ_I_4",
+      "EQ_I_5",
+      "EQ_I_6",
+      "EQ_I_7",
+      "EQ_I_8",
+      "EQ_I_9"
+    ]
+  },
+  "clause_6_boundaries_zones": {
+    "implemented_clause_6_equation_ids": [
+      "EQ_1",
+      "EQ_2"
+    ],
+    "implemented_clause_6_equation_count": 2,
+    "implemented_clause_6_table_ids": [],
+    "implemented_clause_6_table_count": 0,
+    "checks": [
+      {
+        "check": "eq_1_area_weighted_heating_setpoint",
+        "pass": true
+      },
+      {
+        "check": "eq_2_area_weighted_cooling_setpoint",
+        "pass": true
+      },
+      {
+        "check": "single_zone_criteria_pass",
+        "pass": true
+      },
+      {
+        "check": "decision_single_zone",
+        "pass": true
+      },
+      {
+        "check": "area_partition_consistent",
+        "pass": true
+      },
+      {
+        "check": "decision_coupled_route_to_annex_b",
+        "pass": true
+      },
+      {
+        "check": "uncoupled_zone_sum",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "single_zone_setpoints": {
+        "theta_h_set_deg_c": 20.2,
+        "theta_c_set_deg_c": 25.8,
+        "area_f_m2": 100.0
+      },
+      "criteria": {
+        "heating_setpoint_difference_le_4k": true,
+        "cooling_status_and_setpoint_difference_le_4k": true,
+        "same_heating_and_cooling_systems": true,
+        "ventilation_same_system_80_percent_area": true,
+        "ventilation_rate_factor_4_within_80_percent_area_or_doors_open": true
+      },
+      "decision": {
+        "calculation_type": "single_zone",
+        "criteria": {
+          "heating_setpoint_difference_le_4k": true,
+          "cooling_status_and_setpoint_difference_le_4k": true,
+          "same_heating_and_cooling_systems": true,
+          "ventilation_same_system_80_percent_area": true,
+          "ventilation_rate_factor_4_within_80_percent_area_or_doors_open": true
+        },
+        "reason": "all Clause 6.3.2.1 criteria pass",
+        "route": "6.3.3.1"
+      },
+      "area_report": {
+        "total_area_f_m2": 100.0,
+        "zone_areas_m2": {
+          "Z1": 80.0,
+          "Z2": 20.0
+        },
+        "dimension_system": "internal",
+        "consistent": true,
+        "difference_m2": 0.0
+      },
+      "coupled_decision": {
+        "calculation_type": "multi_zone_coupled",
+        "criteria": {
+          "heating_setpoint_difference_le_4k": false,
+          "cooling_status_and_setpoint_difference_le_4k": true,
+          "same_heating_and_cooling_systems": false,
+          "ventilation_same_system_80_percent_area": true,
+          "ventilation_rate_factor_4_within_80_percent_area_or_doors_open": true
+        },
+        "reason": "one or more single-zone criteria fail; coupled calculation required",
+        "route": "6.3.3.3 / Annex B"
+      }
+    }
+  },
+  "clause_7_energy_need_procedure": {
+    "implemented_clause_7_equation_ids": [
+      "EQ_10",
+      "EQ_11",
+      "EQ_12",
+      "EQ_13",
+      "EQ_14",
+      "EQ_15",
+      "EQ_4",
+      "EQ_6"
+    ],
+    "implemented_clause_7_equation_count": 8,
+    "implemented_clause_7_table_ids": [
+      "TBL_3"
+    ],
+    "implemented_clause_7_table_count": 1,
+    "checks": [
+      {
+        "check": "table_3_routes_monthly_to_7_2_1_7_4_7_3",
+        "pass": true
+      },
+      {
+        "check": "continuous_heating_path_uses_transfer_gains_and_utilization",
+        "pass": true,
+        "result": 100.0
+      },
+      {
+        "check": "continuous_cooling_path_uses_gains_transfer_and_utilization",
+        "pass": true,
+        "result": 100.0
+      },
+      {
+        "check": "eq_4_dispatches_intermitent_heating_need",
+        "pass": true,
+        "result": 77.0
+      },
+      {
+        "check": "eq_6_dispatches_intermitent_cooling_need",
+        "pass": true,
+        "result": 66.0
+      },
+      {
+        "check": "eq_11_heating_fraction_method_a",
+        "pass": true,
+        "result": 0.5
+      },
+      {
+        "check": "eq_14_cooling_fraction_method_a",
+        "pass": true,
+        "result": 0.75
+      },
+      {
+        "check": "eq_10_heating_length_sums_fractions",
+        "pass": true,
+        "result": 12.0
+      },
+      {
+        "check": "eq_13_cooling_length_sums_fractions",
+        "pass": true,
+        "result": 12.0
+      },
+      {
+        "check": "eq_12_heating_limit",
+        "pass": true
+      },
+      {
+        "check": "eq_15_cooling_inverse_limit",
+        "pass": true
+      },
+      {
+        "check": "method_b_heating_fractions_are_valid",
+        "pass": true,
+        "result": [
+          1.0,
+          1.0,
+          1.0,
+          0.10000000000000009,
+          0.0,
+          0.0,
+          0.0,
+          0.3333333333333332,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "check": "method_b_cooling_fractions_are_valid",
+        "pass": true,
+        "result": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.8333333333333333,
+          0.0,
+          0.0,
+          0.24999999999999983,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "check": "simple_hourly_season_threshold_detects_high_average",
+        "pass": true,
+        "result": 8
+      },
+      {
+        "check": "two_step_system_interaction_changes_final_needs",
+        "pass": true,
+        "result": {
+          "purpose": "take_interaction_into_account",
+          "calculation_time_basis": "month",
+          "first_step_heating_need": 100.0,
+          "first_step_cooling_need": 10.0,
+          "final_heating_need": 90.0,
+          "final_cooling_need": 12.5,
+          "iterations_used": 2,
+          "note": "Two-step interaction: first without unknown recoverable system losses, final with recovered gains."
+        }
+      }
+    ],
+    "all_checks_pass": true
+  },
+  "clause_8_transmission_heat_transfer": {
+    "implemented_clause_8_equation_ids": [
+      "EQ_16",
+      "EQ_17",
+      "EQ_18",
+      "EQ_19"
+    ],
+    "implemented_clause_8_equation_count": 4,
+    "implemented_clause_8_table_ids": [
+      "TBL_4"
+    ],
+    "implemented_clause_8_table_count": 1,
+    "checks": [
+      {
+        "check": "table_4_monthly_route",
+        "pass": true
+      },
+      {
+        "check": "table_4_simple_hourly_no_qtr",
+        "pass": true
+      },
+      {
+        "check": "eq_16_mj",
+        "pass": true
+      },
+      {
+        "check": "eq_16_kwh_wrapper",
+        "pass": true
+      },
+      {
+        "check": "eq_17_sum",
+        "pass": true
+      },
+      {
+        "check": "eq_18_terms",
+        "pass": true
+      },
+      {
+        "check": "eq_19_weighted_shutter_u",
+        "pass": true
+      },
+      {
+        "check": "simple_hourly_shutter_selection",
+        "pass": true
+      },
+      {
+        "check": "path_bundle",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "eq_16_q_tr_mj": 3888.0,
+      "eq_16_q_tr_kwh_wrapper": 1080.0,
+      "eq_17_h_total_w_k": 35.0,
+      "eq_18_h_x_w_k": 6.080000000000001,
+      "eq_19_u_corr_w_m2k": 1.2999999999999998,
+      "path_bundle": {
+        "H_D_w_k": 21.0,
+        "H_g_w_k": 10.5,
+        "H_U_w_k": 0.0,
+        "H_A_w_k": 0.0,
+        "H_tr_adj_w_k": 31.5
+      }
+    }
+  },
+  "clause_9_ventilation_heat_transfer": {
+    "implemented_clause_9_equation_ids": [
+      "EQ_20",
+      "EQ_21",
+      "EQ_22",
+      "EQ_23",
+      "EQ_24",
+      "EQ_25",
+      "EQ_26",
+      "EQ_27",
+      "EQ_28",
+      "EQ_29",
+      "EQ_30",
+      "EQ_31",
+      "EQ_32",
+      "EQ_33"
+    ],
+    "implemented_clause_9_equation_count": 14,
+    "implemented_clause_9_table_ids": [
+      "TBL_5"
+    ],
+    "implemented_clause_9_table_count": 1,
+    "checks": [
+      {
+        "check": "table_5_monthly_route",
+        "pass": true
+      },
+      {
+        "check": "table_5_simple_hourly_no_qve",
+        "pass": true
+      },
+      {
+        "check": "eq_20_mj",
+        "pass": true
+      },
+      {
+        "check": "eq_20_kwh_wrapper",
+        "pass": true
+      },
+      {
+        "check": "eq_21_adjusted_hve",
+        "pass": true
+      },
+      {
+        "check": "eq_22_time_average_airflow",
+        "pass": true
+      },
+      {
+        "check": "eq_23_default_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_24_sunspace_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_25_eta_from_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_26_adjacent_building_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_27_hru_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_28_hru_efficiency",
+        "pass": true
+      },
+      {
+        "check": "eq_29_combined_efficiency",
+        "pass": true
+      },
+      {
+        "check": "eq_30_preheat_precool_bve",
+        "pass": true
+      },
+      {
+        "check": "eq_31_preheat_energy",
+        "pass": true
+      },
+      {
+        "check": "eq_32_precool_energy",
+        "pass": true
+      },
+      {
+        "check": "eq_33_extra_airflow",
+        "pass": true
+      },
+      {
+        "check": "ventilation_bundle",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "eq_20_q_ve_mj": 3888.0,
+      "eq_20_q_ve_kwh_wrapper": 1080.0,
+      "eq_21_h_ve_adj_w_k": 180.00000000000003,
+      "eq_22_qve_mn_m3_s": 0.1,
+      "eq_26_bve_adjacent_building": 0.5,
+      "eq_27_bve_hru": 0.3999999999999999,
+      "eq_28_eta_hru": 0.75,
+      "eq_29_eta_combined": 0.7,
+      "eq_30_bve_preheat_precool": 0.25,
+      "eq_31_preheat_mj": 3110.4,
+      "eq_32_precool_mj": 4665.6,
+      "eq_33_extra_airflow_m3_s": 0.08000000000000002,
+      "ventilation_bundle": {
+        "H_ve_adj_w_k": 180.00000000000003,
+        "Q_ve_MJ": 6998.4000000000015
+      }
+    }
+  },
+  "clause_10_internal_heat_gains": {
+    "implemented_clause_10_equation_ids": [
+      "EQ_34",
+      "EQ_35",
+      "EQ_36",
+      "EQ_37",
+      "EQ_38",
+      "EQ_39"
+    ],
+    "implemented_clause_10_equation_count": 6,
+    "implemented_clause_10_table_ids": [
+      "TBL_6"
+    ],
+    "implemented_clause_10_table_count": 1,
+    "checks": [
+      {
+        "check": "table_6_monthly_route",
+        "pass": true
+      },
+      {
+        "check": "table_6_simple_hourly_route",
+        "pass": true
+      },
+      {
+        "check": "table_6_detailed_no_overall",
+        "pass": true
+      },
+      {
+        "check": "clause_10_3_categories",
+        "pass": true
+      },
+      {
+        "check": "eq_34_monthly_mj",
+        "pass": true
+      },
+      {
+        "check": "eq_34_kwh_wrapper",
+        "pass": true
+      },
+      {
+        "check": "eq_35_hourly_phi",
+        "pass": true
+      },
+      {
+        "check": "eq_36_average_phi",
+        "pass": true
+      },
+      {
+        "check": "unconditioned_source_floor_area_split",
+        "pass": true
+      },
+      {
+        "check": "bundle_q_int",
+        "pass": true
+      },
+      {
+        "check": "negative_heat_sink_allowed",
+        "pass": true
+      },
+      {
+        "check": "eq_38_hot_water_circulation",
+        "pass": true
+      },
+      {
+        "check": "eq_37_water_and_sewage_losses",
+        "pass": true
+      },
+      {
+        "check": "eq_39_hvac_recoverable_losses",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "phi_direct_w": 340.0,
+      "phi_adjacent_effective_w": 10.000000000000004,
+      "phi_total_w": 350.0,
+      "eq_34_q_int_mj": 907.2,
+      "eq_34_q_int_kwh_wrapper": 252.0,
+      "eq_35_phi_int_w": 350.0,
+      "eq_36_phi_int_average_w": 350.0,
+      "floor_area_split_w": [
+        30.0,
+        60.0
+      ],
+      "bundle": {
+        "Phi_int_direct_W": 340.0,
+        "Phi_int_adjacent_effective_W": 10.000000000000004,
+        "Phi_int_total_W": 350.0,
+        "Q_int_MJ": 907.2
+      },
+      "eq_38_phi_w_circ_w": 80.0,
+      "eq_37_phi_wa_w": 100.0,
+      "eq_39_phi_hvac_w": 90.0
+    }
+  },
+  "clause_11_solar_heat_gains": {
+    "implemented_clause_11_equation_ids": [
+      "EQ_40",
+      "EQ_41",
+      "EQ_42",
+      "EQ_43",
+      "EQ_44",
+      "EQ_45",
+      "EQ_46",
+      "EQ_47",
+      "EQ_48",
+      "EQ_49",
+      "EQ_50",
+      "EQ_51"
+    ],
+    "implemented_clause_11_equation_count": 12,
+    "implemented_clause_11_table_ids": [
+      "TBL_7"
+    ],
+    "implemented_clause_11_table_count": 1,
+    "checks": [
+      {
+        "check": "table_7_monthly_route",
+        "pass": true
+      },
+      {
+        "check": "table_7_simple_hourly_route",
+        "pass": true
+      },
+      {
+        "check": "table_7_detailed_no_overall",
+        "pass": true
+      },
+      {
+        "check": "eq_40_monthly_mj",
+        "pass": true
+      },
+      {
+        "check": "eq_40_kwh_wrapper",
+        "pass": true
+      },
+      {
+        "check": "eq_41_hourly_phi",
+        "pass": true
+      },
+      {
+        "check": "eq_42_average_phi",
+        "pass": true
+      },
+      {
+        "check": "eq_43_element_phi",
+        "pass": true
+      },
+      {
+        "check": "eq_44_glazed_area",
+        "pass": true
+      },
+      {
+        "check": "eq_45_opaque_area",
+        "pass": true
+      },
+      {
+        "check": "eq_46_sky_radiation",
+        "pass": true
+      },
+      {
+        "check": "eq_47_non_scattering_g",
+        "pass": true
+      },
+      {
+        "check": "eq_48_weighted_g",
+        "pass": true
+      },
+      {
+        "check": "eq_49_movable_shading_factor",
+        "pass": true
+      },
+      {
+        "check": "eq_50_external_shading_factor",
+        "pass": true
+      },
+      {
+        "check": "eq_51_radiative_coefficient",
+        "pass": true
+      },
+      {
+        "check": "clause_11_4_6_approx_hr",
+        "pass": true
+      },
+      {
+        "check": "unconditioned_solar_source_floor_area_split",
+        "pass": true
+      },
+      {
+        "check": "bundle_q_sol",
+        "pass": true
+      },
+      {
+        "check": "element_bundle_phi",
+        "pass": true
+      },
+      {
+        "check": "negative_solar_net_allowed",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "g_non_scattering": 0.63,
+      "g_weighted": 0.08275,
+      "f_movable": 0.7,
+      "f_external": 0.6,
+      "h_r_w_m2k": 4.62641797044,
+      "h_r_approx_w_m2k": 4.5,
+      "a_glazed_m2": 3.969,
+      "a_opaque_m2": 0.72,
+      "phi_r_w": 61.068717209808,
+      "phi_element_w": 1160.165641395096,
+      "phi_direct_w": 1380.565641395096,
+      "phi_adjacent_effective_w": 22.000000000000004,
+      "phi_total_w": 1402.565641395096,
+      "eq_40_q_sol_mj": 3635.450142496089,
+      "eq_40_q_sol_kwh_wrapper": 1009.8472618044692,
+      "eq_41_phi_sol_w": 1402.565641395096,
+      "eq_42_phi_sol_average_w": 1402.565641395096,
+      "floor_area_split_w": [
+        30.0,
+        60.0
+      ],
+      "bundle": {
+        "Phi_sol_direct_W": 1380.565641395096,
+        "Phi_sol_adjacent_effective_W": 22.000000000000004,
+        "Phi_sol_total_W": 1402.565641395096,
+        "Q_sol_MJ": 3635.450142496089
+      },
+      "element_bundle": {
+        "element_type": "glazed",
+        "A_sol_m2": 3.969,
+        "I_sol_W_m2": 500.0,
+        "F_sh_ob": 0.6,
+        "F_r": 0.5,
+        "Phi_r_W": 61.068717209808,
+        "Phi_sol_W": 1160.165641395096
+      }
+    }
+  },
+  "clause_12_dynamic_parameters": {
+    "implemented_clause_12_equation_ids": [
+      "EQ_52",
+      "EQ_53",
+      "EQ_54",
+      "EQ_55",
+      "EQ_56",
+      "EQ_57",
+      "EQ_58",
+      "EQ_59",
+      "EQ_60",
+      "EQ_61",
+      "EQ_62",
+      "EQ_63",
+      "EQ_64",
+      "EQ_65",
+      "EQ_66"
+    ],
+    "implemented_clause_12_equation_count": 15,
+    "implemented_clause_12_table_ids": [
+      "TBL_10",
+      "TBL_11",
+      "TBL_12",
+      "TBL_8",
+      "TBL_9"
+    ],
+    "implemented_clause_12_table_count": 5,
+    "checks": [
+      {
+        "check": "table_8_dynamic_procedure_present",
+        "pass": true
+      },
+      {
+        "check": "table_9_heating_monthly_defaults",
+        "pass": true
+      },
+      {
+        "check": "table_10_cooling_seasonal_defaults",
+        "pass": true
+      },
+      {
+        "check": "table_11_max_thickness",
+        "pass": true
+      },
+      {
+        "check": "table_12_heavy_defaults",
+        "pass": true
+      },
+      {
+        "check": "eq_55_56_and_heating_eta",
+        "pass": true
+      },
+      {
+        "check": "eq_60_61_and_cooling_eta",
+        "pass": true
+      },
+      {
+        "check": "eq_62_time_constant",
+        "pass": true
+      },
+      {
+        "check": "table_12_to_5r1c_bundle",
+        "pass": true
+      },
+      {
+        "check": "monthly_heating_path",
+        "pass": true
+      },
+      {
+        "check": "monthly_cooling_path",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "gamma_h": 0.5,
+      "a_h": 3.0,
+      "eta_h_gn": 0.9333333333333333,
+      "gamma_c": 2.0,
+      "a_c": 3.0,
+      "eta_c_ls": 0.9333333333333333,
+      "tau_h": 10.0,
+      "table12_heavy_5r1c": {
+        "cm_j_k": 26000000.0,
+        "am_m2": 300.0,
+        "h_tr_ms_w_k": 2730.0,
+        "h_tr_em_w_k": 103.8022813688213,
+        "h_tr_op_w_k": 100.0
+      },
+      "monthly_heating_path": {
+        "gamma_h": 0.5,
+        "tau_h": 10.0,
+        "a_h": 1.6666666666666665,
+        "eta_h_gn": 0.8130702831195735
+      },
+      "monthly_cooling_path": {
+        "gamma_c": 2.0,
+        "tau_c": 10.0,
+        "a_c": 1.6666666666666665,
+        "eta_c_ls": 0.8130702831195735
+      }
+    }
+  },
+  "clause_13_indoor_conditions": {
+    "implemented_clause_13_equation_ids": [
+      "EQ_67",
+      "EQ_68",
+      "EQ_69",
+      "EQ_70",
+      "EQ_71",
+      "EQ_72"
+    ],
+    "implemented_clause_13_equation_count": 6,
+    "implemented_clause_13_table_ids": [
+      "TBL_13"
+    ],
+    "implemented_clause_13_table_count": 1,
+    "checks": [
+      {
+        "check": "table_13_monthly_unoccupied_route",
+        "pass": true
+      },
+      {
+        "check": "table_13_simple_hourly_complicated_route",
+        "pass": true
+      },
+      {
+        "check": "time_average_setpoint_mode_a",
+        "pass": true
+      },
+      {
+        "check": "quasi_continuous_mode_a_by_temperature",
+        "pass": true
+      },
+      {
+        "check": "quasi_continuous_mode_a_by_time_constant",
+        "pass": true
+      },
+      {
+        "check": "quasi_continuous_mode_b_by_time_constant",
+        "pass": true
+      },
+      {
+        "check": "eq_68_heating_reduction_factor",
+        "pass": true
+      },
+      {
+        "check": "eq_67_heating_need_intermittent",
+        "pass": true
+      },
+      {
+        "check": "eq_70_cooling_reduction_factor",
+        "pass": true
+      },
+      {
+        "check": "eq_69_cooling_need_intermittent",
+        "pass": true
+      },
+      {
+        "check": "eq_71_unoccupied_heating_linear_interpolation",
+        "pass": true
+      },
+      {
+        "check": "eq_72_unoccupied_cooling_linear_interpolation",
+        "pass": true
+      },
+      {
+        "check": "intermittency_lower_bound_heating",
+        "pass": true
+      },
+      {
+        "check": "intermittency_upper_bound_heating",
+        "pass": true
+      },
+      {
+        "check": "intermittency_lower_bound_cooling",
+        "pass": true
+      },
+      {
+        "check": "setpoint_choice_source",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "time_average_setpoint_deg_c": 18.0,
+      "a_h_red": 0.913,
+      "q_h_nd_interm_mj": 913.0,
+      "a_c_red": 0.9571428571428572,
+      "q_c_nd_interm_mj": 765.7142857142858,
+      "q_h_nd_unoccupied_mj": 700.0000000000001,
+      "q_c_nd_unoccupied_mj": 480.0
+    }
+  },
+  "clause_14_energy_use_space_heating_cooling": {
+    "implemented_clause_14_equation_ids": [
+      "EQ_73",
+      "EQ_74",
+      "EQ_75",
+      "EQ_76",
+      "EQ_77",
+      "EQ_78"
+    ],
+    "implemented_clause_14_equation_count": 6,
+    "implemented_clause_14_table_ids": [
+      "TBL_14"
+    ],
+    "implemented_clause_14_table_count": 1,
+    "checks": [
+      {
+        "check": "eq_73_zone_annual_sums",
+        "pass": true
+      },
+      {
+        "check": "eq_74_cluster_sums",
+        "pass": true
+      },
+      {
+        "check": "eq_75_system_efficiency",
+        "pass": true
+      },
+      {
+        "check": "eq_76_pre_heating",
+        "pass": true
+      },
+      {
+        "check": "eq_77_pre_cooling",
+        "pass": true
+      },
+      {
+        "check": "eq_78_preferential_split",
+        "pass": true
+      },
+      {
+        "check": "operation_period_auxiliary_energy",
+        "pass": true
+      },
+      {
+        "check": "option_b_system_energy_use",
+        "pass": true
+      },
+      {
+        "check": "option_a_thermal_loss_difference",
+        "pass": true
+      },
+      {
+        "check": "seasonal_fixed_to_actual_ratio",
+        "pass": true
+      },
+      {
+        "check": "table_14_rows_and_carriers",
+        "pass": true
+      },
+      {
+        "check": "table_14_merge_clusters",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "q_h_zone_mj": 30.0,
+      "q_c_zone_mj": 20.0,
+      "q_h_cluster_mj": 70.0,
+      "q_c_cluster_mj": 50.0,
+      "q_h_sys_mj": 87.5,
+      "q_c_sys_mj": 20.0,
+      "q_pre_heat_mj": 200.0,
+      "q_pre_cool_mj": 37.5,
+      "preferential_split_mj": {
+        "preferred": 650.0,
+        "non_preferred": 350.0
+      },
+      "auxiliary_operation_period_mj": 40.0,
+      "option_b_total_mj": 130.0,
+      "option_a_loss_mj": 30.0,
+      "seasonal_ratio_energy_use_mj": 1000.0,
+      "merged_table14_values_mj": {
+        "energy_needs_for_heating|gas": 150.0,
+        "heating_system_energy_use|gas": 187.5
+      }
+    }
+  },
+  "clause_15_reporting": {
+    "implemented_clause_15_equation_ids": [],
+    "implemented_clause_15_equation_count": 0,
+    "implemented_clause_15_table_ids": [],
+    "implemented_clause_15_table_count": 0,
+    "required_input_fields": [
+      "standard_reference",
+      "calculation_purpose",
+      "building_description",
+      "construction_description",
+      "location_description",
+      "zone_partitioning",
+      "dimension_system",
+      "calculation_method",
+      "thermal_bridge_treatment",
+      "zone_monthly_parameters"
+    ],
+    "checks": [
+      {
+        "check": "valid_example_payload_passes",
+        "pass": true
+      },
+      {
+        "check": "invalid_input_payload_fails",
+        "pass": true
+      },
+      {
+        "check": "monthly_required_heating_fields_count",
+        "pass": true
+      },
+      {
+        "check": "dynamic_required_fields_count",
+        "pass": true
+      },
+      {
+        "check": "dynamic_heat_transfer_case1_decomposition",
+        "pass": true
+      },
+      {
+        "check": "dynamic_gains_case2_case3_decomposition",
+        "pass": true
+      },
+      {
+        "check": "markdown_renderer_contains_clause_15_title",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "dynamic_heat_transfer_from_case1": {
+        "q_h_ht": 120.0,
+        "q_c_ht": 40.0
+      },
+      "dynamic_gains_from_cases": {
+        "q_h_gn": 150.0,
+        "q_c_gn": 90.0
+      },
+      "valid_payload_summary": {
+        "input_data": {
+          "valid": true,
+          "issues": []
+        },
+        "zone_results": [
+          {
+            "valid": true,
+            "issues": []
+          }
+        ],
+        "whole_building": {
+          "valid": true,
+          "issues": []
+        },
+        "valid": true
+      }
+    }
+  },
+  "annex_a_parallel_reference_routes": {
+    "implemented_annex_a_equation_ids": [],
+    "implemented_annex_a_equation_count": 0,
+    "implemented_annex_a_table_ids": [
+      "TABLE_A_1"
+    ],
+    "implemented_annex_a_table_count": 1,
+    "reference_route_count": 26,
+    "cen_indispensable_document_count": 13,
+    "checks": [
+      {
+        "check": "table_a1_has_expected_route_count",
+        "pass": true
+      },
+      {
+        "check": "glazing_cen_route_en_673",
+        "pass": true
+      },
+      {
+        "check": "glazing_elsewhere_route_iso_10292",
+        "pass": true
+      },
+      {
+        "check": "solar_non_scattering_cen_route_en_410",
+        "pass": true
+      },
+      {
+        "check": "cen_route_map_contains_14_3_system_loss_rows",
+        "pass": true
+      },
+      {
+        "check": "cen_indispensable_document_list_complete",
+        "pass": true
+      },
+      {
+        "check": "en_iso_variant_rule_prefers_en_iso_in_cen",
+        "pass": true
+      },
+      {
+        "check": "en_iso_variant_rule_returns_iso_elsewhere",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "glazing_cen": [
+        "EN 673"
+      ],
+      "glazing_elsewhere": [
+        "ISO 10292"
+      ],
+      "cen_document_check": {
+        "required_count": 13,
+        "provided_count": 13,
+        "missing": [],
+        "extra": [],
+        "complete": true
+      }
+    }
+  },
+  "annex_b_multizone_thermal_coupling": {
+    "implemented_annex_b_equation_ids": [
+      "EQ_B_1",
+      "EQ_B_2",
+      "EQ_B_3",
+      "EQ_B_4"
+    ],
+    "implemented_annex_b_equation_count": 4,
+    "implemented_annex_b_table_ids": [],
+    "implemented_annex_b_table_count": 0,
+    "checks": [
+      {
+        "check": "annex_b2_equivalent_surface_temperature",
+        "pass": true
+      },
+      {
+        "check": "annex_b2_equivalent_mass_temperature",
+        "pass": true
+      },
+      {
+        "check": "annex_b2_augmented_conductances",
+        "pass": true
+      },
+      {
+        "check": "annex_b_airflow_instruction_one_way",
+        "pass": true
+      },
+      {
+        "check": "annex_b_airflow_instruction_merge",
+        "pass": true
+      },
+      {
+        "check": "eq_b1_heating_actual_mean_temperature",
+        "pass": true
+      },
+      {
+        "check": "eq_b2_cooling_actual_mean_temperature",
+        "pass": true
+      },
+      {
+        "check": "interzone_monthly_transfer",
+        "pass": true
+      },
+      {
+        "check": "eq_b3_b4_ventilation_coefficients",
+        "pass": true
+      },
+      {
+        "check": "annex_b_monthly_iteration_controller",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "simple_hourly_boundary": {
+        "theta_es_deg_c": 6.666666666666667,
+        "theta_em_deg_c": 5.0,
+        "h_tr_w_augmented_w_k": 15.0,
+        "h_tr_em_augmented_w_k": 40.0
+      },
+      "theta_heating_mean_deg_c": 5.787037037037037,
+      "theta_cooling_mean_deg_c": 1.5432098765432098,
+      "interzone_transfer": {
+        "q_tr_zy_mj": 103.68,
+        "q_ve_z_to_y_mj": 62.208,
+        "theta_difference_k": 2.0
+      },
+      "h_ve_z_to_y_w_k": 60.0,
+      "h_ve_y_to_z_w_k": 24.0,
+      "iteration": {
+        "converged": true,
+        "iterations": 1,
+        "temperatures_by_iteration": [
+          {
+            "Z1": 20.0,
+            "Z2": 18.0
+          },
+          {
+            "Z1": 20.0,
+            "Z2": 18.0
+          }
+        ],
+        "max_delta_deg_c": 0.0
+      }
+    }
+  },
+  "annex_d_alternative_monthly_cooling": {
+    "implemented_annex_d_equation_ids": [
+      "EQ_D_1",
+      "EQ_D_2"
+    ],
+    "implemented_annex_d_equation_count": 2,
+    "implemented_annex_d_table_ids": [],
+    "implemented_annex_d_table_count": 0,
+    "checks": [
+      {
+        "check": "eq_d1_non_negative_cooling_need",
+        "pass": true
+      },
+      {
+        "check": "eq_d2_loss_to_gain_conversion",
+        "pass": true
+      },
+      {
+        "check": "inverse_gain_to_loss_conversion",
+        "pass": true
+      },
+      {
+        "check": "alternative_equals_loss_formulation",
+        "pass": true
+      },
+      {
+        "check": "annex_d4_analogue_of_heating_gain_factor",
+        "pass": true
+      },
+      {
+        "check": "complete_annex_d_path",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "q_c_gn": 200.0,
+      "q_c_ht": 100.0,
+      "gamma_c": 2.0,
+      "eta_c_ls": 0.9333333333333333,
+      "eta_c_gn": 0.4666666666666667,
+      "q_c_nd_alternative": 106.66666666666667,
+      "q_c_nd_loss_formulation": 106.66666666666667,
+      "path": {
+        "gamma_c": 2.0,
+        "tau_c": 10.0,
+        "a_c": 1.6666666666666665,
+        "eta_c_gn": 0.40653514155978676,
+        "q_c_nd": 118.69297168804265
+      }
+    }
+  },
+  "annex_e_special_elements": {
+    "implemented_annex_e_equation_ids": [
+      "EQ_E_1",
+      "EQ_E_10",
+      "EQ_E_11",
+      "EQ_E_12",
+      "EQ_E_13",
+      "EQ_E_14",
+      "EQ_E_15",
+      "EQ_E_16",
+      "EQ_E_17",
+      "EQ_E_18",
+      "EQ_E_19",
+      "EQ_E_2",
+      "EQ_E_20",
+      "EQ_E_21",
+      "EQ_E_3",
+      "EQ_E_4",
+      "EQ_E_5",
+      "EQ_E_6",
+      "EQ_E_7",
+      "EQ_E_8",
+      "EQ_E_9"
+    ],
+    "implemented_annex_e_equation_count": 21,
+    "implemented_annex_e_table_ids": [
+      "TABLE_E_1",
+      "TABLE_E_2"
+    ],
+    "implemented_annex_e_table_count": 2,
+    "checks": [
+      {
+        "check": "table_e1_coefficient_s_january",
+        "pass": true
+      },
+      {
+        "check": "table_e2_heavy_shielding",
+        "pass": true
+      },
+      {
+        "check": "eq_e1_e2_e3_sunspace_path",
+        "pass": true
+      },
+      {
+        "check": "eq_e4_frame_fraction",
+        "pass": true
+      },
+      {
+        "check": "eq_e5_transmittances",
+        "pass": true
+      },
+      {
+        "check": "eq_e6_e7_g_values",
+        "pass": true
+      },
+      {
+        "check": "eq_e8_collecting_area",
+        "pass": true
+      },
+      {
+        "check": "eq_e9_to_e14_solar_wall_heat_transfer",
+        "pass": true
+      },
+      {
+        "check": "eq_e16_e17",
+        "pass": true
+      },
+      {
+        "check": "eq_e15_e18_solar_wall_collecting_areas",
+        "pass": true
+      },
+      {
+        "check": "eq_e19_efficiency",
+        "pass": true
+      },
+      {
+        "check": "eq_e20_e21_ventilated_envelope_collecting_areas",
+        "pass": true
+      },
+      {
+        "check": "bundle_consistency",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "qsd_mj": 412.15999999999997,
+      "qsi_mj": 179.20000000000002,
+      "qss_mj": 591.36,
+      "u_te_w_m2k": 1.408450704225352,
+      "u_w_m2k": 0.35211267605633806,
+      "g_eff": 0.5564250000000001,
+      "g_abs": 0.4794609375,
+      "asol_ti_m2": 1.0015650000000003,
+      "u_i_w_m2k": 0.6349206349206349,
+      "u_e_w_m2k": 3.6363636363636362,
+      "z_w_m2k": 2.759939751834939,
+      "k_sw": 0.42419599792442486,
+      "delta": 0.270009,
+      "delta_h_w_k": 225.41965783189752,
+      "h_total_w_k": 245.41965783189752,
+      "omega": 0.6671289163019205,
+      "u0_w_m2k": 0.5405405405405406,
+      "asol_sw_opaque_m2": 0.4871220585305155,
+      "asol_sw_glazing_m2": 2.050502227724322,
+      "eta_v": 0.05368294860511806,
+      "asol_env_opaque_m2": 0.6462866811163496,
+      "asol_env_glazing_m2": 2.780006747909395
+    }
+  },
+  "annex_f_climate_related_data": {
+    "implemented_annex_f_equation_ids": [],
+    "implemented_annex_f_equation_count": 0,
+    "implemented_annex_f_table_ids": [
+      "TABLE_F_1"
+    ],
+    "implemented_annex_f_table_count": 1,
+    "checks": [
+      {
+        "check": "table_f1_january_period",
+        "pass": true
+      },
+      {
+        "check": "table_f1_february_period",
+        "pass": true
+      },
+      {
+        "check": "table_f1_30_day_month_period",
+        "pass": true
+      },
+      {
+        "check": "table_f1_year_period",
+        "pass": true
+      },
+      {
+        "check": "season_period_from_days",
+        "pass": true
+      },
+      {
+        "check": "month_slices_sum_to_8760",
+        "pass": true
+      },
+      {
+        "check": "monthly_means_from_hourly",
+        "pass": true
+      },
+      {
+        "check": "hourly_record_validation_and_monthly_aggregation",
+        "pass": true
+      },
+      {
+        "check": "required_data_contracts_present",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "january": {
+        "days": 31,
+        "hours": 744,
+        "megaseconds": 2.6784
+      },
+      "february": {
+        "days": 28,
+        "hours": 672,
+        "megaseconds": 2.4192
+      },
+      "april": {
+        "days": 30,
+        "hours": 720,
+        "megaseconds": 2.592
+      },
+      "year": {
+        "days": 365,
+        "hours": 8760,
+        "megaseconds": 31.536
+      },
+      "ten_day_season": {
+        "days": 10.0,
+        "hours": 240.0,
+        "megaseconds": 0.864
+      },
+      "required_monthly_seasonal_data": [
+        "monthly_mean_external_air_temperature_deg_c",
+        "monthly_mean_incident_solar_radiation_by_relevant_plane_w_m2"
+      ],
+      "required_simple_hourly_data": [
+        "day_of_week",
+        "hourly_external_air_temperature_deg_c",
+        "hourly_incident_solar_radiation_by_relevant_plane_w_m2",
+        "solar_azimuth_deg",
+        "solar_height_deg"
+      ],
+      "representative_weather_file_required_hourly_values": [
+        "diffuse_solar_irradiance_horizontal_w_m2",
+        "direct_normal_solar_irradiance_w_m2",
+        "dry_bulb_air_temperature_deg_c",
+        "external_air_humidity_measure",
+        "wind_speed_10m_m_s"
+      ],
+      "representative_weather_file_required_metadata": [
+        "altitude_m",
+        "day_of_week_of_january_1",
+        "latitude_deg",
+        "longitude_deg"
+      ]
+    }
+  },
+  "annex_g_simplified_methods_standard_input_data": {
+    "implemented_annex_g_equation_ids": [
+      "EQ_G_1",
+      "EQ_G_2",
+      "EQ_G_3",
+      "EQ_G_4",
+      "EQ_G_5",
+      "EQ_G_6",
+      "EQ_G_7"
+    ],
+    "implemented_annex_g_equation_count": 7,
+    "implemented_annex_g_table_ids": [
+      "TBL_G_1",
+      "TBL_G_10",
+      "TBL_G_11",
+      "TBL_G_12",
+      "TBL_G_2",
+      "TBL_G_3",
+      "TBL_G_4",
+      "TBL_G_5",
+      "TBL_G_6",
+      "TBL_G_7",
+      "TBL_G_8",
+      "TBL_G_9"
+    ],
+    "implemented_annex_g_table_count": 12,
+    "checks": [
+      {
+        "check": "eq_g_1_and_table_g1_low_u",
+        "pass": true
+      },
+      {
+        "check": "eq_g_1_and_table_g1_mid_u",
+        "pass": true
+      },
+      {
+        "check": "eq_g_1_and_table_g1_high_u",
+        "pass": true
+      },
+      {
+        "check": "nocturnal_fshut_ratio",
+        "pass": true
+      },
+      {
+        "check": "g3_extra_ventilation_defaults",
+        "pass": true
+      },
+      {
+        "check": "table_g2_glazing",
+        "pass": true
+      },
+      {
+        "check": "table_g3_curtain",
+        "pass": true
+      },
+      {
+        "check": "movable_shading_threshold",
+        "pass": true
+      },
+      {
+        "check": "weighted_fwith",
+        "pass": true
+      },
+      {
+        "check": "table_g4_lookup",
+        "pass": true
+      },
+      {
+        "check": "eq_g_2",
+        "pass": true
+      },
+      {
+        "check": "eq_g_3",
+        "pass": true
+      },
+      {
+        "check": "eq_g_4_g5",
+        "pass": true
+      },
+      {
+        "check": "eq_g_6",
+        "pass": true
+      },
+      {
+        "check": "tables_g5_g6_g7",
+        "pass": true
+      },
+      {
+        "check": "tables_g8_g9",
+        "pass": true
+      },
+      {
+        "check": "tables_g10_g11",
+        "pass": true
+      },
+      {
+        "check": "table_g12",
+        "pass": true
+      },
+      {
+        "check": "eq_g_7",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "u_corr_default_0_3": 0.4,
+      "paris_january_south_fwith": 0.58,
+      "horizon_55_20_e_w": 0.75,
+      "office_conventional_inputs": {
+        "building_category": "offices",
+        "winter_setpoint_deg_c": 20,
+        "summer_setpoint_deg_c": 26,
+        "area_per_person_m2_per_person": 20,
+        "average_heat_flow_per_person_w": 80,
+        "metabolic_gain_w_m2": 4.0,
+        "presence_time_h_per_day": 6,
+        "annual_electricity_use_kwh_m2": 20,
+        "fraction_electricity_inside_conditioned_part": 0.9,
+        "airflow_external_m3_h_m2": 0.7,
+        "airflow_external_m3_h_person": 14,
+        "dhw_heating_need_kwh_m2": 10
+      }
+    }
+  },
+  "annex_i_utilization_factor_derivations": {
+    "implemented_annex_i_equation_ids": [
+      "EQ_I_1",
+      "EQ_I_10",
+      "EQ_I_11",
+      "EQ_I_12",
+      "EQ_I_13",
+      "EQ_I_14",
+      "EQ_I_15",
+      "EQ_I_16",
+      "EQ_I_17",
+      "EQ_I_18",
+      "EQ_I_19",
+      "EQ_I_2",
+      "EQ_I_20",
+      "EQ_I_21",
+      "EQ_I_22",
+      "EQ_I_23",
+      "EQ_I_24",
+      "EQ_I_25",
+      "EQ_I_26",
+      "EQ_I_27",
+      "EQ_I_28",
+      "EQ_I_3",
+      "EQ_I_4",
+      "EQ_I_5",
+      "EQ_I_6",
+      "EQ_I_7",
+      "EQ_I_8",
+      "EQ_I_9"
+    ],
+    "implemented_annex_i_equation_count": 28,
+    "implemented_annex_i_table_ids": [],
+    "implemented_annex_i_table_count": 0,
+    "checks": [
+      {
+        "check": "eq_i1_reduced_heating_need",
+        "pass": true
+      },
+      {
+        "check": "eq_i2_reduced_cooling_need",
+        "pass": true
+      },
+      {
+        "check": "eq_i3_total_heat_transfer_two_forms",
+        "pass": true
+      },
+      {
+        "check": "eq_i4_total_heat_gains",
+        "pass": true
+      },
+      {
+        "check": "eq_i5_i6_i7_full_balances",
+        "pass": true
+      },
+      {
+        "check": "eq_i8_black_box_heat_transfer",
+        "pass": true
+      },
+      {
+        "check": "eq_i9_black_box_heat_gains",
+        "pass": true
+      },
+      {
+        "check": "eq_i10_i11_utilization_from_simulation",
+        "pass": true
+      },
+      {
+        "check": "eq_i12_heat_balance_ratios",
+        "pass": true
+      },
+      {
+        "check": "eq_i13_i14_seasonal_conversion",
+        "pass": true
+      },
+      {
+        "check": "eq_i15_heating_season_condition",
+        "pass": true
+      },
+      {
+        "check": "eq_i16_cooling_season_condition",
+        "pass": true
+      },
+      {
+        "check": "eq_i18_overtemperature",
+        "pass": true
+      },
+      {
+        "check": "eq_i19_i20_relative_overtemperature",
+        "pass": true
+      },
+      {
+        "check": "eq_i21_eq_i23_extra_heat_transfer_consistency",
+        "pass": true
+      },
+      {
+        "check": "eq_i22_real_balance",
+        "pass": true
+      },
+      {
+        "check": "eq_i24_i25_relative_overtemperature",
+        "pass": true
+      },
+      {
+        "check": "eq_i26_overtemperature_from_non_utilized_gains",
+        "pass": true
+      },
+      {
+        "check": "eq_i27_utilization_heating_need",
+        "pass": true
+      },
+      {
+        "check": "eq_i28_degree_day_method",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "sample_values": {
+      "q_h_nd_reduced": 70.0,
+      "q_c_nd_reduced": 90.0,
+      "q_ht_from_coeff": 2000.0,
+      "q_real": 2400.0,
+      "black_box_heat_transfer": {
+        "q_h_ht_mj": 100.0,
+        "q_c_ht_mj": 50.0
+      },
+      "black_box_heat_gains": {
+        "q_h_gn_mj": 25.0,
+        "q_c_gn_mj": 60.0
+      },
+      "eta_from_sim_h": 0.75,
+      "eta_from_sim_c": 0.6,
+      "ratios": {
+        "gamma_h": 0.4,
+        "gamma_c": 2.4
+      },
+      "heating_limit": 19.814814814814813,
+      "cooling_limit": 26.28935185185185,
+      "tao_h_kh": 1111.111111111111,
+      "dtr_h": 1.2,
+      "degree_need": 3.5999999999999996
+    }
+  },
+  "annex_h_accuracy_of_method": {
+    "implemented_annex_h_equation_ids": [],
+    "implemented_annex_h_equation_count": 0,
+    "implemented_annex_h_table_ids": [
+      "TABLE_H_1"
+    ],
+    "implemented_annex_h_table_count": 1,
+    "quality_aspects": [
+      {
+        "key": "legal_security",
+        "short_label": "Legally secure",
+        "implementation_consequence": "Document national/regional choices and avoid hidden options."
+      },
+      {
+        "key": "unambiguous_reproducible",
+        "short_label": "Unambiguous and reproducible",
+        "implementation_consequence": "Use deterministic algorithms, explicit defaults and source-linked inputs."
+      },
+      {
+        "key": "enforceable",
+        "short_label": "Enforceable",
+        "implementation_consequence": "Flag inputs that may deteriorate through maintenance or user intervention."
+      },
+      {
+        "key": "verifiable",
+        "short_label": "Verifiable",
+        "implementation_consequence": "Keep input sources, calculation route and intermediate values reportable."
+      },
+      {
+        "key": "consensus",
+        "short_label": "National/regional consensus",
+        "implementation_consequence": "Separate national defaults from the ISO core implementation."
+      },
+      {
+        "key": "credible_accurate",
+        "short_label": "Credible and accurate",
+        "implementation_consequence": "Use validation cases and warn when input uncertainty dominates."
+      },
+      {
+        "key": "distinctive",
+        "short_label": "Distinctive",
+        "implementation_consequence": "Check that relevant design changes have visible result changes."
+      },
+      {
+        "key": "transparent_internal",
+        "short_label": "Transparent, internal",
+        "implementation_consequence": "Keep equation-level functions and traceability matrices."
+      },
+      {
+        "key": "transparent_external",
+        "short_label": "Transparent, external",
+        "implementation_consequence": "Expose component-level result breakdowns."
+      },
+      {
+        "key": "robust",
+        "short_label": "Robust",
+        "implementation_consequence": "Prefer bounded, physically based parameters and defensive validation."
+      },
+      {
+        "key": "affordable_efficient",
+        "short_label": "Affordable and efficient",
+        "implementation_consequence": "Balance input effort against intended application."
+      },
+      {
+        "key": "innovative",
+        "short_label": "Open to future developments",
+        "implementation_consequence": "Allow audited extensions without changing the ISO core."
+      },
+      {
+        "key": "flexible",
+        "short_label": "Flexible",
+        "implementation_consequence": "Support non-standard inputs only when their source and uncertainty are declared."
+      }
+    ],
+    "table_h1": {
+      "heating": {
+        "Paris": 10.0,
+        "Rome": 3.0,
+        "Stockholm": 8.0
+      },
+      "cooling": {
+        "Paris": 6.0,
+        "Rome": 8.0,
+        "Stockholm": 7.0
+      }
+    },
+    "validation_limitations": [
+      "EN 15265 test cases have limited scope: single room, prescribed glazing/ventilation data and no ground-floor or adjacent-space heat transfer.",
+      "Simple-hourly validation criteria cover monthly results; individual hourly results should be treated as illustrative.",
+      "Monthly-method deviations tend to occur near heating/cooling season edges.",
+      "Differences between actual measured and calculated energy use can be large when occupant behaviour or airflow rates differ from standard values."
+    ],
+    "checks": [
+      {
+        "check": "quality_aspect_count",
+        "pass": true
+      },
+      {
+        "check": "table_h1_heating_paris",
+        "pass": true
+      },
+      {
+        "check": "table_h1_cooling_rome",
+        "pass": true
+      },
+      {
+        "check": "one_third_error_analysis_trigger",
+        "pass": true
+      },
+      {
+        "check": "regulatory_input_suppresses_error_analysis",
+        "pass": true
+      },
+      {
+        "check": "gamma_075_uncertainty_range",
+        "pass": true
+      },
+      {
+        "check": "measured_energy_ratio_inside_range",
+        "pass": true
+      },
+      {
+        "check": "measured_energy_ratio_outside_range",
+        "pass": true
+      },
+      {
+        "check": "regulatory_quality_aspects",
+        "pass": true
+      },
+      {
+        "check": "monthly_validation_scope_has_table_h1",
+        "pass": true
+      },
+      {
+        "check": "simple_hourly_results_illustrative",
+        "pass": true
+      },
+      {
+        "check": "quality_keys_include_transparency",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true
+  },
+  "annex_k_flowcharts": {
+    "implemented_annex_k_equation_ids": [],
+    "implemented_annex_k_equation_count": 0,
+    "implemented_annex_k_table_ids": [],
+    "implemented_annex_k_table_count": 0,
+    "flowcharts": [
+      {
+        "figure": "K.1",
+        "mode": "heating",
+        "part": "building",
+        "complexity": "simple",
+        "title": "Energy balance, building part — heating mode; simple situation",
+        "key_points": [
+          "Heating need is the difference between transmission/ventilation heat transfer and utilized solar/internal gains.",
+          "The time-averaged balance is for a sufficiently long period, typically month or season.",
+          "Non-utilized gains correspond to extra heat transfer caused by overheating above set-point.",
+          "Recovered heating-system losses can enter the building balance as internal gains."
+        ]
+      },
+      {
+        "figure": "K.2",
+        "mode": "heating",
+        "part": "system",
+        "complexity": "simple",
+        "title": "Energy balance, system part — heating mode; simple situation",
+        "key_points": [
+          "Heating system output covers the building heating need, with possible renewable contribution.",
+          "System losses are split into recovered and non-recovered parts.",
+          "Delivered energy is counted per energy carrier."
+        ]
+      },
+      {
+        "figure": "K.3",
+        "mode": "heating",
+        "part": "building",
+        "complexity": "detailed",
+        "title": "Energy balance, building part — heating mode; all possible flows",
+        "key_points": [
+          "Adds ventilation heat-recovery interaction compared with the simple case.",
+          "Can include heat recovered in the system from building losses.",
+          "Illustrates building/system interaction terms that must not be double counted."
+        ]
+      },
+      {
+        "figure": "K.4",
+        "mode": "heating",
+        "part": "system",
+        "complexity": "detailed",
+        "title": "Energy balance, system part — heating mode; all possible flows",
+        "key_points": [
+          "Includes system/building interaction terms, renewable electricity and export of heat/electricity.",
+          "Recovered losses inside the system are conceptual loops and are not shown as external losses.",
+          "Heat from other systems may be used by the heating system."
+        ]
+      },
+      {
+        "figure": "K.5",
+        "mode": "cooling",
+        "part": "building",
+        "complexity": "medium",
+        "title": "Energy balance, building part — cooling mode, medium complexity",
+        "key_points": [
+          "Cooling need is heat extracted from the building.",
+          "Heat transfer is calculated using the intended maximum internal temperature.",
+          "Non-utilized heat transfer is represented by the cooling loss-utilization factor.",
+          "Cold distribution losses can act as negative internal gains."
+        ]
+      },
+      {
+        "figure": "K.6",
+        "mode": "cooling",
+        "part": "system",
+        "complexity": "medium",
+        "title": "Energy balance, system part — cooling mode, medium complexity",
+        "key_points": [
+          "Cooling system has energy-supply and cold-side parts.",
+          "Warm-side and cold-side system losses should be distinguished.",
+          "Delivered energy is counted per energy carrier and auxiliary electricity can be separate."
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "check": "six_flowcharts_present",
+        "pass": true
+      },
+      {
+        "check": "four_heating_flowcharts",
+        "pass": true
+      },
+      {
+        "check": "two_cooling_flowcharts",
+        "pass": true
+      },
+      {
+        "check": "figure_k1_building_heating",
+        "pass": true
+      },
+      {
+        "check": "figure_k6_system_cooling",
+        "pass": true
+      },
+      {
+        "check": "heating_balance_decomposition",
+        "pass": true
+      },
+      {
+        "check": "heating_non_utilized_gains",
+        "pass": true
+      },
+      {
+        "check": "cooling_balance_decomposition",
+        "pass": true
+      },
+      {
+        "check": "heating_system_requirements",
+        "pass": true
+      },
+      {
+        "check": "cooling_system_distinguishes_warm_cold",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true
+  },
+  "en15265_integration_status": {
+    "checks": [
+      {
+        "check": "synthetic_8760_schema_validation",
+        "pass": true
+      },
+      {
+        "check": "monthly_temperature_aggregation",
+        "pass": true
+      },
+      {
+        "check": "monthly_solar_aggregation",
+        "pass": true
+      },
+      {
+        "check": "missing_data_status_is_non_ready",
+        "pass": true
+      },
+      {
+        "check": "packaged_en15265_data_file_present_and_valid",
+        "pass": true
+      },
+      {
+        "check": "packaged_en15265_monthly_means_match_iso13790_table_j2",
+        "pass": true
+      }
+    ],
+    "all_checks_pass": true,
+    "required_columns": [
+      "hour_index",
+      "month",
+      "day_of_week",
+      "hour_of_day",
+      "theta_e_degC",
+      "solar_west_w_m2"
+    ],
+    "optional_columns": [
+      "direct_normal_w_m2",
+      "diffuse_horizontal_w_m2",
+      "solar_time_hour_of_day",
+      "legal_time_offset_h",
+      "legal_day_of_week",
+      "legal_hour_of_day",
+      "solar_north_w_m2",
+      "solar_east_w_m2",
+      "solar_south_w_m2",
+      "solar_horizontal_w_m2",
+      "solar_height_deg",
+      "solar_azimuth_deg"
+    ],
+    "integration_status": {
+      "data_path": "/mnt/data/iso13790_audit_extract/iso13790_audit_package/data/en15265/en15265_case6_hourly.csv",
+      "required_columns": [
+        "hour_index",
+        "month",
+        "day_of_week",
+        "hour_of_day",
+        "theta_e_degC",
+        "solar_west_w_m2"
+      ],
+      "optional_columns": [
+        "direct_normal_w_m2",
+        "diffuse_horizontal_w_m2",
+        "solar_time_hour_of_day",
+        "legal_time_offset_h",
+        "legal_day_of_week",
+        "legal_hour_of_day",
+        "solar_north_w_m2",
+        "solar_east_w_m2",
+        "solar_south_w_m2",
+        "solar_horizontal_w_m2",
+        "solar_height_deg",
+        "solar_azimuth_deg"
+      ],
+      "data_file_present": true,
+      "ready_for_annex_j_simple_hourly_reproduction": true,
+      "message": "EN 15265 hourly climate data file is present and passes schema validation.",
+      "records": 8760,
+      "monthly_mean_external_temperature_degC": [
+        3.1893817204301076,
+        4.864880952380952,
+        6.336559139784946,
+        7.892916666666666,
+        12.964247311827956,
+        15.410138888888888,
+        18.36209677419355,
+        16.963575268817205,
+        14.891527777777778,
+        10.07244623655914,
+        5.428055555555555,
+        4.202822580645162
+      ],
+      "monthly_mean_west_solar_w_m2": [
+        19.531451612903226,
+        37.402232142857144,
+        84.54206989247312,
+        81.79791666666667,
+        98.5372311827957,
+        117.30083333333334,
+        125.14153225806452,
+        92.57674731182796,
+        68.41902777777777,
+        43.67930107526882,
+        20.564583333333335,
+        16.560080645161293
+      ],
+      "annex_j_table_j2_climate_check": {
+        "theta_tolerance_degC": 0.11,
+        "solar_tolerance_w_m2": 0.75,
+        "rows": [
+          {
+            "month": "Jan",
+            "theta_calc_degC": 3.1893817204301076,
+            "theta_ref_degC": 3.2,
+            "theta_error_degC": -0.010618279569892586,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 19.531451612903226,
+            "solar_west_ref_w_m2": 20,
+            "solar_west_error_w_m2": -0.4685483870967744,
+            "solar_pass": true
+          },
+          {
+            "month": "Feb",
+            "theta_calc_degC": 4.864880952380952,
+            "theta_ref_degC": 4.8,
+            "theta_error_degC": 0.06488095238095237,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 37.402232142857144,
+            "solar_west_ref_w_m2": 37,
+            "solar_west_error_w_m2": 0.4022321428571445,
+            "solar_pass": true
+          },
+          {
+            "month": "Mar",
+            "theta_calc_degC": 6.336559139784946,
+            "theta_ref_degC": 6.3,
+            "theta_error_degC": 0.03655913978494585,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 84.54206989247312,
+            "solar_west_ref_w_m2": 85,
+            "solar_west_error_w_m2": -0.45793010752687735,
+            "solar_pass": true
+          },
+          {
+            "month": "Apr",
+            "theta_calc_degC": 7.892916666666666,
+            "theta_ref_degC": 7.8,
+            "theta_error_degC": 0.09291666666666654,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 81.79791666666667,
+            "solar_west_ref_w_m2": 82,
+            "solar_west_error_w_m2": -0.20208333333333428,
+            "solar_pass": true
+          },
+          {
+            "month": "May",
+            "theta_calc_degC": 12.964247311827956,
+            "theta_ref_degC": 13.0,
+            "theta_error_degC": -0.035752688172044245,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 98.5372311827957,
+            "solar_west_ref_w_m2": 99,
+            "solar_west_error_w_m2": -0.4627688172043065,
+            "solar_pass": true
+          },
+          {
+            "month": "Jun",
+            "theta_calc_degC": 15.410138888888888,
+            "theta_ref_degC": 15.4,
+            "theta_error_degC": 0.010138888888887365,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 117.30083333333334,
+            "solar_west_ref_w_m2": 117,
+            "solar_west_error_w_m2": 0.30083333333334394,
+            "solar_pass": true
+          },
+          {
+            "month": "Jul",
+            "theta_calc_degC": 18.36209677419355,
+            "theta_ref_degC": 18.3,
+            "theta_error_degC": 0.062096774193548754,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 125.14153225806452,
+            "solar_west_ref_w_m2": 125,
+            "solar_west_error_w_m2": 0.1415322580645153,
+            "solar_pass": true
+          },
+          {
+            "month": "Aug",
+            "theta_calc_degC": 16.963575268817205,
+            "theta_ref_degC": 17.0,
+            "theta_error_degC": -0.036424731182794545,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 92.57674731182796,
+            "solar_west_ref_w_m2": 92,
+            "solar_west_error_w_m2": 0.5767473118279582,
+            "solar_pass": true
+          },
+          {
+            "month": "Sep",
+            "theta_calc_degC": 14.891527777777778,
+            "theta_ref_degC": 14.9,
+            "theta_error_degC": -0.008472222222222214,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 68.41902777777777,
+            "solar_west_ref_w_m2": 68,
+            "solar_west_error_w_m2": 0.4190277777777709,
+            "solar_pass": true
+          },
+          {
+            "month": "Oct",
+            "theta_calc_degC": 10.07244623655914,
+            "theta_ref_degC": 10.1,
+            "theta_error_degC": -0.027553763440860024,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 43.67930107526882,
+            "solar_west_ref_w_m2": 44,
+            "solar_west_error_w_m2": -0.32069892473118244,
+            "solar_pass": true
+          },
+          {
+            "month": "Nov",
+            "theta_calc_degC": 5.428055555555555,
+            "theta_ref_degC": 5.4,
+            "theta_error_degC": 0.028055555555554612,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 20.564583333333335,
+            "solar_west_ref_w_m2": 21,
+            "solar_west_error_w_m2": -0.435416666666665,
+            "solar_pass": true
+          },
+          {
+            "month": "Dec",
+            "theta_calc_degC": 4.202822580645162,
+            "theta_ref_degC": 4.2,
+            "theta_error_degC": 0.0028225806451613877,
+            "theta_pass": true,
+            "solar_west_calc_w_m2": 16.560080645161293,
+            "solar_west_ref_w_m2": 17,
+            "solar_west_error_w_m2": -0.4399193548387075,
+            "solar_pass": true
+          }
+        ],
+        "all_pass": true
+      },
+      "annex_j_table_j3_simple_hourly_attempt": {
+        "all_pass": true,
+        "tolerance_kwh": 10.0,
+        "comparisons": {
+          "heating": [
+            {
+              "month": 1,
+              "calculated_kwh": 139.99106305136522,
+              "reference_kwh": 137,
+              "error_kwh": 2.9910630513652166,
+              "pass": true
+            },
+            {
+              "month": 2,
+              "calculated_kwh": 89.99299162379877,
+              "reference_kwh": 91,
+              "error_kwh": -1.0070083762012274,
+              "pass": true
+            },
+            {
+              "month": 3,
+              "calculated_kwh": 42.878956676052894,
+              "reference_kwh": 40,
+              "error_kwh": 2.878956676052894,
+              "pass": true
+            },
+            {
+              "month": 4,
+              "calculated_kwh": 28.70108538609486,
+              "reference_kwh": 25,
+              "error_kwh": 3.70108538609486,
+              "pass": true
+            },
+            {
+              "month": 5,
+              "calculated_kwh": 1.003864449722833,
+              "reference_kwh": 0,
+              "error_kwh": 1.003864449722833,
+              "pass": true
+            },
+            {
+              "month": 6,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 7,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 8,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 9,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 10,
+              "calculated_kwh": 23.351227751487073,
+              "reference_kwh": 20,
+              "error_kwh": 3.351227751487073,
+              "pass": true
+            },
+            {
+              "month": 11,
+              "calculated_kwh": 100.23443107068647,
+              "reference_kwh": 102,
+              "error_kwh": -1.765568929313531,
+              "pass": true
+            },
+            {
+              "month": 12,
+              "calculated_kwh": 120.23583577433166,
+              "reference_kwh": 120,
+              "error_kwh": 0.2358357743316617,
+              "pass": true
+            }
+          ],
+          "cooling": [
+            {
+              "month": 1,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 2,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 3,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 4,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 5,
+              "calculated_kwh": -6.911300620607523,
+              "reference_kwh": -5,
+              "error_kwh": -1.9113006206075234,
+              "pass": true
+            },
+            {
+              "month": 6,
+              "calculated_kwh": -38.19889895672071,
+              "reference_kwh": -37,
+              "error_kwh": -1.1988989567207113,
+              "pass": true
+            },
+            {
+              "month": 7,
+              "calculated_kwh": -80.41747885498174,
+              "reference_kwh": -82,
+              "error_kwh": 1.5825211450182621,
+              "pass": true
+            },
+            {
+              "month": 8,
+              "calculated_kwh": -44.34975448385208,
+              "reference_kwh": -44,
+              "error_kwh": -0.34975448385208097,
+              "pass": true
+            },
+            {
+              "month": 9,
+              "calculated_kwh": -8.103878355706616,
+              "reference_kwh": -8,
+              "error_kwh": -0.10387835570661608,
+              "pass": true
+            },
+            {
+              "month": 10,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 11,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            },
+            {
+              "month": 12,
+              "calculated_kwh": 0.0,
+              "reference_kwh": 0,
+              "error_kwh": 0.0,
+              "pass": true
+            }
+          ],
+          "internal_gains": [
+            {
+              "month": 1,
+              "calculated_kwh": 91.08000000000015,
+              "reference_kwh": 91,
+              "error_kwh": 0.08000000000015461,
+              "pass": true
+            },
+            {
+              "month": 2,
+              "calculated_kwh": 79.20000000000013,
+              "reference_kwh": 79,
+              "error_kwh": 0.20000000000013074,
+              "pass": true
+            },
+            {
+              "month": 3,
+              "calculated_kwh": 87.12000000000015,
+              "reference_kwh": 87,
+              "error_kwh": 0.12000000000014666,
+              "pass": true
+            },
+            {
+              "month": 4,
+              "calculated_kwh": 83.16000000000014,
+              "reference_kwh": 83,
+              "error_kwh": 0.1600000000001387,
+              "pass": true
+            },
+            {
+              "month": 5,
+              "calculated_kwh": 91.08000000000015,
+              "reference_kwh": 91,
+              "error_kwh": 0.08000000000015461,
+              "pass": true
+            },
+            {
+              "month": 6,
+              "calculated_kwh": 83.16000000000014,
+              "reference_kwh": 83,
+              "error_kwh": 0.1600000000001387,
+              "pass": true
+            },
+            {
+              "month": 7,
+              "calculated_kwh": 87.12000000000015,
+              "reference_kwh": 87,
+              "error_kwh": 0.12000000000014666,
+              "pass": true
+            },
+            {
+              "month": 8,
+              "calculated_kwh": 91.08000000000015,
+              "reference_kwh": 91,
+              "error_kwh": 0.08000000000015461,
+              "pass": true
+            },
+            {
+              "month": 9,
+              "calculated_kwh": 79.20000000000013,
+              "reference_kwh": 79,
+              "error_kwh": 0.20000000000013074,
+              "pass": true
+            },
+            {
+              "month": 10,
+              "calculated_kwh": 91.08000000000015,
+              "reference_kwh": 91,
+              "error_kwh": 0.08000000000015461,
+              "pass": true
+            },
+            {
+              "month": 11,
+              "calculated_kwh": 87.12000000000015,
+              "reference_kwh": 87,
+              "error_kwh": 0.12000000000014666,
+              "pass": true
+            },
+            {
+              "month": 12,
+              "calculated_kwh": 83.16000000000014,
+              "reference_kwh": 83,
+              "error_kwh": 0.1600000000001387,
+              "pass": true
+            }
+          ]
+        },
+        "calculated_yearly": {
+          "heating_kwh": 546.3894557835398,
+          "cooling_kwh": -177.98131127186866,
+          "internal_gains_kwh": 1033.5600000000018
+        },
+        "reference_yearly": {
+          "heating_kwh": 537.0,
+          "cooling_kwh": -177.0,
+          "internal_gains_kwh": 1034.0
+        }
+      }
+    }
+  },
+  "final_whole_package_audit": {
+    "equations_total_non_header": 153,
+    "equations_implemented": 153,
+    "equations_unresolved": 0,
+    "tables_total_non_header": 35,
+    "tables_implemented": 33,
+    "tables_no_code": 2,
+    "tables_unresolved": 0,
+    "total_rows": 188,
+    "implemented_or_no_code_rows": 188,
+    "unresolved_rows": 0,
+    "pass": true,
+    "unresolved_items": [],
+    "classifications": [
+      {
+        "audit_id": "EQ_1",
+        "item_type": "equation",
+        "reference": "(1)",
+        "clause_or_annex": "6 Boundaries and zones",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_2",
+        "item_type": "equation",
+        "reference": "(2)",
+        "clause_or_annex": "6 Boundaries and zones",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_3",
+        "item_type": "equation",
+        "reference": "(3)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_4",
+        "item_type": "equation",
+        "reference": "(4)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_5",
+        "item_type": "equation",
+        "reference": "(5)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_6",
+        "item_type": "equation",
+        "reference": "(6)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_7",
+        "item_type": "equation",
+        "reference": "(7)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_8",
+        "item_type": "equation",
+        "reference": "(8)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_9",
+        "item_type": "equation",
+        "reference": "(9)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_10",
+        "item_type": "equation",
+        "reference": "(10)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_11",
+        "item_type": "equation",
+        "reference": "(11)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_12",
+        "item_type": "equation",
+        "reference": "(12)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_13",
+        "item_type": "equation",
+        "reference": "(13)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_14",
+        "item_type": "equation",
+        "reference": "(14)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_15",
+        "item_type": "equation",
+        "reference": "(15)",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_16",
+        "item_type": "equation",
+        "reference": "(16)",
+        "clause_or_annex": "8 Heat transfer by transmission",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.transmission",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_17",
+        "item_type": "equation",
+        "reference": "(17)",
+        "clause_or_annex": "8 Heat transfer by transmission",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.transmission",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_18",
+        "item_type": "equation",
+        "reference": "(18)",
+        "clause_or_annex": "8 Heat transfer by transmission",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.transmission",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_19",
+        "item_type": "equation",
+        "reference": "(19)",
+        "clause_or_annex": "8 Heat transfer by transmission",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.transmission",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_20",
+        "item_type": "equation",
+        "reference": "(20)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_21",
+        "item_type": "equation",
+        "reference": "(21)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_22",
+        "item_type": "equation",
+        "reference": "(22)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_23",
+        "item_type": "equation",
+        "reference": "(23)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_24",
+        "item_type": "equation",
+        "reference": "(24)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_25",
+        "item_type": "equation",
+        "reference": "(25)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_26",
+        "item_type": "equation",
+        "reference": "(26)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_27",
+        "item_type": "equation",
+        "reference": "(27)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_28",
+        "item_type": "equation",
+        "reference": "(28)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_29",
+        "item_type": "equation",
+        "reference": "(29)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_30",
+        "item_type": "equation",
+        "reference": "(30)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_31",
+        "item_type": "equation",
+        "reference": "(31)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_32",
+        "item_type": "equation",
+        "reference": "(32)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_33",
+        "item_type": "equation",
+        "reference": "(33)",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_34",
+        "item_type": "equation",
+        "reference": "(34)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_35",
+        "item_type": "equation",
+        "reference": "(35)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_36",
+        "item_type": "equation",
+        "reference": "(36)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_37",
+        "item_type": "equation",
+        "reference": "(37)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_38",
+        "item_type": "equation",
+        "reference": "(38)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_39",
+        "item_type": "equation",
+        "reference": "(39)",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_40",
+        "item_type": "equation",
+        "reference": "(40)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_41",
+        "item_type": "equation",
+        "reference": "(41)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_42",
+        "item_type": "equation",
+        "reference": "(42)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_43",
+        "item_type": "equation",
+        "reference": "(43)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_44",
+        "item_type": "equation",
+        "reference": "(44)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_45",
+        "item_type": "equation",
+        "reference": "(45)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_46",
+        "item_type": "equation",
+        "reference": "(46)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_47",
+        "item_type": "equation",
+        "reference": "(47)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_48",
+        "item_type": "equation",
+        "reference": "(48)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_49",
+        "item_type": "equation",
+        "reference": "(49)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_50",
+        "item_type": "equation",
+        "reference": "(50)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_51",
+        "item_type": "equation",
+        "reference": "(51)",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_52",
+        "item_type": "equation",
+        "reference": "(52)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_53",
+        "item_type": "equation",
+        "reference": "(53)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_54",
+        "item_type": "equation",
+        "reference": "(54)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_55",
+        "item_type": "equation",
+        "reference": "(55)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_56",
+        "item_type": "equation",
+        "reference": "(56)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_57",
+        "item_type": "equation",
+        "reference": "(57)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_58",
+        "item_type": "equation",
+        "reference": "(58)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_59",
+        "item_type": "equation",
+        "reference": "(59)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_60",
+        "item_type": "equation",
+        "reference": "(60)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_61",
+        "item_type": "equation",
+        "reference": "(61)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_62",
+        "item_type": "equation",
+        "reference": "(62)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_63",
+        "item_type": "equation",
+        "reference": "(63)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_64",
+        "item_type": "equation",
+        "reference": "(64)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_65",
+        "item_type": "equation",
+        "reference": "(65)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_66",
+        "item_type": "equation",
+        "reference": "(66)",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_67",
+        "item_type": "equation",
+        "reference": "(67)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_68",
+        "item_type": "equation",
+        "reference": "(68)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_69",
+        "item_type": "equation",
+        "reference": "(69)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_70",
+        "item_type": "equation",
+        "reference": "(70)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_71",
+        "item_type": "equation",
+        "reference": "(71)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_72",
+        "item_type": "equation",
+        "reference": "(72)",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_73",
+        "item_type": "equation",
+        "reference": "(73)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_74",
+        "item_type": "equation",
+        "reference": "(74)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_75",
+        "item_type": "equation",
+        "reference": "(75)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_76",
+        "item_type": "equation",
+        "reference": "(76)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_77",
+        "item_type": "equation",
+        "reference": "(77)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_78",
+        "item_type": "equation",
+        "reference": "(78)",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_B_1",
+        "item_type": "equation",
+        "reference": "B.1",
+        "clause_or_annex": "Annex B Multi-zone calculation with thermal coupling",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_B_2",
+        "item_type": "equation",
+        "reference": "B.2",
+        "clause_or_annex": "Annex B Multi-zone calculation with thermal coupling",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_B_3",
+        "item_type": "equation",
+        "reference": "B.3",
+        "clause_or_annex": "Annex B Multi-zone calculation with thermal coupling",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_B_4",
+        "item_type": "equation",
+        "reference": "B.4",
+        "clause_or_annex": "Annex B Multi-zone calculation with thermal coupling",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.zoning",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_1",
+        "item_type": "equation",
+        "reference": "C.1",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_2",
+        "item_type": "equation",
+        "reference": "C.2",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_3",
+        "item_type": "equation",
+        "reference": "C.3",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_4",
+        "item_type": "equation",
+        "reference": "C.4",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_5",
+        "item_type": "equation",
+        "reference": "C.5",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_6",
+        "item_type": "equation",
+        "reference": "C.6",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_7",
+        "item_type": "equation",
+        "reference": "C.7",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_8",
+        "item_type": "equation",
+        "reference": "C.8",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_9",
+        "item_type": "equation",
+        "reference": "C.9",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_10",
+        "item_type": "equation",
+        "reference": "C.10",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_11",
+        "item_type": "equation",
+        "reference": "C.11",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_12",
+        "item_type": "equation",
+        "reference": "C.12",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_C_13",
+        "item_type": "equation",
+        "reference": "C.13",
+        "clause_or_annex": "Annex C Simple hourly method equation set",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.simple_hourly_5r1c",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_D_1",
+        "item_type": "equation",
+        "reference": "D.1",
+        "clause_or_annex": "Annex D Alternative monthly cooling formulation",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_D_2",
+        "item_type": "equation",
+        "reference": "D.2",
+        "clause_or_annex": "Annex D Alternative monthly cooling formulation",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_1",
+        "item_type": "equation",
+        "reference": "E.1",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_2",
+        "item_type": "equation",
+        "reference": "E.2",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_3",
+        "item_type": "equation",
+        "reference": "E.3",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_4",
+        "item_type": "equation",
+        "reference": "E.4",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_5",
+        "item_type": "equation",
+        "reference": "E.5",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_6",
+        "item_type": "equation",
+        "reference": "E.6",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_7",
+        "item_type": "equation",
+        "reference": "E.7",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_8",
+        "item_type": "equation",
+        "reference": "E.8",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_9",
+        "item_type": "equation",
+        "reference": "E.9",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_10",
+        "item_type": "equation",
+        "reference": "E.10",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_11",
+        "item_type": "equation",
+        "reference": "E.11",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_12",
+        "item_type": "equation",
+        "reference": "E.12",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_13",
+        "item_type": "equation",
+        "reference": "E.13",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_14",
+        "item_type": "equation",
+        "reference": "E.14",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_15",
+        "item_type": "equation",
+        "reference": "E.15",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_16",
+        "item_type": "equation",
+        "reference": "E.16",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_17",
+        "item_type": "equation",
+        "reference": "E.17",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_18",
+        "item_type": "equation",
+        "reference": "E.18",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_19",
+        "item_type": "equation",
+        "reference": "E.19",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_20",
+        "item_type": "equation",
+        "reference": "E.20",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_E_21",
+        "item_type": "equation",
+        "reference": "E.21",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_1",
+        "item_type": "equation",
+        "reference": "G.1",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_2",
+        "item_type": "equation",
+        "reference": "G.2",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_3",
+        "item_type": "equation",
+        "reference": "G.3",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_4",
+        "item_type": "equation",
+        "reference": "G.4",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_5",
+        "item_type": "equation",
+        "reference": "G.5",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_6",
+        "item_type": "equation",
+        "reference": "G.6",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_G_7",
+        "item_type": "equation",
+        "reference": "G.7",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_1",
+        "item_type": "equation",
+        "reference": "I.1",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_2",
+        "item_type": "equation",
+        "reference": "I.2",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_3",
+        "item_type": "equation",
+        "reference": "I.3",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_4",
+        "item_type": "equation",
+        "reference": "I.4",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_5",
+        "item_type": "equation",
+        "reference": "I.5",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_6",
+        "item_type": "equation",
+        "reference": "I.6",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_7",
+        "item_type": "equation",
+        "reference": "I.7",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_8",
+        "item_type": "equation",
+        "reference": "I.8",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_9",
+        "item_type": "equation",
+        "reference": "I.9",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_10",
+        "item_type": "equation",
+        "reference": "I.10",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_11",
+        "item_type": "equation",
+        "reference": "I.11",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_12",
+        "item_type": "equation",
+        "reference": "I.12",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_13",
+        "item_type": "equation",
+        "reference": "I.13",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_14",
+        "item_type": "equation",
+        "reference": "I.14",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_15",
+        "item_type": "equation",
+        "reference": "I.15",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_16",
+        "item_type": "equation",
+        "reference": "I.16",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_17",
+        "item_type": "equation",
+        "reference": "I.17",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_18",
+        "item_type": "equation",
+        "reference": "I.18",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_19",
+        "item_type": "equation",
+        "reference": "I.19",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_20",
+        "item_type": "equation",
+        "reference": "I.20",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_21",
+        "item_type": "equation",
+        "reference": "I.21",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_22",
+        "item_type": "equation",
+        "reference": "I.22",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_23",
+        "item_type": "equation",
+        "reference": "I.23",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_24",
+        "item_type": "equation",
+        "reference": "I.24",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_25",
+        "item_type": "equation",
+        "reference": "I.25",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_26",
+        "item_type": "equation",
+        "reference": "I.26",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_27",
+        "item_type": "equation",
+        "reference": "I.27",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "EQ_I_28",
+        "item_type": "equation",
+        "reference": "I.28",
+        "clause_or_annex": "Annex I Utilization factors explanation/derivation",
+        "normative_status": "Informative annex",
+        "code_module": "iso13790.utilization_factors",
+        "classification": "implemented",
+        "implementation_status": "implemented",
+        "reason": "Equation row ID is present in IMPLEMENTED_EQUATION_IDS."
+      },
+      {
+        "audit_id": "TBL_1",
+        "item_type": "table",
+        "reference": "1",
+        "clause_or_annex": "4 Symbols",
+        "normative_status": "Normative main text",
+        "code_module": "docs.audit",
+        "classification": "no_code_documentation",
+        "implementation_status": "explicitly_classified_no_code",
+        "reason": "Symbols and units table: treated as documentation/symbol dictionary, not executable equation logic."
+      },
+      {
+        "audit_id": "TBL_2",
+        "item_type": "table",
+        "reference": "2",
+        "clause_or_annex": "4 Symbols",
+        "normative_status": "Normative main text",
+        "code_module": "docs.audit",
+        "classification": "no_code_documentation",
+        "implementation_status": "explicitly_classified_no_code",
+        "reason": "Subscripts table: treated as documentation/naming convention, not executable equation logic."
+      },
+      {
+        "audit_id": "TBL_3",
+        "item_type": "table",
+        "reference": "3",
+        "clause_or_annex": "7 Building energy need for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.energy_need",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_4",
+        "item_type": "table",
+        "reference": "4",
+        "clause_or_annex": "8 Heat transfer by transmission",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.transmission",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_5",
+        "item_type": "table",
+        "reference": "5",
+        "clause_or_annex": "9 Heat transfer by ventilation",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.ventilation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_6",
+        "item_type": "table",
+        "reference": "6",
+        "clause_or_annex": "10 Internal heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.internal_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_7",
+        "item_type": "table",
+        "reference": "7",
+        "clause_or_annex": "11 Solar heat gains",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.solar_gains",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_8",
+        "item_type": "table",
+        "reference": "8",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_9",
+        "item_type": "table",
+        "reference": "9",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_10",
+        "item_type": "table",
+        "reference": "10",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_11",
+        "item_type": "table",
+        "reference": "11",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_12",
+        "item_type": "table",
+        "reference": "12",
+        "clause_or_annex": "12 Dynamic parameters",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.dynamic_parameters",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_13",
+        "item_type": "table",
+        "reference": "13",
+        "clause_or_annex": "13 Indoor conditions",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.indoor_conditions",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_14",
+        "item_type": "table",
+        "reference": "14",
+        "clause_or_annex": "14 Energy use for space heating and cooling",
+        "normative_status": "Normative main text",
+        "code_module": "iso13790.system_energy_use",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_A_1",
+        "item_type": "table",
+        "reference": "A.1",
+        "clause_or_annex": "Annex A Normative references",
+        "normative_status": "Normative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_E_1",
+        "item_type": "table",
+        "reference": "E.1",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_E_2",
+        "item_type": "table",
+        "reference": "E.2",
+        "clause_or_annex": "Annex E Special elements",
+        "normative_status": "Normative annex",
+        "code_module": "iso13790.special_elements",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_1",
+        "item_type": "table",
+        "reference": "G.1",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_2",
+        "item_type": "table",
+        "reference": "G.2",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_3",
+        "item_type": "table",
+        "reference": "G.3",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_4",
+        "item_type": "table",
+        "reference": "G.4",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_5",
+        "item_type": "table",
+        "reference": "G.5",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_6",
+        "item_type": "table",
+        "reference": "G.6",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_7",
+        "item_type": "table",
+        "reference": "G.7",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_8",
+        "item_type": "table",
+        "reference": "G.8",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_10",
+        "item_type": "table",
+        "reference": "G.10",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_9",
+        "item_type": "table",
+        "reference": "G.9",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_11",
+        "item_type": "table",
+        "reference": "G.11",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_G_12",
+        "item_type": "table",
+        "reference": "G.12",
+        "clause_or_annex": "Annex G Simplified methods and standard input data",
+        "normative_status": "Informative annex",
+        "code_module": "docs.audit",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_H_1",
+        "item_type": "table",
+        "reference": "H.1",
+        "clause_or_annex": "Annex H Accuracy of the method",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_J_1",
+        "item_type": "table",
+        "reference": "J.1",
+        "clause_or_annex": "Annex J Worked example",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_J_2",
+        "item_type": "table",
+        "reference": "J.2",
+        "clause_or_annex": "Annex J Worked example",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_J_3",
+        "item_type": "table",
+        "reference": "J.3",
+        "clause_or_annex": "Annex J Worked example",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_J_4",
+        "item_type": "table",
+        "reference": "J.4",
+        "clause_or_annex": "Annex J Worked example",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      },
+      {
+        "audit_id": "TBL_J_5",
+        "item_type": "table",
+        "reference": "J.5",
+        "clause_or_annex": "Annex J Worked example",
+        "normative_status": "Informative annex",
+        "code_module": "tests.validation",
+        "classification": "implemented",
+        "implementation_status": "implemented_as_python_data_or_validation_reference",
+        "reason": "Table row ID or alias is present in implemented table/data registries."
+      }
+    ]
+  },
+  "annex_c_simple_hourly_5r1c": {
+    "implemented_annex_c_equation_ids": [
+      "EQ_63",
+      "EQ_64",
+      "EQ_65",
+      "EQ_66",
+      "EQ_C_1",
+      "EQ_C_10",
+      "EQ_C_11",
+      "EQ_C_12",
+      "EQ_C_13",
+      "EQ_C_2",
+      "EQ_C_3",
+      "EQ_C_4",
+      "EQ_C_5",
+      "EQ_C_6",
+      "EQ_C_7",
+      "EQ_C_8",
+      "EQ_C_9"
+    ],
+    "implemented_annex_c_equation_count": 13,
+    "implemented_clause_12_support_count": 4,
+    "checks": [
+      {
+        "check": "unrestricted_heating_reaches_air_setpoint",
+        "pass": true,
+        "result": {
+          "phi_hc_nd_ac_w": 461.424139211753,
+          "q_hc_nd_mj": 16.611269011623108,
+          "theta_air_ac_deg_c": 19.999999999999993,
+          "theta_op_ac_deg_c": 19.748802262646603,
+          "theta_s_deg_c": 19.64114608949515,
+          "theta_m_t_deg_c": 19.56086624523856,
+          "theta_m_avg_deg_c": 19.78043312261928,
+          "mode": "heating",
+          "limited_by_available_power": false,
+          "unrestricted_phi_hc_nd_w": 461.424139211753,
+          "free_floating_theta_air_deg_c": 17.646375556965285,
+          "free_floating_theta_op_deg_c": 18.329303923462913
+        }
+      },
+      {
+        "check": "unrestricted_cooling_reaches_air_setpoint",
+        "pass": true,
+        "result": {
+          "phi_hc_nd_ac_w": -61.60557156134024,
+          "q_hc_nd_mj": -2.2178005762082487,
+          "theta_air_ac_deg_c": 26.0,
+          "theta_op_ac_deg_c": 27.198466666965984,
+          "theta_s_deg_c": 27.712095238522835,
+          "theta_m_t_deg_c": 28.884035762034017,
+          "theta_m_avg_deg_c": 29.44201788101701,
+          "mode": "cooling",
+          "limited_by_available_power": false,
+          "unrestricted_phi_hc_nd_w": -61.60557156134024,
+          "free_floating_theta_air_deg_c": 26.314236657192644,
+          "free_floating_theta_op_deg_c": 27.387986458161073
+        }
+      },
+      {
+        "check": "limited_heating_uses_available_power_and_misses_setpoint",
+        "pass": true,
+        "result": {
+          "phi_hc_nd_ac_w": 100.0,
+          "q_hc_nd_mj": 3.5999999999999996,
+          "theta_air_ac_deg_c": 18.156453865190638,
+          "theta_op_ac_deg_c": 18.636938097437557,
+          "theta_s_deg_c": 18.84285991125767,
+          "theta_m_t_deg_c": 19.355811931546846,
+          "theta_m_avg_deg_c": 19.677905965773423,
+          "mode": "heating",
+          "limited_by_available_power": true,
+          "unrestricted_phi_hc_nd_w": 461.424139211753,
+          "free_floating_theta_air_deg_c": 17.646375556965285,
+          "free_floating_theta_op_deg_c": 18.329303923462913
+        }
+      }
+    ],
+    "all_checks_pass": true
+  },
+  "annex_j_monthly_heating": [
+    {
+      "month": "Jan",
+      "QH_tr": 227,
+      "QH_ve": 96,
+      "QH_ht": 324,
+      "QH_sol": 21,
+      "QH_int": 123,
+      "QH_gn": 144,
+      "gamma_H": 0.44,
+      "eta_H_gn": 0.996,
+      "a_red_H": 0.81,
+      "QH_nd": 147,
+      "calculated_QH_nd": 145.45656,
+      "error_kwh": -1.543440000000004,
+      "abs_error_kwh": 1.543440000000004,
+      "pass": true
+    },
+    {
+      "month": "Feb",
+      "QH_tr": 186,
+      "QH_ve": 79,
+      "QH_ht": 265,
+      "QH_sol": 36,
+      "QH_int": 111,
+      "QH_gn": 147,
+      "gamma_H": 0.63,
+      "eta_H_gn": 0.987,
+      "a_red_H": 0.77,
+      "QH_nd": 92,
+      "calculated_QH_nd": 92.33147000000001,
+      "error_kwh": 0.33147000000001015,
+      "abs_error_kwh": 0.33147000000001015,
+      "pass": true
+    },
+    {
+      "month": "Mar",
+      "QH_tr": 186,
+      "QH_ve": 78,
+      "QH_ht": 264,
+      "QH_sol": 91,
+      "QH_int": 123,
+      "QH_gn": 214,
+      "gamma_H": 1.0,
+      "eta_H_gn": 0.931,
+      "a_red_H": 0.66,
+      "QH_nd": 43,
+      "calculated_QH_nd": 42.74556,
+      "error_kwh": -0.25444000000000244,
+      "abs_error_kwh": 0.25444000000000244,
+      "pass": true
+    },
+    {
+      "month": "Apr",
+      "QH_tr": 160,
+      "QH_ve": 68,
+      "QH_ht": 228,
+      "QH_sol": 85,
+      "QH_int": 119,
+      "QH_gn": 204,
+      "gamma_H": 1.57,
+      "eta_H_gn": 0.901,
+      "a_red_H": 0.63,
+      "QH_nd": 28,
+      "calculated_QH_nd": 27.84348,
+      "error_kwh": -0.15652000000000044,
+      "abs_error_kwh": 0.15652000000000044,
+      "pass": true
+    },
+    {
+      "month": "May",
+      "QH_tr": 95,
+      "QH_ve": 40,
+      "QH_ht": 135,
+      "QH_sol": 106,
+      "QH_int": 123,
+      "QH_gn": 229,
+      "gamma_H": 3.15,
+      "eta_H_gn": 0.58,
+      "a_red_H": 0.3,
+      "QH_nd": 1,
+      "calculated_QH_nd": 0.654000000000002,
+      "error_kwh": -0.345999999999998,
+      "abs_error_kwh": 0.345999999999998,
+      "pass": true
+    },
+    {
+      "month": "Jun",
+      "QH_tr": 60,
+      "QH_ve": 26,
+      "QH_ht": 86,
+      "QH_sol": 121,
+      "QH_int": 119,
+      "QH_gn": 240,
+      "gamma_H": 6.11,
+      "eta_H_gn": 0.357,
+      "a_red_H": 0.3,
+      "QH_nd": 0,
+      "calculated_QH_nd": 0.09600000000000221,
+      "error_kwh": 0.09600000000000221,
+      "abs_error_kwh": 0.09600000000000221,
+      "pass": true
+    },
+    {
+      "month": "Jul",
+      "QH_tr": 23,
+      "QH_ve": 10,
+      "QH_ht": 33,
+      "QH_sol": 134,
+      "QH_int": 123,
+      "QH_gn": 256,
+      "gamma_H": 8.78,
+      "eta_H_gn": 0.128,
+      "a_red_H": 0.3,
+      "QH_nd": 0,
+      "calculated_QH_nd": 0.03119999999999976,
+      "error_kwh": 0.03119999999999976,
+      "abs_error_kwh": 0.03119999999999976,
+      "pass": true
+    },
+    {
+      "month": "Aug",
+      "QH_tr": 41,
+      "QH_ve": 17,
+      "QH_ht": 58,
+      "QH_sol": 98,
+      "QH_int": 123,
+      "QH_gn": 221,
+      "gamma_H": 7.96,
+      "eta_H_gn": 0.261,
+      "a_red_H": 0.3,
+      "QH_nd": 0,
+      "calculated_QH_nd": 0.09569999999999865,
+      "error_kwh": 0.09569999999999865,
+      "abs_error_kwh": 0.09569999999999865,
+      "pass": true
+    },
+    {
+      "month": "Sep",
+      "QH_tr": 67,
+      "QH_ve": 28,
+      "QH_ht": 95,
+      "QH_sol": 70,
+      "QH_int": 119,
+      "QH_gn": 189,
+      "gamma_H": 3.58,
+      "eta_H_gn": 0.499,
+      "a_red_H": 0.3,
+      "QH_nd": 0,
+      "calculated_QH_nd": 0.20670000000000213,
+      "error_kwh": 0.20670000000000213,
+      "abs_error_kwh": 0.20670000000000213,
+      "pass": true
+    },
+    {
+      "month": "Oct",
+      "QH_tr": 134,
+      "QH_ve": 57,
+      "QH_ht": 191,
+      "QH_sol": 47,
+      "QH_int": 123,
+      "QH_gn": 170,
+      "gamma_H": 1.32,
+      "eta_H_gn": 0.902,
+      "a_red_H": 0.63,
+      "QH_nd": 24,
+      "calculated_QH_nd": 23.7258,
+      "error_kwh": -0.27420000000000044,
+      "abs_error_kwh": 0.27420000000000044,
+      "pass": true
+    },
+    {
+      "month": "Nov",
+      "QH_tr": 191,
+      "QH_ve": 81,
+      "QH_ht": 272,
+      "QH_sol": 22,
+      "QH_int": 119,
+      "QH_gn": 141,
+      "gamma_H": 0.58,
+      "eta_H_gn": 0.991,
+      "a_red_H": 0.78,
+      "QH_nd": 104,
+      "calculated_QH_nd": 103.16982,
+      "error_kwh": -0.8301799999999986,
+      "abs_error_kwh": 0.8301799999999986,
+      "pass": true
+    },
+    {
+      "month": "Dec",
+      "QH_tr": 214,
+      "QH_ve": 91,
+      "QH_ht": 304,
+      "QH_sol": 18,
+      "QH_int": 123,
+      "QH_gn": 141,
+      "gamma_H": 0.4,
+      "eta_H_gn": 0.995,
+      "a_red_H": 0.81,
+      "QH_nd": 132,
+      "calculated_QH_nd": 133.41105000000002,
+      "error_kwh": 1.4110500000000172,
+      "abs_error_kwh": 1.4110500000000172,
+      "pass": true
+    }
+  ],
+  "annex_j_monthly_cooling": [
+    {
+      "month": "Jan",
+      "QC_tr": 309,
+      "QC_ve": 131,
+      "QC_ht": 439,
+      "QC_sol": 21,
+      "QC_int": 123,
+      "QC_gn": 144,
+      "gamma_C": 0.33,
+      "eta_C_ls": 0.328,
+      "a_red_C": 0.94,
+      "QC_nd": 0,
+      "calculated_QC_nd": 0.0,
+      "error_kwh": 0.0,
+      "abs_error_kwh": 0.0,
+      "pass": true
+    },
+    {
+      "month": "Feb",
+      "QC_tr": 259,
+      "QC_ve": 110,
+      "QC_ht": 369,
+      "QC_sol": 36,
+      "QC_int": 111,
+      "QC_gn": 147,
+      "gamma_C": 0.4,
+      "eta_C_ls": 0.396,
+      "a_red_C": 0.93,
+      "QC_nd": 0,
+      "calculated_QC_nd": 0.8146800000000045,
+      "error_kwh": 0.8146800000000045,
+      "abs_error_kwh": 0.8146800000000045,
+      "pass": true
+    },
+    {
+      "month": "Mar",
+      "QC_tr": 267,
+      "QC_ve": 113,
+      "QC_ht": 380,
+      "QC_sol": 91,
+      "QC_int": 123,
+      "QC_gn": 214,
+      "gamma_C": 0.56,
+      "eta_C_ls": 0.555,
+      "a_red_C": 0.9,
+      "QC_nd": 3,
+      "calculated_QC_nd": 2.789999999999995,
+      "error_kwh": -0.21000000000000485,
+      "abs_error_kwh": 0.21000000000000485,
+      "pass": true
+    },
+    {
+      "month": "Apr",
+      "QC_tr": 238,
+      "QC_ve": 101,
+      "QC_ht": 339,
+      "QC_sol": 85,
+      "QC_int": 119,
+      "QC_gn": 204,
+      "gamma_C": 0.6,
+      "eta_C_ls": 0.589,
+      "a_red_C": 0.89,
+      "QC_nd": 3,
+      "calculated_QC_nd": 3.852810000000007,
+      "error_kwh": 0.852810000000007,
+      "abs_error_kwh": 0.852810000000007,
+      "pass": true
+    },
+    {
+      "month": "May",
+      "QC_tr": 176,
+      "QC_ve": 74,
+      "QC_ht": 251,
+      "QC_sol": 106,
+      "QC_int": 123,
+      "QC_gn": 229,
+      "gamma_C": 0.91,
+      "eta_C_ls": 0.816,
+      "a_red_C": 0.84,
+      "QC_nd": 20,
+      "calculated_QC_nd": 21.0,
+      "error_kwh": 1.0,
+      "abs_error_kwh": 1.0,
+      "pass": true
+    },
+    {
+      "month": "Jun",
+      "QC_tr": 139,
+      "QC_ve": 59,
+      "QC_ht": 198,
+      "QC_sol": 121,
+      "QC_int": 119,
+      "QC_gn": 240,
+      "gamma_C": 1.21,
+      "eta_C_ls": 0.926,
+      "a_red_C": 0.78,
+      "QC_nd": 44,
+      "calculated_QC_nd": 44.18855999999999,
+      "error_kwh": 0.1885599999999883,
+      "abs_error_kwh": 0.1885599999999883,
+      "pass": true
+    },
+    {
+      "month": "Jul",
+      "QC_tr": 104,
+      "QC_ve": 44,
+      "QC_ht": 148,
+      "QC_sol": 134,
+      "QC_int": 123,
+      "QC_gn": 256,
+      "gamma_C": 1.73,
+      "eta_C_ls": 0.984,
+      "a_red_C": 0.7,
+      "QC_nd": 77,
+      "calculated_QC_nd": 77.95759999999999,
+      "error_kwh": 0.9575999999999851,
+      "abs_error_kwh": 0.9575999999999851,
+      "pass": true
+    },
+    {
+      "month": "Aug",
+      "QC_tr": 122,
+      "QC_ve": 52,
+      "QC_ht": 173,
+      "QC_sol": 98,
+      "QC_int": 123,
+      "QC_gn": 221,
+      "gamma_C": 1.27,
+      "eta_C_ls": 0.939,
+      "a_red_C": 0.77,
+      "QC_nd": 45,
+      "calculated_QC_nd": 44.36278000000001,
+      "error_kwh": -0.6372199999999921,
+      "abs_error_kwh": 0.6372199999999921,
+      "pass": true
+    },
+    {
+      "month": "Sep",
+      "QC_tr": 145,
+      "QC_ve": 62,
+      "QC_ht": 207,
+      "QC_sol": 70,
+      "QC_int": 119,
+      "QC_gn": 189,
+      "gamma_C": 0.91,
+      "eta_C_ls": 0.816,
+      "a_red_C": 0.84,
+      "QC_nd": 17,
+      "calculated_QC_nd": 16.87392000000002,
+      "error_kwh": -0.12607999999998043,
+      "abs_error_kwh": 0.12607999999998043,
+      "pass": true
+    },
+    {
+      "month": "Oct",
+      "QC_tr": 215,
+      "QC_ve": 91,
+      "QC_ht": 306,
+      "QC_sol": 47,
+      "QC_int": 123,
+      "QC_gn": 170,
+      "gamma_C": 0.55,
+      "eta_C_ls": 0.547,
+      "a_red_C": 0.9,
+      "QC_nd": 2,
+      "calculated_QC_nd": 2.3561999999999954,
+      "error_kwh": 0.3561999999999954,
+      "abs_error_kwh": 0.3561999999999954,
+      "pass": true
+    },
+    {
+      "month": "Nov",
+      "QC_tr": 270,
+      "QC_ve": 114,
+      "QC_ht": 384,
+      "QC_sol": 22,
+      "QC_int": 119,
+      "QC_gn": 141,
+      "gamma_C": 0.37,
+      "eta_C_ls": 0.365,
+      "a_red_C": 0.93,
+      "QC_nd": 0,
+      "calculated_QC_nd": 0.7812000000000032,
+      "error_kwh": 0.7812000000000032,
+      "abs_error_kwh": 0.7812000000000032,
+      "pass": true
+    },
+    {
+      "month": "Dec",
+      "QC_tr": 295,
+      "QC_ve": 125,
+      "QC_ht": 420,
+      "QC_sol": 18,
+      "QC_int": 123,
+      "QC_gn": 141,
+      "gamma_C": 0.34,
+      "eta_C_ls": 0.335,
+      "a_red_C": 0.94,
+      "QC_nd": 0,
+      "calculated_QC_nd": 0.28199999999998393,
+      "error_kwh": 0.28199999999998393,
+      "abs_error_kwh": 0.28199999999998393,
+      "pass": true
+    }
+  ],
+  "annex_j_simple_hourly_reference": {
+    "heating": [
+      137,
+      91,
+      40,
+      25,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      102,
+      120
+    ],
+    "cooling": [
+      0,
+      0,
+      0,
+      0,
+      -5,
+      -37,
+      -82,
+      -44,
+      -8,
+      0,
+      0,
+      0
+    ],
+    "internal_gains": [
+      91,
+      79,
+      87,
+      83,
+      91,
+      83,
+      87,
+      91,
+      79,
+      91,
+      87,
+      83
+    ]
+  }
+}

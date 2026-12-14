@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 temperature regression",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "equation",
+    "regions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetId": {
+      "const": "B8110_5_TEMPERATURE_REGRESSION_2025"
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "temperature region",
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "code",
+          "name",
+          "elevationBands"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "W",
+              "NF",
+              "N",
+              "ZA",
+              "SB",
+              "S/SO",
+              "N/SO"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "elevationBands": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "temperature elevation band",
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "minimumExclusiveMetres",
+                "maximumInclusiveMetres",
+                "a",
+                "b"
+              ],
+              "properties": {
+                "minimumExclusiveMetres": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "maximumInclusiveMetres": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "a": {
+                  "type": "array",
+                  "minItems": 12,
+                  "maxItems": 12,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "b": {
+                  "type": "array",
+                  "minItems": 12,
+                  "maxItems": 12,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

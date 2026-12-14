@@ -1,0 +1,278 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_HOURLY_VERIFICATION_CASES_SCAFFOLD",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.2",
+  "purpose": "scaffold Clause 7.2 verification cases without running the full hourly solver",
+  "scope_and_limitations": {
+    "included_topics": [
+      "single_thermal_zone_balance",
+      "hourly_solution_of_clause_6_5_equations",
+      "stepwise_heating_and_cooling_need_procedure_from_clause_6_5_4",
+      "operative_temperatures_for_full_year",
+      "sensible_heating_and_cooling_energy_needs"
+    ],
+    "excluded_topics": [
+      "ground_floor_heat_transfer_coupled_to_ground",
+      "thermal_coupling_between_multiple_zones",
+      "thermal_bridges",
+      "sunspace_or_other_thermally_unconditioned_spaces",
+      "solar_shading_by_external_obstacles_or_own_building_elements",
+      "complex_control_patterns",
+      "latent_energy_needs"
+    ],
+    "scaffold_status": "metadata_and_readiness_check_only"
+  },
+  "requested_case_count": 2,
+  "case_scaffolds": [
+    {
+      "audit_id": "ISO52016_PROC_7_2_VERIFICATION_CASE_SCAFFOLD",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.2",
+      "case_identifier": "600",
+      "case_definition": {
+        "test_number": 1,
+        "case_identifier": "600",
+        "construction_type": "lightweight",
+        "thermostat_control_strategy": "continuous"
+      },
+      "required_input_packages": [
+        "room_geometry_table_22",
+        "opaque_component_properties_tables_23_24",
+        "boundary_conditions_table_25",
+        "climate_and_solar_inputs_table_26",
+        "test_case_register_table_27",
+        "full_hourly_solver_equations_6_5"
+      ],
+      "required_output_fields": [
+        "monthly_heating_needs_kwh",
+        "annual_heating_need_kwh",
+        "monthly_cooling_needs_kwh",
+        "annual_cooling_need_kwh",
+        "monthly_average_operative_temperatures_c",
+        "january_4_hourly_heating_cooling_loads_kwh",
+        "january_4_hourly_operative_temperatures_c",
+        "july_27_hourly_heating_cooling_loads_kwh",
+        "july_27_hourly_operative_temperatures_c"
+      ],
+      "reference_table_status": {
+        "general_status": "scaffold_created_full_digitization_deferred",
+        "tables": {
+          "22": {
+            "title": "Room data",
+            "status": "selected_values_digitized",
+            "audit_id": "ISO52016_TBL_22"
+          },
+          "23": {
+            "title": "Opaque-component thermophysical properties for lightweight case",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_23"
+          },
+          "24": {
+            "title": "Opaque-component thermophysical properties for heavyweight case",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_24"
+          },
+          "25": {
+            "title": "Conventional heat transfer coefficients",
+            "status": "metadata_placeholder",
+            "audit_id": "ISO52016_TBL_25"
+          },
+          "26": {
+            "title": "Monthly external air temperature and solar irradiation reference inputs",
+            "status": "placeholder_external_reference_required_for_full_hourly_series",
+            "audit_id": "ISO52016_TBL_26"
+          },
+          "27": {
+            "title": "Verification test cases",
+            "status": "digitized_case_register",
+            "audit_id": "ISO52016_TBL_27"
+          },
+          "28": {
+            "title": "Sensible energy needs for heating reference results",
+            "status": "partially_digitized_reference",
+            "audit_id": "ISO52016_TBL_28"
+          },
+          "29": {
+            "title": "Sensible energy needs for cooling reference results",
+            "status": "partially_digitized_reference",
+            "audit_id": "ISO52016_TBL_29"
+          },
+          "30": {
+            "title": "Average operative temperature reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_30"
+          },
+          "31": {
+            "title": "Annual hourly integrated peak heating and cooling load reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_31"
+          },
+          "32": {
+            "title": "Annual hourly maximum, minimum and average operative temperature reference results",
+            "status": "selected_values_digitized",
+            "audit_id": "ISO52016_TBL_32"
+          },
+          "33": {
+            "title": "Hourly sensible heating and cooling load for January 4 reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_33"
+          },
+          "34": {
+            "title": "Hourly operative temperature for January 4 reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_34"
+          }
+        }
+      },
+      "available_selected_reference_values": {
+        "annual_heating_need_kwh_table_28": 5133.0,
+        "annual_cooling_need_kwh_table_29": 7503.0
+      },
+      "full_hourly_solver_status": "not_yet_implemented",
+      "verification_execution_status": "external_reference_required_until_full_hourly_solver_and_complete_reference_inputs_are_available"
+    },
+    {
+      "audit_id": "ISO52016_PROC_7_2_VERIFICATION_CASE_SCAFFOLD",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.2",
+      "case_identifier": "900FF",
+      "case_definition": {
+        "test_number": 6,
+        "case_identifier": "900FF",
+        "construction_type": "heavyweight",
+        "thermostat_control_strategy": "free_floating"
+      },
+      "required_input_packages": [
+        "room_geometry_table_22",
+        "opaque_component_properties_tables_23_24",
+        "boundary_conditions_table_25",
+        "climate_and_solar_inputs_table_26",
+        "test_case_register_table_27",
+        "full_hourly_solver_equations_6_5"
+      ],
+      "required_output_fields": [
+        "monthly_heating_needs_kwh",
+        "annual_heating_need_kwh",
+        "monthly_cooling_needs_kwh",
+        "annual_cooling_need_kwh",
+        "monthly_average_operative_temperatures_c",
+        "january_4_hourly_heating_cooling_loads_kwh",
+        "january_4_hourly_operative_temperatures_c",
+        "july_27_hourly_heating_cooling_loads_kwh",
+        "july_27_hourly_operative_temperatures_c"
+      ],
+      "reference_table_status": {
+        "general_status": "scaffold_created_full_digitization_deferred",
+        "tables": {
+          "22": {
+            "title": "Room data",
+            "status": "selected_values_digitized",
+            "audit_id": "ISO52016_TBL_22"
+          },
+          "23": {
+            "title": "Opaque-component thermophysical properties for lightweight case",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_23"
+          },
+          "24": {
+            "title": "Opaque-component thermophysical properties for heavyweight case",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_24"
+          },
+          "25": {
+            "title": "Conventional heat transfer coefficients",
+            "status": "metadata_placeholder",
+            "audit_id": "ISO52016_TBL_25"
+          },
+          "26": {
+            "title": "Monthly external air temperature and solar irradiation reference inputs",
+            "status": "placeholder_external_reference_required_for_full_hourly_series",
+            "audit_id": "ISO52016_TBL_26"
+          },
+          "27": {
+            "title": "Verification test cases",
+            "status": "digitized_case_register",
+            "audit_id": "ISO52016_TBL_27"
+          },
+          "28": {
+            "title": "Sensible energy needs for heating reference results",
+            "status": "partially_digitized_reference",
+            "audit_id": "ISO52016_TBL_28"
+          },
+          "29": {
+            "title": "Sensible energy needs for cooling reference results",
+            "status": "partially_digitized_reference",
+            "audit_id": "ISO52016_TBL_29"
+          },
+          "30": {
+            "title": "Average operative temperature reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_30"
+          },
+          "31": {
+            "title": "Annual hourly integrated peak heating and cooling load reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_31"
+          },
+          "32": {
+            "title": "Annual hourly maximum, minimum and average operative temperature reference results",
+            "status": "selected_values_digitized",
+            "audit_id": "ISO52016_TBL_32"
+          },
+          "33": {
+            "title": "Hourly sensible heating and cooling load for January 4 reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_33"
+          },
+          "34": {
+            "title": "Hourly operative temperature for January 4 reference results",
+            "status": "placeholder_external_reference_required",
+            "audit_id": "ISO52016_TBL_34"
+          }
+        }
+      },
+      "available_selected_reference_values": {
+        "operative_temperature_max_c_table_32": 44.4,
+        "operative_temperature_min_c_table_32": -2.4,
+        "operative_temperature_average_c_table_32": 26.0
+      },
+      "full_hourly_solver_status": "not_yet_implemented",
+      "verification_execution_status": "external_reference_required_until_full_hourly_solver_and_complete_reference_inputs_are_available"
+    }
+  ],
+  "execution_status": {
+    "audit_id": "ISO52016_PROC_7_2_EXECUTION_STATUS",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "7.2",
+    "ready_to_run": false,
+    "status": "external_reference_required",
+    "blockers": [
+      "full_hourly_solver_equations_6_5_not_implemented",
+      "complete_clause_7_2_input_tables_not_digitized",
+      "hourly_climate_and_solar_series_not_available",
+      "complete_reference_outputs_not_digitized"
+    ]
+  },
+  "scalar_comparisons": [
+    {
+      "audit_id": "ISO52016_PROC_7_2_SCALAR_COMPARISON",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.2.4",
+      "case_identifier": "600",
+      "metric_id": "annual_heating_need_kwh_table_28_placeholder_check",
+      "calculated_value": 5133.0,
+      "reference_value": 5133.0,
+      "absolute_error": 0.0,
+      "absolute_error_magnitude": 0.0,
+      "relative_error": 0.0,
+      "tolerance_abs": 0.0,
+      "pass_fail": "pass"
+    }
+  ],
+  "verification_passed": false
+}

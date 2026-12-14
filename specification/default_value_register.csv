@@ -1,0 +1,13 @@
+﻿default_id,document_id,section,description,value_or_source,unit,application_rule
+B8110_6_1_DEFAULT_BF_WG,ONORM_B_8110_6_1_2025_10,5,Reference area for residential building,0.8*BGF,m2,Normative fixed relationship
+B8110_6_1_DEFAULT_BF_NWG,ONORM_B_8110_6_1_2025_10,5,Reference area option for non-residential building,0.8*BGF or conditioned NGF,m2,Normative method selection
+B8110_6_1_DEFAULT_NLU,ONORM_B_8110_6_1_2025_10,6.2.2,Air-change rate unconditioned space when unknown,0.5,1/h,Normative fallback
+B8110_5_REFERENCE_THETA_NE,ONORM_B_8110_5_2025_10,5.1,Normal outdoor temperature reference climate,-13,degC,Normative fixed value
+B8110_5_USAGE_DAYS,ONORM_B_8110_5_2025_10,8 / tables 4-5,Monthly usage days,table-driven,d/M,Compiled normative dataset
+B8110_5_USAGE_HOURS,ONORM_B_8110_5_2025_10,8 / table 6,Daily and annual usage hours,table-driven,h,Compiled normative dataset
+B8110_5_SETPOINTS_AIRCHANGE,ONORM_B_8110_5_2025_10,8 / table 7,Setpoints and air-change rates,table-driven,mixed,Compiled normative dataset
+B8110_5_OPERATION,ONORM_B_8110_5_2025_10,8 / table 8,Heating and cooling operation,table-driven,mixed,Compiled normative dataset
+B8110_5_GAINS_DHW,ONORM_B_8110_5_2025_10,8 / table 9,Internal gains and DHW reference values,table-driven,mixed,Compiled normative dataset
+B8110_6_1_PSI_DEFAULTS,ONORM_B_8110_6_1_2025_10,6.2.3 / table 2,Default linear thermal bridges,table-driven,W/(m*K),"Optional fallback, user values preferred"
+B8110_6_1_CHI_DEFAULTS,ONORM_B_8110_6_1_2025_10,6.2.4 / table 3,Default point thermal bridges,table-driven,W/K,"Optional fallback, user values preferred"
+B8110_6_1_SHADING_DEFAULTS,ONORM_B_8110_6_1_2025_10,9.4 / tables 18-21,Solar-control activation and gtot values,table-driven,1,Compiled normative dataset

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="IVANCALC.Epb.Iso52016"><HintPath>$(AssemblyDir)/IVANCALC.Epb.Iso52016.dll</HintPath></Reference>
+    <Reference Include="IVANCALC.Eaw.BuildingIntegration"><HintPath>$(AssemblyDir)/IVANCALC.Eaw.BuildingIntegration.dll</HintPath></Reference>
+    <Reference Include="IVANCALC.Epb.Core"><HintPath>$(AssemblyDir)/IVANCALC.Epb.Core.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

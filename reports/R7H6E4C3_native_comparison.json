@@ -1,0 +1,922 @@
+[
+  {
+    "case": "heating",
+    "identicalDatasets": [
+      "preflight.json",
+      "hourly/ledger.jsonl",
+      "hourly/comfort.jsonl",
+      "hourly/lighting.jsonl",
+      "hourly/envelope.jsonl",
+      "hourly/coil_water_side.jsonl",
+      "hourly/calendar.csv",
+      "hourly/postings.csv",
+      "reporting/monthly_carriers.csv",
+      "reporting/device_carriers.csv"
+    ],
+    "changedDatasets": [
+      "manifest.json",
+      "reporting/at_reference_projection.json",
+      "reporting/at_national_contract.json",
+      "summary.json",
+      "hourly/thermal.jsonl"
+    ],
+    "thermalRowsCompared": 9504,
+    "maximumResidualChangeJ": 3.2273237593472004e-07,
+    "baseline": {
+      "Case": "heating",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 288.2908816330705,
+      "InitCarrier": 67.38689038127126,
+      "Heating": 1153.163526532282,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 3460.764234117686,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 1153.163526532282,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 2307.600707585405,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 1279,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 3296.8203075198167,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 2307.600707585405,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 3.5855919122695923e-07,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 62.807817094244875
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 40.06205266329547
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 16.605319420386493
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.0039941798724596
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.0924976220663226
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 7.318039089990902
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 34.862030253802544
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 56.128363583601185
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 69.41076772581054
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 288.2908816330705
+        }
+      ],
+      "Seconds": 8.3877913,
+      "PeakWorkingSetBytes": 424550400
+    },
+    "candidate": {
+      "Case": "heating",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 288.2908816330705,
+      "InitCarrier": 67.38689038127126,
+      "Heating": 1153.163526532282,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 3460.764234117686,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 1153.163526532282,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 2307.600707585405,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 1279,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 3296.8203075198167,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 2307.600707585405,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 9.482755558565259e-08,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 62.807817094244875
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 40.06205266329547
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 16.605319420386493
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.0039941798724596
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.0924976220663226
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 7.318039089990902
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 34.862030253802544
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 56.128363583601185
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 69.41076772581054
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 288.2908816330705
+        }
+      ],
+      "Seconds": 8.9877339,
+      "PeakWorkingSetBytes": 464748544
+    },
+    "baselineZipSha256": "97cfb8e13a4fe587095a24b34853c429dcbde3f52b02753a400cc2ee9d054031",
+    "candidateZipSha256": "94ffa9771b868d26dff04ad0d333c6aadd5d96b8cddc01babe74c45e3a954b77"
+  },
+  {
+    "case": "e2b-envelope",
+    "identicalDatasets": [
+      "preflight.json",
+      "hourly/ledger.jsonl",
+      "hourly/comfort.jsonl",
+      "hourly/lighting.jsonl",
+      "hourly/envelope.jsonl",
+      "hourly/coil_water_side.jsonl",
+      "hourly/calendar.csv",
+      "hourly/postings.csv",
+      "reporting/monthly_carriers.csv",
+      "reporting/device_carriers.csv"
+    ],
+    "changedDatasets": [
+      "manifest.json",
+      "reporting/at_reference_projection.json",
+      "reporting/at_national_contract.json",
+      "summary.json",
+      "hourly/thermal.jsonl"
+    ],
+    "thermalRowsCompared": 9504,
+    "maximumResidualChangeJ": 3.3336436899844557e-07,
+    "baseline": {
+      "Case": "e2b-envelope",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 1017.8665339115759,
+      "InitCarrier": 58.71653133267,
+      "Heating": 0,
+      "Cooling": 1204.882135646353,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 716.6459999999582,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": true,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 1204.882135646353,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 1204.882135646353,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 6.544677993991499e-15,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 6.544677993991499e-15,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 3.7206336855888367e-07,
+      "MaximumLedgerResidualKwh": 1.1102230246251565e-16,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 61.269403835515384
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 66.864104655856
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 94.15874387517991
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 114.00246720907919
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 102.308472768872
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 107.66389440090225
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 107.15644144775268
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 90.83463707512394
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 73.0712102938471
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 80.0535679426384
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 62.607076627132265
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 57.87651377969025
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Device": "generator/CH",
+          "Carrier": "Electricity",
+          "Kwh": 301.22053391158823
+        },
+        {
+          "Device": "lighting/L1",
+          "Carrier": "Electricity",
+          "Kwh": 716.6459999999582
+        }
+      ],
+      "Seconds": 13.8321857,
+      "PeakWorkingSetBytes": 522526720
+    },
+    "candidate": {
+      "Case": "e2b-envelope",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 1017.8665339115759,
+      "InitCarrier": 58.71653133267,
+      "Heating": 0,
+      "Cooling": 1204.882135646353,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 716.6459999999582,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": true,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 1204.882135646353,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 1204.882135646353,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 6.544677993991499e-15,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 6.544677993991499e-15,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 8.793267625151202e-08,
+      "MaximumLedgerResidualKwh": 1.1102230246251565e-16,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 61.269403835515384
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 66.864104655856
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 94.15874387517991
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 114.00246720907919
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 102.308472768872
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 107.66389440090225
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 107.15644144775268
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 90.83463707512394
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 73.0712102938471
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 80.0535679426384
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 62.607076627132265
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 57.87651377969025
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Device": "generator/CH",
+          "Carrier": "Electricity",
+          "Kwh": 301.22053391158823
+        },
+        {
+          "Device": "lighting/L1",
+          "Carrier": "Electricity",
+          "Kwh": 716.6459999999582
+        }
+      ],
+      "Seconds": 12.5271001,
+      "PeakWorkingSetBytes": 681295872
+    },
+    "baselineZipSha256": "24caa4d95596a41278de6bda9e65741656b82c5d67518ad768e0c14fb58a9ce9",
+    "candidateZipSha256": "51d5a2ad99c56794e61df46df6a960142dbd416a339445cc6f7d9bcccb20435a"
+  },
+  {
+    "case": "e2b-buffer-coil",
+    "identicalDatasets": [
+      "preflight.json",
+      "hourly/ledger.jsonl",
+      "hourly/comfort.jsonl",
+      "hourly/lighting.jsonl",
+      "hourly/envelope.jsonl",
+      "hourly/coil_water_side.jsonl",
+      "hourly/calendar.csv",
+      "hourly/postings.csv",
+      "reporting/monthly_carriers.csv",
+      "reporting/device_carriers.csv"
+    ],
+    "changedDatasets": [
+      "manifest.json",
+      "reporting/at_reference_projection.json",
+      "reporting/at_national_contract.json",
+      "summary.json",
+      "hourly/thermal.jsonl"
+    ],
+    "thermalRowsCompared": 9504,
+    "maximumResidualChangeJ": 1.8859464034903795e-07,
+    "baseline": {
+      "Case": "e2b-buffer-coil",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 1521.046004989272,
+      "InitCarrier": 128.3471403665127,
+      "Heating": 2979.126496880517,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 142.8831128591634,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": -1.4951161712763866e-09,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 17547.322698255073,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 2979.126496880517,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 14568.196201374618,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 7192,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 20033.1473183259,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 14568.196201374618,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 1752.0000000002613,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 2.4493783712387085e-07,
+      "MaximumLedgerResidualKwh": 6.0923488476305465e-15,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 127.77315202879694
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 116.72289909116023
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 130.70949355696237
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 124.51509317016342
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 128.77648940951863
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 126.05783950053139
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 128.23740665535774
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 129.98578185375607
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 125.12291270380074
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 127.920350247165
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 126.30615918183454
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 128.91842759022398
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "ahu-aux/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 43.800000000003955
+        },
+        {
+          "Device": "fan/AHU-D1|EXF",
+          "Carrier": "Electricity",
+          "Kwh": 48.378402156762334
+        },
+        {
+          "Device": "fan/AHU-D1|SUPF",
+          "Carrier": "Electricity",
+          "Kwh": 94.5047107023787
+        },
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 1334.3628921301308
+        }
+      ],
+      "Seconds": 46.842659,
+      "PeakWorkingSetBytes": 650035200
+    },
+    "candidate": {
+      "Case": "e2b-buffer-coil",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 1521.046004989272,
+      "InitCarrier": 128.3471403665127,
+      "Heating": 2979.126496880517,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 142.8831128591634,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": -1.4951161712763866e-09,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 17547.322698255073,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 2979.126496880517,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 14568.196201374618,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 7192,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 20033.1473183259,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 14568.196201374618,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 1752.0000000002613,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 0,
+      "MaximumThermalResidualJoules": 4.703633749159053e-08,
+      "MaximumLedgerResidualKwh": 6.0923488476305465e-15,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 127.77315202879694
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 116.72289909116023
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 130.70949355696237
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 124.51509317016342
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 128.77648940951863
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 126.05783950053139
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 128.23740665535774
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 129.98578185375607
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 125.12291270380074
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 127.920350247165
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 126.30615918183454
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 128.91842759022398
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "ahu-aux/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 43.800000000003955
+        },
+        {
+          "Device": "fan/AHU-D1|EXF",
+          "Carrier": "Electricity",
+          "Kwh": 48.378402156762334
+        },
+        {
+          "Device": "fan/AHU-D1|SUPF",
+          "Carrier": "Electricity",
+          "Kwh": 94.5047107023787
+        },
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 1334.3628921301308
+        }
+      ],
+      "Seconds": 53.277743,
+      "PeakWorkingSetBytes": 1001021440
+    },
+    "baselineZipSha256": "9e693727e0662e8c0195da8c2caf5afaa6ca4d29a1e1afe024f11ec8d6d1f48a",
+    "candidateZipSha256": "e4020838a1728c18761c6d4fac5a94cbd99d7698181833db6c044565e2b685cc"
+  }
+]

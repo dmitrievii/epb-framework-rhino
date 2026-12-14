@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Eaw.Normative.At2025</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Normative.At2025</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\EPB\Standards\ISO\ISO_52016_1\IVANCALC.Epb.Iso52016\IVANCALC.Epb.Iso52016.csproj" />
+    <ProjectReference Include="..\EPB\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+    <EmbeddedResource Include="Resources\*.json" />
+  </ItemGroup>
+</Project>

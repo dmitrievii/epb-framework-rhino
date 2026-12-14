@@ -1,0 +1,6 @@
+path,change,reason
+tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs,modified,Repair10-specific strict release prefix branch
+specification/phase7_23/phase7_23_12_repair10_complete_dhw_authoring_monolithic_component_snapshot.json,modified,Windows observed raw 3116 types and gate provenance
+tests/phase72312_repair10_repair1_coldload_release_static_gate.py,added,Regression for release prefix and integrity contracts
+docs/PHASE7_23_12_REPAIR10_REPAIR1_COLDLOAD_RELEASE_GATE_RU.md,added,Root cause and acceptance procedure
+docs/REPAIR10_REPAIR1_CHANGE_MANIFEST.csv,added,Change inventory

@@ -1,0 +1,87 @@
+{
+  "stage": "E5B2",
+  "status": "development headless PASS; native admission pending",
+  "parent_sha256": "9655b65b614bb602c45066699142efedd4ca6ee174d6bc62148650be7bc062ca",
+  "files": [
+    {
+      "path": "R7H6E5B2_README.md",
+      "parent_sha256": null,
+      "candidate_sha256": "cd29bd38c2cfdaf0751a5c23560e7a88d3fb0e18ae21c91d91310b15cfaa537d"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/CanonicalComponents.cs",
+      "parent_sha256": "49c5d59334fc2963970786979c17692ab38c62cb83e73a1640191e2945cbe623",
+      "candidate_sha256": "6b1d87f420f23c9b1f385ad4589b002b51bfb33a2858cf89bf4d9a828204cc88"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/R7H6EnvironmentalEquipmentDialog.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "fd8489c884ea5a0d6197c69fd91e2c418263d6b169636f99e9dc5ec5ec9e3441"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/R7H6PhysicalInventoryDialog.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "a35d21202cf2be5ed338bc5ded419c92013aa39ac366b84c667948e28535ef05"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageCEpbModelComponent.cs",
+      "parent_sha256": "af3fa8e83b5a0b350c4815aefa7f6428d130039027b8cbc6164b47aa4849716e",
+      "candidate_sha256": "132063de8ef7ff2a0f7aaa265dab40b8514cdecd0a35b134b2db204f8be5c0c1"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parent_sha256": "5be14aa2e890404af881b092e5695f18d892266f730263b4e3e93db6196d68a6",
+      "candidate_sha256": "d04020f3f86526968e67dfa58c901719db9347cc3200a5a24f1a0e25603a3bf8"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/EawContractValues.cs",
+      "parent_sha256": "af9b826fce8852b3c8df89765b2b8df1f46a3a91114e64cd943cb6da8c7bccb5",
+      "candidate_sha256": "64e4f8ac4a682e173610feec150a339e3755b9d82cfdf3a51592054704edc2e0"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6EnvironmentalMaterializer.cs",
+      "parent_sha256": "cf81ee6003722e0092f0816cbbcaca8bc2652ac37feb9de737c21a06f3c7ef17",
+      "candidate_sha256": "b92f01d176708e846789803ff67d74bc035dbcf5a00d1d657c581ada92358908"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6NativeCalculate.cs",
+      "parent_sha256": "e8fa9dfe01f00f5caf2af3f3bcb93aa61109feeacd79a6f09cd4a968b5486558",
+      "candidate_sha256": "c0e0ad55e81c786bcdff0f3a8923c551892e957e5bea16f73ca0bcaa6a27a342"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6Preflight.cs",
+      "parent_sha256": "9ceee3e3eccb2472f04f4be9129086ee3b6d74fa295d0ffe9c1b7dda8eacec54",
+      "candidate_sha256": "aba73f8a0af6b8ab711135bf295295cf0bc1d9f2866979c387e3b8a8d3575f5b"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7H6StaticEnvironmentalAuthoring.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "73126f0bb5c759108e79f0afdee4aaf827b21191f80a068c4472d3369f35628e"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageDSystemPresetMaterializer.cs",
+      "parent_sha256": "3861fd29be82b4d55aff70ef8dd35962766e6c630b03683fa0917571dc776d4a",
+      "candidate_sha256": "6499faaec15b09f3ac3beb99c15ef06c52ef02f5db2552b94d82523b80affa99"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H3.Topology.Tests/Program.cs",
+      "parent_sha256": "21d2152a4597f1ceb9a8707b47bb0ff9a1d5978709ca189db92b0b282a4e5535",
+      "candidate_sha256": "d8e99e8ce3757aa137efbea9c93581bc7b29f11ee0752e320b940f7eec809f21"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H6.E5B2.Authoring.Tests/E5B2.Tests.csproj",
+      "parent_sha256": null,
+      "candidate_sha256": "e0c1fc2aedbe64a143112034666c9a07e7c0e7e9f07f913155325f4df7d19d60"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.R7H6.E5B2.Authoring.Tests/Program.cs",
+      "parent_sha256": null,
+      "candidate_sha256": "c3580237910a51398684d1693414593c1dbd6ec4ed284a0f2b6309bda816116b"
+    },
+    {
+      "path": "verify_e5b2.bat",
+      "parent_sha256": null,
+      "candidate_sha256": "9fbb20ae45ea33af09750b1a2cfbfb1174d809cd63de6a7dda1a6f978bcf4fe7"
+    }
+  ]
+}

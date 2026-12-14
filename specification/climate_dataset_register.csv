@@ -1,0 +1,8 @@
+﻿dataset_id,source,file_name,expected_dimension,runtime_status
+OIB_LOCATION_CLIMATE_INDEX_NAT_AND_T13,OIB NAT + NAT-T13,location-climate-index.json,7847 records,ReconstructedAllFederalStates
+B8110_5_REFERENCE_CLIMATE_2025,B 8110-5 Annex A,reference-climate.json,12 horizontal + 6x9x12 oriented,CompiledValidated
+B8110_5_TEMPERATURE_REGRESSION_2025,B 8110-5 Annex B,temperature-regression-coefficients.json,7x3x2x12,CompiledValidated
+B8110_5_SEMI_SYNTHETIC_CLIMATE_AMPLITUDES_2025,B 8110-5 Annex C,semi-synthetic-climate-amplitudes.json,7x2x12,CompiledValidated
+B8110_5_GLOBAL_IRRADIATION_REGRESSION_2025,B 8110-5 Annex D,global-irradiation-regression-coefficients.json,7x3x12,CompiledValidated
+B8110_5_TRANSPOSITION_FACTORS_2025,B 8110-5 Annex E,transposition-factors.json,7x12x7x9,CompiledValidated
+B8110_5_USAGE_PROFILES_2025,B 8110-5 Tables 4–9,usage_profiles_b8110_5_2025.json,12 profiles,RetainedValidated

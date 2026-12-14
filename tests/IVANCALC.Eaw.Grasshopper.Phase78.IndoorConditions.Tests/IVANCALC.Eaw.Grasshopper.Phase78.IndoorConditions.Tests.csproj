@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Grasshopper\IVANCALC.Eaw.Grasshopper.csproj" AdditionalProperties="UseGrasshopperStubs=true" />
+    <ProjectReference Include="..\..\src\EPB\Standards\CEN\EN_16798_1\IVANCALC.Epb.En16798\IVANCALC.Epb.En16798.csproj" />
+  </ItemGroup>
+</Project>

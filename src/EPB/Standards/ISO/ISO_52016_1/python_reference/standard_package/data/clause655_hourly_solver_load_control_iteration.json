@@ -1,0 +1,24 @@
+{
+  "package_version": "v0.59_hourly_solver_load_control_iteration_clause_6_5_5",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.5",
+  "title": "Hourly solver load-control iteration",
+  "implemented_scope": [
+    "one-hour free-floating trial solve with Phi_HC = 0",
+    "set-point branch selection using audited Equation (25) helper",
+    "upper trial solve using audited Equation (26) helper",
+    "unrestricted load interpolation using audited Equation (27) helper",
+    "available-power sufficiency/limiting selection using audited Equations (28)-(32) helpers",
+    "heating/cooling split using audited Equations (33)-(34) helper",
+    "multi-hour ordered iteration with actual solved state-vector carry-forward"
+  ],
+  "release_gates_not_closed": [
+    "annual/monthly energy-need postprocessing from controlled hourly states",
+    "full Clause 7.2 verification-case execution",
+    "complete BESTEST-style validation input/reference package",
+    "legal/national compliance certification"
+  ],
+  "default_policy": "No Annex B or national defaults are applied silently; trial-load fallback must be explicit in input.",
+  "status": "implemented_as_controlled_solver_support_not_clause_7_2_verified"
+}

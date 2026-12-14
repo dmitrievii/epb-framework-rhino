@@ -1,0 +1,15 @@
+{
+  "stage": "visualization_stage_v3_0_full_visualization_export_candidate",
+  "status": "SOURCE_AUDITED_NATIVE_COMPILE_PENDING",
+  "sourceProvenance": "Source-locked Stage V3.0 full ZIP exporter extension based on P4.2; source-defined types unchanged; compiler-generated anonymous projections may change raw assembly type count. NOT native compiled.",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "94eb7229b36a3de10c7d4df7235409d5638e5ebcd00a6f81745adb946be6510d",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Retain P3/P4/P4.1/P4.2 normative and coldload historical snapshots untouched; V3 full C# source fingerprint and exact source-defined roster are verified.",
+  "originEvidence": "Source static validation only; Rhino 8 native cold-load and Streamlit real-ZIP roundtrip pending."
+}

@@ -1,0 +1,13 @@
+PASS 1: one generator has two resolved links
+PASS 2: canonical draft available
+PASS 3: new draft stays excluded from accepted calculation
+PASS 4: separate responsibilities allowed
+PASS 5: cross-plant overlap diagnosed
+PASS 6: shared bivalent links allowed
+PASS 7: missing backup diagnosed
+PASS 8: canonical draft dispatch shares capacity
+PASS 9: canonical topology conflict blocks numerical execution
+PASS 10: unknown draft target rejected
+PASS 11: wrong draft target service rejected
+PASS 12: research dispatch did not promote accepted Calculate
+R7H3 TOPOLOGY: 12/12 PASS

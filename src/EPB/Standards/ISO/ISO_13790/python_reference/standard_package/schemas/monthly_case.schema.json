@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/iso13790/monthly_case.schema.json",
+  "title": "ISO 13790 monthly aggregated heat-balance case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "method", "units", "zones"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "standard", "description"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "standard": {"const": "ISO 13790:2008"},
+        "description": {"type": "string"},
+        "source": {"type": "string"},
+        "author": {"type": "string"},
+        "created_utc": {"type": "string"}
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calculation_method", "input_level"],
+      "properties": {
+        "calculation_method": {"enum": ["monthly", "seasonal"]},
+        "input_level": {"const": "aggregated_heat_balance_terms"},
+        "heating_mode": {"enum": ["continuous", "intermittent"]},
+        "cooling_mode": {"enum": ["continuous", "intermittent"]},
+        "notes": {"type": "string"}
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["energy", "temperature", "area", "time_period"],
+      "properties": {
+        "energy": {"enum": ["kWh", "MJ"]},
+        "temperature": {"const": "degC"},
+        "area": {"const": "m2"},
+        "time_period": {"enum": ["month", "season"]}
+      }
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["zone_id", "conditioned_floor_area_m2", "months"],
+        "properties": {
+          "zone_id": {"type": "string", "minLength": 1},
+          "conditioned_floor_area_m2": {"type": "number", "exclusiveMinimum": 0},
+          "setpoints": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "heating_setpoint_deg_c": {"type": "number"},
+              "cooling_setpoint_deg_c": {"type": "number"}
+            }
+          },
+          "months": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {"$ref": "#/$defs/monthlyStep"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "monthlyStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["month", "q_tr", "q_ve", "q_int", "q_sol", "eta_h_gn", "eta_c_ls"],
+      "properties": {
+        "month": {"type": "integer", "minimum": 1, "maximum": 12},
+        "theta_e_deg_c": {"type": "number"},
+        "period_duration_ms": {"type": "number", "exclusiveMinimum": 0},
+        "q_tr": {"type": "number"},
+        "q_ve": {"type": "number"},
+        "q_int": {"type": "number"},
+        "q_sol": {"type": "number"},
+        "eta_h_gn": {"type": "number", "minimum": 0},
+        "eta_c_ls": {"type": "number", "minimum": 0},
+        "heating_intermittent": {"type": "boolean", "default": false},
+        "cooling_intermittent": {"type": "boolean", "default": false},
+        "q_h_nd_interm": {"type": "number", "minimum": 0},
+        "q_c_nd_interm": {"type": "number", "minimum": 0},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.15",
+  "title": "Calculation of key monthly data from hourly output",
+  "implemented_audit_ids": [
+    "ISO52016_EQ_85",
+    "ISO52016_EQ_86",
+    "ISO52016_EQ_87",
+    "ISO52016_EQ_88",
+    "ISO52016_EQ_89",
+    "ISO52016_EQ_90",
+    "ISO52016_EQ_91",
+    "ISO52016_EQ_92",
+    "ISO52016_EQ_93",
+    "ISO52016_EQ_94"
+  ],
+  "implemented_functions": {
+    "ISO52016_EQ_85": "monthly_gain_utilization_factor_from_hourly_85",
+    "ISO52016_EQ_86": "monthly_loss_utilization_factor_from_hourly_86",
+    "ISO52016_EQ_87": "annual_heating_undersizing_87_kwh",
+    "ISO52016_EQ_88": "heating_undersizing_condition_88",
+    "ISO52016_EQ_89": "annual_cooling_undersizing_89_kwh",
+    "ISO52016_EQ_90": "cooling_undersizing_condition_90",
+    "ISO52016_EQ_91": "annual_accumulated_underheating_91_kh",
+    "ISO52016_EQ_92": "underheating_condition_92",
+    "ISO52016_EQ_93": "annual_accumulated_overheating_93_kh",
+    "ISO52016_EQ_94": "overheating_condition_94"
+  },
+  "sign_convention": "Heating load is positive and cooling load is negative for undersizing calculations. Cooling need in Equation (86) is entered as a positive diagnostic energy quantity.",
+  "unit_convention": "Hourly loads are W, time interval is h, undersizing outputs are kWh, temperature exceedance outputs are K.h, monthly heat quantities are kWh.",
+  "limitations": [
+    "No full hourly matrix solver is implemented by this module.",
+    "Input hourly series must be supplied explicitly by the caller.",
+    "Special no-set-point placeholders described in the clause are not inserted silently."
+  ],
+  "output_tables": {
+    "ISO52016_TBL_8": {
+      "audit_id": "ISO52016_TBL_8",
+      "table_number": "8",
+      "title": "Output data: hourly calculation procedures, indicators for system undersizing",
+      "clause": "6.1.2",
+      "linked_clause": "6.5.15",
+      "implemented_as": "metadata_and_runner_outputs",
+      "output_identifiers": [
+        "annual_heating_undersizing_kwh",
+        "annual_cooling_undersizing_kwh",
+        "annual_accumulated_underheating_kh",
+        "annual_accumulated_overheating_kh"
+      ]
+    },
+    "ISO52016_TBL_9": {
+      "audit_id": "ISO52016_TBL_9",
+      "table_number": "9",
+      "title": "Output data: hourly calculation procedures, key monthly data",
+      "clause": "6.1.2",
+      "linked_clause": "6.5.15",
+      "implemented_as": "metadata_and_runner_outputs",
+      "output_identifiers": [
+        "monthly_heating_gain_utilization_factor",
+        "monthly_cooling_loss_utilization_factor",
+        "monthly_heating_heat_balance_ratio",
+        "monthly_cooling_heat_balance_ratio"
+      ]
+    }
+  }
+}

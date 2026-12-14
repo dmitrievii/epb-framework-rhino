@@ -1,0 +1,38 @@
+{
+  "standard": "ISO 52017-1",
+  "package_version": "v1.0_final_audit_validated",
+  "total_equations": 34,
+  "implemented_equations": 34,
+  "no_code_informative_equations": 0,
+  "external_reference_required_equations": 0,
+  "unresolved_equations": 0,
+  "total_tables": 7,
+  "implemented_tables": 7,
+  "no_code_tables": 0,
+  "unresolved_tables": 0,
+  "public_functions_checked": 141,
+  "public_classes_checked": 72,
+  "docstrings_passed": 213,
+  "docstrings_failed": 0,
+  "missing_docstring_sections": {},
+  "schema_examples_passed": 15,
+  "schema_examples_failed": 0,
+  "test_files_count": 26,
+  "test_functions_count": 168,
+  "validation_cases_total": 1,
+  "validation_cases_passed": 0,
+  "validation_cases_external_reference_required": 1,
+  "known_limitations": [
+    "v1.0 implements Formulae (1)-(34) as traceable equation kernels, residuals, generic linear-system solvers, an explicit Formula (10) global-balance assembler, surface-air coefficient builders, a backward-Euler one-dimensional conduction operator builder for Formulae (11)-(12), external-surface boundary terms from Formulae (9), (13), (19), (26), (27) and (28), internal long-wave radiosity coefficient building from Formulae (29)-(30), internal short-wave distribution building from Formulae (21)-(25), derived Formula (3) air-side terms from Formulae (17), (18), (25) and (32), a transparent sensible-load setpoint solver using Formulae (1), (2), (3), (4), (6) and (10), an hourly/subhourly sensible-load time-series driver and aggregation layer, a Formulae (33)-(34) latent-moisture time-series driver with mass and latent-energy aggregation, a BESTEST / ANSI ASHRAE 140 external-reference validation interface, a case-template/reference-data adapter, and an external model-output adapter.",
+    "v1.0 keeps the extracted table/glossary rows as concise structured reference metadata and lookup accessors and does not reproduce copyrighted table text.",
+    "v1.0 keeps the non-monolithic calculation-procedure scaffold for Clause 6.4.7 and Clause 6.4.8, but it is not a complete ISO 52016-1 application-standard solver.",
+    "v1.0 can assemble Formula (10) coefficients from a supplied matrix, explicit internal-surface/internal-air terms, transient conduction operators, external-surface boundary operators, tangent-linear internal long-wave radiosity terms, internal short-wave distribution terms, derived air-side terms, explicit load-control setpoint terms, or a time-series sequence using carried previous air states; it can aggregate actual-period sensible loads and latent-moisture loads, classify supplied external BESTEST comparisons, and load user-supplied JSON/CSV calculated-output and reference-result files through the adapters, but still does not derive airflow rates, gain schedules, HVAC equipment behavior, thermostat deadbands, relative humidity, saturation constraints, hygroscopic material buffering, view factors from geometry, nonlinear radiosity iteration, solar projection/shading, distribution factors, solar-loss factors, sky temperature, ground coupling or multi-zone coupling.",
+    "The generic standard does not contain internal worked validation examples; BESTEST / ANSI/ASHRAE 140 reference inputs, calculated outputs, reference results and tolerances remain external-reference-required unless supplied by the user or an external dataset.",
+    "The package is not legal certification and does not claim full compliance with ISO 52017-1."
+  ],
+  "next_steps": [
+    "Supply authorized BESTEST / ANSI ASHRAE 140 input, reference-result and tolerance files if external validation is required.",
+    "Integrate this generic ISO 52017-1 core below application packages such as ISO 52016-1 rather than treating it as a standalone certification engine.",
+    "Keep airflow, control, ground-coupling, solar-geometry and multi-zone preprocessing in separate audited modules or linked standard packages."
+  ]
+}

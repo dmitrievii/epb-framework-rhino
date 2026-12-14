@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_derived_air_balance_terms_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_derived_air_balance_terms_builder_demo",
+  "calculation_level": "surface_air_derived_air_balance_terms_builder",
+  "description": "Minimal v0.12 case deriving Formula (3) internal-air known and linear terms from ventilation, internal gains, solar-to-air flow, thermal bridges and an explicit sensible-load convective split.",
+  "inputs": {
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "known_heat_flux_to_surface_w_m2": 0.0,
+        "source_note": "Simple surface-air coupling row for v0.12 derived-air-terms demonstration."
+      },
+      {
+        "surface_index": 2,
+        "area_m2": 15.0,
+        "convective_coefficient_w_m2k": 2.0,
+        "known_heat_flux_to_surface_w_m2": 0.0,
+        "source_note": "Second simple surface-air coupling row for v0.12 derived-air-terms demonstration."
+      }
+    ],
+    "derived_air_balance_terms": {
+      "ventilation_terms": [
+        {
+          "air_specific_heat_j_kgk": 1000.0,
+          "dry_air_density_kg_m3": 1.0,
+          "volume_air_flow_rate_m3_s": 0.05,
+          "supply_air_temperature_c": 10.0,
+          "reference_internal_air_temperature_c": 20.0,
+          "source_note": "Formula (32) test ventilation term chosen so H_V = 50 W/K."
+        }
+      ],
+      "thermal_bridge_terms": [
+        {
+          "linear_bridge_lengths_m": [
+            2.0
+          ],
+          "linear_thermal_transmittances_w_mk": [
+            0.5
+          ],
+          "point_thermal_transmittances_w_k": [],
+          "external_air_temperature_c": 0.0,
+          "reference_internal_air_temperature_c": 20.0,
+          "source_note": "Formulae (17)-(18) test bridge term chosen so H_tb = 1 W/K."
+        }
+      ],
+      "convective_internal_gain_w": 300.0,
+      "solar_to_air_heat_flow_w": 100.0,
+      "ventilated_air_layer_heat_flow_w": 0.0,
+      "prescribed_sensible_load": {
+        "total_sensible_load_w": 100.0,
+        "convective_fraction": 0.8,
+        "source_note": "Explicit load split; no hidden default."
+      },
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "The aggregate known and linear air terms are selected to produce a transparent 20 degC solved state."
+    },
+    "solve": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "STAGE5F1_INDEPENDENT_BASELINE_SHA256-v1",
+  "baseline": "Stage5F",
+  "baseline_source_zip_sha256": "346cc5021852493e8fe6c4b87b631eb3858ce1d1524c05ff752d5d9345113fd5",
+  "formal_gate": "FAIL",
+  "sha256": {
+    "h5050-phase3.26-branch-comparison.csv": "51131374c7d6ab0a1a2d599113b82a57bc76ca62a960b71b9092d413cd283973",
+    "h5050-phase3.26-residual-classification.csv": "c37e1923978d893dff7941dd25b647d89875c37b3e42f5919529170a071785d8"
+  }
+}

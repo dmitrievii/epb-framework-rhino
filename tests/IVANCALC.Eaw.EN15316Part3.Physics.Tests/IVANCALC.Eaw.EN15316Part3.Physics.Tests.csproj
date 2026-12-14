@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable>
+  <ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+ </PropertyGroup>
+ <ItemGroup><Compile Include="../../src/IVANCALC.Eaw.Grasshopper/Runtime/Standards/EN15316/En15316Part3PhysicalRuntime.cs" Link="En15316Part3PhysicalRuntime.cs" /></ItemGroup>
+</Project>

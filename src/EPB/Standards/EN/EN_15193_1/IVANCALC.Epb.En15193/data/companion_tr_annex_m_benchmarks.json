@@ -1,0 +1,33 @@
+{
+  "source": "CEN/TR 15193-2:2017 Annex M Table M.1",
+  "note": "Table M.1 states that values were derived from the expenditure-factor examples in Tables 9 and 10. The table also prints the Method 2 LENI equation below the benchmark rows; direct substitution of the row parameters does not reproduce the listed benchmark values.",
+  "rows": [
+    {"id":"1aI","pj":7.74,"td":2250,"tn":250,"fo":0.3,"fd":0.39,"fc":0.9,"leni":4.31},
+    {"id":"1aII","pj":7.74,"td":2250,"tn":250,"fo":0.4,"fd":0.61,"fc":1.0,"leni":6.81},
+    {"id":"1bI","pj":29.47,"td":2250,"tn":250,"fo":0.4,"fd":0.62,"fc":1.0,"leni":25.94},
+    {"id":"2aI","pj":12.18,"td":2250,"tn":250,"fo":0.7,"fd":0.34,"fc":0.9,"leni":6.00},
+    {"id":"2aII","pj":12.18,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":10.97},
+    {"id":"2bI","pj":14.28,"td":2250,"tn":250,"fo":0.7,"fd":0.34,"fc":0.9,"leni":7.04},
+    {"id":"2bII","pj":14.28,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":12.86},
+    {"id":"2cI","pj":16.43,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":14.80},
+    {"id":"2dI","pj":17.85,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":16.08},
+    {"id":"2eI","pj":34.95,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":31.47},
+    {"id":"2fI","pj":43.40,"td":2250,"tn":250,"fo":0.8,"fd":0.49,"fc":1.0,"leni":39.09},
+    {"id":"3aI","pj":12.37,"td":2250,"tn":250,"fo":0.6,"fd":0.37,"fc":0.9,"leni":9.91},
+    {"id":"3aII","pj":12.37,"td":2250,"tn":250,"fo":0.7,"fd":0.58,"fc":1.0,"leni":15.30},
+    {"id":"4aI","pj":10.73,"td":2250,"tn":250,"fo":1.0,"fd":0.38,"fc":0.9,"leni":19.43},
+    {"id":"4aII","pj":10.73,"td":2250,"tn":250,"fo":1.0,"fd":0.61,"fc":1.0,"leni":23.23},
+    {"id":"4bI","pj":26.84,"td":2250,"tn":250,"fo":1.0,"fd":0.61,"fc":0.9,"leni":58.08},
+    {"id":"5aI","pj":11.54,"td":1250,"tn":1250,"fo":1.0,"fd":0.38,"fc":1.0,"leni":18.66},
+    {"id":"5aII","pj":11.54,"td":1250,"tn":1250,"fo":1.0,"fd":0.61,"fc":1.0,"leni":23.60},
+    {"id":"5bI","pj":33.12,"td":1250,"tn":1250,"fo":1.0,"fd":0.61,"fc":1.0,"leni":67.75},
+    {"id":"6aI","pj":7.09,"td":2500,"tn":1500,"fo":1.0,"fd":0.10,"fc":1.0,"leni":1.75},
+    {"id":"6bI","pj":13.29,"td":2500,"tn":1500,"fo":1.0,"fd":0.10,"fc":1.0,"leni":3.29},
+    {"id":"6cII","pj":12.76,"td":2500,"tn":1500,"fo":1.0,"fd":0.07,"fc":0.85,"leni":2.01},
+    {"id":"6dI","pj":34.48,"td":2500,"tn":1500,"fo":1.0,"fd":0.01,"fc":1.0,"leni":8.53},
+    {"id":"7aI","pj":7.09,"td":2500,"tn":1500,"fo":1.0,"fd":1.0,"fc":1.0,"leni":27.17},
+    {"id":"7bI","pj":13.29,"td":2500,"tn":1500,"fo":1.0,"fd":1.0,"fc":1.0,"leni":50.94},
+    {"id":"7cII","pj":12.76,"td":2500,"tn":1500,"fo":1.0,"fd":1.0,"fc":0.85,"leni":41.57},
+    {"id":"7dI","pj":34.48,"td":2500,"tn":1500,"fo":1.0,"fd":1.0,"fc":1.0,"leni":132.10}
+  ]
+}

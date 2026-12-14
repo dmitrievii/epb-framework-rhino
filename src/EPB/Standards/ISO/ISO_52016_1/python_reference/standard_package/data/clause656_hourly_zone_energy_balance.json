@@ -1,0 +1,61 @@
+{
+  "package_version": "v0.26_hourly_zone_energy_balance_clause_6_5_6",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6",
+  "title": "Overall energy balance of a thermal zone",
+  "implemented_scope": "Equation (37) square-matrix system interface and Equation (38) zone-level air-node energy-balance row assembly. Building-element node balance rows from Clause 6.5.6.3 are not yet implemented.",
+  "equations": [
+    {
+      "audit_id": "ISO52016_EQ_37",
+      "equation_number": "37",
+      "short_description": "Square matrix relation between coefficient matrix A, node-temperature vector X, and state vector B.",
+      "implementation": "standard_core.hourly_zone_energy_balance.validate_matrix_system_37 and solve_matrix_system_37",
+      "status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_38",
+      "equation_number": "38",
+      "short_description": "Thermal-zone air-node energy balance including air capacity, convective surface coupling, ventilation, thermal bridges, and convective fractions of gains/loads.",
+      "implementation": "standard_core.hourly_zone_energy_balance.assemble_zone_air_balance_equation_38 and evaluate_zone_air_balance_residual_w",
+      "status": "implemented"
+    }
+  ],
+  "tables": [
+    {
+      "audit_id": "ISO52016_TBL_A_11",
+      "table_number": "A.11",
+      "short_description": "Normative template for convective fractions used in Equation (38).",
+      "status": "implemented_as_data"
+    },
+    {
+      "audit_id": "ISO52016_TBL_B_11",
+      "table_number": "B.11",
+      "short_description": "Informative default convective fractions used in Equation (38). These values are exposed as metadata and are not applied silently.",
+      "status": "implemented_as_data",
+      "default_values": {
+        "convective_fraction_internal_gains": 0.40,
+        "convective_fraction_solar_gains": 0.10,
+        "convective_fraction_heating_system": 0.40,
+        "convective_fraction_cooling_system": 0.40
+      }
+    }
+  ],
+  "unit_conventions": {
+    "capacity": "J/K",
+    "time_step": "s",
+    "heat_transfer_coefficients": "W/K or W/(m²·K)",
+    "temperatures": "°C",
+    "heat_flows_and_loads": "W"
+  },
+  "sign_convention": {
+    "heating_cooling_load_w": "positive for heating, negative for cooling",
+    "surface_temperature_coefficients": "negative on the Equation (38) left-hand side",
+    "residual": "left-hand side minus right-hand side"
+  },
+  "limitations": [
+    "This file does not implement Clause 6.5.6.3 building-element node balances.",
+    "The full hourly solver is not yet complete.",
+    "Table B.11 defaults are exposed but not applied silently."
+  ]
+}

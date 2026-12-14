@@ -1,0 +1,10 @@
+# Preserve exact validated source, JSON and evidence bytes on Windows and Linux.
+# Repository validation hashes raw bytes; never auto-convert line endings.
+* -text
+*.zip binary
+*.gz binary
+*.xz binary
+*.xlsx binary
+*.xlsm binary
+*.gh binary
+*.gha binary

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 climate amplitudes",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "regions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetId": {
+      "const": "B8110_5_SEMI_SYNTHETIC_CLIMATE_AMPLITUDES_2025"
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "amplitude region",
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "code",
+          "dailyAmplitudeKelvin",
+          "monthlyAmplitudeKelvin"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "W",
+              "NF",
+              "N",
+              "ZA",
+              "SB",
+              "S/SO",
+              "N/SO"
+            ]
+          },
+          "dailyAmplitudeKelvin": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          },
+          "monthlyAmplitudeKelvin": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

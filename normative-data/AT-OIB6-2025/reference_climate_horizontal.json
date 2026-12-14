@@ -1,0 +1,32 @@
+{
+  "source": "ÖNORM B 8110-5:2025-10 table A.1",
+  "monthlyTemperatureCelsius": [
+    0.47,
+    2.73,
+    6.81,
+    11.62,
+    16.2,
+    19.33,
+    21.12,
+    20.56,
+    17.03,
+    11.64,
+    6.16,
+    2.19
+  ],
+  "monthlyHorizontalGlobalIrradiationKWhPerSquareMetre": [
+    29.79,
+    51.42,
+    83.4,
+    112.81,
+    153.36,
+    155.23,
+    160.58,
+    138.5,
+    98.97,
+    64.35,
+    31.47,
+    22.34
+  ],
+  "normalOutdoorTemperatureCelsius": -13.0
+}

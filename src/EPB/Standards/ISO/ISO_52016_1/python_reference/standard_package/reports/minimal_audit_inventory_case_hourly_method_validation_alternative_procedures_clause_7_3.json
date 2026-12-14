@@ -1,0 +1,103 @@
+{
+  "audit_id": "ISO52016_PROC_7_3_ALTERNATIVE_VALIDATION_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.3",
+  "purpose": "report and check Clause 7.3 alternative hourly-method validation linkage to Clause 7.2",
+  "allowed_alternative_methods": {
+    "actual_temperature_and_load_solution_6_5_5_2": {
+      "related_clause": "6.5.5.2",
+      "short_description": "Alternative solution technique for actual temperatures and loads.",
+      "validation_requirement": "Apply Clause 7.2 verification cases and report deviations from reference results."
+    },
+    "longwave_radiation_exchange_6_5_6_3_1": {
+      "related_clause": "6.5.6.3.1",
+      "short_description": "Alternative calculation of thermal long-wave radiation exchange based on view-factor approximations.",
+      "validation_requirement": "Apply Clause 7.2 verification cases and report deviations from reference results."
+    },
+    "node_layer_conversion_6_5_7_1": {
+      "related_clause": "6.5.7.1",
+      "short_description": "Alternative conversion of building-element physical properties into layer/node properties.",
+      "validation_requirement": "Apply Clause 7.2 verification cases and report deviations from reference results."
+    }
+  },
+  "table_a10_b10_choice_metadata": {
+    "table_a10": {
+      "audit_id": "ISO52016_TBL_A_10",
+      "normative_status": "normative template",
+      "short_description": "Template for declaring whether the standard hourly modelling methods are used or an alternative method is referenced."
+    },
+    "table_b10": {
+      "audit_id": "ISO52016_TBL_B_10",
+      "normative_status": "informative default choices",
+      "short_description": "Informative default choices use the standard methods for all three listed hourly modelling choices."
+    },
+    "informative_default_choices": {
+      "actual_temperature_and_load_solution_6_5_5_2": true,
+      "longwave_radiation_exchange_6_5_6_3_1": true,
+      "node_layer_conversion_6_5_7_1": true
+    },
+    "default_application_rule": "Defaults are exposed as data and are not applied silently by calculation helpers."
+  },
+  "alternative_declaration": {
+    "audit_id": "ISO52016_PROC_7_3_ALTERNATIVE_METHOD_DECLARATION",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "7.3",
+    "alternative_choices": {
+      "actual_temperature_and_load_solution_6_5_5_2": true,
+      "longwave_radiation_exchange_6_5_6_3_1": true,
+      "node_layer_conversion_6_5_7_1": false
+    },
+    "alternative_method_references": {
+      "node_layer_conversion_6_5_7_1": "example external alternative node/layer conversion method; not executed by this package"
+    },
+    "alternatives_declared": [
+      "node_layer_conversion_6_5_7_1"
+    ],
+    "alternative_count": 1,
+    "requires_clause_7_2_validation": true,
+    "missing_alternative_method_references": [],
+    "declaration_status": "alternative_declared_requires_clause_7_2_validation"
+  },
+  "clause72_execution_status": {
+    "ready_to_run": false,
+    "status": "external_reference_required",
+    "blockers": [
+      "full_hourly_solver_equations_6_5_not_implemented",
+      "complete_reference_input_tables_not_digitized"
+    ]
+  },
+  "deviation_rows": [
+    {
+      "audit_id": "ISO52016_PROC_7_3_DEVIATION_REPORT_ROW",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "7.3",
+      "case_identifier": "600",
+      "metric_id": "annual_heating_need_kwh_example_deviation_row",
+      "metric_unit": "kWh",
+      "alternative_calculated_value": 5134.0,
+      "reference_value": 5133.0,
+      "deviation": 1.0,
+      "absolute_deviation": 1.0,
+      "relative_deviation": 0.0001948178453146308,
+      "tolerance_abs": 2.0,
+      "pass_fail": "pass"
+    }
+  ],
+  "readiness": {
+    "audit_id": "ISO52016_PROC_7_3_VALIDATION_READINESS",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "7.3",
+    "requires_clause_7_2_validation": true,
+    "ready_to_accept_alternative_validation_report": false,
+    "status": "external_reference_required",
+    "blockers": [
+      "clause_7_2_verification_not_ready_or_not_executed"
+    ],
+    "deviation_row_count": 1
+  },
+  "validation_status": "external_reference_required"
+}

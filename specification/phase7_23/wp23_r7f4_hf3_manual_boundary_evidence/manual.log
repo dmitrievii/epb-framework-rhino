@@ -1,0 +1,32 @@
+PASS no override preserves exact object and ID
+PASS ground classified
+PASS surface element ground synchronized
+PASS native reconciliation required
+PASS stale derived data invalidated
+PASS no mutation upstream
+PASS area unchanged
+PASS deterministic effective model identity
+PASS source warning retained
+PASS persisted decisions roundtrip
+PASS adiabatic classification preserves area
+PASS adiabatic approximation disclosed
+PASS adiabatic target excluded from exterior surfaces
+PASS above-grade ground rejected
+PASS outdoor ceiling becomes roof
+PASS explicit local outdoor exposure allowed with warning
+PASS opening host rejected transactionally
+PASS manual new zone pair pending native proof
+PASS stable shared pair identity
+PASS reciprocal owner links
+PASS one-sided pair rejected
+PASS adjacent building same building rejected
+PASS adjacent building reciprocal identity
+PASS party wall existing treatment
+PASS partial/unequal area pair rejected
+PASS one-sided adiabatic override rejected
+PASS bilateral adiabatic disconnect
+PASS geometry revision invalidates saved override
+PASS missing stable ID held
+PASS malformed state held
+PASS explicit unresolved remains hold
+HF3 MANUAL BOUNDARY PASS 31/31

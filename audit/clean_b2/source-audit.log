@@ -1,0 +1,45 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.70
+files=972 types=4010 public_api=18273 gh_guid_declarations=184 serialization_calls=1461 parse_errors=0
+files=972 types=3981 public_api=18170 gh_guid_declarations=184 serialization_calls=817 parse_errors=0
+{
+  "status": "PASS_DEFINED_MIGRATION_SCOPE",
+  "campaign_complete": false,
+  "guid_preserved": 184,
+  "port_definitions_preserved": 876,
+  "numerical_baseline_files_preserved": 90,
+  "remaining_identifier_names": [
+    "NationalStageJ3",
+    "NativeEn16798Part51StageJ2HourSourcesByAhuId",
+    "NativeEn16798Part51StageJ2InitialHumidityKgKgByZoneId",
+    "NativeEn16798Part51StageJDemandsByAhuId",
+    "R7H6ProfileSources",
+    "R7H6StaticEnvironment",
+    "R7H6StaticHydronic",
+    "Ref14c5RequiresHourlyTerminals",
+    "Ref15b4Hf2PassiveAhuCoupling",
+    "ScrewSlideSingleStageV",
+    "Stage5CDeviceH5050Bindings",
+    "Stage5DNativeDeviceBindings",
+    "Stage5EDeviceNodes",
+    "Stage5EHeatBasisPolicy",
+    "Stage5ERealDevices",
+    "Stage6A4Candidates",
+    "Stage6B4Candidates",
+    "Stage72R6FrozenPumps",
+    "Stage72R8CircuitControls",
+    "Stage72R8PumpControls",
+    "Stage72R9PumpRoutings",
+    "StageD",
+    "StageHNativeAhus",
+    "StageINativeCo2Zones",
+    "StageJNativeNetworks",
+    "WP21R2DFrozenLuminaires"
+  ],
+  "additional_R7C_F_types": [],
+  "native_runtime": "NOT_RUN"
+}

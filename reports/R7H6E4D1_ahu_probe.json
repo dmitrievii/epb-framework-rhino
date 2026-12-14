@@ -1,0 +1,1 @@
+{"Status":"PASS","Frames":120,"Outcomes":1320,"InvalidTemperatureRejected":true,"LegacySeconds":[0.0772579,0.0732142,0.0879824,0.0890706,0.0873329],"OptimizedSeconds":[0.0086513,0.0073725,0.0102585,0.0150686,0.0092807],"LegacyMedian":0.0873329,"OptimizedMedian":0.0092807,"LegacyAllocated":35966744,"OptimizedAllocated":3934936}

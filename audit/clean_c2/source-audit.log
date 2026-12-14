@@ -1,0 +1,40 @@
+{
+  "status": "PASS_C2_SOURCE_STRUCTURE_AND_REGISTRY",
+  "source_files": 1824,
+  "unchanged_source_files": 1803,
+  "changed_source_files": 18,
+  "added_source_files": 3,
+  "registered_codes": 258,
+  "direct_factory_sites": 276,
+  "all_exact_reference_sites": 277,
+  "native_lock_records": 6865
+}
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.22
+files=976 types=4012 public_api=18534 gh_guid_declarations=184 serialization_calls=1461 parse_errors=0
+files=976 types=3983 public_api=18431 gh_guid_declarations=184 serialization_calls=817 parse_errors=0
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.90
+5 historical token occurrences, 0 edited
+{
+  "status": "PASS_DEFINED_MIGRATION_SCOPE",
+  "campaign_complete": false,
+  "guid_preserved": 184,
+  "port_definitions_preserved": 876,
+  "numerical_baseline_files_preserved": 90,
+  "remaining_identifier_names": [
+    "ScrewSlideSingleStageV"
+  ],
+  "additional_R7C_F_types": [],
+  "historical_identifier_occurrences": 0,
+  "physical_term_occurrences": 5,
+  "native_runtime": "NOT_RUN"
+}

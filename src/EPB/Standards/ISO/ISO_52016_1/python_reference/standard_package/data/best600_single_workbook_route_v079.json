@@ -1,0 +1,312 @@
+{
+  "package_version": "v0.79_best600_v293_or_v230_single_workbook_route",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_identifier": "600",
+  "case_label": "BESTEST600 / BEST600",
+  "validation_route": "single_workbook_cached_input_output_route",
+  "source_selection": {
+    "requested_route_name": "v0.79_best600_v293_or_v230_single_workbook_route",
+    "v2_93_best600_single_workbook_supplied": false,
+    "v2_30_best600_xlsx_role": "input_dataset_only_no_solver_outputs",
+    "selected_source": "v3_00_calculated_workbook_from_official_demo_archive",
+    "reason": "The available BESTEST600 v2.30 workbook is an input package only. The v3.00 calculated workbook in the supplied EPB Center archive contains both workbook inputs and cached outputs, matching the single-workbook validation-source requirement.",
+    "code_txt_used_for_validation": false
+  },
+  "workbook_source": {
+    "application_guide": "Application-Guide-XLS-52016-1_v.3.00_2026-02-16.pdf",
+    "source_archive": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "source_archive_member": "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive_member_size_bytes": 30820310,
+    "source_archive_member_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+    "workbook_version": "v3.00",
+    "workbook_case_id": "BEST600",
+    "climate_id": "DRYCOLD",
+    "macro_execution_status": "not_executed_cached_values_only"
+  },
+  "input_basis": {
+    "input_workbook_name": "Input_ISO_52016-1_v2.40_BESTEST600_2026-02-12.xlsx",
+    "climate_workbook_name": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "input_case_identifier": "BEST600",
+    "climate_identifier": "DRYCOLD",
+    "useful_floor_area_m2": 48.0,
+    "air_volume_m3": 129.6,
+    "active_elements": 7,
+    "time_steps_total": 9504,
+    "initialization_hours": 744,
+    "annual_output_hours": 8760,
+    "internal_gains_w_m2": 4.1667,
+    "heating_setpoint_c": 20.0,
+    "cooling_setpoint_c": 27.0,
+    "classification_note": "v3.00 BESTEST600 uses corrected internal gains and layer-property capacity basis documented by the EPB Center application guide."
+  },
+  "cached_workbook_outputs": {
+    "source_status": "cached_values_extracted_from_precalculated_v3_00_workbook",
+    "annual_loads": {
+      "heating_mwh": 5.384667145430414,
+      "cooling_mwh": 8.041145969271346,
+      "heating_kwh": 5384.667145430414,
+      "cooling_kwh": 8041.145969271346
+    },
+    "annual_hourly_integrated_peak_loads": {
+      "heating_kw": 4303.91652415609,
+      "heating_month": "Jan",
+      "heating_day": 4,
+      "heating_hour": 2,
+      "cooling_kw": 6743.040730614226,
+      "cooling_month": "Oct",
+      "cooling_day": 16,
+      "cooling_hour": 13
+    },
+    "monthly_conditioned_zone_loads": [
+      {
+        "month": "Jan",
+        "heating_need_kwh": 1002.6582586919706,
+        "cooling_need_kwh": 639.769458779347,
+        "peak_heating_kw": 4.30391652415609,
+        "peak_heating_day": 4,
+        "peak_heating_hour": 2,
+        "peak_cooling_kw": 6.298420832936831,
+        "peak_cooling_day": 13,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Feb",
+        "heating_need_kwh": 856.9743352818394,
+        "cooling_need_kwh": 522.6411668643419,
+        "peak_heating_kw": 4.066388052294053,
+        "peak_heating_day": 6,
+        "peak_heating_hour": 1,
+        "peak_cooling_kw": 6.097901666047818,
+        "peak_cooling_day": 24,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Mar",
+        "heating_need_kwh": 673.7478295389706,
+        "cooling_need_kwh": 649.0108891530429,
+        "peak_heating_kw": 3.3525710338717825,
+        "peak_heating_day": 7,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.92517335956838,
+        "peak_cooling_day": 27,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Apr",
+        "heating_need_kwh": 393.9095528109649,
+        "cooling_need_kwh": 524.9908426487016,
+        "peak_heating_kw": 2.4471498521018336,
+        "peak_heating_day": 14,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 4.819602692131886,
+        "peak_cooling_day": 6,
+        "peak_cooling_hour": 12
+      },
+      {
+        "month": "May",
+        "heating_need_kwh": 192.15760228118006,
+        "cooling_need_kwh": 484.99414053929155,
+        "peak_heating_kw": 1.9918134153695746,
+        "peak_heating_day": 2,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 4.250483342725399,
+        "peak_cooling_day": 16,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Jun",
+        "heating_need_kwh": 89.49355439269,
+        "cooling_need_kwh": 540.5186042051711,
+        "peak_heating_kw": 1.505715084456357,
+        "peak_heating_day": 11,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 4.338052688635726,
+        "peak_cooling_day": 30,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Jul",
+        "heating_need_kwh": 10.42301002295425,
+        "cooling_need_kwh": 791.1128830572443,
+        "peak_heating_kw": 0.7406389044376617,
+        "peak_heating_day": 4,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.005732498244081,
+        "peak_cooling_day": 26,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Aug",
+        "heating_need_kwh": 22.461864993226897,
+        "cooling_need_kwh": 840.3233044866638,
+        "peak_heating_kw": 0.7699238270666863,
+        "peak_heating_day": 25,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.807985625897956,
+        "peak_cooling_day": 26,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Sep",
+        "heating_need_kwh": 135.4216785060318,
+        "cooling_need_kwh": 921.6212819486942,
+        "peak_heating_kw": 1.6912056464678333,
+        "peak_heating_day": 27,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.241898865142445,
+        "peak_cooling_day": 25,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Oct",
+        "heating_need_kwh": 424.3117732251827,
+        "cooling_need_kwh": 913.9703631218289,
+        "peak_heating_kw": 2.3550976956107594,
+        "peak_heating_day": 30,
+        "peak_heating_hour": 1,
+        "peak_cooling_kw": 6.743040730614227,
+        "peak_cooling_day": 16,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Nov",
+        "heating_need_kwh": 651.9923787246437,
+        "cooling_need_kwh": 600.2832937095492,
+        "peak_heating_kw": 2.92520395886715,
+        "peak_heating_day": 23,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.424829175404674,
+        "peak_cooling_day": 25,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Dec",
+        "heating_need_kwh": 931.1153069607601,
+        "cooling_need_kwh": 611.9097407574701,
+        "peak_heating_kw": 3.8404966512902825,
+        "peak_heating_day": 9,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.197436793586108,
+        "peak_cooling_day": 23,
+        "peak_cooling_hour": 13
+      }
+    ],
+    "annual_incident_solar_total_direct_beam_and_diffuse": [
+      {
+        "surface": "HORZ.",
+        "annual_incident_total_kwh_m2": 1848.5496242657616,
+        "orientation_code": "HOR"
+      },
+      {
+        "surface": "NORTH",
+        "annual_incident_total_kwh_m2": 429.8183590109479,
+        "orientation_code": "NV"
+      },
+      {
+        "surface": "EAST",
+        "annual_incident_total_kwh_m2": 1150.2069415213066,
+        "orientation_code": "EV"
+      },
+      {
+        "surface": "SOUTH",
+        "annual_incident_total_kwh_m2": 1547.0314275435733,
+        "orientation_code": "SV"
+      },
+      {
+        "surface": "WEST",
+        "annual_incident_total_kwh_m2": 1046.5709733610427,
+        "orientation_code": "WV"
+      }
+    ]
+  },
+  "cached_output_targets": {
+    "annual_heating_need_kwh": 5384.667145430414,
+    "annual_cooling_need_kwh": 8041.145969271346,
+    "annual_average_operative_temperature_c": 23.27896643326456,
+    "peak_heating_load_w": 4303.91652415609,
+    "peak_heating_month": "Jan",
+    "peak_heating_day": 4,
+    "peak_heating_hour": 2,
+    "peak_cooling_load_w_magnitude": 6743.040730614226,
+    "peak_cooling_month": "Oct",
+    "peak_cooling_day": 16,
+    "peak_cooling_hour": 13
+  },
+  "clause72_reference_table_screening": {
+    "status": "screening_only_not_final_pass_fail_validation",
+    "input_basis_compatible_with_iso2017_clause72_tables": false,
+    "reason": "The selected v3.00 workbook is the best available single-workbook source, but its documented internal-gain and thermal-capacity assumptions differ from the ISO 52016-1:2017 published reference-table basis.",
+    "comparison_rows": [
+      {
+        "metric_id": "annual_heating_need_kwh",
+        "cached_workbook_value": 5384.667145430414,
+        "digitized_clause72_reference_value": 5133.0,
+        "difference_cached_minus_reference": 251.66714543041417,
+        "relative_difference_percent": 4.902925100923713,
+        "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+      },
+      {
+        "metric_id": "annual_cooling_need_kwh",
+        "cached_workbook_value": 8041.145969271346,
+        "digitized_clause72_reference_value": 7503.0,
+        "difference_cached_minus_reference": 538.1459692713461,
+        "relative_difference_percent": 7.172410626034201,
+        "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+      }
+    ]
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "single_workbook_source_selection",
+      "status": "passed",
+      "evidence": "Selected v3.00 BEST600 calculated workbook because v2.30 is input-only and no v2.93 BEST600 calculated workbook is available in uploads.",
+      "claim_allowed": true,
+      "claim_text": "The package can use the selected v3.00 BEST600 workbook as a cached input/output validation source."
+    },
+    {
+      "validation_layer": "cached_output_target_extraction",
+      "status": "passed",
+      "evidence": "Annual heating/cooling, monthly loads, peaks, and source metadata retained from cached workbook extraction.",
+      "claim_allowed": true,
+      "claim_text": "Cached workbook targets are registered for BESTEST600 v3.00."
+    },
+    {
+      "validation_layer": "clause72_reference_table_screening",
+      "status": "screening_only",
+      "evidence": "Annual heating and cooling are compared to digitized Clause 7.2 Case 600 values, but basis compatibility is false.",
+      "claim_allowed": false,
+      "claim_text": "Do not claim final ISO 52016-1:2017 Clause 7.2 pass/fail validation from this screening."
+    },
+    {
+      "validation_layer": "package_solver_equivalence",
+      "status": "not_executed_in_v0_79",
+      "evidence": "v0.79 establishes the BEST600 single-workbook route; it does not yet execute the package time loop for this case.",
+      "claim_allowed": false,
+      "claim_text": "Package-generated Output_t equivalence is pending for BEST600."
+    },
+    {
+      "validation_layer": "multi_case_validation",
+      "status": "not_complete",
+      "evidence": "Only BEST940 and BEST600 routes are present; remaining cases are pending.",
+      "claim_allowed": false,
+      "claim_text": "No final multi-case Clause 7.2 validation is claimed."
+    },
+    {
+      "validation_layer": "legal_certification",
+      "status": "not_claimed",
+      "evidence": "Audit package is traceable validation support, not legal certification.",
+      "claim_allowed": false,
+      "claim_text": "No legal compliance/certification claim is made."
+    }
+  ],
+  "claim_gates": {
+    "best600_single_workbook_cached_source_claim_allowed": true,
+    "best600_cached_output_targets_registered": true,
+    "best600_package_solver_equivalence_claim_allowed": false,
+    "clause_7_2_reference_table_pass_fail_claim_allowed": false,
+    "final_multi_case_clause_7_2_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "next_step": "v0.80_best600_v300_full_9504_hour_time_loop_execution_against_cached_output_t"
+}

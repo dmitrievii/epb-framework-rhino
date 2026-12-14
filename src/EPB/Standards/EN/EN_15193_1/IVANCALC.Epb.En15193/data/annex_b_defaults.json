@@ -1,0 +1,705 @@
+{
+  "metadata": {
+    "standard": "ÖNORM EN 15193-1:2021-11-01",
+    "annex": "B",
+    "normative_status": "informative",
+    "selection_rule": "These are Annex B default choices. National/regional choices prepared using Annex A may replace them; use of this file must therefore be explicit and provenance-visible."
+  },
+  "B.1": {
+    "audit_id": "EN15193-1-TBL-B1",
+    "reference": "B.3.3.2, Table B.1",
+    "unit": "kWh/(m2 year)",
+    "values": {
+      "emergency_battery_charging": 1.0,
+      "automatic_lighting_controls": 1.5
+    }
+  },
+  "B.2": {
+    "audit_id": "EN15193-1-TBL-B2",
+    "reference": "B.3.3.3, Table B.2",
+    "unit": "h/year",
+    "values": {
+      "residential": {
+        "daylight_h": 1820,
+        "night_h": 1680,
+        "total_h": 3500
+      },
+      "offices": {
+        "daylight_h": 2250,
+        "night_h": 250,
+        "total_h": 2500
+      },
+      "educational": {
+        "daylight_h": 1800,
+        "night_h": 200,
+        "total_h": 2000
+      },
+      "hospitals": {
+        "daylight_h": 3000,
+        "night_h": 2000,
+        "total_h": 5000
+      },
+      "hotels": {
+        "daylight_h": 3000,
+        "night_h": 2000,
+        "total_h": 5000
+      },
+      "restaurants": {
+        "daylight_h": 1250,
+        "night_h": 1250,
+        "total_h": 2500
+      },
+      "sports": {
+        "daylight_h": 2000,
+        "night_h": 2000,
+        "total_h": 4000
+      },
+      "retail": {
+        "daylight_h": 3000,
+        "night_h": 2000,
+        "total_h": 5000
+      },
+      "industrial": {
+        "daylight_h": 2500,
+        "night_h": 1500,
+        "total_h": 4000
+      }
+    }
+  },
+  "B.3": {
+    "audit_id": "EN15193-1-TBL-B3",
+    "reference": "B.3.3.4, Table B.3",
+    "unit": "dimensionless",
+    "daylight_quotient_percent_grid": [
+      0.13,
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0,
+      5.0,
+      8.0,
+      12.0,
+      18.0
+    ],
+    "daylight_supply_factor_no_shading": [
+      0.12,
+      0.36,
+      0.5,
+      0.64,
+      0.66,
+      0.75,
+      0.81,
+      0.88,
+      0.91,
+      0.91
+    ],
+    "lookup_rule": "exact listed daylight-quotient point only; the supplied text does not state an interpolation rule for Table B.3"
+  },
+  "B.4": {
+    "audit_id": "EN15193-1-TBL-B4",
+    "reference": "B.3.3.5, Table B.4",
+    "unit": "dimensionless",
+    "room_index_grid": [
+      0.6,
+      0.8,
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "rooflight_room_utilization_factor": [
+      0.4,
+      0.54,
+      0.6,
+      0.69,
+      0.75,
+      0.83,
+      0.88,
+      0.92,
+      0.97,
+      1.0
+    ],
+    "lookup_rule": "exact listed room-index point only; the supplied text does not state an interpolation rule for Table B.4"
+  },
+  "B.5": {
+    "audit_id": "EN15193-1-TBL-B5",
+    "reference": "B.3.3.5, Table B.5",
+    "unit": "dimensionless",
+    "classes": [
+      {
+        "id": "none",
+        "lower_percent": 0.0,
+        "upper_percent": 2.0,
+        "upper_inclusive": false,
+        "factor": 0.0
+      },
+      {
+        "id": "low",
+        "lower_percent": 2.0,
+        "upper_percent": 4.0,
+        "upper_inclusive": false,
+        "factor": 0.68
+      },
+      {
+        "id": "medium",
+        "lower_percent": 4.0,
+        "upper_percent": 7.0,
+        "upper_inclusive": false,
+        "factor": 0.85
+      },
+      {
+        "id": "good",
+        "lower_percent": 7.0,
+        "upper_percent": null,
+        "upper_inclusive": true,
+        "factor": 0.92
+      }
+    ]
+  },
+  "B.6": {
+    "audit_id": "EN15193-1-TBL-B6",
+    "reference": "B.3.3.6, Table B.6",
+    "unit": "dimensionless",
+    "whole_building": {
+      "residential": 0.0,
+      "offices": 0.2,
+      "educational": 0.2,
+      "hospitals": 0.0,
+      "industrial": 0.0,
+      "hotels_and_restaurants": 0.0,
+      "retail": 0.0
+    },
+    "room_by_building_type": {
+      "residential": {
+        "living_room": 0.3,
+        "bedroom": 0.4,
+        "children_or_retired_person_room": 0.3,
+        "dining_room": 0.7,
+        "kitchen": 0.6,
+        "bathroom": 0.8,
+        "toilet": 0.9,
+        "entrance_hall": 0.8,
+        "corridor_or_stairs": 0.7,
+        "storage_room": 0.9,
+        "cellar": 0.95,
+        "laundry_room": 0.98,
+        "pantry": 0.98,
+        "work_room": 0.6,
+        "home_workshop": 0.8,
+        "garage": 0.95
+      },
+      "offices": {
+        "single_office_1_person": 0.4,
+        "single_office_2_to_6_people": 0.3,
+        "open_plan_over_6_detection_per_30m2": 0.0,
+        "open_plan_over_6_detection_per_10m2": 0.2,
+        "corridor_dimmed": 0.4,
+        "entrance_hall": 0.0,
+        "showroom_exhibition": 0.6,
+        "bathroom": 0.9,
+        "toilets": 0.5,
+        "storage_cloakroom": 0.9,
+        "technical_room": 0.98,
+        "copy_server_room": 0.5,
+        "conference_room": 0.5,
+        "archive": 0.98
+      },
+      "educational": {
+        "classroom": 0.25,
+        "group_activity_room": 0.3,
+        "corridor_dimmed": 0.6,
+        "common_room": 0.5,
+        "lecture_hall": 0.4,
+        "staff_room": 0.4,
+        "gym_sports_hall": 0.3,
+        "canteen": 0.2,
+        "teachers_room": 0.4,
+        "copy_storage_room": 0.4,
+        "kitchen": 0.2,
+        "library": 0.4
+      },
+      "hospitals": {
+        "ward_patient_room": 0.0,
+        "examination_treatment_room": 0.4,
+        "operating_preparation_room": 0.4,
+        "recovery_ward": 0.0,
+        "operating_theatre": 0.0,
+        "corridors": 0.0,
+        "passage_dimmed": 0.7,
+        "waiting_area": 0.0,
+        "entrance_hall": 0.0,
+        "day_room": 0.2,
+        "laboratory": 0.2
+      },
+      "industrial": {
+        "assembly_hall": 0.0,
+        "small_assembly_room": 0.2,
+        "storage_area": 0.4,
+        "open_storage_area": 0.2,
+        "paint_room": 0.2
+      },
+      "hotels_and_restaurants": {
+        "entrance_hall_lobby": 0.0,
+        "corridor_dimmed": 0.4,
+        "hotel_room": 0.6,
+        "dining_room_cafeteria": 0.0,
+        "kitchen": 0.0,
+        "conference_room": 0.4,
+        "kitchen_storage": 0.5
+      },
+      "retail": {
+        "sales_area": 0.0,
+        "storage_room": 0.2,
+        "cold_storage_room": 0.6
+      },
+      "other": {
+        "waiting_area": 0.0,
+        "stairs_dimmed": 0.2,
+        "theatre_stage_auditorium": 0.0,
+        "congress_exhibition_hall": 0.5,
+        "museum_exhibition_hall": 0.0,
+        "library_reading_area": 0.0,
+        "library_archive": 0.9,
+        "sports_hall": 0.3,
+        "office_parking_private": 0.95,
+        "parking_public": 0.8
+      }
+    }
+  },
+  "B.7": {
+    "audit_id": "EN15193-1-TBL-B7",
+    "reference": "B.3.3.6, Table B.7",
+    "unit": "dimensionless",
+    "absence_factor_grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "control_rows": {
+      "manual_on_off": [
+        1.0,
+        1.0,
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.0
+      ],
+      "manual_on_off_plus_auto_off_signal": [
+        1.0,
+        0.975,
+        0.95,
+        0.85,
+        0.75,
+        0.65,
+        0.55,
+        0.45,
+        0.35,
+        0.25,
+        0.0
+      ],
+      "auto_on_dimmed": [
+        1.0,
+        0.975,
+        0.95,
+        0.85,
+        0.75,
+        0.65,
+        0.55,
+        0.45,
+        0.35,
+        0.25,
+        0.0
+      ],
+      "auto_on_auto_off": [
+        1.0,
+        0.95,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.0
+      ],
+      "manual_on_dimmed": [
+        1.0,
+        0.95,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.0
+      ],
+      "manual_on_auto_off": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.1,
+        0.0
+      ]
+    },
+    "lookup_rule": "exact tabulated absence-factor point only"
+  },
+  "B.8": {
+    "audit_id": "EN15193-1-TBL-B8",
+    "reference": "B.3.3.7, Table B.8",
+    "unit": "dimensionless",
+    "cases": {
+      "non_dimmable": {
+        "maintenance_factor": null,
+        "constant_illuminance_factor": 1.0
+      },
+      "dimmable_tungsten_halogen_clean": {
+        "maintenance_factor": 0.9,
+        "constant_illuminance_factor": 0.95
+      },
+      "hf_dimmable_fluorescent_very_clean": {
+        "maintenance_factor": 0.8,
+        "constant_illuminance_factor": 0.9
+      },
+      "dimmable_led_l80_clean": {
+        "maintenance_factor": 0.7,
+        "constant_illuminance_factor": 0.85
+      },
+      "hf_dimmable_fluorescent_dirty": {
+        "maintenance_factor": 0.6,
+        "constant_illuminance_factor": 0.8
+      }
+    }
+  },
+  "B.9": {
+    "audit_id": "EN15193-1-TBL-B9",
+    "reference": "B.3.3.7, Table B.9",
+    "unit": "dimensionless",
+    "values": {
+      "led": 0.86,
+      "t16_fluorescent": 0.9,
+      "t26_fluorescent": 0.95,
+      "metal_vapour": 0.99,
+      "high_pressure_sodium": 1.01,
+      "compact_fluorescent": 1.56,
+      "tungsten_halogen": 4.49,
+      "tungsten": 6.38
+    }
+  },
+  "B.10": {
+    "audit_id": "EN15193-1-TBL-B10",
+    "reference": "B.3.3.8, Table B.10",
+    "unit": "W",
+    "scope_note": "Values apply to built-in luminaires only.",
+    "values": {
+      "kitchen": {
+        "general": {
+          "small": 60,
+          "medium": 80,
+          "large": 120
+        },
+        "work_surface": {
+          "small": 90,
+          "medium": 90,
+          "large": 90
+        }
+      },
+      "dining_room": {
+        "general": {
+          "small": 100,
+          "medium": 135,
+          "large": 200
+        },
+        "dining_table": {
+          "small": 120,
+          "medium": 120,
+          "large": 120
+        }
+      },
+      "living_room": {
+        "general": {
+          "small": 100,
+          "medium": 135,
+          "large": 200
+        },
+        "reading": {
+          "small": 60,
+          "medium": 60,
+          "large": 60
+        }
+      },
+      "bathroom_toilet": {
+        "general": {
+          "small": 50,
+          "medium": 70,
+          "large": 100
+        },
+        "mirror": {
+          "small": 70,
+          "medium": 70,
+          "large": 70
+        }
+      },
+      "bedroom": {
+        "general": {
+          "small": 90,
+          "medium": 110,
+          "large": 140
+        },
+        "bedside": {
+          "small": 30,
+          "medium": 30,
+          "large": 30
+        },
+        "desk": {
+          "small": 50,
+          "medium": 50,
+          "large": 50
+        }
+      },
+      "entrance_corridor_stairs": {
+        "general": {
+          "small": 40,
+          "medium": 60,
+          "large": 80
+        }
+      },
+      "storage_cellar_laundry": {
+        "general": {
+          "small": 60,
+          "medium": 80,
+          "large": 120
+        }
+      }
+    }
+  },
+  "B.11": {
+    "audit_id": "EN15193-1-TBL-B11",
+    "reference": "B.3.3.9, Table B.11",
+    "unit": "m2",
+    "values": {
+      "kitchen": {
+        "general": {
+          "small": [
+            6,
+            8
+          ],
+          "medium": [
+            8,
+            10
+          ],
+          "large": [
+            10,
+            12
+          ]
+        },
+        "work_surface": {
+          "small": [
+            2,
+            2
+          ],
+          "medium": [
+            2,
+            2
+          ],
+          "large": [
+            2,
+            2
+          ]
+        }
+      },
+      "dining_room": {
+        "general": {
+          "small": [
+            8,
+            12
+          ],
+          "medium": [
+            12,
+            16
+          ],
+          "large": [
+            16,
+            20
+          ]
+        },
+        "dining_table": {
+          "small": [
+            3,
+            3
+          ],
+          "medium": [
+            3,
+            3
+          ],
+          "large": [
+            3,
+            3
+          ]
+        }
+      },
+      "living_room": {
+        "general": {
+          "small": [
+            8,
+            12
+          ],
+          "medium": [
+            12,
+            16
+          ],
+          "large": [
+            16,
+            20
+          ]
+        },
+        "reading": {
+          "small": [
+            1,
+            1
+          ],
+          "medium": [
+            1,
+            1
+          ],
+          "large": [
+            1,
+            1
+          ]
+        }
+      },
+      "bathroom_toilet": {
+        "general": {
+          "small": [
+            4,
+            6
+          ],
+          "medium": [
+            6,
+            8
+          ],
+          "large": [
+            8,
+            10
+          ]
+        },
+        "mirror": {
+          "small": [
+            1,
+            1
+          ],
+          "medium": [
+            1,
+            1
+          ],
+          "large": [
+            1,
+            1
+          ]
+        }
+      },
+      "bedroom": {
+        "general": {
+          "small": [
+            6,
+            8
+          ],
+          "medium": [
+            8,
+            12
+          ],
+          "large": [
+            12,
+            16
+          ]
+        },
+        "bedside": {
+          "small": [
+            1,
+            1
+          ],
+          "medium": [
+            1,
+            1
+          ],
+          "large": [
+            1,
+            1
+          ]
+        },
+        "desk": {
+          "small": [
+            1,
+            1
+          ],
+          "medium": [
+            1,
+            1
+          ],
+          "large": [
+            1,
+            1
+          ]
+        }
+      },
+      "entrance_corridor_stairs": {
+        "general": {
+          "small": [
+            1,
+            3
+          ],
+          "medium": [
+            3,
+            5
+          ],
+          "large": [
+            5,
+            7
+          ]
+        }
+      },
+      "storage_cellar_laundry": {
+        "general": {
+          "small": [
+            4,
+            6
+          ],
+          "medium": [
+            6,
+            8
+          ],
+          "large": [
+            8,
+            10
+          ]
+        }
+      }
+    }
+  }
+}

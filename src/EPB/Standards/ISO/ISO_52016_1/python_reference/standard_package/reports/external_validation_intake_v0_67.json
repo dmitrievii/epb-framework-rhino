@@ -1,0 +1,626 @@
+{
+  "package_version": "v0.67_external_detailed_solver_and_excel_validation_intake",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "validation_order": [
+    "external_code_first",
+    "excel_files_second",
+    "macro_enabled_workbooks_after_source_mapping"
+  ],
+  "status": "external_validation_intake_created_no_final_clause72_pass_claimed",
+  "external_code_static_inventory": {
+    "source_sha256": "d8446594ccb3d8263bc9ab8be560bdb960a7ec6b49989487eccdbb5ac1645596",
+    "line_count": 1467,
+    "syntax_valid": true,
+    "syntax_error": null,
+    "imports": [
+      "pd",
+      "np",
+      "cProfile",
+      "pstats",
+      "json"
+    ],
+    "top_level_assignments": [
+      "ISO_CONSTANTS"
+    ],
+    "functions": [
+      {
+        "name": "_process_element_properties",
+        "line": 17,
+        "arg_count": 2,
+        "returns_annotation": null
+      },
+      {
+        "name": "load_input_data",
+        "line": 182,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "_run_heat_pump_module",
+        "line": 338,
+        "arg_count": 3,
+        "returns_annotation": null
+      },
+      {
+        "name": "_run_ventilation_module",
+        "line": 346,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "_run_adaptive_comfort_module",
+        "line": 386,
+        "arg_count": 1,
+        "returns_annotation": null
+      },
+      {
+        "name": "run_slave_modules",
+        "line": 416,
+        "arg_count": 3,
+        "returns_annotation": null
+      },
+      {
+        "name": "_get_current_inputs",
+        "line": 435,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "update_fabric_properties",
+        "line": 466,
+        "arg_count": 2,
+        "returns_annotation": null
+      },
+      {
+        "name": "fill_matrix_and_vector",
+        "line": 480,
+        "arg_count": 6,
+        "returns_annotation": null
+      },
+      {
+        "name": "gauss_jordan",
+        "line": 551,
+        "arg_count": 2,
+        "returns_annotation": null
+      },
+      {
+        "name": "_solve_thermal_network",
+        "line": 599,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "_solve_one_timestep",
+        "line": 622,
+        "arg_count": 3,
+        "returns_annotation": null
+      },
+      {
+        "name": "calculate_monthly_demand",
+        "line": 707,
+        "arg_count": 1,
+        "returns_annotation": null
+      },
+      {
+        "name": "_calculate_intermittency_factor",
+        "line": 851,
+        "arg_count": 6,
+        "returns_annotation": null
+      },
+      {
+        "name": "_calculate_5R1C_thermal_network",
+        "line": 910,
+        "arg_count": 1,
+        "returns_annotation": null
+      },
+      {
+        "name": "_emission_system_5R1C",
+        "line": 992,
+        "arg_count": 2,
+        "returns_annotation": null
+      },
+      {
+        "name": "_calc_heat_flow_5R1C",
+        "line": 1006,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "_calculate_5R1C_temps",
+        "line": 1044,
+        "arg_count": 4,
+        "returns_annotation": null
+      },
+      {
+        "name": "_solve_one_timestep_5R1C",
+        "line": 1112,
+        "arg_count": 3,
+        "returns_annotation": null
+      },
+      {
+        "name": "run_simulation",
+        "line": 1186,
+        "arg_count": 2,
+        "returns_annotation": null
+      },
+      {
+        "name": "_aggregate_hourly_to_monthly_df",
+        "line": 1286,
+        "arg_count": 1,
+        "returns_annotation": null
+      },
+      {
+        "name": "main",
+        "line": 1337,
+        "arg_count": 1,
+        "returns_annotation": null
+      }
+    ],
+    "entrypoints_present": [
+      "load_input_data",
+      "run_simulation",
+      "main"
+    ],
+    "supported_route_literals_found": [
+      "hourly detailed",
+      "hourly simplified",
+      "monthly"
+    ],
+    "required_runtime_globals_found_as_loads": [
+      "type_calculation",
+      "Theta_e_air",
+      "building_data_json"
+    ],
+    "runtime_globals_not_defined_at_module_level": [
+      "type_calculation",
+      "Theta_e_air",
+      "building_data_json"
+    ]
+  },
+  "external_code_readiness": {
+    "status": "ready_for_controlled_adapter_run",
+    "blockers": [],
+    "warnings": [
+      "requires_runtime_injection_for_globals:type_calculation,Theta_e_air,building_data_json"
+    ],
+    "entrypoints_present": [
+      "load_input_data",
+      "main",
+      "run_simulation"
+    ],
+    "requires_runtime_injection": true,
+    "missing_runtime_globals": [
+      "type_calculation",
+      "Theta_e_air",
+      "building_data_json"
+    ]
+  },
+  "external_code_smoke_result": {
+    "status": "smoke_passed",
+    "source": "synthetic_one_zone_adapter_run_against_uploaded_Code_txt_in_v0_67_preparation",
+    "model_type": "hourly detailed",
+    "hours": 8760,
+    "zone_count": 1,
+    "total_heating_kwh": 3373.2677044003117,
+    "total_cooling_kwh": 4.452761907360844,
+    "indoor_air_temperature_min_c": 17.688947823029093,
+    "indoor_air_temperature_max_c": 26.998839729584002,
+    "note": "Synthetic adapter smoke only; not a BESTEST or ISO 52016-1 Clause 7.2 validation result."
+  },
+  "source_manifest": {
+    "source_files": [
+      {
+        "file_name": "Code.txt",
+        "size_bytes": 67477,
+        "sha256": "15714193a834c3bacefcf76d8ae7c92c3c98df4c5bfa7b73c2a13296f8577834",
+        "macro_enabled": false,
+        "role": "external_code",
+        "validation_priority": "first"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST600_2023-11-21.xlsx",
+        "size_bytes": 1211888,
+        "sha256": "f0b843fa614f71d6b19ecd2dfb82aa48f54a122fa89b76707ad02713d9b528bd",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+        "size_bytes": 1218674,
+        "sha256": "d3df6910e0905cf05cf5c39e9ade18b2a2ce6b89014191433c6adbe3be4785a8",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+        "size_bytes": 1359266,
+        "sha256": "bc321ce8b2335482b0047b72de1541f7e787b7a00e70e4618ab7abce722afd60",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+        "size_bytes": 1359150,
+        "sha256": "44db00f11971c515631a8236cf63f514b648a4830730726cd9d2cb6adb0f78f8",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_SFHn_2023-09-21.xlsx",
+        "size_bytes": 1095236,
+        "sha256": "4ee87b0fee281b25862084864d4a9966ba13fa886a1a245f97c4ee1f368b7c3a",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "ISO_52016-1_INPUT_v2.30_SOff_2023-09-21a.xlsx",
+        "size_bytes": 10509110,
+        "sha256": "3f5332905ad69bb85de8768aa778180be263fced5bf88fc4f067c16a88f86ad7",
+        "zip_entries": 49,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 8,
+        "worksheet_xml_count": 8,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Input_0",
+          "Input_p",
+          "CalcShad",
+          "AdaptW"
+        ],
+        "role": "input_or_output_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "Demo_ISO_52016-1_v2.93_Soff_Ath_2025-08-12.xlsm",
+        "size_bytes": 29965701,
+        "sha256": "1cee60580d35a4fc6cb170a0324d502f7bbac340b99a8d4568db8e576c1aded5",
+        "zip_entries": 137,
+        "macro_enabled": true,
+        "has_vba_project_bin": true,
+        "external_links_count": 0,
+        "worksheet_xml_count": 24,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Calc_GrFl",
+          "Method_calculation",
+          "Method_output",
+          "Input_0",
+          "Input_p",
+          "Input_t",
+          "Calc_H_m",
+          "Calc_C_m",
+          "Graphs",
+          "Clipboard",
+          "Output_m",
+          "Output_details",
+          "Output_t",
+          "ClimDat_m",
+          "ClimDat_t",
+          "CalcShad",
+          "AdaptW",
+          "EN_16798-7",
+          "DynamVent",
+          "EN_15316-4-2"
+        ],
+        "role": "macro_enabled_calculation_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "size_bytes": 29748442,
+        "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+        "zip_entries": 137,
+        "macro_enabled": true,
+        "has_vba_project_bin": true,
+        "external_links_count": 0,
+        "worksheet_xml_count": 24,
+        "sheet_names": [
+          "INFO",
+          "Explanation",
+          "Method_input",
+          "Input_GrFl",
+          "Calc_GrFl",
+          "Method_calculation",
+          "Method_output",
+          "Input_0",
+          "Input_p",
+          "Input_t",
+          "Calc_H_m",
+          "Calc_C_m",
+          "Graphs",
+          "Clipboard",
+          "Output_m",
+          "Output_details",
+          "Output_t",
+          "ClimDat_m",
+          "ClimDat_t",
+          "CalcShad",
+          "AdaptW",
+          "EN_16798-7",
+          "DynamVent",
+          "EN_15316-4-2"
+        ],
+        "role": "macro_enabled_calculation_workbook",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+        "size_bytes": 214622535,
+        "sha256": "53563bf1fe4b5dbf9cff59768532ff6edafd49598361d994f859e41a1d2edb8e",
+        "zip_entries": 27,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 0,
+        "worksheet_xml_count": 0,
+        "contained_files": [
+          "Climatic data files/Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+          "Climatic data files/Demo_ISO_52010-1_Output_TMY_Athens_2021-10-01.xlsx",
+          "Climatic data files/Demo_ISO_52010-1_Output_TMY_Oslo_2021-10-01.xlsx",
+          "Climatic data files/Demo_ISO_52010-1_Output_TMY_Strasbourg_2021-10-01.xlsx",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST940_DRYCOLD_2026-02-16.xlsm",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_SFHn_Sbg_2026-02-16.xlsm",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_SFHn_Sbg_HE_2026-02-16.xlsm",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_SOff_Ath_2026-02-16.xlsm",
+          "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_SOff_Ath_ExVen_AUT_HECO_2026-02-16.xlsm",
+          "Demo calculated cases/~$DemoCalc_ISO_52016-1_v3.00_SFHn_Sbg_FIX_HECO_2026-02-15MOTHER.xlsm",
+          "Demo calculated cases/~$Demo_ISO_52016-1_v2.91_SFHn_Sbg_UnProt_FIX_HECO_2026-02-15.xlsm",
+          "Input data files/Input_ISO_52016-1_v2.40_BESTEST600_2026-02-12.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_BESTEST640_2026-02-12.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_BESTEST900_2026-02-12.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_BESTEST940_2026-02-12.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_SFHn_2026-02-15.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_SFHn_exRBL_MOT_2026-02-16.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_SOff_2026-02-15.xlsx",
+          "Input data files/Input_ISO_52016-1_v2.40_SOff_ExVen_AUT_HECO_2026-02-16.xlsx",
+          "Input data files/~$O_TR_52016-2_2017-Clause_7 and example cases.docx",
+          "Input data files/~WRL0003.tmp",
+          "Input_data_support_files/Demo_EN_16798-1_UseProfGen_2021-09-01_for_ISO-52016-1_2023-01-15.xlsm"
+        ],
+        "contained_xlsm_count": 9,
+        "contained_xlsx_count": 12,
+        "role": "spreadsheet_file_set_archive",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "Demo_XLS_on_ISO_52016-1_MultiZone_2026-02-16.zip",
+        "size_bytes": 163156773,
+        "sha256": "315134fb71634048484c17c3ff8f13d27660ed2a2d4255cee17c80ba02dc159b",
+        "zip_entries": 19,
+        "macro_enabled": false,
+        "has_vba_project_bin": false,
+        "external_links_count": 0,
+        "worksheet_xml_count": 0,
+        "contained_files": [
+          "Demo multizones/DemoCalc_ISO_52016-1_v3.00_BEST600_FF_Sbg_MuZo_Z3_2026-02-16.xlsm",
+          "Demo multizones/DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z1_2026-02-16.xlsm",
+          "Demo multizones/DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z2_2026-02-16.xlsm",
+          "Demo multizones/MuZoCalc_ISO_52016-1_report_2026-02-16_23-23-30.xlsx",
+          "Demo multizones/MuZo_ISO_52016-1_Config_V1.0_2026-02-16_BST_940-940-600FF.xlsm",
+          "Demo multizones/MZ2-DemoCalc_ISO_52016-1_v3.00_BEST600_FF_Sbg_MuZo_Z3_2026-02-16.xlsm",
+          "Demo multizones/MZ2-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z1_2026-02-16.xlsm",
+          "Demo multizones/MZ2-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z2_2026-02-16.xlsm",
+          "Demo multizones/~$Copy of MuZo_ISO_52016-1_Config_V1.0_2026-02-16_BST_940-940-600FF-a.xlsm",
+          "Demo multizones/~$DemoCalc_ISO_52016-1_v3.00_BEST600_FF_Sbg_MuZo_Z3_2026-02-16.xlsm",
+          "Demo multizones/~$MuZoCalc_ISO_52016-1_report_2026-02-16_23-23-30.xlsx",
+          "Demo multizones/~$MuZo_ISO_52016-1_Config_V1.0_2026-02-16_BST_940-940-600FF.xlsm",
+          "Demo multizones/~$MZ1-DemoCalc_ISO_52016-1_v3.00_BEST600_FF_Sbg_MuZo_Z3_2026-02-16.xlsm",
+          "Demo multizones/~$MZ1-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z1_2026-02-16.xlsm",
+          "Demo multizones/~$MZ1-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z2_2026-02-16.xlsm",
+          "Demo multizones/~$MZ2-DemoCalc_ISO_52016-1_v3.00_BEST600_FF_Sbg_MuZo_Z3_2026-02-16.xlsm",
+          "Demo multizones/~$MZ2-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z1_2026-02-16.xlsm",
+          "Demo multizones/~$MZ2-DemoCalc_ISO_52016-1_v3.00_BEST940_Sbg_MuZo_Z2_2026-02-16.xlsm"
+        ],
+        "contained_xlsm_count": 16,
+        "contained_xlsx_count": 2,
+        "role": "spreadsheet_file_set_archive",
+        "validation_priority": "after_external_code"
+      },
+      {
+        "file_name": "Application-Guide-XLS-52016-1_v.3.00_2026-02-16.pdf",
+        "size_bytes": 1250294,
+        "sha256": "b342251dceee3e351509776740c5bf41541a5996b20135984a706040235dae82",
+        "macro_enabled": false,
+        "role": "application_guide_or_reference_document",
+        "validation_priority": "after_external_code"
+      }
+    ],
+    "counts": {
+      "total": 12,
+      "code_files": 1,
+      "xlsx_input_files": 6,
+      "xlsm_macro_workbooks": 2,
+      "zip_archives": 2,
+      "pdf_guides": 1,
+      "macro_enabled_declared": 2
+    }
+  },
+  "discrepancy_taxonomy": [
+    {
+      "class": "PACKAGE_BUG",
+      "meaning": "The generated ISO 52016-1 package is inconsistent with the standard or validated reference mapping."
+    },
+    {
+      "class": "EXTERNAL_CODE_BUG",
+      "meaning": "The submitted detailed code is inconsistent with the standard, its declared input schema, or a controlled smoke/reference case."
+    },
+    {
+      "class": "EXCEL_REFERENCE_ISSUE",
+      "meaning": "The workbook contains stale values, formula/macro issues, hidden assumptions, unit problems, or known errata."
+    },
+    {
+      "class": "INPUT_MAPPING_ERROR",
+      "meaning": "The compared tools were not run with the same geometry, climate, solar, schedule, control, or boundary inputs."
+    },
+    {
+      "class": "STANDARD_INTERPRETATION_DIFFERENCE",
+      "meaning": "The discrepancy follows from an explicit method choice, Annex A/B choice, regional default, or interpretation difference."
+    },
+    {
+      "class": "TOLERANCE_ONLY",
+      "meaning": "The difference is inside the accepted numerical tolerance policy once units and conventions are aligned."
+    },
+    {
+      "class": "UNRESOLVED_NEEDS_REVIEW",
+      "meaning": "The evidence is insufficient to assign responsibility."
+    }
+  ],
+  "validation_plan": [
+    {
+      "phase": "A",
+      "name": "source_register",
+      "order": 1,
+      "status": "implemented_in_v0_67",
+      "outputs": [
+        "source manifest",
+        "hashes",
+        "roles",
+        "macro flags"
+      ]
+    },
+    {
+      "phase": "B",
+      "name": "external_code_static_intake",
+      "order": 2,
+      "status": "implemented_in_v0_67",
+      "outputs": [
+        "syntax status",
+        "function inventory",
+        "runtime-global diagnostics"
+      ]
+    },
+    {
+      "phase": "C",
+      "name": "external_code_smoke_adapter",
+      "order": 3,
+      "status": "partly_implemented_in_v0_67",
+      "outputs": [
+        "synthetic smoke-result normalization",
+        "readiness blockers"
+      ]
+    },
+    {
+      "phase": "D",
+      "name": "neutral_case_schema_mapping",
+      "order": 4,
+      "status": "planned_next",
+      "outputs": [
+        "case 600/640/900/940 mapping",
+        "weather/solar route mapping"
+      ]
+    },
+    {
+      "phase": "E",
+      "name": "excel_macro_workbook_validation",
+      "order": 5,
+      "status": "planned_after_code",
+      "outputs": [
+        "macro run log",
+        "Output_details extraction",
+        "formula/value diff"
+      ]
+    },
+    {
+      "phase": "F",
+      "name": "three_way_comparison",
+      "order": 6,
+      "status": "planned_after_excel_intake",
+      "outputs": [
+        "package vs external code vs Excel comparison",
+        "discrepancy class"
+      ]
+    }
+  ],
+  "known_limitations": [
+    "External Code.txt is syntactically valid and can be imported without executing the __main__ block, but it requires injected globals for type_calculation, Theta_e_air, and building_data_json when run as a script.",
+    "The uploaded code supports hourly detailed, hourly simplified, and monthly branches, but only a synthetic one-zone smoke run was executed during v0.67 intake.",
+    "The synthetic code smoke run is not BESTEST case 600/640/900/940 and is not final Clause 7.2 verification.",
+    "The Excel files are macro-aware inputs for later validation; VBA macros were not executed in this package build.",
+    "The application guide states workbook disclaimers and limitations; spreadsheets are demonstration/validation aids, not replacements for the standard.",
+    "The EPB Center guide reports an erratum for BESTEST internal heat gains and a v3.00 shift to layer-property-based thermal capacity; both must be handled before comparing old v2.30/v2.93 and new v3.00 results."
+  ],
+  "next_step": "v0.68_external_code_to_neutral_case_schema_mapping_and_case600_adapter"
+}

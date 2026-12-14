@@ -1,0 +1,57 @@
+{
+  "release": "Stage 6F.1 — EN 15316-4-8 Normative Audit & Frozen Air/Radiant/Local Heating Contract",
+  "date": "2026-10-31",
+  "baseline_zip": "IVANCALC_Eaw_EPB_EN15316_4_5_STAGE6E5R1_AUTHORIZED_DISTRICT_COOLING_FULL_SOURCE.zip",
+  "baseline_sha256": "2f9eac26a0ab2a6b593d6b2f8d7ed325314763bfe1508c65a71103c32001f69f",
+  "normative_primary": "BS EN 15316-4-8:2017 (licensed user-library original; not redistributed)",
+  "normative_companion": "PD CEN/TR 15316-6-9:2017 (informative, not redistributed)",
+  "python_reference_zip": "references/en15316_4_8_2017/EN15316_4_8_2017_standard_package_v1.1_final_2017_spreadsheet_validation.zip",
+  "python_reference_sha256": "198dd8060ced72ef2380b16c032eb3f9375dee78fa8473d1d23c415b22e73415",
+  "python_reference_files": 142,
+  "python_tests": {
+    "passed": 526,
+    "failed": 0,
+    "note": "executed on supplied user Python v1.1; no final-2017 spreadsheet authority"
+  },
+  "audit": {
+    "clauses": 174,
+    "equation_or_rule_rows": 99,
+    "numbered_equations": 81,
+    "annex_c_informative_rules": 18,
+    "tables": 60,
+    "procedures": 21,
+    "external_annex_a_dependencies": 23,
+    "python_source_issues": 37
+  },
+  "new_csharp_contract_test": {
+    "passed": 72,
+    "failed": 0
+  },
+  "regression": {
+    "stage6e1": 46,
+    "stage6e2r1": 276,
+    "stage6e4_including_regression": 134,
+    "stage6e5r1": 59,
+    "stage6c9": 31
+  },
+  "stub_build": {
+    "errors": 0,
+    "warnings": 0,
+    "status": "PASS"
+  },
+  "coldload": {
+    "status": "PASS",
+    "assembly_types": 3882,
+    "source_defined_types": 2324,
+    "concrete_gh_components": 135,
+    "external_ivancalc_dll": 0
+  },
+  "stage6f1_scope": "frozen immutable authoring contract; no numerical generator execution or energy posting",
+  "not_yet_verified": [
+    "live Zone Manager authoring for Part 4-8",
+    "dynamic Calculate coupling",
+    "H5056/H5050 posting",
+    "native Rhino 8 Windows",
+    "final publication-era 2017 spreadsheet validation"
+  ]
+}

@@ -1,0 +1,15 @@
+audit_id,table_number,mode,for_method,parameter_id,symbol,value,unit,value_status,comment
+ISO52016-3-TBL-033,Table 33,HC-MODE,"MM1,AM1",theta_int_op_24_lim_he_c,θint;op;24;limHE,20,°C,numeric,Limit for previous-day operative temperature heating mode.
+ISO52016-3-TBL-033,Table 33,HC-MODE,"MM1,AM1",theta_int_op_24_lim_co_c,θint;op;24;limCO,23,°C,numeric,Limit for previous-day operative temperature cooling mode.
+ISO52016-3-TBL-033,Table 33,HC-MODE,AM2,theta_e_a_24_lim_he_c,θe;a;24;limHE,12,°C,numeric_not_default_method,Outdoor-temperature alternative; Table 33 marks AM2 as not a default choice.
+ISO52016-3-TBL-033,Table 33,HC-MODE,AM2,theta_e_a_24_lim_co_c,θe;a;24;limCO,16,°C,numeric_not_default_method,Outdoor-temperature alternative; Table 33 marks AM2 as not a default choice.
+ISO52016-3-TBL-033,Table 33,TINT-MODE,"MM1,AM1",theta_int_op_lim_tn_c,θint;op;limTN,22,°C,numeric,Limit between fine/no-excess and high operative temperature.
+ISO52016-3-TBL-033,Table 33,TINT-MODE,"MM1,AM1",theta_int_op_lim_th_c,θint;op;limTH,24,°C,numeric,Limit between high and very high operative temperature.
+ISO52016-3-TBL-033,Table 33,RAD-MODE,"MM1,AM1",rad_mode_limits,varies,see_6_8_7_2_and_annex_c,varies,deferred_to_annex_c,Radiation/illuminance limits vary per situation; Annex C table data planned for v0.4.
+ISO52016-3-TBL-033,Table 33,OCC-MODE,"MM1,AM1",occupancy_pattern,Oc,defined_in_iso_52016_1,schedule,external_reference_required,Occupancy pattern defined in ISO 52016-1 conditions of use.
+ISO52016-3-TBL-033,Table 33,GLARE-MODE,MM1,p_dglare_lim_gy_manual,Pdglare;limGY,0.45,-,numeric,Table note states this corresponds with EV;e;w = 4500 lx; numerical inconsistency with printed Formula (3) remains documented.
+ISO52016-3-TBL-033,Table 33,GLARE-MODE,AM1,p_dglare_lim_gy_automated,Pdglare;limGY,0.45,-,numeric,Table note states this corresponds with EV;e;w = 4500 lx; numerical inconsistency with printed Formula (3) remains documented.
+ISO52016-3-TBL-033,Table 33,DAYL-MODE,"MM1,AM1",a_dayl_1_m,adayl,to_be_determined,1/m,to_be_determined,Coefficient is not given numerically in Table 33; caller must provide explicitly.
+ISO52016-3-TBL-033,Table 33,DAYL-MODE,"MM1,AM1",b_dayl_lx,bdayl,to_be_determined,lx,to_be_determined,Coefficient is not given numerically in Table 33; caller must provide explicitly.
+ISO52016-3-TBL-033,Table 33,DAYL-MODE,MM1,ev_int_desk_lim_ll_manual_lx,EV;int;desk;limLL,300,lx,numeric,Low daylight limit for manual modelled method.
+ISO52016-3-TBL-033,Table 33,DAYL-MODE,AM1,ev_int_desk_lim_ll_automated_lx,EV;int;desk;limLL,300,lx,numeric,Low daylight limit for automated modelled method.

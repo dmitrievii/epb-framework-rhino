@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Table 7 simplified adaptive element input schema",
+  "properties": {
+    "states": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "state_id",
+          "u_value_state_w_m2k",
+          "g_value_state_dimensionless",
+          "tau_v_state_dimensionless"
+        ],
+        "properties": {
+          "state_id": {
+            "type": "string"
+          },
+          "u_value_state_w_m2k": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "g_value_state_dimensionless": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tau_v_state_dimensionless": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "states"
+  ]
+}

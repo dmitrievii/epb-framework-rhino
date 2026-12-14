@@ -1,0 +1,569 @@
+{
+  "case_id": "CLAUSE8-XCLAUSE-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "compliance_cross_clause_smoke_pass",
+  "numerical_outputs": {
+    "method_number": 6,
+    "cross_clause_methods_passed": 6
+  },
+  "compliance_check": {
+    "standard": "BS EN 15316-4-3:2017",
+    "clause": "8",
+    "method_number": 6,
+    "checks": [
+      {
+        "check": "photovoltaic_system_test_results_available",
+        "pass": true
+      },
+      {
+        "check": "annual_orientation_to_horizontal_irradiation_comparison",
+        "pass": true,
+        "standard_derived_acceptance_pass_fail": null
+      }
+    ],
+    "missing_evidence": [],
+    "legal_compliance_or_certification_claimed": false,
+    "evidence_basis": "system_test_results",
+    "method6_irradiation_comparison": {
+      "horizontal_annual_global_irradiation_kwh_m2": 1000.0,
+      "orientations": {
+        "south": {
+          "annual_irradiation_kwh_m2": 1100.0,
+          "ratio_to_horizontal": 1.1,
+          "decimal_order_difference": 0
+        },
+        "east": {
+          "annual_irradiation_kwh_m2": 930.0,
+          "ratio_to_horizontal": 0.93,
+          "decimal_order_difference": 1
+        },
+        "west": {
+          "annual_irradiation_kwh_m2": 930.0,
+          "ratio_to_horizontal": 0.93,
+          "decimal_order_difference": 1
+        },
+        "north": {
+          "annual_irradiation_kwh_m2": 650.0,
+          "ratio_to_horizontal": 0.65,
+          "decimal_order_difference": 1
+        }
+      },
+      "comparison_performed": true,
+      "source_acceptance": "qualitative_same_range_or_order_not_numerically_defined",
+      "standard_derived_pass_fail": null,
+      "manual_qualitative_review_required": true
+    },
+    "source_check_status": "complete_manual_qualitative_review_required"
+  },
+  "cross_clause_audit": {
+    "standard": "BS EN 15316-4-3:2017",
+    "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+    "methods": {
+      "1": {
+        "name": "solar thermal - system test data",
+        "calculation_clause": "6.1.1",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-007",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-008",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-001",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-002",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-003",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-004",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-005",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-006",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-007",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-008",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-009",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-010",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-011",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-012",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-013",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-006",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.1.1",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.1.1",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "EN 12976-2 or EN 12977-2 test-report reference for Clause 7",
+          "solar-system test results for Clause 8"
+        ],
+        "package_local_pass": true
+      },
+      "2": {
+        "name": "solar thermal - monthly component specifications",
+        "calculation_clause": "6.1.2",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-010",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-011",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-012",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-013",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-014",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-015",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-016",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-017",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-018",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-019",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-020",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-021",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-022",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-023",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-024",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-025",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-026",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-027",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-028",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-029",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-030",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-031",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-032",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-033",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-034",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-035",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-036",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-037",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-038",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-039",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-040",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-041",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-042",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-043",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-044",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-045",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-046",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-047",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-048",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-13A",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-32A",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-41B",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-009",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.1.2",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.1.2",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "companion TR replay is package-local validation-reference evidence; source review remains required because Clause 12 provides no tolerance/results",
+          "default or product component specifications for Clause 8"
+        ],
+        "package_local_pass": true
+      },
+      "3": {
+        "name": "solar thermal - hourly component specifications",
+        "calculation_clause": "6.1.3",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-015",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-016",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-017",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-018",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-049",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-050",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-051",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-052",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-053",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-054",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-055",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-056",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-057",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-058",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-059",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-060",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-061",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-014",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.1.3",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.1.3",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "storage-module callback",
+          "companion TR replay is package-local validation-reference evidence; source review remains required because Clause 12 provides no tolerance/results",
+          "default or product component specifications for Clause 8"
+        ],
+        "package_local_pass": true
+      },
+      "4": {
+        "name": "photovoltaic - yearly",
+        "calculation_clause": "6.2.2",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-020",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-021",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-062",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-063",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-064",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-019",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.2.1",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.2.1",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "annual ftlt/fperf tables and building location for Clause 7",
+          "photovoltaic system test results for Clause 8"
+        ],
+        "package_local_pass": true
+      },
+      "5": {
+        "name": "photovoltaic - monthly",
+        "calculation_clause": "6.2.3",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-023",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-024",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-065",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-066",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-067",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-022",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.2.2",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.2.2",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "monthly ftlt/fperf tables and building location for Clause 7",
+          "photovoltaic system test results for Clause 8"
+        ],
+        "package_local_pass": true
+      },
+      "6": {
+        "name": "photovoltaic - hourly",
+        "calculation_clause": "6.2.4",
+        "input_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-026",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-027",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-028",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-TBL-029",
+            "pass": true
+          }
+        ],
+        "equations": [
+          {
+            "audit_id": "EN15316-4-3-EQ-068",
+            "pass": true
+          },
+          {
+            "audit_id": "EN15316-4-3-EQ-069",
+            "pass": true
+          }
+        ],
+        "output_tables": [
+          {
+            "audit_id": "EN15316-4-3-TBL-025",
+            "pass": true
+          }
+        ],
+        "quality_control_clause": "7.2.3",
+        "quality_control_procedure_implemented": true,
+        "compliance_clause": "8.2.3",
+        "compliance_procedure_implemented": true,
+        "runtime_external_evidence": [
+          "upstream M1-13 hourly PV-plane irradiation",
+          "hourly climate/electricity and symmetry series for Clause 7",
+          "photovoltaic system test results and annual irradiation comparison for Clause 8"
+        ],
+        "package_local_pass": true
+      }
+    },
+    "unresolved_local_mappings": [],
+    "package_local_pass": true,
+    "legal_compliance_or_certification_claimed": false
+  },
+  "comments": "Runnable Clause 8 evidence/check and package-local cross-clause traceability smoke case. It does not constitute certification or a legal compliance determination."
+}

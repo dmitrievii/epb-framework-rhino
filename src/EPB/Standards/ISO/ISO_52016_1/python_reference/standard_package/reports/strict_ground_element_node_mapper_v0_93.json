@@ -1,0 +1,127 @@
+{
+  "summary": {
+    "audit_id": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "package_version": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "strict_ground_route_active": true,
+    "equivalent_boundary_ground_route_allowed": false,
+    "simplified_ground_facade_removed_from_public_contract": true,
+    "eq48_used": true,
+    "eq49_used": true,
+    "eq50_used": true,
+    "example_mapped_h_pl2_w_m2k": 1.0,
+    "example_combined_virtual_ground_conductance_w_m2k": 0.25,
+    "remaining_controlled_omissions": [
+      {
+        "area": "preprocessor_orchestrator_stub",
+        "status": "controlled_stub",
+        "action": "Bind SolverInputContract to the existing hourly solver facade in v0.94 or later."
+      },
+      {
+        "area": "BEST640/BEST900 Clause 7.2",
+        "status": "validation_pending",
+        "action": "Resume case validation after facade contracts are stable."
+      },
+      {
+        "area": "Annex F Method 2 direct/diffuse shading",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022/solar-shading preprocessor through transparent/adaptive contracts."
+      },
+      {
+        "area": "Annex G dynamic transparent product-property route",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022 / ISO 52016-3 preprocessors through transparent/adaptive contracts."
+      },
+      {
+        "area": "Clause 6.5.10 supply-air moisture dependency",
+        "status": "external_reference_required",
+        "action": "Connect ventilation/moisture preprocessor before latent route claims."
+      },
+      {
+        "area": "Monthly raw-input chain",
+        "status": "partly helper_based",
+        "action": "Monthly method passed cached workbook core checks, but full preprocessor-to-monthly raw chain is not yet claimed."
+      }
+    ],
+    "next_recommended_step": "v0.94_solver_facade_binding_from_contracts_to_existing_hourly_time_loop_without_external_package_runtime_dependency"
+  },
+  "metadata": {
+    "audit_id": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "package_version": "v0.93_strict_ground_element_node_mapper_and_ground_contract_extension",
+    "headline_conclusion": "Strict ISO 52016-1 ground-node formulation is now the only public ground route. The previous simplified equivalent-boundary ground fields are removed from the public GroundBoundaryContract schema and rejected by the mapper.",
+    "source_preprocessor": {
+      "standard": "ISO 13370",
+      "role": "preprocess ground resistances, capacities, and virtual ground temperature; ISO 52016-1 maps those values through Equations 48, 49, and 50"
+    },
+    "strict_required_fields": [
+      "areal_heat_capacity_j_m2k",
+      "effective_thermal_resistance_m2k_w",
+      "element_id",
+      "ground_areal_heat_capacity_j_m2k",
+      "ground_layer_thermal_resistance_m2k_w",
+      "ground_model",
+      "mass_distribution_class",
+      "virtual_ground_layer_thermal_resistance_m2k_w",
+      "virtual_ground_temperature_c"
+    ],
+    "rejected_simplified_fields": [
+      "equivalent_boundary_temperature_c",
+      "equivalent_boundary_temperature_c_series",
+      "heat_transfer_coefficient_w_k"
+    ],
+    "equation_binding": {
+      "ISO52016_EQ_48": "ground_node_conductances_48",
+      "ISO52016_EQ_49": "virtual_ground_combined_surface_conductance_49_w_m2k",
+      "ISO52016_EQ_50A_TO_50F": "ground_node_heat_capacities_50_j_m2k"
+    },
+    "code_targets": [
+      "schemas/ground_boundary.schema.json",
+      "standard_core/strict_ground_element_node_mapper.py",
+      "standard_core/hourly_node_properties.py",
+      "standard_core/preprocessor_contracts.py::GroundBoundaryContract",
+      "standard_core/preprocessor_orchestrator_stub.py",
+      "future solver facade / hourly_full_matrix_assembly.py"
+    ],
+    "claim_gates": {
+      "strict_ground_node_mapper_available": true,
+      "ground_boundary_schema_strict_only": true,
+      "equivalent_boundary_ground_route_allowed": false,
+      "simplified_ground_facade_removed_from_public_contract": true,
+      "strict_ground_numeric_validation_against_iso13370_package_claim_allowed": false,
+      "whole_standard_fully_validated_claim_allowed": false,
+      "legal_certification_claim_allowed": false
+    },
+    "remaining_controlled_omissions": [
+      {
+        "area": "preprocessor_orchestrator_stub",
+        "status": "controlled_stub",
+        "action": "Bind SolverInputContract to the existing hourly solver facade in v0.94 or later."
+      },
+      {
+        "area": "BEST640/BEST900 Clause 7.2",
+        "status": "validation_pending",
+        "action": "Resume case validation after facade contracts are stable."
+      },
+      {
+        "area": "Annex F Method 2 direct/diffuse shading",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022/solar-shading preprocessor through transparent/adaptive contracts."
+      },
+      {
+        "area": "Annex G dynamic transparent product-property route",
+        "status": "external_reference_required",
+        "action": "Connect ISO 52022 / ISO 52016-3 preprocessors through transparent/adaptive contracts."
+      },
+      {
+        "area": "Clause 6.5.10 supply-air moisture dependency",
+        "status": "external_reference_required",
+        "action": "Connect ventilation/moisture preprocessor before latent route claims."
+      },
+      {
+        "area": "Monthly raw-input chain",
+        "status": "partly helper_based",
+        "action": "Monthly method passed cached workbook core checks, but full preprocessor-to-monthly raw chain is not yet claimed."
+      }
+    ],
+    "next_recommended_step": "v0.94_solver_facade_binding_from_contracts_to_existing_hourly_time_loop_without_external_package_runtime_dependency"
+  }
+}

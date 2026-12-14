@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.16",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published final-energy component.",
+  "currentBlocker": "Alpha.16 requires Windows/.NET execution. Alpha.15 reached the Grasshopper assembly build (step 6/7) after all Rhino-independent assemblies compiled and exposed three Grasshopper-only compiler diagnostics; alpha.16 repairs those compile-only GH defects without promoting numerical acceptance. H5057/H5058 numerical/runtime blockers remain subject to the compiled eight-case harness."
+}

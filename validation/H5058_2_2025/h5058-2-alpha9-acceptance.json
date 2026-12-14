@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "integrationSurfaceClosed": true,
+  "fullSourceSurfaceClosed": false,
+  "validationVariantsRegistered": 4,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.9 closes the H 5058 final-energy/carrier hand-off, including Q_LF,c placement. Exact generation/part-load/rejection/pump/default-table source closure and H 5058-2 numerical acceptance remain false."
+}

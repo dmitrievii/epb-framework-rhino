@@ -1,0 +1,39 @@
+﻿caseId,scenario,type,fall,climateBasis,projectFile,requiredExternalTransfers
+B8110_6_2_EFH_V1,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_EFH_V1/heating-1.json,
+B8110_6_2_EFH_V1,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_EFH_V1/heating-2.json,
+B8110_6_2_EFH_V1,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_EFH_V1/heating-3.json,H5056_QTW_beh
+B8110_6_2_EFH_V1,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_EFH_V1/heating-4.json,H5056_QTW_beh
+B8110_6_2_EFH_V2,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_EFH_V2/heating-1.json,
+B8110_6_2_EFH_V2,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_EFH_V2/heating-2.json,
+B8110_6_2_EFH_V2,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_EFH_V2/heating-3.json,H5056_QTW_beh
+B8110_6_2_EFH_V2,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_EFH_V2/heating-4.json,H5056_QTW_beh
+B8110_6_2_MFH_V1,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_MFH_V1/heating-1.json,
+B8110_6_2_MFH_V1,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_MFH_V1/heating-2.json,
+B8110_6_2_MFH_V1,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_MFH_V1/heating-3.json,H5056_QTW_beh
+B8110_6_2_MFH_V1,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_MFH_V1/heating-4.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_1,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_MFH_V2_1/heating-1.json,
+B8110_6_2_MFH_V2_1,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_MFH_V2_1/heating-2.json,
+B8110_6_2_MFH_V2_1,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_MFH_V2_1/heating-3.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_1,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_MFH_V2_1/heating-4.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_2,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_MFH_V2_2/heating-1.json,
+B8110_6_2_MFH_V2_2,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_MFH_V2_2/heating-2.json,
+B8110_6_2_MFH_V2_2,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_MFH_V2_2/heating-3.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_2,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_MFH_V2_2/heating-4.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_3,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_MFH_V2_3/heating-1.json,
+B8110_6_2_MFH_V2_3,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_MFH_V2_3/heating-2.json,
+B8110_6_2_MFH_V2_3,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_MFH_V2_3/heating-3.json,H5056_QTW_beh
+B8110_6_2_MFH_V2_3,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_MFH_V2_3/heating-4.json,H5056_QTW_beh
+B8110_6_2_NWG_V1,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_NWG_V1/heating-1.json,H5059_lighting
+B8110_6_2_NWG_V1,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_NWG_V1/heating-2.json,H5059_lighting
+B8110_6_2_NWG_V1,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_NWG_V1/heating-3.json,H5056_QTW_beh; H5059_lighting
+B8110_6_2_NWG_V1,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_NWG_V1/heating-4.json,H5056_QTW_beh; H5059_lighting
+B8110_6_2_NWG_V1,Cooling — Reference,cooling,,Reference,projects/B8110_6_2_NWG_V1/cooling.json,H5059_lighting
+B8110_6_2_NWG_V1,External cooling — Reference,externalCooling,,Reference,projects/B8110_6_2_NWG_V1/external-reference.json,H5059_lighting
+B8110_6_2_NWG_V1,External cooling — Site,externalCooling,,Site,projects/B8110_6_2_NWG_V1/external-site.json,H5059_lighting
+B8110_6_2_NWG_V2,Fall 1 — Qh_real_RK,heating,1,Reference,projects/B8110_6_2_NWG_V2/heating-1.json,H5059_lighting
+B8110_6_2_NWG_V2,Fall 2 — Qh_ref_RK,heating,2,Reference,projects/B8110_6_2_NWG_V2/heating-2.json,H5059_lighting
+B8110_6_2_NWG_V2,Fall 3 — QRH_real_RK,heating,3,Reference,projects/B8110_6_2_NWG_V2/heating-3.json,H5056_QTW_beh; H5059_lighting
+B8110_6_2_NWG_V2,Fall 4 — QRH_real_SK,heating,4,Site,projects/B8110_6_2_NWG_V2/heating-4.json,H5056_QTW_beh; H5059_lighting
+B8110_6_2_NWG_V2,Cooling — Reference,cooling,,Reference,projects/B8110_6_2_NWG_V2/cooling.json,H5059_lighting
+B8110_6_2_NWG_V2,External cooling — Reference,externalCooling,,Reference,projects/B8110_6_2_NWG_V2/external-reference.json,H5059_lighting
+B8110_6_2_NWG_V2,External cooling — Site,externalCooling,,Site,projects/B8110_6_2_NWG_V2/external-site.json,H5059_lighting

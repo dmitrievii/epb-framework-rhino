@@ -1,0 +1,58 @@
+{
+  "parent": "WP23_R7F3_EQUIPMENT_OWNERSHIP_ADMISSION_FULL_SOURCE.zip",
+  "parentZipSha256": "785351cd16c68f4d24535a91550a9f7e1dbef1a2518c32abca2eed39c1ba4477",
+  "sourceCsFileCount": 680,
+  "sourceCsFingerprintSha256": "32fa2f9b7525a6a9084fbed8e1c9395b7f189b8176f3d96d22b1b09ee9ff46a7",
+  "changedFiles": [
+    {
+      "path": "WP23_R7F3B_QUALIFICATION_REPORT.md",
+      "parentSha256": null,
+      "candidateSha256": "cbe16b37286d4b4e9b51e863dd880d2736e8cc7c948a1de4a7625eafb8df424c"
+    },
+    {
+      "path": "scripts/CHECK_WP23_R7F3B_SOURCE_GATE.py",
+      "parentSha256": null,
+      "candidateSha256": "fc70a948fc30bad32e9065d22a5ddfa492cc3e8ffc2d451d582716aaae551891"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3b_qualification_evidence/build_and_ui.log",
+      "parentSha256": null,
+      "candidateSha256": "229640af6f2c2b0004b77833515bf9a94358799f6456e0d8632777b88221c282"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3b_qualification_evidence/generation_storage.log",
+      "parentSha256": null,
+      "candidateSha256": "40f2d9b8af0c0def0bea159133dd66c34a4debd6e7169db99d84005db3a0aba4"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f3b_qualification_evidence/native_stub_parse.log",
+      "parentSha256": null,
+      "candidateSha256": "5a6328c123928586d3f3d6c5b03e439371b500c4ffe980d55207435906e74aad"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "8f819a18f96ea83dd05efff2340564bd1101a36f103bb2d982b3517e84701eff",
+      "candidateSha256": "fab1d02c56d44827bca4ea52250f07eb4b7fe130de83539abb317cf4c245ffbf"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/R7C/R7CPhysicalPlant.cs",
+      "parentSha256": "c74003575ac6c471436f88919c2f8712636a9eb5739437cf4a4c923a33fa5bbc",
+      "candidateSha256": "8f64cac8f872d3cc718de225e48007921a12ed3d9a2c21518e61404c2db3008d"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGCanonicalDraftReconciliation.cs",
+      "parentSha256": null,
+      "candidateSha256": "9dba2eed5b3e895be1409190abcf10ba3c77cd28291d84ef209104b3ebc0cc29"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGEquipmentAdmission.cs",
+      "parentSha256": "1569770780e2de0c2d46d0e349697ae1833258353110b5434b93c33d6dd0b2a9",
+      "candidateSha256": "53ab6f5a380711e49fcdb6278d660b1300e5904cfcb43e7f4e16e96f81036441"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+      "parentSha256": "d20aca9cabc422bd98433073a520d23a2010b2bed5303dc27daa1f9ce573768d",
+      "candidateSha256": "19cb9964be7483d1da37611ed252f42ea05262af265c38ad447568ab80950c71"
+    }
+  ]
+}

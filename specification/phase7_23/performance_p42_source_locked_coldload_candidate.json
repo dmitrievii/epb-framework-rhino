@@ -1,0 +1,15 @@
+{
+  "stage": "performance_p42_rhs_substitution_hvac_trial_source_candidate",
+  "status": "SOURCE_AUDITED_WINDOWS_COMPILATION_PENDING",
+  "sourceProvenance": "P4.2 solver and tests changes; same versioned P3-HF5.1 roster SHA observed in Windows P4.1 build; strict full-source SHA lock; compiled roster must match; no assertion of Windows P4.2 success.",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "3c30573adbdcd42a50bacd3693dd5f29b41d55e951a9885efb2fd7cc9e60d829",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4426,
+  "p4ExpectedSourceTypeCount": 2583,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Retained unchanged as historical source version. Hotfix5.1 and P4.1 are qualified by source-locked version-specific SHA. This does NOT prove equality with historical P3 SHA. Avoid mixing archives.",
+  "originEvidence": "Parent P4.1 Windows compile confirms 4426 types and P3-HF5.1 subset SHA; P4.2 modifies existing methods/fields only; native P4.2 cold-load pending."
+}

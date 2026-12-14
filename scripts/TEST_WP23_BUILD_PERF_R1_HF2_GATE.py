@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Synthetic PE metadata fixtures only; not a Rhino or GHA production build."""
+import pathlib, json, tempfile, subprocess, sys
+root=pathlib.Path(__file__).resolve().parents[1]; sdk=sys.argv[1] if len(sys.argv)>1 else 'dotnet'; project=root/'tools/IVANCALC.Eaw.BuildPerfGate/BuildPerfGate.csproj'; subprocess.run([sdk,'build',str(project),'-c','Release','-v:q','-p:NuGetAudit=false','-p:EawBuildPerfLane=hf2-fixture','--ignore-failed-sources'],check=True); gate=next((project.parent/'bin/build-perf/hf2-fixture').rglob('BuildPerfGate.dll')); lock=root/'specification/phase7_23/wp23_r7f4_hf3_manual_boundary_source_lock.json'
+expected=json.loads(lock.read_text())['concreteComponentTypes']; stub='ZoneGeneratorWorkflowStubComponent'; native='ZoneGeneratorComponent'; names=[x.rsplit('.',1)[1].replace(stub,native) for x in expected]; ns=expected[0].rsplit('.',1)[0]; assert len(names)==137
+with tempfile.TemporaryDirectory() as td:
+ d=pathlib.Path(td); (d/'global.json').write_text((root/'global.json').read_text())
+ for assembly in ['Grasshopper','RhinoCommon']:
+  p=d/assembly;p.mkdir();(p/f'{assembly}.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>');(p/'Marker.cs').write_text(f'namespace {assembly}; public class Marker {{}}')
+ p=d/'fixture';p.mkdir();(p/'fixture.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>IVANCALC.Eaw.Grasshopper</AssemblyName></PropertyGroup><ItemGroup><ProjectReference Include="../Grasshopper/Grasshopper.csproj"/><ProjectReference Include="../RhinoCommon/RhinoCommon.csproj"/><EmbeddedResource Include="*.json"/></ItemGroup></Project>')
+ for resource in ['normative-package-manifest.json','equation-specification.json','component.json','goo.json','enums.json','serialization.json','clean-policy.json']:(p/resource).write_text('{}')
+ for label, roster, want, diagnostic in [('native',names,0,'137 expected component names'),('missing-native',[n for n in names if n!=native],1,'Missing expected native component type'),('stub-leak',names+[stub],1,'stub-only Zone Generator'),('stub-substitution',[n if n!=native else stub for n in names],1,'stub-only Zone Generator'),('missing-other',names[1:],1,'Missing expected native component type')]:
+  (p/'Types.cs').write_text(f'namespace {ns}; public class ReferenceHolder {{ public global::Grasshopper.Marker A; public global::RhinoCommon.Marker B; }}\n'+'\n'.join(f'public class {n} {{}}' for n in roster))
+  subprocess.run([sdk,'build',str(p/'fixture.csproj'),'-c','Release','-v:q','-p:NuGetAudit=false','--ignore-failed-sources'],check=True)
+  dll=next((p/'bin').rglob('IVANCALC.Eaw.Grasshopper.dll'));r=subprocess.run([sdk,str(gate),'--native-build-perf-shape',str(dll),str(lock)],text=True,capture_output=True);assert r.returncode==want and diagnostic in r.stdout+r.stderr,(label,r.stdout,r.stderr);print(label,'PASS',r.stdout.strip() or r.stderr.strip())

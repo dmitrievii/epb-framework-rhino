@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>IVANCALC.Eaw.BuildingCreator.Core</AssemblyName>
+    <RootNamespace>IVANCALC.BuildingCreator</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\IVANCALC.Eaw.BuildingCreator.Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

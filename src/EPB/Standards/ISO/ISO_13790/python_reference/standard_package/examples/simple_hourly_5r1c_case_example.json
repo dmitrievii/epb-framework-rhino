@@ -1,0 +1,81 @@
+{
+  "metadata": {
+    "case_id": "annex_c_two_hour_5r1c_example",
+    "standard": "ISO 13790:2008",
+    "description": "Minimal two-hour Annex C 5R1C input example. For annual validation use the EN 15265 8760-hour climate file.",
+    "source": "Package example, based on Annex C input contract"
+  },
+  "method": {
+    "calculation_method": "simple_hourly_5r1c",
+    "source_annex": "Annex C",
+    "control_node": "air",
+    "time_step_seconds": 3600,
+    "time_convention": {
+      "climate_time": "solar_time",
+      "schedule_time": "legal_time",
+      "legal_time_offset_rule": "Example only. EN 15265 validation schedules use legal time while climate is solar time."
+    },
+    "notes": "Use phi_h_max_w = 1e9 and phi_c_max_w = -1e9 for practically unlimited power."
+  },
+  "units": {
+    "temperature": "degC",
+    "power": "W",
+    "conductance": "W/K",
+    "heat_capacity": "J/K",
+    "area": "m2"
+  },
+  "network": {
+    "area_floor_m2": 19.8,
+    "area_total_internal_m2": 89.1,
+    "area_mass_m2": 59.4,
+    "heat_capacity_m_j_k": 5148000.0,
+    "h_tr_w_w_k": 16.6,
+    "h_tr_op_w_k": 1.51,
+    "h_ve_w_k": 18.47,
+    "h_tr_is_w_k": 307.395,
+    "h_tr_ms_w_k": 540.54,
+    "h_tr_em_w_k": 1.5142
+  },
+  "initial_state": {
+    "theta_m_t_prev_deg_c": 18.0
+  },
+  "climate_file_path": "data/en15265/en15265_case6_hourly.csv",
+  "generation_rules": {
+    "phi_int_w": "Internal gains already resolved to hourly W values before calling Annex C.",
+    "phi_sol_w": "Solar gains already resolved to hourly W values before calling Annex C.",
+    "ventilation": "If ventilation changes by schedule, either update network.h_ve_w_k per hour or generate separate hourly network records in a runner."
+  },
+  "hours": [
+    {
+      "hour_index": 1,
+      "month": 1,
+      "theta_e_deg_c": 4.7,
+      "theta_sup_deg_c": 4.7,
+      "phi_int_w": 0.0,
+      "phi_sol_w": 0.0,
+      "theta_air_h_set_deg_c": -100.0,
+      "theta_air_c_set_deg_c": 100.0,
+      "phi_h_max_w": 1000000000.0,
+      "phi_c_max_w": -1000000000.0,
+      "notes": "Example unoccupied/free-floating hour."
+    },
+    {
+      "hour_index": 9,
+      "month": 1,
+      "theta_e_deg_c": 3.0,
+      "theta_sup_deg_c": 3.0,
+      "phi_int_w": 396.0,
+      "phi_sol_w": 18.9,
+      "theta_air_h_set_deg_c": 20.0,
+      "theta_air_c_set_deg_c": 26.0,
+      "phi_h_max_w": 1000000000.0,
+      "phi_c_max_w": -1000000000.0,
+      "notes": "Example occupied hour."
+    }
+  ],
+  "validation_reference": {
+    "annual_heating_kwh": 537.0,
+    "annual_cooling_kwh": -177.0,
+    "tolerance_kwh": 10.0
+  }
+}

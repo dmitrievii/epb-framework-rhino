@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IVANCALC EAW normative package manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "profileId",
+    "schemaVersion",
+    "release",
+    "documents",
+    "datasets"
+  ],
+  "properties": {
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 4
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 8
+    }
+  }
+}

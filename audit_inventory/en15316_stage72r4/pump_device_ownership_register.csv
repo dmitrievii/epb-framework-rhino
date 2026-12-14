@@ -1,0 +1,6 @@
+OperationId,GeneralNormativeOrigin,NationalOrigin,SinglePhysicalOwner,Implementation,NationalStatus,ProofOrBlocker
+PUMP_DEVICE_HOUR,EN 15316-3:2017 6.4.5,H5056-1:2025 13.2-13.3 / H5058-1:2025 10.2,Physical PumpId,Stage72SharedThermalServiceLedger.PhysicalPumpHour,Physical reconciliation added; national mapping conditional,PhysicalEvidence required every hour
+PUMP_ELECTRICITY_POSTING,EN 15316-3:2017 (23),H5058 (34)-(35) / H5056 (243),One device meter per hour,Stage72R4PumpOwnershipClosure,Non-additive H5050 matching only,H5050 native component unique and single-device verified
+PUMP_HEAT_TO_FLUID,EN 15316-3:2017 6.4.7,H5056/H5058 national distribution boundary,Physical circuit heat partition,Stage72SharedThermalServiceLedger.Audit,Heat balance verified; service split source-dependent,No artificial service electricity split
+PUMP_HEAT_TO_ZONE,EN 15316-3:2017 6.4.7,H5056/H5058 native zone disposition,Physical circuit zone heat partition,Stage72SharedThermalServiceLedger.Audit,ISO zone receipts independently required,No double ISO posting
+SHARED_PUMP_H5050,EN 15316-3:2017 pump electricity,H5050-1:2025 final energy,Same native component counted once,Stage72R4PumpOwnershipClosure.Audit,Partial source-exact closure,Disjointness of all other auxiliary physical devices still unproven

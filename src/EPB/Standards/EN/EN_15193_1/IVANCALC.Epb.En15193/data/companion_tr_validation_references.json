@@ -1,0 +1,33 @@
+{
+  "source": "CEN/TR 15193-2:2017",
+  "role": "informative companion validation reference",
+  "target_standard_version_note": "The Technical Report accompanies EN 15193-1:2017 and predates EN 15193-1:2017+A1:2021.",
+  "worked_examples": {
+    "J.1.1_method1_manufacturing": {
+      "building_area_m2": 936.0,
+      "reference_building_energy_kwh_year": 5814.68,
+      "reference_building_leni_kwh_m2_year": 6.21,
+      "systems": {
+        "entrance": [[216.0, 0.78, 1.0, 2271.0, 0.38, 75.0], [15.0, 1.0, 1.0, 2271.0, 1.0, 75.0]],
+        "office": [[1452.0, 0.89, 0.9, 2271.0, 0.4, 75.0], [30.0, 1.0, 0.9, 2271.0, 1.0, 75.0]],
+        "factory": [[4230.0, 0.83, 1.0, 2271.0, 0.35, 75.0], [75.0, 1.0, 1.0, 2271.0, 1.0, 75.0]],
+        "toilet_each": [[93.0, 1.0, 0.6, 2271.0, 1.0, 75.0]]
+      }
+    },
+    "J.2.2_method2_residential": {
+      "total_installed_power_w": 775.0,
+      "printed_total_area_m2": 70.0,
+      "listed_room_area_sum_m2": 70.28,
+      "day_hours_h": 1820.0,
+      "night_hours_h": 1680.0,
+      "reference_leni_kwh_m2_year": 38.75,
+      "reference_energy_kwh_year": 2712.5
+    },
+    "J.3.1_method3_manufacturing": {
+      "meter_readings_kwh_year": [2067.0, 3388.0],
+      "building_area_m2": 936.0,
+      "reference_energy_kwh_year": 5455.0,
+      "reference_leni_kwh_m2_year": 5.83
+    }
+  }
+}

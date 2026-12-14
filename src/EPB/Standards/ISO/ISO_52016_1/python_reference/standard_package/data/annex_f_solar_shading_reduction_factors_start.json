@@ -1,0 +1,557 @@
+{
+  "metadata": {
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "annex": "F",
+    "title": "Calculation of solar shading reduction factors",
+    "package_version_added": "v0.43_unresolved_annex_f_g_closure",
+    "copyright_note": "Metadata only; no large standard text reproduced."
+  },
+  "implemented_equations": [
+    {
+      "audit_id": "ISO52016_EQ_F1",
+      "equation": "F.1",
+      "topic": "hourly Method 1 obstacle shading reduction factor"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F2",
+      "equation": "F.2",
+      "topic": "monthly Method 1 obstacle shading reduction factor"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F3",
+      "equation": "F.3",
+      "topic": "solar-beam view-field exclusion"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F4",
+      "equation": "F.4",
+      "topic": "simple hourly overhang shadow height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F5",
+      "equation": "F.5",
+      "topic": "simple hourly right-fin shadow width"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F6",
+      "equation": "F.6",
+      "topic": "simple hourly left-fin shadow width"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F10",
+      "equation": "F.10",
+      "topic": "detailed hourly obstacle shadow height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F11",
+      "equation": "F.11",
+      "topic": "detailed hourly overhang shadow height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F12_F14_WEIGHTED_HEIGHT",
+      "equation": "F.12/F.14",
+      "topic": "monthly weighted sector shadow height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F13",
+      "equation": "F.13",
+      "topic": "monthly detailed obstacle sector height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F15",
+      "equation": "F.15",
+      "topic": "monthly detailed overhang sector height"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F16_TO_F22",
+      "equation": "F.16-F.22",
+      "topic": "aggregate direct shading reduction factor"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F7",
+      "equation": "F.7a/F.7b",
+      "topic": "monthly simple overhang empirical correlation"
+    },
+    {
+      "audit_id": "ISO52016_EQ_F8_F9",
+      "equation": "F.8/F.9",
+      "topic": "monthly simple side-fin empirical correlation"
+    }
+  ],
+  "not_implemented_in_this_version": [
+    {
+      "audit_id": "ISO52016_PROC_F4_METHOD2",
+      "equation": "F.4 method description",
+      "status": "external_reference_required",
+      "reason": "The standard refers to ISO/TR 52016-2 for the full set of Method 2 direct-and-diffuse formulae."
+    }
+  ],
+  "tables": {
+    "table_a25": {
+      "audit_id": "ISO52016_TABLE_A25",
+      "title": "Hourly calculation choices for shading by external objects",
+      "status": "implemented_as_data",
+      "type": "normative_template",
+      "methods": [
+        "Method 1 - direct radiation",
+        "Method 2 - direct and diffuse radiation"
+      ]
+    },
+    "table_b25": {
+      "audit_id": "ISO52016_TABLE_B25",
+      "title": "Informative hourly default choices for shading by external objects",
+      "status": "implemented_as_data",
+      "include_distant_objects_in_document": true,
+      "opaque_on_site_shading_default": "ignored",
+      "transparent_elements_required_if_depth_gt_20_percent": true,
+      "transparent_elements_other_may_be_taken_into_account": true,
+      "specific_subdivision_rules": "none",
+      "default_method": "Method 1 - direct radiation",
+      "method_2_reference": null
+    },
+    "table_a26": {
+      "audit_id": "ISO52016_TABLE_A26",
+      "title": "Hourly skyline segment template",
+      "status": "implemented_as_data",
+      "maximum_number_of_segments_range": [
+        8,
+        36
+      ],
+      "fixed_width_allowed": true
+    },
+    "table_b26": {
+      "audit_id": "ISO52016_TABLE_B26",
+      "title": "Informative default number of skyline segments",
+      "status": "implemented_as_data",
+      "maximum_number_of_segments": 15,
+      "fixed_width": false
+    },
+    "table_a45": {
+      "audit_id": "ISO52016_TABLE_A45",
+      "title": "Monthly calculation choices for shading by external objects",
+      "status": "implemented_as_data",
+      "methods": [
+        "Method 1 - direct radiation",
+        "Method 2 - direct and diffuse radiation"
+      ]
+    },
+    "table_b45": {
+      "audit_id": "ISO52016_TABLE_B45",
+      "title": "Informative monthly default choices for shading by external objects",
+      "status": "implemented_as_data",
+      "include_distant_objects_in_document": true,
+      "opaque_on_site_shading_default": "ignored",
+      "transparent_elements_required_if_depth_gt_20_percent": true,
+      "transparent_elements_other_may_be_taken_into_account": true,
+      "specific_subdivision_rules": "none",
+      "default_method": "Method 1 - direct radiation",
+      "method_2_reference": null
+    },
+    "table_a46": {
+      "audit_id": "ISO52016_TABLE_A46",
+      "title": "Template parameters for monthly solar shading due to overhangs",
+      "status": "implemented_as_data",
+      "parameters": [
+        "A1",
+        "B1",
+        "A2",
+        "B2"
+      ],
+      "orientation_keys": [
+        "S",
+        "SE-SW",
+        "E-W",
+        "NE-NW",
+        "N"
+      ]
+    },
+    "table_b46": {
+      "audit_id": "ISO52016_TABLE_B46",
+      "title": "Informative parameters for monthly solar shading due to overhangs",
+      "status": "implemented_as_data",
+      "period": "summer_june_september",
+      "north_hemisphere": {
+        "S": {
+          "A1": -3.023,
+          "B1": 0.045,
+          "A2": 1.285,
+          "B2": -0.006
+        },
+        "SE-SW": {
+          "A1": -1.255,
+          "B1": 0.015,
+          "A2": 0.905,
+          "B2": -0.008
+        },
+        "E-W": {
+          "A1": -0.684,
+          "B1": 0.005,
+          "A2": 0.61,
+          "B2": -0.004
+        },
+        "NE-NW": {
+          "A1": -0.654,
+          "B1": 0.006,
+          "A2": 0.616,
+          "B2": -0.006
+        },
+        "N": {
+          "A1": -0.726,
+          "B1": 0.007,
+          "A2": 0.616,
+          "B2": -0.007
+        }
+      }
+    },
+    "table_a47": {
+      "audit_id": "ISO52016_TABLE_A47",
+      "title": "Template parameters for monthly solar shading due to fins",
+      "status": "implemented_as_data",
+      "parameters": [
+        "A1",
+        "B1",
+        "A2",
+        "B2"
+      ],
+      "orientation_keys": [
+        "S",
+        "SE-SW",
+        "E-W",
+        "NE-NW",
+        "N"
+      ]
+    },
+    "table_b47": {
+      "audit_id": "ISO52016_TABLE_B47",
+      "title": "Informative parameters for monthly solar shading due to fins",
+      "status": "implemented_as_data",
+      "period": "summer_june_september",
+      "north_hemisphere": {
+        "S": {
+          "A1": -1.175,
+          "B1": 0.012,
+          "A2": 0.86,
+          "B2": -0.008
+        },
+        "SE-SW": {
+          "A1": -0.799,
+          "B1": 0.009,
+          "A2": 0.684,
+          "B2": -0.006
+        },
+        "E-W": {
+          "A1": 0.118,
+          "B1": -0.014,
+          "A2": 0.005,
+          "B2": 0.01
+        },
+        "NE-NW": {
+          "A1": 0.155,
+          "B1": -0.041,
+          "A2": -0.68,
+          "B2": 0.009
+        },
+        "N": {
+          "A1": 0.275,
+          "B1": -0.133,
+          "A2": 0.641,
+          "B2": 0.039
+        }
+      }
+    },
+    "table_a48": {
+      "audit_id": "ISO52016_TABLE_A48",
+      "title": "Template parameters for monthly solar shading by obstacles or overhangs; detailed method",
+      "status": "implemented_as_data",
+      "parameters": [
+        "sector_weights",
+        "sector_solar_altitude_deg",
+        "direct_solar_fraction"
+      ]
+    },
+    "table_b48": {
+      "audit_id": "ISO52016_TABLE_B48",
+      "title": "Informative 40° north parameters for monthly obstacle shading",
+      "status": "implemented_as_data",
+      "winter_october_may": {
+        "location_latitude_deg": 40,
+        "orientations": {
+          "N": {
+            "weights": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "direct_solar_fraction": 0.0
+          },
+          "NE": {
+            "weights": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "solar_altitude_deg": [
+              null,
+              null,
+              null,
+              7.6
+            ],
+            "direct_solar_fraction": 0.1
+          },
+          "E": {
+            "weights": [
+              0.0,
+              0.0,
+              0.31,
+              0.69
+            ],
+            "solar_altitude_deg": [
+              null,
+              null,
+              9.0,
+              20.8
+            ],
+            "direct_solar_fraction": 0.5
+          },
+          "SE": {
+            "weights": [
+              0.0,
+              0.14,
+              0.58,
+              0.28
+            ],
+            "solar_altitude_deg": [
+              null,
+              9.2,
+              22.2,
+              24.0
+            ],
+            "direct_solar_fraction": 0.7
+          },
+          "S": {
+            "weights": [
+              0.06,
+              0.4,
+              0.47,
+              0.07
+            ],
+            "solar_altitude_deg": [
+              9.4,
+              22.8,
+              22.6,
+              9.7
+            ],
+            "direct_solar_fraction": 0.75
+          },
+          "SW": {
+            "weights": [
+              0.22,
+              0.63,
+              0.15,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              24.2,
+              22.0,
+              9.6,
+              null
+            ],
+            "direct_solar_fraction": 0.7
+          },
+          "W": {
+            "weights": [
+              0.7,
+              0.3,
+              0.0,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              20.6,
+              9.5,
+              null,
+              null
+            ],
+            "direct_solar_fraction": 0.5
+          },
+          "NW": {
+            "weights": [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              8.7,
+              null,
+              null,
+              null
+            ],
+            "direct_solar_fraction": 0.1
+          }
+        }
+      },
+      "summer_june_september": {
+        "location_latitude_deg": 40,
+        "orientations": {
+          "N": {
+            "weights": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "solar_altitude_deg": [
+              null,
+              null,
+              null,
+              17.4
+            ],
+            "direct_solar_fraction": 0.1
+          },
+          "NE": {
+            "weights": [
+              0.0,
+              0.0,
+              0.62,
+              0.38
+            ],
+            "solar_altitude_deg": [
+              null,
+              null,
+              20.9,
+              50.2
+            ],
+            "direct_solar_fraction": 0.3
+          },
+          "E": {
+            "weights": [
+              0.0,
+              0.48,
+              0.48,
+              0.04
+            ],
+            "solar_altitude_deg": [
+              null,
+              21.8,
+              52.5,
+              74.4
+            ],
+            "direct_solar_fraction": 0.45
+          },
+          "SE": {
+            "weights": [
+              0.33,
+              0.53,
+              0.1,
+              0.03
+            ],
+            "solar_altitude_deg": [
+              23.2,
+              54.0,
+              74.4,
+              74.4
+            ],
+            "direct_solar_fraction": 0.55
+          },
+          "S": {
+            "weights": [
+              0.3,
+              0.2,
+              0.21,
+              0.29
+            ],
+            "solar_altitude_deg": [
+              60.5,
+              74.4,
+              74.4,
+              60.7
+            ],
+            "direct_solar_fraction": 0.5
+          },
+          "SW": {
+            "weights": [
+              0.03,
+              0.11,
+              0.52,
+              0.34
+            ],
+            "solar_altitude_deg": [
+              74.4,
+              74.4,
+              54.2,
+              23.1
+            ],
+            "direct_solar_fraction": 0.55
+          },
+          "W": {
+            "weights": [
+              0.04,
+              0.47,
+              0.49,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              74.4,
+              52.7,
+              21.8,
+              null
+            ],
+            "direct_solar_fraction": 0.45
+          },
+          "NW": {
+            "weights": [
+              0.37,
+              0.63,
+              0.0,
+              0.0
+            ],
+            "solar_altitude_deg": [
+              50.3,
+              20.9,
+              null,
+              null
+            ],
+            "direct_solar_fraction": 0.3
+          }
+        }
+      }
+    },
+    "table_f1": {
+      "audit_id": "ISO52016_TBL_F_1",
+      "title": "Width of the shade cast by each side fin",
+      "status": "implemented_as_data",
+      "type": "normative approximation table",
+      "north_hemisphere_orientation_fractions": {
+        "S_or_N": {
+          "right_fraction": 0.5,
+          "left_fraction": 0.5
+        },
+        "E_or_NE": {
+          "right_fraction": 1.0,
+          "left_fraction": 0.0
+        },
+        "W_or_NW": {
+          "right_fraction": 0.0,
+          "left_fraction": 1.0
+        },
+        "SE": {
+          "right_fraction": 0.75,
+          "left_fraction": 0.25
+        },
+        "SW": {
+          "right_fraction": 0.25,
+          "left_fraction": 0.75
+        }
+      }
+    }
+  }
+}

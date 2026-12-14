@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "3.0",
+  "release": "v0.6.0-alpha.11",
+  "integrationSurfaceClosed": true,
+  "tables7To18SourceClosed": true,
+  "tables7To18SourceValues": 5904,
+  "fullSourceSurfaceClosed": false,
+  "remainingSourceGate": "Exact site degree-hour materialization / heat+moisture recovery free-state route",
+  "validationVariantsRegistered": 4,
+  "inputIdentitiesClosed": 4,
+  "validationClimateTargetSetsTranscribed": 7,
+  "validationClimateTargetSetsExpected": 8,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.11 closes the exact H 5057-1 Tables 7-18 monthly source matrix and production interpolation for arbitrary heat-only recovery fractions. The missing H5057-V3 site validation table, free heat+moisture recovery/site-climate route, and compiled 4/4 acceptance remain fail-closed."
+}

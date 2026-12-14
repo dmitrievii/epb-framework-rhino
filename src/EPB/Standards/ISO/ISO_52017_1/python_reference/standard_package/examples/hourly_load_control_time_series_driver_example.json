@@ -1,0 +1,113 @@
+{
+  "schema_version": "0.17",
+  "case_id": "hourly_load_control_time_series_case",
+  "standard": "ISO 52017-1",
+  "model": "hourly_load_control_time_series_driver_demo",
+  "calculation_level": "hourly_load_control_time_series_driver",
+  "description": "Supplementary v0.14 case retaining the v0.14 hourly/subhourly time-series driver without aggregation.",
+  "inputs": {
+    "time_interval_s": 3600.0,
+    "initialization_step_count": 1,
+    "previous_state_mode": "carry_forward_solution",
+    "initial_air_temperature_c": 19.0,
+    "air_node_capacity": {
+      "specific_heat_capacity_air_j_kgk": 1000.0,
+      "dry_air_density_kg_m3": 1.2,
+      "internal_air_volume_m3": 30.0,
+      "source_note": "Minimal air-node capacity for explicit previous-state demonstration."
+    },
+    "source_note": "Supplementary v0.14 hourly/subhourly sequence demonstration without aggregation.",
+    "time_steps": [
+      {
+        "time_index": 0,
+        "timestamp": "initialization-hour-0",
+        "role": "initialization",
+        "surface_balance_terms": [
+          {
+            "surface_index": 1,
+            "area_m2": 10.0,
+            "convective_coefficient_w_m2k": 2.0,
+            "additional_surface_temperature_coefficient_w_m2k": 1.0,
+            "known_heat_flux_to_surface_w_m2": -20.0,
+            "source_note": "Simple surface row for initialization step."
+          }
+        ],
+        "air_balance_terms": {
+          "known_heat_flow_to_air_w": 480.0,
+          "additional_air_temperature_coefficient_w_k": -50.0,
+          "air_capacity_heat_flow_w": 0.0,
+          "source_note": "Initialization air row before v0.14 capacity augmentation."
+        },
+        "load_control": {
+          "target_type": "air_temperature",
+          "setpoint_temperature_c": 20.0,
+          "convective_fraction": 1.0,
+          "radiative_fraction": 0.0,
+          "minimum_sensible_load_w": -1000.0,
+          "maximum_sensible_load_w": 1000.0,
+          "source_note": "Initialization setpoint and load split."
+        }
+      },
+      {
+        "time_index": 1,
+        "timestamp": "actual-hour-1",
+        "role": "actual",
+        "surface_balance_terms": [
+          {
+            "surface_index": 1,
+            "area_m2": 10.0,
+            "convective_coefficient_w_m2k": 2.0,
+            "additional_surface_temperature_coefficient_w_m2k": 1.0,
+            "known_heat_flux_to_surface_w_m2": -25.0,
+            "source_note": "Simple surface row for actual step 1."
+          }
+        ],
+        "air_balance_terms": {
+          "known_heat_flow_to_air_w": 450.0,
+          "additional_air_temperature_coefficient_w_k": -55.0,
+          "air_capacity_heat_flow_w": 0.0,
+          "source_note": "Actual-step air row before v0.14 capacity augmentation."
+        },
+        "load_control": {
+          "target_type": "air_temperature",
+          "setpoint_temperature_c": 20.5,
+          "convective_fraction": 1.0,
+          "radiative_fraction": 0.0,
+          "minimum_sensible_load_w": -1000.0,
+          "maximum_sensible_load_w": 1000.0,
+          "source_note": "Actual-step setpoint and load split."
+        }
+      },
+      {
+        "time_index": 2,
+        "timestamp": "actual-hour-2",
+        "role": "actual",
+        "surface_balance_terms": [
+          {
+            "surface_index": 1,
+            "area_m2": 10.0,
+            "convective_coefficient_w_m2k": 2.0,
+            "additional_surface_temperature_coefficient_w_m2k": 1.0,
+            "known_heat_flux_to_surface_w_m2": -15.0,
+            "source_note": "Simple surface row for actual step 2."
+          }
+        ],
+        "air_balance_terms": {
+          "known_heat_flow_to_air_w": 520.0,
+          "additional_air_temperature_coefficient_w_k": -45.0,
+          "air_capacity_heat_flow_w": 0.0,
+          "source_note": "Actual-step air row before v0.14 capacity augmentation."
+        },
+        "load_control": {
+          "target_type": "air_temperature",
+          "setpoint_temperature_c": 21.0,
+          "convective_fraction": 1.0,
+          "radiative_fraction": 0.0,
+          "minimum_sensible_load_w": -1000.0,
+          "maximum_sensible_load_w": 1000.0,
+          "source_note": "Actual-step setpoint and load split."
+        }
+      }
+    ]
+  }
+}

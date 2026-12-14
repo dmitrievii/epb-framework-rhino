@@ -1,0 +1,155 @@
+{
+  "checks": 28,
+  "pass": 28,
+  "fail": 0,
+  "details": [
+    {
+      "name": "16 main heating presets",
+      "pass": true
+    },
+    {
+      "name": "reference map matches all heating presets",
+      "pass": true
+    },
+    {
+      "name": "building category validation",
+      "pass": true
+    },
+    {
+      "name": "heat pump 40/30 reference",
+      "pass": true
+    },
+    {
+      "name": "reference 55/45 category 1",
+      "pass": true
+    },
+    {
+      "name": "heat pump floor + electronic control",
+      "pass": true
+    },
+    {
+      "name": "non heat pump room control",
+      "pass": true
+    },
+    {
+      "name": "OIB 2025 insulation three thirds and branch one third",
+      "pass": true
+    },
+    {
+      "name": "OIB pipe conditions",
+      "pass": true
+    },
+    {
+      "name": "typed supply+return override",
+      "pass": true
+    },
+    {
+      "name": "H5056 numerical catalog applies supply override",
+      "pass": true
+    },
+    {
+      "name": "H5056 numerical catalog applies return override",
+      "pass": true
+    },
+    {
+      "name": "H5056 temperature validate",
+      "pass": true
+    },
+    {
+      "name": "Stage G materializer invokes reference",
+      "pass": true
+    },
+    {
+      "name": "Stage G applies reference before custom overrides",
+      "pass": true
+    },
+    {
+      "name": "Stage G preserves project generator",
+      "pass": true
+    },
+    {
+      "name": "direct electric not converted",
+      "pass": true
+    },
+    {
+      "name": "typed H5056 emission uses baseline",
+      "pass": true
+    },
+    {
+      "name": "Partial emitter override retains OIB template control",
+      "pass": true
+    },
+    {
+      "name": "Partial control override retains OIB template emitter",
+      "pass": true
+    },
+    {
+      "name": "typed H5056 distribution uses baseline",
+      "pass": true
+    },
+    {
+      "name": "UI shows effective H5056-1 emitter",
+      "pass": true
+    },
+    {
+      "name": "UI shows effective H5056-1 distribution",
+      "pass": true
+    },
+    {
+      "name": "UI differentiates installed and OIB generator",
+      "pass": true
+    },
+    {
+      "name": "UI notes storage limitations",
+      "pass": true
+    },
+    {
+      "name": "source uncertainty in registry explicitly marked",
+      "pass": true
+    },
+    {
+      "name": "No modification of GH GUID",
+      "pass": true
+    },
+    {
+      "name": "numeric UI provides lengths",
+      "pass": true
+    }
+  ],
+  "covered_presets": [
+    "AIR_WATER_HEAT_PUMP",
+    "DIRECT_ELECTRIC",
+    "DISTRICT_HEATING",
+    "GAS_COMBINATION_BOILER",
+    "GAS_CONDENSING_BOILER",
+    "GAS_HEAT_PUMP",
+    "GAS_LOW_TEMPERATURE_BOILER",
+    "GAS_STANDARD_BOILER",
+    "GROUNDWATER_HEAT_PUMP",
+    "LOG_WOOD_BOILER",
+    "OIL_CONDENSING_BOILER",
+    "OIL_LOW_TEMPERATURE_BOILER",
+    "OIL_STANDARD_BOILER",
+    "PELLET_BOILER",
+    "PELLET_CONDENSING_BOILER",
+    "WOOD_CHIP_BOILER"
+  ],
+  "reference_presets": [
+    "AIR_WATER_HEAT_PUMP",
+    "DIRECT_ELECTRIC",
+    "DISTRICT_HEATING",
+    "GAS_COMBINATION_BOILER",
+    "GAS_CONDENSING_BOILER",
+    "GAS_HEAT_PUMP",
+    "GAS_LOW_TEMPERATURE_BOILER",
+    "GAS_STANDARD_BOILER",
+    "GROUNDWATER_HEAT_PUMP",
+    "LOG_WOOD_BOILER",
+    "OIL_CONDENSING_BOILER",
+    "OIL_LOW_TEMPERATURE_BOILER",
+    "OIL_STANDARD_BOILER",
+    "PELLET_BOILER",
+    "PELLET_CONDENSING_BOILER",
+    "WOOD_CHIP_BOILER"
+  ]
+}

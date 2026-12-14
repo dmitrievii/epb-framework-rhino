@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.B8110.ValidationFixture.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.B8110.ValidationFixture.Tests</RootNamespace>
+  </PropertyGroup>
+</Project>

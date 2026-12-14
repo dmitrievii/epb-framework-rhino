@@ -1,0 +1,365 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "annex": "A",
+  "normative_status": "normative",
+  "automatic_fallback_to_annex_b": false,
+  "implemented_tables": {
+    "A.1": {
+      "title": "Symbols in this standard and equivalent symbols in EN ISO 9806",
+      "kind": "symbol_mapping",
+      "complete": true,
+      "rows": [
+        {
+          "en_iso_9806": "Ag",
+          "en_15316_4_3": "Asol;mod",
+          "description": "Reference area of one collector module",
+          "unit": "m2"
+        },
+        {
+          "en_iso_9806": "eta_o",
+          "en_15316_4_3": "eta_o",
+          "description": "Peak collector efficiency",
+          "unit": "1"
+        },
+        {
+          "en_iso_9806": "a1",
+          "en_15316_4_3": "a1",
+          "description": "Heat loss coefficient",
+          "unit": "W/(m2 K)"
+        },
+        {
+          "en_iso_9806": "a2",
+          "en_15316_4_3": "a2",
+          "description": "Temperature dependence of heat-loss coefficient",
+          "unit": "W/(m2 K2)"
+        },
+        {
+          "en_iso_9806": "Khem(50deg)",
+          "en_15316_4_3": "Khem(50deg)",
+          "description": "Incidence-angle modifier",
+          "unit": "1"
+        }
+      ]
+    },
+    "A.4": {
+      "title": "Storage tank technical data",
+      "kind": "input_schema",
+      "complete": true,
+      "rows": [
+        {
+          "product_symbol": "Vn",
+          "symbol": "Vsto;tot",
+          "description": "Nominal volume",
+          "unit": "l"
+        },
+        {
+          "product_symbol": null,
+          "symbol": "Vsto;bu",
+          "description": "Back-up designated part of storage",
+          "unit": "l"
+        },
+        {
+          "product_symbol": "(UA)sb,s,a",
+          "symbol": "Hsto;ls;tot",
+          "description": "Stand-by heat losses",
+          "unit": "W/K"
+        },
+        {
+          "product_symbol": "(Ust);hx",
+          "symbol": "Usto;hx",
+          "description": "Collector-loop heat exchanger heat-transfer value",
+          "unit": "W/K"
+        }
+      ]
+    },
+    "A.5": {
+      "title": "Input for the method in case of separate tanks",
+      "kind": "input_schema",
+      "complete": true,
+      "rows": [
+        {
+          "symbol": "Vs;sto;tot",
+          "unit": "l"
+        },
+        {
+          "symbol": "Vs;sto;bu",
+          "unit": "l"
+        },
+        {
+          "symbol": "Hs;sto;ls",
+          "unit": "W/K"
+        },
+        {
+          "symbol": "Hs;sto;hx",
+          "unit": "W/K"
+        }
+      ]
+    },
+    "A.7": {
+      "title": "Identifier for type of service",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "SHS",
+          "meaning": "Space heating"
+        },
+        {
+          "code": "WHS",
+          "meaning": "Water heating"
+        },
+        {
+          "code": "COMBI",
+          "meaning": "Space and water heating"
+        }
+      ]
+    },
+    "A.8": {
+      "title": "Identifier for location of storage tank",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "HS",
+          "meaning": "Heated space"
+        },
+        {
+          "code": "NHS",
+          "meaning": "Not heated space"
+        },
+        {
+          "code": "OUT",
+          "meaning": "Outside the building"
+        }
+      ]
+    },
+    "A.9": {
+      "title": "Identifier for type of solar-system layout",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "SER",
+          "meaning": "External back-up heater in series; preheater/solar-only layout"
+        },
+        {
+          "code": "PAR",
+          "meaning": "Part of storage tank designated for back-up heating; solar-plus-supplementary layout"
+        }
+      ]
+    },
+    "A.24": {
+      "title": "Heat use for a typical day and monthly heat use for solar water heating for each load profile",
+      "kind": "reference_load_profiles",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "profiles": {
+        "S": {
+          "daily_kwh": 2.1,
+          "monthly_kwh": [
+            39.06,
+            35.28,
+            39.06,
+            37.8,
+            39.06,
+            37.8,
+            39.06,
+            39.06,
+            37.8,
+            39.06,
+            37.8,
+            39.06
+          ]
+        },
+        "M": {
+          "daily_kwh": 5.85,
+          "monthly_kwh": [
+            108.7,
+            98.2,
+            108.7,
+            105.2,
+            108.7,
+            105.2,
+            108.7,
+            108.7,
+            105.2,
+            108.7,
+            105.2,
+            108.7
+          ]
+        },
+        "L": {
+          "daily_kwh": 11.66,
+          "monthly_kwh": [
+            216.8,
+            195.8,
+            216.8,
+            209.8,
+            216.8,
+            209.8,
+            216.8,
+            216.8,
+            209.8,
+            216.8,
+            209.8,
+            216.8
+          ]
+        },
+        "XL": {
+          "daily_kwh": 19.07,
+          "monthly_kwh": [
+            354.7,
+            320.4,
+            354.7,
+            343.3,
+            354.7,
+            343.3,
+            354.7,
+            354.7,
+            343.3,
+            354.7,
+            343.3,
+            354.7
+          ]
+        },
+        "XXL": {
+          "daily_kwh": 24.53,
+          "monthly_kwh": [
+            456.3,
+            412.1,
+            456.3,
+            441.5,
+            456.3,
+            441.5,
+            456.3,
+            456.3,
+            441.5,
+            456.3,
+            441.5,
+            456.3
+          ]
+        }
+      }
+    },
+    "A.26": {
+      "title": "Product technical data for hourly method",
+      "kind": "input_contract",
+      "complete": true,
+      "rows": [
+        {
+          "characteristic": "Collector module reference area",
+          "symbol": "Asol;mod",
+          "unit": "m2",
+          "minimum_exclusive": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Peak collector efficiency",
+          "symbol": "eta_o",
+          "unit": "1",
+          "maximum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "First-order heat-loss coefficient",
+          "symbol": "a1",
+          "unit": "W/(m2 K)",
+          "minimum": 0,
+          "maximum": 100,
+          "varying": false
+        },
+        {
+          "characteristic": "Second-order heat-loss coefficient",
+          "symbol": "a2",
+          "unit": "W/(m2 K2)",
+          "minimum": 0,
+          "maximum": 10,
+          "varying": false
+        },
+        {
+          "characteristic": "Hemispherical incidence-angle modifier",
+          "symbol": "Khem(50deg)",
+          "unit": "1",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector-loop mass flow per area",
+          "symbol": "mdot_col;h",
+          "unit": "kg/(s m2)",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump power",
+          "symbol": "Psol;pmp",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump controller power",
+          "symbol": "Psol;ctr",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        }
+      ]
+    },
+    "A.28": {
+      "title": "Identifier for location of collector loop",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "HS",
+          "meaning": "Heated space"
+        },
+        {
+          "code": "NHS",
+          "meaning": "Not heated space"
+        },
+        {
+          "code": "OUT",
+          "meaning": "Outside the building"
+        }
+      ]
+    }
+  },
+  "external_application_choice_tables": [
+    "A.2",
+    "A.3",
+    "A.6",
+    "A.10",
+    "A.11",
+    "A.12",
+    "A.13",
+    "A.14",
+    "A.15",
+    "A.16",
+    "A.17",
+    "A.18",
+    "A.19",
+    "A.20",
+    "A.21",
+    "A.22",
+    "A.23",
+    "A.25",
+    "A.27"
+  ],
+  "note": "Blank/national-choice cells in Annex A are not populated from Annex B by this package."
+}

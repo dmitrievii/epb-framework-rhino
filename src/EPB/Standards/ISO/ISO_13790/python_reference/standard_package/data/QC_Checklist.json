@@ -1,0 +1,65 @@
+[
+  [
+    "QC ID",
+    "Check",
+    "Description",
+    "Applies to",
+    "Status"
+  ],
+  [
+    "QC_001",
+    "Equation transcription",
+    "Each equation is transcribed from source by one person and checked by another.",
+    "All equation rows",
+    "Not started"
+  ],
+  [
+    "QC_002",
+    "Units",
+    "All inputs/outputs have explicit units and conversion policy.",
+    "All implemented functions",
+    "Not started"
+  ],
+  [
+    "QC_003",
+    "Sign convention",
+    "Heating/cooling, gains/losses, and heat transfer signs are explicitly tested.",
+    "Energy, transfer, gains",
+    "Not started"
+  ],
+  [
+    "QC_004",
+    "National choices",
+    "Every national-choice parameter is represented as a config value, not hidden in code.",
+    "All defaults",
+    "Not started"
+  ],
+  [
+    "QC_005",
+    "Informative vs normative",
+    "Informative annex defaults are not treated as mandatory unless explicitly chosen.",
+    "Annex G/H/I/J/K",
+    "Not started"
+  ],
+  [
+    "QC_006",
+    "Reference implementation",
+    "For each equation group, build a slow reference function before optimization.",
+    "Core clauses",
+    "Not started"
+  ],
+  [
+    "QC_007",
+    "Validation",
+    "Worked examples and limiting cases are added to regression tests.",
+    "Annex J + simple boxes",
+    "Not started"
+  ],
+  [
+    "QC_008",
+    "Traceability",
+    "Each code function has source clause/equation/table ID in docstring.",
+    "All code",
+    "Not started"
+  ]
+]

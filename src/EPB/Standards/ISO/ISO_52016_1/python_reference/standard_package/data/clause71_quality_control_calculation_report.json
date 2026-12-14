@@ -1,0 +1,85 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "7.1",
+  "title": "Calculation report",
+  "copyright_note": "Short traceability metadata only; no large text from the standard is reproduced.",
+  "implemented_audit_ids": [
+    "ISO52016_PROC_7_1_QUALITY_CONTROL_CALCULATION_REPORT",
+    "ISO52016_PROC_7_1_2_ENERGY_NEED_REPORT",
+    "ISO52016_PROC_7_1_3_INTERNAL_TEMPERATURE_REPORT",
+    "ISO52016_PROC_7_1_4_DESIGN_LOAD_REPORT"
+  ],
+  "report_requirements": {
+    "energy_need_hourly": {
+      "clause": "7.1.2",
+      "method": "hourly",
+      "purpose": "Trace input, assumptions, method, monthly zone results, whole-building annual needs, and hourly output availability.",
+      "required_top_level_blocks": [
+        "calculation_reference",
+        "monthly_zone_results",
+        "whole_building_results",
+        "hourly_output_availability"
+      ],
+      "required_monthly_zone_fields": [
+        "zone_id",
+        "month_index",
+        "mean_indoor_operative_temperature_c",
+        "mean_indoor_air_temperature_c",
+        "mean_outdoor_temperature_c",
+        "mean_global_solar_radiation_horizontal_w_m2",
+        "transmission_heat_transfer_kwh",
+        "ventilation_heat_transfer_kwh",
+        "internal_heat_gains_kwh",
+        "solar_heat_gains_kwh",
+        "heating_need_kwh",
+        "cooling_need_kwh"
+      ],
+      "hourly_output_availability_keys": [
+        "outdoor_temperature",
+        "global_solar_radiation",
+        "internal_operative_temperature",
+        "heating_cooling_load"
+      ]
+    },
+    "energy_need_monthly": {
+      "clause": "7.1.2",
+      "method": "monthly",
+      "purpose": "Trace input, assumptions, method, heating-mode monthly terms, cooling-mode monthly terms, and whole-building annual needs.",
+      "required_top_level_blocks": [
+        "calculation_reference",
+        "monthly_heating_results",
+        "monthly_cooling_results",
+        "whole_building_results"
+      ]
+    },
+    "internal_temperature": {
+      "clause": "7.1.3",
+      "method": "hourly",
+      "purpose": "Trace internal-temperature input data, time convention, and output time-series availability.",
+      "required_top_level_blocks": [
+        "calculation_reference",
+        "input_data",
+        "output_data",
+        "time_convention"
+      ]
+    },
+    "design_load": {
+      "clause": "7.1.4",
+      "method": "hourly",
+      "purpose": "Trace hourly-method basis, design climate specification, deviations, and design loads.",
+      "required_top_level_blocks": [
+        "calculation_reference",
+        "hourly_method_reference",
+        "climatic_data_specification",
+        "deviations_from_energy_need_method",
+        "design_load_results"
+      ]
+    }
+  },
+  "limitations": [
+    "The module assembles and checks report structures only.",
+    "The module does not calculate the full hourly or monthly thermal model.",
+    "The module does not implement Clause 7.2 verification cases."
+  ]
+}

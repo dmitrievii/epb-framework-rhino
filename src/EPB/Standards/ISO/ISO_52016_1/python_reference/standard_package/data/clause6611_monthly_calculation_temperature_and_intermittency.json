@@ -1,0 +1,39 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.6.11",
+  "title": "Calculation temperature and intermittency modes",
+  "implemented_equations": [
+    "140",
+    "141",
+    "142",
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148",
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154",
+    "155",
+    "156"
+  ],
+  "implemented_tables": [
+    "A.36",
+    "A.37",
+    "B.36",
+    "B.37"
+  ],
+  "unit_notes": [
+    "Equations (146) and (156) are implemented with explicit W*h-to-kWh conversion where W/K, h, and kWh are combined, to keep stated units consistent.",
+    "Annex B defaults are stored as data and only used when explicitly requested by input."
+  ],
+  "limitations": [
+    "The module does not derive M1-6 schedules or M1-13 climate data.",
+    "The module does not perform the full Clause 6.6.4 energy-need calculation twice for unoccupied periods; it interpolates explicit occupied/unoccupied results."
+  ]
+}

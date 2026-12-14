@@ -1,0 +1,31 @@
+PASS H5056 Phase3.15 Eq.(5) interpretation-profile guard
+PASS H5056 Phase3.16 NWG theta_ed/theta_gr identifier-binding guard
+PASS H5056 Phase3.18 execution-profile and release-contract guard
+PASS H5056 Phase3.29 source-exact heat-pump profile guard
+PASS H5056 Phase3.30 Eq.(259) humidification and validation-boundary guards
+PASS EFH H5056-2 Ausstattung 1 pre-balance
+PASS MFH H5056-2 Ausstattung 1 pre-balance
+PASS NWG H5056-2 Ausstattung 1 pre-balance
+PASS H5056 alpha.6 complete validation-equipment register
+PASS H5056 Phase3.3 typed Tables 22-24 catalog
+PASS H5056 Phase3.3 Eq64-Eq65 production controls
+PASS H5056 Phase3.4 Eq1-Eq7 Eq66-Eq70 and Tables25-28
+PASS H5056 Phase3.6 Eq28-Eq36 Tables4-17 typed DHW chain
+PASS H5056 Phase3.7 Eq223-Eq258 Tables55-61 auxiliary energy
+PASS H5056 Phase3.8 Annex-D full-route and decentralized local-device semantics
+PASS H5056 Phase3.5 Eq38 Eq43-44 Eq52-57 Eq73-122 Tables19-21 35-40 65-67
+PASS H5056 Phase3.5 production-only separate generator branches
+PASS H5056 Phase3.13 combined DHW service power and auxiliary allocation
+PASS H5056 Phase3.9 Eq59-Eq63 and Eq114 combined-boiler controls
+PASS H5056 Phase3.10 H5050 month state controls dHeiz independently of fH
+PASS H5056 Phase5.3 two-pipe production fail-closed boundary
+PASS H5056 audited source-coverage claim boundary
+PASS H5056 Eq61 negative-gamma replacement remains reachable
+PASS H5056 equation-kernel controls
+PASS H5056 Phase5.1 canonical pre-balance routes fail closed
+PASS H5056 extended equation/default controls
+PASS H5056 validation preset family guard
+PASS H5056 same-family service topology may serve another usage profile
+PASS H5056 user-facing usage-profile routing matrix
+INFO Phase 5.10: H 5056-2 numerical certification is mandatory and executed by IVANCALC.Eaw.H5056.Phase510FinalRecertification; the historical 35-case opt-in branch is retired from release certification.
+H 5056 HISTORICAL REGRESSION TESTS PASS — numerical certification is the mandatory Phase 5.10 113-vector recertification gate, not this historical regression suite.

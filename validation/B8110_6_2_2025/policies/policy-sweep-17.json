@@ -1,0 +1,8 @@
+{
+  "ANOM-001.eq48": "SignedEquationAllMonths",
+  "ANOM-001.eq62": "ExcludeTransmissionGainAuditOnly",
+  "ANOM-005.eq95": "RejectUndefined",
+  "ANOM-008.muL": "MultiplierAuditOnly",
+  "ANOM-009.cooling": "Iso52016Reconciled",
+  "transmission.thermalBridgeMethod": "TemporaryPercentageDefault"
+}

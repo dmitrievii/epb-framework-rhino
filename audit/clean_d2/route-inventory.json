@@ -1,0 +1,451 @@
+{
+  "status": "PASS_DEFINED_D2_STATIC_SCOPE",
+  "ordinary_routes": [
+    "AustrianMonthly",
+    "AustrianMonthlyFromEpw",
+    "SiaMonthly",
+    "Iso13790",
+    "Iso52016"
+  ],
+  "ordinary_route_decisions": 1,
+  "redundant_host_ahu_guard_removed": 1,
+  "calculation_operators_removed": 0,
+  "inventory_kind": "lexical references including declarations; not whole-program reachability",
+  "references": {
+    "ApplyToModel": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+        "line": 456
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/CanonicalH505xCalculateRuntime.cs",
+        "line": 19
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase7238.H505xEquivalence.Tests/Program.cs",
+        "line": 42
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase7238.H505xEquivalence.Tests/Program.cs",
+        "line": 43
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 42
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 43
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 68
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 81
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 84
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 87
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 90
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 112
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 121
+      }
+    ],
+    "AssertCalculatePayload": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 200
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1650
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 1428
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 1643
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/CanonicalH505xCalculateRuntime.cs",
+        "line": 90
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/T59AuthoringRuntime.cs",
+        "line": 76
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Reporting/ReferenceComparisonRuntime.cs",
+        "line": 52
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 138
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 144
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 163
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 169
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase7238.H505xEquivalence.Tests/Program.cs",
+        "line": 44
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase7238.H505xEquivalence.Tests/Program.cs",
+        "line": 44
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase7238.H505xEquivalence.Tests/Program.cs",
+        "line": 47
+      },
+      {
+        "path": "tests/phase7237_h505x_end_to_end_closure_static_gate.py",
+        "line": 17
+      },
+      {
+        "path": "tests/phase7237_h505x_end_to_end_closure_static_gate.py",
+        "line": 18
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 44
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 44
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 47
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 77
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 94
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 97
+      },
+      {
+        "path": "tools/IVANCALC.Eaw.StageBNumericalValidation/Program.cs",
+        "line": 115
+      },
+      {
+        "path": "tools/wp23_domain_ownership/spec.py",
+        "line": 33
+      }
+    ],
+    "ExecuteComplete": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Components/Calculation/EpbThermalBalanceComponent.cs",
+        "line": 97
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 677
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1146
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1342
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1837
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 87
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 316
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 567
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 598
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 599
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 634
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 673
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs",
+        "line": 704
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.WP21R2.StageE.ActualNational.Tests/Program.cs",
+        "line": 534
+      },
+      {
+        "path": "tools/wp23_domain_ownership/spec.py",
+        "line": 63
+      },
+      {
+        "path": "scripts/phase7_10_thermal_balance_contract_gate.py",
+        "line": 23
+      }
+    ],
+    "ExecuteCompleteAsync": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 93
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.Grasshopper.Phase44.Tests/Program.cs",
+        "line": 300
+      }
+    ],
+    "ExecuteHourlyAggregatedMonthly": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1507
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1511
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1513
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1579
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1586
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs",
+        "line": 683
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs",
+        "line": 754
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs",
+        "line": 849
+      }
+    ],
+    "ExecuteHourlyAggregatedMonthlyAsync": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1575
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1581
+      }
+    ],
+    "ExecuteLegacyIso13790": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 118
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1785
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1789
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1791
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1868
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1875
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs",
+        "line": 792
+      },
+      {
+        "path": "tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs",
+        "line": 822
+      }
+    ],
+    "ExecuteLegacyIso13790Async": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1867
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1870
+      }
+    ],
+    "ExecuteNativeAirNetworkThermalPreview": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 233
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 781
+      }
+    ],
+    "ExecuteNativeMonthly": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 117
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1644
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1693
+      }
+    ],
+    "ExecuteNativeMonthlyAsync": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1689
+      }
+    ],
+    "ExecuteOrdinary": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Components/Calculation/CanonicalComponents.cs",
+        "line": 566
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 98
+      }
+    ],
+    "ExecuteSiaCanonicalMonthly": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 116
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1398
+      }
+    ],
+    "NotRunOrdinary": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Components/Calculation/CanonicalComponents.cs",
+        "line": 475
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 93
+      }
+    ],
+    "PrepareNativeRequest": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 1567
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+        "line": 1807
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Reporting/ReferenceComparisonRuntime.cs",
+        "line": 60
+      }
+    ],
+    "RejectNativeAirNetworkOutsideHourly": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 129
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1406
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1523
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1649
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 1800
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Reporting/ReferenceComparisonRuntime.cs",
+        "line": 51
+      }
+    ],
+    "ResolveOrdinaryRoute": [
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Components/Calculation/CanonicalComponents.cs",
+        "line": 466
+      },
+      {
+        "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+        "line": 80
+      }
+    ]
+  },
+  "retained": [
+    "native AT monthly",
+    "SIA canonical monthly",
+    "ISO13790",
+    "ISO52016",
+    "non-AT hourly aggregation for regression",
+    "research and reference comparison",
+    "owner validation and downstream H5050 settlement"
+  ]
+}

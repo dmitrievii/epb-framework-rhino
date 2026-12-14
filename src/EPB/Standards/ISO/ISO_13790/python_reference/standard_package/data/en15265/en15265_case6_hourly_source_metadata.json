@@ -1,0 +1,84 @@
+{
+  "source_uploaded_name": "Climate_15265.xlsx",
+  "source_sandbox_path": "/mnt/data/Climate_15265.xlsx",
+  "source_standard": "EN 15265:2007 Annex A climatic data for validation examples",
+  "location": "Trappes, France (49°N, 2°E)",
+  "records": 8760,
+  "columns_from_source": [
+    "Time",
+    "θa,e",
+    "DirN",
+    "DifH",
+    "GWest"
+  ],
+  "units_from_source": [
+    "h",
+    "°C",
+    "W/m2",
+    "W/m2",
+    "W/m2"
+  ],
+  "derived_schedule_convention": "day_of_week/hour_of_day use solar-time hour start with Monday=1; legal-time fields are also included separately.",
+  "monthly_means": [
+    {
+      "month": 1,
+      "theta_e_degC_mean": 3.1893817204301076,
+      "solar_west_w_m2_mean": 19.531451612903226
+    },
+    {
+      "month": 2,
+      "theta_e_degC_mean": 4.864880952380952,
+      "solar_west_w_m2_mean": 37.402232142857144
+    },
+    {
+      "month": 3,
+      "theta_e_degC_mean": 6.336559139784946,
+      "solar_west_w_m2_mean": 84.54206989247312
+    },
+    {
+      "month": 4,
+      "theta_e_degC_mean": 7.892916666666666,
+      "solar_west_w_m2_mean": 81.79791666666667
+    },
+    {
+      "month": 5,
+      "theta_e_degC_mean": 12.964247311827956,
+      "solar_west_w_m2_mean": 98.5372311827957
+    },
+    {
+      "month": 6,
+      "theta_e_degC_mean": 15.410138888888888,
+      "solar_west_w_m2_mean": 117.30083333333334
+    },
+    {
+      "month": 7,
+      "theta_e_degC_mean": 18.36209677419355,
+      "solar_west_w_m2_mean": 125.14153225806452
+    },
+    {
+      "month": 8,
+      "theta_e_degC_mean": 16.963575268817205,
+      "solar_west_w_m2_mean": 92.57674731182796
+    },
+    {
+      "month": 9,
+      "theta_e_degC_mean": 14.891527777777778,
+      "solar_west_w_m2_mean": 68.41902777777777
+    },
+    {
+      "month": 10,
+      "theta_e_degC_mean": 10.07244623655914,
+      "solar_west_w_m2_mean": 43.67930107526882
+    },
+    {
+      "month": 11,
+      "theta_e_degC_mean": 5.428055555555555,
+      "solar_west_w_m2_mean": 20.564583333333335
+    },
+    {
+      "month": 12,
+      "theta_e_degC_mean": 4.202822580645162,
+      "solar_west_w_m2_mean": 16.560080645161293
+    }
+  ]
+}

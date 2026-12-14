@@ -1,0 +1,31 @@
+from pathlib import Path
+import json, sys
+R=Path(__file__).resolve().parents[1]
+checks=[]
+def req(name, cond): checks.append((name,bool(cond)))
+def t(rel): return (R/rel).read_text(encoding="utf-8")
+mat=t("src/IVANCALC.Eaw.BuildingIntegration/ThermalBalance/ISO52016/Iso52016HourlyMaterializer.cs")
+resolved=t("src/IVANCALC.Eaw.BuildingIntegration/Building/ResolvedEpbModel.cs")
+epb=t("src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs")
+charts=t("src/IVANCALC.Eaw.Grasshopper/Components/Results/EnergyChartsComponent.cs")
+hourly=t("tests/IVANCALC.Eaw.BuildingIntegration.Phase722.HourlyPipeline.Tests/Program.cs")
+census=json.loads(t("specification/phase7_22/multimethod_validation_trace_alpha40_monolithic_component_snapshot.json"))
+req("finite overhang extension geometry enters hourly signature", all(x in mat for x in ["Extension1Metres","Extension2Metres","FiniteFixedShadingSunlitFraction"]))
+req("side-fin LEFT/RIGHT calculation branch exists", 'side is "LEFT+RIGHT" or "BOTH"' in mat and 'Apply(side=="RIGHT")' in mat)
+req("overhang extension numerical regression", "Overhang Left/Right Extension changes hourly shading" in hourly)
+req("side-fin top/bottom numerical regression", "Side Fin Top/Bottom Extension changes hourly shading" in hourly)
+req("side-fin LEFT/RIGHT hourly-profile numerical regression", "Side Fin LEFT/RIGHT changes hourly shading profile" in hourly)
+req("portable EPW ground recovery accepts same-zone legacy analytical junction", "ZONE_OWNED_ANALYTICAL_JUNCTIONS" in resolved and "GROUND_CONTEXT=RECOVERED_FROM_ANALYTICAL_GROUND_FLOOR_JUNCTIONS" in resolved)
+req("native EPW ground recovery uses registered exact Rhino surface geometry", "RecoverGroundContactRegionsFromNativeGeometry" in epb and "EawModelGeometryRegistry.TryGet" in epb and "DuplicateEdgeCurves(true)" in epb)
+req("native ground recovery can recover surface ids from ParentBoundaryId", ".Concat(model.SurfaceElements" in epb and "boundaryIds.Contains(x.ParentBoundaryId)" in epb)
+req("native ground recovery excludes adjacent-building party edges", "BoundaryConditionKind.AdjacentBuilding" in epb and "partyKeys" in epb)
+req("system-flow conversion labels discriminate COP/EER/eta", "environmental[i]>1e-12" in charts and 'conversionLabel[i]=$"COP ' in charts and 'conversionLabel[i]=$"EER ' in charts and 'conversionLabel[i]=$"η ' in charts)
+req("district/absorption cooling cannot be called EER", "compressor[i]>1e-12 && absorption[i]<=1e-12 && district[i]<=1e-12" in charts)
+req("system-flow per-month Need/End captions removed", 'Per-month "Need"/"End" captions caused collisions' in charts)
+req("system-flow legend uses advancing color index", "legendColorIndex++" in charts)
+req("system-flow semantic colors exist", all(x in charts for x in ['"Useful heating" => Color.FromArgb','"Useful cooling" => Color.FromArgb','"System auxiliaries" => Color.FromArgb','"Compressor electricity" => Color.FromArgb']))
+req("current cumulative monolithic census", census.get("assemblyTypeCount")==2781 and census.get("concreteComponentCount")==132)
+failed=[n for n,ok in checks if not ok]
+for n,ok in checks: print(("PASS" if ok else "FAIL")+" | "+n)
+print(f"ALPHA40 HOTFIX6 STATIC GATE: {len(checks)-len(failed)}/{len(checks)} PASS")
+sys.exit(1 if failed else 0)

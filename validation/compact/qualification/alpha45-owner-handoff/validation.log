@@ -1,0 +1,63 @@
+RUN package-verify
+PASS package_integrity {'files': 5354, 'nativeInputs': 2321, 'exactRoster': True, 'manifestSha256': '5308f5a8e12fb6c3286069c77c189283c234addafe6a7ec04db5e58541343763'}
+PASS frozen_inputs {'files': 255}
+RUN managed-build
+PASS managed_build {'productVersion': '0.7.23-alpha.45', 'assemblies': 25, 'negativeVersionChecks': 3}
+RUN ordinary-route-build
+RUN ordinary-route
+PASS ordinary_route {'checks': 54, 'routeCases': 10, 'disabledRoutes': 5, 'epwFailure': True}
+RUN wire-compatibility-build
+RUN wire-compatibility
+PASS wire_compatibility {'checks': 396, 'properties': 167}
+RUN diagnostic-registry-build
+RUN diagnostic-registry
+PASS diagnostic_registry {'codes': 309, 'checks': 2227, 'uiKeys': 57}
+RUN ahu-checks-build
+RUN ahu-checks
+PASS ahu_checks {'passed': 58}
+RUN native-syntax-build
+RUN native-syntax
+PASS native_source_syntax {'passed': 5}
+RUN public-build
+RUN rebind-probe
+PASS rebind {'passed': 32, 'new_since_hf3': 12}
+RUN independent-rebind-probe
+PASS independent_rebind {'passed': 16, 'ordinaryCalculateIntegrated': False}
+RUN monthly-requests-build
+RUN monthly-requests
+PASS monthly_request_module {'passed': 35, 'ordinaryCalculateIntegrated': False}
+PASS monthly_graph_binding {'passed': 15, 'ordinaryCalculateIntegrated': False}
+RUN ahu-monthly-handoff-build
+RUN ahu-monthly-handoff
+PASS ahu_monthly_handoff {'checks': 20, 'prior_mixed_receipt_byte_exact': True, 'ordinaryCalculateIntegrated': False, 'statutoryAdmission': False}
+RUN ordinary-monthly-build
+RUN ordinary-monthly
+PASS ordinary_run_disabled {'projects': 15}
+PASS ordinary_monthly {'projects': 15, 'states': 90, 'targeted': 155}
+RUN equipment-ui-build
+RUN equipment-properties
+PASS equipment_properties {'passed': 40}
+RUN equipment-interface
+PASS equipment_interface {'passed': 28}
+RUN replay-conventional-build
+RUN monthly-replay/conventional-run
+RUN replay-local-build
+RUN monthly-replay/local-run
+RUN replay-nwg-build
+RUN monthly-replay/nwg-run
+RUN replay-guards-build
+RUN monthly-replay/guards-run
+PASS guards {'passed': 24}
+RUN monthly-compare
+PASS monthly_historical {'managed_configurations': 44, 'exact_full_receipts': 88, 'exact_state_records_both_paths': 528, 'direct_report_states': 264, 'direct_report_annual_indicator_comparisons': 1584, 'rk_requirement_exports': 44, 'equipment_chunk_roundtrips': 38, 'methodology_admission': {'COMPARATIVE_METHOD_RESULT': 241, 'HISTORICALLY_VALIDATED_ACCOUNTING': 2, 'ENGINEERING_SITE_SIZING_EXTENSION': 9, 'DECLARED_PHYSICAL_ENGINEERING': 6, 'EQUIPMENT_ENERGY_WITH_SHORTFALL': 6}, 'native_original_cases': 0, 'native_manual_ui': 'NOT_RUN', 'statutory_source_closed_states': 0}
+RUN hourly-baseline
+RUN hourly-audit-baseline
+PASS hourly_baseline {'passed': 92, 'monthly_vectors': 132, 'device_receipts': 104544}
+RUN hourly-variable
+RUN hourly-audit-variable
+PASS hourly_variable {'passed': 95, 'monthly_vectors': 132, 'device_receipts': 104544}
+RUN hourly-three
+RUN hourly-audit-three
+PASS hourly_three {'passed': 93, 'monthly_vectors': 168, 'device_receipts': 133056}
+PASS hourly_reference {'exports': 15, 'byte_exact': 15, 'newline_normalized_exact': 15, 'monthly_vectors': 432, 'device_receipts': 342144}
+PASS_MANAGED: /tmp/a45/runs/validation/20261214T084255_684801Z/SUMMARY.json

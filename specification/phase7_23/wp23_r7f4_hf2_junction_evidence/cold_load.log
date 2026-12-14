@@ -1,0 +1,11 @@
+Assembly types discovered: 4980
+R7E CENSUS assembly=4980 source=2849 hash=4d2f79ab186d39c91ec6290b22f4d6ec2450c4508345a786c5e4c13fe5d7d401 components=137
+WP23_R7F4_HF2_CONSTRUCTION_JUNCTIONS FULL SOURCE FINGERPRINT PASS: 681 C# files
+WP23_R7F4_HF2_CONSTRUCTION_JUNCTIONS COMPILED ROSTER PASS: 2849 source-defined types; 137 Grasshopper components
+MONOLITHIC GHA COLD-LOAD PASS
+Types: 4980
+Source-defined types: 2849
+Source-defined roster SHA-256: 4d2f79ab186d39c91ec6290b22f4d6ec2450c4508345a786c5e4c13fe5d7d401
+Concrete GH components: 137
+External IVANCALC assembly references: 0
+PriorityLoad: Proceed

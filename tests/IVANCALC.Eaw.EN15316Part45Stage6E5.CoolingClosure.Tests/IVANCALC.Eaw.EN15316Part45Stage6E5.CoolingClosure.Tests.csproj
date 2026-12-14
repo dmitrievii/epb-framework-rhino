@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/IVANCALC.Eaw.Core/IVANCALC.Eaw.Core.csproj" />
+  <ProjectReference Include="../../src/IVANCALC.Eaw.Normative.At2025/IVANCALC.Eaw.Normative.At2025.csproj" />
+  <ProjectReference Include="../../src/IVANCALC.Eaw.Orchestration/IVANCALC.Eaw.Orchestration.csproj" />
+  <ProjectReference Include="../../src/EPB/Core/IVANCALC.Epb.Core/IVANCALC.Epb.Core.csproj" /></ItemGroup>
+</Project>

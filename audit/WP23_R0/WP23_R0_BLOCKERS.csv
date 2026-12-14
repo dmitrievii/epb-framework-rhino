@@ -1,0 +1,9 @@
+id,priority,status,scope,requirement
+R0-001,HIGH,OPEN,GH native saved files,"Verify legacy .gh opening, GUI component identity, exact port order/data access/defaults and persistence on Windows Rhino 8; not a headless blocker"
+R0-002,HIGH,OPEN,GH helper-based contracts,"93 GUID owners have no direct Add*Parameter declarations; source helper calls covered and 136 runtime stub components observed, but native runtime still needs verification"
+R0-003,MEDIUM,OPEN,GH component constructor,"ExternalSolarRadiationMissingComponent requires constructor arguments and was not created by generic headless test"
+R0-004,HIGH,OPEN,Serialization,"483 dynamic-or-indirect persistence-site expressions require explicit schema migration rules; no global replacement of Stage keys"
+R0-005,HIGH,OPEN,External ABI consumers,"Cannot enumerate proprietary external .gha/.gh/plugin projects; preserve public surface and factory defaults until compatible usage is qualified"
+R0-006,HIGH,OPEN,R3 release status,"R3 contains tests/campaign evidence only and has no fully qualified source release; do not claim latest production admission"
+R0-007,MEDIUM,OPEN,GH binary assembly identity,"Freeze AssemblyVersion=0.6.0.0 and distribution GHA name; rename only after loading/migration validation"
+R0-008,MEDIUM,OPEN,Static audit limits,"Roslyn syntax declarations are not semantically bound binary ABI; confirm reflection metadata and native serialization in R1/R4"

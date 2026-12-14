@@ -1,0 +1,8 @@
+{
+  "case_id": "audit_inventory_smoke_case",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "audit_only_v0.8",
+  "numerical_outputs": {},
+  "comments": "Inventory/audit smoke case; no physical calculation requested."
+}

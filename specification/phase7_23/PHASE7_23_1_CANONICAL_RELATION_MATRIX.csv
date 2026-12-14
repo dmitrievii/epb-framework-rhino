@@ -1,0 +1,17 @@
+from,to,cardinality,phase_7_23_1_status,rule
+Zone,Emission,0..N,IMPLEMENTED,ID-based EawZoneEmissionAssignment
+Emission,Circuit,0..1 per installed branch,IMPLEMENTED,DirectLocal may bypass circuit
+Circuit,Emission,1..N,IMPLEMENTED,One circuit may feed multiple installed emissions
+GeneratorUnit,Circuit,0..N,IMPLEMENTED,Port-to-port connection; no hard foreign key
+GeneratorUnit,Emission,0..N,IMPLEMENTED,Allowed for DirectLocal topology
+Plant,GeneratorUnit,1..N,IMPLEMENTED,Membership only; Plant is not converter
+Plant,StorageUnit,0..N,IMPLEMENTED,Storage remains independent physical node
+Plant,Circuit,0..N,IMPLEMENTED,Membership/served circuits
+Plant,DispatchPolicy,0..1,IMPLEMENTED,Control separated from topology
+DispatchPolicy,GeneratorUnit,0..N,IMPLEMENTED,Priority/share/constraints
+GeneratorUnit,GeneratorUnit,0 energy edges,ENFORCED_CONCEPT,Backup/priority belongs to dispatch; energy connection requires physical transfer path
+StorageUnit,Circuit,0..N,CONTRACT_READY,Exact H5056 routing deferred when source cannot identify it
+GeneratorUnit,StorageUnit,0..N,CONTRACT_READY,Charge port exists; exact source route may be deferred
+ExternalCarrier,GeneratorUnit,0..N,PORT_READY,Input carrier is represented on generator port; external network graph deferred
+GeneratorUnit,ElectricalBus,0..N,DEFERRED,Required for PV/CHP/self-use later
+HydronicCircuit,AirCircuit,0 direct edge,ENFORCED_CONCEPT,Requires explicit coil/transfer unit when media differ

@@ -1,0 +1,52 @@
+{
+  "stage": "EN16798-7 Stage B",
+  "checked_files": 8,
+  "lexical_balancing": "PASS",
+  "equation_rows": 77,
+  "csharp_source_equation_mappings": 76,
+  "external_blockers": 1,
+  "dotnet_compilation": "NOT_RUN_NO_DOTNET",
+  "grasshopper_coldload": "NOT_RUN",
+  "files": [
+    {
+      "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part7VerificationInterfaces.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part7AuxiliaryOperators.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part7Method1Expanded.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "src/IVANCALC.Eaw.BuildingIntegration/En16798Part7NativeAirflowKernel.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.En16798Part7.StageA.Tests/Program.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.En16798Part7.StageA.Tests/AuxiliaryOperatorTests.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.En16798Part7.StageA.Tests/ExpandedMethod1Tests.cs",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.En16798Part7.StageA.Tests/VerificationInterfaceTests.cs",
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

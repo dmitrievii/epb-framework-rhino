@@ -1,0 +1,534 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_HOURLY_SOLVER_INTEGRATION_PLAN_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.45_hourly_solver_integration_plan_clause_6_5",
+  "clause": "6.5",
+  "target_solver_scope": "future_full_single_zone_uncoupled_hourly_solver_first",
+  "purpose": "Controlled integration plan for the full Clause 6.5 hourly matrix solver using already implemented audited helper functions.",
+  "source_basis": [
+    {
+      "reference": "5.2.1",
+      "role": "hourly thermal balance purpose and dynamic interactions"
+    },
+    {
+      "reference": "6.5.1",
+      "role": "principle of hourly calculation procedures"
+    },
+    {
+      "reference": "6.5.4",
+      "role": "energy need, internal-temperature, and design-load application routes"
+    },
+    {
+      "reference": "6.5.6.1",
+      "role": "global square matrix A X = B route"
+    },
+    {
+      "reference": "6.5.6.2",
+      "role": "zone-level energy balance row"
+    },
+    {
+      "reference": "6.5.6.3",
+      "role": "building-element node balance rows"
+    },
+    {
+      "reference": "6.5.15",
+      "role": "monthly key data and diagnostics from hourly outputs"
+    },
+    {
+      "reference": "7.2",
+      "role": "verification gate before validation claims"
+    }
+  ],
+  "existing_helper_artifacts_count": 15,
+  "minimum_required_artifacts": [
+    "explicit_hourly_case_schema",
+    "zone_and_element_index_registry",
+    "node_vector_definition",
+    "matrix_assembler_a_b",
+    "linear_solver_adapter",
+    "hourly_time_loop_driver",
+    "load_control_solver_loop",
+    "result_extraction_and_aggregation",
+    "clause_7_2_verification_runner"
+  ],
+  "readiness": {
+    "audit_id": "ISO52016_PROC_6_5_INTEGRATION_READINESS",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "6.5",
+    "ready_for_full_hourly_solver_implementation": false,
+    "status": "integration_plan_only_not_full_solver",
+    "available_artifacts": [
+      "explicit_hourly_case_schema",
+      "node_vector_definition",
+      "zone_and_element_index_registry"
+    ],
+    "missing_required_artifacts": [
+      "clause_7_2_verification_runner",
+      "hourly_time_loop_driver",
+      "linear_solver_adapter",
+      "load_control_solver_loop",
+      "matrix_assembler_a_b",
+      "result_extraction_and_aggregation"
+    ],
+    "step_status": [
+      {
+        "step_id": "HIS-01",
+        "clause_reference": "6.5.1-6.5.4",
+        "ready": true,
+        "missing_required_artifacts": [],
+        "blocker_if_missing": null
+      },
+      {
+        "step_id": "HIS-02",
+        "clause_reference": "6.5.6.1",
+        "ready": true,
+        "missing_required_artifacts": [],
+        "blocker_if_missing": null
+      },
+      {
+        "step_id": "HIS-03",
+        "clause_reference": "6.5.6.2",
+        "ready": false,
+        "missing_required_artifacts": [
+          "matrix_assembler_a_b"
+        ],
+        "blocker_if_missing": "The zone row couples air temperature, internal surfaces, ventilation, gains, and load terms."
+      },
+      {
+        "step_id": "HIS-04",
+        "clause_reference": "6.5.6.3",
+        "ready": false,
+        "missing_required_artifacts": [
+          "matrix_assembler_a_b"
+        ],
+        "blocker_if_missing": "Opaque and transparent element row patterns must remain separated and traceable."
+      },
+      {
+        "step_id": "HIS-05",
+        "clause_reference": "6.5.5-6.5.6",
+        "ready": false,
+        "missing_required_artifacts": [
+          "linear_solver_adapter",
+          "load_control_solver_loop"
+        ],
+        "blocker_if_missing": "Set-point and power-limit routes must be solved without hidden sign-convention changes."
+      },
+      {
+        "step_id": "HIS-06",
+        "clause_reference": "6.5.9-6.5.14",
+        "ready": false,
+        "missing_required_artifacts": [
+          "hourly_time_loop_driver"
+        ],
+        "blocker_if_missing": "The hourly loop must consume explicit hourly series and must not invent EPB M1-13 or M1-6 input data."
+      },
+      {
+        "step_id": "HIS-07",
+        "clause_reference": "6.5.15",
+        "ready": false,
+        "missing_required_artifacts": [
+          "result_extraction_and_aggregation"
+        ],
+        "blocker_if_missing": "Monthly diagnostics require real hourly loads and temperatures from the full solver."
+      },
+      {
+        "step_id": "HIS-08",
+        "clause_reference": "7.1, 7.2, 7.3, 8",
+        "ready": false,
+        "missing_required_artifacts": [
+          "clause_7_2_verification_runner"
+        ],
+        "blocker_if_missing": "No validation claim is allowed until Clause 7.2 cases are executable and reported."
+      }
+    ],
+    "blocked_claims_until_solver_exists": [
+      "full ISO 52016-1 hourly energy need calculation",
+      "automatic internal operative temperature simulation",
+      "automatic design heating and cooling load calculation",
+      "runnable Clause 7.2 whole-method verification",
+      "validation of alternative hourly procedures under Clause 7.3"
+    ]
+  },
+  "release_gate": "no_full_solver_or_clause_7_2_validation_claim_until_all_required_artifacts_are_available",
+  "integration_steps": [
+    {
+      "step_id": "HIS-01",
+      "clause_reference": "6.5.1-6.5.4",
+      "title": "Define explicit hourly solver scope and application mode dispatch",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_method_scaffold_clause_6_5",
+        "hourly_load_control_clause_6_5_5"
+      ],
+      "required_artifacts": [
+        "explicit_hourly_case_schema"
+      ],
+      "produced_artifacts": [
+        "hourly_solver_mode_dispatch"
+      ],
+      "blocker_if_missing": "No full solver may run before application mode and limitations are explicit."
+    },
+    {
+      "step_id": "HIS-02",
+      "clause_reference": "6.5.6.1",
+      "title": "Build deterministic zone, element, node, and state-vector indexing",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_node_properties_clause_6_5_7",
+        "hourly_thermal_transmission_properties_clause_6_5_8"
+      ],
+      "required_artifacts": [
+        "zone_and_element_index_registry",
+        "node_vector_definition"
+      ],
+      "produced_artifacts": [
+        "state_vector_layout",
+        "matrix_dimension_metadata"
+      ],
+      "blocker_if_missing": "Equation (37) cannot be assembled until X-vector ordering is deterministic and auditable."
+    },
+    {
+      "step_id": "HIS-03",
+      "clause_reference": "6.5.6.2",
+      "title": "Assemble the zone-level air-node balance row",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_zone_energy_balance_clause_6_5_6",
+        "hourly_ventilation_heat_transfer_supply_temperature_clause_6_5_10",
+        "hourly_internal_heat_gains_clause_6_5_12",
+        "hourly_solar_gains_clause_6_5_13"
+      ],
+      "required_artifacts": [
+        "matrix_assembler_a_b"
+      ],
+      "produced_artifacts": [
+        "zone_air_balance_matrix_row"
+      ],
+      "blocker_if_missing": "The zone row couples air temperature, internal surfaces, ventilation, gains, and load terms."
+    },
+    {
+      "step_id": "HIS-04",
+      "clause_reference": "6.5.6.3",
+      "title": "Assemble each building-element node balance row",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_building_element_balance_clause_6_5_6_3",
+        "hourly_node_properties_clause_6_5_7",
+        "hourly_thermal_transmission_properties_clause_6_5_8"
+      ],
+      "required_artifacts": [
+        "matrix_assembler_a_b"
+      ],
+      "produced_artifacts": [
+        "building_element_balance_matrix_rows"
+      ],
+      "blocker_if_missing": "Opaque and transparent element row patterns must remain separated and traceable."
+    },
+    {
+      "step_id": "HIS-05",
+      "clause_reference": "6.5.5-6.5.6",
+      "title": "Connect load-control iterations to matrix solves",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_load_control_clause_6_5_5",
+        "hourly_zone_energy_balance_clause_6_5_6"
+      ],
+      "required_artifacts": [
+        "linear_solver_adapter",
+        "load_control_solver_loop"
+      ],
+      "produced_artifacts": [
+        "heating_cooling_load_solution_route"
+      ],
+      "blocker_if_missing": "Set-point and power-limit routes must be solved without hidden sign-convention changes."
+    },
+    {
+      "step_id": "HIS-06",
+      "clause_reference": "6.5.9-6.5.14",
+      "title": "Connect boundary-condition, gain, and moisture helper outputs to the hourly state loop",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_adjacent_unconditioned_zone_temperature_clause_6_5_9",
+        "hourly_ventilation_heat_transfer_supply_temperature_clause_6_5_10",
+        "hourly_internal_environment_capacity_clause_6_5_11",
+        "hourly_internal_heat_gains_clause_6_5_12",
+        "hourly_solar_gains_clause_6_5_13",
+        "hourly_moisture_content_and_latent_heat_load_clause_6_5_14"
+      ],
+      "required_artifacts": [
+        "hourly_time_loop_driver"
+      ],
+      "produced_artifacts": [
+        "hourly_boundary_condition_adapter",
+        "hourly_gain_adapter",
+        "hourly_moisture_adapter"
+      ],
+      "blocker_if_missing": "The hourly loop must consume explicit hourly series and must not invent EPB M1-13 or M1-6 input data."
+    },
+    {
+      "step_id": "HIS-07",
+      "clause_reference": "6.5.15",
+      "title": "Extract hourly outputs and aggregate key monthly data",
+      "implementation_status": "planned",
+      "depends_on": [
+        "hourly_key_monthly_data_from_hourly_output_clause_6_5_15"
+      ],
+      "required_artifacts": [
+        "result_extraction_and_aggregation"
+      ],
+      "produced_artifacts": [
+        "hourly_result_series",
+        "monthly_key_data_from_hourly_output"
+      ],
+      "blocker_if_missing": "Monthly diagnostics require real hourly loads and temperatures from the full solver."
+    },
+    {
+      "step_id": "HIS-08",
+      "clause_reference": "7.1, 7.2, 7.3, 8",
+      "title": "Gate solver release through report, verification, alternative-method, and compliance scaffolds",
+      "implementation_status": "planned",
+      "depends_on": [
+        "quality_control_calculation_report_clause_7_1",
+        "hourly_method_verification_cases_clause_7_2_scaffold",
+        "hourly_method_validation_alternative_procedures_clause_7_3",
+        "compliance_check_clause_8"
+      ],
+      "required_artifacts": [
+        "clause_7_2_verification_runner"
+      ],
+      "produced_artifacts": [
+        "solver_release_gate_report"
+      ],
+      "blocker_if_missing": "No validation claim is allowed until Clause 7.2 cases are executable and reported."
+    }
+  ],
+  "dependency_graph": {
+    "audit_id": "ISO52016_PROC_6_5_DEPENDENCY_GRAPH",
+    "nodes": [
+      {
+        "id": "HIS-01",
+        "title": "Define explicit hourly solver scope and application mode dispatch",
+        "clause_reference": "6.5.1-6.5.4"
+      },
+      {
+        "id": "HIS-02",
+        "title": "Build deterministic zone, element, node, and state-vector indexing",
+        "clause_reference": "6.5.6.1"
+      },
+      {
+        "id": "HIS-03",
+        "title": "Assemble the zone-level air-node balance row",
+        "clause_reference": "6.5.6.2"
+      },
+      {
+        "id": "HIS-04",
+        "title": "Assemble each building-element node balance row",
+        "clause_reference": "6.5.6.3"
+      },
+      {
+        "id": "HIS-05",
+        "title": "Connect load-control iterations to matrix solves",
+        "clause_reference": "6.5.5-6.5.6"
+      },
+      {
+        "id": "HIS-06",
+        "title": "Connect boundary-condition, gain, and moisture helper outputs to the hourly state loop",
+        "clause_reference": "6.5.9-6.5.14"
+      },
+      {
+        "id": "HIS-07",
+        "title": "Extract hourly outputs and aggregate key monthly data",
+        "clause_reference": "6.5.15"
+      },
+      {
+        "id": "HIS-08",
+        "title": "Gate solver release through report, verification, alternative-method, and compliance scaffolds",
+        "clause_reference": "7.1, 7.2, 7.3, 8"
+      }
+    ],
+    "edges": [
+      {
+        "from": "hourly_method_scaffold_clause_6_5",
+        "to": "HIS-01",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_load_control_clause_6_5_5",
+        "to": "HIS-01",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-01",
+        "to": "hourly_solver_mode_dispatch",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_node_properties_clause_6_5_7",
+        "to": "HIS-02",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_thermal_transmission_properties_clause_6_5_8",
+        "to": "HIS-02",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-02",
+        "to": "state_vector_layout",
+        "edge_type": "produces"
+      },
+      {
+        "from": "HIS-02",
+        "to": "matrix_dimension_metadata",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_zone_energy_balance_clause_6_5_6",
+        "to": "HIS-03",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_ventilation_heat_transfer_supply_temperature_clause_6_5_10",
+        "to": "HIS-03",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_internal_heat_gains_clause_6_5_12",
+        "to": "HIS-03",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_solar_gains_clause_6_5_13",
+        "to": "HIS-03",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-03",
+        "to": "zone_air_balance_matrix_row",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_building_element_balance_clause_6_5_6_3",
+        "to": "HIS-04",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_node_properties_clause_6_5_7",
+        "to": "HIS-04",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_thermal_transmission_properties_clause_6_5_8",
+        "to": "HIS-04",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-04",
+        "to": "building_element_balance_matrix_rows",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_load_control_clause_6_5_5",
+        "to": "HIS-05",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_zone_energy_balance_clause_6_5_6",
+        "to": "HIS-05",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-05",
+        "to": "heating_cooling_load_solution_route",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_adjacent_unconditioned_zone_temperature_clause_6_5_9",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_ventilation_heat_transfer_supply_temperature_clause_6_5_10",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_internal_environment_capacity_clause_6_5_11",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_internal_heat_gains_clause_6_5_12",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_solar_gains_clause_6_5_13",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_moisture_content_and_latent_heat_load_clause_6_5_14",
+        "to": "HIS-06",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-06",
+        "to": "hourly_boundary_condition_adapter",
+        "edge_type": "produces"
+      },
+      {
+        "from": "HIS-06",
+        "to": "hourly_gain_adapter",
+        "edge_type": "produces"
+      },
+      {
+        "from": "HIS-06",
+        "to": "hourly_moisture_adapter",
+        "edge_type": "produces"
+      },
+      {
+        "from": "hourly_key_monthly_data_from_hourly_output_clause_6_5_15",
+        "to": "HIS-07",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-07",
+        "to": "hourly_result_series",
+        "edge_type": "produces"
+      },
+      {
+        "from": "HIS-07",
+        "to": "monthly_key_data_from_hourly_output",
+        "edge_type": "produces"
+      },
+      {
+        "from": "quality_control_calculation_report_clause_7_1",
+        "to": "HIS-08",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_method_verification_cases_clause_7_2_scaffold",
+        "to": "HIS-08",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "hourly_method_validation_alternative_procedures_clause_7_3",
+        "to": "HIS-08",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "compliance_check_clause_8",
+        "to": "HIS-08",
+        "edge_type": "existing_helper_dependency"
+      },
+      {
+        "from": "HIS-08",
+        "to": "solver_release_gate_report",
+        "edge_type": "produces"
+      }
+    ]
+  }
+}

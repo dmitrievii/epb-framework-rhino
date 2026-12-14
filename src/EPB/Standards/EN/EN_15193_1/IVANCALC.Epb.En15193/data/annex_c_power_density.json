@@ -1,0 +1,133 @@
+{
+  "standard": "ÖNORM EN 15193-1:2021-11-01 / EN 15193-1:2017+A1:2021",
+  "source_pages": {
+    "C.1": "53",
+    "C.2": "54"
+  },
+  "C.1": {
+    "audit_id": "EN15193-1-TBL-C1",
+    "table_number": "C.1",
+    "title": "Power density per lux for different light distributions and room indices",
+    "normative_status": "normative",
+    "room_index_grid": [
+      0.6,
+      0.8,
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      2.5,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "rows_by_upward_flux_fraction_percent": {
+      "10": [
+        0.037,
+        0.032,
+        0.03,
+        0.027,
+        0.026,
+        0.024,
+        0.023,
+        0.022,
+        0.021,
+        0.021
+      ],
+      "30": [
+        0.043,
+        0.038,
+        0.035,
+        0.033,
+        0.031,
+        0.029,
+        0.028,
+        0.027,
+        0.026,
+        0.025
+      ],
+      "70": [
+        0.064,
+        0.053,
+        0.046,
+        0.041,
+        0.037,
+        0.033,
+        0.03,
+        0.029,
+        0.026,
+        0.025
+      ],
+      "90": [
+        0.087,
+        0.07,
+        0.06,
+        0.051,
+        0.046,
+        0.039,
+        0.035,
+        0.032,
+        0.029,
+        0.027
+      ]
+    },
+    "unit": "W/lm",
+    "selection_rules": {
+      "below_0_6": "table method should not be used",
+      "above_5_0": "use the value for room index 5.0",
+      "intermediate_room_index": "linear interpolation between adjacent k grid points, adopted in v0.11 from supplied CEN TC 169 WG9 development spreadsheet behavior; EN 15193-1 itself does not explicitly print the interpolation rule",
+      "interpolation_provenance": {
+        "source": "Demo_EN_151931_V26a_2016-07-14.xls (supplied validation source)",
+        "workbook_case": "k=2.5185185185185186, UFF=30 %, cached Pj,lx=0.027962962962962964",
+        "calculation": "linear interpolation between k=2.5 (0.028) and k=3.0 (0.027) reproduces the cached result exactly",
+        "authority": "informative companion/development-spreadsheet clarification; standard text remains normative authority"
+      }
+    }
+  },
+  "C.2": {
+    "audit_id": "EN15193-1-TBL-C2",
+    "table_number": "C.2",
+    "title": "Relationship between illuminance in task areas and immediate surrounding areas",
+    "normative_status": "normative",
+    "rows": [
+      {
+        "task_condition": ">=750",
+        "task_illuminance_lx": 750,
+        "surrounding_illuminance_lx": 500
+      },
+      {
+        "task_condition": "=500",
+        "task_illuminance_lx": 500,
+        "surrounding_illuminance_lx": 300
+      },
+      {
+        "task_condition": "=300",
+        "task_illuminance_lx": 300,
+        "surrounding_illuminance_lx": 200
+      },
+      {
+        "task_condition": "=200",
+        "task_illuminance_lx": 200,
+        "surrounding_illuminance_lx": 150
+      },
+      {
+        "task_condition": "=150",
+        "task_illuminance_lx": 150,
+        "surrounding_rule": "Etask"
+      },
+      {
+        "task_condition": "=100",
+        "task_illuminance_lx": 100,
+        "surrounding_rule": "Etask"
+      },
+      {
+        "task_condition": "<50",
+        "task_illuminance_lx": 50,
+        "surrounding_rule": "Etask"
+      }
+    ],
+    "unit": "lx",
+    "source_note": "Table C.2 is identified by the standard as taken from EN 12464-1:2011 Table 1.",
+    "selection_rules": "Only printed discrete values plus >=750 and <50 are resolved; other intermediate E_task values require explicit input."
+  }
+}

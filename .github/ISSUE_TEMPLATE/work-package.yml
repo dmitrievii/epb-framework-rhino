@@ -1,0 +1,16 @@
+name: Engineering work package
+description: Bounded numerical integration work
+title: '[MONTHLY] '
+body:
+  - type: textarea
+    attributes:
+      label: Scope and file ownership
+      description: Task ID and affected operators, baseline commit, dependencies.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      description: Real calculated values, evidence, balance and negative controls; not just compilation.
+    validations:
+      required: true

@@ -1,0 +1,101 @@
+{
+  "stage": "7.2R5",
+  "date": "2026-11-01",
+  "classification": "CONDITIONAL ELECTRIC-DEVICE OWNERSHIP AUDIT; NOT FULL NATIVE / NORMATIVE CLOSURE",
+  "base_archive": "IVANCALC_Eaw_EPB_EN15316_STAGE72R4_SHARED_PUMP_OWNERSHIP_PARTIAL_FULL_SOURCE.zip",
+  "base_sha256": "b0f72caa6b89fa5ba5401692462a1c8531c84d5f9913c6924f47fb611d99ca3c",
+  "tests_executed": {
+    "Stage72R5 integrated annual device fixtures": "33/33 PASS (21 inherited R4 + 12 new)",
+    "Stage72R4": "21/21 PASS",
+    "Stage72R3": "1357/1357 PASS",
+    "Stage72R2": "398/398 PASS",
+    "Stage72 shared thermal service": "22/22 PASS",
+    "Stage7 integrated physical": "26/26 PASS",
+    "EN15316-3": "28/28 PASS",
+    "H5057/H5058": "105 checks; 0 failures",
+    "EN15316-5 Stage6C9": "31/31 PASS",
+    "Grasshopper strict .NET8 stub build": "0 errors / 0 warnings",
+    "Grasshopper strict stub cold-load": "PASS; 135 GH components / 2421 source-defined types / 0 external IVANCALC DLL"
+  },
+  "monolithic_source_types": 2421,
+  "monolithic_source_type_sha256": "dcecefbc828cdaa4916e3c3174b4bc16836d32bb592b1e32f7b8a5c01a94e99c",
+  "concrete_gh_components": 135,
+  "extra_external_ivancalc_dlls": 0,
+  "native_rhino8_windows_tested": false,
+  "zone_manager_source_driven_pump_id_and_hourly_receipts_automatic": false,
+  "ordinary_production_h5050_complete_device_roster_attested": false,
+  "full_thermal_generation_national_closure_certified": false,
+  "new_gh_components": 0,
+  "new_r5_tests": 12,
+  "source_file_changes": [
+    {
+      "path": "README.md",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "audit_inventory/en15316_stage72r5/electrical_device_provenance_register.csv",
+      "change": "ADDED"
+    },
+    {
+      "path": "docs/EN15316_STAGE72R5_FULL_AUDIT.md",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/stage72r5/STAGE72R5_CLEAN_GH_VALIDATION.log",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/stage72r5/STAGE72R5_CLEAN_SOURCE_TEST.log",
+      "change": "ADDED"
+    },
+    {
+      "path": "reports/stage72r5/STAGE72R5_VALIDATION.md",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/VERIFY_STAGE72R5_TESTS.sh",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/nuget.offline.config",
+      "change": "ADDED"
+    },
+    {
+      "path": "specification/phase7_23/phase7_23_12_stage72r5_complete_electrical_device_ownership_monolithic_component_snapshot.json",
+      "change": "ADDED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5050_1_2025/H5050Contracts.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/At2025EawCalculationOrchestrator.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawOrchestrationResult.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/Stage72R5CompleteElectricalDeviceOwnership.cs",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R5.ElectricalDeviceOwnership.Tests/IVANCALC.Eaw.Stage72R5.ElectricalDeviceOwnership.Tests.csproj",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R5.ElectricalDeviceOwnership.Tests/Program.cs",
+      "change": "ADDED"
+    }
+  ],
+  "total_source_file_members": 3115
+}

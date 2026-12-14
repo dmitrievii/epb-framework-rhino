@@ -1,0 +1,227 @@
+{
+  "package_version": "v0.81_best600_v300_output_details_node_temperature_extraction_and_selected_day_comparison",
+  "audit_id": "ISO52016_PROC_7_2_BEST600_V300_OUTPUT_DETAILS_NODE_TEMPERATURE_COMPARISON_V081",
+  "workbook_source": {
+    "file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "source_archive_member": "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive_member_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+    "case_id": "BESTEST600",
+    "workbook_version": "v3.00",
+    "climate_id": "DRYCOLD",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_output_details_used_as_reference_target": true,
+    "cached_excel_output_t_equivalence_from_v080_remains_reference_context": true
+  },
+  "extraction_manifest": {
+    "source_sheet": "Output_details",
+    "source_sheet_dimension": "A1:CA9191",
+    "node_temperature_header_rows": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "period_1_source_rows": [
+      10,
+      33
+    ],
+    "period_2_source_rows": [
+      43,
+      66
+    ],
+    "node_columns": [
+      "E",
+      "AK"
+    ],
+    "nodes_per_hour_extracted": 33,
+    "hours_extracted": 48,
+    "workbook_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd"
+  },
+  "node_map_count": 33,
+  "comparison": {
+    "status": "cached_workbook_Output_details_node_temperature_equivalence_failed_discrepancy_detected",
+    "period_summaries": [
+      {
+        "period_id": "period_1",
+        "label": "m2; d1",
+        "hours_compared": 24,
+        "max_absolute_node_temperature_difference_k": 10.390155509611315,
+        "mean_absolute_node_temperature_difference_k": 2.21888106844449,
+        "mean_signed_node_temperature_difference_k": 1.1867247406744392
+      },
+      {
+        "period_id": "period_2",
+        "label": "m7; d14",
+        "hours_compared": 24,
+        "max_absolute_node_temperature_difference_k": 7.316198992438061,
+        "mean_absolute_node_temperature_difference_k": 1.068650556757777,
+        "mean_signed_node_temperature_difference_k": 0.49851562500192276
+      }
+    ],
+    "overall": {
+      "hours_compared": 48,
+      "nodes_compared_per_hour": 33,
+      "node_temperature_values_compared": 1584,
+      "max_absolute_node_temperature_difference_k": 10.390155509611315,
+      "mean_absolute_node_temperature_difference_k": 1.6437658126011336,
+      "mean_signed_node_temperature_difference_k": 0.842620182838181
+    },
+    "top_discrepancies": [
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 10,
+        "excel_timestep_1_based": 754,
+        "node_sequence": 18,
+        "excel_column": "V",
+        "element_name": "wall E",
+        "node_within_element": 5,
+        "package_minus_cached_k": -10.390155509611315,
+        "absolute_difference_k": 10.390155509611315
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 10,
+        "excel_timestep_1_based": 754,
+        "node_sequence": 11,
+        "excel_column": "O",
+        "element_name": "wall S",
+        "node_within_element": 5,
+        "package_minus_cached_k": -10.285210912587036,
+        "absolute_difference_k": 10.285210912587036
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 2,
+        "excel_column": "F",
+        "element_name": "adiabatic floor",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.98456211905611,
+        "absolute_difference_k": 9.98456211905611
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 29,
+        "excel_column": "AG",
+        "element_name": "flat roof",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.69302873134445,
+        "absolute_difference_k": 9.69302873134445
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 10,
+        "excel_timestep_1_based": 754,
+        "node_sequence": 23,
+        "excel_column": "AA",
+        "element_name": "wall W",
+        "node_within_element": 5,
+        "package_minus_cached_k": -9.64906761540244,
+        "absolute_difference_k": 9.64906761540244
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 10,
+        "excel_timestep_1_based": 754,
+        "node_sequence": 28,
+        "excel_column": "AF",
+        "element_name": "wall N",
+        "node_within_element": 5,
+        "package_minus_cached_k": -9.64906742793453,
+        "absolute_difference_k": 9.64906742793453
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 24,
+        "excel_column": "AB",
+        "element_name": "wall N",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.631737202354515,
+        "absolute_difference_k": 9.631737202354515
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 14,
+        "excel_column": "R",
+        "element_name": "wall E",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.63173720094709,
+        "absolute_difference_k": 9.63173720094709
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 7,
+        "excel_column": "K",
+        "element_name": "wall S",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.631736932252082,
+        "absolute_difference_k": 9.631736932252082
+      },
+      {
+        "period_id": "period_1",
+        "workbook_label": "m2; d1",
+        "hour_in_period": 7,
+        "excel_timestep_1_based": 751,
+        "node_sequence": 19,
+        "excel_column": "W",
+        "element_name": "wall W",
+        "node_within_element": 1,
+        "package_minus_cached_k": 9.631736444280829,
+        "absolute_difference_k": 9.631736444280829
+      }
+    ],
+    "tolerance_policy": {
+      "node_temperature_absolute_tolerance_k": 1e-06,
+      "basis": "strict cached-workbook equivalence check; not final Clause 7.2 tolerance"
+    },
+    "pass_fail": {
+      "passed": false,
+      "reason": "Package Output_t equivalence passed in v0.80, but selected internal node temperatures do not match cached Output_details under the current node-property/state-vector binding."
+    }
+  },
+  "claims": {
+    "output_details_cached_values_extracted": true,
+    "package_selected_state_vectors_generated": true,
+    "compared_to_cached_excel_output_details": true,
+    "node_temperature_equivalence_to_cached_excel_output_details_passed": false,
+    "output_t_equivalence_from_v080_remains_passed": true,
+    "discrepancy_requires_follow_up": true,
+    "excel_vba_macro_reexecuted": false,
+    "code_txt_used_for_validation": false,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "known_limitations": [
+    "This version detects a node-temperature discrepancy for BESTEST600 v3.00 Output_details rather than hiding it behind the v0.80 Output_t equivalence pass.",
+    "Excel VBA was not re-executed; cached Output_details values are the comparison target.",
+    "The discrepancy is not yet root-caused; likely candidates are v3.00 layer-derived node-property binding, Output_details node order, or selected-period convention differences.",
+    "Only BESTEST600 v3.00 selected Output_details periods are checked in this version; no final Clause 7.2 multi-case validation is claimed."
+  ],
+  "next_step": "v0.82_best600_v300_output_details_discrepancy_root_cause_layer_capacity_and_node_mapping"
+}

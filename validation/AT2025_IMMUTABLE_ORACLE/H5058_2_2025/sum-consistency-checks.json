@@ -1,0 +1,905 @@
+{
+  "checks": [
+    {
+      "table": 2,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 395503.87,
+      "publishedSum": 395503.87,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 221073.75,
+      "publishedSum": 221073.75,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 2,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 562691.2,
+      "publishedSum": 562691.21,
+      "delta": -0.010000000009313226,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 124883.22,
+      "publishedSum": 124883.22,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 3,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 76506.7,
+      "publishedSum": 76506.7,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 3504.7,
+      "publishedSum": 3504.7,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 4,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 80011.4,
+      "publishedSum": 80011.4,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 43218.17,
+      "publishedSum": 43218.17,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 1978.92,
+      "publishedSum": 1978.92,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 45197.08,
+      "publishedSum": 45197.09,
+      "delta": -0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 353037.55,
+      "publishedSum": 353037.57,
+      "delta": -0.02000000001862645,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 256593.24,
+      "publishedSum": 256593.24,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 118064.03,
+      "publishedSum": 118064.04,
+      "delta": -0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 53873.59,
+      "publishedSum": 53873.59,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 283067.16,
+      "publishedSum": 283067.14,
+      "delta": 0.01999999996041879,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 84929.70999999999,
+      "publishedSum": 84929.7,
+      "delta": 0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 27653.38,
+      "publishedSum": 27653.38,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 502387.72,
+      "publishedSum": 502387.72,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 149734.13999999998,
+      "publishedSum": 149734.14,
+      "delta": -2.9103830456733704e-11,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 153994.43,
+      "publishedSum": 153994.43,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 15169.52,
+      "publishedSum": 15169.52,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 347178.29,
+      "publishedSum": 347178.28,
+      "delta": 0.009999999951105565,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 29295.91,
+      "publishedSum": 29295.91,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 30899.08,
+      "publishedSum": 30899.08,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 34262.37,
+      "publishedSum": 34262.37,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 18934.93,
+      "publishedSum": 18934.93,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 815.31,
+      "publishedSum": 815.31,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 53873.59,
+      "publishedSum": 53873.59,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 107886.2,
+      "publishedSum": 107886.2,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 4431.13,
+      "publishedSum": 4431.13,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 16528.83,
+      "publishedSum": 16528.83,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 141.99,
+      "publishedSum": 141.99,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 15169.52,
+      "publishedSum": 15169.52,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 36271.47,
+      "publishedSum": 36271.47,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 361491.02,
+      "publishedSum": 361491.02,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 257477.22999999998,
+      "publishedSum": 257477.23,
+      "delta": -2.9103830456733704e-11,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 73989.94,
+      "publishedSum": 73989.96,
+      "delta": -0.020000000004074536,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 25031.42,
+      "publishedSum": 25031.43,
+      "delta": -0.010000000002037268,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 186216.26,
+      "publishedSum": 186216.28,
+      "delta": -0.01999999998952262,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 34616.880000000005,
+      "publishedSum": 34616.89,
+      "delta": -0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 514388.8,
+      "publishedSum": 514388.8,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 150471.5,
+      "publishedSum": 150471.5,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 90554.85,
+      "publishedSum": 90554.88,
+      "delta": -0.029999999998835847,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 8466.51,
+      "publishedSum": 8466.51,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 202967.32,
+      "publishedSum": 202967.34,
+      "delta": -0.01999999998952262,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 11779.53,
+      "publishedSum": 11779.53,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 75643.93,
+      "publishedSum": 75643.94,
+      "delta": -0.010000000009313226,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 19533.45,
+      "publishedSum": 19533.45,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 3495.61,
+      "publishedSum": 3495.61,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 609.2,
+      "publishedSum": 609.19,
+      "delta": 0.009999999999990905,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 25031.42,
+      "publishedSum": 25031.43,
+      "delta": -0.010000000002037268,
+      "pass": true
+    },
+    {
+      "table": 12,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 124313.61,
+      "publishedSum": 124313.62,
+      "delta": -0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "QC_KKM_electric",
+      "sumDisplayedMonths": 44295.25,
+      "publishedSum": 44295.26,
+      "delta": -0.010000000002037268,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 16794.23,
+      "publishedSum": 16794.23,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 2562.87,
+      "publishedSum": 2562.87,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 115.03,
+      "publishedSum": 115.03,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 8466.51,
+      "publishedSum": 8466.51,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 13,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 72233.9,
+      "publishedSum": 72233.89,
+      "delta": 0.00999999999476131,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 395503.87,
+      "publishedSum": 395503.87,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 221073.75,
+      "publishedSum": 221073.75,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 14,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "Qh_star",
+      "sumDisplayedMonths": 562691.2,
+      "publishedSum": 562691.21,
+      "delta": -0.010000000009313226,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "Qc",
+      "sumDisplayedMonths": 124883.22,
+      "publishedSum": 124883.22,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "QLF_h",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "QH_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "QC_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 15,
+      "quantity": "QSt_RLT",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "QC_AKM_heat",
+      "sumDisplayedMonths": 356779.82,
+      "publishedSum": 356779.82,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 9313.34,
+      "publishedSum": 9313.33,
+      "delta": 0.010000000000218279,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 2500.77,
+      "publishedSum": 2500.77,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 16,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 368593.94,
+      "publishedSum": 368593.93,
+      "delta": 0.010000000009313226,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "QC_AKM_heat",
+      "sumDisplayedMonths": 201542.74,
+      "publishedSum": 201542.75,
+      "delta": -0.010000000009313226,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "QC_rejection",
+      "sumDisplayedMonths": 9313.34,
+      "publishedSum": 9313.33,
+      "delta": 0.010000000000218279,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "Qkon_pump",
+      "sumDisplayedMonths": 1788.9,
+      "publishedSum": 1788.91,
+      "delta": -0.009999999999990905,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "Qmech_pump",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "QU_Vent",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "QLF_c",
+      "sumDisplayedMonths": 0.0,
+      "publishedSum": 0.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "table": 17,
+      "quantity": "QKEB",
+      "sumDisplayedMonths": 212645.0,
+      "publishedSum": 212644.99,
+      "delta": 0.010000000009313226,
+      "pass": true
+    }
+  ],
+  "summary": {
+    "checked": 112,
+    "passed": 112,
+    "note": "Displayed monthly values are rounded; published Summe is independently rounded after raw summation, so displayed-month sums may differ slightly."
+  }
+}

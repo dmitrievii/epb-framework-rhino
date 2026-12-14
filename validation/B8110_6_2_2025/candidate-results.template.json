@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "1.0.0",
+  "standard": "ÖNORM B 8110-6-2:2025-10",
+  "generatedBy": "REPLACE_WITH_ACTUAL_CALCULATION_PIPELINE",
+  "cases": [
+    {
+      "caseId": "B8110_6_2_EFH_V1",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_EFH_V2",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V1",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_1",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_2",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_MFH_V2_3",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V1",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ],
+      "coolingDemand": {
+        "monthlyCoolingDemandKWh": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "annualSpecificCoolingDemandKWhPerM2A": 0.0
+      },
+      "externalCoolingDemand": [
+        {
+          "climateBasis": "Reference",
+          "monthlyExternalCoolingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificExternalCoolingDemandKWhPerM3A": 0.0
+        },
+        {
+          "climateBasis": "Site",
+          "monthlyExternalCoolingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificExternalCoolingDemandKWhPerM3A": 0.0
+        }
+      ]
+    },
+    {
+      "caseId": "B8110_6_2_NWG_V2",
+      "heatingCases": [
+        {
+          "caseNumber": 1,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 2,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 3,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        },
+        {
+          "caseNumber": 4,
+          "monthlyHeatingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificHeatingDemandKWhPerM2A": 0.0
+        }
+      ],
+      "coolingDemand": {
+        "monthlyCoolingDemandKWh": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "annualSpecificCoolingDemandKWhPerM2A": 0.0
+      },
+      "externalCoolingDemand": [
+        {
+          "climateBasis": "Reference",
+          "monthlyExternalCoolingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificExternalCoolingDemandKWhPerM3A": 0.0
+        },
+        {
+          "climateBasis": "Site",
+          "monthlyExternalCoolingDemandKWh": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "annualSpecificExternalCoolingDemandKWhPerM3A": 0.0
+        }
+      ]
+    }
+  ]
+}

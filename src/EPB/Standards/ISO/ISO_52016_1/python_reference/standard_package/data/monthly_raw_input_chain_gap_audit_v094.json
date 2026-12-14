@@ -1,0 +1,108 @@
+{
+  "summary": {
+    "package_version": "v0.94_monthly_raw_input_chain_gap_audit_and_contract_plan",
+    "status": "monthly_raw_input_chain_gap_audit_completed",
+    "decision": "The monthly route is a preprocessed-input helper chain, not yet a full raw workbook/preprocessor input to Output_m solver facade.",
+    "architecture": "ISO 52016-1 remains the solver; monthly inputs from climate, envelope, ground, transparent-element, and use-profile packages must enter through explicit monthly contracts."
+  },
+  "implemented_chain": {
+    "monthly_core_equations": "implemented",
+    "cached_xlsm_monthly_validation": "passed_for_best600_v300_and_best940_v293",
+    "annual_monthly_loop": "implemented_as_precheck",
+    "modules": [
+      {"module": "standard_core/monthly_energy.py", "status": "implemented_core_monthly_heating_cooling_need_helpers"},
+      {"module": "standard_core/monthly_transmission.py", "status": "implemented_preprocessed_monthly_transmission_helpers"},
+      {"module": "standard_core/monthly_ventilation.py", "status": "implemented_method_a_method_b_external_reference"},
+      {"module": "standard_core/monthly_internal_gains.py", "status": "implemented_preprocessed_monthly_internal_gain_helpers"},
+      {"module": "standard_core/monthly_solar_heat_gains.py", "status": "implemented_preprocessed_monthly_solar_gain_helpers"},
+      {"module": "standard_core/monthly_heat_capacity.py", "status": "implemented_simple_and_preprocessed_capacity_helpers"},
+      {"module": "standard_core/monthly_utilization_factors.py", "status": "implemented_utilization_and_time_constant_helpers"},
+      {"module": "standard_core/monthly_intermittency.py", "status": "implemented_helper_functions_not_yet_auto_selected_by_facade"},
+      {"module": "standard_core/monthly_wrapper.py", "status": "implemented_one_month_integrated_precheck_no_long_unoccupied_period_default"},
+      {"module": "standard_core/monthly_annual_loop.py", "status": "implemented_twelve_month_precheck_loop"},
+      {"module": "standard_core/monthly_input_builder.py", "status": "implemented_preprocessed_input_builder_requires_upstream_terms"}
+    ]
+  },
+  "current_monthly_input_builder_classification": {
+    "current_file": "standard_core/monthly_input_builder.py",
+    "current_function": "build_monthly_subresults_from_raw_zone_data",
+    "current_status_string": "monthly_raw_zone_input_builder_completed_no_full_standard_model",
+    "recommended_name": "monthly_preprocessed_input_builder",
+    "reason": "The builder still requires monthly climate, transmission, ventilation, internal-gain, solar-gain, heat-capacity, and control subblocks to be preprocessed upstream."
+  },
+  "missing_implementation_matrix": [
+    {
+      "block_id": "monthly_contract_schemas",
+      "target_files": ["schemas/monthly_climate_and_solar.schema.json", "schemas/monthly_use_profile.schema.json", "schemas/monthly_element_thermal_properties.schema.json", "schemas/monthly_ground_boundary.schema.json", "schemas/monthly_transparent_element_properties.schema.json", "schemas/monthly_control.schema.json", "schemas/monthly_solver_input.schema.json", "schemas/monthly_solver_result.schema.json"],
+      "source_preprocessors": ["ISO 52010-1", "EN 16798-1", "ISO 6946", "ISO 13786", "ISO 13370", "ISO 10077", "ISO 52022"],
+      "required_fields": ["12 monthly records", "duration_h", "temperature_c", "monthly solar irradiation", "monthly transmission coefficients", "monthly ventilation coefficients", "monthly gains", "monthly control modes"],
+      "claim_impact": "Blocks full monthly preprocessor-contract claim."
+    },
+    {
+      "block_id": "monthly_public_api_dataclasses",
+      "target_files": ["standard_core/monthly_preprocessor_contracts.py"],
+      "source_preprocessors": ["all monthly preprocessor adapters"],
+      "required_fields": ["MonthlyClimateAndSolarContract", "MonthlyUseProfileContract", "MonthlyElementThermalPropertiesContract", "MonthlyGroundBoundaryContract", "MonthlyTransparentElementContract", "MonthlyControlContract", "MonthlySolverInputContract", "MonthlySolverResultContract"],
+      "claim_impact": "Blocks stable external package interface for Clause 6.6."
+    },
+    {
+      "block_id": "monthly_orchestrator",
+      "target_files": ["standard_core/monthly_preprocessor_orchestrator.py"],
+      "source_preprocessors": ["all monthly contract blocks"],
+      "required_fields": ["zone_id consistency", "12 month consistency", "unit conventions", "heating/cooling sign convention", "traceability"],
+      "claim_impact": "Blocks controlled assembly of monthly contracts into solver input."
+    },
+    {
+      "block_id": "monthly_solver_facade",
+      "target_files": ["standard_core/monthly_solver_facade.py"],
+      "source_preprocessors": ["monthly_preprocessor_orchestrator"],
+      "required_fields": ["MonthlySolverInputContract", "monthly_input_builder bridge", "monthly_annual_loop output", "MonthlySolverResultContract"],
+      "claim_impact": "Blocks public raw monthly method execution route."
+    },
+    {
+      "block_id": "monthly_climate_solar_aggregation",
+      "target_files": ["standard_core/monthly_preprocessor_orchestrator.py", "monthly ISO 52010-1 adapter"],
+      "source_preprocessors": ["ISO 52010-1"],
+      "required_fields": ["monthly_external_air_temperature_c", "annual_external_air_temperature_c", "monthly_solar_irradiation_by_orientation_kwh_m2", "month_duration_h"],
+      "claim_impact": "Blocks raw climate/solar to monthly method validation."
+    },
+    {
+      "block_id": "monthly_transmission_ground_transparent_binding",
+      "target_files": ["standard_core/monthly_preprocessor_orchestrator.py", "monthly element adapters"],
+      "source_preprocessors": ["ISO 6946", "ISO 13786", "ISO 13370", "ISO 10077", "ISO 52022", "ISO 13789"],
+      "required_fields": ["monthly heat-transfer coefficients", "ground monthly coefficient", "transparent-element solar/thermal properties", "thermal bridges", "capacity data"],
+      "claim_impact": "Blocks full monthly envelope/ground/transparent-element route."
+    },
+    {
+      "block_id": "monthly_intermittency_branch_selection",
+      "target_files": ["standard_core/monthly_wrapper.py", "standard_core/monthly_input_builder.py", "standard_core/monthly_annual_loop.py"],
+      "source_preprocessors": ["EN 16798-1", "operation schedule preprocessor"],
+      "required_fields": ["has_long_unoccupied_period", "heating_operation_mode", "cooling_operation_mode", "intermittent_cooling_reduction_factor", "calculation_temperature_method"],
+      "claim_impact": "Blocks claims for intermittent or long-unoccupied monthly operation."
+    },
+    {
+      "block_id": "best600_best940_raw_xlsm_monthly_input_validation",
+      "target_files": ["standard_core/best600_best940_monthly_raw_input_validation.py", "tests/test_best600_best940_monthly_raw_input_validation.py"],
+      "source_preprocessors": ["cached xlsm Method_input/Input_c/Input_z/Input_p/ClimDat_m"],
+      "required_fields": ["workbook monthly inputs", "monthly contracts", "monthly facade output", "Calc_H_m", "Calc_C_m", "Output_m"],
+      "claim_impact": "Blocks raw xlsm input to Output_m monthly validation claim."
+    }
+  ],
+  "claim_gates": {
+    "monthly_core_equation_claim_allowed": true,
+    "monthly_cached_xlsm_equivalence_claim_allowed": true,
+    "monthly_preprocessed_input_builder_claim_allowed": true,
+    "raw_workbook_input_to_monthly_method_claim_allowed": false,
+    "monthly_solver_facade_claim_allowed": false,
+    "monthly_intermitency_auto_selection_claim_allowed": false,
+    "full_clause66_monthly_raw_chain_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "roadmap": [
+    {"version": "v0.95", "title": "monthly_preprocessor_contract_schemas_and_facade_stub", "deliverable": "monthly JSON schemas, contract dataclasses, and no-execution facade stub"},
+    {"version": "v0.96", "title": "monthly_preprocessor_orchestrator_and_contract_to_helper_binding", "deliverable": "contract validation, twelve-month assembly, and bridge into existing monthly helpers"},
+    {"version": "v0.97", "title": "best600_best940_xlsm_raw_monthly_input_extraction_to_monthly_contracts", "deliverable": "extract workbook monthly inputs from Method_input/Input_c/Input_z/Input_p/ClimDat_m into monthly contracts"},
+    {"version": "v0.98", "title": "best600_best940_raw_monthly_contract_to_output_m_validation", "deliverable": "execute monthly facade from extracted contracts and compare against Calc_H_m/Calc_C_m/Output_m"}
+  ],
+  "recommended_next_step": "v0.95_monthly_preprocessor_contract_schemas_and_facade_stub"
+}

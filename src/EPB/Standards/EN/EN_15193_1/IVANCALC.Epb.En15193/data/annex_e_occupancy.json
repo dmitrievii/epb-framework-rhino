@@ -1,0 +1,144 @@
+{
+  "metadata": {
+    "standard": "ÖNORM EN 15193-1:2021-11-01 / EN 15193-1:2017+A1:2021",
+    "annex": "E",
+    "normative_status": "normative",
+    "source_note": "Values transcribed from Annex E Tables E.1 and E.2. Table E.2 is independently materialized even though its printed values match informative Table B.6 in the supplied standard.",
+    "no_fuzzy_matching": true
+  },
+  "E.1": {
+    "audit_id": "EN15193-1-TBL-E1",
+    "reference": "Annex E, Table E.1",
+    "unit": "dimensionless",
+    "control_factors": {
+      "manual_on_off": 1.0,
+      "manual_on_off_plus_auto_off_signal": 0.95,
+      "auto_on_dimmed": 0.95,
+      "auto_on_auto_off": 0.9,
+      "manual_on_dimmed": 0.9,
+      "manual_on_auto_off": 0.8
+    },
+    "control_requirements_summary": {
+      "manual_on_off": "manual switching in the lit area; no automatic presence/absence detection",
+      "manual_on_off_plus_auto_off_signal": "manual switching plus an automatic signal that switches off at least once daily",
+      "auto_on_dimmed": "automatic on; reduced-light state no later than 15 min after last presence in lit area; full off no later than 15 min after last presence in room as a whole",
+      "auto_on_auto_off": "automatic on; full off no later than 15 min after last presence in lit area",
+      "manual_on_dimmed": "manual on in/very near lit area; reduced-light state no later than 15 min after last presence; full off no later than 15 min after last presence in room as a whole",
+      "manual_on_auto_off": "manual on in/very near lit area; full off no later than 15 min after last presence"
+    },
+    "dimmed_state_max_fraction_of_normal_on": 0.2,
+    "automatic_delay_max_minutes": 15,
+    "other_control_systems_note": "The source table is open: other F_OC values may be determined for other control-system types. This release does not infer them."
+  },
+  "E.2": {
+    "audit_id": "EN15193-1-TBL-E2",
+    "reference": "Annex E, Table E.2",
+    "unit": "dimensionless",
+    "whole_building": {
+      "residential": 0.0,
+      "offices": 0.2,
+      "educational": 0.2,
+      "hospitals": 0.0,
+      "industrial": 0.0,
+      "hotels_and_restaurants": 0.0,
+      "retail": 0.0
+    },
+    "room_by_building_type": {
+      "residential": {
+        "living_room": 0.3,
+        "bedroom": 0.4,
+        "children_or_retired_person_room": 0.3,
+        "dining_room": 0.7,
+        "kitchen": 0.6,
+        "bathroom": 0.8,
+        "toilet": 0.9,
+        "entrance_hall": 0.8,
+        "corridor_or_stairs": 0.7,
+        "storage_room": 0.9,
+        "cellar": 0.95,
+        "laundry_room": 0.98,
+        "pantry": 0.98,
+        "work_room": 0.6,
+        "home_workshop": 0.8,
+        "garage": 0.95
+      },
+      "offices": {
+        "single_office_1_person": 0.4,
+        "single_office_2_to_6_people": 0.3,
+        "open_plan_over_6_detection_per_30m2": 0.0,
+        "open_plan_over_6_detection_per_10m2": 0.2,
+        "corridor_dimmed": 0.4,
+        "entrance_hall": 0.0,
+        "showroom_exhibition": 0.6,
+        "bathroom": 0.9,
+        "toilets": 0.5,
+        "storage_cloakroom": 0.9,
+        "technical_room": 0.98,
+        "copy_server_room": 0.5,
+        "conference_room": 0.5,
+        "archive": 0.98
+      },
+      "educational": {
+        "classroom": 0.25,
+        "group_activity_room": 0.3,
+        "corridor_dimmed": 0.6,
+        "common_room": 0.5,
+        "lecture_hall": 0.4,
+        "staff_room": 0.4,
+        "gym_sports_hall": 0.3,
+        "canteen": 0.2,
+        "teachers_room": 0.4,
+        "copy_storage_room": 0.4,
+        "kitchen": 0.2,
+        "library": 0.4
+      },
+      "hospitals": {
+        "ward_patient_room": 0.0,
+        "examination_treatment_room": 0.4,
+        "operating_preparation_room": 0.4,
+        "recovery_ward": 0.0,
+        "operating_theatre": 0.0,
+        "corridors": 0.0,
+        "passage_dimmed": 0.7,
+        "waiting_area": 0.0,
+        "entrance_hall": 0.0,
+        "day_room": 0.2,
+        "laboratory": 0.2
+      },
+      "industrial": {
+        "assembly_hall": 0.0,
+        "small_assembly_room": 0.2,
+        "storage_area": 0.4,
+        "open_storage_area": 0.2,
+        "paint_room": 0.2
+      },
+      "hotels_and_restaurants": {
+        "entrance_hall_lobby": 0.0,
+        "corridor_dimmed": 0.4,
+        "hotel_room": 0.6,
+        "dining_room_cafeteria": 0.0,
+        "kitchen": 0.0,
+        "conference_room": 0.4,
+        "kitchen_storage": 0.5
+      },
+      "retail": {
+        "sales_area": 0.0,
+        "storage_room": 0.2,
+        "cold_storage_room": 0.6
+      },
+      "other": {
+        "waiting_area": 0.0,
+        "stairs_dimmed": 0.2,
+        "theatre_stage_auditorium": 0.0,
+        "congress_exhibition_hall": 0.5,
+        "museum_exhibition_hall": 0.0,
+        "library_reading_area": 0.0,
+        "library_archive": 0.9,
+        "sports_hall": 0.3,
+        "office_parking_private": 0.95,
+        "parking_public": 0.8
+      }
+    },
+    "cross_check_against_informative_B6": "exact_match_in_supplied_standard"
+  }
+}

@@ -1,0 +1,63 @@
+namespace IVANCALC.Eaw.Grasshopper.Runtime;
+
+/// <summary>Stable Zone Manager action-key vocabulary. Historical wire values are retained for existing callers and test fixtures.</summary>
+internal static class EquipmentActionKeys
+{
+    internal const string GeneratorPlantOverview = "R7CPlant";
+    internal const string GeneratorAdmission = "R7CAdmission";
+    internal const string GeneratorFamilyPrefix = "R7D";
+    internal const string StorageFamilyPrefix = "R7E";
+    internal const string EmitterCircuitFamilyPrefix = "R7F2";
+    internal const string HistoricalPhysicalFamilyPrefix = "R7";
+    internal const string GeneratorRowPrefix = "R7DGen:";
+    internal const string GeneratorTogglePrefix = "R7DUnitToggle:";
+    internal const string StorageRowPrefix = "R7ESto:";
+    internal const string StorageTogglePrefix = "R7EUnitToggle:";
+    internal const string StorageOverview = "R7EStorage";
+    internal const string GeneratorPlantPrefix = "R7DPlant:";
+    internal const string GeneratorPlantAdvancedPrefix = "R7DPlant:Advanced";
+    internal const string StoragePlantPrefix = "R7EPlant:";
+    internal const string EmitterCircuitPrefix = "R7F2:";
+    internal const string BuildingEquipmentPrefix = "R7H2:";
+    internal const string EmitterRowPrefix = "R7F2:Terminal:";
+    internal const string CircuitRowPrefix = "R7F2:Circuit:";
+    internal const string EquipmentAdmission = "R7F3:Admission";
+    internal const string StorageAdmission = "R7EPlant:AdvancedAdmission";
+    internal const string EmitterCircuitAdmission = "R7F2:Admission";
+    internal const string AddEmitter = "R7F2:TerminalAdd";
+    internal const string AddCircuit = "R7F2:CircuitAdd";
+    internal const string BuildingPropertyLinkPrefix = "REF14E:";
+    internal const string BuildingEquipmentEditorPrefix = "REF14B:";
+    internal const string BuildingPropertyEditorPrefix = "REF14D2:";
+    internal const string ZoneServicePrefix = "REF14C:";
+    internal const string HeatingCurve = "REF14D:HeatingCurve";
+    internal const string HourlyZoneServicePrefix = "REF14C:Hourly";
+    internal const string HourlyHeatingCapacityPrefix = "REF14C:HourlyHeatingCapacity:";
+    internal const string HourlyCoolingCapacityPrefix = "REF14C:HourlyCoolingCapacity:";
+    internal const string HourlyTerminalFlowPrefix = "REF14C:HourlyTerminalFlow:";
+    internal const string CoolingTerminalTypePrefix = "REF14C:CoolingTerminalType:";
+    internal const string CapacityReceiptPrefix = "REF14C:CapacityReceipt:";
+    internal const string BuildingAhu = "REF14B:AHU";
+    internal const string AddStorage = "R7EPlant:Add";
+    internal const string BuildingGenerationInfo = "R7H2:BuildingGenerationInfo";
+    internal const string GenerationMigrationHold = "R7H2:MigrationHold";
+    internal const string NewGeneratorGroup = "R7H2:NewGroup";
+    internal const string GeneratorGroupPrefix = "R7H2:Plant:";
+    internal const string BuildingDistributionInfo = "R7H2:DistributionInfo";
+    internal const string BuildingAddCircuitPrefix = "R7H2:AddCircuit:";
+    internal const string BuildingCircuitReference = "R7H2:CircuitReference";
+    internal const string AddGenerator = "R7DPlant:Add";
+    internal const string GeneratorArrangement = "R7DPlant:Arrangement";
+    internal const string GeneratorStrategy = "R7DPlant:Strategy";
+    internal const string GeneratorPriority = "R7DPlant:Priority";
+    internal const string PrimaryGenerator = "R7DPlant:Primary";
+    internal const string GeneratorBivalence = "R7DPlant:AdvancedBivalence";
+    internal const string GeneratorCutout = "R7DPlant:AdvancedCutout";
+    internal const string GeneratorAdvancedSupply = "R7DPlant:AdvancedSupply";
+    internal const string GeneratorAdvancedMargin = "R7DPlant:AdvancedMargin";
+    internal const string EquipmentSectionPrefix = "REF17:";
+    internal const string ZoneEmitterPrefix = "REF18:";
+    internal const string PhysicalEnvironment = "R7H6StaticEnvironment";
+    internal const string PhysicalHydronics = "R7H6StaticHydronic";
+    internal const string PhysicalProfileSources = "R7H6ProfileSources";
+}

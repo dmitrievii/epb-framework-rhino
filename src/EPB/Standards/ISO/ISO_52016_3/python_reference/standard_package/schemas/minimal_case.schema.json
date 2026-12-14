@@ -1,0 +1,1054 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ISO 52016-3 v1.0 minimal runnable case schema",
+  "type": "object",
+  "required": [
+    "case_id",
+    "standard",
+    "calculation_mode",
+    "time_step_h",
+    "adaptive_element"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "standard": {
+      "const": "ISO 52016-3"
+    },
+    "standard_version": {
+      "type": "string"
+    },
+    "calculation_mode": {
+      "enum": [
+        "audit_inventory_only",
+        "core_equation_demo",
+        "core_equation_and_control_table_demo",
+        "control_table_demo",
+        "annex_c_lookup_demo",
+        "core_equation_control_and_annex_c_demo",
+        "reference_control_state_demo",
+        "time_history_control_demo",
+        "ventilated_cavity_table34_demo",
+        "performance_indicator_demo",
+        "input_tables_7_to_17_demo",
+        "state_dimension_table18_demo",
+        "day_rad_glare_daylight_mode_derivation_demo",
+        "time_aggregation_and_model_classification_demo",
+        "ventilated_cavity_state_setup_demo",
+        "detailed_model_convergence_check_demo"
+      ]
+    },
+    "time_step_h": {
+      "const": 1
+    },
+    "adaptive_element": {
+      "type": "object",
+      "required": [
+        "element_id",
+        "area_m2"
+      ],
+      "properties": {
+        "element_id": {
+          "type": "string"
+        },
+        "area_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "declared_model_type": {
+          "enum": [
+            "simplified",
+            "detailed",
+            "interface_only"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "core_equations": {
+      "type": "object"
+    },
+    "control_lookup": {
+      "type": "object"
+    },
+    "annex_c_lookup": {
+      "type": "object"
+    },
+    "reference_control_state": {
+      "type": "object",
+      "properties": {
+        "derive_tint_mode_from_temperature": {
+          "type": "object"
+        },
+        "derive_rad_mode_from_thresholds": {
+          "type": "object"
+        },
+        "derive_heat_flow_direction": {
+          "type": "object"
+        },
+        "state_selection": {
+          "type": "object",
+          "required": [
+            "element_family",
+            "space_category",
+            "control_mode",
+            "day_mode",
+            "hc_mode",
+            "tint_mode",
+            "rad_mode",
+            "glare_mode",
+            "daylight_mode"
+          ],
+          "properties": {
+            "element_family": {
+              "enum": [
+                "external_or_integrated_roller_or_chromogenic",
+                "external_or_integrated_venetian"
+              ]
+            },
+            "space_category": {
+              "enum": [
+                "residential",
+                "office"
+              ]
+            },
+            "control_mode": {
+              "enum": [
+                "manual",
+                "automated"
+              ]
+            },
+            "day_mode": {
+              "enum": [
+                "DA",
+                "NI"
+              ]
+            },
+            "hc_mode": {
+              "enum": [
+                "HE",
+                "NE",
+                "CO"
+              ]
+            },
+            "tint_mode": {
+              "enum": [
+                "TN",
+                "TH",
+                "TV"
+              ]
+            },
+            "rad_mode": {
+              "enum": [
+                "RL",
+                "RH"
+              ]
+            },
+            "glare_mode": {
+              "enum": [
+                "GN",
+                "GY"
+              ]
+            },
+            "daylight_mode": {
+              "enum": [
+                "LN",
+                "LL"
+              ]
+            },
+            "occupancy_mode": {
+              "enum": [
+                "OCC-AW",
+                "OCC-SLP",
+                "UNOCC"
+              ]
+            },
+            "previous_state_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 23
+            },
+            "apply_occupant_correction": {
+              "type": "boolean"
+            },
+            "use_derived_hc_mode": {
+              "type": "boolean"
+            },
+            "use_derived_occupancy_mode": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "derive_hc_mode_from_previous_day_needs": {
+          "type": "object"
+        },
+        "derive_hc_mode_from_previous_day_outdoor_temperature": {
+          "type": "object"
+        },
+        "derive_occ_mode_from_schedule": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "string"
+    },
+    "time_history_control": {
+      "type": "object",
+      "properties": {
+        "element_family": {
+          "enum": [
+            "external_or_integrated_roller_or_chromogenic",
+            "external_or_integrated_venetian"
+          ]
+        },
+        "space_category": {
+          "enum": [
+            "residential",
+            "office"
+          ]
+        },
+        "control_mode": {
+          "enum": [
+            "manual",
+            "automated"
+          ]
+        },
+        "initial_previous_state_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 23
+        },
+        "apply_occupant_correction": {
+          "type": "boolean"
+        },
+        "hourly_control_modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "day_mode",
+              "hc_mode",
+              "tint_mode",
+              "rad_mode",
+              "glare_mode",
+              "daylight_mode",
+              "occupancy_mode"
+            ],
+            "properties": {
+              "day_mode": {
+                "enum": [
+                  "DA",
+                  "NI"
+                ]
+              },
+              "hc_mode": {
+                "enum": [
+                  "HE",
+                  "NE",
+                  "CO"
+                ]
+              },
+              "tint_mode": {
+                "enum": [
+                  "TN",
+                  "TH",
+                  "TV"
+                ]
+              },
+              "rad_mode": {
+                "enum": [
+                  "RL",
+                  "RH"
+                ]
+              },
+              "glare_mode": {
+                "enum": [
+                  "GN",
+                  "GY"
+                ]
+              },
+              "daylight_mode": {
+                "enum": [
+                  "LN",
+                  "LL"
+                ]
+              },
+              "occupancy_mode": {
+                "enum": [
+                  "OCC-AW",
+                  "OCC-SLP",
+                  "UNOCC"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "element_family",
+        "space_category",
+        "control_mode",
+        "hourly_control_modes"
+      ],
+      "additionalProperties": false
+    },
+    "ventilated_cavity_control": {
+      "type": "object",
+      "properties": {
+        "day_mode": {
+          "enum": [
+            "DA",
+            "NI"
+          ]
+        },
+        "hc_mode": {
+          "enum": [
+            "HE",
+            "CO"
+          ]
+        },
+        "rad_mode": {
+          "enum": [
+            "RL",
+            "RH"
+          ]
+        },
+        "heat_flow_mode": {
+          "enum": [
+            "HFLIN",
+            "HFLOUT"
+          ]
+        },
+        "preferred_avf_mode": {
+          "enum": [
+            "AVF-IE",
+            "AVF-EI",
+            "AVF-II",
+            "AVF-EE"
+          ]
+        }
+      },
+      "required": [
+        "day_mode",
+        "hc_mode"
+      ],
+      "additionalProperties": false
+    },
+    "performance_indicators": {
+      "type": "object",
+      "properties": {
+        "energy_needs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "case_energy_need_kwh_m2a",
+              "reference_energy_need_kwh_m2a"
+            ],
+            "properties": {
+              "case_energy_need_kwh_m2a": {
+                "type": "number",
+                "minimum": 0
+              },
+              "reference_energy_need_kwh_m2a": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "temperature_exceedance": {
+          "type": "object",
+          "required": [
+            "case_operative_temperatures_c",
+            "reference_operative_temperatures_c",
+            "occupancy_flags"
+          ],
+          "properties": {
+            "case_operative_temperatures_c": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number"
+              }
+            },
+            "reference_operative_temperatures_c": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number"
+              }
+            },
+            "occupancy_flags": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "low_threshold_c": {
+              "type": "number"
+            },
+            "high_threshold_c": {
+              "type": "number"
+            },
+            "time_step_h": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "weighted_properties": {
+          "type": "object",
+          "properties": {
+            "u_value": {
+              "type": "object",
+              "required": [
+                "u_values_w_m2k",
+                "temperature_difference_weights_k"
+              ],
+              "properties": {
+                "u_values_w_m2k": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "temperature_difference_weights_k": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "g_value": {
+              "type": "object",
+              "required": [
+                "g_values_dimensionless",
+                "incident_irradiance_w_m2"
+              ],
+              "properties": {
+                "g_values_dimensionless": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "incident_irradiance_w_m2": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "tau_v": {
+              "type": "object",
+              "required": [
+                "tau_v_values_dimensionless",
+                "incident_illuminance_lx"
+              ],
+              "properties": {
+                "tau_v_values_dimensionless": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "incident_illuminance_lx": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "input_metadata_lookup": {
+      "type": "object",
+      "properties": {
+        "table_number": {
+          "type": "string"
+        },
+        "variable_id": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "ventilation_mode_identifier": {
+          "type": "string"
+        },
+        "ventilation_type_identifier": {
+          "type": "string"
+        },
+        "include_method_selection_template": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "state_dimension_table18": {
+      "type": "object",
+      "properties": {
+        "list_table18_dimensions": {
+          "type": "boolean"
+        },
+        "dimension_id": {
+          "enum": [
+            "primary",
+            "secondary_option_1",
+            "secondary_option_2",
+            "tertiary"
+          ]
+        },
+        "state_registry": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "primary_state_id"
+            ],
+            "properties": {
+              "primary_state_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "secondary_option_1_state_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "secondary_option_2_state_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "build_unique_state_id": {
+          "type": "object",
+          "required": [
+            "primary_state_id"
+          ],
+          "properties": {
+            "primary_state_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secondary_option_1_state_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secondary_option_2_state_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "annex_c_extension_lookup": {
+          "type": "object",
+          "required": [
+            "element_family",
+            "state_extension_number"
+          ],
+          "properties": {
+            "element_family": {
+              "enum": [
+                "external_or_integrated_roller_or_chromogenic",
+                "external_or_integrated_venetian"
+              ]
+            },
+            "state_extension_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            }
+          },
+          "additionalProperties": false
+        },
+        "annex_c_state_position_dimension_demo": {
+          "type": "object",
+          "required": [
+            "element_family",
+            "table_number",
+            "control_mode",
+            "state_number"
+          ],
+          "properties": {
+            "element_family": {
+              "enum": [
+                "external_or_integrated_roller_or_chromogenic",
+                "external_or_integrated_venetian"
+              ]
+            },
+            "table_number": {
+              "enum": [
+                "Table C.2",
+                "Table C.3",
+                "Table C.4",
+                "Table C.5"
+              ]
+            },
+            "control_mode": {
+              "enum": [
+                "manual",
+                "automated"
+              ]
+            },
+            "state_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 23
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "mode_derivation": {
+      "type": "object",
+      "properties": {
+        "day_mode_from_solar_height": {
+          "type": "object",
+          "required": [
+            "solar_height_deg"
+          ],
+          "properties": {
+            "solar_height_deg": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "day_mode_from_sunrise_sunset": {
+          "type": "object",
+          "required": [
+            "hour_of_day_h",
+            "sunrise_hour_h",
+            "sunset_hour_h"
+          ],
+          "properties": {
+            "hour_of_day_h": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 24
+            },
+            "sunrise_hour_h": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 24
+            },
+            "sunset_hour_h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 24
+            }
+          },
+          "additionalProperties": false
+        },
+        "day_mode_from_fixed_hours": {
+          "type": "object",
+          "required": [
+            "hour_of_day_h",
+            "daytime_start_hour_h",
+            "daytime_end_hour_h"
+          ],
+          "properties": {
+            "hour_of_day_h": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 24
+            },
+            "daytime_start_hour_h": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 24
+            },
+            "daytime_end_hour_h": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 24
+            }
+          },
+          "additionalProperties": false
+        },
+        "day_mode_from_irradiance_threshold": {
+          "type": "object",
+          "required": [
+            "external_irradiance_w_m2"
+          ],
+          "properties": {
+            "external_irradiance_w_m2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "daylight_indicator_threshold_w_m2": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "rad_mode_from_annex_c_illuminance": {
+          "type": "object",
+          "required": [
+            "scenario_id",
+            "hc_mode",
+            "tint_mode",
+            "external_illuminance_lx"
+          ],
+          "properties": {
+            "scenario_id": {
+              "type": "string"
+            },
+            "hc_mode": {
+              "enum": [
+                "HE",
+                "NE",
+                "CO"
+              ]
+            },
+            "tint_mode": {
+              "enum": [
+                "TN",
+                "TH",
+                "TV"
+              ]
+            },
+            "external_illuminance_lx": {
+              "type": "number",
+              "minimum": 0
+            },
+            "previous_rad_mode": {
+              "enum": [
+                "RL",
+                "RH"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "rad_mode_from_annex_c_irradiance": {
+          "type": "object",
+          "required": [
+            "scenario_id",
+            "hc_mode",
+            "tint_mode",
+            "solar_irradiance_w_m2"
+          ],
+          "properties": {
+            "scenario_id": {
+              "type": "string"
+            },
+            "hc_mode": {
+              "enum": [
+                "HE",
+                "NE",
+                "CO"
+              ]
+            },
+            "tint_mode": {
+              "enum": [
+                "TN",
+                "TH",
+                "TV"
+              ]
+            },
+            "solar_irradiance_w_m2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "global_luminous_efficacy_lm_w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "previous_rad_mode": {
+              "enum": [
+                "RL",
+                "RH"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "glare_mode_from_external_illuminance": {
+          "type": "object",
+          "required": [
+            "external_illuminance_lx"
+          ],
+          "properties": {
+            "external_illuminance_lx": {
+              "type": "number",
+              "minimum": 0
+            },
+            "glare_probability_limit": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "daylight_mode_from_internal_desk_illuminance": {
+          "type": "object",
+          "required": [
+            "external_illuminance_lx",
+            "daylight_transmittance_tau_v",
+            "height_above_1m_m",
+            "a_dayl_1_m",
+            "b_dayl_lx"
+          ],
+          "properties": {
+            "external_illuminance_lx": {
+              "type": "number",
+              "minimum": 0
+            },
+            "daylight_transmittance_tau_v": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "height_above_1m_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "a_dayl_1_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "b_dayl_lx": {
+              "type": "number",
+              "minimum": 0
+            },
+            "low_daylight_limit_lx": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "time_aggregation": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "timestamps_iso": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "aggregation_period": {
+          "type": "string",
+          "enum": [
+            "daily",
+            "monthly",
+            "annual"
+          ]
+        },
+        "aggregation_method": {
+          "type": "string",
+          "enum": [
+            "total",
+            "mean"
+          ]
+        },
+        "time_step_h": {
+          "type": "number"
+        },
+        "allow_negative_values": {
+          "type": "boolean"
+        },
+        "require_complete_hourly_sequence": {
+          "type": "boolean"
+        }
+      }
+    },
+    "model_classification": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "thermal_solar_daylight_properties_precalculated_by_state": {
+          "type": "boolean"
+        },
+        "properties_independent_of_environmental_conditions": {
+          "type": "boolean"
+        },
+        "thermal_mass_negligible": {
+          "type": "boolean"
+        },
+        "secondary_solar_transmission_approximated_as_direct": {
+          "type": "boolean"
+        },
+        "number_of_model_nodes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "properties_depend_on_environmental_conditions": {
+          "type": "boolean"
+        },
+        "has_more_than_two_layers_not_reducible_to_two_nodes": {
+          "type": "boolean"
+        },
+        "additional_layer_temperature_required": {
+          "type": "boolean"
+        },
+        "properties_depend_on_additional_layer_temperature": {
+          "type": "boolean"
+        },
+        "contains_significant_thermal_mass_layer": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ventilated_cavity_state_setup": {
+      "type": "object",
+      "properties": {
+        "expected_number_of_ventilation_states": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_state_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "state_number",
+              "description",
+              "ventilation_type_identifier",
+              "ventilation_mode_identifier"
+            ],
+            "properties": {
+              "state_number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ventilation_type_identifier": {
+                "enum": [
+                  "AVF_NAT",
+                  "AVF_HYB",
+                  "AVF_MECH"
+                ]
+              },
+              "ventilation_mode_identifier": {
+                "enum": [
+                  "AVF_BUF",
+                  "AVF_IE",
+                  "AVF_EI",
+                  "AVF_II",
+                  "AVF_EE",
+                  "AVF-BUF",
+                  "AVF-IE",
+                  "AVF-EI",
+                  "AVF-II",
+                  "AVF-EE"
+                ]
+              },
+              "mechanical_air_flow_rate_m3_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inner_opening_area_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "outer_opening_area_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "natural_opening_description": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "additionalProperties": false
+    },
+    "detailed_model_convergence_check": {
+      "type": "object",
+      "required": [
+        "previous_property_values_by_id_same_unit",
+        "current_property_values_by_id_same_unit"
+      ],
+      "properties": {
+        "previous_property_values_by_id_same_unit": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "current_property_values_by_id_same_unit": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "convergence_tolerance_same_unit": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

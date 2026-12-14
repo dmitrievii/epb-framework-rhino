@@ -1,0 +1,26 @@
+clause_id,standard,clause,annex,page_start,page_end,title,normative_status,contains_equations,contains_tables,contains_validation_example,implementation_relevance,comments
+EN15316-4-3-CL-1,BS EN 15316-4-3:2017,1,none,9,9,Scope,normative,no,no,no,high,Defines the covered solar thermal and photovoltaic calculation modules.
+EN15316-4-3-CL-2,BS EN 15316-4-3:2017,2,none,9,11,Normative references,normative,no,no,no,high,Cross-standard dependencies must remain explicit.
+EN15316-4-3-CL-3,BS EN 15316-4-3:2017,3,none,11,12,Terms and definitions,normative,no,no,no,medium,Terminology only; no runtime equation in v0.1.
+EN15316-4-3-CL-4,BS EN 15316-4-3:2017,4,none,13,18,"Symbols, subscripts and abbreviations",normative,no,yes,no,high,Data-dictionary source for later API mapping.
+EN15316-4-3-CL-5,BS EN 15316-4-3:2017,5,none,18,19,Description of methods,normative,no,no,no,high,Method selection and boundaries.
+EN15316-4-3-CL-6.1.1,BS EN 15316-4-3:2017,6.1.1,none,19,24,Method 1 — solar thermal using system test data,normative,yes,yes,no,high,Annual/monthly solar thermal method.
+EN15316-4-3-CL-6.1.2,BS EN 15316-4-3:2017,6.1.2,none,24,36,Method 2 — solar thermal monthly using component specifications,normative,yes,yes,no,high,Monthly component-based method.
+EN15316-4-3-CL-6.1.3,BS EN 15316-4-3:2017,6.1.3,none,36,42,Method 3 — solar thermal hourly using component specifications,normative,yes,yes,no,high,"v0.6 source-default four-pass hourly iteration is implemented with explicit M3-7/M8-7 storage callback, Nsol;it=3 final-call semantics, threshold zeroing, final request cap, and final Formulae (59)-(61)."
+EN15316-4-3-CL-6.2.2,BS EN 15316-4-3:2017,6.2.2,none,42,45,Method 4 — photovoltaic yearly method,normative,yes,yes,no,high,Annual PV method.
+EN15316-4-3-CL-6.2.3,BS EN 15316-4-3:2017,6.2.3,none,45,48,Method 5 — photovoltaic monthly method,normative,yes,yes,no,high,Monthly PV method.
+EN15316-4-3-CL-6.2.4,BS EN 15316-4-3:2017,6.2.4,none,48,52,Method 6 — photovoltaic hourly method,normative,yes,yes,no,high,Hourly PV method and external solar-module dependency.
+EN15316-4-3-CL-7,BS EN 15316-4-3:2017,7,none,53,53,Quality control,normative,no,no,no,high,Clause 7 report/evidence contracts are implemented. v0.8 resolves the supplied CEN/TR worked examples as validation references for Methods 2/3; lack of source tolerance/results produces review-required rather than normative PASS status.
+EN15316-4-3-CL-8,BS EN 15316-4-3:2017,8,none,54,54,Compliance check,normative,no,no,no,high,"Source-bounded Method 1-6 compliance-check evidence procedures are implemented. Method 6 annual orientation-to-horizontal irradiation comparison is executable, but the qualitative same-range/order wording has no invented numerical threshold. Not a legal certification statement."
+EN15316-4-3-ANN-A,BS EN 15316-4-3:2017,A,A,55,68,Template for specification of application data,normative,yes,yes,no,high,Normative template; many values require national/application choices.
+EN15316-4-3-ANN-B,BS EN 15316-4-3:2017,B,B,69,82,Informative default choices and values,informative,yes,yes,no,high,Informative defaults are not silently adopted as national values.
+EN15316-4-3-ANN-C,BS EN 15316-4-3:2017,C,C,83,85,Solar irradiation on photovoltaic modules,informative,no,yes,no,medium,Informative PV reference data.
+EN15316-4-3-ANN-D,BS EN 15316-4-3:2017,D,D,86,87,Method selection guidance,informative,no,no,no,high,Documents applicability of methods 1–6.
+EN15316-4-3-ANN-E,BS EN 15316-4-3:2017,E,E,88,90,Standards linked to solar systems and components,informative,no,yes,no,medium,Cross-standard map.
+EN15316-4-3-ANN-F,BS EN 15316-4-3:2017,F,F,91,99,EU regulation-related informative calculation/reference data,informative,yes,yes,no,medium,Reference/compliance support; not classified as a worked validation example in v0.1.
+EN15316-4-3-ANN-ZA,BS EN 15316-4-3:2017,ZA,ZA,100,100,Relationship to EU 811/2013,informative,no,yes,no,low,Regulatory correspondence only.
+EN15316-4-3-ANN-ZB,BS EN 15316-4-3:2017,ZB,ZB,101,101,Relationship to EU 812/2013,informative,no,yes,no,low,Regulatory correspondence only.
+EN15316-4-3-ANN-ZC,BS EN 15316-4-3:2017,ZC,ZC,102,102,Relationship to EU 814/2013,informative,no,yes,no,low,Regulatory correspondence only.
+CEN-TR15316-6-6-CL-8,CEN/TR 15316-6-6:2017,8,none,22,29,Worked out examples,informative,yes,yes,yes,high,v0.8 companion validation source; Method 2 Tables 7/8 and Method 3 Table 9 are registered in companion_tr_reference_inventory.csv.
+CEN-TR15316-6-6-CL-11,CEN/TR 15316-6-6:2017,11,none,33,33,Information on the accompanying spreadsheet,informative,no,yes,no,high,Lists three .xlsm files; these remain an explicit external dependency.
+CEN-TR15316-6-6-CL-12,CEN/TR 15316-6-6:2017,12,none,33,33,Results of the validation tests,informative,no,no,no,high,Source explicitly states no validation-test results are available; no tolerance/pass criterion is invented.

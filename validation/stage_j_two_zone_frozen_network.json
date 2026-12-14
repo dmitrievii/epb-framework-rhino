@@ -1,0 +1,136 @@
+{
+  "AhuId": "AHU-J-01",
+  "EquipmentSource": "MODEL:PARAMETRIC_TWO_ZONE",
+  "Nodes": [
+    {
+      "Id": "O",
+      "Kind": "OutsideReference"
+    },
+    {
+      "Id": "MIX",
+      "Kind": "Duct"
+    },
+    {
+      "Id": "SUP",
+      "Kind": "Duct"
+    },
+    {
+      "Id": "Z1N",
+      "Kind": "Zone",
+      "ZoneId": "Z1"
+    },
+    {
+      "Id": "Z2N",
+      "Kind": "Zone",
+      "ZoneId": "Z2"
+    },
+    {
+      "Id": "RET",
+      "Kind": "Duct"
+    },
+    {
+      "Id": "EXH",
+      "Kind": "Duct"
+    }
+  ],
+  "Ducts": [
+    {
+      "Id": "OA",
+      "From": "O",
+      "To": "MIX",
+      "Kind": "OutsideIntake",
+      "ResistancePaPerM3sSquared": 4000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "REC",
+      "From": "RET",
+      "To": "MIX",
+      "Kind": "Recirculation",
+      "ResistancePaPerM3sSquared": 2500,
+      "DesignOpening": 0.7,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "VAV1",
+      "From": "SUP",
+      "To": "Z1N",
+      "Kind": "TerminalVav",
+      "ResistancePaPerM3sSquared": 6000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "VAV2",
+      "From": "SUP",
+      "To": "Z2N",
+      "Kind": "TerminalVav",
+      "ResistancePaPerM3sSquared": 8000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "RETURN1",
+      "From": "Z1N",
+      "To": "RET",
+      "Kind": "Return",
+      "ResistancePaPerM3sSquared": 5000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "RETURN2",
+      "From": "Z2N",
+      "To": "RET",
+      "Kind": "Return",
+      "ResistancePaPerM3sSquared": 5000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "EXHAUST",
+      "From": "EXH",
+      "To": "O",
+      "Kind": "Exhaust",
+      "ResistancePaPerM3sSquared": 3000,
+      "DesignOpening": 1,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    }
+  ],
+  "Fans": [
+    {
+      "Id": "SUPF",
+      "From": "MIX",
+      "To": "SUP",
+      "Mode": "FanCurve",
+      "PressureAtFullSpeedPa": 500,
+      "QuadraticFanCoefficientPaPerM3sSquared": 800,
+      "InternalResistancePaPerM3sSquared": 800,
+      "TotalEfficiency": 0.7,
+      "MinSpeedFraction": 0.2,
+      "MaxSpeedFraction": 1,
+      "MaxFlowM3H": 1400,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    },
+    {
+      "Id": "EXF",
+      "From": "RET",
+      "To": "EXH",
+      "Mode": "FanCurve",
+      "PressureAtFullSpeedPa": 300,
+      "QuadraticFanCoefficientPaPerM3sSquared": 800,
+      "InternalResistancePaPerM3sSquared": 800,
+      "TotalEfficiency": 0.65,
+      "MinSpeedFraction": 0.2,
+      "MaxSpeedFraction": 1,
+      "MaxFlowM3H": 1400,
+      "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+    }
+  ],
+  "OutsideIntakeDuctId": "OA",
+  "RecirculationDuctId": "REC",
+  "SupplyFanId": "SUPF",
+  "ExtractFanId": "EXF",
+  "Evidence": "MODEL:PARAMETRIC_TWO_ZONE"
+}

@@ -1,0 +1,1078 @@
+{
+  "annualExit": {
+    "annual_ram": 0,
+    "annual_disk": 0
+  },
+  "annual": {
+    "annual_ram": {
+      "Status": "PASS",
+      "FrostAudit": {
+        "DepositedKg": 8.118773029884917,
+        "MeltwaterKg": 4.26375915502963,
+        "FinalIceKg": 3.8550138748552847,
+        "DefrostElectricKwh": 0.39766034526551536,
+        "DefrostCarrierKwh": 0.3976603452655152,
+        "FrostEvents": 33,
+        "DefrostEvents": 41,
+        "PartialEvents": 28,
+        "DegradedEvents": 57116,
+        "MinimumDegradedEfficiency": 0.8605823040548797,
+        "MaxIceMassResidualKg": 0,
+        "MaxIceEnergyResidualKwh": 0,
+        "MaxAhuVaporResidualKg": 1.2449805630865285e-09,
+        "MaxAhuEnergyResidualKwh": 1.2663093455766994e-09,
+        "MaxIceSaturationError": 0
+      },
+      "PredictiveAudit": {
+        "CondensationKg": 0.08766281753646926,
+        "EvaporationKg": 0.09766281753646927,
+        "FinalFilmKg": {
+          "Z1/WIN-0": 0,
+          "Z1/EXT-Z1": 0
+        },
+        "MaxFilmErrorKg": 0,
+        "MaxLawErrorKg": 8.634591888712073e-09,
+        "MaxHeatErrorW": 1.7763568394002505e-15,
+        "MaxHumidityResidualKg": 8.881784197001252e-16
+      },
+      "ColdPreheat": true,
+      "PreheatKwh": 0,
+      "PreheatCarrierKwh": 0,
+      "MaximumFullAhuEnthalpyResidualKwh": 1.2663093455766994e-09,
+      "SurfaceProbe": false,
+      "TransitionAudit": null,
+      "IsolatedFrost": false,
+      "SubzeroFrost": true,
+      "DryShoulder": false,
+      "AutumnBypass": false,
+      "ReturnToWinter": true,
+      "BypassHours": 0,
+      "AutomaticFrostBypassHours": 11,
+      "ReplayHoursVerified": 744,
+      "ReportingHeating": 185689.42148486435,
+      "ReportingCooling": 21740.65084291034,
+      "ReportingCarrier": 92904.22434880324,
+      "Regimes": [
+        {
+          "Regime": 0,
+          "Hours": 4368,
+          "Heating": 183624.92843115944,
+          "Cooling": 0,
+          "CoilHeating": 43.24764131864097,
+          "CoilCooling": 21394.179245803854,
+          "Water": 7133.747174062354,
+          "Condensate": 0,
+          "Carrier": 60611.81381099213
+        },
+        {
+          "Regime": 1,
+          "Hours": 2232,
+          "Heating": 219.04529863693205,
+          "Cooling": 11036.852920223055,
+          "CoilHeating": 0,
+          "CoilCooling": 15538.21492792706,
+          "Water": 3645.266413120074,
+          "Condensate": 0,
+          "Carrier": 12732.192782780528
+        },
+        {
+          "Regime": 2,
+          "Hours": 2160,
+          "Heating": 1845.4477550676,
+          "Cooling": 10703.797922687309,
+          "CoilHeating": 0,
+          "CoilCooling": 43278.504947125686,
+          "Water": 0,
+          "Condensate": 36693.95587756566,
+          "Carrier": 19560.21775503073
+        }
+      ],
+      "Zones": 48,
+      "Nodes": 794,
+      "Walls": 82,
+      "Ahus": 24,
+      "Hours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Seasonal": true,
+      "Cooling": 21740.65084291034,
+      "CoilCooling": 85098.32488171385,
+      "Condensate": 36693.95587756566,
+      "RecoveryCondensate": 70.40462630872511,
+      "RecoveryCondensateKwh": 0.509922616371782,
+      "Terminals": 96,
+      "Seconds": 496.1599103,
+      "CpuSeconds": 592.83,
+      "AllocatedBytes": 176588631824,
+      "PeakWorkingSetBytes": 1937879040,
+      "ManagedAfterCollection": 1502196728,
+      "DiskBytes": 0,
+      "Carrier": 103614.51700627248,
+      "Heating": 216850.96454658214,
+      "Coil": 48.56245189522665,
+      "Water": 11994.102391554796,
+      "Charge": 3051.6587699146044,
+      "Discharge": 2641.5615475228087,
+      "ThermalResidual": 1.2588635911470192e-06,
+      "LedgerResidual": 4.3853809472693683e-14,
+      "ThermalSha256": "C18FC47397F27514D13C2566107EE6E103EF2F939F8DCC951C0FF0E697AED11B",
+      "PlantSha256": "A96560B9425A6952E97164F03506A3AEA0BE5EEE68C7F2C50ECB34FD21462157",
+      "LedgerSha256": "1B7EDD0842DF638172E87493899FCFE0F4B09BBCAE497A6169B55176913DB435",
+      "AhuSha256": "C4D4FDAE21A6BF57CA22A67B554D7C08C96FBFB580FB9B47E94D9BC442DEE456",
+      "WaterSha256": "64F65C56CB0F498E016A08E552BA02CDFAABBCA22414C931E4B62DDDF6A77862",
+      "Phases": null
+    },
+    "annual_disk": {
+      "Status": "PASS",
+      "FrostAudit": {
+        "DepositedKg": 8.118773029884917,
+        "MeltwaterKg": 4.26375915502963,
+        "FinalIceKg": 3.8550138748552847,
+        "DefrostElectricKwh": 0.39766034526551536,
+        "DefrostCarrierKwh": 0.3976603452655152,
+        "FrostEvents": 33,
+        "DefrostEvents": 41,
+        "PartialEvents": 28,
+        "DegradedEvents": 57116,
+        "MinimumDegradedEfficiency": 0.8605823040548797,
+        "MaxIceMassResidualKg": 0,
+        "MaxIceEnergyResidualKwh": 0,
+        "MaxAhuVaporResidualKg": 1.2449805630865285e-09,
+        "MaxAhuEnergyResidualKwh": 1.2663093455766994e-09,
+        "MaxIceSaturationError": 0
+      },
+      "PredictiveAudit": {
+        "CondensationKg": 0.08766281753646926,
+        "EvaporationKg": 0.09766281753646927,
+        "FinalFilmKg": {
+          "Z1/WIN-0": 0,
+          "Z1/EXT-Z1": 0
+        },
+        "MaxFilmErrorKg": 0,
+        "MaxLawErrorKg": 8.634591888712073e-09,
+        "MaxHeatErrorW": 1.7763568394002505e-15,
+        "MaxHumidityResidualKg": 8.881784197001252e-16
+      },
+      "ColdPreheat": true,
+      "PreheatKwh": 0,
+      "PreheatCarrierKwh": 0,
+      "MaximumFullAhuEnthalpyResidualKwh": 1.2663093455766994e-09,
+      "SurfaceProbe": false,
+      "TransitionAudit": null,
+      "IsolatedFrost": false,
+      "SubzeroFrost": true,
+      "DryShoulder": false,
+      "AutumnBypass": false,
+      "ReturnToWinter": true,
+      "BypassHours": 0,
+      "AutomaticFrostBypassHours": 11,
+      "ReplayHoursVerified": 744,
+      "ReportingHeating": 185689.42148486435,
+      "ReportingCooling": 21740.65084291034,
+      "ReportingCarrier": 92904.22434880324,
+      "Regimes": [
+        {
+          "Regime": 0,
+          "Hours": 4368,
+          "Heating": 183624.92843115944,
+          "Cooling": 0,
+          "CoilHeating": 43.24764131864097,
+          "CoilCooling": 21394.179245803854,
+          "Water": 7133.747174062354,
+          "Condensate": 0,
+          "Carrier": 60611.81381099213
+        },
+        {
+          "Regime": 1,
+          "Hours": 2232,
+          "Heating": 219.04529863693205,
+          "Cooling": 11036.852920223055,
+          "CoilHeating": 0,
+          "CoilCooling": 15538.21492792706,
+          "Water": 3645.266413120074,
+          "Condensate": 0,
+          "Carrier": 12732.192782780528
+        },
+        {
+          "Regime": 2,
+          "Hours": 2160,
+          "Heating": 1845.4477550676,
+          "Cooling": 10703.797922687309,
+          "CoilHeating": 0,
+          "CoilCooling": 43278.504947125686,
+          "Water": 0,
+          "Condensate": 36693.95587756566,
+          "Carrier": 19560.21775503073
+        }
+      ],
+      "Zones": 48,
+      "Nodes": 794,
+      "Walls": 82,
+      "Ahus": 24,
+      "Hours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Seasonal": true,
+      "Cooling": 21740.65084291034,
+      "CoilCooling": 85098.32488171385,
+      "Condensate": 36693.95587756566,
+      "RecoveryCondensate": 70.40462630872511,
+      "RecoveryCondensateKwh": 0.509922616371782,
+      "Terminals": 96,
+      "Seconds": 568.0305787,
+      "CpuSeconds": 666.3600001,
+      "AllocatedBytes": 205704168584,
+      "PeakWorkingSetBytes": 514236416,
+      "ManagedAfterCollection": 134472552,
+      "DiskBytes": 2807838841,
+      "Carrier": 103614.51700627248,
+      "Heating": 216850.96454658214,
+      "Coil": 48.56245189522665,
+      "Water": 11994.102391554796,
+      "Charge": 3051.6587699146044,
+      "Discharge": 2641.5615475228087,
+      "ThermalResidual": 1.2588635911470192e-06,
+      "LedgerResidual": 4.3853809472693683e-14,
+      "ThermalSha256": "C18FC47397F27514D13C2566107EE6E103EF2F939F8DCC951C0FF0E697AED11B",
+      "PlantSha256": "A96560B9425A6952E97164F03506A3AEA0BE5EEE68C7F2C50ECB34FD21462157",
+      "LedgerSha256": "1B7EDD0842DF638172E87493899FCFE0F4B09BBCAE497A6169B55176913DB435",
+      "AhuSha256": "C4D4FDAE21A6BF57CA22A67B554D7C08C96FBFB580FB9B47E94D9BC442DEE456",
+      "WaterSha256": "64F65C56CB0F498E016A08E552BA02CDFAABBCA22414C931E4B62DDDF6A77862",
+      "Phases": null
+    }
+  },
+  "annualPairParity": true,
+  "integrated": {
+    "final_week": {
+      "Status": "PASS",
+      "FrostAudit": {
+        "DepositedKg": 8.090780257540716,
+        "MeltwaterKg": 4.235723630360828,
+        "FinalIceKg": 3.8550566271798883,
+        "DefrostElectricKwh": 0.39477889615571643,
+        "DefrostCarrierKwh": 0.3947788961557163,
+        "FrostEvents": 31,
+        "DefrostEvents": 41,
+        "PartialEvents": 28,
+        "DegradedEvents": 954,
+        "MinimumDegradedEfficiency": 0.8783079245376293,
+        "MaxIceMassResidualKg": 0,
+        "MaxIceEnergyResidualKwh": 0,
+        "MaxAhuVaporResidualKg": 1.2449805630865285e-09,
+        "MaxAhuEnergyResidualKwh": 1.266433870966699e-09,
+        "MaxIceSaturationError": 0
+      },
+      "PredictiveAudit": {
+        "CondensationKg": 0.08559277021976815,
+        "EvaporationKg": 0.09559277021976814,
+        "FinalFilmKg": {
+          "Z1/WIN-0": 0,
+          "Z1/EXT-Z1": 0
+        },
+        "MaxFilmErrorKg": 0,
+        "MaxLawErrorKg": 9.437522166533263e-09,
+        "MaxHeatErrorW": 1.7763568394002505e-15,
+        "MaxHumidityResidualKg": 6.661338147750939e-16
+      },
+      "ColdPreheat": true,
+      "PreheatKwh": 0,
+      "PreheatCarrierKwh": 0,
+      "MaximumFullAhuEnthalpyResidualKwh": 1.266433870966699e-09,
+      "SurfaceProbe": false,
+      "TransitionAudit": null,
+      "IsolatedFrost": false,
+      "SubzeroFrost": true,
+      "DryShoulder": false,
+      "AutumnBypass": false,
+      "ReturnToWinter": true,
+      "BypassHours": 0,
+      "AutomaticFrostBypassHours": 11,
+      "ReplayHoursVerified": 0,
+      "ReportingHeating": 2989.101879741813,
+      "ReportingCooling": 138.3239077851272,
+      "ReportingCarrier": 1540.6739166275472,
+      "Regimes": [
+        {
+          "Regime": 0,
+          "Hours": 84,
+          "Heating": 2733.6778858479915,
+          "Cooling": 0,
+          "CoilHeating": 7.397250277833012,
+          "CoilCooling": 393.7679214836962,
+          "Water": 137.18744565505028,
+          "Condensate": 0,
+          "Carrier": 965.9859811449778
+        },
+        {
+          "Regime": 1,
+          "Hours": 42,
+          "Heating": 215.37315791232035,
+          "Cooling": 1.791505806299556,
+          "CoilHeating": 0,
+          "CoilCooling": 279.93073982397226,
+          "Water": 68.59372282752523,
+          "Condensate": 0,
+          "Carrier": 218.8509936026613
+        },
+        {
+          "Regime": 2,
+          "Hours": 42,
+          "Heating": 40.05083598150158,
+          "Cooling": 136.53240197882764,
+          "CoilHeating": 0,
+          "CoilCooling": 836.4962631946332,
+          "Water": 0,
+          "Condensate": 705.9502925816755,
+          "Carrier": 355.83694187990795
+        }
+      ],
+      "Zones": 48,
+      "Nodes": 794,
+      "Walls": 82,
+      "Ahus": 24,
+      "Hours": 168,
+      "ReportingHours": 168,
+      "InitializationHours": 0,
+      "Seasonal": true,
+      "Cooling": 138.3239077851272,
+      "CoilCooling": 1510.1949245023015,
+      "Condensate": 705.9502925816755,
+      "RecoveryCondensate": 70.4045306973114,
+      "RecoveryCondensateKwh": 0.5099220898821861,
+      "Terminals": 96,
+      "Seconds": 11.9178511,
+      "CpuSeconds": 15.46,
+      "AllocatedBytes": 3539911992,
+      "PeakWorkingSetBytes": 471355392,
+      "ManagedAfterCollection": 107744712,
+      "DiskBytes": 0,
+      "Carrier": 1540.6739166275472,
+      "Heating": 2989.101879741813,
+      "Coil": 7.397250277833012,
+      "Water": 205.7811684825753,
+      "Charge": 60.6583930119719,
+      "Discharge": 42.56759371668765,
+      "ThermalResidual": 1.0987345717694552e-06,
+      "LedgerResidual": 2.4980018054066022e-14,
+      "ThermalSha256": "85A2B5E1452C3A1E8EC83BD58795F067BE772DA0C4E0B930320FA6EBE67CC34D",
+      "PlantSha256": "25A64204614B2A23EB5B9EFF6F682669EDCE890AB156B3A3D5DCEA06A8CB823E",
+      "LedgerSha256": "5CC6A56C58A2BE3FD410D8BC9DCB02BD0C1A25621289140D3A0A36C9C8D12CE8",
+      "AhuSha256": "AA11FA8CA08E33CF75EB885A80348A34BE3567D4C9C013C9C356ACD4DB126588",
+      "WaterSha256": "456972E67D6ED2AE0B7483A3ABC6BDDF2832736EB76C6AC9A5B3374CD3B1BA4B",
+      "Phases": null
+    },
+    "multi_freeze_frost_only": {
+      "Status": "PASS",
+      "FrostAudit": {
+        "DepositedKg": 42.099741170152896,
+        "MeltwaterKg": 42.025170427404674,
+        "FinalIceKg": 0.0745707427481795,
+        "DefrostElectricKwh": 3.9543164187889905,
+        "DefrostCarrierKwh": 3.9543164187890283,
+        "FrostEvents": 144,
+        "DefrostEvents": 420,
+        "PartialEvents": 366,
+        "DegradedEvents": 240,
+        "MinimumDegradedEfficiency": 0.9751208120617925,
+        "MaxIceMassResidualKg": 0,
+        "MaxIceEnergyResidualKwh": 0,
+        "MaxAhuVaporResidualKg": 1.2449805630865285e-09,
+        "MaxAhuEnergyResidualKwh": 1.2664193825562275e-09,
+        "MaxIceSaturationError": 0
+      },
+      "PredictiveAudit": null,
+      "ColdPreheat": true,
+      "PreheatKwh": 53.97647705113618,
+      "PreheatCarrierKwh": 53.97647705113618,
+      "MaximumFullAhuEnthalpyResidualKwh": 1.2664193825562275e-09,
+      "SurfaceProbe": false,
+      "TransitionAudit": null,
+      "IsolatedFrost": false,
+      "SubzeroFrost": true,
+      "DryShoulder": false,
+      "AutumnBypass": false,
+      "ReturnToWinter": true,
+      "BypassHours": 0,
+      "AutomaticFrostBypassHours": 20,
+      "ReplayHoursVerified": 0,
+      "ReportingHeating": 3769.5203536446506,
+      "ReportingCooling": 131.20482688944048,
+      "ReportingCarrier": 1805.7326194038033,
+      "Regimes": [
+        {
+          "Regime": 0,
+          "Hours": 84,
+          "Heating": 3502.429617615302,
+          "Cooling": 0,
+          "CoilHeating": 22.965059500445058,
+          "CoilCooling": 426.00112106179785,
+          "Water": 137.18744565505028,
+          "Condensate": 0,
+          "Carrier": 1230.4754240858904
+        },
+        {
+          "Regime": 1,
+          "Hours": 42,
+          "Heating": 226.863918270654,
+          "Cooling": 0.21634168461262143,
+          "CoilHeating": 0,
+          "CoilCooling": 280.46120584185945,
+          "Water": 68.59372282752524,
+          "Condensate": 0,
+          "Carrier": 221.22218391399366
+        },
+        {
+          "Regime": 2,
+          "Hours": 42,
+          "Heating": 40.22681775869586,
+          "Cooling": 130.98848520482787,
+          "CoilHeating": 0,
+          "CoilCooling": 836.5024022077704,
+          "Water": 0,
+          "Condensate": 705.9502929922709,
+          "Carrier": 354.03501140391904
+        }
+      ],
+      "Zones": 48,
+      "Nodes": 794,
+      "Walls": 82,
+      "Ahus": 24,
+      "Hours": 168,
+      "ReportingHours": 168,
+      "InitializationHours": 0,
+      "Seasonal": true,
+      "Cooling": 131.20482688944048,
+      "CoilCooling": 1542.9647291114275,
+      "Condensate": 705.9502929922709,
+      "RecoveryCondensate": 57.15022592168414,
+      "RecoveryCondensateKwh": 0.4375078531965936,
+      "Terminals": 96,
+      "Seconds": 14.6354268,
+      "CpuSeconds": 16.41,
+      "AllocatedBytes": 3514480408,
+      "PeakWorkingSetBytes": 558346240,
+      "ManagedAfterCollection": 105977656,
+      "DiskBytes": 0,
+      "Carrier": 1805.7326194038033,
+      "Heating": 3769.5203536446506,
+      "Coil": 22.965059500445058,
+      "Water": 205.7811684825753,
+      "Charge": 59.347672946214026,
+      "Discharge": 41.353368917684556,
+      "ThermalResidual": 1.1206070666958112e-06,
+      "LedgerResidual": 4.3520742565306136e-14,
+      "ThermalSha256": "6C857B2A39F351C138F423338EFBF2C6346879551229398CD3E2E2817495EA73",
+      "PlantSha256": "64E2A0CBB25A91E67192144B34A2A2B5E80E173B082FA9A063BBC2003262186A",
+      "LedgerSha256": "D7966DA736915A9B490A49B531175D8471D3E037B20474E0B3F59D22BDE801B2",
+      "AhuSha256": "BF1A838A2A9E407A00F730B6D831F9E49B916A7C43F2D720410F5DD03AE76FBA",
+      "WaterSha256": "AF53CBFE42EC589280C796D2BE82BF88EB132B5AE32812A8A4CA7EBCC77CCB46",
+      "Phases": null
+    }
+  },
+  "reference": {
+    "final_week": {
+      "Status": "PASS",
+      "FrostAudit": {
+        "DepositedKg": 8.090780257540716,
+        "MeltwaterKg": 4.235723630360828,
+        "FinalIceKg": 3.8550566271798883,
+        "DefrostElectricKwh": 0.39477889615571643,
+        "DefrostCarrierKwh": 0.3947788961557163,
+        "FrostEvents": 31,
+        "DefrostEvents": 41,
+        "PartialEvents": 28,
+        "DegradedEvents": 954,
+        "MinimumDegradedEfficiency": 0.8783079245376293,
+        "MaxIceMassResidualKg": 0,
+        "MaxIceEnergyResidualKwh": 0,
+        "MaxAhuVaporResidualKg": 1.2449805630865285e-09,
+        "MaxAhuEnergyResidualKwh": 1.266433870966699e-09,
+        "MaxIceSaturationError": 0
+      },
+      "PredictiveAudit": {
+        "CondensationKg": 0.08559277021976815,
+        "EvaporationKg": 0.09559277021976814,
+        "FinalFilmKg": {
+          "Z1/WIN-0": 0,
+          "Z1/EXT-Z1": 0
+        },
+        "MaxFilmErrorKg": 0,
+        "MaxLawErrorKg": 9.437522166533263e-09,
+        "MaxHeatErrorW": 1.7763568394002505e-15,
+        "MaxHumidityResidualKg": 6.661338147750939e-16
+      },
+      "ColdPreheat": true,
+      "PreheatKwh": 0,
+      "PreheatCarrierKwh": 0,
+      "MaximumFullAhuEnthalpyResidualKwh": 1.266433870966699e-09,
+      "SurfaceProbe": false,
+      "TransitionAudit": null,
+      "IsolatedFrost": false,
+      "SubzeroFrost": true,
+      "DryShoulder": false,
+      "AutumnBypass": false,
+      "ReturnToWinter": true,
+      "BypassHours": 0,
+      "AutomaticFrostBypassHours": 11,
+      "ReplayHoursVerified": 0,
+      "ReportingHeating": 2989.101879741813,
+      "ReportingCooling": 138.3239077851272,
+      "ReportingCarrier": 1540.6739166275472,
+      "Regimes": [
+        {
+          "Regime": 0,
+          "Hours": 84,
+          "Heating": 2733.6778858479915,
+          "Cooling": 0,
+          "CoilHeating": 7.397250277833012,
+          "CoilCooling": 393.7679214836962,
+          "Water": 137.18744565505028,
+          "Condensate": 0,
+          "Carrier": 965.9859811449778
+        },
+        {
+          "Regime": 1,
+          "Hours": 42,
+          "Heating": 215.37315791232035,
+          "Cooling": 1.791505806299556,
+          "CoilHeating": 0,
+          "CoilCooling": 279.93073982397226,
+          "Water": 68.59372282752523,
+          "Condensate": 0,
+          "Carrier": 218.8509936026613
+        },
+        {
+          "Regime": 2,
+          "Hours": 42,
+          "Heating": 40.05083598150158,
+          "Cooling": 136.53240197882764,
+          "CoilHeating": 0,
+          "CoilCooling": 836.4962631946332,
+          "Water": 0,
+          "Condensate": 705.9502925816755,
+          "Carrier": 355.83694187990795
+        }
+      ],
+      "Zones": 48,
+      "Nodes": 794,
+      "Walls": 82,
+      "Ahus": 24,
+      "Hours": 168,
+      "ReportingHours": 168,
+      "InitializationHours": 0,
+      "Seasonal": true,
+      "Cooling": 138.3239077851272,
+      "CoilCooling": 1510.1949245023015,
+      "Condensate": 705.9502925816755,
+      "RecoveryCondensate": 70.4045306973114,
+      "RecoveryCondensateKwh": 0.5099220898821861,
+      "Terminals": 96,
+      "Seconds": 11.0058031,
+      "CpuSeconds": 15.2500001,
+      "AllocatedBytes": 3542272560,
+      "PeakWorkingSetBytes": 469762048,
+      "ManagedAfterCollection": 107893232,
+      "DiskBytes": 0,
+      "Carrier": 1540.6739166275472,
+      "Heating": 2989.101879741813,
+      "Coil": 7.397250277833012,
+      "Water": 205.7811684825753,
+      "Charge": 60.6583930119719,
+      "Discharge": 42.56759371668765,
+      "ThermalResidual": 1.0987345717694552e-06,
+      "LedgerResidual": 2.4980018054066022e-14,
+      "ThermalSha256": "85A2B5E1452C3A1E8EC83BD58795F067BE772DA0C4E0B930320FA6EBE67CC34D",
+      "PlantSha256": "25A64204614B2A23EB5B9EFF6F682669EDCE890AB156B3A3D5DCEA06A8CB823E",
+      "LedgerSha256": "5CC6A56C58A2BE3FD410D8BC9DCB02BD0C1A25621289140D3A0A36C9C8D12CE8",
+      "AhuSha256": "AA11FA8CA08E33CF75EB885A80348A34BE3567D4C9C013C9C356ACD4DB126588",
+      "WaterSha256": "456972E67D6ED2AE0B7483A3ABC6BDDF2832736EB76C6AC9A5B3374CD3B1BA4B",
+      "Phases": null
+    }
+  },
+  "native": {
+    "native_ram": {
+      "Case": "e4e3d4-phase",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 2239.457945381341,
+      "InitCarrier": 203.57078398102814,
+      "Heating": 1201.7354642914395,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 142.8831128591634,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 2604.278542497766,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 1201.7354642914395,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 1402.5430782063152,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 1708,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 1928.6625231937728,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 1402.5430782063152,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 2384.448460195446,
+      "MaximumThermalResidualJoules": 4.196908776066266e-08,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 203.1490595957299
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 185.75057488941613
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 208.0021366128512
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 198.23710306490327
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 170.39760558215357
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 164.03742324179024
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 168.76927952170507
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 168.71402664831027
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 164.05398053425117
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 202.10751608380662
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 201.07335863915065
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 205.16588096731778
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "ahu-aux/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 43.800000000003955
+        },
+        {
+          "Device": "ahu-aux/AHU-D1/cold-steam-preheat",
+          "Carrier": "Electricity",
+          "Kwh": 0.3291977970253953
+        },
+        {
+          "Device": "ahu-aux/AHU-D1/recovery-defrost",
+          "Carrier": "Electricity",
+          "Kwh": 0.01176865238383007
+        },
+        {
+          "Device": "fan/AHU-D1|EXF",
+          "Carrier": "Electricity",
+          "Kwh": 48.378402156762334
+        },
+        {
+          "Device": "fan/AHU-D1|SUPF",
+          "Carrier": "Electricity",
+          "Kwh": 94.5047107023787
+        },
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 300.43386607285987
+        },
+        {
+          "Device": "steam/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 1752.0000000002613
+        }
+      ],
+      "Seconds": 18.9777092,
+      "PeakWorkingSetBytes": 819564544
+    },
+    "native_disk": {
+      "Case": "e4e3d4-phase",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 2239.457945381341,
+      "InitCarrier": 203.57078398102814,
+      "Heating": 1201.7354642914395,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 142.8831128591634,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "Service": {
+        "Z1": {
+          "HeatingInstalled": true,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 2604.278542497766,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 1201.7354642914395,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 1402.5430782063152,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 1708,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 1928.6625231937728,
+          "CoolingDegreeHours": 0
+        },
+        "Z2": {
+          "HeatingInstalled": false,
+          "CoolingInstalled": false,
+          "RequestedHeatingKwh": 0,
+          "RequestedCoolingKwh": 0,
+          "DeliveredHeatingKwh": 0,
+          "DeliveredCoolingKwh": 0,
+          "UnservedHeatingKwh": 0,
+          "UnservedCoolingKwh": 0,
+          "HeatingUnmetHours": 0,
+          "CoolingUnmetHours": 0,
+          "HeatingDegreeHours": 0,
+          "CoolingDegreeHours": 0
+        }
+      },
+      "RequestShortfallKwh": 1402.5430782063152,
+      "DeliveryAboveRequestKwh": 0,
+      "SimultaneousHeatingCoolingHours": 0,
+      "RequestedDhwLitres": 0,
+      "DeliveredDhwLitres": 0,
+      "CoilHeatingKwh": 0,
+      "CoilCoolingKwh": 0,
+      "CondensateKg": 0,
+      "HumidifierWaterKg": 2384.448460195446,
+      "MaximumThermalResidualJoules": 4.196908776066266e-08,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 203.1490595957299
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 185.75057488941613
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 208.0021366128512
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 198.23710306490327
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 170.39760558215357
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 164.03742324179024
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 168.76927952170507
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 168.71402664831027
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 164.05398053425117
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 202.10751608380662
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 201.07335863915065
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 205.16588096731778
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "ahu-aux/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 43.800000000003955
+        },
+        {
+          "Device": "ahu-aux/AHU-D1/cold-steam-preheat",
+          "Carrier": "Electricity",
+          "Kwh": 0.3291977970253953
+        },
+        {
+          "Device": "ahu-aux/AHU-D1/recovery-defrost",
+          "Carrier": "Electricity",
+          "Kwh": 0.01176865238383007
+        },
+        {
+          "Device": "fan/AHU-D1|EXF",
+          "Carrier": "Electricity",
+          "Kwh": 48.378402156762334
+        },
+        {
+          "Device": "fan/AHU-D1|SUPF",
+          "Carrier": "Electricity",
+          "Kwh": 94.5047107023787
+        },
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 300.43386607285987
+        },
+        {
+          "Device": "steam/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 1752.0000000002613
+        }
+      ],
+      "Seconds": 31.2323327,
+      "PeakWorkingSetBytes": 831721472
+    }
+  },
+  "nativeAudit": {
+    "deposition": 0.26625678645982653,
+    "meltwater": 0.26625678645982653,
+    "defrost": 0.02520613890784356,
+    "reportingDefrost": 0.01176865238383007,
+    "evaporation": 0.01,
+    "condensation": 0.0,
+    "maxIceMassError": 0.0,
+    "maxIceEnergyError": 0.0,
+    "maxAhuWater": 5.262159596952642e-10,
+    "maxAhuEnergy": 9.528491239302675e-10,
+    "maxFilm": 0.0,
+    "maxLaw": 0.0,
+    "maxSurfaceTemperatureDifference": 0.04772579638589036,
+    "maxSurfaceLatentHeatError": 8.881784197001252e-16,
+    "maxDefrostLedgerError": 0.0,
+    "rows": 9504,
+    "initialization": 744,
+    "finalIceKg": 0,
+    "finalFilmKg": 0,
+    "reportedDefrostKwh": 0.01176865238383007,
+    "datasetParity": {
+      "manifest.json": true,
+      "reporting/at_reference_projection.json": true,
+      "reporting/at_national_contract.json": true,
+      "summary.json": true,
+      "preflight.json": true,
+      "hourly/ledger.jsonl": true,
+      "hourly/thermal.jsonl": true,
+      "hourly/ventilation.jsonl": true,
+      "hourly/comfort.jsonl": true,
+      "hourly/lighting.jsonl": true,
+      "hourly/envelope.jsonl": true,
+      "hourly/coil_water_side.jsonl": true,
+      "hourly/calendar.csv": true,
+      "hourly/postings.csv": true,
+      "reporting/monthly_carriers.csv": true,
+      "reporting/device_carriers.csv": true
+    }
+  },
+  "legacyMatched": {
+    "manifest.json": true,
+    "reporting/at_reference_projection.json": true,
+    "reporting/at_national_contract.json": true,
+    "summary.json": true,
+    "preflight.json": true,
+    "hourly/ledger.jsonl": true,
+    "hourly/thermal.jsonl": true,
+    "hourly/comfort.jsonl": true,
+    "hourly/lighting.jsonl": true,
+    "hourly/envelope.jsonl": true,
+    "hourly/coil_water_side.jsonl": true,
+    "hourly/calendar.csv": true,
+    "hourly/postings.csv": true,
+    "reporting/monthly_carriers.csv": true,
+    "reporting/device_carriers.csv": true
+  },
+  "productionAssemblyHashes": {
+    "IVANCALC.Epb.Iso13370.dll": {
+      "D3": "c50b92013d3d4dc76f567fb60590c94914874380eb4d3f265f3bab8b772b4a73",
+      "D4": "c50b92013d3d4dc76f567fb60590c94914874380eb4d3f265f3bab8b772b4a73"
+    },
+    "IVANCALC.Epb.Iso52017.dll": {
+      "D3": "21b9d8b7873b1fa337e3026bae74c272769803da4c99ca0453ab39331acdfdea",
+      "D4": "21b9d8b7873b1fa337e3026bae74c272769803da4c99ca0453ab39331acdfdea"
+    },
+    "IVANCALC.Eaw.R7H3.Topology.Tests.dll": {
+      "D3": "08f06e999e71de47fb75a41722d24c6a48e46dc71e75f94acece4fc4a13b70ef",
+      "D4": "48e6b18b6b29baaae31c580f5fa9e5ccaefaf6700a472d56344078067d4df50e"
+    },
+    "IVANCALC.Eaw.Normative.At2025.dll": {
+      "D3": "3cec00a245b6c8cfae856167b1803c59ac194fee92ea883e9db84fa2c7581cd9",
+      "D4": "3cec00a245b6c8cfae856167b1803c59ac194fee92ea883e9db84fa2c7581cd9"
+    },
+    "IVANCALC.Epb.Iso13786.dll": {
+      "D3": "8a511bfc82d27d7d22009e7097b6dc27fe79d3668da408354d03616a02be6aa3",
+      "D4": "8a511bfc82d27d7d22009e7097b6dc27fe79d3668da408354d03616a02be6aa3"
+    },
+    "IVANCALC.Epb.Iso10077.dll": {
+      "D3": "234599b9fd8863d1132839f367b9d3a9d1de3693313dee5cf24506c66ff09926",
+      "D4": "234599b9fd8863d1132839f367b9d3a9d1de3693313dee5cf24506c66ff09926"
+    },
+    "IVANCALC.Epb.Iso52016Part3.dll": {
+      "D3": "a01d2f1a83f364fbcb978ec94fccc7d4e40e17b094b61ecca9cfa6fa5ff39020",
+      "D4": "a01d2f1a83f364fbcb978ec94fccc7d4e40e17b094b61ecca9cfa6fa5ff39020"
+    },
+    "IVANCALC.Epb.Iso14683.dll": {
+      "D3": "e2c2ac338d0b1e9e70f54becd441a35889cebb4bf3a3bc562a631882d41f8b77",
+      "D4": "e2c2ac338d0b1e9e70f54becd441a35889cebb4bf3a3bc562a631882d41f8b77"
+    },
+    "IVANCALC.Eaw.Orchestration.dll": {
+      "D3": "da777580ae1015202c75381e2501e38e9b229f3abeefb621d9e2b4a5653ee738",
+      "D4": "da777580ae1015202c75381e2501e38e9b229f3abeefb621d9e2b4a5653ee738"
+    },
+    "IVANCALC.Epb.Iso6946.dll": {
+      "D3": "a07d6f78371d7877ae5cbf57c36645acf8d5d73349a21dc854b2e00547c46a95",
+      "D4": "a07d6f78371d7877ae5cbf57c36645acf8d5d73349a21dc854b2e00547c46a95"
+    },
+    "IVANCALC.Epb.En16798.dll": {
+      "D3": "dae909a722da6a89a835d4b286b5727aa7946c9be3d7905da8ebadaa42645554",
+      "D4": "dae909a722da6a89a835d4b286b5727aa7946c9be3d7905da8ebadaa42645554"
+    },
+    "IVANCALC.Eaw.Core.dll": {
+      "D3": "bc769222749193b3467ab57bd231e9dbeff40f66197e0a13600398c1a90fb979",
+      "D4": "bc769222749193b3467ab57bd231e9dbeff40f66197e0a13600398c1a90fb979"
+    },
+    "IVANCALC.Eaw.BuildingCreator.Core.dll": {
+      "D3": "37e78c337e0f457841150d6107ddb4f68f430bd72feccb9334b3e56e88027c2e",
+      "D4": "37e78c337e0f457841150d6107ddb4f68f430bd72feccb9334b3e56e88027c2e"
+    },
+    "IVANCALC.Epb.Iso52016.dll": {
+      "D3": "2f616d700295140925f445ecff4a765d04ff8de8bb3db11445b3f831823ca860",
+      "D4": "2f616d700295140925f445ecff4a765d04ff8de8bb3db11445b3f831823ca860"
+    },
+    "IVANCALC.Eaw.BuildingIntegration.dll": {
+      "D3": "96c5570f7d9ebd417d2459d77d8cd4917cd79b1c1729fa5008871bc76db66563",
+      "D4": "96c5570f7d9ebd417d2459d77d8cd4917cd79b1c1729fa5008871bc76db66563"
+    },
+    "IVANCALC.Epb.Iso52022.dll": {
+      "D3": "29416ee1c5edc24c9ed4809a1e42edd0a4172970dea90ec938c5ffa0f168b78e",
+      "D4": "29416ee1c5edc24c9ed4809a1e42edd0a4172970dea90ec938c5ffa0f168b78e"
+    },
+    "IVANCALC.Eaw.Grasshopper.Contracts.dll": {
+      "D3": "ce364348ce13fbf8a94f8e68adf92049c8d20c2916ee70ac158ffefe02784b61",
+      "D4": "ce364348ce13fbf8a94f8e68adf92049c8d20c2916ee70ac158ffefe02784b61"
+    },
+    "IVANCALC.Eaw.Grasshopper.dll": {
+      "D3": "6b440e2622ec7e89dd38024b97dbbf3b23ad786956a6ed7773675ed4b7542d20",
+      "D4": "97069207608b3df59e95d1fcc03f6ef280c52a10077980084e9719908bddff25"
+    },
+    "IVANCALC.Epb.Iso13789.dll": {
+      "D3": "efaec066597435481a082eb6f9ab1418164f2f9e604c090103cacbc7d320ac6f",
+      "D4": "efaec066597435481a082eb6f9ab1418164f2f9e604c090103cacbc7d320ac6f"
+    },
+    "IVANCALC.Eaw.Grasshopper.ApiStubs.dll": {
+      "D3": "930ccc674cb50357a3188235e102db0274dfdb6286ef62c8c0238881f8ff635f",
+      "D4": "930ccc674cb50357a3188235e102db0274dfdb6286ef62c8c0238881f8ff635f"
+    },
+    "IVANCALC.Epb.Iso52010.dll": {
+      "D3": "f35282d79f48e0affdb415c7068a00c7d47d9cb14f1422527c6c9f3b1309bff1",
+      "D4": "f35282d79f48e0affdb415c7068a00c7d47d9cb14f1422527c6c9f3b1309bff1"
+    },
+    "IVANCALC.Epb.Iso7730.dll": {
+      "D3": "65cd86d0297ce7701974421637a768d06cb1f48b3a1b1cf7caa05026de1b5883",
+      "D4": "65cd86d0297ce7701974421637a768d06cb1f48b3a1b1cf7caa05026de1b5883"
+    },
+    "IVANCALC.Epb.En15193.dll": {
+      "D3": "3956ad2d75edd3ff974a4fa40c48f94025d38cdc8cf1bfcea24cf64d86e939ec",
+      "D4": "3956ad2d75edd3ff974a4fa40c48f94025d38cdc8cf1bfcea24cf64d86e939ec"
+    },
+    "IVANCALC.Epb.Core.dll": {
+      "D3": "85db11358fdc7c86bb31bc8e16a19647e297e7a0b425635cd55b20b6fbc31280",
+      "D4": "85db11358fdc7c86bb31bc8e16a19647e297e7a0b425635cd55b20b6fbc31280"
+    },
+    "IVANCALC.Epb.Iso13790.dll": {
+      "D3": "27ab35bda5f05396e680ee0387b695a36e26aeb35cd1a1d229b9edede708b665",
+      "D4": "27ab35bda5f05396e680ee0387b695a36e26aeb35cd1a1d229b9edede708b665"
+    }
+  },
+  "status": "PRODUCTION_HOLD"
+}

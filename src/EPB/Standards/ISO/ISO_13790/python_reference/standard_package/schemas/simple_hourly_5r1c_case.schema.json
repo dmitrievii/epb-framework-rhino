@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/iso13790/simple_hourly_5r1c_case.schema.json",
+  "title": "ISO 13790 Annex C simple-hourly 5R1C case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "method", "units", "network", "initial_state", "hours"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "standard", "description"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "standard": {"const": "ISO 13790:2008"},
+        "description": {"type": "string"},
+        "source": {"type": "string"},
+        "author": {"type": "string"},
+        "created_utc": {"type": "string"}
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calculation_method", "source_annex", "control_node"],
+      "properties": {
+        "calculation_method": {"const": "simple_hourly_5r1c"},
+        "source_annex": {"const": "Annex C"},
+        "control_node": {"enum": ["air", "operative"]},
+        "time_step_seconds": {"const": 3600},
+        "time_convention": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "climate_time": {"enum": ["solar_time", "legal_time", "unknown"]},
+            "schedule_time": {"enum": ["solar_time", "legal_time", "unknown"]},
+            "legal_time_offset_rule": {"type": "string"}
+          }
+        },
+        "notes": {"type": "string"}
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["temperature", "power", "conductance", "heat_capacity", "area"],
+      "properties": {
+        "temperature": {"const": "degC"},
+        "power": {"const": "W"},
+        "conductance": {"const": "W/K"},
+        "heat_capacity": {"const": "J/K"},
+        "area": {"const": "m2"}
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "area_floor_m2",
+        "area_total_internal_m2",
+        "area_mass_m2",
+        "heat_capacity_m_j_k",
+        "h_tr_w_w_k",
+        "h_tr_op_w_k",
+        "h_ve_w_k",
+        "h_tr_is_w_k",
+        "h_tr_ms_w_k",
+        "h_tr_em_w_k"
+      ],
+      "properties": {
+        "area_floor_m2": {"type": "number", "exclusiveMinimum": 0},
+        "area_total_internal_m2": {"type": "number", "exclusiveMinimum": 0},
+        "area_mass_m2": {"type": "number", "exclusiveMinimum": 0},
+        "heat_capacity_m_j_k": {"type": "number", "exclusiveMinimum": 0},
+        "h_tr_w_w_k": {"type": "number", "exclusiveMinimum": 0},
+        "h_tr_op_w_k": {"type": "number", "exclusiveMinimum": 0},
+        "h_ve_w_k": {"type": "number", "minimum": 0},
+        "h_tr_is_w_k": {"type": "number", "exclusiveMinimum": 0},
+        "h_tr_ms_w_k": {"type": "number", "exclusiveMinimum": 0},
+        "h_tr_em_w_k": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "initial_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theta_m_t_prev_deg_c"],
+      "properties": {
+        "theta_m_t_prev_deg_c": {"type": "number"}
+      }
+    },
+    "climate_file_path": {"type": "string"},
+    "generation_rules": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional documentation of how hourly forcing values were generated from schedules or climate files."
+    },
+    "hours": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/hourInput"}
+    },
+    "validation_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "monthly_heating_kwh": {"type": "array", "items": {"type": "number"}},
+        "monthly_cooling_kwh": {"type": "array", "items": {"type": "number"}},
+        "annual_heating_kwh": {"type": "number"},
+        "annual_cooling_kwh": {"type": "number"},
+        "tolerance_kwh": {"type": "number", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "hourInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hour_index",
+        "theta_e_deg_c",
+        "theta_sup_deg_c",
+        "phi_int_w",
+        "phi_sol_w",
+        "theta_air_h_set_deg_c",
+        "theta_air_c_set_deg_c",
+        "phi_h_max_w",
+        "phi_c_max_w"
+      ],
+      "properties": {
+        "hour_index": {"type": "integer", "minimum": 1},
+        "month": {"type": "integer", "minimum": 1, "maximum": 12},
+        "theta_e_deg_c": {"type": "number"},
+        "theta_sup_deg_c": {"type": "number"},
+        "phi_int_w": {"type": "number"},
+        "phi_sol_w": {"type": "number"},
+        "theta_air_h_set_deg_c": {"type": "number"},
+        "theta_air_c_set_deg_c": {"type": "number"},
+        "phi_h_max_w": {"type": "number", "minimum": 0},
+        "phi_c_max_w": {"type": "number", "maximum": 0},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

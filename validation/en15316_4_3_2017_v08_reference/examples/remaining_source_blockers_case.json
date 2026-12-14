@@ -1,0 +1,38 @@
+{
+  "case_id": "V05-BLOCKER-SMOKE-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "v05_source_blocker_smoke",
+  "inputs": {
+    "formula_38": {
+      "storage_heat_loss_coefficient_w_k": 2.0,
+      "solar_dedicated_storage_volume_l": 200.0,
+      "service_total_storage_volume_l": 300.0,
+      "low_temperature_c": 20.0,
+      "high_temperature_c": 60.0,
+      "temporary_solar_fraction_dimensionless": 0.5,
+      "storage_ambient_temperature_c": 15.0,
+      "calculation_interval_h": 720.0
+    },
+    "formula_58": {
+      "previous_loop_inlet_temperature_c": 20.0,
+      "current_loop_inlet_temperature_c": 22.0,
+      "collector_loop_output_kwh": 1.0,
+      "collector_mass_flow_kg_s": 0.1,
+      "water_specific_heat_j_kgk": 4186.0
+    },
+    "auxiliary_branch": {
+      "collector_loop_output_kwh": 0.0,
+      "controller_power_w": 10.0,
+      "collector_pump_power_w": 40.0,
+      "calculation_interval_h": 1.0
+    },
+    "annex_f_heat_pump_f5": {
+      "reference_heat_use_kwh_day": 10.0,
+      "nominal_cop_dimensionless": 3.0,
+      "adjustment_factor_dimensionless": 0.919,
+      "conversion_coefficient_dimensionless": 2.5,
+      "standing_loss_power_kw": 0.1
+    }
+  }
+}

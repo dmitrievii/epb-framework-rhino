@@ -1,0 +1,41 @@
+from pathlib import Path
+import json, sys
+R=Path(__file__).resolve().parents[1]
+checks=[]
+def req(name, cond): checks.append((name,bool(cond)))
+def t(rel): return (R/rel).read_text(encoding='utf-8')
+solar=t('src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_B_8110_6_1_2025/PublicResources/B8110PublicSolarProtectionCatalog.cs')
+spcomp=t('src/IVANCALC.Eaw.Grasshopper/Components/Building/BuildingPhysicalComponents.cs')
+spres=t('src/IVANCALC.Eaw.Grasshopper/Runtime/Building/Envelope/SolarProtectionRuntime.cs')
+wfactory=t('src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/BuildingAuthoringFactories.cs')
+opaque=t('src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/OpaquePresetLibrary.cs')
+ground=t('src/IVANCALC.Eaw.BuildingIntegration/Envelope/GroundAudit.cs')
+bridge=t('src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs')
+reader=t('src/IVANCALC.Eaw.Grasshopper/Components/Results/ThermalBalanceResultsComponent.cs')
+charts=t('src/IVANCALC.Eaw.Grasshopper/Components/Results/EnergyChartsComponent.cs')
+legacy=t('src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/Iso13790FiveR1C.cs')
+stageb=t('tests/IVANCALC.Eaw.Grasshopper.Phase722.StageB.Tests/Program.cs')
+stageh=t('tests/IVANCALC.Eaw.Grasshopper.Phase722.StageH.Tests/Program.cs')
+results=t('tests/IVANCALC.Eaw.Grasshopper.Phase722.ResultsViewer.Tests/Program.cs')
+census=json.loads(t('specification/phase7_22/multimethod_validation_trace_alpha40_monolithic_component_snapshot.json'))
+
+req('external B8110 solar-protection families implemented', all(x in solar for x in ['EXTERNAL_BLIND','EXTERNAL_SHUTTER','EXTERNAL_AWNING','Reflection Class']))
+req('Solar Protection UI exposes reflection class while hiding deprecated low-level state', 'Reflection Class' in spcomp and ('Legacy State' in spcomp or 'Deprecated Compatibility State' in spcomp) and 'StageBParamVisibility.Set(this,4,false)' in spcomp and 'ActiveConfigurationForType' in spcomp)
+req('between-glazing thermal gTot can use EN ISO 52022', 'CalculateTotalSolarEnergyTransmittance' in spres and 'BetweenGlazing' in spres)
+req('CUSTOM ISO10077 Ug propagates into EN ISO52022 optical dependency', 'ug ??= thermal?.GlazingThermalTransmittanceWattsPerSquareMetreKelvin' in wfactory)
+req('external and between-glazing compiled regressions registered', 'external venetian blind resolves source-backed B8110 Table 19 gTot' in stageb and 'between-glazing thermal gTot resolves through EN ISO 52022-1' in stageb)
+req('compact external/ground wall presets own explicit nominal geometry thickness', 'NominalThicknessMetres:0.30' in opaque and 'PROJECT_PRESET_GEOMETRY_DEFAULT' in opaque)
+req('Ground Audit consumes nominal thickness without inventing layers', 'Ground Wall nominal thickness' in ground and 'External Wall nominal thickness because z=0' in ground and 'no material-layer stack was invented' in ground)
+req('Stage-H bridge is method-neutral for ISO52016 and ISO13790', 'EpbThermalBalanceMethod.Legacy5R1C' in bridge and 'LegacyProfileId' in bridge)
+req('ISO13790 bridge compiled regression registered', 'ISO13790 -> monthly systems bridge produces H505x scenario rows' in stageh)
+req('ISO13790 zero Htr2 continuous-limit branch implemented', 'Exact continuous limit of Eq. C.8' in legacy and 'h2==0d?1d:h3/h2' in legacy)
+req('Thermal Reader exposes HOURLY/MONTHLY/ANNUAL aggregation', all(x in reader for x in ['HOURLY','MONTHLY','ANNUAL','Aggregation Type']))
+req('Thermal Reader exposes MEAN/SUM and folds need into load aggregation', 'MEAN or SUM' in reader and 'HeatingNeed/CoolingNeed are intentionally folded' in reader and 'raw.Remove(EpbResultQuantity.HeatingNeed)' in reader)
+req('Thermal Reader compiled aggregation regressions registered', 'reader Heating MONTHLY/SUM yields 12 useful-energy rows' in results and 'reader Cooling ANNUAL/SUM yields one annual value' in results and 'reader rejects SUM for temperature' in results)
+req('thermal Charts ignore scenario and support true hourly aggregation only', 'Scenario: ignored for thermal diagram' in charts and 'Hourly aggregation is available only for thermal diagrams' in charts and 'BuildThermalLoadsHourly' in charts)
+req('current cumulative monolithic census', census.get('assemblyTypeCount')==2781 and census.get('concreteComponentCount')==132)
+
+failed=[n for n,ok in checks if not ok]
+for n,ok in checks: print(('PASS' if ok else 'FAIL')+' | '+n)
+print(f'ALPHA40 HOTFIX8 SOLAR/READER/ISO13790 STATIC GATE: {len(checks)-len(failed)}/{len(checks)} PASS')
+sys.exit(1 if failed else 0)

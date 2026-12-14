@@ -1,0 +1,154 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.66_clause_7_2_case_600_full_year_hourly_input_route",
+  "case_identifier": "600",
+  "metadata": {
+    "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_ROUTE_METADATA",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "package_version": "v0.66_clause_7_2_case_600_full_year_hourly_input_route",
+    "clause": "7.2",
+    "case_identifier": "600",
+    "purpose": "Prepare an explicit 8760-hour input route for case 600 before solver-generated Clause 7.2 comparison is attempted.",
+    "required_full_year_hourly_fields": {
+      "hours_per_year": 8760,
+      "time_step_h": 1.0,
+      "calendar_fields": [
+        "month_index_series"
+      ],
+      "scalar_hourly_fields": [
+        "external_air_temperature_c",
+        "solar_altitude_angle_deg",
+        "solar_azimuth_angle_deg"
+      ],
+      "element_indexed_hourly_fields": [
+        "direct_solar_irradiance_by_element_w_m2",
+        "diffuse_solar_irradiance_by_element_w_m2"
+      ],
+      "geometry_and_construction_route": [
+        "Table 22 room geometry",
+        "Tables 23-24 construction properties",
+        "Table 25 boundary coefficients"
+      ],
+      "reference_output_route": [
+        "Tables 28-34 digitized comparison datasets"
+      ]
+    },
+    "verification_day_outputs_routed": [
+      "january_4",
+      "july_27"
+    ],
+    "implementation_status": "implemented_as_input_route_scaffold",
+    "final_verification_status": "blocked_until_solver_execution_and_all_six_cases_pass"
+  },
+  "manifest": {
+    "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_MANIFEST",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "package_version": "v0.66_clause_7_2_case_600_full_year_hourly_input_route",
+    "case_identifier": "600",
+    "source": "minimal package smoke input, not Clause 7.2 weather file",
+    "required_full_year_hourly_fields": {
+      "hours_per_year": 8760,
+      "time_step_h": 1.0,
+      "calendar_fields": [
+        "month_index_series"
+      ],
+      "scalar_hourly_fields": [
+        "external_air_temperature_c",
+        "solar_altitude_angle_deg",
+        "solar_azimuth_angle_deg"
+      ],
+      "element_indexed_hourly_fields": [
+        "direct_solar_irradiance_by_element_w_m2",
+        "diffuse_solar_irradiance_by_element_w_m2"
+      ],
+      "geometry_and_construction_route": [
+        "Table 22 room geometry",
+        "Tables 23-24 construction properties",
+        "Table 25 boundary coefficients"
+      ],
+      "reference_output_route": [
+        "Tables 28-34 digitized comparison datasets"
+      ]
+    },
+    "validation": {
+      "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_VALIDATE",
+      "case_identifier": "600",
+      "hours_expected": 8760,
+      "time_step_h": 1.0,
+      "element_ids": [],
+      "full_year_fields_present": false,
+      "is_valid": false,
+      "errors": [
+        "element_ids must be a non-empty sequence",
+        "missing required scalar hourly field: external_air_temperature_c",
+        "missing required scalar hourly field: solar_altitude_angle_deg",
+        "missing required scalar hourly field: solar_azimuth_angle_deg",
+        "missing required calendar field: month_index_series",
+        "missing required element-indexed hourly field: direct_solar_irradiance_by_element_w_m2",
+        "missing required element-indexed hourly field: diffuse_solar_irradiance_by_element_w_m2"
+      ],
+      "warnings": []
+    },
+    "verification_day_indices": {
+      "january_4": {
+        "day_label": "january_4",
+        "day_of_year_one_based": 4,
+        "start_hour_index_zero_based": 72,
+        "end_hour_index_exclusive": 96
+      },
+      "july_27": {
+        "day_label": "july_27",
+        "day_of_year_one_based": 208,
+        "start_hour_index_zero_based": 4968,
+        "end_hour_index_exclusive": 4992
+      }
+    },
+    "route_status": "blocked_input_route"
+  },
+  "verification_day_slice_status": {
+    "january_4": {
+      "status": "blocked",
+      "reason": "external_air_temperature_c must be a sequence"
+    },
+    "july_27": {
+      "status": "blocked",
+      "reason": "external_air_temperature_c must be a sequence"
+    }
+  },
+  "readiness": {
+    "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_READINESS",
+    "case_identifier": "600",
+    "case600_full_year_hourly_input_route_ready": false,
+    "full_clause72_verification_passed": false,
+    "required_readiness_flags": [
+      "full_year_hourly_weather_available",
+      "full_year_hourly_solar_available",
+      "calendar_indexing_confirmed",
+      "case600_geometry_and_construction_inputs_available",
+      "solver_input_adapter_connected"
+    ],
+    "readiness_flags": {
+      "full_year_hourly_weather_available": false,
+      "full_year_hourly_solar_available": false,
+      "calendar_indexing_confirmed": false,
+      "case600_geometry_and_construction_inputs_available": false,
+      "solver_input_adapter_connected": false
+    },
+    "release_blockers": [
+      "case 600 full-year hourly input route is not structurally valid",
+      "readiness flag is false or missing: full_year_hourly_weather_available",
+      "readiness flag is false or missing: full_year_hourly_solar_available",
+      "readiness flag is false or missing: calendar_indexing_confirmed",
+      "readiness flag is false or missing: case600_geometry_and_construction_inputs_available",
+      "readiness flag is false or missing: solver_input_adapter_connected"
+    ],
+    "status": "blocked_before_case600_solver_execution"
+  },
+  "case600_input_route_ready": false,
+  "verification_passed": false,
+  "status": "blocked_before_case600_solver_execution"
+}

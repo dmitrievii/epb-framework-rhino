@@ -1,0 +1,90 @@
+{
+  "stage": "7.2R4",
+  "classification": "PARTIAL PHYSICAL PUMP AND SOURCE-MATCHING CLOSURE; NOT FULL H5050 AUXILIARY OWNER CERTIFICATION",
+  "baseline_file": "IVANCALC_Eaw_EPB_EN15316_STAGE72R3_CLAUSE_PUMP_DISTRIBUTION_PARTIAL_FULL_SOURCE.zip",
+  "baseline_sha256": "4d0fa16392f40d553e79127e1944b15b638dec5edda71d810dfe0f26da0ee3aa",
+  "release_date": "2026-10-31",
+  "total_source_zip_file_members": 3101,
+  "r4_test_results": {
+    "Stage 7.2R4": "21/21 PASS",
+    "Stage 7.2R3": "1357/1357 PASS",
+    "Stage 7.2R2": "398/398 PASS",
+    "Stage 7.2 shared service": "22/22 PASS",
+    "Stage 7 integrated": "26/26 PASS",
+    "EN 15316-3 physics": "28/28 PASS",
+    "H5057 / H5058": "105 checks, 0 failures",
+    "Stage6C9": "31/31 PASS",
+    "GHA monolithic stub build": "0 errors, 0 warnings",
+    "GHA strict cold-load": "PASS; 135 GH components; 2416 source types; 0 external IVANCALC DLL",
+    "Clean ZIP offline restore/build/cold-load": "PASS; 0 errors; 0 warnings"
+  },
+  "source_changes": [
+    {
+      "file": "audit_inventory/en15316_stage72r4/pump_device_ownership_register.csv",
+      "change": "ADDED"
+    },
+    {
+      "file": "docs/EN15316_STAGE72R4_RELEASE_NOTES.md",
+      "change": "ADDED"
+    },
+    {
+      "file": "docs/EN15316_STAGE72R4_SHARED_PUMP_IDENTITY_AUDIT.md",
+      "change": "ADDED"
+    },
+    {
+      "file": "reports/stage72r4/STAGE72R4_TEST_RESULTS.md",
+      "change": "ADDED"
+    },
+    {
+      "file": "scripts/VERIFY_STAGE72R4_TESTS.sh",
+      "change": "ADDED"
+    },
+    {
+      "file": "specification/phase7_23/phase7_23_12_stage72r4_shared_pump_identity_auxiliary_ownership_monolithic_component_snapshot.json",
+      "change": "ADDED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/At2025EawCalculationOrchestrator.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/EawOrchestrationResult.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/Stage72R4PumpOwnershipClosure.cs",
+      "change": "ADDED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/Stage72SharedThermalServiceLedger.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "src/IVANCALC.Eaw.Orchestration/Stage7IntegratedPhysicalClosureAudit.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.Stage72R4.PhysicalPumpOwnership.Tests/IVANCALC.Eaw.Stage72R4.PhysicalPumpOwnership.Tests.csproj",
+      "change": "ADDED"
+    },
+    {
+      "file": "tests/IVANCALC.Eaw.Stage72R4.PhysicalPumpOwnership.Tests/Program.cs",
+      "change": "ADDED"
+    }
+  ],
+  "new_gh_components": 0,
+  "gh_components": 135,
+  "monolithic_source_types": 2416,
+  "monolithic_source_type_roster_sha256": "2efac3fa7ddbcd706049214aadbd0f879346154248c8a0704ad34c99c18f86ba",
+  "native_windows_rhino8_executed": false,
+  "complete_national_auxiliary_disjointness_proven": false,
+  "stage71_cross_zone_test_completed": false
+}

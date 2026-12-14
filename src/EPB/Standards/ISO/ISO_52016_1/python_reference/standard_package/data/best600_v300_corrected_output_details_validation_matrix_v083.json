@@ -1,0 +1,230 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_BEST600_V300_CORRECTED_OUTPUT_DETAILS_VALIDATION_MATRIX_V083",
+  "package_version": "v0.83_best600_v300_harden_corrected_output_details_equivalence_and_add_to_validation_matrix",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_identifier": "600",
+  "case_label": "BESTEST600 / BEST600",
+  "workbook_source": {
+    "file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "source_archive_member": "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive_member_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+    "case_id": "BESTEST600",
+    "workbook_version": "v3.00",
+    "climate_id": "DRYCOLD",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_output_details_used_as_reference_target": true,
+    "cached_excel_output_t_equivalence_from_v080_remains_reference_context": true
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "single_xlsm_source_policy",
+      "status": "active_excel_only_single_workbook_route",
+      "evidence": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm supplies cached inputs and outputs; Code.txt excluded.",
+      "claim_allowed": true,
+      "claim_text": "The package may state that the BESTEST600 v3.00 cached workbook is the active single-workbook validation source."
+    },
+    {
+      "validation_layer": "cached_Output_t_equivalence",
+      "status": "cached_workbook_Output_t_equivalence_passed_single_case",
+      "evidence": {
+        "annual_heating_difference_kwh": 2.331505220354302e-05,
+        "annual_cooling_difference_kwh": -2.1276833649608307e-05,
+        "max_hourly_signed_load_difference_w": 2.6282144403921848e-05,
+        "max_operative_temperature_difference_k": 5.3631961094424696e-08
+      },
+      "claim_allowed": true,
+      "claim_text": "The package may claim cached Output_t equivalence for the supplied BESTEST600 v3.00 workbook."
+    },
+    {
+      "validation_layer": "corrected_cached_Output_details_node_temperature_equivalence",
+      "status": "cached_workbook_Output_details_node_temperature_equivalence_passed_after_744h_initialization_offset_correction",
+      "evidence": {
+        "hours_compared": 48,
+        "nodes_per_hour": 33,
+        "node_temperature_values_compared": 1584,
+        "max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+        "mean_absolute_node_temperature_difference_k": 4.713604015767722e-09,
+        "corrected_time_index_rule": "zero_based_9504_index = initialization_offset_hours + (Output_details_timestep_1_based - 1)"
+      },
+      "claim_allowed": true,
+      "claim_text": "The package may claim corrected cached Output_details selected-node equivalence after applying the 744 h initialization offset."
+    },
+    {
+      "validation_layer": "v081_discrepancy_regression",
+      "status": "resolved_and_regression_guarded",
+      "evidence": {
+        "previous_v081_max_absolute_node_temperature_difference_k": 10.390155509611315,
+        "corrected_v082_max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+        "primary_root_cause": "Output_details column B is an annual-period timestep, not a direct index into the 9504-hour vector."
+      },
+      "claim_allowed": true,
+      "claim_text": "The package may state that the v0.81 discrepancy was root-caused and resolved for the tested BESTEST600 v3.00 selected periods."
+    },
+    {
+      "validation_layer": "Clause_7_2_reference_table_screening",
+      "status": "screening_only_not_final_pass_fail_validation",
+      "evidence": [
+        {
+          "metric_id": "annual_heating_need_kwh",
+          "cached_workbook_value": 5384.667145430414,
+          "digitized_clause72_reference_value": 5133.0,
+          "difference_cached_minus_reference": 251.66714543041417,
+          "relative_difference_percent": 4.902925100923713,
+          "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+        },
+        {
+          "metric_id": "annual_cooling_need_kwh",
+          "cached_workbook_value": 8041.145969271346,
+          "digitized_clause72_reference_value": 7503.0,
+          "difference_cached_minus_reference": 538.1459692713461,
+          "relative_difference_percent": 7.172410626034201,
+          "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+        }
+      ],
+      "claim_allowed": false,
+      "claim_text": "The package must not treat BESTEST600 v3.00 reference-table deltas as final ISO 52016-1:2017 Clause 7.2 pass/fail validation."
+    },
+    {
+      "validation_layer": "Excel_VBA_macro_execution",
+      "status": "not_performed",
+      "evidence": "All comparisons use cached workbook values available in the uploaded/precalculated workbook; Excel/VBA was not executed in the package environment.",
+      "claim_allowed": false,
+      "claim_text": "The package must not claim fresh Excel macro re-execution."
+    },
+    {
+      "validation_layer": "multi_case_Clause_7_2_validation",
+      "status": "not_claimed_pending_remaining_cases_and_tolerance_policy",
+      "evidence": "BESTEST600 v3.00 and BESTEST940 v2.93 cached workbook routes have partial equivalence evidence; remaining cases and final tolerances are not complete.",
+      "claim_allowed": false,
+      "claim_text": "The package must not claim final multi-case Clause 7.2 validation."
+    },
+    {
+      "validation_layer": "legal_or_certification_status",
+      "status": "not_claimed",
+      "evidence": "The package is an auditable implementation and validation-evidence package, not a certification authority.",
+      "claim_allowed": false,
+      "claim_text": "No legal compliance or certification claim is allowed."
+    }
+  ],
+  "evidence_summary": {
+    "output_t_equivalence": {
+      "status": "cached_workbook_Output_t_equivalence_passed_single_case",
+      "package_heating_kwh": 5384.667168745466,
+      "cached_excel_heating_kwh": 5384.667145430414,
+      "heating_difference_kwh": 2.331505220354302e-05,
+      "package_cooling_kwh": 8041.145947994513,
+      "cached_excel_cooling_kwh": 8041.145969271347,
+      "cooling_difference_kwh": -2.1276833649608307e-05,
+      "package_peak_heating_w": 4303.91652979285,
+      "cached_excel_peak_heating_w": 4303.91652415609,
+      "peak_heating_difference_w": 5.636759851768147e-06,
+      "package_peak_cooling_w_signed": -6743.040723876713,
+      "cached_excel_peak_cooling_w_signed": -6743.040730614226,
+      "peak_cooling_difference_w": 6.737513103871606e-06,
+      "mean_absolute_signed_load_difference_w": 5.090397898255449e-06,
+      "max_absolute_signed_load_difference_w": 2.6282144403921848e-05,
+      "mean_absolute_operative_temperature_difference_k": 6.87297566520614e-09,
+      "max_absolute_operative_temperature_difference_k": 5.3631961094424696e-08,
+      "passed": true
+    },
+    "corrected_output_details_equivalence": {
+      "status": "cached_workbook_Output_details_node_temperature_equivalence_passed_after_744h_initialization_offset_correction",
+      "period_summaries": [
+        {
+          "period_id": "period_1",
+          "label": "m2; d1",
+          "hours_compared": 24,
+          "max_absolute_node_temperature_difference_k": 2.031747570185871e-08,
+          "mean_absolute_node_temperature_difference_k": 3.042035714728831e-09,
+          "mean_signed_node_temperature_difference_k": -1.4224778083131986e-09
+        },
+        {
+          "period_id": "period_2",
+          "label": "m7; d14",
+          "hours_compared": 24,
+          "max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+          "mean_absolute_node_temperature_difference_k": 6.385172316806613e-09,
+          "mean_signed_node_temperature_difference_k": -6.2020959389554785e-09
+        }
+      ],
+      "overall": {
+        "hours_compared": 48,
+        "nodes_compared_per_hour": 33,
+        "node_temperature_values_compared": 1584,
+        "max_absolute_node_temperature_difference_k": 4.272053999443415e-08,
+        "mean_absolute_node_temperature_difference_k": 4.713604015767722e-09,
+        "mean_signed_node_temperature_difference_k": -3.8122868736343386e-09
+      },
+      "pass_fail": {
+        "passed": true,
+        "tolerance_k": 1e-06,
+        "basis": "selected-node cached workbook equivalence only"
+      }
+    },
+    "root_cause_resolution": {
+      "primary_root_cause": "Output_details selected-period timestep index was interpreted as full 9504-hour index instead of annual-period index.",
+      "node_mapping_status": "Node order E:AK is correct for the package state vector after time-index correction.",
+      "layer_capacity_status": "Layer-capacity distribution is not the primary cause of v0.81 discrepancy.",
+      "corrective_action": "Apply 744 h initialization offset to Output_details column B timesteps before extracting package state vectors."
+    },
+    "clause72_screening": {
+      "status": "screening_only_not_final_pass_fail_validation",
+      "input_basis_compatible_with_iso2017_clause72_tables": false,
+      "reason": "The selected v3.00 workbook is the best available single-workbook source, but its documented internal-gain and thermal-capacity assumptions differ from the ISO 52016-1:2017 published reference-table basis.",
+      "comparison_rows": [
+        {
+          "metric_id": "annual_heating_need_kwh",
+          "cached_workbook_value": 5384.667145430414,
+          "digitized_clause72_reference_value": 5133.0,
+          "difference_cached_minus_reference": 251.66714543041417,
+          "relative_difference_percent": 4.902925100923713,
+          "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+        },
+        {
+          "metric_id": "annual_cooling_need_kwh",
+          "cached_workbook_value": 8041.145969271346,
+          "digitized_clause72_reference_value": 7503.0,
+          "difference_cached_minus_reference": 538.1459692713461,
+          "relative_difference_percent": 7.172410626034201,
+          "classification": "screening_only_basis_changed_v3_00_not_final_pass_fail"
+        }
+      ]
+    }
+  },
+  "claim_gates": {
+    "best600_v3_00_single_workbook_cached_source_claim_allowed": true,
+    "cached_workbook_output_t_equivalence_claim_allowed": true,
+    "corrected_output_details_equivalence_claim_allowed": true,
+    "v081_discrepancy_blocker_resolved": true,
+    "single_case_BESTEST600_v3_00_cached_workbook_equivalence_claim_allowed": true,
+    "Clause_7_2_reference_table_pass_fail_claim_allowed": false,
+    "final_multi_case_Clause_7_2_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false,
+    "excel_vba_macro_reexecuted": false,
+    "code_txt_used_for_validation": false
+  },
+  "claims": {
+    "cached_workbook_equivalence_claimed_for_best600_v3_00": true,
+    "corrected_output_details_equivalence_claimed": true,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification_claimed": false,
+    "code_txt_used_for_validation": false,
+    "excel_vba_reexecuted": false
+  },
+  "known_limitations": [
+    "Single BESTEST600 v3.00 cached workbook route only.",
+    "Excel VBA was not re-executed; cached workbook Output_t and Output_details are the reference targets.",
+    "The v3.00 BESTEST600 workbook basis contains documented internal-gain and layer-capacity changes and is not used as direct ISO 52016-1:2017 Clause 7.2 pass/fail evidence.",
+    "BESTEST640, BESTEST900, BESTEST940 v3.00, free-floating cases, and final multi-case tolerance acceptance remain pending.",
+    "No legal compliance or certification claim is made."
+  ],
+  "next_step": "v0.84_best600_best940_combined_cached_workbook_validation_matrix_or_best900_single_workbook_route"
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "ivancalc-frozen-standard-source-provenance-1.0",
+  "standard": "EN ISO 52016-1",
+  "sourceArchive": "iso52016_1.zip",
+  "sourceArchiveSha256": "61def1d24212b6ffa632364c787a7983d4ad6b535887a871daa61128ed2c367e",
+  "sourcePackageVersion": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "copiedPath": "python_reference/standard_package",
+  "copiedFileCount": 471,
+  "copiedTreeSha256": "0b3435c8ad746613e94a257d0b1a4f3b394eac960e7bf60e8c6ffc1008078cc8",
+  "excludedFromFrozenCopy": [
+    "outputs/",
+    "__pycache__/",
+    ".pytest_cache/",
+    "*.pyc"
+  ],
+  "productionOwnership": "Native C# IVANCALC.Epb.Iso52016 owns the integrated execution facade. The frozen Python package is retained as traceability, audit inventory and validation evidence and is not loaded by production runtime.",
+  "validationReplayInIntegrationEnvironment": {
+    "command": "python -m pytest -q",
+    "result": "963 passed",
+    "elapsedSeconds": 17.31
+  },
+  "claimBoundary": "BEST600/BEST940 cached-XLSM equivalence retained; BEST900 unresolved; BEST640 pending; no final multi-case Clause 7.2, whole-standard validation or legal certification claim."
+}

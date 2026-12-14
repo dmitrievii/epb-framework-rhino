@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Table 8 detailed adaptive element input-interface schema",
+  "properties": {
+    "number_of_nodes": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 10
+    },
+    "node_properties": {
+      "type": "array"
+    },
+    "external_reference_method": {
+      "enum": [
+        "ISO 52022-3",
+        "ISO 15099",
+        "custom_documented_interface"
+      ]
+    }
+  },
+  "required": [
+    "number_of_nodes",
+    "external_reference_method"
+  ]
+}

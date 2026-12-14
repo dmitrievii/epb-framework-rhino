@@ -1,0 +1,31 @@
+{
+  "edited": [
+    "src/IVANCALC.Eaw.Grasshopper/Components/Building/EpbModelComponent.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/AdvancedTechnicalSystemComponents.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/RenewableSystemComponents.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/SystemsComponent.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/ZoneManagerAndAssignmentComponents.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/CanonicalGroupGraph.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/SystemPresetMaterializer.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Building/Geometry/GrasshopperGeometryAndFingerprintInfrastructure.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/BuildingEnergyCalculationCoordinator.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/DomesticHotWater/DhwMonthlyBinding.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/DomesticHotWater/DhwOwnership.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Host/BuildingModelComponentRuntime.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Identity/FingerprintWireSchema.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/At2025AuthoringRuntime.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/National/AT/AustrianEnergyAssessmentCoordinator.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/National/HourlyAtMonthlyBridgeRuntime.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Reporting/ReferenceComparisonRuntime.cs"
+  ],
+  "added": [
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Diagnostics/DiagnosticCodes.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Identity/EawFingerprint.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Diagnostics/EawDiagnosticsFactory.cs"
+  ],
+  "directFactorySites": 276,
+  "exactSourceSites": 277,
+  "namespaceMigration": "internal FingerprintWireSchema -> Runtime.Identity; public fingerprint and factory names retained",
+  "wireFormatChanged": false
+}

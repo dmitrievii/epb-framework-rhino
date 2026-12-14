@@ -1,0 +1,69 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_internal_shortwave_distribution_builder_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_internal_shortwave_distribution_builder_demo",
+  "calculation_level": "surface_air_internal_shortwave_distribution_builder",
+  "description": "Minimal v0.12 case deriving Formula (21) internal short-wave surface terms and Formula (25) solar-to-air heat flow from transmitted direct/diffuse solar gains.",
+  "inputs": {
+    "solve": true,
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -1.0,
+        "known_heat_flux_to_surface_w_m2": 20.0,
+        "source_note": "Prescribed non-solar conductance term equivalent to 1 W/(m2 K) to a 20 degC boundary."
+      },
+      {
+        "surface_index": 2,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": -1.0,
+        "known_heat_flux_to_surface_w_m2": 20.0,
+        "source_note": "Second surface with identical non-solar boundary term for a stable coefficient-builder example."
+      }
+    ],
+    "internal_shortwave_distribution": {
+      "direct_irradiance_w_m2": [
+        100.0
+      ],
+      "direct_solar_transmittance": [
+        0.5
+      ],
+      "sunlit_glazing_area_m2": [
+        1.0
+      ],
+      "diffuse_irradiance_w_m2": [
+        50.0
+      ],
+      "diffuse_solar_transmittance": [
+        0.5
+      ],
+      "glazing_area_m2": [
+        2.0
+      ],
+      "solar_to_air_factor": 0.1,
+      "solar_loss_factor": 0.2,
+      "surface_distributions": [
+        {
+          "surface_index": 1,
+          "distribution_factor": 0.5,
+          "source_note": "Half of non-air, non-lost short-wave heat assigned to surface 1."
+        },
+        {
+          "surface_index": 2,
+          "distribution_factor": 0.5,
+          "source_note": "Half of non-air, non-lost short-wave heat assigned to surface 2."
+        }
+      ],
+      "source_note": "Small synthetic transmitted-solar example using explicit factors only; not a BESTEST case."
+    },
+    "air_balance_terms": {
+      "known_heat_flow_to_air_w": 0.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "No additional non-solar known air heat-flow terms in this minimal v0.12 case."
+    }
+  }
+}

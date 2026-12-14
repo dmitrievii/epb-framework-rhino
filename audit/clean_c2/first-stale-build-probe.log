@@ -1,0 +1,13 @@
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(28,22): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(29,22): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(30,23): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+
+Build FAILED.
+
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(28,22): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(29,22): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/Program.cs(30,23): error CS0117: 'DiagnosticCodes' does not contain a definition for 'IsVentilationAuthoringCode' [/mnt/data/cleanc/tools/clean_c2/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:09.31

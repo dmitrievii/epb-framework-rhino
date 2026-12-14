@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "B8110_6_1_TABLE_11_2025",
+  "source": "\u00d6NORM B 8110-6-1:2025-10 Table 11",
+  "rows": [
+    {
+      "path": "CeilingVoid",
+      "airflowCubicMetresPerHourPerWatt": 0.2,
+      "roomLoadFactor": 0.8
+    },
+    {
+      "path": "CeilingVoid",
+      "airflowCubicMetresPerHourPerWatt": 0.3,
+      "roomLoadFactor": 0.7
+    },
+    {
+      "path": "CeilingVoid",
+      "airflowCubicMetresPerHourPerWatt": 0.5,
+      "roomLoadFactor": 0.55
+    },
+    {
+      "path": "CeilingVoid",
+      "airflowCubicMetresPerHourPerWatt": 1.0,
+      "roomLoadFactor": 0.45
+    },
+    {
+      "path": "UninsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.2,
+      "roomLoadFactor": 0.45
+    },
+    {
+      "path": "UninsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.3,
+      "roomLoadFactor": 0.4
+    },
+    {
+      "path": "UninsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.5,
+      "roomLoadFactor": 0.35
+    },
+    {
+      "path": "UninsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 1.0,
+      "roomLoadFactor": 0.3
+    },
+    {
+      "path": "InsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.2,
+      "roomLoadFactor": 0.4
+    },
+    {
+      "path": "InsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.3,
+      "roomLoadFactor": 0.35
+    },
+    {
+      "path": "InsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 0.5,
+      "roomLoadFactor": 0.3
+    },
+    {
+      "path": "InsulatedDuct",
+      "airflowCubicMetresPerHourPerWatt": 1.0,
+      "roomLoadFactor": 0.25
+    }
+  ]
+}

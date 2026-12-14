@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IVANCALC.Eaw.Orchestration</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Orchestration</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IVANCALC.Eaw.Core\IVANCALC.Eaw.Core.csproj" />
+    <ProjectReference Include="..\IVANCALC.Eaw.Normative.At2025\IVANCALC.Eaw.Normative.At2025.csproj" />
+    <ProjectReference Include="..\EPB\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+  </ItemGroup>
+</Project>

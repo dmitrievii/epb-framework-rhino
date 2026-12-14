@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "phase": "3.19",
+  "licensedSourcesPackaged": false,
+  "sources": [
+    {
+      "standard": "ÖNORM H 5058-1:2025-10",
+      "editionDate": "2025-10-15",
+      "role": "production normative source",
+      "originalFileName": "OENORM_H_5058-1_2025_10_15_de(2).pdf",
+      "sha256": "53bde9c941e0b40c1021dd4700e2f8ee2c89e0ad6dfd55242bcbab60e828ebcf",
+      "title": "﻿ÖNORM H 5058-1:2025 10 15﻿",
+      "pages": 46,
+      "pageSize": "595.276 x 841.89 pts (A4)",
+      "encrypted": "yes (print:yes copy:yes change:no addNotes:no algorithm:RC4)",
+      "fileSizeBytes": 2509415
+    },
+    {
+      "standard": "ÖNORM H 5058-2:2025-10",
+      "editionDate": "2025-10-15",
+      "role": "validation-only source",
+      "originalFileName": "OENORM_H_5058-2_2025_10_15_de(2).pdf",
+      "sha256": "f53ad93034d76ddc48d66f4e5106d689081dac12daf4c35b65c8554063b5ed7e",
+      "title": "﻿ÖNORM H 5058-2:2025 10 15﻿",
+      "pages": 20,
+      "pageSize": "595.276 x 841.89 pts (A4)",
+      "encrypted": "yes (print:yes copy:yes change:no addNotes:no algorithm:RC4)",
+      "fileSizeBytes": 1301291
+    }
+  ],
+  "bindings": {
+    "h5058_2MatchesImmutableOracle": true,
+    "immutableOracleSha256": "6f3c13d54c737c18da42d3b622c502c5496f226aa5fdda063be838ba30be6bcf",
+    "sourceTablesSha256": "fbe00c5d97bf4fea16ea5f887d57c0c8834f82c562952cd81e04ecca2893f0fc",
+    "validationTargetsSha256": "a25d78a2f6c751febf6b5502f679421e9b1de57ef5633a21fb4d9284cffccef6"
+  },
+  "policy": "Licensed PDFs are external build inputs. Only hashes, edition metadata and canonical validation transcriptions are packaged."
+}

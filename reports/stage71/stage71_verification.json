@@ -1,0 +1,27 @@
+{
+  "stage": "7.1",
+  "scope": "EN15316-3 / EN15316-2 / ISO52016 cross-zone physical owner and convergence hardening",
+  "status": "PARTIAL_EN15316_NORMATIVE_CLOSURE",
+  "tests": {
+    "cross_zone_source_c4": "343/343 PASS",
+    "stage7": "26/26 PASS",
+    "en15316_part3_physics": "28/28 PASS",
+    "en15316_part5_6c9": "31/31 PASS"
+  },
+  "stub_build": "0 errors, 0 warnings",
+  "cold_load": {
+    "status": "PASS",
+    "grasshopper_components": 135,
+    "assembly_types": 4029,
+    "source_types": 2391,
+    "external_ivancalc_dll": 0
+  },
+  "native_windows_rhino8_tested": false,
+  "national_h5056_h5050_reposting": false,
+  "outstanding": [
+    "mixed heating and DHW service ownership",
+    "nonzero preexisting system heat needs sourced multi-owner aggregation",
+    "full EN15316-3 normative categories and cooling circuits",
+    "native Rhino 8"
+  ]
+}

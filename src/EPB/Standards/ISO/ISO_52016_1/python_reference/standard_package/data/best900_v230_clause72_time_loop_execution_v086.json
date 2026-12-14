@@ -1,0 +1,304 @@
+{
+  "package_version": "v0.86_best900_v230_execute_package_time_loop_against_clause72_reference_tables",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_id": "BESTEST900",
+  "source_policy": {
+    "iso52016_1_role": "hourly_zone_solver",
+    "other_standard_packages_role": "preprocessors_to_be_called_through_explicit_interfaces",
+    "code_txt_used_for_validation": false,
+    "monolithic_integration_allowed": false
+  },
+  "workbook_sources": {
+    "input_workbook": {
+      "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+      "role": "input_dataset_only",
+      "version": "v2.30",
+      "sha256": "d3df6910e0905cf05cf5c39e9ade18b2a2ce6b89014191433c6adbe3be4785a8",
+      "size_bytes": 1218674,
+      "contains_cached_outputs": false,
+      "contains_vba": false
+    },
+    "climate_workbook": {
+      "file_name": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+      "role": "ISO 52010-1 DRYCOLD climate/solar preprocessor output",
+      "source_container": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+      "sha256": "e0fc0ec74d4628cc82137b0e21cc61bfd06089ab4515b85a98f1f7fce10c5ddf",
+      "size_bytes": 2714722
+    },
+    "calculation_xlsm": {
+      "available": false,
+      "finding": "User confirmed no BESTEST900 .xlsm workbook is available for this case."
+    }
+  },
+  "time_axis_binding": {
+    "macro_hours": 9504,
+    "initialization_hours": 744,
+    "annual_hours": 8760,
+    "full_year_output_slice_zero_based": [
+      744,
+      9504
+    ]
+  },
+  "execution": {
+    "status": "executed_package_matrix_time_loop_against_v230_input_workbook_and_clause72_reference_tables",
+    "macro_hours_executed": 9504,
+    "annual": {
+      "heating_kwh": 1725.2267421486,
+      "cooling_kwh": 3297.177703145755,
+      "average_operative_temperature_c": 24.300313085426353,
+      "peak_heating_w": 3954.9306062931814,
+      "peak_heating_kw": 3.9549306062931815,
+      "peak_cooling_w_signed": -3865.0000248725896,
+      "peak_cooling_kw_magnitude": 3.8650000248725895
+    },
+    "monthly": {
+      "heating_kwh": [
+        441.00417782287985,
+        417.1104207856676,
+        181.20850423502648,
+        96.05420778440357,
+        5.863842257127622,
+        10.51268150500769,
+        0.0,
+        0.0,
+        0.3284199648567351,
+        41.68414486025524,
+        171.3130854302537,
+        360.14725750312135
+      ],
+      "cooling_kwh": [
+        62.688993436387065,
+        37.397387970109946,
+        106.31409130396976,
+        142.6071251440107,
+        182.58024187909058,
+        328.33229208352435,
+        662.826080077817,
+        669.678546368282,
+        616.0471564611818,
+        389.70746570832193,
+        65.25102438260998,
+        33.74729833045004
+      ]
+    }
+  },
+  "reference_targets": {
+    "annual_heating_need_kwh": 3360.0,
+    "annual_cooling_need_kwh": 76.0,
+    "annual_average_operative_temperature_c": 24.2,
+    "heating_peak_kw": 4.067,
+    "cooling_peak_kw": 4.043,
+    "monthly_heating_need_kwh": [
+      84.0,
+      53.0,
+      121.0,
+      147.0,
+      175.0,
+      308.0,
+      638.0,
+      656.0,
+      626.0,
+      418.0,
+      84.0,
+      48.0
+    ],
+    "monthly_cooling_need_kwh": [
+      16.0,
+      14.0,
+      13.0,
+      5.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      6.0,
+      5.0,
+      13.0
+    ]
+  },
+  "comparison": {
+    "status": "failed_clause72_reference_table_comparison_discrepancy_detected",
+    "overall_passed": false,
+    "reference_targets": {
+      "annual_heating_need_kwh": 3360.0,
+      "annual_cooling_need_kwh": 76.0,
+      "annual_average_operative_temperature_c": 24.2,
+      "heating_peak_kw": 4.067,
+      "cooling_peak_kw": 4.043,
+      "monthly_heating_need_kwh": [
+        84.0,
+        53.0,
+        121.0,
+        147.0,
+        175.0,
+        308.0,
+        638.0,
+        656.0,
+        626.0,
+        418.0,
+        84.0,
+        48.0
+      ],
+      "monthly_cooling_need_kwh": [
+        16.0,
+        14.0,
+        13.0,
+        5.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        6.0,
+        5.0,
+        13.0
+      ]
+    },
+    "tolerances": {
+      "annual_heating_kwh": 50.0,
+      "annual_cooling_kwh": 50.0,
+      "monthly_heating_kwh": 10.0,
+      "monthly_cooling_kwh": 10.0,
+      "peak_heating_kw": 0.08134000000000001,
+      "peak_cooling_kw": 0.08086,
+      "annual_average_operative_temperature_k": 0.2
+    },
+    "metrics": {
+      "annual_heating_kwh": {
+        "package": 1725.2267421486,
+        "reference": 3360.0,
+        "difference": -1634.7732578514,
+        "tolerance": 50.0,
+        "passed": false
+      },
+      "annual_cooling_kwh": {
+        "package": 3297.177703145755,
+        "reference": 76.0,
+        "difference": 3221.177703145755,
+        "tolerance": 50.0,
+        "passed": false
+      },
+      "peak_heating_kw": {
+        "package": 3.9549306062931815,
+        "reference": 4.067,
+        "difference": -0.11206939370681868,
+        "tolerance": 0.08134000000000001,
+        "passed": false
+      },
+      "peak_cooling_kw": {
+        "package": 3.8650000248725895,
+        "reference": 4.043,
+        "difference": -0.17799997512741061,
+        "tolerance": 0.08086,
+        "passed": false
+      },
+      "annual_average_operative_temperature_c": {
+        "package": 24.300313085426353,
+        "reference": 24.2,
+        "difference": 0.10031308542635387,
+        "tolerance": 0.2,
+        "passed": true
+      },
+      "max_monthly_heating_kwh": {
+        "package": 656.0,
+        "reference": 0.0,
+        "difference": 656.0,
+        "tolerance": 10.0,
+        "passed": false
+      },
+      "max_monthly_cooling_kwh": {
+        "package": 669.678546368282,
+        "reference": 0.0,
+        "difference": 669.678546368282,
+        "tolerance": 10.0,
+        "passed": false
+      }
+    },
+    "monthly_differences": {
+      "heating_kwh": [
+        357.00417782287985,
+        364.1104207856676,
+        60.20850423502648,
+        -50.94579221559643,
+        -169.13615774287237,
+        -297.48731849499234,
+        -638.0,
+        -656.0,
+        -625.6715800351433,
+        -376.31585513974477,
+        87.3130854302537,
+        312.14725750312135
+      ],
+      "cooling_kwh": [
+        46.688993436387065,
+        23.397387970109946,
+        93.31409130396976,
+        137.6071251440107,
+        180.58024187909058,
+        328.33229208352435,
+        662.826080077817,
+        669.678546368282,
+        614.0471564611818,
+        383.70746570832193,
+        60.251024382609984,
+        20.747298330450043
+      ]
+    },
+    "dominant_discrepancy_candidates": [
+      "BESTEST900 has no cached .xlsm Output_t route available for workbook-equivalence debugging",
+      "solar-gain distribution or transmitted solar handling may differ from the reference workbook implementation",
+      "heavy-mass areal-capacity/node distribution may not yet match the Clause 7.2 reference basis",
+      "input-only workbook plus preprocessor climate route may still miss hidden calculation-workbook transformations"
+    ]
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "input_workbook_binding",
+      "status": "passed",
+      "claim_allowed": true
+    },
+    {
+      "validation_layer": "package_time_loop_execution",
+      "status": "executed",
+      "claim_allowed": true
+    },
+    {
+      "validation_layer": "cached_workbook_equivalence",
+      "status": "not_available_no_xlsm",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "clause72_reference_table_comparison",
+      "status": "failed_clause72_reference_table_comparison_discrepancy_detected",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "final_multi_case_clause72_validation",
+      "status": "not_claimed",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "legal_certification",
+      "status": "not_claimed",
+      "claim_allowed": false
+    }
+  ],
+  "claim_gates": {
+    "input_binding_claim_allowed": true,
+    "package_solver_execution_claim_allowed": true,
+    "cached_workbook_equivalence_claim_allowed": false,
+    "clause72_pass_fail_claim_allowed": false,
+    "final_multi_case_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "validation_status": "failed_clause72_reference_table_comparison_discrepancy_detected",
+  "known_limitations": [
+    "No BESTEST900 .xlsm workbook is available, so cached Output_t equivalence cannot be performed.",
+    "The direct package-vs-Clause-7.2 comparison fails in v0.86 and requires root-cause analysis.",
+    "Code.txt is excluded from validation evidence.",
+    "Final multi-case Clause 7.2 validation remains not claimed."
+  ],
+  "recommended_next_step": "v0.87_best900_reference_discrepancy_root_cause_solar_mass_or_reference_mapping"
+}

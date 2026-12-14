@@ -1,0 +1,1808 @@
+[
+  {
+    "wireCode": "EAW-EN16798-5-1-STAGE-I-OWNERSHIP-HOLD",
+    "semanticName": "AirQualityOwnershipHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-EN16798-5-1-STAGEE-H5057-HOLD",
+    "semanticName": "AirflowH5057SettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2B-OWNER-SPEC",
+    "semanticName": "CombinedHeatingDhwGeneratorConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2C-HF2-HF1-RLT",
+    "semanticName": "AhuOwnerBranchesMaterialized",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2C-HF2-HF2-FANS",
+    "semanticName": "AhuFanAuthoringFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2C-HF3-MONTHLY-SOURCE",
+    "semanticName": "MonthlyHeatingSourceHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2DD-AHU",
+    "semanticName": "AhuPhysicalAuthoringFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2DD-CONNECTION",
+    "semanticName": "AhuConnectionFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2DQ-HF1-AUTHORING",
+    "semanticName": "AhuCanonicalAuthoringFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2DQ-HF2A-BOUNDARY",
+    "semanticName": "AhuStatutoryBoundaryInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF2DQ-HF2A-OWNER",
+    "semanticName": "AhuStatutoryOwnerInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF3-GROUP-DEVICE-MONTHS",
+    "semanticName": "AhuGroupDeviceMonths",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF7-GRAPH-100",
+    "semanticName": "AhuPhysicalNormativeGraphReconciled",
+    "factorySites": 1,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF7HF1B-DISTRICT",
+    "semanticName": "DistrictSourceAuthoringFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-HF7HF4HF1-ROSTER",
+    "semanticName": "MultiAhuOwnerRosterResolved",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F2-DRAFT",
+    "semanticName": "EmitterDraftIssue",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F2-NOT-ADMITTED",
+    "semanticName": "EmitterDraftNotAdmitted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F3-ACCEPTED-ONLY",
+    "semanticName": "EquipmentAcceptedSnapshotOnly",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F3-ACTIVE-DRAFT",
+    "semanticName": "EquipmentActiveDraft",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F3-ADMISSION",
+    "semanticName": "EquipmentAdmissionStatus",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7F3B-OWNERSHIP",
+    "semanticName": "EquipmentOwnershipIssue",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7G-R2-AT-SIA-MONTHLY",
+    "semanticName": "MonthlyNationalProfileOwnership",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7G-R2-CLIMATE-OWNER",
+    "semanticName": "CalculationClimateOwnership",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7G-R2-MONTHLY-INPUT",
+    "semanticName": "MonthlyInputIssue",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7G-UNIFIED-EXECUTION",
+    "semanticName": "UnifiedExecutionPolicy",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7G-UNIFIED-ZONE-CAPACITY",
+    "semanticName": "HourlyZoneCapacityPolicy",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-R7H1-OWNERSHIP",
+    "semanticName": "InstalledEquipmentOwnership",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14B6-STATE-HOLD",
+    "semanticName": "ComparativeScenarioHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C4-DESIGN-CAPACITY",
+    "semanticName": "GeneratorEmitterCapacityConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C5-NATIONAL-HOLD",
+    "semanticName": "LocalTerminalNationalSettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C6-NATIONAL-HOLD",
+    "semanticName": "PhysicalHeatingCoolingNationalHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C6-PLANT-ACCEPTED",
+    "semanticName": "PhysicalPlantHoursAccepted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C7-PHYSICAL-MONTH",
+    "semanticName": "PhysicalGeneratorMonthProjection",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14C8-FLOW-PARTITION",
+    "semanticName": "CommonDesignAirflowPartitioned",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF14F8-LOCAL-VENT-OWNER",
+    "semanticName": "LocalMonthlyVentilationBoundary",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B2-AIR-BOUNDARY",
+    "semanticName": "HeatingAirflowBoundary",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B2-MONTHLY-IDEAL",
+    "semanticName": "MonthlyIdealDemandUnclipped",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3-DHW-OWNER",
+    "semanticName": "DhwOwnershipReceipt",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3-DHW-PHYSICAL-HOLD",
+    "semanticName": "PhysicalDhwSettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF2-DHW",
+    "semanticName": "SharedPotableDhwAuthored",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF2-DHW-HOLD",
+    "semanticName": "SharedPotableDhwAuthoringHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF5-DHW",
+    "semanticName": "IndependentElectricDhwAuthored",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF5-DHW-HOLD",
+    "semanticName": "IndependentElectricDhwAuthoringHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF7-METHOD-PROPERTIES",
+    "semanticName": "DhwPipeMethodPropertyBoundary",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF7-PUMP-PROPERTIES",
+    "semanticName": "DhwPumpMethodPropertyBoundary",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF7-TOPOLOGY",
+    "semanticName": "DhwMonthlyTopologyVerified",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B3HF7-UNVERIFIED",
+    "semanticName": "DhwMonthlyTopologyUnverified",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B4-HF1D-SHARED-COOLING",
+    "semanticName": "SharedChillerPurchaseAllocation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B4-RC2-STATIC-100",
+    "semanticName": "GroupedStaticContextSealed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B4HF1F",
+    "semanticName": "SharedPhysicalChillerAuthored",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF15B4HF1F-HOLD",
+    "semanticName": "SharedPhysicalChillerAuthoringHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF18-DISTRICT-BOUNDARY",
+    "semanticName": "DistrictBoundaryInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF18B-DISTRICT-OWNER",
+    "semanticName": "DefaultDistrictOwnerBound",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF18D-HF2-LOCAL-OWNER",
+    "semanticName": "IndependentLocalGeneratorOwnersBound",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF3C-BINDING",
+    "semanticName": "TerminalBindingComparison",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF3D-IDENTITY",
+    "semanticName": "EquipmentIdentityBinding",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF3E-PROJECTION",
+    "semanticName": "PhysicalParameterProjection",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF9H-CAPACITY",
+    "semanticName": "EquipmentCapacityIssue",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF9H-OWNERSHIP",
+    "semanticName": "EquipmentOwnershipFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF9N-ZUL-DESIGN-HOLD",
+    "semanticName": "AllowableDesignHold",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF9N-ZUL-ENERGY-HOLD",
+    "semanticName": "AllowableEnergyHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-REF9O-COMPARISON-ONLY",
+    "semanticName": "ComparativeStatesOnly",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEA-100",
+    "semanticName": "PhysicalSystemRegistryResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-13790-100",
+    "semanticName": "Iso13790ComparisonExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-13790-CANCEL",
+    "semanticName": "Iso13790Cancelled",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-BUILDING-INVALID",
+    "semanticName": "AustrianAuthoringBuildingInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-BUILDING-VALIDATION",
+    "semanticName": "AustrianAuthoringBuildingValidation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-CAPACITY",
+    "semanticName": "AustrianAuthoringCapacity",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-CLIMATE-100",
+    "semanticName": "AustrianAuthoringNormativeClimatePair",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-ENV-010",
+    "semanticName": "AustrianAuthoringOpaqueEnvelopeMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-FAIL",
+    "semanticName": "AustrianAuthoringFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-OSOLAR-010",
+    "semanticName": "AustrianAuthoringOpaqueSolarUnavailable",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-OSOLAR-110",
+    "semanticName": "AustrianAuthoringOpaqueSolarInterpolated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-ROUTE-100",
+    "semanticName": "AustrianAuthoringProductionRoute",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-TB-001",
+    "semanticName": "AustrianAuthoringBridgeEvidenceMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-TB-100",
+    "semanticName": "AustrianAuthoringBridgesAllocated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-WIN-010",
+    "semanticName": "AustrianAuthoringNonOutdoorOpeningExcluded",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-AT-ZONE-100",
+    "semanticName": "AustrianAuthoringZonesMapped",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-001",
+    "semanticName": "CalculationDisabled",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-002",
+    "semanticName": "CalculationModelPayloadMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-003",
+    "semanticName": "CalculationModelUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-100",
+    "semanticName": "CalculationThermalBalanceComplete",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-CANCEL",
+    "semanticName": "CalculationCancelled",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-FAIL",
+    "semanticName": "CalculationFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-FRAME",
+    "semanticName": "CalculationExceptionFrame",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-CALC-ROOT",
+    "semanticName": "CalculationRootException",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-M2",
+    "semanticName": "ThermalBalanceMessage",
+    "factorySites": 3,
+    "allExactSourceSites": 3,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-MONTHLY-NONAT-100",
+    "semanticName": "NonAustrianMonthlyHourlyAggregation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-RESOLUTION",
+    "semanticName": "ModelResolutionMessage",
+    "factorySites": 3,
+    "allExactSourceSites": 3,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-VALID-001",
+    "semanticName": "ModelValidationPlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-VALID-002",
+    "semanticName": "ModelValidationPayloadMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-VALID-003",
+    "semanticName": "ModelValidationOwnershipUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEC-VALID-100",
+    "semanticName": "ModelValidationReady",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-CGEN-001",
+    "semanticName": "CoolingGeneratorTypeUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-H5056-DHW-015",
+    "semanticName": "H5056DhwMergeFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-000",
+    "semanticName": "PhotovoltaicNotInstalled",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-001",
+    "semanticName": "PhotovoltaicModuleUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-002",
+    "semanticName": "PhotovoltaicInstallationUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-003",
+    "semanticName": "PhotovoltaicAreaInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-004",
+    "semanticName": "PhotovoltaicPeakPowerInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-005",
+    "semanticName": "PhotovoltaicGeometryAreaConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-006",
+    "semanticName": "PhotovoltaicSurfaceUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-007",
+    "semanticName": "PhotovoltaicTiltInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-008",
+    "semanticName": "PhotovoltaicAzimuthInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-009",
+    "semanticName": "PhotovoltaicNoValidSurface",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-010",
+    "semanticName": "PhotovoltaicActiveAreaInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-011",
+    "semanticName": "PhotovoltaicEfficiencyInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-015",
+    "semanticName": "PhotovoltaicLiveFaceFallback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-016",
+    "semanticName": "PhotovoltaicSurfaceNormalFallback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-100",
+    "semanticName": "PhotovoltaicGeometryOwnsOrientation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-101",
+    "semanticName": "PhotovoltaicPeakPowerOverride",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-102",
+    "semanticName": "PhotovoltaicResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-103",
+    "semanticName": "PhotovoltaicPeakPowerAllocated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-108",
+    "semanticName": "PhotovoltaicLiveOrientation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-PV-109",
+    "semanticName": "PhotovoltaicRearFreePerformanceFactor",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-REN-440",
+    "semanticName": "RenewableOwnershipMultiplePhotovoltaic",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-REN-441",
+    "semanticName": "RenewableOwnershipMultipleBatteries",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-REN-442",
+    "semanticName": "RenewableOwnershipMultipleSolarThermal",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-REN-443",
+    "semanticName": "RenewableOwnershipMultipleChp",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-010",
+    "semanticName": "SystemMaterializationDisabledWithAttachedEquipment",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-011",
+    "semanticName": "SystemMaterializationCustomMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-012",
+    "semanticName": "SystemMaterializationCustomVentilationMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-013",
+    "semanticName": "SystemMaterializationCustomPlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-014",
+    "semanticName": "SystemMaterializationFingerprintChanged",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-020",
+    "semanticName": "SystemMaterializationDhwPresetUnsupported",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-RESOLVE-022",
+    "semanticName": "SystemMaterializationDhwHeatingDataMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-000",
+    "semanticName": "SolarThermalNotInstalled",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-001",
+    "semanticName": "SolarThermalCollectorUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-002",
+    "semanticName": "SolarThermalServiceUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-003",
+    "semanticName": "SolarThermalHorizonInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-004",
+    "semanticName": "SolarThermalPipeLengthInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-005",
+    "semanticName": "SolarThermalSurfaceUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-006",
+    "semanticName": "SolarThermalNoValidCollector",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-013",
+    "semanticName": "SolarThermalGeometryFallback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-014",
+    "semanticName": "SolarThermalReferencedGeometryUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-016",
+    "semanticName": "SolarThermalLiveFaceFallback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-017",
+    "semanticName": "SolarThermalDownwardActiveFace",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-100",
+    "semanticName": "SolarThermalProductResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-101",
+    "semanticName": "SolarThermalCertifiedCoreHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-104",
+    "semanticName": "SolarThermalSurfaceResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-105",
+    "semanticName": "SolarThermalVolatileGeometryResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-106",
+    "semanticName": "SolarThermalLiveGeometryRefreshed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-107",
+    "semanticName": "SolarThermalOrientationInvalidation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-108",
+    "semanticName": "SolarThermalLiveOrientation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-109",
+    "semanticName": "SolarThermalServedZoneDeclared",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-430",
+    "semanticName": "SolarThermalServedZoneRequired",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-432",
+    "semanticName": "SolarThermalOwnerAmbiguous",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-ST-433",
+    "semanticName": "SolarThermalOwnerMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-010",
+    "semanticName": "SystemAuthoringPresetUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-011",
+    "semanticName": "SystemAuthoringCustomPlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-012",
+    "semanticName": "SystemAuthoringCustomAccepted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-014",
+    "semanticName": "SystemAuthoringDhwPresetUnknown",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-020",
+    "semanticName": "SystemAuthoringRenewablePlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-100",
+    "semanticName": "SystemAuthoringServicesResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-101",
+    "semanticName": "SystemAuthoringAirflowOwnedByUse",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-102",
+    "semanticName": "SystemAuthoringCarrierOwnedByGenerator",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGED-SYS-103",
+    "semanticName": "SystemAuthoringDhwNotInstalled",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEE-E2-CALC-100",
+    "semanticName": "AdaptiveEnvelopeControlExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEE-E4-CALC-100",
+    "semanticName": "AdaptiveVentilatedFacadeControlExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-AIRTIGHTNESS-001",
+    "semanticName": "AirtightnessInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-AIRTIGHTNESS-100",
+    "semanticName": "AirtightnessResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-001",
+    "semanticName": "ZoneAssignmentNoZones",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-002",
+    "semanticName": "ZoneAssignmentDefaultIndoorProfileMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-003",
+    "semanticName": "ZoneAssignmentOverridePlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-004",
+    "semanticName": "ZoneAssignmentOverrideModelMismatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-005",
+    "semanticName": "ZoneAssignmentOverrideUnknownZones",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-006",
+    "semanticName": "ZoneAssignmentOverrideEmpty",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-007",
+    "semanticName": "ZoneAssignmentUseBindingPlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-008",
+    "semanticName": "ZoneAssignmentUseBindingModelMismatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-009",
+    "semanticName": "ZoneAssignmentUseBindingUnknownZones",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-010",
+    "semanticName": "ZoneAssignmentIndoorConditionsMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-011",
+    "semanticName": "ZoneAssignmentSystemBindingPlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-012",
+    "semanticName": "ZoneAssignmentSystemBindingModelMismatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-013",
+    "semanticName": "ZoneAssignmentSystemBindingUnknownZones",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-033",
+    "semanticName": "ZoneAssignmentDhwFollowsHeating",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-034",
+    "semanticName": "ZoneAssignmentDhwHeatingRequired",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-035",
+    "semanticName": "ZoneAssignmentDhwHeatingDataMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-040",
+    "semanticName": "ZoneAssignmentEqualPriorityConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-050",
+    "semanticName": "ZoneAssignmentCustomHeatingMismatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-051",
+    "semanticName": "ZoneAssignmentCustomCoolingMismatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-052",
+    "semanticName": "ZoneAssignmentCustomVentilationUnsupported",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-060",
+    "semanticName": "ZoneAssignmentIndoorProfileMissing",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-061",
+    "semanticName": "ZoneAssignmentNonAustrianHeating",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-062",
+    "semanticName": "ZoneAssignmentNonAustrianCooling",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-063",
+    "semanticName": "ZoneAssignmentNonAustrianVentilation",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-ASSIGN-100",
+    "semanticName": "ZoneAssignmentResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-CANON-H505X-080",
+    "semanticName": "CanonicalH505xAdaptationFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-CANON-H505X-090",
+    "semanticName": "CanonicalH505xCapabilityHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-CANON-H505X-100",
+    "semanticName": "CanonicalH505xAdaptationResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-COOL-RLT-OWNER-001",
+    "semanticName": "AhuOnlyCoolingOwnerInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-020",
+    "semanticName": "ZoneManagerFunctionalBindingUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-021",
+    "semanticName": "ZoneManagerSystemBindingUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-022",
+    "semanticName": "ZoneManagerDefaultFunctionalUnresolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-023",
+    "semanticName": "ZoneManagerRenewablePlaceholder",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-100",
+    "semanticName": "ZoneManagerSetsResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-110",
+    "semanticName": "ZoneManagerSystemSetAllInherited",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-130",
+    "semanticName": "ZoneManagerFunctionalOverrides",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-MANAGER-131",
+    "semanticName": "ZoneManagerDefaultFunctionalOverrides",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-OIB-801",
+    "semanticName": "OibReferenceSystemDefaults",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-OIB-802",
+    "semanticName": "OibReferenceEquipmentResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-PHYS-NUM-100",
+    "semanticName": "PhysicalHeatingPropertiesBound",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-PHYS-NUM-110",
+    "semanticName": "PhysicalCoolingPropertiesBound",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-PHYSICAL-EDITOR-090",
+    "semanticName": "EquipmentEditorProjectionFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-PHYSICAL-EDITOR-100",
+    "semanticName": "EquipmentEditorProjected",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-STATIC-100",
+    "semanticName": "StaticPhysicalInputsResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-STATIC-901",
+    "semanticName": "StaticPhysicalInputsFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-STATIC-FINAL-100",
+    "semanticName": "StaticSystemProvidersFrozen",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-STATIC-FINAL-901",
+    "semanticName": "StaticSystemProvidersFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-001",
+    "semanticName": "VentilationAuthoringCoverageInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-002",
+    "semanticName": "VentilationAuthoringCustomFlowInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-003",
+    "semanticName": "VentilationAuthoringNaturalMechanicalConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-004",
+    "semanticName": "VentilationAuthoringSfpInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-005",
+    "semanticName": "VentilationAuthoringPressureEfficiencyInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-006",
+    "semanticName": "VentilationAuthoringDuctCorrectionInvalid",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-007",
+    "semanticName": "VentilationAuthoringLocalFanAccountingConflict",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-100",
+    "semanticName": "VentilationAuthoringResolved",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEG-VENT-REF14C8",
+    "semanticName": "VentilationAuthoringCommonFlowPartitionInvalid",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-13790-200",
+    "semanticName": "HourlyMonthlyBridgeIso13790Aggregated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-BRIDGE-010",
+    "semanticName": "HourlyMonthlyBridgeSystemsMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-BRIDGE-200",
+    "semanticName": "HourlyMonthlyBridgeExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-BRIDGE-FAIL",
+    "semanticName": "HourlyMonthlyBridgeFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-CANON-H505X-7237",
+    "semanticName": "HourlyMonthlyBridgeFrozenSystemInputs",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-CLIMATE-101",
+    "semanticName": "HourlyMonthlyBridgeClimateAggregated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-CLIMATE-200",
+    "semanticName": "HourlyMonthlyBridgeClimateAuthority",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-ENV-010",
+    "semanticName": "HourlyMonthlyBridgeOpaqueEnvelopeMissing",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-MONTHLY-EPW-FAIL",
+    "semanticName": "HourlyMonthlyBridgeEpwMonthlyFailed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-NONAT-100",
+    "semanticName": "HourlyMonthlyBridgeNonAustrianHold",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-OSOLAR-010",
+    "semanticName": "HourlyMonthlyBridgeOpaqueSolarUnavailable",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-OSOLAR-110",
+    "semanticName": "HourlyMonthlyBridgeOpaqueSolarInterpolated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-TB-100",
+    "semanticName": "HourlyMonthlyBridgeBridgesAllocated",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEH-WIN-010",
+    "semanticName": "HourlyMonthlyBridgeNonOutdoorOpeningExcluded",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ-H5057-H5050-HOLD",
+    "semanticName": "AirNetworkNationalSettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ-NETWORK-ISO52016-EXECUTED",
+    "semanticName": "AirNetworkThermalBalanceExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ2-CO2-AHU-THERMAL-CLOSED",
+    "semanticName": "AhuCo2ThermalCouplingClosed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ2-FAN-DEVICE-IDENTITY-CLOSED",
+    "semanticName": "AirNetworkFanIdentityClosed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ2-FAN-DEVICE-IDENTITY-HOLD",
+    "semanticName": "AirNetworkFanIdentityHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ3-H5050-ATOMIC-EXECUTED",
+    "semanticName": "AirNetworkH5050AtomicPostingExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ4-UNIFIED-AIR-TRANSPORT",
+    "semanticName": "UnifiedAirTransportExecuted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ5-H5056-AHU-GENERATOR-SOURCE",
+    "semanticName": "AhuH5056GeneratorSource",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-STAGEJ6-EXISTING-COOLING-HUMIDIFIER-SOURCE",
+    "semanticName": "AhuCoolingHumidifierSource",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-WP05-R7-H5059-ENERGY-HOLD",
+    "semanticName": "LightingH5059EnergyHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-WP23R3-PHYSICAL-OWNER-ACCEPTED",
+    "semanticName": "PhysicalGeneratorOwnerAccepted",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-WP23R31-DEVICE-COVERAGE",
+    "semanticName": "PhysicalDeviceCoverage",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "EAW-WP23R31-PHYSICAL-FAN-NATIONAL-HOLD",
+    "semanticName": "PhysicalFanNationalSettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "REF7E_COMPARISON_HOLD",
+    "semanticName": "ReferenceComparisonHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "REF7E_COMPARISON_ONLY",
+    "semanticName": "ReferenceComparisonOnly",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "REF9B-COMPARATIVE-BENCHMARK",
+    "semanticName": "ComparativeBenchmarkStates",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "REF9C-HEB-SCOPE",
+    "semanticName": "HeatingDhwOnlyScope",
+    "factorySites": 2,
+    "allExactSourceSites": 2,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R1-LIVE-FAN-READBACK-PASS",
+    "semanticName": "LiveFanReadbackPassed",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R1-STAGEB-GENERATION-READBACK",
+    "semanticName": "GenerationReadback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R1-STAGEB-J4-NONFAN-HOLD",
+    "semanticName": "NonFanPhysicalSettlementHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2-ATOMIC-DEVICE-READBACK",
+    "semanticName": "AtomicDeviceReadback",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2-SHARED-THERMAL-DISPATCH",
+    "semanticName": "SharedThermalDispatch",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2B-SAME-HOUR-GENERATION-AC-HOLD",
+    "semanticName": "SameHourGenerationAcHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2C-PUMP-C4-GENERATOR-AC-HOLD",
+    "semanticName": "PumpGeneratorAcHold",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2D-NATIVE-NATIONAL-ADMISSION",
+    "semanticName": "NativeNationalAdmission",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2E1-NATIONAL-HOLD-PHYSICAL-PASS",
+    "semanticName": "NationalHoldPhysicalPass",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": false
+  },
+  {
+    "wireCode": "WP21-R2E1-NATIONAL/",
+    "semanticName": "NationalDiagnosticPrefix",
+    "factorySites": 1,
+    "allExactSourceSites": 1,
+    "prefix": true
+  }
+]

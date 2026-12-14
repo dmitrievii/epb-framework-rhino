@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/AdaptiveStateContract.schema.json",
+  "title": "AdaptiveStateContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "time_axis",
+    "state_by_element",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "time_axis": {
+      "type": "object",
+      "required": [
+        "initialization_hours",
+        "annual_hours",
+        "time_step_hours",
+        "total_hours"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "initialization_hours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "annual_hours": {
+          "type": "integer",
+          "enum": [
+            8760,
+            8784
+          ]
+        },
+        "time_step_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "total_hours": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "state_by_element": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "control_signal_by_element": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "units": {
+      "type": "object"
+    }
+  }
+}

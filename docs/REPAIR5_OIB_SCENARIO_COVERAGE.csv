@@ -1,0 +1,14 @@
+OIB RL6 clause,OIB scenario family (descriptive),Existing IVANCALC heating preset IDs,User-facing availability,Normative/H5056 closure
+8.2.1,Solid fossil / hand-fired,,Not in public heating presets,Source §8.2.1 partially verified; full H5056 reference closed = NO
+8.2.2,Liquid fuels,OIL_CONDENSING_BOILER;OIL_STANDARD_BOILER;OIL_LOW_TEMPERATURE_BOILER,Project generator available; OIB reference differs from some selections,Source §8.2.2 partially verified; storage H5056 reference closed = NO
+8.2.3,Gaseous fuels,GAS_CONDENSING_BOILER;GAS_STANDARD_BOILER;GAS_LOW_TEMPERATURE_BOILER;GAS_COMBINATION_BOILER,Project generators available; OIB reference differs from some selections,OIB §8.2 full Sept 2025 transcription pending
+8.2.4,Biomass,LOG_WOOD_BOILER;PELLET_BOILER;PELLET_CONDENSING_BOILER;WOOD_CHIP_BOILER,Project generators available; reference pellet/thermal store requires verification,OIB §8.2 full Sept 2025 transcription pending
+8.2.5,District heating,DISTRICT_HEATING,Project generator available,OIB §8.2 full Sept 2025 transcription pending
+8.2.6,Air/water heat pump,AIR_WATER_HEAT_PUMP,Project generator available; §8.1 emission+distribution numeric bound,OIB §8.2 storage and source variant pending
+8.2.7,Brine/water heat pump flat collector,,Not exposed as distinct project heating preset,H5056 technology source/body needs audit
+8.2.8,Brine/water heat pump borehole,,Not exposed as distinct project heating preset,H5056 technology source/body needs audit
+8.2.9,Groundwater heat pump,GROUNDWATER_HEAT_PUMP,Project generator available; §8.1 emission+distribution numeric bound,OIB source reference generator differs from project technology
+8.2.10,Direct evaporator heat pump,,Not exposed as distinct project heating preset,H5056 technology source/body needs audit
+8.2.11,Gas heat pump,GAS_HEAT_PUMP,Project generator available; §8.1 emission+distribution numeric bound,OIB §8.2 storage and gas HP family pending
+8.2.12,Cogeneration / CHP,,Advanced CHP exists outside public heating-generator set,No ordinary project authoring preset; normative generator/storage closure pending
+8.3,Electric-direct comparison / reference EEB,DIRECT_ELECTRIC,Installed electric heating is preserved; benchmark heat pump separate,Never replace installed electric radiator with heat pump

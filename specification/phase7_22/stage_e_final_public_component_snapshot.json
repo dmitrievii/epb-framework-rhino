@@ -1,0 +1,69 @@
+{
+  "stage": "Phase 7.22 Stage E Final",
+  "release": "0.7.22-alpha.11-phase7.22-stage-e-final-adaptive-control-closure",
+  "production": [
+    {
+      "concept": "Adaptive Product",
+      "class": "StageEAdaptiveProductComponent",
+      "category": "EAW",
+      "subcategory": "03 Building Physics",
+      "exposure": "Primary",
+      "guid": "68b32ffb-7fb8-5a60-929e-d6bf54e92c1b"
+    },
+    {
+      "concept": "Adaptive Control Strategy",
+      "class": "StageEAdaptiveControlStrategyComponent",
+      "category": "EAW",
+      "subcategory": "04 Controls",
+      "exposure": "Primary",
+      "guid": "4d6c0b41-41c1-5983-ae4d-2f673d1ac93f"
+    },
+    {
+      "concept": "Adaptive Control",
+      "class": "StageEAdaptiveControlComponent",
+      "category": "EAW",
+      "subcategory": "04 Controls",
+      "exposure": "Primary",
+      "guid": "d612fc28-645c-568e-be73-6499cc90ab22"
+    },
+    {
+      "concept": "Active Facade",
+      "class": "StageEActiveFacadeComponent",
+      "category": "EAW",
+      "subcategory": "04 Adaptive AVF",
+      "exposure": "Primary",
+      "guid": "cb4650e1-77a6-56f9-a675-a8224807eb26"
+    },
+    {
+      "concept": "Active Facade Control",
+      "class": "StageEActiveFacadeControlComponent",
+      "category": "EAW",
+      "subcategory": "04 Adaptive AVF",
+      "exposure": "Primary",
+      "guid": "c7bb9b30-1bfe-578e-8e53-913d4fcd18ec"
+    }
+  ],
+  "advancedCompatibility": [
+    "AdaptiveProductStatesComponent",
+    "AdaptiveEnvelopeStatesComponent",
+    "DetailedAdaptiveEnvelopeStateComponent",
+    "AdaptiveControlSettingsComponent",
+    "AdaptiveControlSignalsComponent",
+    "AdaptiveEnvelopeControlComponent",
+    "AdaptiveEnvelopeAutoControlComponent",
+    "ActivelyVentilatedFacadeStateComponent",
+    "ActivelyVentilatedFacadeControlComponent"
+  ],
+  "rules": {
+    "scenarioId": "resolved internally from A1 Table C.1; absent combinations remain UNRESOLVED",
+    "normalProduct": "does not expose State #, state extensions, Table-18 axes or compatibility matrix",
+    "runtimeSignals": "DAY/OCC/HC/RAD/GLARE/DAYL materialized inside hourly Calculate runtime; no raw signal/history arrays in normal workflow",
+    "hc": "AM1 uses previous completed 24 h ISO 52016-1 loads and operative-temperature history",
+    "dayl": "LX until a source-backed internal desk-illuminance model is available",
+    "sameHour": "TINT/HFLOW remain same-hour solver-coupled",
+    "initialization": "automatic routes require >=24 initialization hours and fail closed if no executable state is established before annual output",
+    "avfPhysicalAuthoring": "normal Active Facade accepts physical state/system/openings/mechanical flow only; resolved qV/pressure/cavity/node/zone heat terms remain runtime outputs",
+    "avfNativeCapability": "BUF and single-gap II/EE NAT or MECH supported; HYB and IE/EI through-flow fail closed; native NAT does not claim wind pressure",
+    "avfTable34": "DAY/HC/RAD are automatic runtime signals; HFLOW is same-hour Part-1 coupled; Table-34 alternatives derive from declared Part1 cavity air path; HC=NE uses explicit neutral physical state outside Table 34"
+  }
+}

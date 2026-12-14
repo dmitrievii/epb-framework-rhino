@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Tables 9 to 11 ventilated cavity input schema",
+  "properties": {
+    "ventilation_type_identifier": {
+      "enum": [
+        "AVF_NAT",
+        "AVF_HYB",
+        "AVF_MECH"
+      ]
+    },
+    "ventilation_mode_identifier": {
+      "enum": [
+        "AVF_BUF",
+        "AVF_IE",
+        "AVF_EI",
+        "AVF_II",
+        "AVF_EE"
+      ]
+    },
+    "mechanical_air_flow_rate_m3_s": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "ventilation_type_identifier",
+    "ventilation_mode_identifier"
+  ]
+}

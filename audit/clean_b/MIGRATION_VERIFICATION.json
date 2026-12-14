@@ -1,0 +1,38 @@
+{
+  "status": "PASS_DEFINED_MIGRATION_SCOPE",
+  "campaign_complete": false,
+  "original_historical_tokens": 689,
+  "mapped_original_tokens": 683,
+  "original_type_mappings": 386,
+  "method_mappings": 90,
+  "property_mappings": 168,
+  "local_mappings": 38,
+  "enum_mappings": 1,
+  "remaining_original_tokens_without_mapping": [
+    "NationalStageJ3",
+    "ScrewSlideSingleStageV",
+    "Stage5EDeviceNodes",
+    "Stage6A4Candidates",
+    "Stage6B4Candidates",
+    "StageD"
+  ],
+  "renamed_cs_paths": 301,
+  "source_files_scanned": 972,
+  "syntax_errors_native": 0,
+  "syntax_errors_managed": 0,
+  "remaining_identifier_distinct": 26,
+  "remaining_fingerprint_field_distinct": 25,
+  "remaining_historical_type_declarations_under_clean_a_matcher": 0,
+  "additional_R7C_F_types": 44,
+  "guid_preserved": 184,
+  "port_definitions_preserved": 876,
+  "numerical_baseline_files_preserved": 90,
+  "history_original_files_verified": 20516,
+  "native_runtime": "NOT_RUN",
+  "remaining_work": [
+    "expanded historical prefix families R7C-R7F and namespace cleanup",
+    "legacy fingerprint field names and remaining wire format / diagnostic strings",
+    "native host and saved GH document compatibility",
+    "other historical build and validation paths"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "stage": "visualization_v3_3_r2_trace_result_binding_v3_export",
+  "status": "SOURCE_REVIEWED_WINDOWS_NATIVE_GATE_PENDING",
+  "sourceProvenance": "V3.3R2 extends frozen V3.3R1. Result Export V3 first ports Result/Model/Trace; Calculate binds final-result fingerprint to its own trace. Prior port layouts retained.",
+  "previousQualificationFile": "visualization_v3_3_r1_trace_defaults_source_locked.json",
+  "previousSourceCsFingerprintSha256": "fa3aabc2613109996c844a86381e3f127c35c94c044965a662ec1afc914090c1",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "5bd106055a0f5ff1c531a78b7bc549fa431ef6e3de4f77fb51d136a502e0152e",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.BuildingIntegration/HourlyValidationTrace.cs",
+      "baselineSha256": "f07447142350a110e0de10d6e8f090c75f7b6c480ae1f6fa3f1ccac268048b8c",
+      "qualifiedSha256": "6f12cb16ffacc1dfbfa078a6e51ce20a906af35c142ef81785c1ba72759b07bb"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/CanonicalComponents.cs",
+      "baselineSha256": "b5c03f04085ec0bafe598226cbe2f9a8521894d61fa572086bf9a3964e478786",
+      "qualifiedSha256": "972bc4e6acd56f66b7cf471ef9a69f2ecc021aeab288686573661a833d9ba3a7"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/EawCreateWorkflowComponent.cs",
+      "baselineSha256": "d522677c6c5b85114c22763e0acc1ff9e6161c740b71bfe28ae06a0d02f9cdbb",
+      "qualifiedSha256": "6a33d67de009937d8f9f6f920957cdc80cc3ccc8dd8760ad0a1a9fbaa5647528"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Phase44ComponentRuntime.cs",
+      "baselineSha256": "da6c1d86d3f3eff6da5e4c6d9c6a8115a9e45e174602ce0c3049429e4c9ff092",
+      "qualifiedSha256": "04971b90dc9ae09f6c373bfcd083c992d9e6a0a9b16e18ec9df1d8c05649e8bf"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageCCalculateRuntime.cs",
+      "baselineSha256": "d2a87360a1337c3509f2f77f59ce4555e42902cbff56be4f9b19ba7a7d6bbb17",
+      "qualifiedSha256": "40f41c3d6f54714b77a1b18c9b6c7f1b2424ed489b45504d20a44874218889aa"
+    }
+  ],
+  "approvedV33AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV2Component",
+  "approvedV33R2AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV3Component",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4427,
+  "p4ExpectedSourceTypeCount": 2585,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Preserve all historical locks through V3.3R1. Qualify exactly five modified production files, one new GH V3 export type and the entire source fingerprint."
+}

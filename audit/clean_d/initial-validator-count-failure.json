@@ -1,0 +1,21 @@
+{
+  "status": "FAIL",
+  "scope": "full",
+  "nativeRhino": "NOT_RUN",
+  "newStatutoryMultiAhuAdmission": false,
+  "stages": {
+    "package_integrity": {
+      "status": "PASS",
+      "files": 7122
+    },
+    "managed_build": {
+      "status": "PASS"
+    },
+    "wire_compatibility": {
+      "status": "PASS",
+      "checks": 396,
+      "properties": 167
+    }
+  },
+  "error": "Diagnostic registry check changed"
+}

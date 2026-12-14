@@ -1,0 +1,36 @@
+{
+  "audit_id": "ISO52016_PROC_66_MONTHLY_RAW_ZONE_INPUT_BUILDER",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "status": "implemented",
+  "normative_status": "implementation wrapper, not a standard equation",
+  "topic": "Monthly raw-zone input builder for Clause 6.6 prechecks",
+  "implemented_functions": [
+    "standard_core.monthly_input_builder.build_monthly_subresults_from_raw_zone_data",
+    "standard_core.monthly_input_builder.build_annual_monthly_subresults_from_raw_zone_data",
+    "standard_core.monthly_input_builder.summarize_monthly_raw_zone_input_builder",
+    "standard_core.monthly_input_builder.summarize_annual_raw_zone_input_builder"
+  ],
+  "input_blocks": [
+    "climate",
+    "calculation_temperatures",
+    "monthly_transmission_raw",
+    "monthly_ventilation_raw",
+    "monthly_internal_gains_raw",
+    "monthly_solar_gains_raw",
+    "monthly_heat_capacity_raw",
+    "control_parameters"
+  ],
+  "generated_subresults": [
+    "monthly_transmission_heat_transfer",
+    "monthly_ventilation_heat_transfer",
+    "monthly_internal_heat_gains",
+    "monthly_solar_heat_gains",
+    "monthly_internal_effective_heat_capacity",
+    "monthly_integrated_precheck"
+  ],
+  "limitations": [
+    "No climate preprocessing, schedule generation, U-value calculation, ground coefficient calculation, Annex E transparent-element route, Annex F shading route, or national-choice application is performed.",
+    "The builder delegates only to already implemented audited helpers and remains a precheck interface."
+  ]
+}

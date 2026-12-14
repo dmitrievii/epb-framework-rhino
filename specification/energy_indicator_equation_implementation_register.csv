@@ -1,0 +1,6 @@
+formula_id,section,purpose,implementation,source_input,output,rounding,validation_status
+B8110_6_1_EQ_104,11.2,Mean thermal transmittance,B8110EnergyIndicatorCalculator,Transmission conductance and envelope area,U_m W/(m2 K),None,Equation-level tests
+B8110_6_1_EQ_105,11.3,Specific annual heating demand,B8110EnergyIndicatorCalculator,Annual Q_h and BGF,HWB_BGF kWh/(m2 a),None,Equation-level tests
+B8110_6_1_EQ_106,11.3,Non-residential specific annual heating demand,B8110EnergyIndicatorCalculator,Annual Q_h and V/3,HWB_BGF_NWG kWh/(m2 a),None,Equation-level tests
+B8110_6_1_EQ_107,11.3,Specific annual cooling demand,B8110EnergyIndicatorCalculator,Annual Q_c and BGF,KB_BGF kWh/(m2 a),None,Equation-level tests
+B8110_6_1_EQ_108,11.3,Specific external cooling demand,B8110ExternalCoolingDemandCalculator and B8110EnergyIndicatorCalculator,Special-scenario Q_c_star and V,KB_star_V kWh/(m3 a),None,Pending complete B 8110-6-2 validation

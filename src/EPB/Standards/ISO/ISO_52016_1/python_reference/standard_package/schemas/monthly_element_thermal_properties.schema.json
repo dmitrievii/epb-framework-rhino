@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlyElementThermalPropertiesContract.schema.json",
+  "title": "MonthlyElementThermalPropertiesContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "month_count",
+    "useful_floor_area_m2",
+    "transmission_heat_transfer_heating_kwh",
+    "transmission_heat_transfer_cooling_kwh",
+    "transmission_coefficient_excluding_ground_heating_w_k",
+    "transmission_coefficient_excluding_ground_cooling_w_k",
+    "internal_effective_heat_capacity_j_k",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month_count": {
+      "type": "integer",
+      "const": 12
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "useful_floor_area_m2": {
+      "type": "number",
+      "minimum": 0
+    },
+    "transmission_heat_transfer_heating_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "transmission_heat_transfer_cooling_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "transmission_coefficient_excluding_ground_heating_w_k": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "transmission_coefficient_excluding_ground_cooling_w_k": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "internal_effective_heat_capacity_j_k": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  }
+}

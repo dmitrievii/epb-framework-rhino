@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 transposition factors",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "absoluteAzimuthDegrees",
+    "bands"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetId": {
+      "const": "B8110_5_TRANSPOSITION_FACTORS_2025"
+    },
+    "absoluteAzimuthDegrees": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "number"
+      }
+    },
+    "bands": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "transposition altitude",
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "nominalElevationMetres",
+          "minimumExclusiveMetres",
+          "maximumInclusiveMetres",
+          "months"
+        ],
+        "properties": {
+          "nominalElevationMetres": {
+            "type": "integer"
+          },
+          "minimumExclusiveMetres": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maximumInclusiveMetres": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "months": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "transposition month",
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "month",
+                "tilts"
+              ],
+              "properties": {
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                },
+                "tilts": {
+                  "type": "array",
+                  "minItems": 7,
+                  "maxItems": 7,
+                  "items": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "transposition tilt",
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": [
+                      "tiltDegrees",
+                      "factorsByAbsoluteAzimuth"
+                    ],
+                    "properties": {
+                      "tiltDegrees": {
+                        "type": "number"
+                      },
+                      "factorsByAbsoluteAzimuth": {
+                        "type": "array",
+                        "minItems": 9,
+                        "maxItems": 9,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

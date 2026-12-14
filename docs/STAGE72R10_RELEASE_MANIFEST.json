@@ -1,0 +1,55 @@
+{
+  "stage": "7.2R10",
+  "release_type": "partial_full_source",
+  "date": "2026-11-01",
+  "base_stage": "7.2R9",
+  "base_sha256": "96b869e3534693c18d7befd979a50b513997ec595b9c70a4d2e6c395a4aded66",
+  "normative_strategy": "single complementary EN15316 + OENORM H505x physical method, one energy ledger",
+  "production_h5050_closure": "HOLD",
+  "implemented": [
+    "strict R10 convective/radiant system heat projections from R9 physical plan",
+    "real ISO52016 ExecuteWithTrace rerun with owned system gains and capacity schedules",
+    "actual delivered terminal reconciled hourly to thermal circuit plan",
+    "R9 rejects forged source-side ISO execution receipt",
+    "tested warmup+full-year actual ISO output with nonzero 1W source"
+  ],
+  "not_implemented": [
+    "ordinary production Calculate automatic R9 source year construction and R10 invocation",
+    "ISO52016/hydraulics/plant iterative convergence under load changes",
+    "all SITE/REFERENCE autonomously generated plant thermal plans",
+    "independent H5050 national component ownership of all auxiliaries",
+    "real Windows Rhino8 validation"
+  ],
+  "tests": {
+    "R10_unit": "12/12 PASS",
+    "R10_actual_ISO52016_annual": "9/9 PASS",
+    "R9": "17/17 PASS",
+    "R8": "18/18 PASS",
+    "R7": "23/23 PASS",
+    "R6": "27/27 PASS",
+    "R5": "33/33 PASS",
+    "R4": "21/21 PASS",
+    "R3": "1357/1357 PASS",
+    "R2": "398/398 PASS",
+    "SharedThermal": "22/22 PASS",
+    "Stage7Integrated": "26/26 PASS",
+    "EN15316_3": "28/28 PASS",
+    "H5057_H5058": "105/105 PASS",
+    "EN15316_5_Stage6C9": "31/31 PASS",
+    "GH_stub_monolith": "0 errors 0 warnings",
+    "GH_stub_cold_load": "135 components 2445 source types 0 external IVANCALC DLL",
+    "WindowsRhino8": "NOT RUN"
+  },
+  "regression_status": "PASS",
+  "source_type_inventory_sha256": "a2516e0bedec205f5cb0524774a65494d61690c9786bc93e5308699df7597a09",
+  "root_bat_files": [
+    "build.bat",
+    "install.bat"
+  ],
+  "included_file_count": 3169,
+  "inventory_excludes": [
+    "docs/STAGE72R10_RELEASE_MANIFEST.json",
+    "docs/STAGE72R10_SOURCE_SHA256.txt"
+  ],
+  "clean_zip_validation": "PASS: clean-archive R10 test, GH monolith, cold load"
+}

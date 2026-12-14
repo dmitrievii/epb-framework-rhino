@@ -1,0 +1,9 @@
+{
+  "R7F2Authoring": "MultiEmitterGraph",
+  "R7F2Projection": "MultiEmitterProjection",
+  "R7F2AuthoringFingerprint": "MultiEmitterFingerprint",
+  "R7F3Admission": "EquipmentAdmissionSnapshot",
+  "R7GActualHourlyRequested": "LegacyActualHourlyRequested",
+  "R7GZoneLimits": "ZoneHvacLimits",
+  "R7HBuildingOwnership": "BuildingOwnershipView"
+}

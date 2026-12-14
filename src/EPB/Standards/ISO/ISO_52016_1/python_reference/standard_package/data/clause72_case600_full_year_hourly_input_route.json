@@ -1,0 +1,39 @@
+{
+  "audit_id": "ISO52016_PROC_7_2_CASE600_FULL_YEAR_INPUT_ROUTE_METADATA",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.66_clause_7_2_case_600_full_year_hourly_input_route",
+  "clause": "7.2",
+  "case_identifier": "600",
+  "purpose": "Prepare an explicit 8760-hour input route for case 600 before solver-generated Clause 7.2 comparison is attempted.",
+  "required_full_year_hourly_fields": {
+    "hours_per_year": 8760,
+    "time_step_h": 1.0,
+    "calendar_fields": [
+      "month_index_series"
+    ],
+    "scalar_hourly_fields": [
+      "external_air_temperature_c",
+      "solar_altitude_angle_deg",
+      "solar_azimuth_angle_deg"
+    ],
+    "element_indexed_hourly_fields": [
+      "direct_solar_irradiance_by_element_w_m2",
+      "diffuse_solar_irradiance_by_element_w_m2"
+    ],
+    "geometry_and_construction_route": [
+      "Table 22 room geometry",
+      "Tables 23-24 construction properties",
+      "Table 25 boundary coefficients"
+    ],
+    "reference_output_route": [
+      "Tables 28-34 digitized comparison datasets"
+    ]
+  },
+  "verification_day_outputs_routed": [
+    "january_4",
+    "july_27"
+  ],
+  "implementation_status": "implemented_as_input_route_scaffold",
+  "final_verification_status": "blocked_until_solver_execution_and_all_six_cases_pass"
+}

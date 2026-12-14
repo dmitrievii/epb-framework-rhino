@@ -1,0 +1,668 @@
+{
+  "release": "v0.8_companion_TR_validation_and_final_cross_clause_audit",
+  "selection_rule": "Annex B values are informative defaults and are never selected silently.",
+  "tables": {
+    "B.1": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.1",
+      "clause": "B.1",
+      "page": 41,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "one_pipe": {
+          "none": 0.7,
+          "static_per_circuit": 0.4,
+          "dynamic_per_circuit": 0.3,
+          "dynamic_load_return_temperature": 0.2,
+          "dynamic_load_supply_return_difference": 0.1
+        },
+        "two_pipe": {
+          "none": {
+            "n_le_10": 0.6,
+            "n_gt_10": 0.6,
+            "source_cell_spans_counts": true
+          },
+          "static_per_emitter_no_group": {
+            "n_le_10": 0.3,
+            "n_gt_10": 0.4
+          },
+          "static_per_emitter_with_group": {
+            "n_le_10": 0.2,
+            "n_gt_10": 0.3
+          },
+          "static_per_emitter_dynamic_group": {
+            "n_le_10": 0.1,
+            "n_gt_10": 0.2
+          },
+          "dynamic_per_emitter": {
+            "n_le_10": 0.0,
+            "n_gt_10": 0.0,
+            "source_cell_spans_counts": true
+          }
+        }
+      },
+      "audit_id": "TBL-B-01",
+      "source_table_title": "Default values for temperature variation for hydronic balancing in K"
+    },
+    "B.2": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.2",
+      "clause": "B.2",
+      "page": "42-43",
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "control": {
+          "unregulated_central_supply": {
+            "ctr1_k": 2.5,
+            "ctr2_k": 2.5
+          },
+          "master_room_or_one_pipe": {
+            "ctr1_k": 2.0,
+            "ctr2_k": 1.8
+          },
+          "room_temperature_control": {
+            "ctr1_k": 1.8,
+            "ctr2_k": 1.6
+          },
+          "p_controller_pre_1988": {
+            "ctr1_k": 1.4,
+            "ctr2_k": 1.4
+          },
+          "p_controller": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_controller": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_optimized": {
+            "ctr1_k": 0.9,
+            "ctr2_k": 0.5
+          }
+        },
+        "stratification_overtemperature": {
+          "two_pipe_or_renovated_one_pipe": {
+            "60": 1.2,
+            "42.5": 0.7,
+            "30": 0.5,
+            "20": 0.4
+          },
+          "one_pipe_not_renovated": {
+            "60": 1.6,
+            "42.5": 1.2
+          },
+          "combined_mechanical_ventilation": 0.2,
+          "fan_assisted_radiator_or_fan_coil": 0.0
+        },
+        "stratification_external_components": {
+          "radiator_internal_wall": 1.3,
+          "external_wall_glazing_no_radiation_protection": 1.7,
+          "external_wall_glazing_with_radiation_protection": 1.2,
+          "external_wall_opaque": 0.3
+        },
+        "embedded_variation_k": 0.0,
+        "associated_defaults": {
+          "intermittent_control_k": 0.0,
+          "intermittent_emitter_k": -0.3,
+          "radiation_k": 0.0,
+          "room_automation": {
+            "standalone_k": -0.5,
+            "self_adaptive_start_stop_k": -1.0,
+            "networked_interaction_k": -1.2
+          }
+        }
+      },
+      "audit_id": "TBL-B-02",
+      "source_table_title": "Default temperature variation for free heating surfaces (radiators/convectors)"
+    },
+    "B.3": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.3",
+      "clause": "B.3",
+      "page": 44,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "control": {
+          "unregulated_central_supply": {
+            "ctr1_k": 2.5,
+            "ctr2_k": 2.5
+          },
+          "master_room": {
+            "ctr1_k": 2.0,
+            "ctr2_k": 1.8
+          },
+          "room_temperature_two_step": {
+            "ctr1_k": 1.8,
+            "ctr2_k": 1.6
+          },
+          "p_controller_pre_1988": {
+            "ctr1_k": 1.4,
+            "ctr2_k": 1.4
+          },
+          "p_or_two_step_hysteresis_le_0_5_k": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_controller": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_optimized": {
+            "ctr1_k": 0.9,
+            "ctr2_k": 0.5
+          }
+        },
+        "system": {
+          "floor_screed": {
+            "str_k": 0.0,
+            "emb1_k": 0.7
+          },
+          "floor_dry": {
+            "str_k": 0.0,
+            "emb1_k": 0.4
+          },
+          "floor_low_cover": {
+            "str_k": 0.0,
+            "emb1_k": 0.2
+          },
+          "wall_heating": {
+            "str_k": 0.4,
+            "emb1_k": 0.7
+          },
+          "ceiling_heating": {
+            "str_k": 0.7,
+            "emb1_k": 0.7
+          },
+          "combined_mechanical_ventilation": {
+            "str_k": 0.0,
+            "emb1_k": 0.0
+          }
+        },
+        "laying_surface": {
+          "without_en1264_minimum_insulation_emb2_k": 1.4,
+          "with_en1264_minimum_insulation_emb2_k": 0.5,
+          "with_100_percent_better_insulation_emb2_k": 0.1
+        },
+        "normalization_note": "Multi-column source layout was read by visual column position; values are normalized as str and emb1 components."
+      },
+      "audit_id": "TBL-B-03",
+      "source_table_title": "Default temperature variation for component integrated heating surfaces (panel heaters)"
+    },
+    "B.4": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.4",
+      "clause": "B.3",
+      "page": 45,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "control_overall_variation": {
+          "constant_supply_temperature": 3.0,
+          "central_supply_temperature_regulation": 2.7
+        },
+        "associated_defaults": {
+          "intermittent_control_k": 0.0,
+          "intermittent_emitter_k": -0.2,
+          "radiation_k": 0.0,
+          "room_automation": {
+            "standalone_k": -0.5,
+            "self_adaptive_start_stop_k": -1.0,
+            "networked_interaction_k": -1.2
+          }
+        }
+      },
+      "audit_id": "TBL-B-04",
+      "source_table_title": "Default temperature variation for thermally activated building systems"
+    },
+    "B.5": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.5",
+      "clause": "B.5",
+      "page": 46,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "external_wall_region": {
+          "air_zone_p_1k": 1.2,
+          "air_central_master_plus_pilot_plus_single_room_p_1k": 1.1,
+          "electric_direct_or_air_single_room_p_1k": 1.1,
+          "electric_direct_or_air_single_room_pi_optimized": 0.7,
+          "storage_unregulated_no_external_temp_charging": 2.7,
+          "storage_p_1k_external_temp_charging": 1.5,
+          "storage_pid_optimized_external_temp_charging": 1.1
+        },
+        "internal_wall_region": {
+          "air_zone_p_1k": 1.6,
+          "air_central_master_plus_pilot_plus_single_room_p_1k": 1.5,
+          "electric_direct_or_air_single_room_p_1k": 1.5,
+          "electric_direct_or_air_single_room_pi_optimized": 1.1,
+          "storage_unregulated_no_external_temp_charging": 3.1,
+          "storage_p_1k_external_temp_charging": 1.9,
+          "storage_pid_optimized_external_temp_charging": 1.5
+        },
+        "ventilation_supply_air_below_room_temperature": 0.0,
+        "associated_defaults": {
+          "intermittent_integrated_feedback_k": -0.3,
+          "radiation_k": 0.0
+        }
+      },
+      "audit_id": "TBL-B-05",
+      "source_table_title": "Temperature variation for electrical heating and air heating systems"
+    },
+    "B.6": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.6",
+      "clause": "B.6",
+      "page": 47,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "additional_heating_in_incoming_air": {
+          "room_temperature": {
+            "low_control_quality": 1.8,
+            "high_control_quality": 1.3
+          },
+          "room_temperature_cascade_supply": {
+            "low_control_quality": 1.2,
+            "high_control_quality": 1.0
+          },
+          "exhaust_air_temperature": {
+            "low_control_quality": 1.9,
+            "high_control_quality": 1.5
+          }
+        },
+        "recirculation_air_heating_room_temperature": {
+          "low_control_quality": 1.1,
+          "high_control_quality": 0.7
+        },
+        "associated_defaults": {
+          "intermittent_k": 0.0,
+          "radiation_k": 0.0
+        }
+      },
+      "audit_id": "TBL-B-06",
+      "source_table_title": "Default temperature variation for air heating ventilation systems"
+    },
+    "B.7": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.7",
+      "clause": "B.7",
+      "page": 48,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "control": {
+          "unregulated": {
+            "ctr1_k": 2.5,
+            "ctr2_k": 2.5
+          },
+          "two_step": {
+            "ctr1_k": 1.8,
+            "ctr2_k": 1.6
+          },
+          "p_controller": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_controller": {
+            "ctr1_k": 1.2,
+            "ctr2_k": 0.7
+          },
+          "pi_optimized": {
+            "ctr1_k": 0.9,
+            "ctr2_k": 0.5
+          }
+        },
+        "embedded": {
+          "warm_air_horizontal_wall": 0.0,
+          "warm_air_horizontal_wall_low_temp": 0.0,
+          "warm_air_ceiling_outlet": 0.0,
+          "warm_air_ceiling_low_temp": 0.0,
+          "vertical_recirculation_two_step": 0.0,
+          "vertical_recirculation_pi": 0.0,
+          "radiant_tube_standard": 0.0,
+          "radiant_tube_improved": 0.0,
+          "luminous_standard": 0.0,
+          "luminous_improved": 0.0,
+          "radiant_ceiling_panel_standard": 0.5,
+          "radiant_ceiling_panel_improved": 0.3,
+          "radiant_ceiling_panel_improved_wall_distance": 0.0,
+          "floor_no_insulation_cover_le_10cm": 1.4,
+          "floor_no_insulation_cover_gt_10cm": 1.9,
+          "floor_en1264_minimum_cover_le_10cm": 0.5,
+          "floor_en1264_minimum_cover_gt_10cm": 1.0,
+          "floor_thermally_decoupled_u_bottom_le_0_35_cover_le_10cm": 0.0
+        },
+        "height_condition_notes": {
+          "horizontal_low_temp": "Specific source note gives stratification values 1.03 K up to 6 m and 2.93 K above 6 m.",
+          "ceiling_low_temp": "Specific source note gives stratification values 1.03 K up to 6 m and 1.76 K above 6 m."
+        }
+      },
+      "audit_id": "TBL-B-07",
+      "source_table_title": "Default temperature variation for room spaces with heights > 4 m"
+    },
+    "B.8": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.8",
+      "clause": "B.7",
+      "page": 49,
+      "normative_status": "informative",
+      "unit": "K/m",
+      "data": {
+        "warm_air_no_vertical_recirculation": {
+          "horizontal_wall": 1.0,
+          "horizontal_wall_low_temp": 0.35,
+          "ceiling_outlet": 0.6,
+          "ceiling_low_temp": 0.35
+        },
+        "warm_air_vertical_recirculation": {
+          "two_step": 0.35,
+          "pi": 0.25
+        },
+        "radiant_tube": {
+          "standard": 0.2,
+          "improved": 0.2
+        },
+        "luminous": {
+          "standard": 0.2,
+          "improved": 0.2
+        },
+        "radiant_ceiling_panel": {
+          "standard": 0.4,
+          "improved": 0.3,
+          "improved_wall_distance": 0.3
+        },
+        "floor_heating": {
+          "no_insulation_cover_le_10cm": 0.1,
+          "no_insulation_cover_gt_10cm": 0.1,
+          "en1264_minimum_cover_le_10cm": 0.1,
+          "en1264_minimum_cover_gt_10cm": 0.1,
+          "thermally_decoupled_u_bottom_le_0_35_cover_le_10cm": 0.1
+        }
+      },
+      "audit_id": "TBL-B-08",
+      "source_table_title": "Air temperature gradient for rooms with ceiling heights > 4 m"
+    },
+    "B.9": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.9",
+      "clause": "B.7",
+      "page": 50,
+      "normative_status": "informative",
+      "unit": "1",
+      "data": {
+        "radiant_tube": {
+          "standard": 0.55,
+          "improved": 0.69
+        },
+        "radiant_luminous": {
+          "standard": 0.55,
+          "improved": 0.69
+        },
+        "improved_design_minimum_rf": 0.69
+      },
+      "audit_id": "TBL-B-09",
+      "source_table_title": "Standard product values of radiant factors for luminous and tube heaters"
+    },
+    "B.10": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.10",
+      "clause": "B.8",
+      "page": 50,
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "system_stratification": {
+          "single_floor": 0.9,
+          "two_floors": 1.4
+        },
+        "control": {
+          "manual_thermostat": {
+            "ctr1_k": 2.5,
+            "ctr2_k": 2.5
+          },
+          "room_thermostat": {
+            "ctr1_k": 2.0,
+            "ctr2_k": 2.0
+          }
+        }
+      },
+      "audit_id": "TBL-B-10",
+      "source_table_title": "Temperature variation for room heaters fired by solid fuel"
+    },
+    "B.11": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.11",
+      "clause": "B.9",
+      "page": "51-52",
+      "normative_status": "informative",
+      "unit": "K",
+      "data": {
+        "control": {
+          "unregulated_central_supply": {
+            "ctr1_k": -2.5,
+            "ctr2_k": -2.5
+          },
+          "master_room_or_one_pipe": {
+            "ctr1_k": -2.0,
+            "ctr2_k": -1.8
+          },
+          "room_temperature_control": {
+            "ctr1_k": -1.8,
+            "ctr2_k": -1.6
+          },
+          "p_controller_pre_1988": {
+            "ctr1_k": -1.4,
+            "ctr2_k": -1.4
+          },
+          "p_controller": {
+            "ctr1_k": -1.2,
+            "ctr2_k": -0.7
+          },
+          "pi_controller": {
+            "ctr1_k": -1.2,
+            "ctr2_k": -0.7
+          },
+          "pi_optimized": {
+            "ctr1_k": -0.9,
+            "ctr2_k": -0.5
+          }
+        },
+        "system": {
+          "floor_cooling": {
+            "str_k": -0.7,
+            "emb_k": -0.7
+          },
+          "wall_cooling": {
+            "str_k": -0.4,
+            "emb_k": -0.7
+          },
+          "ceiling_cooling": {
+            "str_k": 0.0,
+            "emb_k": -0.2
+          },
+          "fan_coil_ceiling": {
+            "str_k": 0.0,
+            "emb_k": 0.0
+          },
+          "fan_coil_external_wall": {
+            "str_k": -0.4,
+            "emb_k": 0.0
+          }
+        },
+        "solar_internal_gain_adjustment": {
+          "average_window_or_loads_k": 8.0,
+          "high_window_or_loads_k": 12.0
+        },
+        "associated_defaults": {
+          "intermittent_control_k": -0.3,
+          "intermittent_emitter_k": 0.0,
+          "radiation_k": 0.0,
+          "room_automation": {
+            "standalone_k": -0.5,
+            "self_adaptive_start_stop_k": -1.0,
+            "networked_interaction_k": -1.2
+          }
+        }
+      },
+      "audit_id": "TBL-B-11",
+      "source_table_title": "Temperature variation for cooling systems, room heights \u2264 4 m"
+    },
+    "B.12": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.12",
+      "clause": "B.10",
+      "page": 52,
+      "normative_status": "informative",
+      "unit": "W per actuator",
+      "data": {
+        "electric_motor_actuation": 0.1,
+        "electrothermal_actuation": 1.0,
+        "electromagnetic_actuation": 1.0
+      },
+      "audit_id": "TBL-B-12",
+      "source_table_title": "Default electrical power for the control system"
+    },
+    "B.13": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.13",
+      "clause": "B.10",
+      "page": 52,
+      "normative_status": "informative",
+      "unit": "W",
+      "data": {
+        "fan_coil_unit": 10.0,
+        "electric_direct_fan_coil_unit": 10.0,
+        "storage_dynamic_discharge": 12.0,
+        "storage_continuous_dynamic_discharge": 12.0
+      },
+      "audit_id": "TBL-B-13",
+      "source_table_title": "Default electrical power of fans for air supply in room spaces h \u2264 4 m"
+    },
+    "B.14": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.14",
+      "clause": "B.10",
+      "page": 53,
+      "normative_status": "informative",
+      "unit": "W",
+      "data": {
+        "luminous_heater_per_unit_w": 25.0,
+        "radiant_tube_le_50kw_per_unit_w": 80.0,
+        "radiant_tube_gt_50kw_per_unit_w": 100.0,
+        "warm_air_atmospheric_axial_fan": {
+          "coefficient_times_q_h_b": 0.014,
+          "q_h_b_source": "EN 12831-1"
+        },
+        "warm_air_fan_assisted_radial_fan": {
+          "coefficient_times_q_h_b": 0.022,
+          "q_h_b_source": "EN 12831-1"
+        }
+      },
+      "audit_id": "TBL-B-14",
+      "source_table_title": "Standard electrical power for decentralized systems in room spaces h > 4 m"
+    },
+    "B.15": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.15",
+      "clause": "B.10",
+      "page": 53,
+      "normative_status": "informative",
+      "unit": "W",
+      "data": {
+        "height_le_8m": {
+          "with_warm_air_return": {
+            "asynchronous_motor_coefficient": 0.008,
+            "regulated_ec_motor_coefficient": 0.004
+          },
+          "without_warm_air_return": {
+            "asynchronous_motor_coefficient": 0.009,
+            "regulated_ec_motor_coefficient": 0.005
+          }
+        },
+        "height_gt_8m": {
+          "without_warm_air_return": {
+            "asynchronous_motor_coefficient": 0.012,
+            "regulated_ec_motor_coefficient": 0.006
+          },
+          "with_warm_air_return": {
+            "asynchronous_motor_coefficient": 0.013,
+            "regulated_ec_motor_coefficient": 0.007
+          }
+        },
+        "formula": "power_w = coefficient * Q_h_b; Q_h_b from EN 12831-1"
+      },
+      "audit_id": "TBL-B-15",
+      "source_table_title": "Default electrical power for central-generator air heating systems"
+    },
+    "B.16": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.16",
+      "clause": "B.11",
+      "page": 54,
+      "normative_status": "informative",
+      "unit": "BACS function identifier",
+      "data": {
+        "identifier": "HEAT_EMIS_CTRL_DEF",
+        "mapping": {
+          "unregulated_central_supply": 0,
+          "master_room_or_one_pipe": 1,
+          "room_temperature_control": 1,
+          "p_controller_pre_1988": 1,
+          "p_controller": 1,
+          "pi_controller": "2-3",
+          "pi_optimized": 4
+        }
+      },
+      "audit_id": "TBL-B-16",
+      "source_table_title": "Classification of controllers in relation to EN 15232"
+    },
+    "B.17": {
+      "standard": "BS EN 15316-2:2017 / EN 15316-2:2017",
+      "edition": "2017",
+      "table_number": "B.17",
+      "clause": "B.11",
+      "page": 54,
+      "normative_status": "informative",
+      "unit": "1",
+      "data": {
+        "heating": {
+          "air_heating_convectors_fan_coils": 0.95,
+          "free_heating_surface": 0.7,
+          "floor_low_temp_radiant_tube_luminous_wood_stove": 0.5,
+          "wall_radiant_ceiling_panel_accumulation_stove": 0.35,
+          "ceiling_or_radiant_ceiling_electric": 0.2
+        },
+        "cooling": {
+          "cold_air_fan_coil": 0.95,
+          "chilled_beam": 0.8,
+          "ceiling_cooling": 0.5,
+          "wall_cooling": 0.35,
+          "floor_cooling": 0.2
+        }
+      },
+      "audit_id": "TBL-B-17",
+      "source_table_title": "Default convective fraction of heating/cooling emitters"
+    }
+  }
+}

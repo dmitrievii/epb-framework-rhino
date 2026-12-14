@@ -1,0 +1,20 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "clause_scope": [
+    "6.4.2.2",
+    "6.4.2.4",
+    "6.4.2.6",
+    "6.4.2.8"
+  ],
+  "copyright_note": "Only threshold values and short labels are stored for implementation traceability.",
+  "thresholds": {
+    "highly_ventilated_capacity_dm3_s_per_m2": 3.0,
+    "large_opening_area_m2_per_m2": 0.003,
+    "similar_temperature_settings_max_difference_k_exclusive": 4.0,
+    "similar_moisture_content_max_difference_kg_per_kg_exclusive": 0.2,
+    "similar_daily_operation_period_max_difference_h_inclusive": 3.0,
+    "gain_heterogeneity_split_factor_exclusive": 3.0,
+    "gain_heterogeneity_average_floor_w_m2_exclusive": 15.0,
+    "heat_capacity_class_split_difference_exclusive": 2
+  }
+}

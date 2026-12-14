@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.7",
+  "regulatoryTarget": "OIB-Richtlinie 6:2025",
+  "sourceStandard": "ÖNORM H 5056-1:2025-10",
+  "validationStandard": "ÖNORM H 5056-2:2025-10",
+  "purpose": "Machine-readable separation of executable H 5056-1 table/default branches, exact source-input closure and independent H 5056-2 numerical acceptance.",
+  "typedTableFamiliesImplemented": [
+    {
+      "family": "DHW emission/control and accounting",
+      "source": "H 5056-1 section 7 / existing pre-balance defaults",
+      "state": "typed-executable"
+    },
+    {
+      "family": "DHW and heating pipe/branch emission",
+      "source": "H 5056-1 Tables 10, 11, 27 and 28",
+      "state": "typed-executable-partial-topology"
+    },
+    {
+      "family": "Room control losses",
+      "source": "H 5056-1 Table 22",
+      "state": "typed-executable"
+    },
+    {
+      "family": "Room emitter losses",
+      "source": "H 5056-1 Table 23",
+      "state": "typed-executable"
+    },
+    {
+      "family": "Fuel Ho/Hu conversion",
+      "source": "H 5056-1 Table 18",
+      "state": "typed-executable"
+    },
+    {
+      "family": "Heat-pump thermodynamic quality/default rows",
+      "source": "H 5056-1 Tables 41 and 42",
+      "state": "typed-executable-partial-topology"
+    },
+    {
+      "family": "Reference boiler coefficients",
+      "source": "OIB-Richtlinie 6:2025 reference equipment",
+      "state": "typed-executable"
+    }
+  ],
+  "registeredFullSystemPresets": 22,
+  "sourceClosedFullSystemPresets": 0,
+  "h5056_2FullHebNumericallyAcceptedCases": 0,
+  "closure": {
+    "executablePhysicalInputRoute": true,
+    "completeExactTopologyAndDefaultTranscription": false,
+    "compiledProductionNumericalAcceptance": false,
+    "IsFullNormativeCoverage": false
+  },
+  "openInputs": [
+    "Complete per-preset line lengths, positions and operating schedules from H 5056-2 equipment tables",
+    "Complete final-2025 generator/storage/distribution default rows for all 22 registered presets",
+    "Exact PV, electrical-storage and fuel-cell topology/input identity",
+    "Compiled monthly and annual H 5056-2 execution for every required case"
+  ],
+  "productionSafety": {
+    "inferredDefaultsPromoteSourceClosure": false,
+    "validationTargetLookupUsed": false,
+    "publicTransportComponentsAdded": false,
+    "publicHeatingDhwComponentCount": 1
+  },
+  "claimBoundary": "Alpha.7 converts several remaining H 5056 percentage shortcuts into typed physical table inputs, but does not claim exact full-system source closure or H 5056-2 numerical acceptance. Every registered preset remains fail-closed until its complete topology/default row is independently transcribed and compiled validation passes."
+}

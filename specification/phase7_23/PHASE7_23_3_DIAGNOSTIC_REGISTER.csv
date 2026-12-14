@@ -1,0 +1,11 @@
+code,severity,owner,meaning
+EAW-STAGEG-CANON-100,Information,StageG,Canonical authoring seam attached while H505x remains numerical provider
+EAW-STAGEG-CANON-090,Warning,StageG,Canonical projection failed; established numerical provider retained during migration
+EAW-TSA-010,Warning,Canonical authoring,Zone service has no resolved authoring selection
+EAW-TSA-020,Information,Canonical authoring,Provider-owned Heating/Cooling branch exists but canonical physical path is incomplete
+EAW-TSA-030,Information,Canonical authoring,Ventilation stays provider-owned; matching H5057 circuit may be retained without inventing zone/AHU topology
+EAW-TSA-040,Information,Canonical authoring,Installed service remains provider-only because no safe canonical physical path can be reconstructed
+EAW-TSA-100,Information,Canonical authoring,Stage-G production authoring projected into canonical graph; numerical provider unchanged
+EAW-TSA-110,Information,Authoring preset bootstrap,Missing Heating branch added as authoring-only canonical topology
+EAW-TSA-120,Information,Authoring preset bootstrap,Missing Cooling branch added as authoring-only canonical topology
+EAW-TSA-121,Information,Authoring preset bootstrap,RLT+fan-coil air branch retained with future TransferUnit seam

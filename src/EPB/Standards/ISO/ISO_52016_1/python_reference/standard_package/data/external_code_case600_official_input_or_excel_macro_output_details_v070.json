@@ -1,0 +1,231 @@
+{
+  "package_version": "v0.70_external_code_case600_official_input_extraction_or_excel_macro_case600_output_details",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_identifier": "600",
+  "source_register": {
+    "application_guide": "Application-Guide-XLS-52016-1_v.3.00_2026-02-16.pdf",
+    "source_archive": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "source_archive_member": "Demo calculated cases/DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+    "source_archive_member_size_bytes": 30820310,
+    "source_archive_member_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+    "output_sheet": "Output_details",
+    "method_input_sheet": "Method_input",
+    "climate_sheet": "ClimDat_t"
+  },
+  "method_input_cached_values": {
+    "input_file_name": "Input_ISO_52016-1_v2.40_BESTEST600_2026-02-12.xlsx",
+    "input_case_identifier": "BEST600",
+    "climate_file_name": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "climate_identifier": "DRYCOLD",
+    "calculation_case": "BESTEST",
+    "time_period_hourly_calculation": "Time period for hourly calculation"
+  },
+  "climate_cached_values": {
+    "config_file": "Demo_ISO_52010-1_Config_V2.0_DRYCOLD_TMY_2019.11.20.xlsm",
+    "input_file_and_sheet": "Demo_ISO_52010-1_Input_DRYCOLD_TMY_2019.09.19.xlsx/DRYCOLD_TMY",
+    "climate_label": "DRYCOLD.TMY (Denver (Col, USA))",
+    "hourly_values_december_precede_january_for_initialization": true
+  },
+  "macro_execution": {
+    "status": "not_executed_in_package_environment_cached_values_extracted_from_precalculated_xlsm",
+    "reason": "The supplied v3.00 workbook already contains cached Output_details values. No Excel/VBA runtime is available in this package; macro execution is deferred to Excel-enabled validation.",
+    "final_validation_use_allowed": false
+  },
+  "excel_output_details_case600": {
+    "source_status": "cached_values_extracted_from_precalculated_v3_00_workbook",
+    "annual_loads": {
+      "heating_mwh": 5.384667145430414,
+      "cooling_mwh": 8.041145969271346,
+      "heating_kwh": 5384.667145430414,
+      "cooling_kwh": 8041.145969271346
+    },
+    "annual_hourly_integrated_peak_loads": {
+      "heating_kw": 4303.91652415609,
+      "heating_month": "Jan",
+      "heating_day": 4,
+      "heating_hour": 2,
+      "cooling_kw": 6743.040730614226,
+      "cooling_month": "Oct",
+      "cooling_day": 16,
+      "cooling_hour": 13
+    },
+    "monthly_conditioned_zone_loads": [
+      {
+        "month": "Jan",
+        "heating_need_kwh": 1002.6582586919706,
+        "cooling_need_kwh": 639.769458779347,
+        "peak_heating_kw": 4.30391652415609,
+        "peak_heating_day": 4,
+        "peak_heating_hour": 2,
+        "peak_cooling_kw": 6.298420832936831,
+        "peak_cooling_day": 13,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Feb",
+        "heating_need_kwh": 856.9743352818394,
+        "cooling_need_kwh": 522.6411668643419,
+        "peak_heating_kw": 4.066388052294053,
+        "peak_heating_day": 6,
+        "peak_heating_hour": 1,
+        "peak_cooling_kw": 6.097901666047818,
+        "peak_cooling_day": 24,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Mar",
+        "heating_need_kwh": 673.7478295389706,
+        "cooling_need_kwh": 649.0108891530429,
+        "peak_heating_kw": 3.3525710338717825,
+        "peak_heating_day": 7,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.92517335956838,
+        "peak_cooling_day": 27,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Apr",
+        "heating_need_kwh": 393.9095528109649,
+        "cooling_need_kwh": 524.9908426487016,
+        "peak_heating_kw": 2.4471498521018336,
+        "peak_heating_day": 14,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 4.819602692131886,
+        "peak_cooling_day": 6,
+        "peak_cooling_hour": 12
+      },
+      {
+        "month": "May",
+        "heating_need_kwh": 192.15760228118006,
+        "cooling_need_kwh": 484.99414053929155,
+        "peak_heating_kw": 1.9918134153695746,
+        "peak_heating_day": 2,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 4.250483342725399,
+        "peak_cooling_day": 16,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Jun",
+        "heating_need_kwh": 89.49355439269,
+        "cooling_need_kwh": 540.5186042051711,
+        "peak_heating_kw": 1.505715084456357,
+        "peak_heating_day": 11,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 4.338052688635726,
+        "peak_cooling_day": 30,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Jul",
+        "heating_need_kwh": 10.42301002295425,
+        "cooling_need_kwh": 791.1128830572443,
+        "peak_heating_kw": 0.7406389044376617,
+        "peak_heating_day": 4,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.005732498244081,
+        "peak_cooling_day": 26,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Aug",
+        "heating_need_kwh": 22.461864993226897,
+        "cooling_need_kwh": 840.3233044866638,
+        "peak_heating_kw": 0.7699238270666863,
+        "peak_heating_day": 25,
+        "peak_heating_hour": 5,
+        "peak_cooling_kw": 5.807985625897956,
+        "peak_cooling_day": 26,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Sep",
+        "heating_need_kwh": 135.4216785060318,
+        "cooling_need_kwh": 921.6212819486942,
+        "peak_heating_kw": 1.6912056464678333,
+        "peak_heating_day": 27,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.241898865142445,
+        "peak_cooling_day": 25,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Oct",
+        "heating_need_kwh": 424.3117732251827,
+        "cooling_need_kwh": 913.9703631218289,
+        "peak_heating_kw": 2.3550976956107594,
+        "peak_heating_day": 30,
+        "peak_heating_hour": 1,
+        "peak_cooling_kw": 6.743040730614227,
+        "peak_cooling_day": 16,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Nov",
+        "heating_need_kwh": 651.9923787246437,
+        "cooling_need_kwh": 600.2832937095492,
+        "peak_heating_kw": 2.92520395886715,
+        "peak_heating_day": 23,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.424829175404674,
+        "peak_cooling_day": 25,
+        "peak_cooling_hour": 13
+      },
+      {
+        "month": "Dec",
+        "heating_need_kwh": 931.1153069607601,
+        "cooling_need_kwh": 611.9097407574701,
+        "peak_heating_kw": 3.8404966512902825,
+        "peak_heating_day": 9,
+        "peak_heating_hour": 6,
+        "peak_cooling_kw": 6.197436793586108,
+        "peak_cooling_day": 23,
+        "peak_cooling_hour": 13
+      }
+    ],
+    "annual_incident_solar_total_direct_beam_and_diffuse": [
+      {
+        "surface": "HORZ.",
+        "annual_incident_total_kwh_m2": 1848.5496242657616,
+        "orientation_code": "HOR"
+      },
+      {
+        "surface": "NORTH",
+        "annual_incident_total_kwh_m2": 429.8183590109479,
+        "orientation_code": "NV"
+      },
+      {
+        "surface": "EAST",
+        "annual_incident_total_kwh_m2": 1150.2069415213066,
+        "orientation_code": "EV"
+      },
+      {
+        "surface": "SOUTH",
+        "annual_incident_total_kwh_m2": 1547.0314275435733,
+        "orientation_code": "SV"
+      },
+      {
+        "surface": "WEST",
+        "annual_incident_total_kwh_m2": 1046.5709733610427,
+        "orientation_code": "WV"
+      }
+    ]
+  },
+  "compatibility_classification": {
+    "status": "excel_v3_00_cached_output_details_extracted_not_directly_comparable_to_iso_52016_1_2017_clause72_tables",
+    "main_reasons": [
+      "EPB guide states BESTEST internal gains were corrected from 1.453 W/m² to 4.167 W/m² compared to EN ISO 52016-1:2017 calculations.",
+      "EPB guide states v3.00 thermal capacity is calculated from actual layer properties rather than capacity classes, which significantly affects some results.",
+      "This package has not executed the Excel VBA macro; it extracted cached values from the supplied calculated workbook.",
+      "The external Code.txt adapter has not yet been rerun with this exact workbook/climate/input dataset."
+    ]
+  },
+  "claims": {
+    "case600_validation_claim_allowed": false,
+    "full_clause_7_2_validation_claim_allowed": false,
+    "excel_macro_values_are_normative_iso2017_reference": false,
+    "legal_certification": false
+  },
+  "next_step": "v0.71_case600_excel_v3_cached_output_to_external_code_exact_input_mapping"
+}

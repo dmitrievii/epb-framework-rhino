@@ -1,0 +1,22 @@
+PASS: time length preserved
+PASS: initialization excluded
+PASS: PMV/PPD hourly calculated
+PASS: existing solver MRT used
+PASS: MRT retained exactly, no fourth-power recomputation
+PASS: ISO 7730 numerical identity
+PASS: occupied-point MRT gap open
+PASS: operation provenance retained
+PASS: hourly MRT alignment preserved
+PASS: missing humidity fail closed
+PASS: sourced external humidity permitted
+PASS: double humidity ownership blocked
+PASS: missing clo not replaced by a default
+PASS: unoccupied hours excluded
+PASS: 13790 equivalent node not silently accepted
+PASS: 13790 research-proxy mode explicit
+PASS: 13790 proxy gap remains open
+PASS: timestamp mismatch blocked
+PASS: duplicate UTC hour blocked
+PASS: ISO 7730 out-of-domain does not fabricate PMV
+PASS: unknown thermal solver rejected
+WP-01.3 headless tests: 21 passed.

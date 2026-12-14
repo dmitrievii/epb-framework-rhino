@@ -1,0 +1,148 @@
+{
+  "package_version": "v0.76_best940_v293_extract_full_9504_hour_input_vectors_and_execute_package_time_loop",
+  "audit_id": "ISO52016_PROC_7_2_BEST940_V293_EXTRACT_9504_INPUT_VECTORS_AND_EXECUTE_PACKAGE_TIME_LOOP_V076",
+  "workbook_source": {
+    "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+    "case_id": "BESTEST940",
+    "workbook_version": "v2.93",
+    "role": "single_macro_calculation_workbook_with_inputs_and_cached_outputs",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only",
+    "input_file_copied_into_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+    "climate_file_copied_into_workbook": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "input_copied_at": "2025-08-12 // 22:28:20",
+    "calculation_started_at": "12-8-2025 23:20:53",
+    "calculation_ended_at": "12-8-2025 23:22:58"
+  },
+  "extraction_manifest": {
+    "source_sheets": [
+      "Input_t",
+      "ClimDat_t",
+      "Output_t",
+      "Output_m",
+      "Input_0",
+      "Method_input"
+    ],
+    "input_t_rows_extracted": 9504,
+    "climdat_t_rows_extracted": 9504,
+    "output_t_rows_extracted": 9504,
+    "first_input_row": 7,
+    "last_input_row": 9510,
+    "first_climate_row": 21,
+    "last_climate_row": 9524,
+    "full_year_output_slice_zero_based": [
+      744,
+      9504
+    ],
+    "vector_sha256": {
+      "input_vectors": "8e282df44af5c6fd8f69d6ececa3efaec894a62986135158b10c0396f050126c",
+      "reference_output_vectors": "b59512258dcddd6b69c9e273057b0393b0c82d1b74a55b949113300a1ae10b2e"
+    }
+  },
+  "package_time_loop_execution": {
+    "status": "executed_package_matrix_time_loop_against_extracted_9504_hour_vectors",
+    "macro_hours_executed": 9504,
+    "initialization_hours": 744,
+    "full_year_hours_compared": 8760,
+    "state_vector_length": 33,
+    "annual": {
+      "package_heating_kwh": 1289.1894808374273,
+      "package_cooling_kwh": 3216.7755459261834,
+      "cached_excel_heating_kwh": 1289.1894698920553,
+      "cached_excel_cooling_kwh": 3216.775573141821,
+      "heating_difference_kwh": 1.0945371968773543e-05,
+      "cooling_difference_kwh": -2.7215637601329945e-05
+    },
+    "monthly": {
+      "package_heating_kwh": [
+        353.39738776608715,
+        331.4182091523402,
+        118.43081781452162,
+        63.39483953615284,
+        1.2449769740713503,
+        5.435779787540084,
+        0.0,
+        0.0,
+        0.0,
+        24.649203658667446,
+        116.77801708148795,
+        274.4402490665589
+      ],
+      "package_cooling_kwh": [
+        45.95997688147424,
+        22.646446405882728,
+        94.75839758283065,
+        136.83701339906835,
+        180.7622380410363,
+        326.11711194432297,
+        662.551110170988,
+        669.2400656923396,
+        615.0985034238089,
+        384.76721325020304,
+        52.87771512436398,
+        25.15975400986466
+      ],
+      "cached_excel_heating_kwh": [
+        353.3973856408965,
+        331.4182070613223,
+        118.43081637151172,
+        63.39483866576126,
+        1.244976824455737,
+        5.435779590819683,
+        0.0,
+        0.0,
+        0.0,
+        24.649203312184724,
+        116.77801557254443,
+        274.4402468525588
+      ],
+      "cached_excel_cooling_kwh": [
+        45.95997796099464,
+        22.646447113829943,
+        94.75839910051496,
+        136.83701537883957,
+        180.76224038982423,
+        326.1171150572075,
+        662.5511140720561,
+        669.2400695798632,
+        615.0985070418546,
+        384.76721622382826,
+        52.8777164353951,
+        25.15975478761328
+      ],
+      "max_abs_heating_difference_kwh": 2.214000119238335e-06,
+      "max_abs_cooling_difference_kwh": 3.9010681120998925e-06
+    },
+    "hourly_comparison": {
+      "mean_absolute_signed_load_difference_w": 4.356279770221767e-06,
+      "max_absolute_signed_load_difference_w": 4.717006166288229e-05,
+      "mean_absolute_operative_temperature_difference_k": 1.3905229237967525e-08,
+      "max_absolute_operative_temperature_difference_k": 5.5959663569637996e-08,
+      "package_peak_heating_w": 8954.455109384939,
+      "cached_excel_peak_heating_w": 8954.45510127396,
+      "package_peak_cooling_w_signed": -3866.3903583744323,
+      "cached_excel_peak_cooling_w_signed": -3866.390366860697
+    },
+    "pass_fail": {
+      "comparison_basis": "cached_excel_output_t_from_same_v2_93_workbook_no_vba_rerun",
+      "numeric_equivalence_to_cached_output_t": true,
+      "criteria": "internal regression tolerance: annual <= 0.01 kWh, hourly load max <= 0.1 W, hourly operative temperature max <= 1e-4 K",
+      "passed": true
+    }
+  },
+  "claims": {
+    "package_time_loop_executed": true,
+    "output_t_equivalent_series_generated": true,
+    "compared_to_cached_excel_output_t": true,
+    "equivalence_to_cached_excel_output_t_passed": true,
+    "excel_vba_macro_reexecuted": false,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "known_limitations": [
+    "The comparison target is the cached Output_t in the uploaded v2.93 workbook; Excel VBA was not re-executed in the package environment.",
+    "The result demonstrates package time-loop equivalence to this workbook state, not independent legal certification and not a full multi-case Clause 7.2 approval.",
+    "Only BESTEST940 is executed in this version; other Clause 7.2 cases remain pending."
+  ],
+  "next_step": "v0.77_best940_v293_output_details_node_temperature_extraction_and_selected_day_comparison"
+}

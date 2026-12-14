@@ -1,0 +1,45 @@
+{
+  "stage": "Phase 7.22 Stage E E1",
+  "release": "0.7.22-alpha.8-phase7.22-stage-e-e1-adaptive-authoring-scenario-resolution",
+  "production": [
+    {
+      "concept": "Adaptive Product",
+      "class": "StageEAdaptiveProductComponent",
+      "category": "EAW",
+      "subcategory": "03 Building Physics",
+      "exposure": "Primary",
+      "guid": "68b32ffb-7fb8-5a60-929e-d6bf54e92c1b"
+    },
+    {
+      "concept": "Adaptive Control Strategy",
+      "class": "StageEAdaptiveControlStrategyComponent",
+      "category": "EAW",
+      "subcategory": "04 Controls",
+      "exposure": "Primary",
+      "guid": "4d6c0b41-41c1-5983-ae4d-2f673d1ac93f"
+    },
+    {
+      "concept": "Adaptive Envelope Auto Control",
+      "class": "AdaptiveEnvelopeAutoControlComponent",
+      "category": "EAW",
+      "subcategory": "04 Controls",
+      "exposure": "Primary",
+      "guid": "A7200003-9E4C-4B7F-9C49-720000000003"
+    }
+  ],
+  "advancedCompatibility": [
+    "AdaptiveProductStatesComponent",
+    "AdaptiveEnvelopeStatesComponent",
+    "DetailedAdaptiveEnvelopeStateComponent",
+    "AdaptiveControlSettingsComponent",
+    "AdaptiveControlSignalsComponent",
+    "AdaptiveEnvelopeControlComponent",
+    "ActivelyVentilatedFacadeStateComponent",
+    "ActivelyVentilatedFacadeControlComponent"
+  ],
+  "rules": {
+    "scenarioId": "resolved internally from A1 Table C.1; absent combinations remain UNRESOLVED",
+    "normalProduct": "does not expose State #, state extensions, Table-18 axes or compatibility matrix",
+    "rawSignals": "Advanced/validation only in E1; full runtime signal automation deferred to E2"
+  }
+}

@@ -1,0 +1,65 @@
+from pathlib import Path
+import json, re, sys
+R=Path(__file__).resolve().parents[1]
+checks=[]
+def C(ok,name):
+    checks.append((bool(ok),name))
+    print(('PASS ' if ok else 'FAIL ')+name)
+
+def T(rel): return (R/rel).read_text(encoding='utf-8')
+proj=T('src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj')
+goo=T('src/IVANCALC.Eaw.Grasshopper/Goo/ZoneAssignmentContracts.cs')
+author=T('src/IVANCALC.Eaw.Grasshopper/Components/Building/ZoneAuthoringComponents.cs')
+comp=T('src/IVANCALC.Eaw.Grasshopper/Components/Systems/ZoneManagerAndAssignmentComponents.cs')
+runtime=T('src/IVANCALC.Eaw.Grasshopper/Runtime/Authoring/Systems/ZoneAssignmentRuntime.cs')
+zg=T('src/IVANCALC.Eaw.Grasshopper/Components/Building/ZoneGeneratorComponent.cs')
+test=T('tests/IVANCALC.Eaw.Grasshopper.Phase722.StageG1.Tests/Program.cs')
+cold=T('tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs')
+m_version=re.search(r'<Version>0\.7\.22-alpha\.(\d+)</Version>', proj)
+m_info=re.search(r'<InformationalVersion>0\.7\.22-alpha\.(\d+)-([^<]+)</InformationalVersion>', proj)
+m_file=re.search(r'<FileVersion>0\.7\.22\.(\d+)</FileVersion>', proj)
+C(bool(m_version and int(m_version.group(1)) >= 16),'G1-or-later package version')
+C(bool(m_info and int(m_info.group(1)) >= 16 and ('phase7.22' in m_info.group(2))),'Stage G-or-later informational version')
+C(bool(m_file and int(m_file.group(1)) >= 16),'G1-or-later file version')
+C('ExplicitZoneGroupComponent' in author,'Explicit Zone Group component')
+C('"02 Geometry"' in author,'Explicit Zone Group in Geometry palette')
+C('ZoneSetComponent' in comp,'Zone Set component')
+C('ZoneOverrideComponent' in comp,'Zone Override component')
+C('ZoneAssignmentsComponent' in comp,'Zone Assignments component')
+C('ZoneManagerComponent' in comp,'Zone Manager component')
+C(comp.count('"03 Assignments"')>=4,'assignment components grouped in 03 Assignments')
+C('SourceGroup' in zg,'Zone Generator preserves SourceGroup')
+C('Explicit Zone Group values' in zg,'Zone Generator accepts Explicit Zone Group')
+C('Zone Groups' in zg,'Zone Generator exposes named Zone Groups')
+C('EawZoneSet' in goo,'typed Zone Set contract')
+C('EawZoneReference' in goo,'stable analytical zone reference contract')
+C('EawZoneOverride' in goo,'typed sparse override contract')
+C('EawZoneAssignmentPlan' in goo,'resolved assignment plan contract')
+for token in ['IndoorConditions','Heating','Cooling','Ventilation','Lighting']:
+    C(token in goo and token in runtime,f'{token} independent assignment layer')
+C('Priority' in goo and 'priority' in runtime.lower(),'override priority semantics')
+C('EAW-STAGEG-ASSIGN-040' in runtime,'same-property conflict diagnostic')
+C('fail' in runtime.lower() or 'Error(' in runtime,'fail-closed diagnostics present')
+C('ZoneId' in comp and 'Selection' in comp,'Zone Manager selection backed by analytical identity')
+C('Source Group' in comp,'Zone Set can resolve semantic source groups')
+C('COOLED' in test and 'MECH_VENT' in test and 'OLD_LIGHTING' in test,'10-zone overlapping-set acceptance scenario')
+C('four offices plus one corridor receive cooling' in test,'cooling scenario assertion')
+C('five offices plus one corridor receive mechanical ventilation' in test,'ventilation scenario assertion')
+C('building-wide heating inherited by every zone' in test,'building-wide heating inheritance assertion')
+C('same-property equal-priority conflict fails closed' in test,'conflict acceptance assertion')
+snap=R/'specification/phase7_22/stage_g_g1_monolithic_component_snapshot.json'
+C(snap.exists(),'Stage G monolithic component census exists')
+if snap.exists():
+    d=json.loads(snap.read_text())
+    C(d.get('release')=='0.7.22-alpha.16-phase7.22-stage-g-zone-authoring-assignments','Stage G census release marker')
+    C(d.get('concreteComponentCount')==120,'Stage G census 120 concrete components')
+    C(len(d.get('concreteComponentTypes',[]))==120,'Stage G census list complete')
+    for typ in ['ExplicitZoneGroupComponent','ZoneSetComponent','ZoneOverrideComponent','ZoneAssignmentsComponent','ZoneManagerComponent']:
+        C(any(x.endswith('.'+typ) for x in d.get('concreteComponentTypes',[])),f'census contains {typ}')
+C('stage_g_g1_monolithic_component_snapshot.json' in cold,'cold-load prefers Stage G census')
+C('required Stage-G GH component missing' in cold,'cold-load explicitly requires Stage G components')
+failed=[n for ok,n in checks if not ok]
+if failed:
+    print(f'STAGE G G1 STATIC GATE FAIL: {len(checks)-len(failed)}/{len(checks)} PASS')
+    sys.exit(1)
+print(f'STAGE G G1 STATIC GATE PASS: {len(checks)}/{len(checks)}')

@@ -1,0 +1,24 @@
+{
+  "package_version": "v0.48_hourly_solver_zone_air_balance_row_coefficients_clause_6_5_6_2",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.2",
+  "equation": "38",
+  "topic": "Zone-level energy-balance matrix row coefficients for the internal air-temperature unknown",
+  "source_basis": [
+    "Clause 6.5.6.1 Equation (37): Matrix A times node-temperature vector X equals Vector B.",
+    "Clause 6.5.6.2 Equation (38): zone-level air-node energy balance.",
+    "Element nodes are linked by state-vector indices from the Clause 6.5.6.1 helper."
+  ],
+  "implemented_items": [
+    "map air-temperature coefficient to the internal-air state-vector column",
+    "map each internal-surface temperature coefficient to the highest node of the corresponding element",
+    "assemble the Equation (38) row into the Matrix A / Vector B scaffold",
+    "evaluate a residual from a supplied state-vector temperature vector"
+  ],
+  "limitations": [
+    "Equations (39)-(42) are not assembled by this module.",
+    "No full hourly matrix solution is claimed by this module.",
+    "No Annex B convective fraction defaults are applied silently."
+  ]
+}

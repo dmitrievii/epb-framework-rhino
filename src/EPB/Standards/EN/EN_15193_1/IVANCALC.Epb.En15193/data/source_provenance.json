@@ -1,0 +1,47 @@
+{
+  "release": "v1.0_final_audit_validated",
+  "sources": [
+    {
+      "source_id": "STD-EN15193-1-2021",
+      "file_name": "OENORM_EN_15193-1_2021_11_01_de.pdf",
+      "role": "normative_target_standard",
+      "title": "ÖNORM EN 15193-1:2021-11-01 / EN 15193-1:2017+A1:2021",
+      "authority": "normative implementation basis",
+      "pages": 110,
+      "size_bytes": 3737455,
+      "sha256": "ea26ad31267990a8ab358770120f3072e50f78156df3a12c876535f369b4ef88",
+      "bundled_in_package": false,
+      "comments": "Copyrighted source standard; fingerprint retained for reproducibility, source file not redistributed in the package."
+    },
+    {
+      "source_id": "TR-CEN-15193-2-2017",
+      "file_name": "PD CEN TR 15193-2-2017.pdf",
+      "role": "informative_companion_validation_source",
+      "title": "CEN/TR 15193-2:2017",
+      "authority": "informative companion technical report",
+      "pages": 192,
+      "size_bytes": 14931493,
+      "sha256": "2ea000aa405020db154e4767dc0e5d2fe239dec2fd76bc9591502c9e02bf5ccc",
+      "bundled_in_package": false,
+      "comments": "Used for explanations, worked examples, and benchmark cross-checks. It predates A1:2021 and is not normative authority for the target release."
+    },
+    {
+      "source_id": "XLS-V26A-2016-07-14",
+      "file_name": "Demo_EN_151931_V26a_2016-07-14.xls",
+      "role": "informative_development_spreadsheet_validation_source",
+      "title": "Demo EN 15193-1 V26a development spreadsheet",
+      "authority": "draft CEN development/testing calculation-chain reference",
+      "pages": null,
+      "size_bytes": 3164672,
+      "sha256": "7800b81218bc38c769607bd586ebd640b0c91bf7ce3df7caabe2a2eda03489df",
+      "bundled_in_package": false,
+      "comments": "Workbook identifies itself as a draft development/testing artifact and gives precedence to the standard in case of differences."
+    }
+  ],
+  "source_precedence": [
+    "STD-EN15193-1-2021",
+    "TR-CEN-15193-2-2017",
+    "XLS-V26A-2016-07-14"
+  ],
+  "copyright_policy": "Only traceability metadata, fingerprints, short descriptions, and derived validation references are bundled; copyrighted source files are not redistributed."
+}

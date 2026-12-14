@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OIB location climate index",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "recordCount",
+    "records"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1.0"
+    },
+    "datasetId": {
+      "const": "OIB_LOCATION_CLIMATE_INDEX_NAT_AND_T13"
+    },
+    "recordCount": {
+      "const": 7847
+    },
+    "records": {
+      "type": "array",
+      "minItems": 7847,
+      "maxItems": 7847,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "cadastralCommunityNumber",
+          "name",
+          "federalStateCode",
+          "elevationMinimumMetres",
+          "elevationMaximumMetres",
+          "climateRegionCode",
+          "normalOutdoorTemperatureAtMinimumElevationCelsius",
+          "summerOutdoorTemperatureAtMinimumElevationCelsius"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cadastralCommunityNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "federalStateCode": {
+            "enum": [
+              "B",
+              "K",
+              "N",
+              "O",
+              "S",
+              "ST",
+              "T",
+              "V",
+              "W"
+            ]
+          },
+          "elevationMinimumMetres": {
+            "type": "integer"
+          },
+          "elevationMaximumMetres": {
+            "type": "integer"
+          },
+          "climateRegionCode": {
+            "enum": [
+              "W",
+              "NF",
+              "N",
+              "ZA",
+              "SB",
+              "S/SO",
+              "N/SO"
+            ]
+          },
+          "normalOutdoorTemperatureAtMinimumElevationCelsius": {
+            "type": "number"
+          },
+          "summerOutdoorTemperatureAtMinimumElevationCelsius": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

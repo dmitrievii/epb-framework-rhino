@@ -1,0 +1,25 @@
+audit_id,table_number,clause,variable_id,name,symbol,unit,validity_min,validity_max,origin,varying,input_group,metadata_status
+ISO52016-3-TBL-007,Table 7,6.3.2,u_value_state_w_m2k,Thermal transmittance of adaptive element for each state,Uw;st,W/(m2.K),0,10,M2-5,Yes,simplified_adaptive_element,schema_and_metadata
+ISO52016-3-TBL-007,Table 7,6.3.2,g_value_state_dimensionless,Total solar energy transmittance of transparent part for each state,ggl;st,-,0,1,M2-8,Yes,simplified_adaptive_element,schema_and_metadata
+ISO52016-3-TBL-007,Table 7,6.3.2,tau_v_state_dimensionless,Daylight transmittance of transparent part for each state,τV;gl;st,-,0,1,M2-8,Yes,simplified_adaptive_element,schema_and_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,number_of_nodes,Number of nodes of the detailed adaptive element model,Nw;pt,-,2,10,M2-8,No,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,internal_convective_coefficient_w_m2k,Convective heat transfer coefficient internal surface,hw;ci,W/(m2.K),0,50,M2-5,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,internal_radiative_coefficient_w_m2k,Long-wave radiative heat transfer coefficient internal surface,hw;ri,W/(m2.K),0,50,M2-5,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,node_to_node_conductance_w_m2k,Thermal conductance between two nodes,hw;pli;plj,W/(m2.K),0,1000,M2-8,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,external_convective_coefficient_state_w_m2k,Convective heat transfer coefficient external surface for state,hw;ce;st,W/(m2.K),0,50,M2-5,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,external_radiative_coefficient_state_w_m2k,Long-wave radiative heat transfer coefficient external surface for state,hw;re;st,W/(m2.K),0,50,M2-5,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,effective_solar_absorptance_state_dimensionless,Effective solar absorptance of each node,asol;gl;eff;st,-,0,1,M2-8,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,direct_solar_transmittance_state_dimensionless,Direct solar transmittance for each state,τsol;gl;st,-,0,1,M2-8,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,detailed_tau_v_state_dimensionless,Daylight transmittance for each state,τV;gl;st,-,0,1,M2-8,Yes,detailed_adaptive_element,external_solver_interface_metadata
+ISO52016-3-TBL-008,Table 8,6.3.3,exceptional_extra_component_data,Exceptional additional component data such as thermal capacity or long-wave transmittance,…,varies,,,technology-specific,Yes,detailed_adaptive_element,external_reference_required
+ISO52016-3-TBL-009,Table 9,6.3.3,natural_vent_openings,Location and size of vent openings if naturally ventilated,see M2-8,see M2-8,,,M2-8,Yes,ventilated_cavity,external_reference_required
+ISO52016-3-TBL-009,Table 9,6.3.3,mechanical_air_flow_rate_m3_s,Air flow rate between nodes or environments for ventilation state,qV;i;j,m3/s,0,,M2-8,Yes,ventilated_cavity,schema_and_metadata
+ISO52016-3-TBL-016,Table 16,6.3.4,internal_operative_temperature_c,Internal operative temperature,θint;op,°C,0,50,ISO 52016-1,Yes,control_inputs,schema_and_metadata
+ISO52016-3-TBL-016,Table 16,6.3.4,environmental_condition_by_state,Environmental condition for each state of environmentally activated element,Xst,technology-specific,,,Product,Yes,control_inputs,product_data_required
+ISO52016-3-TBL-016,Table 16,6.3.4,hysteresis_half_or_difference_x_unit,Hysteresis parameter associated with environmental condition,ΔXst;hyst,technology-specific,,,Product,No,control_inputs,product_data_or_conservative_default
+ISO52016-3-TBL-016,Table 16,6.3.4,occupant_head_height_m,Position height of occupant relative to adaptive element,Hocc,m,0,10,Local,No,control_inputs,schema_and_metadata
+ISO52016-3-TBL-016,Table 16,6.3.4,occupant_lateral_position_m,Position width/lateral coordinate of occupant relative to adaptive element,Locc,m,0,10,Local,No,control_inputs,schema_and_metadata
+ISO52016-3-TBL-016,Table 16,6.3.4,occupant_distance_m,Distance of occupant relative to adaptive element,Docc,m,0,10,Local,No,control_inputs,schema_and_metadata
+ISO52016-3-TBL-017,Table 17,6.3.5,wind_velocity_m_s,Wind velocity,vw;a;t,m/s,0,50,M1-13,Yes,climate_inputs,external_weather_interface
+ISO52016-3-TBL-017,Table 17,6.3.5,wind_direction_deg,Wind direction,zw;e;t,degrees,0,360,M1-13,Yes,climate_inputs,external_weather_interface
+ISO52016-3-TBL-017,Table 17,6.3.5,cloudiness_okta_fraction,Cloudiness of the sky,-,okta,0,1,M1-13,Yes,climate_inputs,external_weather_interface

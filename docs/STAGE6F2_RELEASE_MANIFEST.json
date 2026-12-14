@@ -1,0 +1,21 @@
+{
+  "stage": "6F.2",
+  "standard": "EN 15316-4-8:2017",
+  "baseline_sha256": "898e52e68b83eef83535e13e1d6b0297e9994ff6e188caa698f6b91a0e39e528",
+  "reference_python_sha256": "198dd8060ced72ef2380b16c032eb3f9375dee78fa8473d1d23c415b22e73415",
+  "file": "En15316Part48NumericalHeatingPhysics.cs",
+  "numerical_parity": {
+    "cases": 728,
+    "frozen_boundary_tests": 21,
+    "pass": 749
+  },
+  "python_ref_tests": 526,
+  "coldload": {
+    "gh_components": 135,
+    "source_types": 2332,
+    "source_roster_sha256": "d34695fc13306e3b520c2379934527b01fb98c610461532cd874f2c9ebcac38c"
+  },
+  "native_rhino_test": "NOT_PERFORMED",
+  "calculate_posting": "NOT_CONNECTED",
+  "normative_status": "PYTHON_NUMERICAL_PARITY_NOT_FINAL_2017_PUBLIC_WORKED_EXAMPLE"
+}

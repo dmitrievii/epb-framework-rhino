@@ -1,0 +1,908 @@
+{
+  "metadata": {
+    "standard": "ISO 52017-1",
+    "version": "2017 / ÖNORM EN ISO 52017-1:2018-02",
+    "package_version": "v0.18_external_model_output_adapter",
+    "source": "OENORM_EN_ISO_52017-1_2018_02_01_en.pdf",
+    "copyright_note": "Short identifiers, symbols, units and traceability metadata only; the standard text is not reproduced."
+  },
+  "tables": [
+    {
+      "audit_id": "TB-52017-001",
+      "table_number": "Table 1",
+      "clause": "Introduction",
+      "title": "Position in EPB modular structure",
+      "normative_status": "informative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "epb_modules"
+    },
+    {
+      "audit_id": "TB-52017-002",
+      "table_number": "Unnumbered symbols table",
+      "clause": "4.1",
+      "title": "Symbols and units",
+      "normative_status": "normative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "symbols"
+    },
+    {
+      "audit_id": "TB-52017-003",
+      "table_number": "Unnumbered subscripts table",
+      "clause": "4.2",
+      "title": "Subscripts",
+      "normative_status": "normative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "subscripts"
+    },
+    {
+      "audit_id": "TB-52017-004",
+      "table_number": "Table 2",
+      "clause": "6.1",
+      "title": "Output data; time series calculated quantities",
+      "normative_status": "normative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "output_quantities"
+    },
+    {
+      "audit_id": "TB-52017-005",
+      "table_number": "Table 3",
+      "clause": "6.3",
+      "title": "Input data; time series",
+      "normative_status": "normative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "input_quantities"
+    },
+    {
+      "audit_id": "TB-52017-006",
+      "table_number": "Table A.1",
+      "clause": "Annex A.2",
+      "title": "References template",
+      "normative_status": "normative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "reference_templates"
+    },
+    {
+      "audit_id": "TB-52017-007",
+      "table_number": "Table B.1",
+      "clause": "Annex B.2",
+      "title": "References default choices",
+      "normative_status": "informative",
+      "implementation_status": "implemented_as_data",
+      "records_key": "reference_templates"
+    }
+  ],
+  "epb_modules": [
+    {
+      "module_code": "M2-2",
+      "domain": "Building",
+      "submodule": "2",
+      "role": "building energy needs",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    },
+    {
+      "module_code": "M2-3",
+      "domain": "Building",
+      "submodule": "3",
+      "role": "free indoor conditions without systems",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    },
+    {
+      "module_code": "M3-3",
+      "domain": "Heating",
+      "submodule": "3",
+      "role": "maximum load and power",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    },
+    {
+      "module_code": "M4-3",
+      "domain": "Cooling",
+      "submodule": "3",
+      "role": "maximum load and power",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    },
+    {
+      "module_code": "M6-3",
+      "domain": "Humidification",
+      "submodule": "3",
+      "role": "maximum load and power",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    },
+    {
+      "module_code": "M7-3",
+      "domain": "Dehumidification",
+      "submodule": "3",
+      "role": "maximum load and power",
+      "standard_reference": "Table 1",
+      "audit_id": "TB-52017-001"
+    }
+  ],
+  "symbols": [
+    {
+      "symbol": "A",
+      "quantity": "area",
+      "unit": "m2",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "a",
+      "quantity": "thermal diffusivity",
+      "unit": "m2/s",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "C",
+      "quantity": "heat capacity",
+      "unit": "J/K",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "c",
+      "quantity": "specific heat capacity",
+      "unit": "J/(kg.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "c",
+      "quantity": "coefficient",
+      "unit": "various",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "d",
+      "quantity": "thickness",
+      "unit": "m",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "Er",
+      "quantity": "ventilation parameter",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "F",
+      "quantity": "view factor",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "f",
+      "quantity": "factor",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "f",
+      "quantity": "fraction",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "G",
+      "quantity": "moisture flow",
+      "unit": "kg/s",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "gs",
+      "quantity": "heat flow rate per volume",
+      "unit": "W/m3",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "g",
+      "quantity": "acceleration due to gravity",
+      "unit": "m/s2",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "H",
+      "quantity": "heat transfer coefficient",
+      "unit": "W/K",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "h",
+      "quantity": "surface coefficient of heat transfer",
+      "unit": "W/(m2.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "h",
+      "quantity": "latent heat",
+      "unit": "J/kg",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "I",
+      "quantity": "irradiance",
+      "unit": "W/m2",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "J",
+      "quantity": "radiosity",
+      "unit": "W/m2",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "l",
+      "quantity": "length",
+      "unit": "m",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "m",
+      "quantity": "mass flow rate",
+      "unit": "kg/s",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "p",
+      "quantity": "pressure",
+      "unit": "Pa",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "q",
+      "quantity": "heat flow density",
+      "unit": "W/m2",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "qV",
+      "quantity": "air volume flow rate",
+      "unit": "m3/h",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "R",
+      "quantity": "thermal resistance",
+      "unit": "m2.K/W",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "T",
+      "quantity": "thermodynamic temperature",
+      "unit": "K",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "t",
+      "quantity": "time",
+      "unit": "s",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "U",
+      "quantity": "thermal transmittance",
+      "unit": "W/(m2.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "V",
+      "quantity": "volume",
+      "unit": "m3",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "v",
+      "quantity": "velocity",
+      "unit": "m/s",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "x",
+      "quantity": "moisture content or mixing ratio",
+      "unit": "kg/kg(dry air)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "x,y,z",
+      "quantity": "coordinates",
+      "unit": "m",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "Lambda",
+      "quantity": "thermal conductance",
+      "unit": "W/(m2.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "Phi",
+      "quantity": "heat flow rate",
+      "unit": "W",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "alpha",
+      "quantity": "absorptance",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "epsilon",
+      "quantity": "emissivity",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "theta",
+      "quantity": "Celsius temperature",
+      "unit": "degC",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "lambda",
+      "quantity": "thermal conductivity",
+      "unit": "W/(m.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "mu",
+      "quantity": "viscosity",
+      "unit": "kg/(m.s)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "nu",
+      "quantity": "humidity by volume",
+      "unit": "kg/m3",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "sigma",
+      "quantity": "Stefan-Boltzmann constant",
+      "unit": "W/(m2.K4)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "rho",
+      "quantity": "reflectance",
+      "unit": "dimensionless",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "rho",
+      "quantity": "density",
+      "unit": "kg/m3",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "chi",
+      "quantity": "point thermal transmittance",
+      "unit": "W/K",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    },
+    {
+      "symbol": "Psi",
+      "quantity": "linear thermal transmittance",
+      "unit": "W/(m.K)",
+      "clause": "4.1",
+      "audit_id": "TB-52017-002"
+    }
+  ],
+  "subscripts": [
+    {
+      "subscript": "a",
+      "term": "air",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "b",
+      "term": "building",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "c",
+      "term": "convection or convective",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "c",
+      "term": "contact with air layer",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "C",
+      "term": "cooling",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "cd",
+      "term": "conduction",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "DHU",
+      "term": "dehumidification",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "dif",
+      "term": "diffuse",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "dir",
+      "term": "direct",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "d",
+      "term": "distribution",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "d",
+      "term": "discharge",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "e",
+      "term": "external or outdoor",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "eq",
+      "term": "equivalent",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "f",
+      "term": "floor",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "g",
+      "term": "ground",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "H",
+      "term": "heating",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "HU",
+      "term": "humidification",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "i",
+      "term": "internal",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "i",
+      "term": "internal sources",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "i,j,k",
+      "term": "indexes",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "in",
+      "term": "entering or inlet",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "int",
+      "term": "internal",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "l",
+      "term": "leaving",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "ld",
+      "term": "load",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "lr",
+      "term": "long-wave radiation",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "m",
+      "term": "mechanical ventilation",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "me",
+      "term": "medium",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "mr",
+      "term": "mean radiant",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "n",
+      "term": "normal to surface",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "nd",
+      "term": "need",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "op",
+      "term": "operative",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "p",
+      "term": "projected",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "r",
+      "term": "radiation",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "s",
+      "term": "surface",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "s",
+      "term": "sunlit",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sens",
+      "term": "sensible",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sol",
+      "term": "solar",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sa",
+      "term": "solar to air",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sh",
+      "term": "shaded",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sk",
+      "term": "sky",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sl",
+      "term": "solar loss",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "sup",
+      "term": "supply",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "t",
+      "term": "time",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "tb",
+      "term": "thermal bridge",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "T",
+      "term": "thermal",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "V",
+      "term": "ventilation",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "v",
+      "term": "velocity",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "w",
+      "term": "wind",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "we",
+      "term": "water evaporation",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    },
+    {
+      "subscript": "X",
+      "term": "humidification and dehumidification",
+      "clause": "4.2",
+      "audit_id": "TB-52017-003"
+    }
+  ],
+  "output_quantities": [
+    {
+      "name": "Indoor air temperature",
+      "symbol": "theta_int_a",
+      "unit": "degC",
+      "validity_interval": "0 to 50",
+      "varying": true,
+      "case": "sensible load input or zero",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Internal surface temperature of each building element",
+      "symbol": "theta_s",
+      "unit": "degC",
+      "validity_interval": "0 to 50",
+      "varying": true,
+      "case": "sensible load input or zero",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Mean radiant temperature",
+      "symbol": "theta_int_mr",
+      "unit": "degC",
+      "validity_interval": "0 to 50",
+      "varying": true,
+      "case": "sensible load input or zero",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Operative temperature",
+      "symbol": "theta_int_op",
+      "unit": "degC",
+      "validity_interval": "0 to 50",
+      "varying": true,
+      "case": "sensible load input or zero",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Moisture content",
+      "symbol": "x_int_a",
+      "unit": "kgH2O/kg(dry air)",
+      "validity_interval": "0 to infinity",
+      "varying": true,
+      "case": "moisture production and moisture supply input or zero",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Sensible heating and cooling load",
+      "symbol": "Phi_HC_ld",
+      "unit": "W",
+      "validity_interval": "-infinity to infinity",
+      "varying": true,
+      "case": "indoor temperature set points given",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    },
+    {
+      "name": "Humidification and dehumidification moisture load",
+      "symbol": "G_DHU_ld",
+      "unit": "kgH2O/s",
+      "validity_interval": "-infinity to infinity",
+      "varying": true,
+      "case": "indoor moisture set points given",
+      "clause": "6.1",
+      "audit_id": "TB-52017-004"
+    }
+  ],
+  "input_quantities": [
+    {
+      "name": "Operative temperature set point",
+      "symbol": "theta_int_op",
+      "unit": "degC",
+      "validity_interval": "0 to 50",
+      "varying": true,
+      "case": "loads are output",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Moisture content set point",
+      "symbol": "x_int_a",
+      "unit": "kgH2O/kg(dry air)",
+      "validity_interval": "0 to infinity",
+      "varying": true,
+      "case": "loads are output",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Sensible heating and cooling load",
+      "symbol": "Phi_HC_ld",
+      "unit": "W",
+      "validity_interval": "-infinity to infinity",
+      "varying": true,
+      "case": "internal temperature is output",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Humidification and dehumidification moisture load",
+      "symbol": "G_DHU_ld",
+      "unit": "kgH2O/s",
+      "validity_interval": "-infinity to infinity",
+      "varying": true,
+      "case": "moisture content is output",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Geometrical data",
+      "symbol": null,
+      "unit": "various",
+      "validity_interval": "application-specific",
+      "varying": null,
+      "case": "general",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Thermo-physical parameters of building and elements",
+      "symbol": null,
+      "unit": "various",
+      "validity_interval": "application-specific",
+      "varying": null,
+      "case": "general",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Operating and boundary conditions",
+      "symbol": null,
+      "unit": "various",
+      "validity_interval": "application-specific",
+      "varying": null,
+      "case": "general",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    },
+    {
+      "name": "Constants and physical data",
+      "symbol": null,
+      "unit": "various",
+      "validity_interval": "application-specific",
+      "varying": null,
+      "case": "general",
+      "clause": "6.3",
+      "audit_id": "TB-52017-005"
+    }
+  ],
+  "reference_templates": [
+    {
+      "audit_id": "TB-52017-006",
+      "table_number": "Table A.1",
+      "annex": "A",
+      "template_role": "normative references template",
+      "contains_specific_choices": false,
+      "comment": "Template retained for EPB uniformity; no specific reference choices are selected in this standard."
+    },
+    {
+      "audit_id": "TB-52017-007",
+      "table_number": "Table B.1",
+      "annex": "B",
+      "template_role": "informative default references template",
+      "contains_specific_choices": false,
+      "comment": "Default-choice template retained for EPB uniformity; no default reference choices are selected in this standard."
+    }
+  ]
+}

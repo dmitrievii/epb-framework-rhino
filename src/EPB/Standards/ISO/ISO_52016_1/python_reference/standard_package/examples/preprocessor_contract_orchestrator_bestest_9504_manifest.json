@@ -1,0 +1,58 @@
+{
+  "case_id": "preprocessor_contract_orchestrator_bestest_9504_manifest_v092",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "purpose": "BESTEST-style 9504-hour preprocessor handoff manifest; raw vectors intentionally external; not a numerical validation artifact",
+  "time_axis": {
+    "initialization_hours": 744,
+    "annual_hours": 8760,
+    "time_step_hours": 1.0,
+    "total_hours": 9504
+  },
+  "required_blocks": [
+    "hourly_climate_and_solar",
+    "use_profile",
+    "element_thermal_properties",
+    "ground_boundary",
+    "transparent_element_properties",
+    "adaptive_state",
+    "solver_settings"
+  ],
+  "preprocessor_sources": [
+    {
+      "contract_block": "hourly_climate_and_solar",
+      "expected_source": "ISO 52010-1",
+      "handoff_file": "future_iso52010_climate_solar_output.json"
+    },
+    {
+      "contract_block": "use_profile",
+      "expected_source": "EN 16798-1 or BESTEST profile workbook",
+      "handoff_file": "future_use_profile_output.json"
+    },
+    {
+      "contract_block": "element_thermal_properties",
+      "expected_source": "ISO 6946 / ISO 13786 / ISO 13789",
+      "handoff_file": "future_envelope_output.json"
+    },
+    {
+      "contract_block": "ground_boundary",
+      "expected_source": "ISO 13370",
+      "handoff_file": "future_ground_boundary_output.json"
+    },
+    {
+      "contract_block": "transparent_element_properties",
+      "expected_source": "ISO 10077 / ISO 52022",
+      "handoff_file": "future_transparent_output.json"
+    },
+    {
+      "contract_block": "adaptive_state",
+      "expected_source": "ISO 52016-3 when active",
+      "handoff_file": "future_adaptive_state_output.json"
+    },
+    {
+      "contract_block": "solver_settings",
+      "expected_source": "orchestration layer",
+      "handoff_file": "future_solver_settings.json"
+    }
+  ],
+  "claim": "manifest_only_no_solver_execution_no_external_package_integration_claim"
+}

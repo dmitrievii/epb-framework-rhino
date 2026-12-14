@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlySolverInputContract.schema.json",
+  "title": "MonthlySolverInputContract",
+  "type": "object",
+  "required": [
+    "case_id",
+    "zone_id",
+    "month_count",
+    "monthly_climate_and_solar",
+    "monthly_use_profile",
+    "monthly_element_thermal_properties",
+    "monthly_ground_boundary",
+    "monthly_transparent_element_properties",
+    "monthly_control"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zone_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month_count": {
+      "type": "integer",
+      "const": 12
+    },
+    "monthly_climate_and_solar": {
+      "type": "object"
+    },
+    "monthly_use_profile": {
+      "type": "object"
+    },
+    "monthly_element_thermal_properties": {
+      "type": "object"
+    },
+    "monthly_ground_boundary": {
+      "type": "object"
+    },
+    "monthly_transparent_element_properties": {
+      "type": "object"
+    },
+    "monthly_control": {
+      "type": "object"
+    }
+  }
+}

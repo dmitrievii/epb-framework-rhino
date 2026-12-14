@@ -1,0 +1,373 @@
+{
+  "Scope": "Specific connected winter grid fixture; no general production or annual extrapolation guarantee",
+  "Coefficients": {
+    "RamBytesPerZoneHour": 3072,
+    "DiskBytesPerZoneHour": 6144,
+    "WorkingBaseBytes": 268435456,
+    "WorkingBytesPerZone": 8388608,
+    "IndexBytesPerZoneHour": 128
+  },
+  "Training": [
+    {
+      "zones": 24,
+      "hours": 24,
+      "estimated": {
+        "RamBytes": 1769472,
+        "DiskBytes": 3538944,
+        "WorkingBytes": 469835776
+      },
+      "observed": {
+        "RamBytes": 0,
+        "DiskBytes": 2804492,
+        "WorkingBytes": 403800064
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    },
+    {
+      "zones": 48,
+      "hours": 24,
+      "estimated": {
+        "RamBytes": 3538944,
+        "DiskBytes": 7077888,
+        "WorkingBytes": 671236096
+      },
+      "observed": {
+        "RamBytes": 1285112,
+        "DiskBytes": 5544633,
+        "WorkingBytes": 517758976
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    },
+    {
+      "zones": 96,
+      "hours": 24,
+      "estimated": {
+        "RamBytes": 7077888,
+        "DiskBytes": 14155776,
+        "WorkingBytes": 1074036736
+      },
+      "observed": {
+        "RamBytes": 3851672,
+        "DiskBytes": 11032203,
+        "WorkingBytes": 749428736
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    },
+    {
+      "zones": 192,
+      "hours": 24,
+      "estimated": {
+        "RamBytes": 14155776,
+        "DiskBytes": 28311552,
+        "WorkingBytes": 1879638016
+      },
+      "observed": {
+        "RamBytes": 7850568,
+        "DiskBytes": 22093833,
+        "WorkingBytes": 1243365376
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    },
+    {
+      "zones": 24,
+      "hours": 8760,
+      "estimated": {
+        "RamBytes": 645857280,
+        "DiskBytes": 1291714560,
+        "WorkingBytes": 496672768
+      },
+      "observed": {
+        "RamBytes": 471267200,
+        "DiskBytes": 1025270078,
+        "WorkingBytes": 441909248
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    }
+  ],
+  "Holdout": [
+    {
+      "zones": 48,
+      "hours": 168,
+      "estimated": {
+        "RamBytes": 24772608,
+        "DiskBytes": 49545216,
+        "WorkingBytes": 672120832
+      },
+      "observed": {
+        "RamBytes": 16103864,
+        "DiskBytes": 38844819,
+        "WorkingBytes": 531079168
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    },
+    {
+      "zones": 192,
+      "hours": 168,
+      "estimated": {
+        "RamBytes": 99090432,
+        "DiskBytes": 198180864,
+        "WorkingBytes": 1883176960
+      },
+      "observed": {
+        "RamBytes": 62604760,
+        "DiskBytes": 154773683,
+        "WorkingBytes": 1734668288
+      },
+      "covered": {
+        "RamBytes": true,
+        "DiskBytes": true,
+        "WorkingBytes": true
+      }
+    }
+  ],
+  "Scenarios": [
+    {
+      "Zones": 24,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 645857280,
+        "DiskBytes": 1291714560,
+        "WorkingBytes": 496672768
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 24,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 645857280,
+        "DiskBytes": 1291714560,
+        "WorkingBytes": 496672768
+      },
+      "AvailableRamBytes": 8589934592,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 24,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 645857280,
+        "DiskBytes": 1291714560,
+        "WorkingBytes": 496672768
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 2147483648,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 24,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 645857280,
+        "DiskBytes": 1291714560,
+        "WorkingBytes": 496672768
+      },
+      "AvailableRamBytes": 1073741824,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "BinaryDisk"
+    },
+    {
+      "Zones": 48,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 1291714560,
+        "DiskBytes": 2583429120,
+        "WorkingBytes": 724910080
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 48,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 1291714560,
+        "DiskBytes": 2583429120,
+        "WorkingBytes": 724910080
+      },
+      "AvailableRamBytes": 8589934592,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 48,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 1291714560,
+        "DiskBytes": 2583429120,
+        "WorkingBytes": 724910080
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 2147483648,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 48,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 1291714560,
+        "DiskBytes": 2583429120,
+        "WorkingBytes": 724910080
+      },
+      "AvailableRamBytes": 1073741824,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "Hold"
+    },
+    {
+      "Zones": 96,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 2583429120,
+        "DiskBytes": 5166858240,
+        "WorkingBytes": 1181384704
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "BinaryDisk"
+    },
+    {
+      "Zones": 96,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 2583429120,
+        "DiskBytes": 5166858240,
+        "WorkingBytes": 1181384704
+      },
+      "AvailableRamBytes": 8589934592,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 96,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 2583429120,
+        "DiskBytes": 5166858240,
+        "WorkingBytes": 1181384704
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 2147483648,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "Hold"
+    },
+    {
+      "Zones": 96,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 2583429120,
+        "DiskBytes": 5166858240,
+        "WorkingBytes": 1181384704
+      },
+      "AvailableRamBytes": 1073741824,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "Hold"
+    },
+    {
+      "Zones": 192,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 5166858240,
+        "DiskBytes": 10333716480,
+        "WorkingBytes": 2094333952
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "BinaryDisk"
+    },
+    {
+      "Zones": 192,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 5166858240,
+        "DiskBytes": 10333716480,
+        "WorkingBytes": 2094333952
+      },
+      "AvailableRamBytes": 8589934592,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "CompactRam"
+    },
+    {
+      "Zones": 192,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 5166858240,
+        "DiskBytes": 10333716480,
+        "WorkingBytes": 2094333952
+      },
+      "AvailableRamBytes": 4294967296,
+      "AvailableDiskBytes": 2147483648,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "Hold"
+    },
+    {
+      "Zones": 192,
+      "Hours": 8760,
+      "Estimate": {
+        "RamBytes": 5166858240,
+        "DiskBytes": 10333716480,
+        "WorkingBytes": 2094333952
+      },
+      "AvailableRamBytes": 1073741824,
+      "AvailableDiskBytes": 17179869184,
+      "RamReserveBytes": 536870912,
+      "DiskReserveBytes": 536870912,
+      "Expected": "Hold"
+    }
+  ]
+}

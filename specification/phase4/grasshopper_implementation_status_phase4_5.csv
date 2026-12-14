@@ -1,0 +1,53 @@
+component_contract_id,name,panel_id,subcategory,runtime_shell,functional_status,functional_completion_target,notes
+eaw.project.metadata,EAW Project,01,01 Project,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.project.location,EAW Location,01,01 Project,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.project.use-profile,EAW Use Profile,01,01 Project,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.project.model,EAW Model,01,01 Project,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.zone,EAW Zone,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.opaque-construction,EAW Opaque Construction,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.window-construction,EAW Window Construction,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.fixed-shading,EAW Fixed Shading,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.solar-protection,EAW Solar Protection,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.opaque-surface,EAW Opaque Surface,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.window,EAW Window,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.thermal-bridge,EAW Thermal Bridge,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.geometry.building,EAW Building,02,02 Geometry,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.profile.zone-use,EAW Zone Use,03,03 Profiles,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.profile.ventilation,EAW Ventilation,03,03 Profiles,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.profile.lighting,EAW Lighting,03,03 Profiles,true,FUNCTIONAL_PHASE4_2,Phase4.2,Typed authoring adapter implemented and covered by Phase 4.2 tests.
+eaw.system.heating-preset,EAW Heating System Preset,04,04 Systems,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.rlt-preset,EAW RLT System Preset,04,04 Systems,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.cooling-preset,EAW Cooling System Preset,04,04 Systems,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.building-systems,EAW Building Systems,04,04 Systems,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed aggregate upgraded to materialize Phase 4.3 H 5056/H 5057/H 5058 and renewable contracts.
+eaw.renewable.solar-thermal,EAW Solar Thermal,05,05 Renewables,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.renewable.photovoltaic,EAW Photovoltaic,05,05 Renewables,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.renewable.battery,EAW Battery,05,05 Renewables,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.renewable.chp-fuel-cell,EAW CHP / Fuel Cell,05,05 Renewables,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.calculate.validate-model,EAW Validate Model,06,06 Calculate,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.calculate.complete,EAW Complete Calculation,06,06 Calculate,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.scenario-selector,EAW Scenario Selector,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.summary,EAW Result Summary,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.monthly,EAW Monthly Results,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.carrier-ledger,EAW Carrier Ledger,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.compliance,EAW Compliance,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.comparison,EAW Result Comparison,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.result.export,EAW Export,07,07 Results,true,FUNCTIONAL_PHASE4_4,Phase4.4,Calculation/results runtime implemented and covered by Phase 4.4 tests.
+eaw.audit.interpretation-profile,EAW Interpretation Profile,08,08 Audit,true,FUNCTIONAL_PHASE4_5,Phase4.5,Audit/evidence runtime implemented and covered by Phase 4.5 tests; validation replay remains isolated from production.
+eaw.audit.source-closure,EAW Source Closure,08,08 Audit,true,FUNCTIONAL_PHASE4_5,Phase4.5,Audit/evidence runtime implemented and covered by Phase 4.5 tests; validation replay remains isolated from production.
+eaw.audit.validation-replay,EAW Validation Case Replay,08,08 Audit,true,FUNCTIONAL_PHASE4_5,Phase4.5,Audit/evidence runtime implemented and covered by Phase 4.5 tests; validation replay remains isolated from production.
+eaw.audit.identity-check,EAW Identity Check,08,08 Audit,true,FUNCTIONAL_PHASE4_5,Phase4.5,Audit/evidence runtime implemented and covered by Phase 4.5 tests; validation replay remains isolated from production.
+eaw.audit.evidence-export,EAW Evidence Export,08,08 Audit,true,FUNCTIONAL_PHASE4_5,Phase4.5,Audit/evidence runtime implemented and covered by Phase 4.5 tests; validation replay remains isolated from production.
+eaw.system.advanced.heat-emission,EAW Heat Emission,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.heating-distribution,EAW Heating Distribution,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.heating-storage,EAW Heating Storage,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.dhw-system,EAW DHW System,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.boiler,EAW Boiler,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.heat-pump,EAW Heat Pump,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.district-heat,EAW District Heat,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.electric-heating,EAW Electric Heating,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.bivalent-generator,EAW Bivalent Generator,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.heating-system,EAW Heating System,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.rlt-unit,EAW RLT Unit,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.cooling-distribution,EAW Cooling Distribution,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.cooling-generator,EAW Cooling Generator,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.
+eaw.system.advanced.cooling-system,EAW Cooling System,04,04 Systems Advanced,true,FUNCTIONAL_PHASE4_3,Phase4.3,Typed engineering-system authoring runtime implemented and covered by Phase 4.3 tests.

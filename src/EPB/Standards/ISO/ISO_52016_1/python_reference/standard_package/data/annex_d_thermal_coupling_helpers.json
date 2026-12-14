@@ -1,0 +1,60 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "annex": "D",
+  "title": "Multi-zone calculation with thermal coupling between zones",
+  "implemented_in_version": "v0.7_annex_d_thermal_coupling_helpers",
+  "copyright_note": "This file stores concise formula metadata and traceability identifiers only; it does not reproduce standard text.",
+  "helpers": [
+    {
+      "audit_id": "ISO52016_EQ_D_1_TR_INTERZONE_MONTHLY",
+      "annex_clause": "D.3",
+      "equation_number": "D.1",
+      "short_description": "Monthly inter-zone transmission heat-transfer term for zone z.",
+      "implemented_function": "standard_core.annex_d_thermal_coupling.monthly_interzone_transmission_heat_transfer_kwh",
+      "output_unit": "kWh",
+      "implementation_status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_D_1_VE_INTERZONE_MONTHLY",
+      "annex_clause": "D.3",
+      "equation_number": "D.1",
+      "short_description": "Monthly inter-zone ventilation heat-transfer term for zone z.",
+      "implemented_function": "standard_core.annex_d_thermal_coupling.monthly_interzone_ventilation_heat_transfer_kwh",
+      "output_unit": "kWh",
+      "implementation_status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_D_2_VENTILATION_COUPLING_Z_TO_Y",
+      "annex_clause": "D.4",
+      "equation_number": "D.2",
+      "short_description": "Ventilation heat transfer coefficient from zone z to zone y from directional net airflow.",
+      "implemented_function": "standard_core.annex_d_thermal_coupling.ventilation_heat_transfer_coefficient_w_k",
+      "output_unit": "W/K",
+      "implementation_status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_EQ_D_3_VENTILATION_COUPLING_Y_TO_Z",
+      "annex_clause": "D.4",
+      "equation_number": "D.3",
+      "short_description": "Ventilation heat transfer coefficient from zone y to zone z from directional net airflow.",
+      "implemented_function": "standard_core.annex_d_thermal_coupling.ventilation_heat_transfer_coefficient_w_k",
+      "output_unit": "W/K",
+      "implementation_status": "implemented"
+    },
+    {
+      "audit_id": "ISO52016_PROC_D_3_ITERATION_HELPERS",
+      "annex_clause": "D.3",
+      "equation_number": "D.3 procedure",
+      "short_description": "Initial actual mean temperature preparation and explicit convergence check for the Annex D.3 monthly iteration procedure.",
+      "implemented_function": "standard_core.annex_d_thermal_coupling.initial_actual_mean_temperatures_from_setpoints_c; standard_core.annex_d_thermal_coupling.actual_mean_temperature_iteration_status",
+      "output_unit": "degC and Boolean status",
+      "implementation_status": "implemented"
+    }
+  ],
+  "limitations": [
+    "The helpers do not implement a complete coupled-zone monthly energy-need solver.",
+    "The helpers do not implement the hourly method modifications for internal partitions.",
+    "The acceptable iteration criterion must be supplied explicitly by the caller."
+  ]
+}

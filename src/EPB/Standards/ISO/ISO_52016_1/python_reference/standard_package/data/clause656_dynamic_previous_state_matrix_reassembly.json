@@ -1,0 +1,14 @@
+{
+  "package_version": "v0.58_hourly_solver_dynamic_previous_state_matrix_reassembly_clause_6_5_6",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6",
+  "equation_reference": "37 with previous-state terms in Equations 38-42",
+  "implemented_scope": "Maps X(t-Δt) from the previous solved Equation (37) state vector into the next-hour previous-temperature fields, reassembles Matrix A / Vector B, optionally solves the reassembled system, and carries X(t) forward.",
+  "not_implemented": [
+    "heating/cooling load-control iteration",
+    "annual/monthly energy-need postprocessing from controlled hourly states",
+    "Clause 7.2 verification-case execution"
+  ],
+  "status": "implemented_as_solver_support_scaffold"
+}

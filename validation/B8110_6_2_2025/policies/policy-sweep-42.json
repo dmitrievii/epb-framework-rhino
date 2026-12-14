@@ -1,0 +1,8 @@
+{
+  "ANOM-001.eq48": "LiteralPrintedCondition",
+  "ANOM-001.eq62": "PrintedSignedEquationTerm",
+  "ANOM-005.eq95": "RejectUndefined",
+  "ANOM-008.muL": "MultiplierAuditOnly",
+  "ANOM-009.cooling": "AbsolutePrintedMagnitudeAuditOnly",
+  "transmission.thermalBridgeMethod": "TemporaryPercentageDefault"
+}

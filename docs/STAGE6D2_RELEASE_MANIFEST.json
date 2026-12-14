@@ -1,0 +1,48 @@
+{
+  "release": "Stage 6D.2 EN15316-4-4:2017 normative load-profile CHP numerical generation",
+  "date": "2026-10-31",
+  "standard": "Original user Library BS EN 15316-4-4:2017 (not redistributed)",
+  "source_predecessor": "IVANCALC_Eaw_EPB_EN15316_4_4_STAGE6D1_NORMATIVE_AUDIT_FROZEN_CHP_FULL_SOURCE.zip",
+  "predecessor_sha256": "103d1f405b5f7638381713591bc7316bb5082898944523c69b6c97a88a90cd93",
+  "python_v09_reference": "validation/EN15316_4_4_2017/standard_package_v0.9_final_audit_original_normative_priority.zip",
+  "python_v09_tests_pass": 205,
+  "independent_python_parity_fixtures": 112,
+  "csharp_stage6d2_assertions_pass": 11381,
+  "stage6d1_tests_pass": 43,
+  "legacy_regressions_existing_binaries": {
+    "Stage6C9": 31,
+    "StageH": 114,
+    "Stage6B6": 30
+  },
+  "strict_dotnet8_monolith": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "cold_load": {
+    "components": 133,
+    "source_defined_types": 2267,
+    "raw_types": 3779,
+    "external_ivancalc_dll_references": 0,
+    "source_type_names_sha256": "ee726dc990497dfeb666786f783e667c3cd0cf51e4645144285a1f5a254e530f"
+  },
+  "limits": [
+    "No H5056/H5050 automatic posting",
+    "No native Rhino8 test",
+    "No independently verified worked example covering all EN equations",
+    "No EN15316-5 or M10-8 real dispatch coupling; receipt only",
+    "No certified EN50465 manufacturer evidence"
+  ],
+  "changed_or_added_paths": [
+    "README.md",
+    "src/EPB/Core/IVANCALC.Epb.Core/TechnicalSystems/En15316Part44LoadProfileCalculator.cs",
+    "tests/IVANCALC.Epb.EN15316Part44Stage6D2.Tests/IVANCALC.Epb.EN15316Part44Stage6D2.Tests.csproj",
+    "tests/IVANCALC.Epb.EN15316Part44Stage6D2.Tests/Program.cs",
+    "tests/IVANCALC.Epb.EN15316Part44Stage6D2.Tests/python_v09_reference.csv",
+    "tests/IVANCALC.Epb.EN15316Part44Stage6D2.Tests/generate_python_reference.py",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+    "specification/phase7_23/phase7_23_12_en15316_4_4_stage6d2_numerical_chp_monolithic_component_snapshot.json",
+    "docs/EN15316_4_4_STAGE6D2_NORMATIVE_NUMERICAL_LOAD_PROFILE_AUDIT.md",
+    "scripts/RUN_STAGE6D2_CHP_NUMERICAL.bat",
+    "docs/STAGE6D2_RELEASE_MANIFEST.json"
+  ]
+}

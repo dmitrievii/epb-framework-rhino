@@ -1,0 +1,54 @@
+{
+  "schema": "ivancalc-epb-module-catalogue-1.0",
+  "source": "EPB Standards Summary Table supplied for Phase 7",
+  "modules": [
+    {
+      "id": "M1",
+      "name": "Overarching"
+    },
+    {
+      "id": "M2",
+      "name": "Building as such"
+    },
+    {
+      "id": "M3",
+      "name": "Heating"
+    },
+    {
+      "id": "M4",
+      "name": "Cooling"
+    },
+    {
+      "id": "M5",
+      "name": "Ventilation"
+    },
+    {
+      "id": "M6",
+      "name": "Humidification"
+    },
+    {
+      "id": "M7",
+      "name": "Dehumidification"
+    },
+    {
+      "id": "M8",
+      "name": "Domestic Hot Water"
+    },
+    {
+      "id": "M9",
+      "name": "Lighting"
+    },
+    {
+      "id": "M10",
+      "name": "Building Automation & Controls"
+    },
+    {
+      "id": "M11",
+      "name": "Photovoltaic / Wind"
+    },
+    {
+      "id": "M12",
+      "name": "Other systems or appliances"
+    }
+  ]
+}

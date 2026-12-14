@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_transient_conduction_builder_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_transient_conduction_builder_demo",
+  "calculation_level": "surface_air_transient_conduction_operator_builder",
+  "description": "Minimal v0.8 retained case that derives Formula (4) conduction terms from one-dimensional backward-Euler finite-volume operators for Formulae (11)-(12), then assembles the Formula (10) surface-air system. Other non-conduction terms remain explicit inputs.",
+  "inputs": {
+    "solve": true,
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": 0.0,
+        "known_heat_flux_to_surface_w_m2": 0.0,
+        "source_note": "Internal surface row with convection plus derived transient conduction."
+      }
+    ],
+    "transient_conduction_operators": [
+      {
+        "surface_index": 1,
+        "time_interval_s": 3600.0,
+        "previous_node_temperatures_c": [
+          20.0
+        ],
+        "outer_boundary_temperature_c": 20.0,
+        "source_note": "One-cell demonstration construction with equal previous and boundary temperatures for a 20 \u00b0C equilibrium check.",
+        "layers": [
+          {
+            "thickness_m": 0.1,
+            "thermal_conductivity_w_mk": 1.0,
+            "density_kg_m3": 1.0,
+            "specific_heat_capacity_j_kgk": 1.0,
+            "node_count": 1,
+            "source_term_w_m3": 0.0
+          }
+        ]
+      }
+    ],
+    "air_balance_terms": {
+      "known_heat_flow_to_air_w": 0.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "No non-surface air term is supplied in this equilibrium demonstration."
+    }
+  }
+}

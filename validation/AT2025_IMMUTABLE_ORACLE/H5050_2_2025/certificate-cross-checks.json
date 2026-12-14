@@ -1,0 +1,1768 @@
+{
+  "checks": [
+    {
+      "resultSet": 1,
+      "quantity": "PEBRK",
+      "certificateValue": 224.39,
+      "aggregationValue": 224.39,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 1,
+      "quantity": "PEBSK",
+      "certificateValue": 274.95,
+      "aggregationValue": 274.95,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 1,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 31.22,
+      "aggregationValue": 31.22,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 1,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 243.73,
+      "aggregationValue": 243.73,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 1,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 3.61,
+      "aggregationValue": 3.61,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 2,
+      "quantity": "PEBRK",
+      "certificateValue": 148.68,
+      "aggregationValue": 148.68,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 2,
+      "quantity": "PEBSK",
+      "certificateValue": 187.87,
+      "aggregationValue": 187.87,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 2,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 172.91,
+      "aggregationValue": 172.91,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 2,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 14.96,
+      "aggregationValue": 14.96,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 2,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 31.53,
+      "aggregationValue": 31.53,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 3,
+      "quantity": "PEBRK",
+      "certificateValue": 125.28,
+      "aggregationValue": 125.28,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 3,
+      "quantity": "PEBSK",
+      "certificateValue": 154.89,
+      "aggregationValue": 154.89,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 3,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 95.88,
+      "aggregationValue": 95.88,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 3,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 59.0,
+      "aggregationValue": 59.0,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 3,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 14.31,
+      "aggregationValue": 14.31,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 4,
+      "quantity": "PEBRK",
+      "certificateValue": 159.41,
+      "aggregationValue": 159.41,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 4,
+      "quantity": "PEBSK",
+      "certificateValue": 205.55,
+      "aggregationValue": 205.55,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 4,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 31.42,
+      "aggregationValue": 31.42,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 4,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 174.13,
+      "aggregationValue": 174.13,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 4,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 4.37,
+      "aggregationValue": 4.37,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 5,
+      "quantity": "PEBRK",
+      "certificateValue": 169.74,
+      "aggregationValue": 169.74,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 5,
+      "quantity": "PEBSK",
+      "certificateValue": 198.53,
+      "aggregationValue": 198.53,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 5,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 24.21,
+      "aggregationValue": 24.21,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 5,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 174.32,
+      "aggregationValue": 174.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 5,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.95,
+      "aggregationValue": 2.95,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 6,
+      "quantity": "PEBRK",
+      "certificateValue": 104.78,
+      "aggregationValue": 104.78,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 6,
+      "quantity": "PEBSK",
+      "certificateValue": 129.67,
+      "aggregationValue": 129.67,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 6,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 113.54,
+      "aggregationValue": 113.54,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 6,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 16.13,
+      "aggregationValue": 16.13,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 6,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 20.67,
+      "aggregationValue": 20.67,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 7,
+      "quantity": "PEBRK",
+      "certificateValue": 88.1,
+      "aggregationValue": 88.1,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 7,
+      "quantity": "PEBSK",
+      "certificateValue": 100.18,
+      "aggregationValue": 100.18,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 7,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 58.43,
+      "aggregationValue": 58.43,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 7,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 41.76,
+      "aggregationValue": 41.76,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 7,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 8.8,
+      "aggregationValue": 8.8,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 8,
+      "quantity": "PEBRK",
+      "certificateValue": 270.5,
+      "aggregationValue": 270.5,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 8,
+      "quantity": "PEBSK",
+      "certificateValue": 356.95,
+      "aggregationValue": 356.95,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 8,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 40.41,
+      "aggregationValue": 40.41,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 8,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 316.54,
+      "aggregationValue": 316.54,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 8,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 4.66,
+      "aggregationValue": 4.66,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 9,
+      "quantity": "PEBRK",
+      "certificateValue": 256.4,
+      "aggregationValue": 256.4,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 9,
+      "quantity": "PEBSK",
+      "certificateValue": 343.56,
+      "aggregationValue": 343.56,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 9,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 218.79,
+      "aggregationValue": 218.79,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 9,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 124.77,
+      "aggregationValue": 124.77,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 9,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 32.51,
+      "aggregationValue": 32.51,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 10,
+      "quantity": "PEBRK",
+      "certificateValue": 307.6,
+      "aggregationValue": 307.6,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 10,
+      "quantity": "PEBSK",
+      "certificateValue": 412.72,
+      "aggregationValue": 412.72,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 10,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 360.8,
+      "aggregationValue": 360.8,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 10,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 51.92,
+      "aggregationValue": 51.92,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 10,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 65.69,
+      "aggregationValue": 65.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 11,
+      "quantity": "PEBRK",
+      "certificateValue": 349.34,
+      "aggregationValue": 349.34,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 11,
+      "quantity": "PEBSK",
+      "certificateValue": 473.25,
+      "aggregationValue": 473.25,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 11,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 57.64,
+      "aggregationValue": 57.64,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 11,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 415.62,
+      "aggregationValue": 415.62,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 11,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 7.02,
+      "aggregationValue": 7.02,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 12,
+      "quantity": "PEBRK",
+      "certificateValue": 235.62,
+      "aggregationValue": 235.62,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 12,
+      "quantity": "PEBSK",
+      "certificateValue": 313.29,
+      "aggregationValue": 313.29,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 12,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 197.63,
+      "aggregationValue": 197.63,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 12,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 115.66,
+      "aggregationValue": 115.66,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 12,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 29.41,
+      "aggregationValue": 29.41,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 13,
+      "quantity": "PEBRK",
+      "certificateValue": 248.29,
+      "aggregationValue": 248.29,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 13,
+      "quantity": "PEBSK",
+      "certificateValue": 330.45,
+      "aggregationValue": 330.45,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 13,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 306.22,
+      "aggregationValue": 306.22,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 13,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 24.23,
+      "aggregationValue": 24.23,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 13,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 55.84,
+      "aggregationValue": 55.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 14,
+      "quantity": "PEBRK",
+      "certificateValue": 112.39,
+      "aggregationValue": 112.39,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 14,
+      "quantity": "PEBSK",
+      "certificateValue": 131.29,
+      "aggregationValue": 131.29,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 14,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 19.13,
+      "aggregationValue": 19.13,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 14,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 112.16,
+      "aggregationValue": 112.16,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 14,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.6,
+      "aggregationValue": 2.6,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 15,
+      "quantity": "PEBRK",
+      "certificateValue": 108.18,
+      "aggregationValue": 108.18,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 15,
+      "quantity": "PEBSK",
+      "certificateValue": 133.45,
+      "aggregationValue": 133.45,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 15,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 77.59,
+      "aggregationValue": 77.59,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 15,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 55.86,
+      "aggregationValue": 55.86,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 15,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 11.69,
+      "aggregationValue": 11.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 16,
+      "quantity": "PEBRK",
+      "certificateValue": 106.9,
+      "aggregationValue": 106.9,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 16,
+      "quantity": "PEBSK",
+      "certificateValue": 117.16,
+      "aggregationValue": 117.16,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 16,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 94.3,
+      "aggregationValue": 94.3,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 16,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 22.86,
+      "aggregationValue": 22.86,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 16,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 17.13,
+      "aggregationValue": 17.13,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 17,
+      "quantity": "PEBRK",
+      "certificateValue": 91.24,
+      "aggregationValue": 91.24,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 17,
+      "quantity": "PEBSK",
+      "certificateValue": 99.28,
+      "aggregationValue": 99.28,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 17,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 52.35,
+      "aggregationValue": 52.35,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 17,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 46.93,
+      "aggregationValue": 46.93,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 17,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 8.01,
+      "aggregationValue": 8.01,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 18,
+      "quantity": "PEBRK",
+      "certificateValue": 91.03,
+      "aggregationValue": 91.03,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 18,
+      "quantity": "PEBSK",
+      "certificateValue": 103.94,
+      "aggregationValue": 103.94,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 18,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 80.66,
+      "aggregationValue": 80.66,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 18,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 23.28,
+      "aggregationValue": 23.28,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 18,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 14.63,
+      "aggregationValue": 14.63,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 19,
+      "quantity": "PEBRK",
+      "certificateValue": 64.12,
+      "aggregationValue": 64.12,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 19,
+      "quantity": "PEBSK",
+      "certificateValue": 71.26,
+      "aggregationValue": 71.26,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 19,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 46.46,
+      "aggregationValue": 46.46,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 19,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 24.8,
+      "aggregationValue": 24.8,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 19,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 8.38,
+      "aggregationValue": 8.38,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 20,
+      "quantity": "PEBRK",
+      "certificateValue": 111.38,
+      "aggregationValue": 111.38,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 20,
+      "quantity": "PEBSK",
+      "certificateValue": 127.22,
+      "aggregationValue": 127.22,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 20,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 19.81,
+      "aggregationValue": 19.81,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 20,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 107.41,
+      "aggregationValue": 107.41,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 20,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.78,
+      "aggregationValue": 2.78,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 21,
+      "quantity": "PEBRK",
+      "certificateValue": 105.24,
+      "aggregationValue": 105.24,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 21,
+      "quantity": "PEBSK",
+      "certificateValue": 126.3,
+      "aggregationValue": 126.3,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 21,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 70.88,
+      "aggregationValue": 70.88,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 21,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 55.43,
+      "aggregationValue": 55.43,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 21,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 10.73,
+      "aggregationValue": 10.73,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 22,
+      "quantity": "PEBRK",
+      "certificateValue": 105.12,
+      "aggregationValue": 105.12,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 22,
+      "quantity": "PEBSK",
+      "certificateValue": 112.99,
+      "aggregationValue": 112.99,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 22,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 86.55,
+      "aggregationValue": 86.55,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 22,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 26.44,
+      "aggregationValue": 26.44,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 22,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 15.69,
+      "aggregationValue": 15.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 23,
+      "quantity": "PEBRK",
+      "certificateValue": 89.74,
+      "aggregationValue": 89.74,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 23,
+      "quantity": "PEBSK",
+      "certificateValue": 96.88,
+      "aggregationValue": 96.88,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 23,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 49.03,
+      "aggregationValue": 49.03,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 23,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 47.85,
+      "aggregationValue": 47.85,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 23,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 7.55,
+      "aggregationValue": 7.55,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 24,
+      "quantity": "PEBRK",
+      "certificateValue": 90.56,
+      "aggregationValue": 90.56,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 24,
+      "quantity": "PEBSK",
+      "certificateValue": 100.54,
+      "aggregationValue": 100.54,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 24,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 73.71,
+      "aggregationValue": 73.71,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 24,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 26.84,
+      "aggregationValue": 26.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 24,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 13.35,
+      "aggregationValue": 13.35,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 25,
+      "quantity": "PEBRK",
+      "certificateValue": 64.32,
+      "aggregationValue": 64.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 25,
+      "quantity": "PEBSK",
+      "certificateValue": 70.64,
+      "aggregationValue": 70.64,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 25,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 42.32,
+      "aggregationValue": 42.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 25,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 28.32,
+      "aggregationValue": 28.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 25,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 7.6,
+      "aggregationValue": 7.6,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 26,
+      "quantity": "PEBRK",
+      "certificateValue": 105.69,
+      "aggregationValue": 105.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 26,
+      "quantity": "PEBSK",
+      "certificateValue": 121.06,
+      "aggregationValue": 121.06,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 26,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 19.23,
+      "aggregationValue": 19.23,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 26,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 101.83,
+      "aggregationValue": 101.83,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 26,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.72,
+      "aggregationValue": 2.72,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 27,
+      "quantity": "PEBRK",
+      "certificateValue": 96.7,
+      "aggregationValue": 96.7,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 27,
+      "quantity": "PEBSK",
+      "certificateValue": 117.71,
+      "aggregationValue": 117.71,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 27,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 65.1,
+      "aggregationValue": 65.1,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 27,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 52.61,
+      "aggregationValue": 52.61,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 27,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 9.88,
+      "aggregationValue": 9.88,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 28,
+      "quantity": "PEBRK",
+      "certificateValue": 87.27,
+      "aggregationValue": 87.27,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 28,
+      "quantity": "PEBSK",
+      "certificateValue": 96.14,
+      "aggregationValue": 96.14,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 28,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 69.32,
+      "aggregationValue": 69.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 28,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 26.82,
+      "aggregationValue": 26.82,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 28,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 12.54,
+      "aggregationValue": 12.54,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 29,
+      "quantity": "PEBRK",
+      "certificateValue": 164.87,
+      "aggregationValue": 164.87,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 29,
+      "quantity": "PEBSK",
+      "certificateValue": 205.82,
+      "aggregationValue": 205.82,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 29,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 28.7,
+      "aggregationValue": 28.7,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 29,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 177.12,
+      "aggregationValue": 177.12,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 29,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 7.66,
+      "aggregationValue": 7.66,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 30,
+      "quantity": "PEBRK",
+      "certificateValue": 91.57,
+      "aggregationValue": 91.57,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 30,
+      "quantity": "PEBSK",
+      "certificateValue": 110.46,
+      "aggregationValue": 110.46,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 30,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 17.6,
+      "aggregationValue": 17.6,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 30,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 92.86,
+      "aggregationValue": 92.86,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 30,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 4.31,
+      "aggregationValue": 4.31,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 31,
+      "quantity": "PEBRK",
+      "certificateValue": 181.08,
+      "aggregationValue": 181.08,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 31,
+      "quantity": "PEBSK",
+      "certificateValue": 225.98,
+      "aggregationValue": 225.98,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 31,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 34.25,
+      "aggregationValue": 34.25,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 31,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 191.74,
+      "aggregationValue": 191.74,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 31,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 8.66,
+      "aggregationValue": 8.66,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 32,
+      "quantity": "PEBRK",
+      "certificateValue": 228.31,
+      "aggregationValue": 228.31,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 32,
+      "quantity": "PEBSK",
+      "certificateValue": 276.31,
+      "aggregationValue": 276.31,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 32,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 50.73,
+      "aggregationValue": 50.73,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 32,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 225.58,
+      "aggregationValue": 225.58,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 32,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 11.38,
+      "aggregationValue": 11.38,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 33,
+      "quantity": "PEBRK",
+      "certificateValue": 202.58,
+      "aggregationValue": 202.58,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 33,
+      "quantity": "PEBSK",
+      "certificateValue": 227.12,
+      "aggregationValue": 227.12,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 33,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 35.1,
+      "aggregationValue": 35.1,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 33,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 192.02,
+      "aggregationValue": 192.02,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 33,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 8.76,
+      "aggregationValue": 8.76,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 34,
+      "quantity": "PEBRK",
+      "certificateValue": 282.59,
+      "aggregationValue": 282.59,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 34,
+      "quantity": "PEBSK",
+      "certificateValue": 308.76,
+      "aggregationValue": 308.76,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 34,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 60.49,
+      "aggregationValue": 60.49,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 34,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 248.27,
+      "aggregationValue": 248.27,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 34,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 13.06,
+      "aggregationValue": 13.06,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 35,
+      "quantity": "PEBRK",
+      "certificateValue": 253.47,
+      "aggregationValue": 253.47,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 35,
+      "quantity": "PEBSK",
+      "certificateValue": 275.44,
+      "aggregationValue": 275.44,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 35,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 51.34,
+      "aggregationValue": 51.34,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 35,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 224.1,
+      "aggregationValue": 224.1,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 35,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 11.42,
+      "aggregationValue": 11.42,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 36,
+      "quantity": "PEBRK",
+      "certificateValue": 338.6,
+      "aggregationValue": 338.6,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 36,
+      "quantity": "PEBSK",
+      "certificateValue": 306.05,
+      "aggregationValue": 306.05,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 36,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 58.84,
+      "aggregationValue": 58.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 36,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 247.21,
+      "aggregationValue": 247.21,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 36,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 12.84,
+      "aggregationValue": 12.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 37,
+      "quantity": "PEBRK",
+      "certificateValue": 47.69,
+      "aggregationValue": 47.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 37,
+      "quantity": "PEBSK",
+      "certificateValue": 51.84,
+      "aggregationValue": 51.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 37,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 15.59,
+      "aggregationValue": 15.59,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 37,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 36.25,
+      "aggregationValue": 36.25,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 37,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.68,
+      "aggregationValue": 2.68,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 38,
+      "quantity": "PEBRK",
+      "certificateValue": 44.44,
+      "aggregationValue": 44.44,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 38,
+      "quantity": "PEBSK",
+      "certificateValue": 57.24,
+      "aggregationValue": 57.24,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 38,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 12.21,
+      "aggregationValue": 12.21,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 38,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 45.02,
+      "aggregationValue": 45.02,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 38,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 1.93,
+      "aggregationValue": 1.93,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 39,
+      "quantity": "PEBRK",
+      "certificateValue": 59.99,
+      "aggregationValue": 59.99,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 39,
+      "quantity": "PEBSK",
+      "certificateValue": 72.86,
+      "aggregationValue": 72.86,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 39,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 11.83,
+      "aggregationValue": 11.83,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 39,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 61.03,
+      "aggregationValue": 61.03,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 39,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 1.69,
+      "aggregationValue": 1.69,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 40,
+      "quantity": "PEBRK",
+      "certificateValue": 34.75,
+      "aggregationValue": 34.75,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 40,
+      "quantity": "PEBSK",
+      "certificateValue": 40.15,
+      "aggregationValue": 40.15,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 40,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 12.07,
+      "aggregationValue": 12.07,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 40,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 28.07,
+      "aggregationValue": 28.07,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 40,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.08,
+      "aggregationValue": 2.08,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 41,
+      "quantity": "PEBRK",
+      "certificateValue": 32.55,
+      "aggregationValue": 32.55,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 41,
+      "quantity": "PEBSK",
+      "certificateValue": 37.84,
+      "aggregationValue": 37.84,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 41,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 11.38,
+      "aggregationValue": 11.38,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 41,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 26.46,
+      "aggregationValue": 26.46,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 41,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 1.96,
+      "aggregationValue": 1.96,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 42,
+      "quantity": "PEBRK",
+      "certificateValue": 30.53,
+      "aggregationValue": 30.53,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 42,
+      "quantity": "PEBSK",
+      "certificateValue": 35.4,
+      "aggregationValue": 35.4,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 42,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 10.65,
+      "aggregationValue": 10.65,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 42,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 24.76,
+      "aggregationValue": 24.76,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 42,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 1.83,
+      "aggregationValue": 1.83,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 43,
+      "quantity": "PEBRK",
+      "certificateValue": 31.98,
+      "aggregationValue": 31.98,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 43,
+      "quantity": "PEBSK",
+      "certificateValue": 37.2,
+      "aggregationValue": 37.2,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 43,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 13.56,
+      "aggregationValue": 13.56,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 43,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 23.63,
+      "aggregationValue": 23.63,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 43,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 2.32,
+      "aggregationValue": 2.32,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 44,
+      "quantity": "PEBRK",
+      "certificateValue": 144.34,
+      "aggregationValue": 144.34,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 44,
+      "quantity": "PEBSK",
+      "certificateValue": 184.93,
+      "aggregationValue": 184.93,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 44,
+      "quantity": "PEBn.ern.,SK",
+      "certificateValue": 103.37,
+      "aggregationValue": 103.37,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 44,
+      "quantity": "PEBern.,SK",
+      "certificateValue": 81.57,
+      "aggregationValue": 81.57,
+      "delta": 0.0,
+      "pass": true
+    },
+    {
+      "resultSet": 44,
+      "quantity": "CO2eq,SK",
+      "certificateValue": 18.82,
+      "aggregationValue": 18.82,
+      "delta": 0.0,
+      "pass": true
+    }
+  ],
+  "summary": {
+    "checked": 220,
+    "passed": 220
+  }
+}

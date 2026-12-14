@@ -1,0 +1,19 @@
+{
+  "managed_configurations": 44,
+  "exact_full_receipts": 88,
+  "exact_state_records_both_paths": 528,
+  "direct_report_states": 264,
+  "direct_report_annual_indicator_comparisons": 1584,
+  "rk_requirement_exports": 44,
+  "equipment_chunk_roundtrips": 38,
+  "methodology_admission": {
+    "COMPARATIVE_METHOD_RESULT": 241,
+    "HISTORICALLY_VALIDATED_ACCOUNTING": 2,
+    "ENGINEERING_SITE_SIZING_EXTENSION": 9,
+    "DECLARED_PHYSICAL_ENGINEERING": 6,
+    "EQUIPMENT_ENERGY_WITH_SHORTFALL": 6
+  },
+  "native_original_cases": 0,
+  "native_manual_ui": "NOT_RUN",
+  "statutory_source_closed_states": 0
+}

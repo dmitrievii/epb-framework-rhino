@@ -1,0 +1,9 @@
+module,standard,data,ownership_rule
+M1-7,EN ISO 52000-1:2017,Primary/CO2 carrier weights,External factor provenance; national rules priority
+M3-6,EN 15316-3:2017,District network losses and pumps,Outside building; avoid building distribution double booking
+M3-8-5,EN 15316-4-5,District heat,"Network factor, not on-site boiler"
+M4-8-5,EN 15316-4-5,District cold,"Network factor, not local chiller"
+M8-8-5,EN 15316-4-5,District DHW,"Delivered meter, not local DHW generator"
+M11-8-5,EN 15316-4-5,District electricity products,Distinct from on-site CHP/PV
+H5056,ÖNORM H 5056-1:2025,Building downstream systems,No dispatch or generator execution
+H5050,ÖNORM H 5050,Austrian national EPB aggregation,No automatic district emission/factor override

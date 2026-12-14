@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 usage profiles",
+  "type": "object",
+  "required": ["schemaVersion", "datasetId", "source", "profiles"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "datasetId": { "const": "B8110_5_USAGE_PROFILES_2025" },
+    "source": { "type": "string" },
+    "profiles": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "name", "buildingUseGroup", "monthlyUsageDays", "dailyUsageHours",
+          "heatingSetpointCelsius", "hygienicAirChangePerHour", "dailyHeatingHours",
+          "annualHeatingDays", "internalGainsHeatingWattsPerSquareMetre",
+          "internalGainsCoolingWattsPerSquareMetre", "personGainFraction",
+          "equipmentGainFraction", "dailyDhwHeatDemandWhPerSquareMetre"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "buildingUseGroup": { "enum": ["Residential", "NonResidential"] },
+          "monthlyUsageDays": {
+            "type": "array", "minItems": 12, "maxItems": 12,
+            "items": { "type": "integer", "minimum": 0, "maximum": 31 }
+          },
+          "dailyUsageHours": { "type": "number", "minimum": 0, "maximum": 24 },
+          "personGainFraction": { "type": "number", "minimum": 0, "maximum": 1 },
+          "equipmentGainFraction": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

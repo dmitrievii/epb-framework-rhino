@@ -1,0 +1,60 @@
+{
+  "case_id": "M3-ITER-QC-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "model": "method3_iteration_quality_control",
+  "inputs": {
+    "method3": {
+      "loop_location": "HS",
+      "heated_room_temperature_c": 20.0,
+      "outside_air_temperature_c": 10.0,
+      "solar_irradiance_w_m2": 600.0,
+      "collector_module_area_m2": 2.0,
+      "collector_module_count": 2,
+      "peak_collector_efficiency": 0.75,
+      "incidence_angle_modifier": 0.95,
+      "first_order_loss_w_m2k": 3.5,
+      "second_order_loss_w_m2k2": 0.015,
+      "collector_mass_flow_kg_s": 0.05,
+      "water_specific_heat_j_kgk": 4186.0,
+      "collector_pump_power_w": 40.0,
+      "controller_power_w": 5.0,
+      "loop_heat_loss_coefficient_w_k": 8.0,
+      "calculation_interval_h": 1.0,
+      "previous_loop_inlet_temperature_c": 30.0,
+      "previous_storage_accepted_heat_kwh": 0.85,
+      "space_heating_demand_kwh": 1.0
+    },
+    "storage_responses": [
+      {
+        "storage_bottom_temperature_c": 38.0,
+        "collector_loop_inlet_temperature_c": 32.0,
+        "accepted_storage_heat_kwh": 1.1
+      },
+      {
+        "storage_bottom_temperature_c": 39.0,
+        "collector_loop_inlet_temperature_c": 33.0,
+        "accepted_storage_heat_kwh": 1.0
+      },
+      {
+        "storage_bottom_temperature_c": 40.0,
+        "collector_loop_inlet_temperature_c": 34.0,
+        "accepted_storage_heat_kwh": 0.9
+      },
+      {
+        "storage_bottom_temperature_c": 41.0,
+        "collector_loop_inlet_temperature_c": 35.0,
+        "accepted_storage_heat_kwh": 0.8
+      }
+    ],
+    "quality_control": {
+      "input_data": {
+        "case_note": "software smoke input set recorded"
+      },
+      "output_data": {
+        "case_note": "software smoke output set recorded"
+      },
+      "evidence": {}
+    }
+  }
+}

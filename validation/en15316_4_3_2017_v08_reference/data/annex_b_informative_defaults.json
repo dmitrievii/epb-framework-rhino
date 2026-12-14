@@ -1,0 +1,892 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "annex": "B",
+  "normative_status": "informative",
+  "informative_only": true,
+  "automatic_application": false,
+  "tables": {
+    "B.1": {
+      "title": "Symbols in this standard and equivalent symbols in EN ISO 9806",
+      "kind": "symbol_mapping",
+      "complete": true,
+      "rows": [
+        {
+          "en_iso_9806": "Ag",
+          "en_15316_4_3": "Asol;mod",
+          "description": "Reference area of one collector module",
+          "unit": "m2"
+        },
+        {
+          "en_iso_9806": "eta_o",
+          "en_15316_4_3": "eta_o",
+          "description": "Peak collector efficiency",
+          "unit": "1"
+        },
+        {
+          "en_iso_9806": "a1",
+          "en_15316_4_3": "a1",
+          "description": "Heat loss coefficient",
+          "unit": "W/(m2 K)"
+        },
+        {
+          "en_iso_9806": "a2",
+          "en_15316_4_3": "a2",
+          "description": "Temperature dependence of heat-loss coefficient",
+          "unit": "W/(m2 K2)"
+        },
+        {
+          "en_iso_9806": "Khem(50deg)",
+          "en_15316_4_3": "Khem(50deg)",
+          "description": "Incidence-angle modifier",
+          "unit": "1"
+        }
+      ]
+    },
+    "B.2": {
+      "title": "Default values for collector efficiency parameters",
+      "kind": "defaults",
+      "complete": true,
+      "columns": [
+        "unglazed",
+        "glazed",
+        "evacuated_tubular_circular",
+        "evacuated_tubular_flat"
+      ],
+      "typical": {
+        "eta_o": [
+          0.8,
+          0.8,
+          0.8,
+          0.8
+        ],
+        "a1_w_m2k": [
+          15.0,
+          3.5,
+          1.8,
+          1.8
+        ],
+        "a2_w_m2k2": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "khem_50": [
+          1.0,
+          0.94,
+          1.0,
+          0.97
+        ]
+      },
+      "worst": {
+        "eta_o": [
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        "a1_w_m2k": [
+          20.0,
+          6.0,
+          3.0,
+          null
+        ],
+        "a2_w_m2k2": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "khem_50": [
+          0.85,
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "source_complete": false,
+      "source_omissions": [
+        {
+          "path": "worst.a1_w_m2k[3]",
+          "collector_type": "evacuated_tubular_flat",
+          "meaning": "worst-case a1",
+          "value": null,
+          "reason": "The published Table B.2 row exposes no fourth worst-case a1 value; no value is inferred."
+        }
+      ],
+      "source_note": "Complete transcription of the published table, including its explicit missing worst-case a1 cell. Null is data provenance, not a numerical default."
+    },
+    "B.3": {
+      "title": "Default values for calculation of solar pump power",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "c1_w": 25,
+        "c2_w_m2": 2
+      }
+    },
+    "B.4": {
+      "title": "Storage tank technical data",
+      "kind": "input_schema",
+      "complete": true,
+      "rows": [
+        {
+          "product_symbol": "Vn",
+          "symbol": "Vsto;tot",
+          "description": "Nominal volume",
+          "unit": "l"
+        },
+        {
+          "product_symbol": null,
+          "symbol": "Vsto;bu",
+          "description": "Back-up designated part of storage",
+          "unit": "l"
+        },
+        {
+          "product_symbol": "(UA)sb,s,a",
+          "symbol": "Hsto;ls;tot",
+          "description": "Stand-by heat losses",
+          "unit": "W/K"
+        },
+        {
+          "product_symbol": "(Ust);hx",
+          "symbol": "Usto;hx",
+          "description": "Collector-loop heat exchanger heat-transfer value",
+          "unit": "W/K"
+        }
+      ]
+    },
+    "B.5": {
+      "title": "Input for the method in case of separate tanks",
+      "kind": "input_schema",
+      "complete": true,
+      "rows": [
+        {
+          "symbol": "Vs;sto;tot",
+          "unit": "l"
+        },
+        {
+          "symbol": "Vs;sto;bu",
+          "unit": "l"
+        },
+        {
+          "symbol": "Hs;sto;ls",
+          "unit": "W/K"
+        },
+        {
+          "symbol": "Hs;sto;hx",
+          "unit": "W/K"
+        }
+      ]
+    },
+    "B.6": {
+      "title": "Default values for calculation of heat-exchanger heat-transfer rate",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "c1_typical_w_k_m2": 100,
+        "c1_worst_w_k_m2": 20
+      }
+    },
+    "B.7": {
+      "title": "Identifier for type of service",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "SHS",
+          "meaning": "Space heating"
+        },
+        {
+          "code": "WHS",
+          "meaning": "Water heating"
+        },
+        {
+          "code": "COMBI",
+          "meaning": "Space and water heating"
+        }
+      ]
+    },
+    "B.8": {
+      "title": "Identifier for location of storage tank",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "HS",
+          "meaning": "Heated space"
+        },
+        {
+          "code": "NHS",
+          "meaning": "Not heated space"
+        },
+        {
+          "code": "OUT",
+          "meaning": "Outside the building"
+        }
+      ]
+    },
+    "B.9": {
+      "title": "Identifier for type of solar-system layout",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "SER",
+          "meaning": "External back-up heater in series; preheater/solar-only layout"
+        },
+        {
+          "code": "PAR",
+          "meaning": "Part of storage tank designated for back-up heating; solar-plus-supplementary layout"
+        }
+      ]
+    },
+    "B.10": {
+      "title": "Default correction factors for collector orientation and shadowing",
+      "kind": "defaults",
+      "complete": true,
+      "rows": [
+        {
+          "condition": "SE through SW; tilt between latitude-20 deg and latitude+5 deg; unshaded",
+          "f_col": 1.0
+        },
+        {
+          "condition": "Other cases facing east-through-south-west with average obstacle horizon height <20 deg",
+          "f_col": 0.8
+        },
+        {
+          "condition": "Other cases",
+          "f_col": 0.0
+        }
+      ]
+    },
+    "B.11": {
+      "title": "Default values for calculation of collector-loop heat losses",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "c1_w_k": 5.0,
+        "c2_w_k_m2": 0.5
+      }
+    },
+    "B.12": {
+      "title": "Default values for collector-loop efficiency",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "eta_loop_typical": 0.9,
+        "eta_loop_worst": 0.8
+      }
+    },
+    "B.13": {
+      "title": "Default values for collector-pump operation time",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "WHS_or_COMBI_h_per_year": 2000,
+        "SHS_h_per_year": 1500
+      }
+    },
+    "B.14": {
+      "title": "Default values for calculation of back-up heating-loop heat losses",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "insulated_f_bu_ins": 0.02,
+        "not_insulated_f_bu_ins": 0.05
+      }
+    },
+    "B.15": {
+      "title": "Default values for parameter describing back-up heater control",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "permanently_powered_f_bu": 1.0,
+        "night_limited_f_bu": 0.7,
+        "emergency_only_f_bu": 0.3
+      }
+    },
+    "B.16": {
+      "title": "Default values for space-heating return temperature",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "low_temperature_emitters_c": 30,
+        "medium_temperature_emitters_c": 45,
+        "high_temperature_emitters_c": 60
+      }
+    },
+    "B.17": {
+      "title": "Default values for calculation of recoverable part of system heat losses",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "HS": 1.0,
+        "NHS": 0.5,
+        "OUT": 0.0
+      }
+    },
+    "B.18": {
+      "title": "Correlation factors",
+      "kind": "defaults",
+      "complete": true,
+      "columns": [
+        "water_storage",
+        "direct_solar_floor"
+      ],
+      "values": {
+        "a": [
+          1.029,
+          0.863
+        ],
+        "b": [
+          -0.065,
+          -0.147
+        ],
+        "c": [
+          -0.245,
+          -0.263
+        ],
+        "d": [
+          0.0018,
+          0.008
+        ],
+        "e": [
+          0.0215,
+          0.029
+        ],
+        "f": [
+          0.0,
+          0.025
+        ]
+      }
+    },
+    "B.19": {
+      "title": "Default value for correction factor",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "f_app": 1.08
+      }
+    },
+    "B.20": {
+      "title": "Default value for air temperature in a heated room",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "theta_i_hr_c": 20
+      }
+    },
+    "B.21": {
+      "title": "Default value for domestic hot-water temperature",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "theta_W_hw_c": 60
+      }
+    },
+    "B.22": {
+      "title": "Monthly average solar irradiance on a south-facing plane tilted 45 degrees",
+      "kind": "climate_reference",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "locations": {
+        "Athens (GR)": [
+          150,
+          154,
+          164,
+          206,
+          220,
+          236,
+          250,
+          267,
+          252,
+          193,
+          142,
+          117
+        ],
+        "Birmingham (UK)": [
+          42,
+          67,
+          97,
+          154,
+          175,
+          175,
+          174,
+          164,
+          127,
+          80,
+          53,
+          32
+        ],
+        "Carpentras (F)": [
+          141,
+          163,
+          208,
+          220,
+          234,
+          255,
+          270,
+          267,
+          238,
+          177,
+          138,
+          119
+        ],
+        "Davos (CH)": [
+          173,
+          215,
+          251,
+          249,
+          231,
+          217,
+          229,
+          217,
+          208,
+          195,
+          153,
+          141
+        ],
+        "Stockholm (S)": [
+          37,
+          84,
+          150,
+          190,
+          237,
+          245,
+          222,
+          204,
+          148,
+          94,
+          45,
+          36
+        ],
+        "Würzburg (D)": [
+          67,
+          108,
+          145,
+          184,
+          204,
+          209,
+          210,
+          200,
+          177,
+          121,
+          67,
+          53
+        ],
+        "Zürich (CH)": [
+          72,
+          105,
+          141,
+          164,
+          183,
+          190,
+          214,
+          204,
+          171,
+          121,
+          72,
+          57
+        ],
+        "Ecodesign / energy label (EU)": [
+          70,
+          104,
+          149,
+          192,
+          221,
+          222,
+          232,
+          217,
+          176,
+          129,
+          80,
+          56
+        ]
+      },
+      "source_note": "EU row source-closed in v0.5 and cross-checked against Annex F Table F.3 Average values."
+    },
+    "B.23": {
+      "title": "Annual average cold-water supply temperature and monthly outside-air temperatures for European climates and locations",
+      "kind": "climate_reference",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "default_cold_water_if_location_unavailable_c": 10.0,
+      "locations": {
+        "Athens (GR)": {
+          "cold_water_annual_c": 17.8,
+          "outside_monthly_c": [
+            9.3,
+            9.8,
+            11.7,
+            15.5,
+            20.2,
+            24.6,
+            27.0,
+            26.6,
+            23.3,
+            18.3,
+            14.4,
+            11.1
+          ]
+        },
+        "Birmingham (UK)": {
+          "cold_water_annual_c": 10.0,
+          "outside_monthly_c": [
+            3.2,
+            5.3,
+            7.6,
+            10.7,
+            14.0,
+            15.8,
+            15.5,
+            13.3,
+            10.1,
+            6.1,
+            4.3,
+            9.1
+          ]
+        },
+        "Carpentras (F)": {
+          "cold_water_annual_c": 13.5,
+          "outside_monthly_c": [
+            5.5,
+            5.8,
+            9.8,
+            11.3,
+            15.1,
+            18.9,
+            22.9,
+            21.3,
+            18.4,
+            13.9,
+            8.7,
+            5.4
+          ]
+        },
+        "Davos (CH)": {
+          "cold_water_annual_c": 5.4,
+          "outside_monthly_c": [
+            -5.1,
+            -5.0,
+            -1.6,
+            1.5,
+            6.1,
+            8.9,
+            12.5,
+            11.8,
+            8.9,
+            5.3,
+            -0.7,
+            -3.4
+          ]
+        },
+        "Stockholm (S)": {
+          "cold_water_annual_c": 8.5,
+          "outside_monthly_c": [
+            -2.8,
+            -3.0,
+            0.1,
+            4.6,
+            10.7,
+            15.6,
+            17.2,
+            16.2,
+            11.9,
+            7.5,
+            2.6,
+            -1.0
+          ]
+        },
+        "Würzburg (D)": {
+          "cold_water_annual_c": 10.0,
+          "outside_monthly_c": [
+            0.6,
+            1.1,
+            5.6,
+            8.3,
+            13.3,
+            16.7,
+            18.3,
+            18.3,
+            15.0,
+            9.4,
+            4.4,
+            1.7
+          ]
+        },
+        "Zürich (CH)": {
+          "cold_water_annual_c": 9.7,
+          "outside_monthly_c": [
+            0.1,
+            0.5,
+            4.8,
+            8.0,
+            12.5,
+            15.2,
+            18.8,
+            18.1,
+            14.5,
+            9.9,
+            4.1,
+            1.6
+          ]
+        },
+        "Ecodesign / energy label (EU)": {
+          "cold_water_annual_c": 10.0,
+          "outside_monthly_c": [
+            2.8,
+            2.6,
+            7.4,
+            12.2,
+            16.3,
+            19.8,
+            21.0,
+            22.0,
+            17.0,
+            11.9,
+            5.6,
+            3.2
+          ]
+        }
+      }
+    },
+    "B.24": {
+      "title": "Heat use for a typical day and monthly heat use for solar water heating for each load profile",
+      "kind": "reference_load_profiles",
+      "complete": true,
+      "months": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+      ],
+      "profiles": {
+        "S": {
+          "daily_kwh": 2.1,
+          "monthly_kwh": [
+            39.06,
+            35.28,
+            39.06,
+            37.8,
+            39.06,
+            37.8,
+            39.06,
+            39.06,
+            37.8,
+            39.06,
+            37.8,
+            39.06
+          ]
+        },
+        "M": {
+          "daily_kwh": 5.85,
+          "monthly_kwh": [
+            108.7,
+            98.2,
+            108.7,
+            105.2,
+            108.7,
+            105.2,
+            108.7,
+            108.7,
+            105.2,
+            108.7,
+            105.2,
+            108.7
+          ]
+        },
+        "L": {
+          "daily_kwh": 11.66,
+          "monthly_kwh": [
+            216.8,
+            195.8,
+            216.8,
+            209.8,
+            216.8,
+            209.8,
+            216.8,
+            216.8,
+            209.8,
+            216.8,
+            209.8,
+            216.8
+          ]
+        },
+        "XL": {
+          "daily_kwh": 19.07,
+          "monthly_kwh": [
+            354.7,
+            320.4,
+            354.7,
+            343.3,
+            354.7,
+            343.3,
+            354.7,
+            354.7,
+            343.3,
+            354.7,
+            343.3,
+            354.7
+          ]
+        },
+        "XXL": {
+          "daily_kwh": 24.53,
+          "monthly_kwh": [
+            456.3,
+            412.1,
+            456.3,
+            441.5,
+            456.3,
+            441.5,
+            456.3,
+            456.3,
+            441.5,
+            456.3,
+            441.5,
+            456.3
+          ]
+        }
+      }
+    },
+    "B.25": {
+      "title": "Default values for temperature settings",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "theta_W_srv_c": 40,
+        "theta_W_hw_c": 60,
+        "theta_W_bu_set_c": 70,
+        "theta_H_bu_set_c": 70
+      }
+    },
+    "B.26": {
+      "title": "Product technical data",
+      "kind": "input_contract",
+      "complete": true,
+      "rows": [
+        {
+          "characteristic": "Collector module reference area",
+          "symbol": "Asol;mod",
+          "unit": "m2",
+          "minimum_exclusive": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Peak collector efficiency",
+          "symbol": "eta_o",
+          "unit": "1",
+          "maximum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "First-order heat-loss coefficient",
+          "symbol": "a1",
+          "unit": "W/(m2 K)",
+          "minimum": 0,
+          "maximum": 100,
+          "varying": false
+        },
+        {
+          "characteristic": "Second-order heat-loss coefficient",
+          "symbol": "a2",
+          "unit": "W/(m2 K2)",
+          "minimum": 0,
+          "maximum": 10,
+          "varying": false
+        },
+        {
+          "characteristic": "Hemispherical incidence-angle modifier",
+          "symbol": "Khem(50deg)",
+          "unit": "1",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector-loop mass flow per area",
+          "symbol": "mdot_col;h",
+          "unit": "kg/(s m2)",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump power",
+          "symbol": "Psol;pmp",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump controller power",
+          "symbol": "Psol;ctr",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        }
+      ]
+    },
+    "B.27": {
+      "title": "Default value for calculation of collector-pump controller power",
+      "kind": "defaults",
+      "complete": true,
+      "values": {
+        "c1": 1.0,
+        "unit": "1"
+      }
+    },
+    "B.28": {
+      "title": "Identifier for location of collector loop",
+      "kind": "identifier_codes",
+      "complete": true,
+      "rows": [
+        {
+          "code": "HS",
+          "meaning": "Heated space"
+        },
+        {
+          "code": "NHS",
+          "meaning": "Not heated space"
+        },
+        {
+          "code": "OUT",
+          "meaning": "Outside the building"
+        }
+      ]
+    }
+  }
+}

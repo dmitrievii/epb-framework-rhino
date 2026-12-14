@@ -1,0 +1,8 @@
+PASS 1: one generator has two resolved links
+PASS 2: canonical draft available
+PASS 3: new draft stays excluded from accepted calculation
+PASS 4: separate responsibilities allowed
+PASS 5: cross-plant overlap diagnosed
+PASS 6: shared bivalent links allowed
+PASS 7: missing backup diagnosed
+R7H3 TOPOLOGY: 7/7 PASS

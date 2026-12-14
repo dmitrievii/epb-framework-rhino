@@ -1,0 +1,79 @@
+
+Welcome to .NET 8.0!
+---------------------
+SDK Version: 8.0.423
+
+Telemetry
+---------
+The .NET tools collect usage data in order to help us improve your experience. It is collected by Microsoft and shared with the community. You can opt-out of telemetry by setting the DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about .NET CLI Tools telemetry: https://aka.ms/dotnet-cli-telemetry
+
+----------------
+Installed an ASP.NET Core HTTPS development certificate.
+To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
+
+----------------
+Write your first app: https://aka.ms/dotnet-hello-world
+Find out what's new: https://aka.ms/dotnet-whats-new
+Explore documentation: https://aka.ms/dotnet-docs
+Report issues and find source on GitHub: https://github.com/dotnet/core
+Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
+--------------------------------------------------------------------------------------
+  Determining projects to restore...
+  Restored /tmp/cleand/src/IVANCALC.Eaw.BuildingCreator.Core/IVANCALC.Eaw.BuildingCreator.Core.csproj (in 103 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/IVANCALC.Epb.Iso6946.csproj (in 113 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.BuildingIntegration/IVANCALC.Eaw.BuildingIntegration.csproj (in 113 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/IVANCALC.Epb.Iso7730.csproj (in 103 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/IVANCALC.Epb.Iso52022.csproj (in 1 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Serialization/IVANCALC.Eaw.Serialization.csproj (in 1 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/IVANCALC.Epb.Iso52017.csproj (in 1 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Normative.At2025/IVANCALC.Eaw.Normative.At2025.csproj (in 2 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/IVANCALC.Epb.Iso13786.csproj (in 1 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/IVANCALC.Epb.Iso13370.csproj (in 1 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/IVANCALC.Epb.Iso10077.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/Ivancalc.Epb.En15193.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Orchestration/IVANCALC.Eaw.Orchestration.csproj (in 7 ms).
+  Restored /tmp/cleand/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/IVANCALC.Epb.En16798.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/EPB/Core/IVANCALC.Epb.Core/IVANCALC.Epb.Core.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Grasshopper.Contracts/IVANCALC.Eaw.Grasshopper.Contracts.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Core/IVANCALC.Eaw.Core.csproj (in 0.5 ms).
+  Restored /tmp/cleand/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/IVANCALC.Eaw.Grasshopper.ApiStubs.csproj (in 0.8 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/IVANCALC.Epb.Iso52016Part3.csproj (in 2 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/IVANCALC.Epb.Iso52010.csproj (in 1 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/IVANCALC.Epb.Iso14683.csproj (in 0.9 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/IVANCALC.Epb.Iso52016.csproj (in 2 ms).
+  Restored /tmp/cleand/src/IVANCALC.Eaw.Grasshopper/IVANCALC.Eaw.Grasshopper.csproj (in 6 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/IVANCALC.Epb.Iso13789.csproj (in 1 ms).
+  Restored /tmp/cleand/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/IVANCALC.Epb.Iso13790.csproj (in 3 ms).
+  IVANCALC.Eaw.Grasshopper.Contracts -> /tmp/cleand/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Eaw.Core -> /tmp/cleand/src/IVANCALC.Eaw.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /tmp/cleand/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Epb.Core -> /tmp/cleand/src/EPB/Core/IVANCALC.Epb.Core/bin/amd64/Release/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Eaw.Serialization -> /tmp/cleand/src/IVANCALC.Eaw.Serialization/bin/amd64/Release/net8.0/IVANCALC.Eaw.Serialization.dll
+  IVANCALC.Epb.Iso13370 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso52017 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso6946 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso52010 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso13786 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso14683 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso52022 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.Iso10077 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /tmp/cleand/src/IVANCALC.Eaw.BuildingCreator.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso7730 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso7730.dll
+  IVANCALC.Epb.En16798 -> /tmp/cleand/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/amd64/Release/net8.0/IVANCALC.Epb.En16798.dll
+  Ivancalc.Epb.En15193 -> /tmp/cleand/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/amd64/Release/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso13789 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso52016 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Epb.Iso52016Part3 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.Normative.At2025 -> /tmp/cleand/src/IVANCALC.Eaw.Normative.At2025/bin/amd64/Release/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Epb.Iso13790 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Eaw.Orchestration -> /tmp/cleand/src/IVANCALC.Eaw.Orchestration/bin/amd64/Release/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingIntegration -> /tmp/cleand/src/IVANCALC.Eaw.BuildingIntegration/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Eaw.Grasshopper -> /tmp/cleand/src/IVANCALC.Eaw.Grasshopper/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:11.81

@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /tmp/hf3/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper -> /tmp/hf3/src/IVANCALC.Eaw.Grasshopper/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests -> /tmp/hf3/tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:24.15

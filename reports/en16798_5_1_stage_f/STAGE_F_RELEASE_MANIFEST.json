@@ -1,0 +1,31 @@
+{
+  "stage": "EN 16798-5-1 Stage F — Source-Driven AHU State Chain",
+  "release_status": "PARTIAL_VALIDATED_WITH_NATIONAL_CLOSURE_HOLD",
+  "baseline": "EPB_Rhino_EN16798_5_1_STAGE_E_NATIVE_AHU_ENERGY_PARTIAL_FULL_SOURCE.zip",
+  "new_native_state_relations": 19,
+  "python_csharp_independent_vectors": 456,
+  "stage_f_tests": "479/479 PASS",
+  "stage_e_regression_working_tree": "243/243 PASS",
+  "en16798_7_stage_c_working_tree": "24/24 PASS",
+  "en16798_7_stage_d_working_tree": "1520/1520 PASS",
+  "stage_r15_regression_working_tree": "14/14 PASS",
+  "monolithic_gh_build_working_tree": "0 errors 0 warnings",
+  "coldload_working_tree": "135 GH components, 2508 source types, 0 external IVANCALC DLL",
+  "clean_zip_stage_f": "479/479 PASS",
+  "clean_zip_full_sequence": "NOT COMPLETED: time limit / retry terminated",
+  "physical_scope": "one-zone externally sourced uncontrollable HR recovery, coils, moisture/fan states, executed EN16798-7 and ISO52016 source coupling",
+  "national_h5057_h5050_posting": "HOLD, no parallel postings",
+  "building_rhino_windows": "not tested",
+  "source_cs_count": 843,
+  "source_provenance": {
+    "python": "standard_package_v0.30_authoritative_validation_and_release_readiness.zip unmodified",
+    "workbook": "Demo_EN_16798-5-1_2026-05-12.xlsm unmodified"
+  },
+  "limitations": [
+    "recirculation and multizone plant-level fan flow",
+    "full AHU frost/temperature control curves",
+    "zone moisture storage/latent coupling",
+    "native Zone Manager AHU authoring and national device ownership",
+    "four unresolved normative/workbook conflicts"
+  ]
+}

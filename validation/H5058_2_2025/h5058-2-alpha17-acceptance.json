@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.17",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published final-energy component.",
+  "currentBlocker": "Alpha.17 requires Windows/.NET execution. Alpha.16 compiled every managed assembly and produced dist\\IVANCALC.Eaw-0.6.0-alpha.16-rhino8-net8.gha, but its launcher still checked the stale alpha.11 distribution filename. Alpha.17 repairs version propagation/build packaging only; numerical acceptance remains fail-closed until the compiled eight-case harness executes."
+}

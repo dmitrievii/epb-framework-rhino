@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "4.0",
+  "release": "v0.6.0-alpha.12",
+  "integrationSurfaceClosed": true,
+  "coolingPeriodSection55Closed": true,
+  "partLoadCurveCatalogClosed": true,
+  "partLoadCurveCount": 14,
+  "partLoadBinCount": 10,
+  "fullSourceSurfaceClosed": true,
+  "validationVariantsRegistered": 4,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "validationFinalTargetSetsExpected": 8,
+  "validationOracleClosed": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.12 closes all eight exact final 2025 H 5058-2 reference/site target tables. Table 8 (H5058-V2 reference) is transcribed from the user-provided 2025-10 standard screenshot. Numerical acceptance remains a separate compiled .NET gate; validation targets remain validation-only and are never referenced by production source.",
+  "validationOracleStatus": {
+    "expectedFinalClimateTargetSets": 8,
+    "exactFinalClimateTargetSets": 8,
+    "closed": true,
+    "missing": [],
+    "compiledProductionExecutions": 0,
+    "numericallyAcceptedVariants": 0
+  }
+}

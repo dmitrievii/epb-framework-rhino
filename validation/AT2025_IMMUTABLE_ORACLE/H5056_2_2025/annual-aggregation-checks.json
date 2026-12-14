@@ -1,0 +1,1138 @@
+{
+  "checks": [
+    {
+      "table": 5,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 34381.79,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 179.07182291666666,
+      "publishedSpecificKWhM2a": 179.07,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 17279.52,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 89.9975,
+      "publishedSpecificKWhM2a": 90.0,
+      "pass": true
+    },
+    {
+      "table": 5,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 42893.57,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 223.40401041666667,
+      "publishedSpecificKWhM2a": 223.4,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 22438.920000000002,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 116.869375,
+      "publishedSpecificKWhM2a": 116.87,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 13919.78,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 72.49885416666667,
+      "publishedSpecificKWhM2a": 72.5,
+      "pass": true
+    },
+    {
+      "table": 6,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 29263.36,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 152.41333333333333,
+      "publishedSpecificKWhM2a": 152.41,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 16948.96,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 88.27583333333332,
+      "publishedSpecificKWhM2a": 88.28,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 13452.87,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 70.06703125,
+      "publishedSpecificKWhM2a": 70.07,
+      "pass": true
+    },
+    {
+      "table": 7,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 21722.27,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 113.13682291666667,
+      "publishedSpecificKWhM2a": 113.14,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 22287.45,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 116.08046875000001,
+      "publishedSpecificKWhM2a": 116.08,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 14064.5,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 73.25260416666667,
+      "publishedSpecificKWhM2a": 73.25,
+      "pass": true
+    },
+    {
+      "table": 8,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 30036.84,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 156.441875,
+      "publishedSpecificKWhM2a": 156.44,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 25119.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 130.83307291666668,
+      "publishedSpecificKWhM2a": 130.83,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 13096.02,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 68.2084375,
+      "publishedSpecificKWhM2a": 68.21,
+      "pass": true
+    },
+    {
+      "table": 9,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 29949.51,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 155.98703125,
+      "publishedSpecificKWhM2a": 155.99,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 14722.880000000001,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 76.68166666666667,
+      "publishedSpecificKWhM2a": 76.68,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 10455.51,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 54.45578125,
+      "publishedSpecificKWhM2a": 54.46,
+      "pass": true
+    },
+    {
+      "table": 10,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 19037.49,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 99.15359375000001,
+      "publishedSpecificKWhM2a": 99.15,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 10906.029999999999,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 56.802239583333325,
+      "publishedSpecificKWhM2a": 56.8,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 10126.57,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 52.74255208333333,
+      "publishedSpecificKWhM2a": 52.74,
+      "pass": true
+    },
+    {
+      "table": 11,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 12846.92,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 66.91104166666666,
+      "publishedSpecificKWhM2a": 66.91,
+      "pass": true
+    },
+    {
+      "table": 21,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 616363.64,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 209.32099855945785,
+      "publishedSpecificKWhM2a": 209.32,
+      "pass": true
+    },
+    {
+      "table": 21,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 206063.44,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 69.98045022155578,
+      "publishedSpecificKWhM2a": 69.98,
+      "pass": true
+    },
+    {
+      "table": 21,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 840349.14,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 285.3878939442009,
+      "publishedSpecificKWhM2a": 285.39,
+      "pass": true
+    },
+    {
+      "table": 22,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 553800.54,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 188.0741732844056,
+      "publishedSpecificKWhM2a": 188.07,
+      "pass": true
+    },
+    {
+      "table": 22,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 168010.04,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 57.05727440511328,
+      "publishedSpecificKWhM2a": 57.06,
+      "pass": true
+    },
+    {
+      "table": 22,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 769441.56,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 261.3072303751516,
+      "publishedSpecificKWhM2a": 261.31,
+      "pass": true
+    },
+    {
+      "table": 23,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 710489.01,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 241.2865707631953,
+      "publishedSpecificKWhM2a": 241.29,
+      "pass": true
+    },
+    {
+      "table": 23,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 128870.63,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 43.765282709710824,
+      "publishedSpecificKWhM2a": 43.77,
+      "pass": true
+    },
+    {
+      "table": 23,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 991879.71,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 336.8486358930346,
+      "publishedSpecificKWhM2a": 336.85,
+      "pass": true
+    },
+    {
+      "table": 24,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 802653.51,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 272.5862190872482,
+      "publishedSpecificKWhM2a": 272.59,
+      "pass": true
+    },
+    {
+      "table": 24,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 147663.43,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 50.14743669551079,
+      "publishedSpecificKWhM2a": 50.15,
+      "pass": true
+    },
+    {
+      "table": 24,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 1125560.87,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 382.24760507912526,
+      "publishedSpecificKWhM2a": 382.25,
+      "pass": true
+    },
+    {
+      "table": 25,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 501682.76,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 170.3746448821427,
+      "publishedSpecificKWhM2a": 170.37,
+      "pass": true
+    },
+    {
+      "table": 25,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 168010.04,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 57.05727440511328,
+      "publishedSpecificKWhM2a": 57.06,
+      "pass": true
+    },
+    {
+      "table": 25,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 693635.08,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 235.5628693176473,
+      "publishedSpecificKWhM2a": 235.56,
+      "pass": true
+    },
+    {
+      "table": 26,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 576453.11,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 195.76712962481855,
+      "publishedSpecificKWhM2a": 195.77,
+      "pass": true
+    },
+    {
+      "table": 26,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 171043.0,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 58.08728684353501,
+      "publishedSpecificKWhM2a": 58.09,
+      "pass": true
+    },
+    {
+      "table": 26,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 796098.11,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 270.3599637001578,
+      "publishedSpecificKWhM2a": 270.36,
+      "pass": true
+    },
+    {
+      "table": 27,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 206730.96,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 70.20714424419218,
+      "publishedSpecificKWhM2a": 70.21,
+      "pass": true
+    },
+    {
+      "table": 27,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 167482.58,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 56.878145646155055,
+      "publishedSpecificKWhM2a": 56.88,
+      "pass": true
+    },
+    {
+      "table": 27,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 255696.88,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 86.8362810144639,
+      "publishedSpecificKWhM2a": 86.84,
+      "pass": true
+    },
+    {
+      "table": 28,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 187079.47,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 63.533373692150526,
+      "publishedSpecificKWhM2a": 63.53,
+      "pass": true
+    },
+    {
+      "table": 28,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 136310.95,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.29206253728454,
+      "publishedSpecificKWhM2a": 46.29,
+      "pass": true
+    },
+    {
+      "table": 28,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 249586.31,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 84.7610927146358,
+      "publishedSpecificKWhM2a": 84.76,
+      "pass": true
+    },
+    {
+      "table": 29,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 198920.22,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 67.55456743695497,
+      "publishedSpecificKWhM2a": 67.55,
+      "pass": true
+    },
+    {
+      "table": 29,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138684.06,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 47.09798573368112,
+      "publishedSpecificKWhM2a": 47.1,
+      "pass": true
+    },
+    {
+      "table": 29,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 226367.3,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 76.8757697602155,
+      "publishedSpecificKWhM2a": 76.88,
+      "pass": true
+    },
+    {
+      "table": 30,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 142693.93,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 48.45976299960422,
+      "publishedSpecificKWhM2a": 48.46,
+      "pass": true
+    },
+    {
+      "table": 30,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 136310.95,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.29206253728454,
+      "publishedSpecificKWhM2a": 46.29,
+      "pass": true
+    },
+    {
+      "table": 30,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 162517.78,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 55.192068100036344,
+      "publishedSpecificKWhM2a": 55.19,
+      "pass": true
+    },
+    {
+      "table": 31,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 156087.38,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 53.00826350517618,
+      "publishedSpecificKWhM2a": 53.01,
+      "pass": true
+    },
+    {
+      "table": 31,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138684.06,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 47.09798573368112,
+      "publishedSpecificKWhM2a": 47.1,
+      "pass": true
+    },
+    {
+      "table": 31,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 190614.48,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 64.73388549248591,
+      "publishedSpecificKWhM2a": 64.73,
+      "pass": true
+    },
+    {
+      "table": 32,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 82934.17,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 28.16496975567837,
+      "publishedSpecificKWhM2a": 28.16,
+      "pass": true
+    },
+    {
+      "table": 32,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 79822.44,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 27.108206526024816,
+      "publishedSpecificKWhM2a": 27.11,
+      "pass": true
+    },
+    {
+      "table": 32,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 101774.53,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 34.563275418906116,
+      "publishedSpecificKWhM2a": 34.56,
+      "pass": true
+    },
+    {
+      "table": 33,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 201994.88,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 68.59874145966472,
+      "publishedSpecificKWhM2a": 68.6,
+      "pass": true
+    },
+    {
+      "table": 33,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 167482.58,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 56.878145646155055,
+      "publishedSpecificKWhM2a": 56.88,
+      "pass": true
+    },
+    {
+      "table": 33,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 242415.59,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 82.32587075574432,
+      "publishedSpecificKWhM2a": 82.33,
+      "pass": true
+    },
+    {
+      "table": 34,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 178148.09,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 60.500220438473896,
+      "publishedSpecificKWhM2a": 60.5,
+      "pass": true
+    },
+    {
+      "table": 34,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 136310.95,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.29206253728454,
+      "publishedSpecificKWhM2a": 46.29,
+      "pass": true
+    },
+    {
+      "table": 34,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 229778.34,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 78.0341805628486,
+      "publishedSpecificKWhM2a": 78.03,
+      "pass": true
+    },
+    {
+      "table": 35,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 191700.1,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 65.10256892497411,
+      "publishedSpecificKWhM2a": 65.1,
+      "pass": true
+    },
+    {
+      "table": 35,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138684.06,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 47.09798573368112,
+      "publishedSpecificKWhM2a": 47.1,
+      "pass": true
+    },
+    {
+      "table": 35,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 212043.01,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 72.01115009112658,
+      "publishedSpecificKWhM2a": 72.01,
+      "pass": true
+    },
+    {
+      "table": 36,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 137297.58,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.62712833838973,
+      "publishedSpecificKWhM2a": 46.63,
+      "pass": true
+    },
+    {
+      "table": 36,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 136310.95,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.29206253728454,
+      "publishedSpecificKWhM2a": 46.29,
+      "pass": true
+    },
+    {
+      "table": 36,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 154652.37,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 52.52092501430931,
+      "publishedSpecificKWhM2a": 52.52,
+      "pass": true
+    },
+    {
+      "table": 37,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 152391.53,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 51.75312942146227,
+      "publishedSpecificKWhM2a": 51.75,
+      "pass": true
+    },
+    {
+      "table": 37,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138684.06,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 47.09798573368112,
+      "publishedSpecificKWhM2a": 47.1,
+      "pass": true
+    },
+    {
+      "table": 37,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 178371.94,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 60.576241317199866,
+      "publishedSpecificKWhM2a": 60.58,
+      "pass": true
+    },
+    {
+      "table": 38,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 80992.34,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 27.50551198066635,
+      "publishedSpecificKWhM2a": 27.51,
+      "pass": true
+    },
+    {
+      "table": 38,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 79822.44,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 27.108206526024816,
+      "publishedSpecificKWhM2a": 27.11,
+      "pass": true
+    },
+    {
+      "table": 38,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 97008.04000000001,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 32.944545205644886,
+      "publishedSpecificKWhM2a": 32.94,
+      "pass": true
+    },
+    {
+      "table": 39,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 187236.32,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 63.58664094624107,
+      "publishedSpecificKWhM2a": 63.59,
+      "pass": true
+    },
+    {
+      "table": 39,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 167482.58,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 56.878145646155055,
+      "publishedSpecificKWhM2a": 56.88,
+      "pass": true
+    },
+    {
+      "table": 39,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 226454.34,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 76.90532909586129,
+      "publishedSpecificKWhM2a": 76.91,
+      "pass": true
+    },
+    {
+      "table": 40,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 157009.66999999998,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 53.32147903450461,
+      "publishedSpecificKWhM2a": 53.32,
+      "pass": true
+    },
+    {
+      "table": 40,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 136310.95,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 46.29206253728454,
+      "publishedSpecificKWhM2a": 46.29,
+      "pass": true
+    },
+    {
+      "table": 40,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 208522.15,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 70.81544372047165,
+      "publishedSpecificKWhM2a": 70.82,
+      "pass": true
+    },
+    {
+      "table": 41,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 143591.14,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 48.764461201979586,
+      "publishedSpecificKWhM2a": 48.76,
+      "pass": true
+    },
+    {
+      "table": 41,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138684.06,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 47.09798573368112,
+      "publishedSpecificKWhM2a": 47.1,
+      "pass": true
+    },
+    {
+      "table": 41,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 166595.03,
+      "grossFloorAreaM2": 2944.5858,
+      "computedSpecificKWhM2a": 56.57672804100326,
+      "publishedSpecificKWhM2a": 56.58,
+      "pass": true
+    },
+    {
+      "table": 43,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 442391.63,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 145.81771135958604,
+      "publishedSpecificKWhM2a": 145.82,
+      "pass": true
+    },
+    {
+      "table": 43,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 138694.85,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 45.71552496226269,
+      "publishedSpecificKWhM2a": 45.72,
+      "pass": true
+    },
+    {
+      "table": 43,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 617179.01,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 203.4297772256113,
+      "publishedSpecificKWhM2a": 203.43,
+      "pass": true
+    },
+    {
+      "table": 44,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 210401.42,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 69.35089059258881,
+      "publishedSpecificKWhM2a": 69.35,
+      "pass": true
+    },
+    {
+      "table": 44,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 95842.11,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 31.590735864676493,
+      "publishedSpecificKWhM2a": 31.59,
+      "pass": true
+    },
+    {
+      "table": 44,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 290888.06,
+      "grossFloorAreaM2": 3033.8676,
+      "computedSpecificKWhM2a": 95.88027506539837,
+      "publishedSpecificKWhM2a": 95.88,
+      "pass": true
+    },
+    {
+      "table": 46,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 3736.67,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 19.461822916666666,
+      "publishedSpecificKWhM2a": 19.46,
+      "pass": true
+    },
+    {
+      "table": 46,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 46,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 4293.9400000000005,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 22.364270833333336,
+      "publishedSpecificKWhM2a": 22.36,
+      "pass": true
+    },
+    {
+      "table": 48,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 3722.97,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 19.39046875,
+      "publishedSpecificKWhM2a": 19.39,
+      "pass": true
+    },
+    {
+      "table": 48,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 48,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 5857.5,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 30.5078125,
+      "publishedSpecificKWhM2a": 30.51,
+      "pass": true
+    },
+    {
+      "table": 50,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 6663.69,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 34.70671875,
+      "publishedSpecificKWhM2a": 34.71,
+      "pass": true
+    },
+    {
+      "table": 50,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 13096.02,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 68.2084375,
+      "publishedSpecificKWhM2a": 68.21,
+      "pass": true
+    },
+    {
+      "table": 50,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 8808.75,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 45.87890625,
+      "publishedSpecificKWhM2a": 45.88,
+      "pass": true
+    },
+    {
+      "table": 54,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 5182.78,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 26.993645833333332,
+      "publishedSpecificKWhM2a": 26.99,
+      "pass": true
+    },
+    {
+      "table": 54,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 54,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 6286.599999999999,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 32.74270833333333,
+      "publishedSpecificKWhM2a": 32.74,
+      "pass": true
+    },
+    {
+      "table": 55,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 5182.78,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 26.993645833333332,
+      "publishedSpecificKWhM2a": 26.99,
+      "pass": true
+    },
+    {
+      "table": 55,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 55,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 6286.599999999999,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 32.74270833333333,
+      "publishedSpecificKWhM2a": 32.74,
+      "pass": true
+    },
+    {
+      "table": 56,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 5182.78,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 26.993645833333332,
+      "publishedSpecificKWhM2a": 26.99,
+      "pass": true
+    },
+    {
+      "table": 56,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 56,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 6286.599999999999,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 32.74270833333333,
+      "publishedSpecificKWhM2a": 32.74,
+      "pass": true
+    },
+    {
+      "table": 57,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 5182.78,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 26.993645833333332,
+      "publishedSpecificKWhM2a": 26.99,
+      "pass": true
+    },
+    {
+      "table": 57,
+      "fall": 2,
+      "semantic": "MAX_REFERENCE",
+      "rawMonthlySumKWh": 2581.95,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 13.44765625,
+      "publishedSpecificKWhM2a": 13.45,
+      "pass": true
+    },
+    {
+      "table": 57,
+      "fall": 3,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 6286.599999999999,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 32.74270833333333,
+      "publishedSpecificKWhM2a": 32.74,
+      "pass": true
+    },
+    {
+      "table": 59,
+      "fall": 1,
+      "semantic": "REAL_REFERENCE",
+      "rawMonthlySumKWh": 22697.05,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 118.21380208333333,
+      "publishedSpecificKWhM2a": 118.21,
+      "pass": true
+    },
+    {
+      "table": 59,
+      "fall": 2,
+      "semantic": "REAL_SITE",
+      "rawMonthlySumKWh": 29946.73,
+      "grossFloorAreaM2": 192.0,
+      "computedSpecificKWhM2a": 155.97255208333334,
+      "publishedSpecificKWhM2a": 155.97,
+      "pass": true
+    }
+  ],
+  "summary": {
+    "checked": 113,
+    "passed": 113
+  }
+}

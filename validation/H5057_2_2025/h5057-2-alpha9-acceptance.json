@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "integrationSurfaceClosed": true,
+  "fullSourceSurfaceClosed": false,
+  "validationVariantsRegistered": 4,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "claimBoundary": "Alpha.9 closes the H 5057 orchestration/transfer boundary and fan-final-energy hand-off. Full H 5057-1 default/table/moisture/VVS source closure and H 5057-2 numerical acceptance remain false."
+}

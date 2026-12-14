@@ -1,0 +1,48 @@
+{
+  "package_version": "v0.47_hourly_solver_matrix_assembly_scaffold_clause_6_5_6_2_6_5_6_3",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.2/6.5.6.3",
+  "scope": "Scaffold for assembling Matrix A and Vector B rows for Equation (37) from zone-level and building-element energy-balance rows.",
+  "implemented_equation_route": [
+    {
+      "equation": "37",
+      "role": "overall square matrix route",
+      "status": "state_vector_available_matrix_container_scaffolded"
+    },
+    {
+      "equation": "38",
+      "role": "zone-level energy balance row placeholder",
+      "status": "explicit_row_specification_scaffold_only"
+    },
+    {
+      "equation": "39",
+      "role": "internal surface node balance row placeholder",
+      "status": "explicit_row_specification_scaffold_only"
+    },
+    {
+      "equation": "40",
+      "role": "internal building-element node balance row placeholder",
+      "status": "explicit_row_specification_scaffold_only"
+    },
+    {
+      "equation": "41",
+      "role": "external surface node balance row placeholder",
+      "status": "explicit_row_specification_scaffold_only"
+    },
+    {
+      "equation": "42",
+      "role": "internal partition / adiabatic external-side override placeholder",
+      "status": "explicit_row_specification_scaffold_only"
+    }
+  ],
+  "release_gate": "The scaffold may hold Matrix A and Vector B rows, but it does not derive all coefficients, solve the linear system, or run Clause 7.2 verification cases.",
+  "required_follow_up": [
+    "Derive Equation (38) zone-air-balance coefficients from implemented Clause 6.5.10, 6.5.11, 6.5.12 and 6.5.13 helper outputs.",
+    "Derive Equation (39) internal-surface node coefficients including convective and long-wave coupling terms.",
+    "Derive Equation (40) internal-node conduction/capacity coefficients.",
+    "Derive Equation (41) external-surface node coefficients including external boundary and sky/solar terms.",
+    "Apply Equation (42) only for explicitly selected internal partitions; do not apply it silently.",
+    "Only after full row assembly, solve Equation (37) and compare against Clause 7.2 reference cases."
+  ]
+}

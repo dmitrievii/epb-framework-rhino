@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": true,
+  "title": "ISO 52016-3 Tables 12 to 16 control input schema",
+  "properties": {
+    "control_type_identifier": {
+      "enum": [
+        "CNTRL_PAS",
+        "CNTRL_MAN",
+        "CNTRL_MOT",
+        "CNTRL_AUTO",
+        "CNTRL_INTEGR"
+      ]
+    },
+    "internal_operative_temperature_c": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "environmental_condition_by_state": {
+      "type": "object"
+    },
+    "hysteresis_half_or_difference_x_unit": {
+      "type": "number"
+    },
+    "occupant_position": {
+      "type": "object",
+      "properties": {
+        "height_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "lateral_position_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "distance_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    }
+  },
+  "required": [
+    "control_type_identifier"
+  ]
+}

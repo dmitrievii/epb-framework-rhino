@@ -1,0 +1,38 @@
+{
+  "audit_id": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "package_version": "v0.96_monthly_preprocessor_orchestrator_and_contract_to_helper_binding",
+  "status": "monthly_contract_to_helper_binding_available_no_raw_workbook_validation_claim",
+  "binding_sequence": [
+    "load or receive MonthlySolverInputContract",
+    "validate month count, traceability and branch selectors",
+    "map contract monthly arrays to monthly integrated helper subresult mappings",
+    "execute monthly_annual_loop.run_monthly_annual_loop_6_6",
+    "assemble MonthlySolverResultContract",
+    "report conservative claim gates"
+  ],
+  "claim_gates": {
+    "monthly_preprocessor_orchestrator_available": true,
+    "monthly_contract_to_helper_binding_available": true,
+    "monthly_numeric_execution_from_contracts_claim_allowed": true,
+    "monthly_raw_workbook_input_validation_claim_allowed": false,
+    "long_unoccupied_period_branch_claim_allowed": false,
+    "best600_best940_raw_monthly_xlsm_to_output_m_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "remaining_blockers": [
+    "raw .xlsm Method_input/Input_c/Input_z/Input_p/ClimDat_m extraction to monthly contracts is not implemented",
+    "long-unoccupied-period and intermittent branch execution is not connected to the facade",
+    "monthly contract execution has not yet been compared to BEST600/BEST940 raw workbook monthly input extraction",
+    "external runtime adapters from ISO 52010-1, EN 16798-1, ISO 6946, ISO 13786, ISO 13370, ISO 10077 and ISO 52022 are not executed in-package"
+  ],
+  "implemented_files": [
+    "standard_core/monthly_preprocessor_orchestrator.py",
+    "tests/test_monthly_preprocessor_orchestrator.py",
+    "reports/monthly_preprocessor_orchestrator_binding_v0_96.json",
+    "reports/monthly_preprocessor_orchestrator_binding_v0_96.md"
+  ],
+  "next_steps": [
+    "v0.97_best600_best940_xlsm_raw_monthly_input_extraction_to_monthly_contracts",
+    "v0.98_best600_best940_raw_monthly_contract_to_output_m_validation"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "audit_id": "v0.97_validation_closure_classification",
+  "package_lineage": "v0.96 calculation implementation + Phase 7.11 closure overlay",
+  "closure_definition": "All currently available validation routes are classified with explicit evidence and blockers. This is not a blanket Clause 7.2 or whole-standard pass.",
+  "normative_basis": {
+    "clause_7_2_cases": [600, 640, 900, 940, "600FF", "900FF"],
+    "monthly_note": "ISO 52016-1 Clause 7.2 states that specific-case verification of the monthly method is unrealistic because of regional/optional coefficients; it points instead to comparison with hourly key monthly data and hand-checking the basic monthly equations."
+  },
+  "cases": [
+    {
+      "case": "BEST600",
+      "status": "CACHED_XLSM_EQUIVALENCE_PASS_BASIS_NOT_IDENTICAL_TO_PRINTED_2017_TABLES",
+      "claim": "Package parity with the frozen current workbook route is retained; it is not promoted to literal 2017 printed-table Clause 7.2 certification."
+    },
+    {
+      "case": "BEST940",
+      "status": "CACHED_XLSM_EQUIVALENCE_PASS_BASIS_NOT_IDENTICAL_TO_PRINTED_2017_TABLES",
+      "claim": "Package parity with the frozen workbook route is retained; it is not promoted to literal 2017 printed-table Clause 7.2 certification."
+    },
+    {
+      "case": "BEST900",
+      "status": "PRINTED_CLAUSE72_REFERENCE_SOURCE_ISSUE_CLASSIFIED_NO_PASS_CLAIM",
+      "claim": "The prior package-vs-printed-table mismatch is no longer classified as a proven solver defect. EPB Center technical comments identify wrong Case 900 values copied into the printed reference tables; those comments are supporting evidence, not an official corrigendum."
+    },
+    {
+      "case": "BEST640",
+      "status": "CURRENT_RAW_WORKBOOK_NOT_AVAILABLE_NO_PASS_CLAIM",
+      "claim": "No current raw calculation workbook is present in the frozen package, therefore no new numerical pass is claimed."
+    }
+  ],
+  "monthly_method": {
+    "status": "EQUATION_LEVEL_AND_AT2025_RAW_REPLAY_PASS",
+    "evidence": [
+      "independent non-production reimplementation of common monthly utilization/balance equations",
+      "AT2025 raw upstream replay through production H5056/H5059 materialization",
+      "Austrian f_corr applied after the common ISO cooling base and kept distinct from ISO a_C,red"
+    ],
+    "whole_standard_clause72_pass": false
+  },
+  "claim_gates": {
+    "final_multi_case_clause72": false,
+    "whole_standard_fully_validated": false,
+    "legal_certification": false,
+    "all_current_routes_classified": true
+  }
+}

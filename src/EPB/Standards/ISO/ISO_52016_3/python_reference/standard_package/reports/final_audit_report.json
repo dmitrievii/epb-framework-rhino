@@ -1,0 +1,592 @@
+{
+  "package_version": "v1.0_final_audit_validated",
+  "equation_status_counts": {
+    "external_reference_required": 0,
+    "implemented": 32,
+    "implemented_as_data": 0,
+    "implemented_as_validation_reference": 0,
+    "no_code_explanatory": 0,
+    "no_code_informative": 0,
+    "not_yet_implemented": 0
+  },
+  "table_status_counts": {
+    "external_reference_required": 2,
+    "implemented": 9,
+    "implemented_as_data": 25,
+    "implemented_as_validation_reference": 0,
+    "no_code_explanatory": 0,
+    "no_code_informative": 5,
+    "not_yet_implemented": 0
+  },
+  "unresolved_equations": [],
+  "unresolved_tables": [],
+  "docstring_status": {
+    "public_functions_checked": 85,
+    "public_classes_checked": 1,
+    "docstrings_passed": 86,
+    "docstrings_failed": 0,
+    "missing_sections": []
+  },
+  "schema_status": {
+    "examples_checked": 1,
+    "examples_passed": 1,
+    "examples_failed": 0,
+    "errors": []
+  },
+  "implementation_checks": {
+    "implemented_equations_checked": 32,
+    "implemented_equation_checks_passed": 32,
+    "implemented_equation_checks_failed": 0,
+    "checks": [
+      {
+        "audit_id": "ISO52016-3-EQ-001",
+        "module": "standard_core.control",
+        "function": "environmental_property_linear_hysteresis",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-EQ-002",
+        "module": "standard_core.daylight",
+        "function": "external_illuminance_from_irradiance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-EQ-003",
+        "module": "standard_core.daylight",
+        "function": "daylight_glare_probability",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-EQ-004",
+        "module": "standard_core.daylight",
+        "function": "internal_desk_illuminance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-001",
+        "module": "standard_core.time_aggregation",
+        "function": "aggregate_hourly_outputs",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-002",
+        "module": "standard_core.classification",
+        "function": "classify_adaptive_element_model",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-003",
+        "module": "standard_core.state_dimensions",
+        "function": "build_unique_state_id_from_dimensions",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-004",
+        "module": "standard_core.ventilated_cavity",
+        "function": "define_ventilation_state",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-005",
+        "module": "standard_core.solver",
+        "function": "check_property_convergence",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-006",
+        "module": "standard_core.control_modes",
+        "function": "hc_mode_from_previous_day_needs",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-007",
+        "module": "standard_core.control_modes",
+        "function": "hc_mode_from_previous_day_outdoor_temperature",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-008",
+        "module": "standard_core.control_modes",
+        "function": "tint_mode_from_operative_temperature",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-009",
+        "module": "standard_core.control_modes",
+        "function": "rad_mode_with_hysteresis",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-010",
+        "module": "standard_core.control_modes",
+        "function": "occ_mode_from_schedule",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-011",
+        "module": "standard_core.control_modes",
+        "function": "heat_flow_direction_simplified",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-012",
+        "module": "standard_core.user_behaviour",
+        "function": "apply_user_behaviour_approach_1",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-013",
+        "module": "standard_core.reference_scenarios",
+        "function": "lookup_reference_control_state",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-014",
+        "module": "standard_core.ventilated_cavity",
+        "function": "select_avf_mode_from_table34",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-015",
+        "module": "standard_core.performance",
+        "function": "energy_need_difference",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-016",
+        "module": "standard_core.performance",
+        "function": "temperature_exceedance_difference",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-017",
+        "module": "standard_core.performance",
+        "function": "weighted_mean_property",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-018",
+        "module": "standard_core.time_history",
+        "function": "run_reference_control_time_history",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-019",
+        "module": "standard_core.time_history",
+        "function": "summarize_reference_control_time_history",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-020",
+        "module": "standard_core.ventilated_cavity",
+        "function": "select_avf_mode_from_table34",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-021",
+        "module": "standard_core.control_modes",
+        "function": "day_mode_from_solar_height",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-022",
+        "module": "standard_core.control_modes",
+        "function": "day_mode_from_sunrise_sunset",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-023",
+        "module": "standard_core.control_modes",
+        "function": "day_mode_from_fixed_hours",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-024",
+        "module": "standard_core.control_modes",
+        "function": "day_mode_from_irradiance_threshold",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-025",
+        "module": "standard_core.control_modes",
+        "function": "rad_mode_from_annex_c_illuminance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-026",
+        "module": "standard_core.control_modes",
+        "function": "rad_mode_from_annex_c_irradiance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-027",
+        "module": "standard_core.control_modes",
+        "function": "glare_mode_from_external_illuminance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "audit_id": "ISO52016-3-PROC-028",
+        "module": "standard_core.control_modes",
+        "function": "daylight_mode_from_internal_desk_illuminance",
+        "function_exists": true,
+        "test_status_ok": true,
+        "passed": true,
+        "error": ""
+      }
+    ],
+    "implemented_tables_checked": 34,
+    "implemented_table_checks_passed": 34,
+    "implemented_table_checks_failed": 0,
+    "table_checks": [
+      {
+        "audit_id": "ISO52016-3-TBL-006",
+        "data_file": "schemas/minimal_case.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-007",
+        "data_file": "schemas/simplified_adaptive_element.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-008",
+        "data_file": "schemas/detailed_adaptive_element.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-009",
+        "data_file": "schemas/ventilated_cavity.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-010",
+        "data_file": "data/ventilation_modes.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-011",
+        "data_file": "data/ventilation_types.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-012",
+        "data_file": "data/control_types.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-013",
+        "data_file": "schemas/state_registry.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-014",
+        "data_file": "data/sensors.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-015",
+        "data_file": "data/method_selection.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-016",
+        "data_file": "schemas/control_inputs.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-017",
+        "data_file": "schemas/climate_inputs.schema.json",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-018",
+        "data_file": "data/shading_state_dimensions.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-019",
+        "data_file": "data/ventilation_modes.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-020",
+        "data_file": "data/ventilation_types.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-021",
+        "data_file": "data/control_types.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-022",
+        "data_file": "data/control_conditions_events.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-023",
+        "data_file": "data/control_sensors.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-024",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-025",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-026",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-027",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-028",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-029",
+        "data_file": "standard_core/daylight.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-030",
+        "data_file": "standard_core/daylight.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-031",
+        "data_file": "standard_core/control_modes.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-032",
+        "data_file": "standard_core/reference_scenarios.py",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-033",
+        "data_file": "data/control_parameter_values.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-034",
+        "data_file": "data/avf_default_rules.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-C1",
+        "data_file": "data/annex_c_radiation_levels.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-C2",
+        "data_file": "data/annex_c_state_positions.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-C3",
+        "data_file": "data/annex_c_state_positions.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-C4",
+        "data_file": "data/annex_c_state_positions.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      },
+      {
+        "audit_id": "ISO52016-3-TBL-C5",
+        "data_file": "data/annex_c_state_positions.csv",
+        "data_file_exists": true,
+        "test_status_ok": true,
+        "passed": true
+      }
+    ],
+    "test_suite": {
+      "test_files_discovered": 17,
+      "test_functions_discovered": 123,
+      "last_verified_pytest_result": "123 passed",
+      "last_verified_commands": [
+        "python main.py",
+        "python run_case.py examples/minimal_case_example.json",
+        "python -m pytest -q"
+      ]
+    },
+    "all_inventory_rows_classified": true
+  },
+  "validation_status": {
+    "validation_cases_total": 0,
+    "validation_cases_passed": 0,
+    "validation_cases_failed": 0,
+    "status": "no_worked_validation_examples_available_in_v1_0",
+    "comment": "Worked examples are identified as external_reference_required until ISO/TR 52016-4 validation data are supplied."
+  }
+}

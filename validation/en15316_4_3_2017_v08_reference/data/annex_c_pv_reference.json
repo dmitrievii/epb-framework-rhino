@@ -1,0 +1,298 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "annex": "C",
+  "normative_status": "informative",
+  "informative_only": true,
+  "automatic_application": false,
+  "tables": {
+    "C.1": {
+      "title": "Informative values of annual global irradiation on a horizontal surface",
+      "kind": "pv_zone_reference",
+      "complete": true,
+      "unit": "kWh/(m2 a)",
+      "rows": [
+        {
+          "zone": "PV1",
+          "regions": "PACA; Languedoc-Roussillon",
+          "Esol_hor": 1500
+        },
+        {
+          "zone": "PV2",
+          "regions": "Rhône-Alpes; Midi-Pyrénées",
+          "Esol_hor": 1350
+        },
+        {
+          "zone": "PV3",
+          "regions": "Pays de la Loire; Poitou-Charentes; Aquitaine; Limousin; Auvergne",
+          "Esol_hor": 1250
+        },
+        {
+          "zone": "PV4",
+          "regions": "Bretagne; Basse Normandie; Centre; Bourgogne; Franche-Comté",
+          "Esol_hor": 1150
+        },
+        {
+          "zone": "PV5",
+          "regions": "Nord-Pas-de-Calais; Haute Normandie; Picardie; Ile-de-France; Champagne-Ardenne; Lorraine; Alsace",
+          "Esol_hor": 1050
+        }
+      ]
+    },
+    "C.2": {
+      "title": "Informative tilt and orientation conversion factors",
+      "kind": "pv_orientation_reference",
+      "complete": true,
+      "orientations": [
+        "West",
+        "South-West",
+        "South",
+        "South-East",
+        "East"
+      ],
+      "f_tlt_by_zone_tilt_deg": {
+        "PV1": {
+          "0": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "30": [
+            0.93,
+            1.09,
+            1.15,
+            1.09,
+            0.93
+          ],
+          "45": [
+            0.87,
+            1.06,
+            1.13,
+            1.06,
+            0.87
+          ],
+          "60": [
+            0.79,
+            0.99,
+            1.06,
+            0.99,
+            0.79
+          ],
+          "90": [
+            0.59,
+            0.74,
+            0.77,
+            0.74,
+            0.59
+          ]
+        },
+        "PV2": {
+          "0": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "30": [
+            0.93,
+            1.06,
+            1.1,
+            1.06,
+            0.93
+          ],
+          "45": [
+            0.87,
+            1.02,
+            1.08,
+            1.02,
+            0.87
+          ],
+          "60": [
+            0.79,
+            0.95,
+            1.0,
+            0.95,
+            0.79
+          ],
+          "90": [
+            0.6,
+            0.7,
+            0.71,
+            0.7,
+            0.6
+          ]
+        },
+        "PV3": {
+          "0": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "30": [
+            0.93,
+            1.07,
+            1.13,
+            1.07,
+            0.93
+          ],
+          "45": [
+            0.87,
+            1.05,
+            1.11,
+            1.05,
+            0.87
+          ],
+          "60": [
+            0.79,
+            0.98,
+            1.04,
+            0.98,
+            0.79
+          ],
+          "90": [
+            0.6,
+            0.73,
+            0.76,
+            0.73,
+            0.6
+          ]
+        },
+        "PV4": {
+          "0": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "30": [
+            0.93,
+            1.06,
+            1.11,
+            1.06,
+            0.93
+          ],
+          "45": [
+            0.87,
+            1.03,
+            1.09,
+            1.03,
+            0.87
+          ],
+          "60": [
+            0.79,
+            0.96,
+            1.02,
+            0.96,
+            0.79
+          ],
+          "90": [
+            0.6,
+            0.72,
+            0.74,
+            0.72,
+            0.6
+          ]
+        },
+        "PV5": {
+          "0": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "30": [
+            0.94,
+            1.06,
+            1.11,
+            1.06,
+            0.94
+          ],
+          "45": [
+            0.88,
+            1.03,
+            1.08,
+            1.03,
+            0.88
+          ],
+          "60": [
+            0.8,
+            0.96,
+            1.01,
+            0.96,
+            0.8
+          ],
+          "90": [
+            0.61,
+            0.72,
+            0.74,
+            0.72,
+            0.61
+          ]
+        }
+      }
+    },
+    "C.3": {
+      "title": "Informative values of peak power coefficient",
+      "kind": "pv_peak_power_reference",
+      "complete": true,
+      "unit": "kW/m2",
+      "rows": [
+        {
+          "module_type": "Mono crystalline silicon",
+          "minimum": 0.15,
+          "maximum": 0.2,
+          "note": "minimum package density 80%"
+        },
+        {
+          "module_type": "Multi crystalline silicon",
+          "minimum": 0.12,
+          "maximum": 0.18,
+          "note": "minimum package density 80%"
+        },
+        {
+          "module_type": "Thin film amorphous silicon",
+          "minimum": 0.04,
+          "maximum": 0.1
+        },
+        {
+          "module_type": "Other thin film layers",
+          "value": 0.035
+        },
+        {
+          "module_type": "Thin film Copper-Indium-Galium-diselenide",
+          "value": 0.105
+        },
+        {
+          "module_type": "Thin film Cadmium-Telluride",
+          "value": 0.095
+        }
+      ]
+    },
+    "C.4": {
+      "title": "Informative values of system performance factor",
+      "kind": "pv_performance_reference",
+      "complete": true,
+      "rows": [
+        {
+          "ventilation": "unventilated",
+          "f_perf": 0.76
+        },
+        {
+          "ventilation": "moderately ventilated",
+          "f_perf": 0.8
+        },
+        {
+          "ventilation": "strongly or forced ventilated",
+          "f_perf": 0.82
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "package_version": "v0.85_best900_v230_input_workbook_to_9504_hour_solver_input_binding",
+  "case_id": "BESTEST900",
+  "validation_status": "passed_input_to_9504_hour_solver_input_binding_no_numeric_validation_claim",
+  "input_workbook": {
+    "file_name": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+    "role": "input_dataset_only",
+    "version": "v2.30",
+    "sha256": "d3df6910e0905cf05cf5c39e9ade18b2a2ce6b89014191433c6adbe3be4785a8",
+    "size_bytes": 1218674,
+    "contains_cached_outputs": false,
+    "contains_vba": false
+  },
+  "climate_workbook": {
+    "file_name": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "role": "ISO 52010-1 DRYCOLD climate/solar preprocessor output",
+    "source_container": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+    "sha256": "e0fc0ec74d4628cc82137b0e21cc61bfd06089ab4515b85a98f1f7fce10c5ddf",
+    "size_bytes": 2714722
+  },
+  "time_axis_binding": {
+    "profile_rows": 9504,
+    "climate_rows": 9504,
+    "initialization_hours": 744,
+    "annual_output_hours": 8760,
+    "profile_start_row": 17,
+    "profile_end_row": 9520,
+    "climate_start_row": 21,
+    "climate_end_row": 9524,
+    "annual_period_profile_index_0_based_start": 744,
+    "annual_period_profile_index_0_based_end_inclusive": 9503
+  },
+  "zone": {
+    "useful_floor_area_m2": 48.0,
+    "air_volume_m3": 129.6,
+    "air_change_volume_reference": "Input workbook Method_input D10/D11 plus Input_p ventilation l/(s*m2)",
+    "internal_heat_gain_average_w_m2": 4.166666666666667,
+    "ventilation_average_l_s_m2": 0.3075,
+    "ventilation_average_m3_h_m2": 1.107
+  },
+  "active_element_count": 7,
+  "orientation_keys_required": [
+    "EV",
+    "HOR",
+    "NV",
+    "SV",
+    "WV"
+  ],
+  "orientation_keys_available": [
+    "EV",
+    "HOR",
+    "NV",
+    "SV",
+    "WV"
+  ],
+  "binding_completeness": {
+    "profile_vectors_bound": true,
+    "climate_vectors_bound": true,
+    "zone_scalars_bound": true,
+    "element_table_bound": true,
+    "solver_input_vector_lengths_equal_9504": true,
+    "cached_excel_outputs_available": false,
+    "ready_for_package_solver_execution_against_clause72_reference_tables": true,
+    "package_solver_executed_in_v0_85": false,
+    "vector_lengths": {
+      "duration_s": 9504,
+      "heating_setpoint_c": 9504,
+      "cooling_setpoint_c": 9504,
+      "ventilation_heat_transfer_w_k": 9504,
+      "internal_heat_gain_w": 9504,
+      "external_air_temperature_c": 9504,
+      "supply_temperature_c": 9504,
+      "element_incident_solar_w_m2.HOR": 9504,
+      "element_incident_solar_w_m2.NV": 9504,
+      "element_incident_solar_w_m2.EV": 9504,
+      "element_incident_solar_w_m2.SV": 9504,
+      "element_incident_solar_w_m2.WV": 9504
+    },
+    "all_vector_lengths_equal_9504_recomputed": true
+  },
+  "claim_gates": {
+    "input_binding_claim_allowed": true,
+    "solver_execution_claim_allowed": false,
+    "cached_workbook_equivalence_claim_allowed": false,
+    "clause72_pass_fail_claim_allowed": false,
+    "final_multi_case_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "reference_targets": {
+    "annual_heating_need_kwh": 3360.0,
+    "annual_cooling_need_kwh": 76.0,
+    "annual_average_operative_temperature_c": 24.2,
+    "heating_peak_kw": 4.067,
+    "cooling_peak_kw": 4.043,
+    "monthly_heating_need_kwh": [
+      84.0,
+      53.0,
+      121.0,
+      147.0,
+      175.0,
+      308.0,
+      638.0,
+      656.0,
+      626.0,
+      418.0,
+      84.0,
+      48.0
+    ],
+    "monthly_cooling_need_kwh": [
+      16.0,
+      14.0,
+      13.0,
+      5.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      6.0,
+      5.0,
+      13.0
+    ]
+  },
+  "status_matrix": [
+    {
+      "validation_layer": "v230_input_workbook_extraction",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Method_input, Input_0, Input_p, and Input_GrFl were extracted as a neutral input source."
+    },
+    {
+      "validation_layer": "9504_hour_profile_binding",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Input_p rows 17-9520 bind to 744 h initialization + 8760 h annual period."
+    },
+    {
+      "validation_layer": "DRYCOLD_climate_preprocessor_binding",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "ISO 52010-1 DRYCOLD 9504 h climate/solar vectors are available from the supplied v3.00 archive."
+    },
+    {
+      "validation_layer": "element_table_binding",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Seven active BESTEST900 elements are mapped with area, subtype, R/U, kappa, surface coefficients, orientation and solar properties."
+    },
+    {
+      "validation_layer": "package_solver_execution",
+      "status": "not_executed_in_v0_85",
+      "claim_allowed": false,
+      "evidence": "v0.85 is input binding only; numerical solver comparison starts after the binding is locked."
+    },
+    {
+      "validation_layer": "cached_workbook_equivalence",
+      "status": "not_available_no_xlsm",
+      "claim_allowed": false,
+      "evidence": "User confirmed no BESTEST900 .xlsm workbook is available."
+    },
+    {
+      "validation_layer": "clause72_reference_table_pass_fail",
+      "status": "ready_not_executed",
+      "claim_allowed": false,
+      "evidence": "Digitized Clause 7.2 targets are registered, but package-generated annual/monthly/peak results are not produced in v0.85."
+    }
+  ],
+  "recommended_next_step": "v0.86_best900_v230_execute_package_time_loop_against_clause72_reference_tables"
+}

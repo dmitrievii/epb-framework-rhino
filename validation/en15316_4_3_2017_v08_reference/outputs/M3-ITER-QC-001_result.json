@@ -1,0 +1,146 @@
+{
+  "case_id": "M3-ITER-QC-001",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "method3_iteration_smoke_pass",
+  "numerical_outputs": {
+    "final_loop_output_kwh": 1.2048332262807608,
+    "final_storage_request_kwh": 0.85,
+    "final_auxiliary_energy_kwh": 0.005,
+    "iteration_count": 4
+  },
+  "method3": {
+    "iterations": [
+      {
+        "Nsol;it": 0,
+        "SOL_FINAL": false,
+        "Qsol;loop;out;req": 1.2697264752323227,
+        "Qsol;gen": 1.8,
+        "Qsol;col;out": 1.3680733457531062,
+        "Qsol;loop;out": 1.2697264752323227,
+        "Qsol;loop;ls": 0.09834687052078357,
+        "collector_efficiency": 0.5700305607304609,
+        "reduced_temperature_difference_m2k_w": 0.037155598025163245,
+        "average_collector_temperature_c": 32.293358815097946,
+        "updated_average_collector_temperature_c": 34.03326917160135,
+        "storage_bottom_temperature_c": 38.0,
+        "collector_loop_inlet_temperature_c": 32.0,
+        "accepted_storage_heat_kwh": 1.1,
+        "minimum_output_threshold_kwh": 0.12,
+        "threshold_applied": false,
+        "final_request_capped": false,
+        "zero_output_return_override": false
+      },
+      {
+        "Nsol;it": 1,
+        "SOL_FINAL": false,
+        "Qsol;loop;out;req": 1.2266121966002914,
+        "Qsol;gen": 1.8,
+        "Qsol;col;out": 1.3388783499731023,
+        "Qsol;loop;out": 1.2266121966002914,
+        "Qsol;loop;ls": 0.11226615337281078,
+        "collector_efficiency": 0.5578659791554593,
+        "reduced_temperature_difference_m2k_w": 0.040055448619335576,
+        "average_collector_temperature_c": 34.03326917160135,
+        "updated_average_collector_temperature_c": 34.43027280602076,
+        "storage_bottom_temperature_c": 39.0,
+        "collector_loop_inlet_temperature_c": 33.0,
+        "accepted_storage_heat_kwh": 1.0,
+        "minimum_output_threshold_kwh": 0.12,
+        "threshold_applied": false,
+        "final_request_capped": false,
+        "zero_output_return_override": false
+      },
+      {
+        "Nsol;it": 2,
+        "SOL_FINAL": false,
+        "Qsol;loop;out;req": 1.216723704504947,
+        "Qsol;gen": 1.8,
+        "Qsol;col;out": 1.3321658869531132,
+        "Qsol;loop;out": 1.216723704504947,
+        "Qsol;loop;ls": 0.11544218244816608,
+        "collector_efficiency": 0.5550691195637971,
+        "reduced_temperature_difference_m2k_w": 0.04071712134336793,
+        "average_collector_temperature_c": 34.43027280602076,
+        "updated_average_collector_temperature_c": 34.90665003465109,
+        "storage_bottom_temperature_c": 40.0,
+        "collector_loop_inlet_temperature_c": 34.0,
+        "accepted_storage_heat_kwh": 0.9,
+        "minimum_output_threshold_kwh": 0.12,
+        "threshold_applied": false,
+        "final_request_capped": false,
+        "zero_output_return_override": false
+      },
+      {
+        "Nsol;it": 3,
+        "SOL_FINAL": true,
+        "Qsol;loop;out;req": 0.85,
+        "Qsol;gen": 1.8,
+        "Qsol;col;out": 1.3240864265579695,
+        "Qsol;loop;out": 1.2048332262807608,
+        "Qsol;loop;ls": 0.11925320027720875,
+        "collector_efficiency": 0.5517026777324873,
+        "reduced_temperature_difference_m2k_w": 0.041511083391085155,
+        "average_collector_temperature_c": 34.90665003465109,
+        "updated_average_collector_temperature_c": 35.37824468772279,
+        "storage_bottom_temperature_c": 41.0,
+        "collector_loop_inlet_temperature_c": 35.0,
+        "accepted_storage_heat_kwh": 0.8,
+        "minimum_output_threshold_kwh": 0.12,
+        "threshold_applied": false,
+        "final_request_capped": true,
+        "zero_output_return_override": false
+      }
+    ],
+    "final_outputs": {
+      "Qsol;loop;out;req": 0.85,
+      "Nsol;it": 3,
+      "Qsol;gen": 1.8,
+      "Qsol;col;out": 1.3240864265579695,
+      "Qsol;loop;out": 1.2048332262807608,
+      "Qsol;loop;ls": 0.11925320027720875,
+      "Qsol;loop;ls;rbl": 0.11925320027720875,
+      "Esol;aux": 0.005,
+      "SOL_FINAL": true,
+      "Qsto;sol;in": 0.8,
+      "theta_sol;loop;in_c": 35.0,
+      "theta_sto;vol1_c": 41.0
+    },
+    "collector_area_m2": 4.0,
+    "loop_ambient_temperature_c": 20.0,
+    "source_default_iteration_count": 4
+  },
+  "quality_control": {
+    "standard": "BS EN 15316-4-3:2017",
+    "clause": "7",
+    "method_number": 3,
+    "input_data": {
+      "case_note": "software smoke input set recorded"
+    },
+    "output_data": {
+      "case_note": "software smoke output set recorded"
+    },
+    "checks": [
+      {
+        "check": "input_data_recorded",
+        "pass": true
+      },
+      {
+        "check": "output_data_recorded",
+        "pass": true
+      },
+      {
+        "check": "accompanying_technical_report_example_validation_evidence",
+        "pass": false,
+        "evidence": null,
+        "reference_available": false,
+        "normative_tolerance_available": null
+      }
+    ],
+    "missing_external_evidence": [
+      "accompanying Technical Report example-validation evidence"
+    ],
+    "status": "external_reference_required"
+  },
+  "comments": "Runnable four-pass Method 3/storage-interface smoke case. This case intentionally supplies no companion-TR evidence, so its local Clause 7 evidence status remains external_reference_required; v0.8 provides the companion-TR replay separately."
+}

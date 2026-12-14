@@ -1,0 +1,105 @@
+{
+  "stage": "7.2R6",
+  "date": "2026-11-01",
+  "classification": "CONDITIONAL NATIVE PHYSICAL PUMP AUTHORING AND SOURCE-DRIVEN AUDIT; PRODUCTION H5050 DEVICE CLOSURE HOLD",
+  "base_archive": "IVANCALC_Eaw_EPB_EN15316_STAGE72R5_ELECTRICAL_DEVICE_OWNERSHIP_PARTIAL_FULL_SOURCE.zip",
+  "base_sha256": "1b171507a69096e88f3f32901c557adf6e4535dbcdeafbf3ee16821b3256840d",
+  "tests_executed": {
+    "R6 native source 8760 and 8784 dual climate and negative cases": "27/27 PASS",
+    "R5 full imported electricity ownership": "33/33 PASS",
+    "R4 physical pump ownership": "21/21 PASS",
+    "R3 clause-level pump and distribution": "1357/1357 PASS",
+    "R2 effective equations": "398/398 PASS",
+    "Stage72 shared thermal": "22/22 PASS",
+    "Stage7 integrated physical": "26/26 PASS",
+    "EN15316 Part 3": "28/28 PASS",
+    "H5057/H5058": "105 checks / zero failure",
+    "EN15316 Part 5 Stage6C9": "31/31 PASS",
+    "Grasshopper strict .NET8 monolithic stub build": "0 errors / 0 warnings",
+    "Grasshopper strict-stub cold-load": "PASS; 135 components; 2427 source-defined types; 0 external IVANCALC DLL"
+  },
+  "concrete_gh_components": 135,
+  "source_defined_type_count": 2427,
+  "source_type_names_sha256": "2bd89611952a056c343cc8f23f5c9143e834afc9e3d11f01e5680c57754e13ff",
+  "external_ivancalc_assembly_references": 0,
+  "native_windows_rhino8_tested": false,
+  "native_zone_manager_pump_authoring_persisted": true,
+  "ordinary_calculate_emits_physical_pump_hours_automatically": false,
+  "ordinary_production_h5050_whole_electricity_device_roster_proven": false,
+  "conditional_fixture_native_source_monthly_reconciled": true,
+  "synthetic_hourly_fixtures_not_external_normative_reference": true,
+  "native_pump_ingress_does_not_post_new_h5050_energy": true,
+  "national_electricity_device_ownership_certified": false,
+  "new_gh_components": 0,
+  "root_bat_scripts": [
+    "build.bat",
+    "install.bat"
+  ],
+  "source_file_changes": [
+    {
+      "path": "README.md",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "docs/EN15316_STAGE72R6_NATIVE_PUMP_SOURCE_PARTIAL_AUDIT.md",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/RUN_STAGE72R6_NATIVE_PUMP.bat",
+      "change": "ADDED"
+    },
+    {
+      "path": "scripts/RUN_STAGE72R6_NATIVE_PUMP.sh",
+      "change": "ADDED"
+    },
+    {
+      "path": "specification/phase7_23/phase7_23_12_stage72r6_native_pump_source_partial_monolithic_component_snapshot.json",
+      "change": "ADDED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/EawContractValues.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/Phase44ComponentRuntime.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGStage5EFrozenTopologyHeatBasisRuntime.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/At2025EawCalculationOrchestrator.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/EawOrchestrationResult.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Orchestration/Stage72R6NativePumpSourceClosure.cs",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R6.NativePumpSource.Tests/IVANCALC.Eaw.Stage72R6.NativePumpSource.Tests.csproj",
+      "change": "ADDED"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Stage72R6.NativePumpSource.Tests/Program.cs",
+      "change": "ADDED"
+    }
+  ],
+  "total_source_file_members": 3125
+}

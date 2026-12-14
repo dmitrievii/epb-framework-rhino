@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/UseProfileContract.schema.json",
+  "title": "UseProfileContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "time_axis",
+    "heating_setpoint_c",
+    "cooling_setpoint_c",
+    "internal_gains_w",
+    "ventilation_airflow_m3_s",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "time_axis": {
+      "type": "object",
+      "required": [
+        "initialization_hours",
+        "annual_hours",
+        "time_step_hours",
+        "total_hours"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "initialization_hours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "annual_hours": {
+          "type": "integer",
+          "enum": [
+            8760,
+            8784
+          ]
+        },
+        "time_step_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "total_hours": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "heating_setpoint_c": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "cooling_setpoint_c": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "internal_gains_w": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "ventilation_airflow_m3_s": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "occupancy_fraction": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "units": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.27",
+  "standard": "ÖNORM H 5057-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationClimateTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5057_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published H5057 output field.",
+  "currentBlocker": "Re-run the alpha.27 compiled H5057/H5058 production-vs-oracle harness on Windows. Alpha.27 changes only Windows PowerShell encoding: the alpha.26 stage runner accidentally contained two consecutive UTF-8 BOM sequences and did not execute.",
+  "compiledExecutionPerformed": false,
+  "acceptanceEvidence": null
+}

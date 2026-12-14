@@ -1,0 +1,350 @@
+{
+  "scope": "Byte-identical historical reports only; no observed basename references in active textual inputs. Historical path aliases retained for optional reconstruction. Dynamic historical runners are not qualified by this check.",
+  "removed": [
+    {
+      "path": "reports/R7H4B_generation_test.log",
+      "canonicalPath": "docs/qualification/r7h3b_generation.log",
+      "sha256": "6c5608acb79ebb191a5f519fbde6f474f82aebda6bd915b35980a261c3c6e5d6",
+      "bytes": 7415,
+      "zipCompressedBytes": 2984
+    },
+    {
+      "path": "reports/R7H4C_generation_test.log",
+      "canonicalPath": "reports/R7H6D2A_R7C.log",
+      "sha256": "392438a2fb19884492470dbdfd7a825ea697cd1d5d2a5cd57e62ecd3c118f1bd",
+      "bytes": 8116,
+      "zipCompressedBytes": 3204
+    },
+    {
+      "path": "reports/R7H4C_ownership_test.log",
+      "canonicalPath": "reports/R7H6D3A_Ownership.log",
+      "sha256": "0d6502f39e7723921caf28bb3479ff5c94a89a2e1cc6d427c9f12627288d4e4a",
+      "bytes": 1142,
+      "zipCompressedBytes": 507
+    },
+    {
+      "path": "reports/wp23_r7h4a/r7h4_generation.log",
+      "canonicalPath": "docs/qualification/r7h3b_generation.log",
+      "sha256": "6c5608acb79ebb191a5f519fbde6f474f82aebda6bd915b35980a261c3c6e5d6",
+      "bytes": 7415,
+      "zipCompressedBytes": 2984
+    }
+  ],
+  "retainedReferenced": {
+    "reports/archive/wp05/wp05_qualification/R2_regression.log": [
+      "docs/organization/relocation-map.csv",
+      "reports/archive/wp01/WP01_3_R4_CHANGE_MANIFEST.json",
+      "reports/archive/wp01/WP01_3_R4_EXECUTION_REPORT.md",
+      "reports/archive/wp05/wp05_qualification/WP05_R3_SOURCE_DIFF.csv",
+      "reports/archive/wp05/wp05_qualification/WP05_R4_SOURCE_DIFF.csv",
+      "reports/archive/wp05/wp05_qualification/WP05_R4_TEST_MATRIX.csv"
+    ],
+    "reports/archive/wp05/wp05_qualification/R2_regression_final.log": [
+      "docs/organization/relocation-map.csv",
+      "reports/archive/wp05/wp05_qualification/WP05_R2_RELEASE_MANIFEST.txt",
+      "reports/archive/wp05/wp05_qualification/WP05_R2_SOURCE_SHA256.csv"
+    ],
+    "reports/archive/wp05/wp05_qualification/R2_tests_final.log": [
+      "docs/organization/relocation-map.csv",
+      "reports/archive/wp05/wp05_qualification/WP05_R2_RELEASE_MANIFEST.txt",
+      "reports/archive/wp05/wp05_qualification/WP05_R2_SOURCE_SHA256.csv"
+    ],
+    "reports/R7H5A_generation_test.log": [
+      "specification/phase7_23/wp23_r7h5a_storage_source_lock.json"
+    ],
+    "reports/R7H5A_storage_test.log": [
+      "specification/phase7_23/wp23_r7h5a_storage_source_lock.json"
+    ],
+    "reports/R7H5B2_generation_test.log": [
+      "specification/phase7_23/wp23_r7h5b2_four_port_hx_source_lock.json"
+    ],
+    "reports/R7H5B2_storage_test.log": [
+      "specification/phase7_23/wp23_r7h5b2_four_port_hx_source_lock.json"
+    ],
+    "reports/R7H5B3_generation_test.log": [
+      "specification/phase7_23/wp23_r7h5b3_subhour_source_lock.json"
+    ],
+    "reports/R7H5B3_storage_test.log": [
+      "specification/phase7_23/wp23_r7h5b3_subhour_source_lock.json"
+    ],
+    "reports/R7H5B_generation_test.log": [
+      "specification/phase7_23/wp23_r7h5b_multicircuit_dhw_source_lock.json"
+    ],
+    "reports/R7H5B_storage_test.log": [
+      "specification/phase7_23/wp23_r7h5b_multicircuit_dhw_source_lock.json"
+    ],
+    "reports/R7H5C_generation_test.log": [
+      "specification/phase7_23/wp23_r7h5c_canonical_hour_source_lock.json"
+    ],
+    "reports/R7H5C_storage_test.log": [
+      "specification/phase7_23/wp23_r7h5c_canonical_hour_source_lock.json"
+    ],
+    "reports/R7H6A_generation_test.log": [
+      "specification/phase7_23/wp23_r7h6a_coupled_hour_source_lock.json"
+    ],
+    "reports/R7H6A_storage_test.log": [
+      "specification/phase7_23/wp23_r7h6a_coupled_hour_source_lock.json"
+    ],
+    "reports/R7H6A_wp05r5_test.log": [
+      "specification/phase7_23/wp23_r7h6a_coupled_hour_source_lock.json"
+    ],
+    "reports/R7H6B_generation_test.log": [
+      "specification/phase7_23/wp23_r7h6b_distribution_source_lock.json"
+    ],
+    "reports/R7H6B_storage_test.log": [
+      "specification/phase7_23/wp23_r7h6b_distribution_source_lock.json"
+    ],
+    "reports/R7H6B_wp05r5_test.log": [
+      "specification/phase7_23/wp23_r7h6b_distribution_source_lock.json"
+    ],
+    "reports/R7H6C_generation.log": [
+      "specification/phase7_23/wp23_r7h6c_energy_ledger_source_lock.json"
+    ],
+    "reports/R7H6C_storage.log": [
+      "specification/phase7_23/wp23_r7h6c_energy_ledger_source_lock.json"
+    ],
+    "reports/R7H6D1A_generation.log": [
+      "specification/phase7_23/wp23_r7h6d1a_ventilation_source_lock.json"
+    ],
+    "reports/R7H6D1A_storage.log": [
+      "specification/phase7_23/wp23_r7h6d1a_ventilation_source_lock.json"
+    ],
+    "reports/R7H6D1A_wp05.log": [
+      "specification/phase7_23/wp23_r7h6d1a_ventilation_source_lock.json"
+    ],
+    "reports/R7H6D1B_generation.log": [
+      "specification/phase7_23/wp23_r7h6d1b_active_coil_source_lock.json"
+    ],
+    "reports/R7H6D1B_stagej.log": [
+      "specification/phase7_23/wp23_r7h6d1b_active_coil_source_lock.json"
+    ],
+    "reports/R7H6D1B_storage.log": [
+      "specification/phase7_23/wp23_r7h6d1b_active_coil_source_lock.json"
+    ],
+    "reports/R7H6D1B_wp05.log": [
+      "specification/phase7_23/wp23_r7h6d1b_active_coil_source_lock.json"
+    ],
+    "reports/R7H6D1C2_generation.log": [
+      "specification/phase7_23/wp23_r7h6d1c2_enthalpy_reheat_source_lock.json"
+    ],
+    "reports/R7H6D1C2_stagej.log": [
+      "specification/phase7_23/wp23_r7h6d1c2_enthalpy_reheat_source_lock.json"
+    ],
+    "reports/R7H6D1C2_storage.log": [
+      "specification/phase7_23/wp23_r7h6d1c2_enthalpy_reheat_source_lock.json"
+    ],
+    "reports/R7H6D1C2_wp05.log": [
+      "specification/phase7_23/wp23_r7h6d1c2_enthalpy_reheat_source_lock.json"
+    ],
+    "reports/R7H6D1C3_generation.log": [
+      "specification/phase7_23/wp23_r7h6d1c3_unified_ahu_source_lock.json"
+    ],
+    "reports/R7H6D1C3_stagej.log": [
+      "specification/phase7_23/wp23_r7h6d1c3_unified_ahu_source_lock.json"
+    ],
+    "reports/R7H6D1C3_storage.log": [
+      "specification/phase7_23/wp23_r7h6d1c3_unified_ahu_source_lock.json"
+    ],
+    "reports/R7H6D1C3_wp05.log": [
+      "specification/phase7_23/wp23_r7h6d1c3_unified_ahu_source_lock.json"
+    ],
+    "reports/R7H6D1C_generation.log": [
+      "specification/phase7_23/wp23_r7h6d1c_moist_air_source_lock.json"
+    ],
+    "reports/R7H6D1C_stagej.log": [
+      "specification/phase7_23/wp23_r7h6d1c_moist_air_source_lock.json"
+    ],
+    "reports/R7H6D1C_storage.log": [
+      "specification/phase7_23/wp23_r7h6d1c_moist_air_source_lock.json"
+    ],
+    "reports/R7H6D1C_wp05.log": [
+      "specification/phase7_23/wp23_r7h6d1c_moist_air_source_lock.json"
+    ],
+    "reports/R7H6D2A_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d2a_comfort_source_lock.json"
+    ],
+    "reports/R7H6D2A_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d2a_comfort_source_lock.json"
+    ],
+    "reports/R7H6D2A_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d2a_comfort_source_lock.json"
+    ],
+    "reports/R7H6D2B_R7C.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2B_R7E.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2B_StageJ.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2B_WP013.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2B_WP05R5.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2B_WP05R6.txt": [
+      "specification/phase7_23/wp23_r7h6d2b_lighting_source_lock.json"
+    ],
+    "reports/R7H6D2C_R7C.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_WP013.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_WP014Native.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_WP014R1.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D2C_WP05R6.log": [
+      "specification/phase7_23/wp23_r7h6d2c_envelope_source_lock.json"
+    ],
+    "reports/R7H6D3A_Part3.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_R7C.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_WP013.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_WP014Native.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_WP014R1.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3A_WP05R6.log": [
+      "specification/phase7_23/wp23_r7h6d3a_canonical_graph_source_lock.json"
+    ],
+    "reports/R7H6D3B_Contracts.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_Ownership.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_Part3.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_R7C.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_WP013.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_WP014Native.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_WP014R1.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_WP05R6.log": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3B_regress_status.txt": [
+      "specification/phase7_23/wp23_r7h6d3b_hydronic_source_lock.json"
+    ],
+    "reports/R7H6D3C_Contracts.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_Ownership.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_Part3.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_R7C.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_WP013.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_WP014Native.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_WP014R1.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_WP05R6.log": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3C_regress_status.txt": [
+      "specification/phase7_23/wp23_r7h6d3c_environmental_source_lock.json"
+    ],
+    "reports/R7H6D3D_Contracts.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_Ownership.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_Part3.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_R7C.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_R7E.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_StageJ.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_WP013.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_WP014Native.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_WP014R1.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_WP05R5.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_WP05R6.log": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ],
+    "reports/R7H6D3D_regress_status.txt": [
+      "specification/phase7_23/wp23_r7h6d3d_preflight_source_lock.json"
+    ]
+  }
+}

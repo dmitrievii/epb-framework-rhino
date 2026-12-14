@@ -1,0 +1,40 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.11",
+  "title": "Thermal capacity of the internal environment of the thermal zone",
+  "implemented_items": [
+    {
+      "audit_id": "ISO52016_EQ_63",
+      "equation_number": "63",
+      "short_description": "Thermal capacity of the internal environment of a thermally conditioned zone from areal heat capacity of air/furniture and useful floor area.",
+      "function": "standard_core.hourly_internal_environment_capacity.internal_environment_thermal_capacity_63_j_k",
+      "status": "implemented"
+    }
+  ],
+  "choice_tables": {
+    "table_a_17": {
+      "audit_id": "ISO52016_TBL_A_17",
+      "table_number": "A.17",
+      "normative_status": "normative template",
+      "parameter": "kappa_m_int",
+      "unit": "J/(m2*K)",
+      "description": "Template field for areal heat capacity of air and furniture. The numeric value is supplied by national/project input."
+    },
+    "table_b_17": {
+      "audit_id": "ISO52016_TBL_B_17",
+      "table_number": "B.17",
+      "normative_status": "informative default",
+      "parameter": "kappa_m_int",
+      "unit": "J/(m2*K)",
+      "default_value_j_m2k": 10000.0,
+      "description": "Informative default areal heat capacity of air and furniture; exposed as data and not applied silently."
+    }
+  },
+  "copyright_policy": "Only short descriptions, identifiers, units, and traceability metadata are stored; no large standard text is reproduced.",
+  "known_limitations": [
+    "The areal heat capacity is not derived from furniture inventory, air volume, or material layers.",
+    "Internal partition heat capacity is handled by building-element node equations, not by Equation (63).",
+    "Table B.17 default is not applied unless explicitly selected by user input."
+  ]
+}

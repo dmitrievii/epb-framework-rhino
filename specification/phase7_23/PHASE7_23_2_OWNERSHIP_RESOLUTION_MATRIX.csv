@@ -1,0 +1,11 @@
+subject,source_of_truth,resolution,ambiguous_case,phase_7_23_2_rule
+Zone conditioning,EawZoneEmissionAssignment,0..N emissions per zone/service,Multiple branches retained,Generator presence never conditions zone
+Emission ownership,Zone/service assignment,Zone-owned endpoint,Same emission may be assigned explicitly as authored,No Plant membership required
+Circuit ownership,EawPlant.CircuitIds,0 or 1 Plant,More than 1 Plant = ERROR,No technology/source heuristic merge
+Generator ownership,EawPlant.GeneratorUnitIds,0 or 1 Plant,More than 1 Plant = ERROR,Shared generators require one shared Plant identity
+Storage ownership,EawPlant.StorageUnitIds,0 or 1 Plant,More than 1 Plant = ERROR,Storage remains independent physical node
+Shared Plant,EawPlant identity,Plant scope derives served zones from resolved paths,Separate Plants are never auto-merged,Explicit authoring only
+Physical supply,EawSystemConnection,output port -> input port,Missing edge remains incomplete,Dispatch cannot fabricate edge
+Dispatch containment,EawPlant.DispatchPolicyId,Policy may reference Plant generators only,Foreign generator = ERROR,Control != topology
+Cross-Plant connection,Explicit transfer/interface node,Not yet generally supported,Direct edge between differently-owned nodes = ERROR,Future transfer-unit/network seam
+Orphan physical node,Canonical model inventory,Retained and reported,Does not create zone assignment,Information finding only unless used by conditioned path

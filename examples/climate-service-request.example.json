@@ -1,0 +1,21 @@
+{
+  "basis": "Site",
+  "cadastralCommunityNumber": 7201,
+  "elevationMetres": 531.0,
+  "surfaces": [
+    {
+      "surfaceId": {
+        "value": "window_south"
+      },
+      "azimuthFromNorthClockwiseDegrees": 180.0,
+      "tiltFromHorizontalDegrees": 90.0
+    },
+    {
+      "surfaceId": {
+        "value": "roof_east"
+      },
+      "azimuthFromNorthClockwiseDegrees": 90.0,
+      "tiltFromHorizontalDegrees": 37.5
+    }
+  ]
+}

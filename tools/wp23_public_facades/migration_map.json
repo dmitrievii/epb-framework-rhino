@@ -1,0 +1,98 @@
+{
+  "baseline": "WP23_R4_BATCH_A_20261118",
+  "design": "source-preserving canonical moves; exact public legacy facade forwarding",
+  "migrations": [
+    {
+      "old": "StageGSystemSetIdentity",
+      "new": "SystemSetIdentity",
+      "domain": "Identity",
+      "methods": [
+        "FromLegacyName",
+        "FromSerialized",
+        "CreateProjectId"
+      ],
+      "constants": [
+        "Default",
+        "SerializationVersion"
+      ],
+      "summary": "Persistent System Set identity with legacy-name migration.",
+      "legacy_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGSystemSetIdentity.cs",
+      "canonical_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Identity/SystemSetIdentity.cs",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Identity",
+      "old_source_sha256": "b062281f15df6a4d029496a411535aeee0dc1eec9809a72923f51ea8bc72d51a",
+      "legacy_source_sha256": "1e49f68dcb227c4403db76ce41a72c945e5456ede1fd948473b9003e971201f5",
+      "canonical_source_sha256": "46dd1130a50af5db3c06a464d6e4de7577162f43865f116309d73e522cf1d1c5",
+      "public_methods": 3
+    },
+    {
+      "old": "Stage6C6StorageIdentity",
+      "new": "PhysicalStorageIdentity",
+      "domain": "Identity",
+      "methods": [
+        "GetOrCreate",
+        "CreateNew",
+        "Validate"
+      ],
+      "constants": [],
+      "summary": "Stable storage equipment identity.",
+      "legacy_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Stage6C6StorageIdentity.cs",
+      "canonical_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Identity/PhysicalStorageIdentity.cs",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Identity",
+      "old_source_sha256": "8fc4945dac757d199cbd7153ea5c54dab3ecc1e3fb81c458cf656d6ce7c94c68",
+      "legacy_source_sha256": "b638c343ce5a02c90285f7932e0f823d9b54d68c406012c6d3241d802fd7fe4e",
+      "canonical_source_sha256": "58733cf8a9bf4763888fd7d24e40cf6e5ca79c61d84a891e0687a7282b5a1e9a",
+      "public_methods": 3
+    },
+    {
+      "old": "StageGHeatGenerationCapacityResolver",
+      "new": "GeneratorCapacityEnvelopeResolver",
+      "domain": "Generation",
+      "methods": [
+        "Resolve"
+      ],
+      "constants": [],
+      "summary": "Static generator nameplate and capacity envelope.",
+      "legacy_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGHeatGenerationCapacityResolver.cs",
+      "canonical_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Generation/GeneratorCapacityEnvelopeResolver.cs",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Generation",
+      "old_source_sha256": "205152dd4d7f933a9586543f4981e85e84a8278d34ef77beddd66cdc5c307460",
+      "legacy_source_sha256": "ac6cbf0d047b9fe0a15b201926a5e175544f6bccc488fb32feb55ee1e2808e38",
+      "canonical_source_sha256": "5b6768b895aa1c71751e86c4c1f7d74612c9381ba0065706c91c06a595af3505",
+      "public_methods": 1
+    },
+    {
+      "old": "StageGUniversalMonthlyAllocationRuntime",
+      "new": "H5056HeatingEnergyAllocator",
+      "domain": "National",
+      "methods": [
+        "AllocateH5056HeatingOnly"
+      ],
+      "constants": [],
+      "summary": "H 5056 heating-only monthly energy allocation, not a generation or AC calculator.",
+      "legacy_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGUniversalMonthlyAllocationRuntime.cs",
+      "canonical_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/National/H5056HeatingEnergyAllocator.cs",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.National",
+      "old_source_sha256": "04e3df1869561726b479cee102b48b9598a72765f11dc95308ac67becbdc2428",
+      "legacy_source_sha256": "303dec0aaeebb3ecfe541470625366d94074ad96044eed697a77a1f9a2646b87",
+      "canonical_source_sha256": "97cb4ca67ddf870219c66ef3dbbeaea324cff507f2a7bc96fbadee9121c14a81",
+      "public_methods": 1
+    },
+    {
+      "old": "StageGEn15316Part48NativeHourlyRuntime",
+      "new": "En15316Part48HourlyGenerationAdapter",
+      "domain": "Coupling",
+      "methods": [
+        "FromCalculate"
+      ],
+      "constants": [],
+      "summary": "Read-only EN 15316-4-8 native hourly output adapter.",
+      "legacy_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGEn15316Part48NativeHourlyRuntime.cs",
+      "canonical_file": "src/IVANCALC.Eaw.Grasshopper/Runtime/Coupling/En15316Part48HourlyGenerationAdapter.cs",
+      "namespace": "IVANCALC.Eaw.Grasshopper.Runtime.Coupling",
+      "old_source_sha256": "8d00d3ce25fdab6bbd8cdc0c413f974768965b516b5f42ded437e29fa3f0d755",
+      "legacy_source_sha256": "cd15c9f6277a611b42f55963f490c2b4f2dc2a5f7bc059f32a6a60486e67f081",
+      "canonical_source_sha256": "46d41f23c63c27e50e6c1cbbf02735a1838b56eba19ff6d4eb06cae9c330be63",
+      "public_methods": 1
+    }
+  ]
+}

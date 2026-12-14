@@ -1,0 +1,347 @@
+{
+  "package_version": "v0.87_best900_reference_discrepancy_root_cause_solar_mass_or_reference_mapping",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "case_id": "BESTEST900",
+  "source_policy": {
+    "iso52016_1_role": "hourly_zone_solver",
+    "other_standard_packages_role": "preprocessors_to_be_called_through_explicit_interfaces",
+    "code_txt_used_for_validation": false,
+    "best900_xlsm_available": false
+  },
+  "previous_execution_status": "failed_clause72_reference_table_comparison_discrepancy_detected",
+  "previous_execution": {
+    "status": "executed_package_matrix_time_loop_against_v230_input_workbook_and_clause72_reference_tables",
+    "macro_hours_executed": 9504,
+    "annual": {
+      "heating_kwh": 1725.2267421486,
+      "cooling_kwh": 3297.177703145755,
+      "average_operative_temperature_c": 24.300313085426353,
+      "peak_heating_w": 3954.9306062931814,
+      "peak_heating_kw": 3.9549306062931815,
+      "peak_cooling_w_signed": -3865.0000248725896,
+      "peak_cooling_kw_magnitude": 3.8650000248725895
+    },
+    "monthly": {
+      "heating_kwh": [
+        441.00417782287985,
+        417.1104207856676,
+        181.20850423502648,
+        96.05420778440357,
+        5.863842257127622,
+        10.51268150500769,
+        0.0,
+        0.0,
+        0.3284199648567351,
+        41.68414486025524,
+        171.3130854302537,
+        360.14725750312135
+      ],
+      "cooling_kwh": [
+        62.688993436387065,
+        37.397387970109946,
+        106.31409130396976,
+        142.6071251440107,
+        182.58024187909058,
+        328.33229208352435,
+        662.826080077817,
+        669.678546368282,
+        616.0471564611818,
+        389.70746570832193,
+        65.25102438260998,
+        33.74729833045004
+      ]
+    }
+  },
+  "previous_reference_targets": {
+    "annual_heating_need_kwh": 3360.0,
+    "annual_cooling_need_kwh": 76.0,
+    "annual_average_operative_temperature_c": 24.2,
+    "heating_peak_kw": 4.067,
+    "cooling_peak_kw": 4.043,
+    "monthly_heating_need_kwh": [
+      84.0,
+      53.0,
+      121.0,
+      147.0,
+      175.0,
+      308.0,
+      638.0,
+      656.0,
+      626.0,
+      418.0,
+      84.0,
+      48.0
+    ],
+    "monthly_cooling_need_kwh": [
+      16.0,
+      14.0,
+      13.0,
+      5.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      6.0,
+      5.0,
+      13.0
+    ]
+  },
+  "previous_comparison": {
+    "status": "failed_clause72_reference_table_comparison_discrepancy_detected",
+    "overall_passed": false,
+    "reference_targets": {
+      "annual_heating_need_kwh": 3360.0,
+      "annual_cooling_need_kwh": 76.0,
+      "annual_average_operative_temperature_c": 24.2,
+      "heating_peak_kw": 4.067,
+      "cooling_peak_kw": 4.043,
+      "monthly_heating_need_kwh": [
+        84.0,
+        53.0,
+        121.0,
+        147.0,
+        175.0,
+        308.0,
+        638.0,
+        656.0,
+        626.0,
+        418.0,
+        84.0,
+        48.0
+      ],
+      "monthly_cooling_need_kwh": [
+        16.0,
+        14.0,
+        13.0,
+        5.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        6.0,
+        5.0,
+        13.0
+      ]
+    },
+    "tolerances": {
+      "annual_heating_kwh": 50.0,
+      "annual_cooling_kwh": 50.0,
+      "monthly_heating_kwh": 10.0,
+      "monthly_cooling_kwh": 10.0,
+      "peak_heating_kw": 0.08134000000000001,
+      "peak_cooling_kw": 0.08086,
+      "annual_average_operative_temperature_k": 0.2
+    },
+    "metrics": {
+      "annual_heating_kwh": {
+        "package": 1725.2267421486,
+        "reference": 3360.0,
+        "difference": -1634.7732578514,
+        "tolerance": 50.0,
+        "passed": false
+      },
+      "annual_cooling_kwh": {
+        "package": 3297.177703145755,
+        "reference": 76.0,
+        "difference": 3221.177703145755,
+        "tolerance": 50.0,
+        "passed": false
+      },
+      "peak_heating_kw": {
+        "package": 3.9549306062931815,
+        "reference": 4.067,
+        "difference": -0.11206939370681868,
+        "tolerance": 0.08134000000000001,
+        "passed": false
+      },
+      "peak_cooling_kw": {
+        "package": 3.8650000248725895,
+        "reference": 4.043,
+        "difference": -0.17799997512741061,
+        "tolerance": 0.08086,
+        "passed": false
+      },
+      "annual_average_operative_temperature_c": {
+        "package": 24.300313085426353,
+        "reference": 24.2,
+        "difference": 0.10031308542635387,
+        "tolerance": 0.2,
+        "passed": true
+      },
+      "max_monthly_heating_kwh": {
+        "package": 656.0,
+        "reference": 0.0,
+        "difference": 656.0,
+        "tolerance": 10.0,
+        "passed": false
+      },
+      "max_monthly_cooling_kwh": {
+        "package": 669.678546368282,
+        "reference": 0.0,
+        "difference": 669.678546368282,
+        "tolerance": 10.0,
+        "passed": false
+      }
+    },
+    "monthly_differences": {
+      "heating_kwh": [
+        357.00417782287985,
+        364.1104207856676,
+        60.20850423502648,
+        -50.94579221559643,
+        -169.13615774287237,
+        -297.48731849499234,
+        -638.0,
+        -656.0,
+        -625.6715800351433,
+        -376.31585513974477,
+        87.3130854302537,
+        312.14725750312135
+      ],
+      "cooling_kwh": [
+        46.688993436387065,
+        23.397387970109946,
+        93.31409130396976,
+        137.6071251440107,
+        180.58024187909058,
+        328.33229208352435,
+        662.826080077817,
+        669.678546368282,
+        614.0471564611818,
+        383.70746570832193,
+        60.251024382609984,
+        20.747298330450043
+      ]
+    },
+    "dominant_discrepancy_candidates": [
+      "BESTEST900 has no cached .xlsm Output_t route available for workbook-equivalence debugging",
+      "solar-gain distribution or transmitted solar handling may differ from the reference workbook implementation",
+      "heavy-mass areal-capacity/node distribution may not yet match the Clause 7.2 reference basis",
+      "input-only workbook plus preprocessor climate route may still miss hidden calculation-workbook transformations"
+    ]
+  },
+  "diagnostic": {
+    "primary_root_cause_classification": "dominant_reference_energy_category_or_load_direction_mapping_issue_detected",
+    "assigned_reference_comparison": {
+      "annual_heating_difference_kwh": -1634.7732578514,
+      "annual_cooling_difference_kwh": 3221.177703145755,
+      "monthly_heating_mae_kwh": 332.86167911710817,
+      "monthly_cooling_mae_kwh": 268.43147526214625,
+      "monthly_heating_max_abs_kwh": 656.0,
+      "monthly_cooling_max_abs_kwh": 669.678546368282
+    },
+    "swapped_category_diagnostic": {
+      "package_cooling_vs_reference_heating_annual_difference_kwh": -62.822296854244996,
+      "package_cooling_vs_reference_heating_monthly_mae_kwh": 16.138051472639393,
+      "package_cooling_vs_reference_heating_monthly_max_abs_kwh": 28.292534291678066,
+      "package_heating_vs_reference_cooling_annual_difference_kwh": 1649.2267421486,
+      "package_heating_vs_reference_cooling_monthly_mae_kwh": 137.71415851824054,
+      "package_heating_vs_reference_cooling_monthly_max_abs_kwh": 425.00417782287985
+    },
+    "candidate_classifications": [
+      {
+        "candidate": "reference_energy_category_or_load_direction_mapping",
+        "classification": "dominant_cause_detected_not_auto_corrected",
+        "evidence": "Package cooling energy is much closer to the assigned BESTEST900 reference heating table than to the assigned reference cooling table. This points to reference-table category/sign interpretation or hidden calculation-workbook routing, not to a simple numeric tolerance issue.",
+        "quantitative_evidence": {
+          "package_annual_cooling_kwh": 3297.177703145755,
+          "reference_annual_heating_kwh": 3360.0,
+          "reference_annual_cooling_kwh": 76.0,
+          "cooling_minus_reference_heating_kwh": -62.822296854244996,
+          "cooling_minus_reference_cooling_kwh": 3221.177703145755,
+          "annual_closeness_improvement_factor": 51.27443383070282,
+          "monthly_mae_cooling_vs_reference_heating_kwh": 16.138051472639393
+        }
+      },
+      {
+        "candidate": "solar_gain_magnitude_or_orientation_mapping",
+        "classification": "not_primary_from_available_evidence_secondary_check_required",
+        "evidence": "A pure solar-magnitude error would normally also disturb annual operative temperature and peak-load patterns. The annual average operative-temperature difference in v0.86 is only about 0.1 K and peak-load errors are comparatively small.",
+        "quantitative_evidence": {
+          "annual_average_operative_temperature_difference_k": 0.10031308542635387,
+          "peak_heating_difference_kw": -0.11206939370681868,
+          "peak_cooling_difference_kw": -0.17799997512741061
+        }
+      },
+      {
+        "candidate": "heavy_mass_areal_capacity_or_node_distribution",
+        "classification": "not_primary_from_available_evidence_secondary_check_required",
+        "evidence": "Mass distribution may still require a later targeted check, but the observed discrepancy is dominated by heating/cooling category direction rather than by a smooth thermal-capacitance bias.",
+        "quantitative_evidence": {
+          "package_annual_heating_kwh": 1725.2267421486,
+          "reference_annual_heating_kwh": 3360.0,
+          "package_annual_cooling_kwh": 3297.177703145755,
+          "reference_annual_cooling_kwh": 76.0
+        }
+      },
+      {
+        "candidate": "hidden_calculation_workbook_transformation_missing",
+        "classification": "open_secondary_blocker",
+        "evidence": "No BESTEST900 .xlsm workbook is available, so workbook-side transformations between input-only sheets and actual Output_t cannot be compared.",
+        "quantitative_evidence": {
+          "cached_best900_xlsm_available": false
+        }
+      }
+    ],
+    "correction_applied": false,
+    "validation_pass_claim_allowed": false,
+    "recommended_action": "Re-check BESTEST900 Table 28/29 category mapping and load-sign interpretation against the source standard and/or obtain an executable BESTEST900 calculation workbook; do not tune solar or mass parameters first."
+  },
+  "validation_status_matrix": [
+    {
+      "validation_layer": "input_workbook_binding",
+      "status": "passed_from_v0_85",
+      "claim_allowed": true
+    },
+    {
+      "validation_layer": "package_time_loop_execution",
+      "status": "executed_from_v0_86",
+      "claim_allowed": true
+    },
+    {
+      "validation_layer": "clause72_assigned_reference_comparison",
+      "status": "failed_from_v0_86",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "root_cause_diagnostic",
+      "status": "dominant_reference_energy_category_or_load_direction_mapping_issue_detected",
+      "claim_allowed": true
+    },
+    {
+      "validation_layer": "corrected_validation_pass",
+      "status": "not_applied_in_v0_87",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "final_multi_case_clause72_validation",
+      "status": "not_claimed",
+      "claim_allowed": false
+    },
+    {
+      "validation_layer": "legal_certification",
+      "status": "not_claimed",
+      "claim_allowed": false
+    }
+  ],
+  "claim_gates": {
+    "input_binding_claim_allowed": true,
+    "package_solver_execution_claim_allowed": true,
+    "root_cause_diagnostic_claim_allowed": true,
+    "best900_clause72_pass_claim_allowed": false,
+    "corrected_reference_mapping_claim_allowed": false,
+    "final_multi_case_validation_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "validation_status": "root_cause_diagnostic_completed_no_validation_pass_claim",
+  "known_limitations": [
+    "No BESTEST900 .xlsm workbook with cached Output_t/Output_m/Output_details is available.",
+    "v0.87 does not change the solver or apply a corrected reference mapping.",
+    "The dominant evidence points to heating/cooling reference category or load-direction interpretation, but manual source-table review is still required before any correction is accepted.",
+    "BESTEST900 validation pass remains blocked."
+  ],
+  "recommended_next_step": "v0.88_best900_reference_table_re_digitization_and_load_sign_mapping_review"
+}

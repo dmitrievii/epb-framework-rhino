@@ -1,0 +1,926 @@
+{
+  "thermal_sensation_scale_table_1": {
+    "-3": {
+      "vote": -3,
+      "label_en": "cold",
+      "label_de_short": "kalt"
+    },
+    "-2": {
+      "vote": -2,
+      "label_en": "cool",
+      "label_de_short": "kühl"
+    },
+    "-1": {
+      "vote": -1,
+      "label_en": "slightly cool",
+      "label_de_short": "etwas kühl"
+    },
+    "0": {
+      "vote": 0,
+      "label_en": "neutral",
+      "label_de_short": "neutral"
+    },
+    "1": {
+      "vote": 1,
+      "label_en": "slightly warm",
+      "label_de_short": "etwas warm"
+    },
+    "2": {
+      "vote": 2,
+      "label_en": "warm",
+      "label_de_short": "warm"
+    },
+    "3": {
+      "vote": 3,
+      "label_en": "hot",
+      "label_de_short": "heiß"
+    }
+  },
+  "pmv_distribution_table_2": {
+    "2.0": {
+      "pmv": 2.0,
+      "ppd_percent": 75.0,
+      "percent_voting_neutral": 5.0,
+      "percent_voting_minus1_to_plus1": 25.0,
+      "percent_voting_minus2_to_plus2": 70.0
+    },
+    "1.0": {
+      "pmv": 1.0,
+      "ppd_percent": 25.0,
+      "percent_voting_neutral": 30.0,
+      "percent_voting_minus1_to_plus1": 75.0,
+      "percent_voting_minus2_to_plus2": 95.0
+    },
+    "0.5": {
+      "pmv": 0.5,
+      "ppd_percent": 10.0,
+      "percent_voting_neutral": 55.0,
+      "percent_voting_minus1_to_plus1": 90.0,
+      "percent_voting_minus2_to_plus2": 98.0
+    },
+    "0.0": {
+      "pmv": 0.0,
+      "ppd_percent": 5.0,
+      "percent_voting_neutral": 60.0,
+      "percent_voting_minus1_to_plus1": 95.0,
+      "percent_voting_minus2_to_plus2": 100.0
+    },
+    "-0.5": {
+      "pmv": -0.5,
+      "ppd_percent": 10.0,
+      "percent_voting_neutral": 55.0,
+      "percent_voting_minus1_to_plus1": 90.0,
+      "percent_voting_minus2_to_plus2": 98.0
+    },
+    "-1.0": {
+      "pmv": -1.0,
+      "ppd_percent": 25.0,
+      "percent_voting_neutral": 30.0,
+      "percent_voting_minus1_to_plus1": 75.0,
+      "percent_voting_minus2_to_plus2": 95.0
+    },
+    "-2.0": {
+      "pmv": -2.0,
+      "ppd_percent": 75.0,
+      "percent_voting_neutral": 5.0,
+      "percent_voting_minus1_to_plus1": 25.0,
+      "percent_voting_minus2_to_plus2": 70.0
+    }
+  },
+  "environment_category_table_a1": {
+    "I": {
+      "category": "I",
+      "ppd_limit_percent": 6.0,
+      "pmv_lower_limit": -0.2,
+      "pmv_upper_limit": 0.2,
+      "draught_rate_limit_percent": 10.0,
+      "vertical_temperature_difference_pd_limit_percent": 3.0,
+      "floor_temperature_pd_limit_percent": 10.0,
+      "radiant_asymmetry_pd_limit_percent": 5.0
+    },
+    "II": {
+      "category": "II",
+      "ppd_limit_percent": 10.0,
+      "pmv_lower_limit": -0.5,
+      "pmv_upper_limit": 0.5,
+      "draught_rate_limit_percent": 20.0,
+      "vertical_temperature_difference_pd_limit_percent": 5.0,
+      "floor_temperature_pd_limit_percent": 10.0,
+      "radiant_asymmetry_pd_limit_percent": 5.0
+    },
+    "III": {
+      "category": "III",
+      "ppd_limit_percent": 15.0,
+      "pmv_lower_limit": -0.7,
+      "pmv_upper_limit": 0.7,
+      "draught_rate_limit_percent": 30.0,
+      "vertical_temperature_difference_pd_limit_percent": 10.0,
+      "floor_temperature_pd_limit_percent": 15.0,
+      "radiant_asymmetry_pd_limit_percent": 10.0
+    },
+    "IV": {
+      "category": "IV",
+      "ppd_limit_percent": 25.0,
+      "pmv_lower_limit": -1.0,
+      "pmv_upper_limit": 1.0,
+      "draught_rate_limit_percent": null,
+      "vertical_temperature_difference_pd_limit_percent": null,
+      "floor_temperature_pd_limit_percent": null,
+      "radiant_asymmetry_pd_limit_percent": null
+    }
+  },
+  "vertical_limits_table_a2": {
+    "I": {
+      "category": "I",
+      "maximum_vertical_temperature_difference_c": 2.0,
+      "lower_measurement_height_m": 0.1,
+      "upper_measurement_height_m": 1.1
+    },
+    "II": {
+      "category": "II",
+      "maximum_vertical_temperature_difference_c": 3.0,
+      "lower_measurement_height_m": 0.1,
+      "upper_measurement_height_m": 1.1
+    },
+    "III": {
+      "category": "III",
+      "maximum_vertical_temperature_difference_c": 4.0,
+      "lower_measurement_height_m": 0.1,
+      "upper_measurement_height_m": 1.1
+    }
+  },
+  "floor_temperature_table_a3": {
+    "I": {
+      "category": "I",
+      "minimum_floor_temperature_c": 19.0,
+      "maximum_floor_temperature_c": 29.0
+    },
+    "II": {
+      "category": "II",
+      "minimum_floor_temperature_c": 19.0,
+      "maximum_floor_temperature_c": 29.0
+    },
+    "III": {
+      "category": "III",
+      "minimum_floor_temperature_c": 17.0,
+      "maximum_floor_temperature_c": 31.0
+    }
+  },
+  "radiant_asymmetry_category_table_a4": {
+    "I": {
+      "category": "I",
+      "warm_ceiling_limit_k": 5.0,
+      "cool_wall_limit_k": 10.0,
+      "cool_ceiling_limit_k": 14.0,
+      "warm_wall_limit_k": 23.0
+    },
+    "II": {
+      "category": "II",
+      "warm_ceiling_limit_k": 5.0,
+      "cool_wall_limit_k": 10.0,
+      "cool_ceiling_limit_k": 14.0,
+      "warm_wall_limit_k": 23.0
+    },
+    "III": {
+      "category": "III",
+      "warm_ceiling_limit_k": 7.0,
+      "cool_wall_limit_k": 13.0,
+      "cool_ceiling_limit_k": 18.0,
+      "warm_wall_limit_k": 35.0
+    }
+  },
+  "room_design_table_a5": {
+    "office_classroom_group|I": {
+      "room_group_key": "office_classroom_group",
+      "category": "I",
+      "activity_met": 1.2,
+      "activity_w_m2": 70.0,
+      "summer_operative_temperature_c": 24.5,
+      "summer_tolerance_k": 1.0,
+      "winter_operative_temperature_c": 22.0,
+      "winter_tolerance_k": 1.0,
+      "summer_max_mean_air_velocity_m_s": 0.12,
+      "winter_max_mean_air_velocity_m_s": 0.1,
+      "note": "Room group covers office, conference, auditorium, cafeteria/restaurant, and classroom examples."
+    },
+    "office_classroom_group|II": {
+      "room_group_key": "office_classroom_group",
+      "category": "II",
+      "activity_met": 1.2,
+      "activity_w_m2": 70.0,
+      "summer_operative_temperature_c": 24.5,
+      "summer_tolerance_k": 1.5,
+      "winter_operative_temperature_c": 22.0,
+      "winter_tolerance_k": 2.0,
+      "summer_max_mean_air_velocity_m_s": 0.19,
+      "winter_max_mean_air_velocity_m_s": 0.16,
+      "note": "Room group covers office, conference, auditorium, cafeteria/restaurant, and classroom examples."
+    },
+    "office_classroom_group|III": {
+      "room_group_key": "office_classroom_group",
+      "category": "III",
+      "activity_met": 1.2,
+      "activity_w_m2": 70.0,
+      "summer_operative_temperature_c": 24.5,
+      "summer_tolerance_k": 2.5,
+      "winter_operative_temperature_c": 22.0,
+      "winter_tolerance_k": 3.0,
+      "summer_max_mean_air_velocity_m_s": 0.24,
+      "winter_max_mean_air_velocity_m_s": 0.21,
+      "note": "Room group covers office, conference, auditorium, cafeteria/restaurant, and classroom examples."
+    },
+    "office_classroom_group|IV": {
+      "room_group_key": "office_classroom_group",
+      "category": "IV",
+      "activity_met": 1.2,
+      "activity_w_m2": 70.0,
+      "summer_operative_temperature_c": 24.5,
+      "summer_tolerance_k": 3.5,
+      "winter_operative_temperature_c": 22.0,
+      "winter_tolerance_k": 4.0,
+      "summer_max_mean_air_velocity_m_s": null,
+      "winter_max_mean_air_velocity_m_s": null,
+      "note": "Room group covers office, conference, auditorium, cafeteria/restaurant, and classroom examples."
+    },
+    "kindergarten|I": {
+      "room_group_key": "kindergarten",
+      "category": "I",
+      "activity_met": 1.4,
+      "activity_w_m2": 81.0,
+      "summer_operative_temperature_c": 23.5,
+      "summer_tolerance_k": 1.5,
+      "winter_operative_temperature_c": 20.5,
+      "winter_tolerance_k": 2.0,
+      "summer_max_mean_air_velocity_m_s": 0.11,
+      "winter_max_mean_air_velocity_m_s": 0.1,
+      "note": "Standing/sitting activity example."
+    },
+    "kindergarten|II": {
+      "room_group_key": "kindergarten",
+      "category": "II",
+      "activity_met": 1.4,
+      "activity_w_m2": 81.0,
+      "summer_operative_temperature_c": 23.5,
+      "summer_tolerance_k": 2.0,
+      "winter_operative_temperature_c": 20.5,
+      "winter_tolerance_k": 3.0,
+      "summer_max_mean_air_velocity_m_s": 0.18,
+      "winter_max_mean_air_velocity_m_s": 0.15,
+      "note": "Standing/sitting activity example."
+    },
+    "kindergarten|III": {
+      "room_group_key": "kindergarten",
+      "category": "III",
+      "activity_met": 1.4,
+      "activity_w_m2": 81.0,
+      "summer_operative_temperature_c": 23.5,
+      "summer_tolerance_k": 3.0,
+      "winter_operative_temperature_c": 20.5,
+      "winter_tolerance_k": 4.0,
+      "summer_max_mean_air_velocity_m_s": 0.23,
+      "winter_max_mean_air_velocity_m_s": 0.19,
+      "note": "Standing/sitting activity example."
+    },
+    "kindergarten|IV": {
+      "room_group_key": "kindergarten",
+      "category": "IV",
+      "activity_met": 1.4,
+      "activity_w_m2": 81.0,
+      "summer_operative_temperature_c": 23.5,
+      "summer_tolerance_k": 4.0,
+      "winter_operative_temperature_c": 20.5,
+      "winter_tolerance_k": 5.0,
+      "summer_max_mean_air_velocity_m_s": null,
+      "winter_max_mean_air_velocity_m_s": null,
+      "note": "Standing/sitting activity example."
+    },
+    "department_store|I": {
+      "room_group_key": "department_store",
+      "category": "I",
+      "activity_met": 1.6,
+      "activity_w_m2": 93.0,
+      "summer_operative_temperature_c": 23.0,
+      "summer_tolerance_k": 1.5,
+      "winter_operative_temperature_c": 20.0,
+      "winter_tolerance_k": 2.0,
+      "summer_max_mean_air_velocity_m_s": 0.16,
+      "winter_max_mean_air_velocity_m_s": 0.13,
+      "note": "Standing/walking activity example."
+    },
+    "department_store|II": {
+      "room_group_key": "department_store",
+      "category": "II",
+      "activity_met": 1.6,
+      "activity_w_m2": 93.0,
+      "summer_operative_temperature_c": 23.0,
+      "summer_tolerance_k": 2.0,
+      "winter_operative_temperature_c": 20.0,
+      "winter_tolerance_k": 3.0,
+      "summer_max_mean_air_velocity_m_s": 0.2,
+      "winter_max_mean_air_velocity_m_s": 0.15,
+      "note": "Standing/walking activity example."
+    },
+    "department_store|III": {
+      "room_group_key": "department_store",
+      "category": "III",
+      "activity_met": 1.6,
+      "activity_w_m2": 93.0,
+      "summer_operative_temperature_c": 23.0,
+      "summer_tolerance_k": 3.0,
+      "winter_operative_temperature_c": 20.0,
+      "winter_tolerance_k": 4.0,
+      "summer_max_mean_air_velocity_m_s": 0.23,
+      "winter_max_mean_air_velocity_m_s": 0.18,
+      "note": "Standing/walking activity example."
+    },
+    "department_store|IV": {
+      "room_group_key": "department_store",
+      "category": "IV",
+      "activity_met": 1.6,
+      "activity_w_m2": 93.0,
+      "summer_operative_temperature_c": 23.0,
+      "summer_tolerance_k": 4.0,
+      "winter_operative_temperature_c": 20.0,
+      "winter_tolerance_k": 5.0,
+      "summer_max_mean_air_velocity_m_s": null,
+      "winter_max_mean_air_velocity_m_s": null,
+      "note": "Standing/walking activity example."
+    }
+  },
+  "metabolic_rate_table_b1": {
+    "lying": {
+      "activity_key": "lying",
+      "metabolic_rate_w_m2": 46.0,
+      "metabolic_rate_met": 0.8,
+      "label_en": "lying"
+    },
+    "seated_relaxed": {
+      "activity_key": "seated_relaxed",
+      "metabolic_rate_w_m2": 58.0,
+      "metabolic_rate_met": 1.0,
+      "label_en": "seated, relaxed"
+    },
+    "sedentary_activity": {
+      "activity_key": "sedentary_activity",
+      "metabolic_rate_w_m2": 70.0,
+      "metabolic_rate_met": 1.2,
+      "label_en": "sedentary activity"
+    },
+    "standing_light_activity": {
+      "activity_key": "standing_light_activity",
+      "metabolic_rate_w_m2": 93.0,
+      "metabolic_rate_met": 1.6,
+      "label_en": "standing, light activity"
+    },
+    "standing_medium_activity": {
+      "activity_key": "standing_medium_activity",
+      "metabolic_rate_w_m2": 116.0,
+      "metabolic_rate_met": 2.0,
+      "label_en": "standing, medium activity"
+    },
+    "walking_2_km_h": {
+      "activity_key": "walking_2_km_h",
+      "metabolic_rate_w_m2": 110.0,
+      "metabolic_rate_met": 1.9,
+      "label_en": "walking at 2 km/h"
+    },
+    "walking_3_km_h": {
+      "activity_key": "walking_3_km_h",
+      "metabolic_rate_w_m2": 140.0,
+      "metabolic_rate_met": 2.4,
+      "label_en": "walking at 3 km/h"
+    },
+    "walking_4_km_h": {
+      "activity_key": "walking_4_km_h",
+      "metabolic_rate_w_m2": 165.0,
+      "metabolic_rate_met": 2.8,
+      "label_en": "walking at 4 km/h"
+    },
+    "walking_5_km_h": {
+      "activity_key": "walking_5_km_h",
+      "metabolic_rate_w_m2": 200.0,
+      "metabolic_rate_met": 3.4,
+      "label_en": "walking at 5 km/h"
+    }
+  },
+  "clothing_ensemble_table_c1": {
+    "work_underpants_overall_socks_shoes": {
+      "ensemble_key": "work_underpants_overall_socks_shoes",
+      "category": "work",
+      "clothing_insulation_clo": 0.7,
+      "clothing_insulation_m2k_w": 0.11,
+      "label_en": "underpants, overall, socks, shoes"
+    },
+    "work_underpants_shirt_overall_socks_shoes": {
+      "ensemble_key": "work_underpants_shirt_overall_socks_shoes",
+      "category": "work",
+      "clothing_insulation_clo": 0.8,
+      "clothing_insulation_m2k_w": 0.125,
+      "label_en": "underpants, shirt, overall, socks, shoes"
+    },
+    "work_underpants_shirt_trousers_workcoat_socks_shoes": {
+      "ensemble_key": "work_underpants_shirt_trousers_workcoat_socks_shoes",
+      "category": "work",
+      "clothing_insulation_clo": 0.9,
+      "clothing_insulation_m2k_w": 0.14,
+      "label_en": "underpants, shirt, trousers, work coat, socks, shoes"
+    },
+    "work_short_underwear_shirt_trousers_jacket_socks_shoes": {
+      "ensemble_key": "work_short_underwear_shirt_trousers_jacket_socks_shoes",
+      "category": "work",
+      "clothing_insulation_clo": 1.0,
+      "clothing_insulation_m2k_w": 0.155,
+      "label_en": "short underwear, shirt, trousers, jacket, socks, shoes"
+    },
+    "work_long_underwear_thermal_jacket_socks_shoes": {
+      "ensemble_key": "work_long_underwear_thermal_jacket_socks_shoes",
+      "category": "work",
+      "clothing_insulation_clo": 1.2,
+      "clothing_insulation_m2k_w": 0.185,
+      "label_en": "long underwear, thermal jacket, socks, shoes"
+    },
+    "work_short_underwear_jacket_padded_outerwear_with_cap_gloves": {
+      "ensemble_key": "work_short_underwear_jacket_padded_outerwear_with_cap_gloves",
+      "category": "work",
+      "clothing_insulation_clo": 1.4,
+      "clothing_insulation_m2k_w": 0.22,
+      "label_en": "short underwear with jacket and padded outerwear, cap and gloves"
+    },
+    "work_short_underwear_jacket_padded_outerwear_without_cap_gloves": {
+      "ensemble_key": "work_short_underwear_jacket_padded_outerwear_without_cap_gloves",
+      "category": "work",
+      "clothing_insulation_clo": 2.0,
+      "clothing_insulation_m2k_w": 0.31,
+      "label_en": "short underwear with jacket and padded outerwear"
+    },
+    "work_long_underwear_thermal_padded_parka_overall_cap_gloves": {
+      "ensemble_key": "work_long_underwear_thermal_padded_parka_overall_cap_gloves",
+      "category": "work",
+      "clothing_insulation_clo": 2.55,
+      "clothing_insulation_m2k_w": 0.395,
+      "label_en": "long underwear with thermal clothing and padded parka/overall, cap and gloves"
+    },
+    "daily_briefs_tshirt_shorts_thin_socks_sandals": {
+      "ensemble_key": "daily_briefs_tshirt_shorts_thin_socks_sandals",
+      "category": "daily",
+      "clothing_insulation_clo": 0.3,
+      "clothing_insulation_m2k_w": 0.05,
+      "label_en": "briefs, T-shirt, shorts, thin socks, sandals"
+    },
+    "daily_underpants_short_sleeve_shirt_light_trousers_thin_socks_shoes": {
+      "ensemble_key": "daily_underpants_short_sleeve_shirt_light_trousers_thin_socks_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 0.5,
+      "clothing_insulation_m2k_w": 0.08,
+      "label_en": "underpants, short-sleeve shirt, light trousers, thin socks, shoes"
+    },
+    "daily_slip_petticoat_stockings_dress_shoes": {
+      "ensemble_key": "daily_slip_petticoat_stockings_dress_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 0.7,
+      "clothing_insulation_m2k_w": 0.105,
+      "label_en": "slip, petticoat, stockings, dress, shoes"
+    },
+    "daily_underwear_shirt_trousers_socks_shoes": {
+      "ensemble_key": "daily_underwear_shirt_trousers_socks_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 0.7,
+      "clothing_insulation_m2k_w": 0.11,
+      "label_en": "underwear, shirt, trousers, socks, shoes"
+    },
+    "daily_slip_shirt_trousers_jacket_socks_shoes": {
+      "ensemble_key": "daily_slip_shirt_trousers_jacket_socks_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 1.0,
+      "clothing_insulation_m2k_w": 0.155,
+      "label_en": "slip, shirt, trousers, jacket, socks, shoes"
+    },
+    "daily_slip_stockings_blouse_long_skirt_jacket_shoes": {
+      "ensemble_key": "daily_slip_stockings_blouse_long_skirt_jacket_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 1.1,
+      "clothing_insulation_m2k_w": 0.17,
+      "label_en": "slip, stockings, blouse, long skirt, jacket, shoes"
+    },
+    "daily_long_underwear_shirt_trousers_vneck_sweater_jacket_socks_shoes": {
+      "ensemble_key": "daily_long_underwear_shirt_trousers_vneck_sweater_jacket_socks_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 1.3,
+      "clothing_insulation_m2k_w": 0.2,
+      "label_en": "long underwear, shirt, trousers, V-neck sweater, jacket, socks, shoes"
+    },
+    "daily_short_underwear_shirt_trousers_waistcoat_jacket_coat_socks_shoes": {
+      "ensemble_key": "daily_short_underwear_shirt_trousers_waistcoat_jacket_coat_socks_shoes",
+      "category": "daily",
+      "clothing_insulation_clo": 1.5,
+      "clothing_insulation_m2k_w": 0.23,
+      "label_en": "short underwear, shirt, trousers, waistcoat, jacket, coat, socks, shoes"
+    }
+  },
+  "clothing_item_table_c2": {
+    "briefs": {
+      "item_key": "briefs",
+      "group": "underwear",
+      "item_insulation_clo": 0.03,
+      "item_insulation_m2k_w": 0.005,
+      "operative_temperature_shift_k": 0.2,
+      "label_en": "briefs"
+    },
+    "long_underpants": {
+      "item_key": "long_underpants",
+      "group": "underwear",
+      "item_insulation_clo": 0.1,
+      "item_insulation_m2k_w": 0.016,
+      "operative_temperature_shift_k": 0.6,
+      "label_en": "long underpants"
+    },
+    "sleeveless_undershirt": {
+      "item_key": "sleeveless_undershirt",
+      "group": "underwear",
+      "item_insulation_clo": 0.04,
+      "item_insulation_m2k_w": 0.006,
+      "operative_temperature_shift_k": 0.3,
+      "label_en": "sleeveless undershirt"
+    },
+    "tshirt": {
+      "item_key": "tshirt",
+      "group": "underwear",
+      "item_insulation_clo": 0.09,
+      "item_insulation_m2k_w": 0.014,
+      "operative_temperature_shift_k": 0.6,
+      "label_en": "T-shirt"
+    },
+    "long_sleeve_underwear_shirt": {
+      "item_key": "long_sleeve_underwear_shirt",
+      "group": "underwear",
+      "item_insulation_clo": 0.12,
+      "item_insulation_m2k_w": 0.019,
+      "operative_temperature_shift_k": 0.8,
+      "label_en": "long-sleeve underwear shirt"
+    },
+    "slip_and_bra": {
+      "item_key": "slip_and_bra",
+      "group": "underwear",
+      "item_insulation_clo": 0.03,
+      "item_insulation_m2k_w": 0.005,
+      "operative_temperature_shift_k": 0.2,
+      "label_en": "slip and bra"
+    },
+    "short_sleeve_shirt": {
+      "item_key": "short_sleeve_shirt",
+      "group": "shirts_blouses",
+      "item_insulation_clo": 0.15,
+      "item_insulation_m2k_w": 0.023,
+      "operative_temperature_shift_k": 0.9,
+      "label_en": "short-sleeve shirt"
+    },
+    "light_long_sleeve_shirt": {
+      "item_key": "light_long_sleeve_shirt",
+      "group": "shirts_blouses",
+      "item_insulation_clo": 0.2,
+      "item_insulation_m2k_w": 0.031,
+      "operative_temperature_shift_k": 1.3,
+      "label_en": "light long-sleeve shirt"
+    },
+    "normal_long_sleeve_shirt": {
+      "item_key": "normal_long_sleeve_shirt",
+      "group": "shirts_blouses",
+      "item_insulation_clo": 0.25,
+      "item_insulation_m2k_w": 0.039,
+      "operative_temperature_shift_k": 1.6,
+      "label_en": "normal long-sleeve shirt"
+    },
+    "flannel_long_sleeve_shirt": {
+      "item_key": "flannel_long_sleeve_shirt",
+      "group": "shirts_blouses",
+      "item_insulation_clo": 0.3,
+      "item_insulation_m2k_w": 0.047,
+      "operative_temperature_shift_k": 1.9,
+      "label_en": "flannel long-sleeve shirt"
+    },
+    "light_long_sleeve_blouse": {
+      "item_key": "light_long_sleeve_blouse",
+      "group": "shirts_blouses",
+      "item_insulation_clo": 0.15,
+      "item_insulation_m2k_w": 0.023,
+      "operative_temperature_shift_k": 0.9,
+      "label_en": "light long-sleeve blouse"
+    },
+    "shorts": {
+      "item_key": "shorts",
+      "group": "trousers",
+      "item_insulation_clo": 0.06,
+      "item_insulation_m2k_w": 0.009,
+      "operative_temperature_shift_k": 0.4,
+      "label_en": "shorts"
+    },
+    "light_trousers": {
+      "item_key": "light_trousers",
+      "group": "trousers",
+      "item_insulation_clo": 0.2,
+      "item_insulation_m2k_w": 0.031,
+      "operative_temperature_shift_k": 1.3,
+      "label_en": "light trousers"
+    },
+    "normal_trousers": {
+      "item_key": "normal_trousers",
+      "group": "trousers",
+      "item_insulation_clo": 0.25,
+      "item_insulation_m2k_w": 0.039,
+      "operative_temperature_shift_k": 1.6,
+      "label_en": "normal trousers"
+    },
+    "flannel_trousers": {
+      "item_key": "flannel_trousers",
+      "group": "trousers",
+      "item_insulation_clo": 0.28,
+      "item_insulation_m2k_w": 0.043,
+      "operative_temperature_shift_k": 1.7,
+      "label_en": "flannel trousers"
+    },
+    "light_skirt_summer": {
+      "item_key": "light_skirt_summer",
+      "group": "dresses_skirts",
+      "item_insulation_clo": 0.15,
+      "item_insulation_m2k_w": 0.023,
+      "operative_temperature_shift_k": 0.9,
+      "label_en": "light skirt, summer"
+    },
+    "heavy_skirt_winter": {
+      "item_key": "heavy_skirt_winter",
+      "group": "dresses_skirts",
+      "item_insulation_clo": 0.25,
+      "item_insulation_m2k_w": 0.039,
+      "operative_temperature_shift_k": 1.6,
+      "label_en": "heavy skirt, winter"
+    },
+    "light_dress_short_sleeves": {
+      "item_key": "light_dress_short_sleeves",
+      "group": "dresses_skirts",
+      "item_insulation_clo": 0.2,
+      "item_insulation_m2k_w": 0.031,
+      "operative_temperature_shift_k": 1.3,
+      "label_en": "light dress, short sleeves"
+    },
+    "winter_dress_long_sleeves": {
+      "item_key": "winter_dress_long_sleeves",
+      "group": "dresses_skirts",
+      "item_insulation_clo": 0.4,
+      "item_insulation_m2k_w": 0.062,
+      "operative_temperature_shift_k": 2.5,
+      "label_en": "winter dress, long sleeves"
+    },
+    "overall": {
+      "item_key": "overall",
+      "group": "dresses_skirts",
+      "item_insulation_clo": 0.55,
+      "item_insulation_m2k_w": 0.085,
+      "operative_temperature_shift_k": 3.4,
+      "label_en": "overall"
+    },
+    "sleeveless_waistcoat": {
+      "item_key": "sleeveless_waistcoat",
+      "group": "sweaters",
+      "item_insulation_clo": 0.12,
+      "item_insulation_m2k_w": 0.019,
+      "operative_temperature_shift_k": 0.8,
+      "label_en": "sleeveless waistcoat"
+    },
+    "thin_sweater": {
+      "item_key": "thin_sweater",
+      "group": "sweaters",
+      "item_insulation_clo": 0.2,
+      "item_insulation_m2k_w": 0.031,
+      "operative_temperature_shift_k": 1.3,
+      "label_en": "thin sweater"
+    },
+    "sweater": {
+      "item_key": "sweater",
+      "group": "sweaters",
+      "item_insulation_clo": 0.28,
+      "item_insulation_m2k_w": 0.043,
+      "operative_temperature_shift_k": 1.7,
+      "label_en": "sweater"
+    },
+    "thick_sweater": {
+      "item_key": "thick_sweater",
+      "group": "sweaters",
+      "item_insulation_clo": 0.35,
+      "item_insulation_m2k_w": 0.054,
+      "operative_temperature_shift_k": 2.2,
+      "label_en": "thick sweater"
+    },
+    "light_summer_jacket": {
+      "item_key": "light_summer_jacket",
+      "group": "jackets",
+      "item_insulation_clo": 0.25,
+      "item_insulation_m2k_w": 0.039,
+      "operative_temperature_shift_k": 1.6,
+      "label_en": "light summer jacket"
+    },
+    "jacket": {
+      "item_key": "jacket",
+      "group": "jackets",
+      "item_insulation_clo": 0.35,
+      "item_insulation_m2k_w": 0.054,
+      "operative_temperature_shift_k": 2.2,
+      "label_en": "jacket"
+    },
+    "work_coat": {
+      "item_key": "work_coat",
+      "group": "jackets",
+      "item_insulation_clo": 0.3,
+      "item_insulation_m2k_w": 0.047,
+      "operative_temperature_shift_k": 1.9,
+      "label_en": "work coat"
+    },
+    "synthetic_fur_overall": {
+      "item_key": "synthetic_fur_overall",
+      "group": "high_insulation_synthetic_fur",
+      "item_insulation_clo": 0.9,
+      "item_insulation_m2k_w": 0.14,
+      "operative_temperature_shift_k": 5.6,
+      "label_en": "synthetic fur overall"
+    },
+    "synthetic_fur_trousers": {
+      "item_key": "synthetic_fur_trousers",
+      "group": "high_insulation_synthetic_fur",
+      "item_insulation_clo": 0.35,
+      "item_insulation_m2k_w": 0.054,
+      "operative_temperature_shift_k": 2.2,
+      "label_en": "synthetic fur trousers"
+    },
+    "synthetic_fur_jacket": {
+      "item_key": "synthetic_fur_jacket",
+      "group": "high_insulation_synthetic_fur",
+      "item_insulation_clo": 0.4,
+      "item_insulation_m2k_w": 0.062,
+      "operative_temperature_shift_k": 2.5,
+      "label_en": "synthetic fur jacket"
+    },
+    "synthetic_fur_vest": {
+      "item_key": "synthetic_fur_vest",
+      "group": "high_insulation_synthetic_fur",
+      "item_insulation_clo": 0.2,
+      "item_insulation_m2k_w": 0.031,
+      "operative_temperature_shift_k": 1.3,
+      "label_en": "synthetic fur vest"
+    },
+    "coat": {
+      "item_key": "coat",
+      "group": "street_clothing",
+      "item_insulation_clo": 0.6,
+      "item_insulation_m2k_w": 0.093,
+      "operative_temperature_shift_k": 3.7,
+      "label_en": "coat"
+    },
+    "long_jacket": {
+      "item_key": "long_jacket",
+      "group": "street_clothing",
+      "item_insulation_clo": 0.55,
+      "item_insulation_m2k_w": 0.085,
+      "operative_temperature_shift_k": 3.4,
+      "label_en": "long jacket"
+    },
+    "parka": {
+      "item_key": "parka",
+      "group": "street_clothing",
+      "item_insulation_clo": 0.7,
+      "item_insulation_m2k_w": 0.109,
+      "operative_temperature_shift_k": 4.3,
+      "label_en": "parka"
+    },
+    "street_synthetic_fur_overall": {
+      "item_key": "street_synthetic_fur_overall",
+      "group": "street_clothing",
+      "item_insulation_clo": 0.55,
+      "item_insulation_m2k_w": 0.085,
+      "operative_temperature_shift_k": 3.4,
+      "label_en": "synthetic fur overall"
+    },
+    "socks": {
+      "item_key": "socks",
+      "group": "misc",
+      "item_insulation_clo": 0.02,
+      "item_insulation_m2k_w": 0.003,
+      "operative_temperature_shift_k": 0.1,
+      "label_en": "socks"
+    },
+    "thick_short_socks": {
+      "item_key": "thick_short_socks",
+      "group": "misc",
+      "item_insulation_clo": 0.05,
+      "item_insulation_m2k_w": 0.008,
+      "operative_temperature_shift_k": 0.3,
+      "label_en": "thick short socks"
+    },
+    "thick_long_socks": {
+      "item_key": "thick_long_socks",
+      "group": "misc",
+      "item_insulation_clo": 0.1,
+      "item_insulation_m2k_w": 0.016,
+      "operative_temperature_shift_k": 0.6,
+      "label_en": "thick long socks"
+    },
+    "nylon_stockings": {
+      "item_key": "nylon_stockings",
+      "group": "misc",
+      "item_insulation_clo": 0.03,
+      "item_insulation_m2k_w": 0.005,
+      "operative_temperature_shift_k": 0.2,
+      "label_en": "nylon stockings"
+    },
+    "shoes_thin_sole": {
+      "item_key": "shoes_thin_sole",
+      "group": "misc",
+      "item_insulation_clo": 0.02,
+      "item_insulation_m2k_w": 0.003,
+      "operative_temperature_shift_k": 0.1,
+      "label_en": "shoes, thin sole"
+    },
+    "shoes_thick_sole": {
+      "item_key": "shoes_thick_sole",
+      "group": "misc",
+      "item_insulation_clo": 0.04,
+      "item_insulation_m2k_w": 0.006,
+      "operative_temperature_shift_k": 0.3,
+      "label_en": "shoes, thick sole"
+    },
+    "boots": {
+      "item_key": "boots",
+      "group": "misc",
+      "item_insulation_clo": 0.1,
+      "item_insulation_m2k_w": 0.016,
+      "operative_temperature_shift_k": 0.6,
+      "label_en": "boots"
+    },
+    "gloves": {
+      "item_key": "gloves",
+      "group": "misc",
+      "item_insulation_clo": 0.05,
+      "item_insulation_m2k_w": 0.008,
+      "operative_temperature_shift_k": 0.3,
+      "label_en": "gloves"
+    }
+  },
+  "chair_insulation_table_c3": {
+    "mesh_or_metal_chair": {
+      "chair_key": "mesh_or_metal_chair",
+      "chair_insulation_clo": 0.0,
+      "chair_insulation_m2k_w": 0.0,
+      "label_en": "mesh or metal chair"
+    },
+    "wooden_chair": {
+      "chair_key": "wooden_chair",
+      "chair_insulation_clo": 0.01,
+      "chair_insulation_m2k_w": 0.002,
+      "label_en": "wooden chair"
+    },
+    "ordinary_office_chair": {
+      "chair_key": "ordinary_office_chair",
+      "chair_insulation_clo": 0.1,
+      "chair_insulation_m2k_w": 0.016,
+      "label_en": "ordinary office chair"
+    },
+    "executive_chair": {
+      "chair_key": "executive_chair",
+      "chair_insulation_clo": 0.15,
+      "chair_insulation_m2k_w": 0.023,
+      "label_en": "executive chair"
+    }
+  },
+  "radiant_asymmetry_table_3": {
+    "warm_ceiling": {
+      "asymmetry_type": "warm_ceiling",
+      "maximum_delta_t_pr_k": 23.0,
+      "k1": 2.94,
+      "k2": 0.166,
+      "k3": 5.5,
+      "table_label": "Table 3 row 1: warm ceiling"
+    },
+    "cool_wall": {
+      "asymmetry_type": "cool_wall",
+      "maximum_delta_t_pr_k": 15.0,
+      "k1": 5.89,
+      "k2": 0.297,
+      "k3": 1.0,
+      "table_label": "Table 3 row 2: cool wall"
+    },
+    "cool_ceiling": {
+      "asymmetry_type": "cool_ceiling",
+      "maximum_delta_t_pr_k": 15.0,
+      "k1": 5.19,
+      "k2": 0.173,
+      "k3": 1.0,
+      "table_label": "Table 3 row 3: cool ceiling"
+    },
+    "warm_wall": {
+      "asymmetry_type": "warm_wall",
+      "maximum_delta_t_pr_k": 35.0,
+      "k1": 3.41,
+      "k2": 0.044,
+      "k3": 3.5,
+      "table_label": "Table 3 row 4: warm wall"
+    }
+  }
+}

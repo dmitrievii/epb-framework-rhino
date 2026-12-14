@@ -1,0 +1,10 @@
+[
+ {"oldName":"StageJPhysicalSourceCoordinator","newName":"VentilationPhysicalSourceCoordinator","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Runtime/StageJPhysicalSourceCoordinator.cs","namespace":"IVANCALC.Eaw.Grasshopper.Runtime.Coupling"},
+ {"oldName":"StageGCanonicalPresetAuthoringBootstrap","newName":"PresetTopologyAuthoringBootstrap","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Runtime/StageGCanonicalPresetAuthoringBootstrap.cs","namespace":"IVANCALC.Eaw.Grasshopper.Runtime.Authoring"},
+ {"oldName":"StageGDhwSystemCustomizationRuntime","newName":"DomesticHotWaterSystemCustomizer","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Runtime/StageGDhwSystemCustomizationRuntime.cs","namespace":"IVANCALC.Eaw.Grasshopper.Runtime.Authoring"},
+ {"oldName":"StageDAdvancedSystemsFactory","newName":"TechnicalSystemAuthoringFactory","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Components/StageDAdvancedSystemsComponents.cs"},
+ {"oldName":"StageGZoneComponentHelpers","newName":"ZoneAssignmentComponentHelpers","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs"},
+ {"oldName":"StageGEnvelopeHelpers","newName":"EnvelopeAssignmentComponentHelpers","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Components/StageGEnvelopeAssignmentComponents.cs"},
+ {"oldName":"StageBParamVisibility","newName":"AuthoringParameterVisibility","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Components/StageBPhysicalCleanupComponents.cs"},
+ {"oldName":"StageBConstructionSetResolver","newName":"ConstructionAssignmentResolver","declaringFile":"src/IVANCALC.Eaw.Grasshopper/Components/StageBPhysicalCleanupComponents.cs"}
+]

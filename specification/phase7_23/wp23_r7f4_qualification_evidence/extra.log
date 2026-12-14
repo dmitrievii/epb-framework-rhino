@@ -1,0 +1,6 @@
+Assembly types discovered: 4980
+R7E CENSUS assembly=4980 source=2849 hash=4d2f79ab186d39c91ec6290b22f4d6ec2450c4508345a786c5e4c13fe5d7d401 components=137
+MONOLITHIC GHA TEST FAIL: WP23 full production C# source fingerprint mismatch; no unreviewed changes allowed
+COLDLOAD_EXIT=1
+EN15316-2 Stage 4A Frozen Emission PASS: 114/114
+EMISSION_EXIT=0

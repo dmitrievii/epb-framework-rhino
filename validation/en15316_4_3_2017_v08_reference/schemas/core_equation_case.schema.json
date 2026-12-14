@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "core_equation_case.schema.json",
+  "title": "BS EN 15316-4-3 v0.5 PV monthly smoke case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "standard",
+    "package_version",
+    "model",
+    "inputs"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "standard": {
+      "const": "BS EN 15316-4-3:2017"
+    },
+    "package_version": {
+      "const": "v0.8_companion_TR_validation_and_external_reference_resolution"
+    },
+    "model": {
+      "const": "pv_monthly_smoke"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "horizontal_monthly_irradiation_kwh_m2",
+        "monthly_tilt_orientation_factor",
+        "peak_power_kw",
+        "system_performance_factor",
+        "reference_irradiance_kw_m2"
+      ],
+      "properties": {
+        "horizontal_monthly_irradiation_kwh_m2": {
+          "type": "number"
+        },
+        "monthly_tilt_orientation_factor": {
+          "type": "number"
+        },
+        "peak_power_kw": {
+          "type": "number"
+        },
+        "system_performance_factor": {
+          "type": "number"
+        },
+        "reference_irradiance_kw_m2": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

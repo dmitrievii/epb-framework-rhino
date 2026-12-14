@@ -1,0 +1,317 @@
+{
+  "stage": "PHASE7.23.12_REPAIR10",
+  "checks": 76,
+  "pass": 76,
+  "fail": 0,
+  "results": [
+    {
+      "name": "ui exists",
+      "status": "PASS"
+    },
+    {
+      "name": "contracts exists",
+      "status": "PASS"
+    },
+    {
+      "name": "goo exists",
+      "status": "PASS"
+    },
+    {
+      "name": "resolver exists",
+      "status": "PASS"
+    },
+    {
+      "name": "dhw exists",
+      "status": "PASS"
+    },
+    {
+      "name": "phase43 exists",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwMode persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwMode editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwMode serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculation persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculation editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculation serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwFitting persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwFitting editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwFitting serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwAccounting persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwAccounting editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwAccounting serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLocation persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLocation editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLocation serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwInsulation persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwInsulation editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwInsulation serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLength persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLength editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwDistributionLength serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwRiserLength persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwRiserLength editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwRiserLength serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchLength persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchLength editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchLength serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationDistributionLength persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationDistributionLength editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationDistributionLength serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationRiserLength persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationRiserLength editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwCirculationRiserLength serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchMaterial persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchMaterial editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwBranchMaterial serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageType persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageType editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageType serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageVolume persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageVolume editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageVolume serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageLocation persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageLocation editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwStorageLocation serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwConnectionsInsulated persisted",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwConnectionsInsulated editor routing",
+      "status": "PASS"
+    },
+    {
+      "name": "DhwConnectionsInsulated serialization read",
+      "status": "PASS"
+    },
+    {
+      "name": "DHW scoped numeric binding",
+      "status": "PASS"
+    },
+    {
+      "name": "DHW priority resolution",
+      "status": "PASS"
+    },
+    {
+      "name": "DHW registry recognizes numerical customizations",
+      "status": "PASS"
+    },
+    {
+      "name": "DHW actual input composition",
+      "status": "PASS"
+    },
+    {
+      "name": "Phase43 preserves authored row",
+      "status": "PASS"
+    },
+    {
+      "name": "Phase43 joins per zone rather than identical original groups",
+      "status": "PASS"
+    },
+    {
+      "name": "source template not mutated",
+      "status": "PASS"
+    },
+    {
+      "name": "double ownership diagnostic",
+      "status": "PASS"
+    },
+    {
+      "name": "DHW-only fails rather than fabricating heating",
+      "status": "PASS"
+    },
+    {
+      "name": "unconfirmed independent generators remain gated",
+      "status": "PASS"
+    },
+    {
+      "name": "source metadata explicitly differentiates actual/OIB",
+      "status": "PASS"
+    },
+    {
+      "name": "reset all includes DHW",
+      "status": "PASS"
+    },
+    {
+      "name": "GH ComponentGuid unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Repair10 test project exists",
+      "status": "PASS"
+    },
+    {
+      "name": "Repair10 custom source path consumes typed H5056 loss",
+      "status": "PASS"
+    },
+    {
+      "name": "ui lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "contracts lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "goo lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "resolver lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "dhw lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "phase43 lexical delimiter balance",
+      "status": "PASS"
+    },
+    {
+      "name": "all controls backed by C# callback",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "No .NET/Rhino native compilation",
+    "No numerical H5056-2 equivalence",
+    "DHW-only and independent non-electric generation remain gated"
+  ]
+}

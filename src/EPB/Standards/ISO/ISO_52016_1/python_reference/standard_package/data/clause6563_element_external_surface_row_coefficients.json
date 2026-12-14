@@ -1,0 +1,64 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.51_hourly_solver_element_external_surface_row_coefficients_clause_6_5_6_3",
+  "clause": "6.5.6.3.5",
+  "equation": "41",
+  "title": "External surface-node matrix-row coefficient mapping",
+  "normative_status": "normative equation implementation helper",
+  "source_page_range": "85-86",
+  "implemented_functions": [
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_EXTERNAL_SURFACE_INDEX_LOOKUP",
+      "function": "standard_core.hourly_element_external_surface_coefficients.get_element_external_surface_state_vector_indices_41",
+      "role": "Resolve Equation (37) state-vector indices for external surface node pli=1 and node pli+1."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_BUILD_EXTERNAL_SURFACE_ROW_SPEC",
+      "function": "standard_core.hourly_element_external_surface_coefficients.build_element_external_surface_matrix_row_spec_41",
+      "role": "Map Equation (41) local external-surface coefficients into a MatrixAssemblyRowSpec."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_ROW_RESIDUAL",
+      "function": "standard_core.hourly_element_external_surface_coefficients.evaluate_element_external_surface_matrix_row_residual_41",
+      "role": "Evaluate a diagnostic residual for one state-vector-indexed Equation (41) row."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_MATRIX_ASSEMBLY_SUMMARY",
+      "function": "standard_core.hourly_element_external_surface_coefficients.summarize_hourly_solver_element_external_surface_row_coefficients_6_5_6_3",
+      "role": "Build a partial Matrix A / Vector B scaffold containing one Equation (41) row."
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_WRITE_COEFF_REPORT",
+      "function": "standard_core.hourly_element_external_surface_coefficients.write_hourly_element_external_surface_coefficients_report_files",
+      "role": "Write JSON and Markdown reports for the Equation (41) coefficient summary."
+    }
+  ],
+  "required_explicit_inputs": [
+    "state-vector layout or element_node_specs",
+    "element_id",
+    "areal_heat_capacity_j_m2k",
+    "time_step_s",
+    "conductance_to_next_node_w_m2k",
+    "external_convective_heat_transfer_coefficient_w_m2k",
+    "external_radiative_heat_transfer_coefficient_w_m2k",
+    "previous_external_surface_temperature_c",
+    "external_environment_temperature_c",
+    "solar_absorption_coefficient",
+    "diffuse_solar_irradiance_w_m2",
+    "direct_solar_irradiance_w_m2",
+    "obstacle_shading_reduction_factor",
+    "sky_heat_flow_rate_w_m2"
+  ],
+  "coefficient_mapping": {
+    "own_external_surface_node": "capacity/time_step + h_ce + h_re + h_next",
+    "next_construction_node": "-h_next",
+    "rhs_terms": [
+      "capacity/time_step times previous external surface temperature",
+      "external convective+radiative exchange times external environment temperature",
+      "absorbed diffuse plus shaded direct solar radiation",
+      "minus extra sky-radiation heat-flow density"
+    ]
+  },
+  "release_gate": "Equation (41) external-surface row coefficients only; no Equation (42) internal-partition override, no full Equation (37) solve, no Clause 7.2 verification."
+}

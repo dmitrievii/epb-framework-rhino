@@ -1,0 +1,41 @@
+{
+  "release": "Stage 7.2R2 — effective equation migration (PARTIAL)",
+  "source_baseline_zip": "IVANCALC_Eaw_EPB_EN15316_STAGE72R1_UNIFIED_COMPLEMENTARY_SINGLE_LEDGER_FULL_SOURCE.zip",
+  "source_baseline_sha256": "797744341b9b9d883bce15a571572561b48394bdf8bbb77f30415cbf6ffe198c",
+  "status": "PARTIAL_NATIVE_EQUATION_MIGRATION_ONLY",
+  "migrated_national_entrypoints": [
+    "H5056-1 Eq66",
+    "H5056 legacy proxy heating-pipe energy",
+    "H5058-1 Eq13",
+    "H5058-1 Eq16",
+    "H5058-1 Eq15",
+    "H5058-1 Eq18"
+  ],
+  "unified_core": "src/IVANCALC.Eaw.Core/TechnicalSystems/EffectiveEpbThermalEquations.cs",
+  "tests": {
+    "Stage72R2": "398/398 PASS",
+    "Stage72R1": "24/24 PASS",
+    "Stage72": "22/22 PASS",
+    "Stage7": "26/26 PASS",
+    "EN15316Part3": "28/28 PASS",
+    "H5057H5058": "105 scalar checks, 0 failed",
+    "H5056BaseChain": "4/4 PASS",
+    "Stage71": "NOT RECONFIRMED"
+  },
+  "Grasshopper_stubs": {
+    "build_errors": 0,
+    "build_warnings": 0,
+    "coldload": "PASS",
+    "concrete_components": 135,
+    "source_types": 2408,
+    "external_IVANCALC_dll": 0
+  },
+  "blockers": [
+    "full original H505x Annex A/national data sheet priority not adjudicated",
+    "remaining heating/cooling pump and DHW distribution equations not migrated",
+    "shared heating+DHW fuel/cost allocation not proven",
+    "H5050 native posting still separate aggregation",
+    "Windows Rhino8 UI not executed"
+  ],
+  "source_type_roster_sha256": "f780802ec60ad281c000251373747f2cb47e1d7c22a2b9a753e2af0c221928d5"
+}

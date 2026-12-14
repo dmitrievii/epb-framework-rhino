@@ -1,0 +1,46 @@
+    if(Environment.GetEnvironmentVariable("R7H6_E5C3_PROBE")=="1")
+    {
+        int n3=0;void C3(bool ok,string title){if(!ok)throw new Exception("E5C3 FAIL: "+title);Console.WriteLine("E5C3 PASS "+(++n3)+": "+title);}
+        void Reject3(Action action,string title){try{action();}catch(InvalidOperationException e) when(e.Message.Contains("HOLD")){C3(true,title);return;}throw new Exception("E5C3 accepted invalid "+title);}
+        var stored3=new PB.Passport(Lighting:[light],ComfortZones:comfort);
+        var persisted=Model(d3cPlan with {IndoorConditionsByZoneId=uses,Systems=d3cPlan.Systems! with {R7H6ProfileSources=stored3}},hp,d4climate);
+        C3(persisted.R7H6PhysicalSnapshot!.Plan.Systems!.R7H6ProfileSources?.Lighting?.Single().ControlStandbyW==5,"persisted profile ownership in actual EPB Model snapshot");
+        C3(persisted.R7H6PhysicalSnapshot.Fingerprint!=m2.R7H6PhysicalSnapshot!.Fingerprint,"persistent source changes physical snapshot identity");
+        var pm=BI.EawIso52016HourlyMaterializer.Materialize(persisted.ResolvedEpbModel!);
+        var autoOwned=BR.Resolve(persisted,null,pm);
+        C3(autoOwned.Supplemental!.Lighting!.CircuitHoursByZoneId["Z1"].SequenceEqual(lamps),"stored3 lighting resolved directly without timestamps or boundary socket");
+        var duplicate=Boundary(persisted,stored3,pm);
+        Reject3(()=>BR.Resolve(persisted,duplicate,pm),"competing persisted/external profile owner rejected");
+        C3(D4Solve(persisted,Native.Route,false,autoOwned).Preflight.Findings.Single().Code=="E5C3-OWNER","explicit request cannot bypass persistent owner");
+        var wallOwners=BI.EawIso52016SharedInterzoneMapper.ResolveConstructionOwners(pm);
+        C3(wallOwners.Count==1&&wallOwners.Values.Single().LayersFromZoneAToZoneB.SequenceEqual(d4layers),"symmetric native wall auto-resolves exactly to explicit stack");
+        var pf3=D4Solve(persisted with {NativeWP05SharedWallLayersByPairId=new Dictionary<string,BI.EawIso52016SharedInterzoneMapper.PhysicalLayerOwnership>()},Native.Route,false);
+        C3(pf3.State==Native.Status.PreflightReady,"unconnected Physical Inputs and auto-wall preflight: "+pf3.Summary);
+        var run3=D4Solve(persisted with {NativeWP05SharedWallLayersByPairId=new Dictionary<string,BI.EawIso52016SharedInterzoneMapper.PhysicalLayerOwnership>()},Native.Route,true);
+        string PhysicalDigest(Native.Execution e){var r=e.PhysicalResult!;return EawFingerprint.OfStreaming(new{e.Calendar,r.Thermal,r.Ledger,r.Comfort,r.Lighting,r.Envelope,r.CoilWaterSide,r.Ventilation});}
+        C3(run3.State==Native.Status.Completed&&PhysicalDigest(run3)==PhysicalDigest(auto2),"persistent owner plus automatic shared wall, actual Calculate physical digest parity: "+run3.Summary);
+        C3(run3.AcceptedEvidenceFingerprint!=auto2.AcceptedEvidenceFingerprint,"different snapshot and provenance remain distinguishable");
+        var storedAir=new PB.Passport(Air:[air]);
+        var airOwned=Model(d3cAhuPlan with {IndoorConditionsByZoneId=uses,Systems=d3cFrozen! with {Ventilation=[vents],R7H6ProfileSources=storedAir}},hp,climate2);
+        var airOwnedMat=BI.EawIso52016HourlyMaterializer.Materialize(airOwned.ResolvedEpbModel!);
+        var ownedAirRequest=BR.Resolve(airOwned,null,airOwnedMat);
+        C3(EawFingerprint.OfStreaming(ownedAirRequest.Supplemental)==EawFingerprint.OfStreaming(ar.Supplemental),"persistent annual AHU boundaries exactly match external family");
+        C3(D4Solve(airOwned,Native.Route,false).State==Native.Status.PreflightReady,"persistent annual AHU preflight with unconnected Physical Inputs");
+        var storedDhw=new PB.Passport(DomesticHotWater:[draw]);
+        var dhwOwned=Model(hDhwPlan with {IndoorConditionsByZoneId=uses,Systems=d4plan.Systems! with {R7H6ProfileSources=storedDhw}},hDhwPassport,climate2);
+        var dhwOwnedMat=BI.EawIso52016HourlyMaterializer.Materialize(dhwOwned.ResolvedEpbModel!);
+        var ownedDhwRequest=BR.Resolve(dhwOwned,null,dhwOwnedMat);
+        C3(EawFingerprint.OfStreaming(ownedDhwRequest.Hydronic.Dhw)==EawFingerprint.OfStreaming(drawResolved2.Hydronic.Dhw),"persistent annual DHW allocation exactly matches external family");
+        var independentDhw=Boundary(dhwOwned,new(),dhwOwnedMat) with {HydronicHours=climate2.Samples.Select(w=>new Hydro.Hour(w.Timestamp.Hour,[1d],ExternalChargeKw:new Dictionary<string,double>{{"D1",w.Timestamp.Hour==7?2:0}})).ToArray()};
+        C3(D4Solve(dhwOwned,Native.Route,false,independentDhw).State==Native.Status.PreflightReady,"persistent DHW coexists with separately owned external charging schedule");
+        var side=d4construction.ResolveOpaque(BI.EawConstructionRole.InternalWall,d4pair.BoundaryIdsA.Single());
+        var firstLayer=(EpbMaterialLayer)side.Construction!.Layers.Single();
+        var secondLayer=firstLayer with {Id="INS",ThicknessMetres=.05,ThermalProperty=new EpbMaterialThermalProperty(.04,null,d4src)};
+        var stackA=side with {Construction=side.Construction with {Layers=new IEpbConstructionLayer[]{firstLayer,secondLayer}},AuthoringDirection=BI.EawLayerAuthoringDirection.InteriorToExterior};
+        var stackB=stackA with {Construction=stackA.Construction! with {Layers=stackA.Construction.Layers.Reverse().ToArray()}};
+        var oriented=BI.EawIso52016SharedInterzoneMapper.ResolveMirroredLayers(stackA,stackB,"ASYMMETRIC");
+        C3(oriented[0].MaterialId==firstLayer.Id&&oriented[1].MaterialId==secondLayer.Id,"mirrored asymmetric source order resolves from zone A to B");
+        Reject3(()=>BI.EawIso52016SharedInterzoneMapper.ResolveMirroredLayers(stackA,stackA,"AMBIGUOUS"),"ambiguous asymmetric same-default wall rejected");
+        Reject3(()=>BI.EawIso52016SharedInterzoneMapper.ResolveMirroredLayers(stackA with {AuthoringDirection=BI.EawLayerAuthoringDirection.NotApplicable},stackB,"NO-DIRECTION"),"asymmetric unlabelled layer order rejected");
+        Console.WriteLine($"E5C3 CALCULATE FINAL: {n3}/{n3} PASS");
+    }

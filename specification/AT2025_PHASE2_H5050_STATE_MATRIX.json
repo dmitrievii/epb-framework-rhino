@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "profileVersion": "1.2-phase2",
+  "standard": "ÖNORM H 5050-1:2025-10",
+  "principle": "Raw B8110 validation quantities and downstream H5050 normalized/reporting quantities are distinct typed states.",
+  "states": [
+    {
+      "id": "REAL_RK",
+      "scenario": "RealReferenceClimate",
+      "climate": "RK",
+      "transmission": "REAL",
+      "ventilation": "REAL",
+      "calculationProject": "PHYSICAL",
+      "usageProfile": "PHYSICAL",
+      "shading": "PHYSICAL",
+      "rawB8110OracleView": true,
+      "h5050HeightFactor": 1.0,
+      "gainState": "REAL",
+      "gainStateSourceResolved": true
+    },
+    {
+      "id": "REFVENT_RK",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "climate": "RK",
+      "transmission": "REAL",
+      "ventilation": "REFERENCE_EQ9",
+      "calculationProject": "NWG_RESIDENTIAL_ANALOGUE_IF_APPLICABLE",
+      "usageProfile": "NWG<1000:WG_3_9; NWG>=1000:WG_10_PLUS; residential:physical",
+      "shading": "NWG<1000:0.50; NWG>=1000:0.40",
+      "rawB8110OracleView": true,
+      "h5050HeightFactor": "NWG:3/(V/BGF); residential:1",
+      "gainState": "REFERENCE/REAL IDENTIFIER CONFLICT",
+      "gainStateSourceResolved": false,
+      "gainInterpretationId": "AT25-H50-001"
+    },
+    {
+      "id": "ALLOWABLE_RK",
+      "scenario": "AllowableReferenceClimate",
+      "climate": "RK",
+      "transmission": "ALLOWABLE_EQ10",
+      "ventilation": "REFERENCE_EQ9",
+      "calculationProject": "PHYSICAL_PENDING_GAIN_STATE_RESOLUTION",
+      "usageProfile": "PHYSICAL_PENDING_SOURCE_CONFLICT",
+      "shading": "PHYSICAL_PENDING_SOURCE_CONFLICT",
+      "rawB8110OracleView": false,
+      "allowableBenchmarkHeightFactor": "NWG:(V/BGF)/3; residential:1",
+      "gainState": "ALLOWABLE/REAL IDENTIFIER CONFLICT",
+      "gainStateSourceResolved": false,
+      "gainInterpretationId": "AT25-H50-002"
+    },
+    {
+      "id": "REAL_SK",
+      "scenario": "RealSiteClimate",
+      "climate": "SK",
+      "transmission": "REAL",
+      "ventilation": "REAL",
+      "calculationProject": "PHYSICAL",
+      "usageProfile": "PHYSICAL",
+      "shading": "PHYSICAL",
+      "rawB8110OracleView": true,
+      "h5050HeightFactor": 1.0,
+      "gainState": "REAL",
+      "gainStateSourceResolved": true
+    },
+    {
+      "id": "REFVENT_SK",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "climate": "SK",
+      "transmission": "REAL",
+      "ventilation": "REFERENCE_EQ9",
+      "calculationProject": "NWG_RESIDENTIAL_ANALOGUE_IF_APPLICABLE",
+      "usageProfile": "same §7.2.7 analogue carried into site analogue state",
+      "shading": "same §7.2.7 analogue carried into site analogue state",
+      "rawB8110OracleView": false,
+      "h5050HeightFactor": "NWG:3/(V/BGF); residential:1",
+      "gainState": "REFERENCE/REAL IDENTIFIER CONFLICT",
+      "gainStateSourceResolved": false,
+      "gainInterpretationId": "AT25-H50-001"
+    },
+    {
+      "id": "ALLOWABLE_SK",
+      "scenario": "AllowableSiteClimate",
+      "climate": "SK",
+      "transmission": "ALLOWABLE_EQ10_FROM_RK",
+      "ventilation": "REFERENCE_EQ9",
+      "calculationProject": "PHYSICAL_PENDING_GAIN_STATE_RESOLUTION",
+      "usageProfile": "PHYSICAL_PENDING_SOURCE_CONFLICT",
+      "shading": "PHYSICAL_PENDING_SOURCE_CONFLICT",
+      "rawB8110OracleView": false,
+      "allowableBenchmarkHeightFactor": "NWG:(V/BGF)/3; residential:1",
+      "gainState": "ALLOWABLE/REAL IDENTIFIER CONFLICT",
+      "gainStateSourceResolved": false,
+      "gainInterpretationId": "AT25-H50-002"
+    }
+  ],
+  "boundaryRules": {
+    "H5050_7_1_Eq9": "BGF <= 1000 -> WG_3_9; BGF > 1000 -> WG_10_PLUS",
+    "H5050_7_2_7": "BGF < 1000 -> WG_3_9/Fs=0.50; BGF >= 1000 -> WG_10_PLUS/Fs=0.40",
+    "note": "The exact-1000 mismatch is preserved explicitly; no silent unification."
+  },
+  "normalization": {
+    "specificH5050Area": "conditioned BGF",
+    "B8110ReferenceFloorAreaBF": "not used as H5050 specific-energy denominator"
+  }
+}

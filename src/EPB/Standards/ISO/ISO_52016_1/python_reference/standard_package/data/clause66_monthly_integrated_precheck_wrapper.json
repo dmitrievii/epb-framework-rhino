@@ -1,0 +1,17 @@
+{
+  "audit_id": "ISO52016_PROC_66_MONTHLY_INTEGRATED_PRECHECK",
+  "standard_reference": "ISO 52016-1:2017 Clause 6.6.4 to 6.6.14, package-level integration wrapper",
+  "status": "implemented",
+  "scope": "one-month integrated precheck using explicit sub-results from implemented monthly helper modules",
+  "not_a_standard_equation": true,
+  "limitations": [
+    "No full annual monthly model loop.",
+    "No automatic external EPB module or national-choice resolution.",
+    "No long-unoccupied-period recalculation.",
+    "No Clause 7.2 validation case reproduction."
+  ],
+  "implemented_functions": [
+    "standard_core.monthly_wrapper.run_monthly_integrated_precheck_6_6",
+    "standard_core.monthly_wrapper.summarize_monthly_wrapper_6_6_integrated_precheck"
+  ]
+}

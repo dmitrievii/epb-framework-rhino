@@ -1,0 +1,7 @@
+scope,source,source_nature,requirement,status
+Pumps,EN 15316-3 + H5056/H5058,source-national numerical energy,one physical PumpId per equipment and 8760/8784 hourly receipts,NOT AUTOMATICALLY AVAILABLE
+Other electric devices,H5056/H5057/H5058/H5050,native categorical electrical components,source-verified PhysicalDeviceId independent of category,NOT AUTOMATICALLY AVAILABLE
+Month totals,H5050NativeAuxiliaryProvenance.Validate,native audited monthly parent,reconciled 12-month sum exact,IMPLEMENTED
+Both climates,Stage72R5CompleteElectricalDeviceOwnership,provenance physical topology,SITE and REFERENCE same identities different energy allowed,IMPLEMENTED CONDITIONAL
+Double posting,Stage72R4PumpOwnershipClosure,native H5050 nonposting audit,no extra kWh created,IMPLEMENTED CONDITIONAL
+Native Windows Rhino8,Grasshopper real runtime,external integration,actual GUI/H5050 acceptance,NOT TESTED

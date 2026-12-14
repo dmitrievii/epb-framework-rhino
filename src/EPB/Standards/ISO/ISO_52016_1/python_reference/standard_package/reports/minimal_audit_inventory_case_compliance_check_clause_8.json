@@ -1,0 +1,156 @@
+{
+  "audit_id": "ISO52016_PROC_8_COMPLIANCE_CHECK_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "8",
+  "purpose": "check applicability, correct application, assumptions, input-data correctness, and delegated EPB checks",
+  "metadata": {
+    "audit_id": "ISO52016_DATA_8_COMPLIANCE_CHECK",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "8",
+    "title": "Compliance check",
+    "normative_status": "normative procedure scaffold",
+    "source_reference": "Clause 8",
+    "copyright_note": "Concise paraphrase/metadata only; no large copyrighted text reproduced.",
+    "compliance_check_requirements": {
+      "calculation_procedure_applicability": {
+        "short_description": "Check whether the selected calculation procedure is applicable to the assessed object and case.",
+        "package_route": "calculation_procedure_checks[].applicable"
+      },
+      "calculation_procedure_correct_application": {
+        "short_description": "Check whether the calculation procedure has been applied correctly.",
+        "package_route": "calculation_procedure_checks[].applied_correctly"
+      },
+      "assumptions_correctness": {
+        "short_description": "Check whether calculation assumptions, especially method choices and input-data assumptions, are correct and documented.",
+        "package_route": "calculation_procedure_checks[].assumptions_checked"
+      },
+      "input_data_correctness": {
+        "short_description": "Check whether input data are correct and traceable to their source.",
+        "package_route": "input_source_checks[]"
+      },
+      "delegated_epb_standard_checks": {
+        "short_description": "Where input comes from other EPB standards, report/check status should be obtained from those standards rather than invented in this package.",
+        "package_route": "delegated_epb_checks[]"
+      }
+    },
+    "allowed_input_source_types": [
+      "local_input",
+      "epb_standard",
+      "national_regional_datasheet",
+      "annex_a_b_choice",
+      "external_reference",
+      "calculation_output"
+    ],
+    "allowed_check_statuses": [
+      "checked",
+      "not_checked",
+      "not_applicable",
+      "external_reference_required"
+    ],
+    "known_limitations": [
+      "Clause 8 does not provide a numerical equation to implement.",
+      "The package records compliance-check evidence and blockers but does not certify legal or regulatory compliance.",
+      "Most input-data correctness checks may depend on other EPB standards or national/regional data sheets."
+    ]
+  },
+  "input_source_checks": [
+    {
+      "audit_id": "ISO52016_PROC_8_INPUT_SOURCE_CHECK_ROW",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "8",
+      "input_source_id": "explicit_geometry_and_zone_metadata",
+      "source_type": "local_input",
+      "source_reference": "examples/minimal_case_example.json / thermal_zones and elementary_spaces",
+      "check_status": "checked",
+      "checked_by": "tests/test_schemas.py",
+      "evidence_reference": "schema and geometry aggregation tests",
+      "blocker": null,
+      "comments": "Geometry input is locally supplied for the package smoke case."
+    },
+    {
+      "audit_id": "ISO52016_PROC_8_INPUT_SOURCE_CHECK_ROW",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "8",
+      "input_source_id": "hourly_climate_and_solar_preprocessing",
+      "source_type": "epb_standard",
+      "source_reference": "EPB M1-13 / ISO 15927 route, not implemented in this package",
+      "check_status": "external_reference_required",
+      "checked_by": "not_applicable_in_v0_42",
+      "evidence_reference": "external climate/solar preprocessing package required",
+      "blocker": "input_source_requires_external_reference_check",
+      "comments": "Clause 8 check is recorded but not completed by this package."
+    }
+  ],
+  "calculation_procedure_checks": [
+    {
+      "audit_id": "ISO52016_PROC_8_CALCULATION_PROCEDURE_CHECK_ROW",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "8",
+      "procedure_id": "clause_7_1_quality_control_report_scaffold",
+      "standard_reference": "7.1",
+      "applicable": true,
+      "applied_correctly": true,
+      "assumptions_checked": true,
+      "evidence_reference": "tests/test_quality_control_report.py",
+      "blockers": [],
+      "check_status": "checked",
+      "comments": "Reporting scaffold only; not a thermal model."
+    },
+    {
+      "audit_id": "ISO52016_PROC_8_CALCULATION_PROCEDURE_CHECK_ROW",
+      "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+      "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+      "clause": "8",
+      "procedure_id": "clause_7_2_verification_case_scaffold",
+      "standard_reference": "7.2",
+      "applicable": true,
+      "applied_correctly": false,
+      "assumptions_checked": false,
+      "evidence_reference": "tests/test_hourly_verification_cases.py",
+      "blockers": [
+        "procedure_not_applied_correctly",
+        "procedure_assumptions_not_checked"
+      ],
+      "check_status": "requires_attention",
+      "comments": "Full verification is blocked because the full hourly solver is not implemented."
+    }
+  ],
+  "delegated_epb_checks": [
+    {
+      "module": "M1-13",
+      "source_reference": "hourly climatic and solar data route",
+      "check_status": "external_reference_required",
+      "comments": "Input correctness must be checked in the relevant climate-data standard/package."
+    },
+    {
+      "module": "M1-6",
+      "source_reference": "conditions of use and schedules route",
+      "check_status": "external_reference_required",
+      "comments": "Schedule/use assumptions must be checked outside this package unless supplied explicitly."
+    }
+  ],
+  "readiness": {
+    "audit_id": "ISO52016_PROC_8_COMPLIANCE_READINESS",
+    "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+    "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+    "clause": "8",
+    "ready_from_supplied_evidence": false,
+    "status": "requires_attention",
+    "blockers": [
+      "delegated_epb_standard_check_incomplete",
+      "input_source_requires_external_reference_check",
+      "procedure_assumptions_not_checked",
+      "procedure_not_applied_correctly"
+    ],
+    "input_source_row_count": 2,
+    "procedure_row_count": 2,
+    "delegated_epb_check_count": 2
+  },
+  "compliance_check_status": "requires_attention",
+  "certification_statement": "This is a technical audit/compliance-check scaffold only; it is not legal certification."
+}

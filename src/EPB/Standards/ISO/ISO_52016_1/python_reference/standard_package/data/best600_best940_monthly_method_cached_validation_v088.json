@@ -1,0 +1,703 @@
+{
+  "package_version": "v0.88_best600_best940_monthly_method_cached_xlsm_validation",
+  "source_policy": {
+    "validation_source_type": "cached_macro_enabled_workbook_values",
+    "excel_vba_executed": false,
+    "code_txt_used": false,
+    "claim_type": "monthly_method_cached_workbook_equivalence_for_selected_cases"
+  },
+  "cases": [
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "workbook_version": "v3.00",
+      "source_hash_sha256": "0d8eab29d5ce1830b8d67c009349a808b6022dd2ce7bb3ae58077900ab6cb4cd",
+      "validation_scope": "cached_xlsm_monthly_calculation_method_main_energy_need_equations",
+      "sheets": {
+        "heating_detail": "Calc_H_m",
+        "cooling_detail": "Calc_C_m",
+        "summary": "Output_m"
+      },
+      "annual_cached": {
+        "heating_calc_h_m_kwh": 3017.2915082546715,
+        "cooling_calc_c_m_kwh": 6338.9518203293865,
+        "heating_output_m_kwh": 3017.2915082546715,
+        "cooling_output_m_kwh": 6338.9518203293865,
+        "humidification_calc_h_m_kwh": 7.449975388798398,
+        "dehumidification_calc_c_m_kwh": 1267.7903640658772
+      },
+      "monthly_cached": [
+        {
+          "month_index": 1,
+          "month_label": "Jan.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 14,
+            "calc_c_m_row": 14,
+            "output_m_row": 9
+          },
+          "heating": {
+            "q_h_gn_kwh": 1522.2455816087072,
+            "q_h_ht_kwh": 1642.2206195483723,
+            "gamma_h": 0.926943410336268,
+            "eta_h_gn": 0.6530854461884742,
+            "q_h_nd_calc_h_m_kwh": 648.0641846750163,
+            "q_h_nd_output_m_kwh": 648.0641846750163
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1522.2455816087072,
+            "q_c_ht_kwh": 2172.333674000105,
+            "gamma_c": 0.7007420636285886,
+            "eta_c_ht": 0.514963968647824,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 403.5720116183047,
+            "q_c_nd_output_m_kwh": 403.5720116183047
+          }
+        },
+        {
+          "month_index": 2,
+          "month_label": "Feb.",
+          "hours": 672.0,
+          "source_cells": {
+            "calc_h_m_row": 15,
+            "calc_c_m_row": 15,
+            "output_m_row": 10
+          },
+          "heating": {
+            "q_h_gn_kwh": 1287.745583957077,
+            "q_h_ht_kwh": 1408.942374887757,
+            "gamma_h": 0.9139803067245138,
+            "eta_h_gn": 0.6574195337535126,
+            "q_h_nd_calc_h_m_kwh": 562.3532734895507,
+            "q_h_nd_output_m_kwh": 562.3532734895507
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1287.745583957077,
+            "q_c_ht_kwh": 1887.7541660054512,
+            "gamma_c": 0.6821574583951195,
+            "eta_c_ht": 0.5062871890979278,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 331.99983354227425,
+            "q_c_nd_output_m_kwh": 331.99983354227425
+          }
+        },
+        {
+          "month_index": 3,
+          "month_label": "March",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 16,
+            "calc_c_m_row": 16,
+            "output_m_row": 11
+          },
+          "heating": {
+            "q_h_gn_kwh": 1500.3767888203854,
+            "q_h_ht_kwh": 1244.6358287095725,
+            "gamma_h": 1.2054745285421864,
+            "eta_h_gn": 0.5696456232337953,
+            "q_h_nd_calc_h_m_kwh": 389.9527577564636,
+            "q_h_nd_output_m_kwh": 389.9527577564636
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1500.3767888203854,
+            "q_c_ht_kwh": 1774.748883161305,
+            "gamma_c": 0.8454023006048106,
+            "eta_c_ht": 0.5757674673759111,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 478.534119134374,
+            "q_c_nd_output_m_kwh": 478.534119134374
+          }
+        },
+        {
+          "month_index": 4,
+          "month_label": "April",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 17,
+            "calc_c_m_row": 17,
+            "output_m_row": 12
+          },
+          "heating": {
+            "q_h_gn_kwh": 1190.728287199363,
+            "q_h_ht_kwh": 783.2298233659272,
+            "gamma_h": 1.5202795548338706,
+            "eta_h_gn": 0.4945761635518326,
+            "q_h_nd_calc_h_m_kwh": 194.32399525022163,
+            "q_h_nd_output_m_kwh": 194.32399525022163
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1190.728287199363,
+            "q_c_ht_kwh": 1296.242456706314,
+            "gamma_c": 0.9185999741321101,
+            "eta_c_ht": 0.6024822994696771,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 409.7651512127195,
+            "q_c_nd_output_m_kwh": 409.7651512127195
+          }
+        },
+        {
+          "month_index": 5,
+          "month_label": "May",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 18,
+            "calc_c_m_row": 18,
+            "output_m_row": 13
+          },
+          "heating": {
+            "q_h_gn_kwh": 1067.3885151504116,
+            "q_h_ht_kwh": 451.41040205117906,
+            "gamma_h": 2.3645634001792355,
+            "eta_h_gn": 0.3601857572745269,
+            "q_h_nd_calc_h_m_kwh": 66.95226141559522,
+            "q_h_nd_output_m_kwh": 66.95226141559522
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1067.3885151504116,
+            "q_c_ht_kwh": 981.5234565029117,
+            "gamma_c": 1.0874814127758394,
+            "eta_c_ht": 0.6555501942207844,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 423.95062260767224,
+            "q_c_nd_output_m_kwh": 423.95062260767224
+          }
+        },
+        {
+          "month_index": 6,
+          "month_label": "June",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 19,
+            "calc_c_m_row": 19,
+            "output_m_row": 14
+          },
+          "heating": {
+            "q_h_gn_kwh": 943.5842555738872,
+            "q_h_ht_kwh": 134.6556374297616,
+            "gamma_h": 7.007387685985853,
+            "eta_h_gn": 0.1382028082816513,
+            "q_h_nd_calc_h_m_kwh": 4.249643459099019,
+            "q_h_nd_output_m_kwh": 4.249643459099019
+          },
+          "cooling": {
+            "q_c_gn_kwh": 943.5842555738872,
+            "q_c_ht_kwh": 647.6682707701482,
+            "gamma_c": 1.4568943673153274,
+            "eta_c_ht": 0.7405142028538163,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 463.97670233082124,
+            "q_c_nd_output_m_kwh": 463.97670233082124
+          }
+        },
+        {
+          "month_index": 7,
+          "month_label": "July",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 20,
+            "calc_c_m_row": 20,
+            "output_m_row": 15
+          },
+          "heating": {
+            "q_h_gn_kwh": 1029.2150854693837,
+            "q_h_ht_kwh": -203.67823002264223,
+            "gamma_h": -5.053142328244748,
+            "eta_h_gn": -0.19789666212456725,
+            "q_h_nd_calc_h_m_kwh": 0.0,
+            "q_h_nd_output_m_kwh": 0.0
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1029.2150854693837,
+            "q_c_ht_kwh": 326.4348244290905,
+            "gamma_c": 3.152896101907638,
+            "eta_c_ht": 0.8983194210267236,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 735.9723429852829,
+            "q_c_nd_output_m_kwh": 735.9723429852829
+          }
+        },
+        {
+          "month_index": 8,
+          "month_label": "Aug.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 21,
+            "calc_c_m_row": 21,
+            "output_m_row": 16
+          },
+          "heating": {
+            "q_h_gn_kwh": 1156.1112663782928,
+            "q_h_ht_kwh": -88.18931458851512,
+            "gamma_h": -13.109425691452795,
+            "eta_h_gn": -0.07628099228267408,
+            "q_h_nd_calc_h_m_kwh": 0.0,
+            "q_h_nd_output_m_kwh": 0.0
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1156.1112663782928,
+            "q_c_ht_kwh": 441.92373986321763,
+            "gamma_c": 2.616087713993658,
+            "eta_c_ht": 0.8696636433991,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 771.7862566642909,
+            "q_c_nd_output_m_kwh": 771.7862566642909
+          }
+        },
+        {
+          "month_index": 9,
+          "month_label": "Sept.",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 22,
+            "calc_c_m_row": 22,
+            "output_m_row": 17
+          },
+          "heating": {
+            "q_h_gn_kwh": 1390.4118390527701,
+            "q_h_ht_kwh": 231.1610496658788,
+            "gamma_h": 6.0149053703574955,
+            "eta_h_gn": 0.15962181994093902,
+            "q_h_nd_calc_h_m_kwh": 9.220981448847652,
+            "q_h_nd_output_m_kwh": 9.220981448847652
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1390.4118390527701,
+            "q_c_ht_kwh": 744.1736830062653,
+            "gamma_c": 1.868396949265759,
+            "eta_c_ht": 0.8027473655665324,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 793.0283754955469,
+            "q_c_nd_output_m_kwh": 793.0283754955469
+          }
+        },
+        {
+          "month_index": 10,
+          "month_label": "Oct.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 23,
+            "calc_c_m_row": 23,
+            "output_m_row": 18
+          },
+          "heating": {
+            "q_h_gn_kwh": 1603.0245668739158,
+            "q_h_ht_kwh": 796.2688944633286,
+            "gamma_h": 2.013169895270525,
+            "eta_h_gn": 0.4069843506539753,
+            "q_h_nd_calc_h_m_kwh": 143.86298203177796,
+            "q_h_nd_output_m_kwh": 143.86298203177796
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1603.0245668739158,
+            "q_c_ht_kwh": 1326.3819489150612,
+            "gamma_c": 1.2085693477547244,
+            "eta_c_ht": 0.6874533841196541,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 691.1988074570348,
+            "q_c_nd_output_m_kwh": 691.1988074570348
+          }
+        },
+        {
+          "month_index": 11,
+          "month_label": "Nov.",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 24,
+            "calc_c_m_row": 24,
+            "output_m_row": 19
+          },
+          "heating": {
+            "q_h_gn_kwh": 1405.3982592661264,
+            "q_h_ht_kwh": 1209.8547936277446,
+            "gamma_h": 1.1616255658681531,
+            "eta_h_gn": 0.5816190021739638,
+            "q_h_nd_calc_h_m_kwh": 392.44846041635446,
+            "q_h_nd_output_m_kwh": 392.44846041635446
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1405.3982592661264,
+            "q_c_ht_kwh": 1722.8674269681312,
+            "gamma_c": 0.8157320971232935,
+            "eta_c_ht": 0.5642076440824852,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 433.34328722998384,
+            "q_c_nd_output_m_kwh": 433.34328722998384
+          }
+        },
+        {
+          "month_index": 12,
+          "month_label": "Dec.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 25,
+            "calc_c_m_row": 25,
+            "output_m_row": 20
+          },
+          "heating": {
+            "q_h_gn_kwh": 1492.6524861268724,
+            "q_h_ht_kwh": 1568.556484082412,
+            "gamma_h": 0.9516090120274231,
+            "eta_h_gn": 0.6449548871677826,
+            "q_h_nd_calc_h_m_kwh": 605.8629683117448,
+            "q_h_nd_output_m_kwh": 605.8629683117448
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1492.6524861268724,
+            "q_c_ht_kwh": 2098.6695385341445,
+            "gamma_c": 0.7112375048667471,
+            "eta_c_ht": 0.5197712913094938,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 401.8243100510806,
+            "q_c_nd_output_m_kwh": 401.8243100510806
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "workbook_version": "v2.93",
+      "source_hash_sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+      "validation_scope": "cached_xlsm_monthly_calculation_method_main_energy_need_equations",
+      "sheets": {
+        "heating_detail": "Calc_H_m",
+        "cooling_detail": "Calc_C_m",
+        "summary": "Output_m"
+      },
+      "annual_cached": {
+        "heating_calc_h_m_kwh": 1854.5090510419461,
+        "cooling_calc_c_m_kwh": 4467.274486295855,
+        "heating_output_m_kwh": 1854.5090510419461,
+        "cooling_output_m_kwh": 4467.274486295855,
+        "humidification_calc_h_m_kwh": 7.449975388798398,
+        "dehumidification_calc_c_m_kwh": 893.4548972591713
+      },
+      "monthly_cached": [
+        {
+          "month_index": 1,
+          "month_label": "Jan.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 14,
+            "calc_c_m_row": 14,
+            "output_m_row": 9
+          },
+          "heating": {
+            "q_h_gn_kwh": 1521.0837569191797,
+            "q_h_ht_kwh": 1659.6521484747525,
+            "gamma_h": 0.9165075695633453,
+            "eta_h_gn": 0.7962863741126315,
+            "q_h_nd_calc_h_m_kwh": 448.43387895595947,
+            "q_h_nd_output_m_kwh": 448.43387895595947
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1521.0837569191797,
+            "q_c_ht_kwh": 2202.3884065826655,
+            "gamma_c": 0.6906519087972173,
+            "eta_c_ht": 0.6092950822621062,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 179.17933155728565,
+            "q_c_nd_output_m_kwh": 179.17933155728565
+          }
+        },
+        {
+          "month_index": 2,
+          "month_label": "Feb.",
+          "hours": 672.0,
+          "source_cells": {
+            "calc_h_m_row": 15,
+            "calc_c_m_row": 15,
+            "output_m_row": 10
+          },
+          "heating": {
+            "q_h_gn_kwh": 1286.6823860388727,
+            "q_h_ht_kwh": 1423.2276163601625,
+            "gamma_h": 0.9040594570034427,
+            "eta_h_gn": 0.8011101741516339,
+            "q_h_nd_calc_h_m_kwh": 392.4532660027214,
+            "q_h_nd_output_m_kwh": 392.4532660027214
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1286.6823860388727,
+            "q_c_ht_kwh": 1913.87637404931,
+            "gamma_c": 0.6722912741310229,
+            "eta_c_ht": 0.5975315180474872,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 143.08093089796807,
+            "q_c_nd_output_m_kwh": 143.08093089796807
+          }
+        },
+        {
+          "month_index": 3,
+          "month_label": "March",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 16,
+            "calc_c_m_row": 16,
+            "output_m_row": 11
+          },
+          "heating": {
+            "q_h_gn_kwh": 1499.1443080313718,
+            "q_h_ht_kwh": 1261.8580185582477,
+            "gamma_h": 1.1880451572073367,
+            "eta_h_gn": 0.6946363200672298,
+            "q_h_nd_calc_h_m_kwh": 220.49793317760214,
+            "q_h_nd_output_m_kwh": 220.49793317760214
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1499.1443080313718,
+            "q_c_ht_kwh": 1799.313032530746,
+            "gamma_c": 0.8331759293283254,
+            "eta_c_ht": 0.6903316089869738,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 257.0216472131908,
+            "q_c_nd_output_m_kwh": 257.0216472131908
+          }
+        },
+        {
+          "month_index": 4,
+          "month_label": "April",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 17,
+            "calc_c_m_row": 17,
+            "output_m_row": 12
+          },
+          "heating": {
+            "q_h_gn_kwh": 1189.5307469404488,
+            "q_h_ht_kwh": 794.0731865011161,
+            "gamma_h": 1.4980114769796182,
+            "eta_h_gn": 0.5944466741873943,
+            "q_h_nd_calc_h_m_kwh": 86.96059013871934,
+            "q_h_nd_output_m_kwh": 86.96059013871934
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1189.5307469404488,
+            "q_c_ht_kwh": 1314.1886598498131,
+            "gamma_c": 0.9051445833327991,
+            "eta_c_ht": 0.7247365713350007,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 237.0901635135558,
+            "q_c_nd_output_m_kwh": 237.0901635135558
+          }
+        },
+        {
+          "month_index": 5,
+          "month_label": "May",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 18,
+            "calc_c_m_row": 18,
+            "output_m_row": 13
+          },
+          "heating": {
+            "q_h_gn_kwh": 1066.1334879078067,
+            "q_h_ht_kwh": 457.6649835282343,
+            "gamma_h": 2.329506355694426,
+            "eta_h_gn": 0.41299696848456446,
+            "q_h_nd_calc_h_m_kwh": 17.35508502243505,
+            "q_h_nd_output_m_kwh": 17.35508502243505
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1066.1334879078067,
+            "q_c_ht_kwh": 995.114081925657,
+            "gamma_c": 1.0713681046948096,
+            "eta_c_ht": 0.7897491405468253,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 280.2429969609759,
+            "q_c_nd_output_m_kwh": 280.2429969609759
+          }
+        },
+        {
+          "month_index": 6,
+          "month_label": "June",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 19,
+            "calc_c_m_row": 19,
+            "output_m_row": 14
+          },
+          "heating": {
+            "q_h_gn_kwh": 942.3666079583819,
+            "q_h_ht_kwh": 136.5280447453031,
+            "gamma_h": 6.902366541001838,
+            "eta_h_gn": 0.1446406031667471,
+            "q_h_nd_calc_h_m_kwh": 0.22357016600125235,
+            "q_h_nd_output_m_kwh": 0.22357016600125235
+          },
+          "cooling": {
+            "q_c_gn_kwh": 942.3666079583819,
+            "q_c_ht_kwh": 656.6363947310324,
+            "gamma_c": 1.4351422119153001,
+            "eta_c_ht": 0.8799744568057246,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 364.5433531860723,
+            "q_c_nd_output_m_kwh": 364.5433531860723
+          }
+        },
+        {
+          "month_index": 7,
+          "month_label": "July",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 20,
+            "calc_c_m_row": 20,
+            "output_m_row": 15
+          },
+          "heating": {
+            "q_h_gn_kwh": 1027.9566853988993,
+            "q_h_ht_kwh": -206.48417673951542,
+            "gamma_h": -4.978379949644715,
+            "eta_h_gn": -0.2008685576663078,
+            "q_h_nd_calc_h_m_kwh": 0.0,
+            "q_h_nd_output_m_kwh": 0.0
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1027.9566853988993,
+            "q_c_ht_kwh": 330.9580879388497,
+            "gamma_c": 3.1060026113905765,
+            "eta_c_ht": 0.9826076383145227,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 702.754740228216,
+            "q_c_nd_output_m_kwh": 702.754740228216
+          }
+        },
+        {
+          "month_index": 8,
+          "month_label": "Aug.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 21,
+            "calc_c_m_row": 21,
+            "output_m_row": 16
+          },
+          "heating": {
+            "q_h_gn_kwh": 1154.8744292865135,
+            "q_h_ht_kwh": -89.40185400240878,
+            "gamma_h": -12.91779060035374,
+            "eta_h_gn": -0.0774126188399908,
+            "q_h_nd_calc_h_m_kwh": 0.0,
+            "q_h_nd_output_m_kwh": 0.0
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1154.8744292865135,
+            "q_c_ht_kwh": 448.038965442632,
+            "gamma_c": 2.5776205159869883,
+            "eta_c_ht": 0.9709886439302137,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 719.8336818034765,
+            "q_c_nd_output_m_kwh": 719.8336818034765
+          }
+        },
+        {
+          "month_index": 9,
+          "month_label": "Sept.",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 22,
+            "calc_c_m_row": 22,
+            "output_m_row": 17
+          },
+          "heating": {
+            "q_h_gn_kwh": 1389.2183583920582,
+            "q_h_ht_kwh": 234.3610824658943,
+            "gamma_h": 5.927683657094501,
+            "eta_h_gn": 0.16826009438194928,
+            "q_h_nd_calc_h_m_kwh": 0.611070365709935,
+            "q_h_nd_output_m_kwh": 0.611070365709935
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1389.2183583920582,
+            "q_c_ht_kwh": 754.4656113701358,
+            "gamma_c": 1.8413276065282675,
+            "eta_c_ht": 0.9316269898445043,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 686.337831930105,
+            "q_c_nd_output_m_kwh": 686.337831930105
+          }
+        },
+        {
+          "month_index": 10,
+          "month_label": "Oct.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 23,
+            "calc_c_m_row": 23,
+            "output_m_row": 18
+          },
+          "heating": {
+            "q_h_gn_kwh": 1601.81289773451,
+            "q_h_ht_kwh": 807.2799141163281,
+            "gamma_h": 1.9842100239641174,
+            "eta_h_gn": 0.47524982265187893,
+            "q_h_nd_calc_h_m_kwh": 46.01861854650997,
+            "q_h_nd_output_m_kwh": 46.01861854650997
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1601.81289773451,
+            "q_c_ht_kwh": 1344.7236188295558,
+            "gamma_c": 1.1911837312181102,
+            "eta_c_ht": 0.8261124968447053,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 490.9199114171779,
+            "q_c_nd_output_m_kwh": 490.9199114171779
+          }
+        },
+        {
+          "month_index": 11,
+          "month_label": "Nov.",
+          "hours": 720.0,
+          "source_cells": {
+            "calc_h_m_row": 24,
+            "calc_c_m_row": 24,
+            "output_m_row": 19
+          },
+          "heating": {
+            "q_h_gn_kwh": 1404.2720522658083,
+            "q_h_ht_kwh": 1226.5845025299473,
+            "gamma_h": 1.1448636839690731,
+            "eta_h_gn": 0.7101024507330873,
+            "q_h_nd_calc_h_m_kwh": 229.40747672001476,
+            "q_h_nd_output_m_kwh": 229.40747672001476
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1404.2720522658083,
+            "q_c_ht_kwh": 1746.6947561842617,
+            "gamma_c": 0.8039596199014806,
+            "eta_c_ht": 0.6751605848019685,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 224.9725992099104,
+            "q_c_nd_output_m_kwh": 224.9725992099104
+          }
+        },
+        {
+          "month_index": 12,
+          "month_label": "Dec.",
+          "hours": 744.0,
+          "source_cells": {
+            "calc_h_m_row": 25,
+            "calc_c_m_row": 25,
+            "output_m_row": 20
+          },
+          "heating": {
+            "q_h_gn_kwh": 1491.4993661603553,
+            "q_h_ht_kwh": 1586.6219658711764,
+            "gamma_h": 0.9400470926553752,
+            "eta_h_gn": 0.7871772731270982,
+            "q_h_nd_calc_h_m_kwh": 412.5475619462725,
+            "q_h_nd_output_m_kwh": 412.5475619462725
+          },
+          "cooling": {
+            "q_c_gn_kwh": 1491.4993661603553,
+            "q_c_ht_kwh": 2127.6990470856754,
+            "gamma_c": 0.700991697206084,
+            "eta_c_ht": 0.6157835477611494,
+            "a_c_red": 1.0,
+            "q_c_nd_calc_c_m_kwh": 181.29729837792115,
+            "q_c_nd_output_m_kwh": 181.29729837792115
+          }
+        }
+      ]
+    }
+  ]
+}

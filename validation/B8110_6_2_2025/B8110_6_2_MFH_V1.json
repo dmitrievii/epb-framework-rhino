@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0.0",
+  "standard": "ÖNORM B 8110-6-2:2025-10",
+  "caseId": "B8110_6_2_MFH_V1",
+  "section": "5.2.2",
+  "buildingCategory": "MultiFamilyHouse",
+  "variant": "1",
+  "sourceTables": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "roundingContract": {
+    "monthlyDecimals": 2,
+    "annualSpecificDecimals": 2,
+    "annualIsRoundedAfterUnroundedMonthlySummation": true
+  },
+  "comparisonContract": {
+    "monthlyDisplayToleranceKWh": 0.0050001,
+    "annualSpecificDisplayTolerance": 0.0050001,
+    "comparisonMode": "DisplayedRoundingInterval"
+  },
+  "inputContract": {
+    "dimensionsMetres": {
+      "length": 91.39,
+      "width": 10.74,
+      "conditionedHeight": 9.35
+    },
+    "conditionedGrossFloorAreaSquareMetres": 2944.5858,
+    "conditionedGrossVolumeCubicMetres": 9177.29241,
+    "windowAreasSquareMetres": {
+      "South": 8.35,
+      "North": 8.35,
+      "East": 207.56,
+      "West": 138.62
+    },
+    "constructionMassClass": "Medium",
+    "siteClimate": {
+      "place": "Schladming",
+      "climateRegion": "ZA",
+      "elevationMetres": 750.0,
+      "normalOutdoorTemperatureCelsius": -13.4
+    },
+    "referenceClimate": {
+      "normalOutdoorTemperatureCelsius": -13.0
+    },
+    "generalVentilation": {
+      "declaredType": "WindowVentilation",
+      "nightVentilationAvailable": true
+    },
+    "uValuesWPerM2K": {
+      "TopFloorToClosedAttic": 1.39,
+      "ExternalWall": 1.39,
+      "Window": 2.9,
+      "BottomFloorToClosedGarage": 1.39
+    },
+    "windowGValue": 0.77,
+    "heatRecovery": "None"
+  },
+  "expected": {
+    "heatingCases": [
+      {
+        "caseNumber": 1,
+        "scenarioId": "Qh_real_RK",
+        "climateBasis": "Reference",
+        "referenceEquipment": false,
+        "includesRecoverableDhwLosses": false,
+        "monthlyHeatingDemandKWh": [
+          93105.66,
+          72182.15,
+          57265.01,
+          29963.57,
+          7602.62,
+          0,
+          0,
+          0,
+          5253.06,
+          33111.81,
+          61276.3,
+          84550.86
+        ],
+        "annualSpecificHeatingDemandKWhPerM2A": 150.89
+      },
+      {
+        "caseNumber": 2,
+        "scenarioId": "Qh_ref_RK",
+        "climateBasis": "Reference",
+        "referenceEquipment": true,
+        "includesRecoverableDhwLosses": false,
+        "monthlyHeatingDemandKWh": [
+          93105.66,
+          72182.15,
+          57265.01,
+          29963.57,
+          7602.62,
+          0,
+          0,
+          0,
+          5253.06,
+          33111.81,
+          61276.3,
+          84550.86
+        ],
+        "annualSpecificHeatingDemandKWhPerM2A": 150.89
+      },
+      {
+        "caseNumber": 3,
+        "scenarioId": "QRH_real_RK",
+        "climateBasis": "Reference",
+        "referenceEquipment": false,
+        "includesRecoverableDhwLosses": true,
+        "monthlyHeatingDemandKWh": [
+          92116.6,
+          71292.93,
+          56296.13,
+          29093.02,
+          7080.53,
+          0,
+          0,
+          0,
+          4799.05,
+          32178.93,
+          60325.94,
+          83562.4
+        ],
+        "annualSpecificHeatingDemandKWhPerM2A": 148.32
+      },
+      {
+        "caseNumber": 4,
+        "scenarioId": "QRH_real_SK",
+        "climateBasis": "Site",
+        "referenceEquipment": false,
+        "includesRecoverableDhwLosses": true,
+        "monthlyHeatingDemandKWh": [
+          112680.78,
+          89320.05,
+          75560.85,
+          49164.57,
+          27348.71,
+          9970.97,
+          3306.07,
+          5767.48,
+          19712.0,
+          48720.39,
+          79660.19,
+          107956.41
+        ],
+        "annualSpecificHeatingDemandKWhPerM2A": 213.67
+      }
+    ]
+  }
+}

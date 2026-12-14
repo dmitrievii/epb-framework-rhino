@@ -1,0 +1,51 @@
+using System.Reflection;
+using IVANCALC.Epb.Iso52016;
+using System.Text.Json;
+
+// Targeted direct kernel probes: exercise row pivoting, independent components,
+// exact zero RHS, singularity, nonfinite inputs, and cancellation without inventing
+// nonphysical material inputs in the production thermal network.
+internal static class FactorProbe
+{
+    internal static void Run()
+    {
+        var type=typeof(Iso52016UnifiedMultizoneMatrix).Assembly.GetType("IVANCALC.Epb.Iso52016.E4CThermalMatrix",true)!;
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+        Func<double[],double[]> Factor(double[,] a,bool sparse,CancellationToken token=default,bool[]? interior=null)
+        {
+            var m=Activator.CreateInstance(type,flags,null,new object[]{a.GetLength(0),sparse},null)!;
+            var item=type.GetProperty("Item",flags)!;
+            for(int i=0;i<a.GetLength(0);i++)for(int j=0;j<a.GetLength(1);j++)item.SetValue(m,a[i,j],new object[]{i,j});
+            if(interior is not null)return (Func<double[],double[]>)type.GetMethod("Factor",flags,null,new[]{typeof(CancellationToken),typeof(bool[])},null)!.Invoke(m,new object[]{token,interior})!;
+            return (Func<double[],double[]>)type.GetMethod("Factor",flags,null,new[]{typeof(CancellationToken)},null)!.Invoke(m,new object[]{token})!;
+        }
+        int compared=0;var cases=new List<string>();
+        void Parity(string name,double[,] a,double[][] rhs)
+        {
+            var dense=Factor(a,false);var sparse=Factor(a,true);
+            foreach(var b in rhs){var x=dense(b);var y=sparse(b);for(int i=0;i<x.Length;i++)if(BitConverter.DoubleToInt64Bits(x[i])!=BitConverter.DoubleToInt64Bits(y[i])&&!(x[i]==0&&y[i]==0))throw new Exception(name+" mismatch at "+i);compared++;}
+            cases.Add(name);
+        }
+        void Fails<T>(string name,Action call) where T:Exception
+        {
+            try{call();}catch(TargetInvocationException ex) when(ex.InnerException is T){cases.Add(name);return;}catch(T){cases.Add(name);return;}throw new Exception(name+" did not reject");
+        }
+        Parity("pivot swap and fill",new double[,]{{1,4,0},{4,2,1},{0,1,3}},[[1,2,3],[0,0,0],[2,-3,4]]);
+        Parity("interleaved independent blocks",new double[,]{{4,0,-1,0},{0,3,0,-1},{-1,0,3,0},{0,-1,0,2}},[[1,0,3,0],[0,2,0,-4],[2,3,4,5],[0,0,0,0]]);
+        Parity("pivot tie",new double[,]{{2,1,0},{-2,4,2},{2,0,4}},[[1,2,3],[3,-2,1]]);
+        Fails<InvalidOperationException>("singular",()=>Factor(new double[,]{{1,1},{1,1}},true));
+        Fails<InvalidOperationException>("nonfinite coefficient",()=>Factor(new double[,]{{double.NaN,0},{0,1}},true));
+        Fails<InvalidOperationException>("nonfinite RHS",()=>Factor(new double[,]{{2,1},{1,2}},true)([double.NaN,1]));
+        using var cts=new CancellationTokenSource();cts.Cancel();
+        Fails<OperationCanceledException>("cancelled factor",()=>Factor(new double[,]{{2,1},{1,2}},true,cts.Token));
+        var a=new double[,]{{4,-1,0,0},{-1,3,-1,0},{0,-1,3,-1},{0,0,-1,2}};
+        var x0=new double[]{1,-2,3,4};var rhs=new double[4];
+        for(int i=0;i<4;i++)for(int j=0;j<4;j++)rhs[i]+=a[i,j]*x0[j];
+        var x=Factor(a,true,interior:new[]{false,true,true,false})(rhs);
+        for(int i=0;i<4;i++)if(Math.Abs(x[i]-x0[i])>1e-12)throw new Exception("Schur reconstruction");
+        cases.Add("condensed known full-state solution");
+        Fails<NotSupportedException>("unsafe interior pivot",()=>Factor(new double[,]{{1,2},{2,5}},true,interior:new[]{true,false}));
+        Fails<OperationCanceledException>("cancelled ordering",()=>Factor(a,true,cts.Token,new[]{false,true,true,false}));
+        Console.WriteLine(JsonSerializer.Serialize(new{Status="PASS",ComparedRhs=compared,Cases=cases}));
+    }
+}

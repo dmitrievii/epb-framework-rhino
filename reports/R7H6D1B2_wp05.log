@@ -1,0 +1,92 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  IVANCALC.Eaw.Core -> /tmp/d1b2/src/IVANCALC.Eaw.Core/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /tmp/d1b2/src/EPB/Core/IVANCALC.Epb.Core/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Epb.Iso6946 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.En16798 -> /tmp/d1b2/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /tmp/d1b2/src/IVANCALC.Eaw.BuildingCreator.Core/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso13370 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso52022 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Epb.Iso14683 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.Iso52010 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso52017 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso10077 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso13786 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso13789 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Epb.Iso52016 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Eaw.Normative.At2025 -> /tmp/d1b2/src/IVANCALC.Eaw.Normative.At2025/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Epb.Iso7730 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso7730.dll
+  Ivancalc.Epb.En15193 -> /tmp/d1b2/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Epb.Iso52016Part3 -> /tmp/d1b2/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.BuildingIntegration -> /tmp/d1b2/src/IVANCALC.Eaw.BuildingIntegration/bin/linux/amd64/Release/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Epb.Validation.WP05R5.Tests -> /tmp/d1b2/tests/IVANCALC.Epb.Validation.WP05R5.Tests/bin/linux/amd64/Release/net8.0/IVANCALC.Epb.Validation.WP05R5.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:15.34
+PASS Full envelope 48 hours: 48
+PASS Wall capacity appears once: 4500000
+PASS Global first-law with windows, ground, solar, ventilation, HVAC: 1.1455267667770386E-07
+PASS One shared nodal wall state: 
+PASS Both room-facing surfaces exist: 
+PASS Window solar transmission routed into zone: 
+PASS Rated heater/cooler capacity limits honored: 
+PASS Finite coupled zone temperatures: 
+PASS Transparent window changes room temperature: 21.730351230985384
+PASS Three zones / two walls and envelope: 
+PASS Two physical wall masses only once: 
+PASS Three-zone global first-law with full envelope: 2.798624336719513E-07
+PASS Third zone solved monolithically: 
+PASS Heat transfers through physical shared wall: 22.271406224501757
+PASS Duplicate PairId rejected: WP05-R3-DUPLICATE-PAIR-ID
+PASS Unknown zone rejected: WP05-R3-INVALID-PAIR-ZONES: P12
+PASS Missing mirrored face rejected: WP05-R3-MISSING-MIRRORED-INTERZONE-FACE: P12
+PASS Too large matrix rejected: WP05-R3-HOLD: matrix 31 nodes exceeds qualified dense limit 10
+PASS Dynamic lighting controller requires transactional interface: WP05-R3-HOLD: stateful or detailed controllers have no unified-matrix preview/commit protocol
+PASS Unsynchronized time bases rejected: WP05-R3-HOUR-DURATION-MISMATCH
+PASS Negative irradiation rejected: WP05-R3-NEGATIVE-OR-NONFINITE-IRRADIANCE: hour=0,zone=Z1,element=EXT-Z1,orientation=SOUTH,value=-1
+PASS Unqualified dynamic transparent U rejected: WP05-R3-HOLD: dynamic window U-value requires rebuilding the monolithic matrix for each transparent state
+PASS Qualified scheduled transparent g-state reduces solar entering zone: 
+PASS Scheduled transparent state retains global first-law: 1.537846401333809E-07
+PASS One physical concrete/wool layer heat capacity in full envelope matrix: 
+PASS Layered 6 thermal cells and both surfaces retained in unified state: 
+PASS Physical layered wall + full envelope first-law: 1.9138678908348083E-07
+PASS R4 transactional core covers complete time axis: 48
+PASS R4 source preview exactly once per hour: 48
+PASS R4 source accepted commit exactly once per hour: 48
+PASS R4 no partial current-hour state leaked to another zone: 
+PASS R4 first-law includes actual physical source terms: 1.1408701539039612E-07
+PASS R4 physical ventilation and sensible injection change temperature: 
+PASS R4 physical zero ventilation replaces prior scheduled ventilation without double count: 
+PASS R4 incomplete physical zone coverage fails closed: WP05-R4-HOLD: incomplete or wrong-hour multizone source coverage
+PASS R4 invalid hour does not commit: 
+PASS R4 nonfinite physical receipt fails closed: WP05-R4-HOLD: invalid physical hour-source receipt
+PASS R4 failed third hour not committed: 2
+PASS R4 source cannot change accepted clock index: WP05-R4-HOLD: incomplete or wrong-hour multizone source coverage
+PASS R4 wrong-hour rejected before commit: 
+PASS R4 unknown zone source fails closed: WP05-R4-HOLD: incomplete or wrong-hour multizone source coverage
+PASS R5 every coupled hour has iteration evidence: 
+PASS R5 iterations are genuinely repeated, not one preview: 7,5,5,5,5
+PASS R5 one commit for each globally accepted hour: 48
+PASS R5 repeated trial previews of all zones: 325
+PASS R5 trial reads only previous accepted hour state: 
+PASS R5 first law maintained with nonlinear source: 1.4225952327251434E-07
+PASS R5 temperature-dependent source changes coupled thermal result: 
+PASS R5 nonconvergent source is rejected without accepting first hour: WP05-R5-COUPLED-HOUR-NONCONVERGENCE: hour=0; iterations=4; heatDeltaW=2000; ventDelta=0; airChange=9.037062886617722; fixedPoint=0; thermal/source state not committed
+PASS R5 failed nonlinear hour not committed: 0
+PASS R5 source ownership cannot change during Picard iteration: WP05-R5-HOLD: source owner changed inside one hour: Z1
+PASS R5 changed source identity never committed: 
+PASS R5 incomplete trial-zone coverage fails closed: WP05-R4-HOLD: incomplete or wrong-hour multizone source coverage
+PASS R5 incomplete trial never committed: 
+PASS R5 source-exact equipment power bounds delivered HVAC W: 
+PASS R5 energy conservation with plant cap and unmet thermostat demand: 
+PASS R5 actual-capacity source one accepted commit per hour: 
+PASS R5 unavailable plant never produces fictitious heating or cooling: 
+PASS R5 unmet operative temperature is explicitly recorded under zero available power: 
+PASS R5 invalid plant capacity refused before first hour commit: WP05-R5-HOLD: missing/invalid real plant capacity owner
+PASS R5 invalid plant capacity not committed: 
+PASS R5 invalid iteration policy rejected before any preview: WP05-R5-HOLD: invalid coupled-hour convergence settings
+PASS R5 invalid policy never committed: 
+WP05_R5_GATE checks=63 failures=0

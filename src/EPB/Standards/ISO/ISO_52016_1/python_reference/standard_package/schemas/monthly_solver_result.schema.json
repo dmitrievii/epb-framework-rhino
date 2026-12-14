@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/MonthlySolverResultContract.schema.json",
+  "title": "MonthlySolverResultContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "monthly_heating_need_kwh",
+    "monthly_cooling_need_kwh",
+    "annual_summary",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "monthly_heating_need_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "monthly_cooling_need_kwh": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "annual_summary": {
+      "type": "object",
+      "required": [
+        "annual_heating_need_kwh",
+        "annual_cooling_need_kwh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "annual_heating_need_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annual_cooling_need_kwh": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

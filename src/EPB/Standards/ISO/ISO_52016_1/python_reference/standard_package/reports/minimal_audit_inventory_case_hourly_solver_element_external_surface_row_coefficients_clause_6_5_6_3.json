@@ -1,0 +1,56 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_6_3_EQ41_MATRIX_ASSEMBLY_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.51_hourly_solver_element_external_surface_row_coefficients_clause_6_5_6_3",
+  "clause": "6.5.6.3.5",
+  "equation": "41",
+  "zone_id": "ztc_1",
+  "element_id": "wall_1",
+  "state_vector_length": 6,
+  "external_surface_indices": {
+    "element_id": "wall_1",
+    "external_surface_node_number": 1,
+    "next_construction_node_number": 2,
+    "external_surface_index": 0,
+    "next_construction_node_index": 1,
+    "selection_rule": "external surface node pli = 1 selected for Equation (41); adjacent node pli+1 mapped to node 2 unless explicitly supplied"
+  },
+  "matrix_row_spec": {
+    "row_id": "element_external_surface_wall_1_eq41",
+    "row_index": 0,
+    "equation_reference": "41",
+    "row_kind": "element_external_surface",
+    "coefficient_by_index": {
+      "0": 10.0,
+      "1": -1.0
+    },
+    "rhs_value": 140.0,
+    "notes": "Equation (41) external surface-node row coefficients derived per unit area from explicit external boundary, absorbed solar, sky-radiation, capacity, and adjacent-node conductance inputs, then mapped to the Equation (37) state-vector layout."
+  },
+  "inserted_row_count": 1,
+  "missing_row_indices": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "validation": {
+    "valid": true,
+    "matrix_size": 6,
+    "inserted_row_count": 1,
+    "missing_row_indices": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "complete_square_system_rows_inserted": false,
+    "blocker": "partial matrix assembly scaffold; missing rows prevent hourly solver use",
+    "errors": []
+  },
+  "residual_w_m2": 40.0,
+  "release_gate": "equation_41_external_surface_row_coefficients_only_no_equation_42_no_hourly_solution_no_clause_7_2_verification"
+}

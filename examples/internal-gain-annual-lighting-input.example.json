@@ -1,0 +1,12 @@
+{
+  "zoneAnnualLightingEnergyInputs": [
+    {
+      "zoneId": "Z1",
+      "annualLightingEnergyDemandKilowattHoursPerSquareMetre": 10.0,
+      "roomLoadFactor": 1.0,
+      "sourceId": "prepared-H5059-or-validation-fixture"
+    }
+  ],
+  "lightingRoomLoadFactorPolicy": "PrintedDenominator",
+  "includeRecoverableDomesticHotWaterLosses": true
+}

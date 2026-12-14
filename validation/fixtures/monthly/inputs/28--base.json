@@ -1,0 +1,414 @@
+{
+  "Case": "28",
+  "Variant": "base",
+  "Project": {
+    "Location": {
+      "Municipality": "Schladming",
+      "PostalCode": null,
+      "ElevationMetres": 750,
+      "ClimateRegion": "AlpineCentral",
+      "CadastralCommunityNumber": 67612,
+      "LatitudeDegrees": null,
+      "LongitudeDegrees": null
+    },
+    "RegulatoryContext": {
+      "CountryCode": "AT",
+      "BundeslandCode": "ST",
+      "NormativeProfileId": {
+        "Value": "AT-OIB6-2025-ONORM-2025-10"
+      },
+      "NormPackageEdition": "2025-10",
+      "AssessmentDate": "2026-07-28",
+      "AssessmentType": "NewBuilding",
+      "BuildingCategory": "MultiFamilyHouse"
+    },
+    "Building": {
+      "Name": "B8110_6_2_MFH_V2_3",
+      "ConditionedGrossFloorAreaSquareMetres": 2944.5858,
+      "ConditionedGrossVolumeCubicMetres": 9177.29241,
+      "ThermalEnvelopeAreaSquareMetres": 3872.8882,
+      "NumberOfConditionedStoreys": 3,
+      "Provenance": {
+        "EvidenceType": "DesignValue",
+        "SourceId": "B8110-6-2-validation-materialization",
+        "DocumentReferenceId": {
+          "Value": "DOC-B8110-6-2"
+        },
+        "ProductIdentifier": null,
+        "TestStandard": null,
+        "TestCondition": null,
+        "Note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+      },
+      "ReferenceFloorAreaBasis": "GrossFloorAreaFactor",
+      "ConditionedNetFloorAreaSquareMetres": null,
+      "NumberOfDwellingUnits": 10
+    },
+    "UseZones": [
+      {
+        "Id": {
+          "Value": "Z1"
+        },
+        "Name": "Validation zone",
+        "UsageProfileId": {
+          "Value": "WG_10_PLUS"
+        },
+        "ConditionedGrossFloorAreaSquareMetres": 2944.5858,
+        "ConditionedGrossVolumeCubicMetres": 9177.29241,
+        "ConstructionMassClass": "Medium",
+        "EffectiveHeatCapacityKiloJoulesPerKelvin": null,
+        "IsHeated": true,
+        "IsCooled": false,
+        "Provenance": {
+          "EvidenceType": "DesignValue",
+          "SourceId": "B8110-6-2-validation-materialization",
+          "DocumentReferenceId": {
+            "Value": "DOC-B8110-6-2"
+          },
+          "ProductIdentifier": null,
+          "TestStandard": null,
+          "TestCondition": null,
+          "Note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+        },
+        "ConditionedNetFloorAreaSquareMetres": null,
+        "ResidentialCoolingInternalGainsWattsPerSquareMetre": null,
+        "ProfileOverrides": null
+      }
+    ],
+    "VentilationDefinitions": [
+      {
+        "Id": {
+          "Value": "VENT-1"
+        },
+        "ZoneIds": [
+          {
+            "Value": "Z1"
+          }
+        ],
+        "Mode": "Mechanical",
+        "HygienicAirChangeRatePerHour": 0.38,
+        "MechanicalAirFlowCubicMetresPerHour": 2789.8968926400003,
+        "HeatRecoveryTemperatureEfficiency": 0.73,
+        "HeatRecoveryMoistureEfficiency": 0.65,
+        "HeatRecoveryDuctCorrectionFactor": 0.8,
+        "MechanicalVentilatedVolumeFraction": 1,
+        "GroundHeatExchangerEfficiencyHeating": 0,
+        "GroundHeatExchangerEfficiencyCooling": 0,
+        "NightVentilationAvailable": true,
+        "SummerBypassAvailable": true,
+        "EvidenceType": "DesignValue",
+        "Provenance": {
+          "EvidenceType": "DesignValue",
+          "SourceId": "B8110-6-2-validation-materialization",
+          "DocumentReferenceId": {
+            "Value": "DOC-B8110-6-2"
+          },
+          "ProductIdentifier": null,
+          "TestStandard": null,
+          "TestCondition": null,
+          "Note": "Prepared exclusively from registered validation inputs; no expected result values copied."
+        }
+      }
+    ],
+    "AirTightnessDefinitions": [
+      {
+        "Id": {
+          "Value": "AIR-1"
+        },
+        "ZoneIds": [
+          {
+            "Value": "Z1"
+          }
+        ],
+        "AirChangeRateAt50PascalPerHour": 0.6,
+        "ReferenceVolumeCubicMetres": 9177.29241,
+        "EvidenceType": "DesignValue",
+        "Provenance": {
+          "EvidenceType": "DesignValue",
+          "SourceId": "B8110-6-2-validation-materialization",
+          "DocumentReferenceId": {
+            "Value": "DOC-B8110-6-2"
+          },
+          "ProductIdentifier": null,
+          "TestStandard": null,
+          "TestCondition": null,
+          "Note": "AT25-B62-VAL-N50-001 VALIDATION-ONLY: B 8110-6-2 omits n50 for residential HR states; reconciled official-corpus execution uses n50=0.60 1/h, hence nInf=0.042 1/h via B 8110-6-1 Eq.(23). Not a generic production default."
+        }
+      }
+    ]
+  },
+  "ClimateBasis": "Reference",
+  "Policies": {
+    "ThermalBridgeMethod": "TemporaryPercentageDefault",
+    "NegativeLinearBridgePolicy": "PreserveSignedValues",
+    "HeatingTransmissionPolicy": "SignedEquationAllMonths",
+    "ReversedFlowGainPolicy": "PrintedSignedEquationTerm",
+    "LightingRoomLoadFactorPolicy": "PrintedDenominator",
+    "InternalGainBasis": "ScenarioAdjusted",
+    "CoolingBalancePolicy": "Iso52016Reconciled",
+    "ZeroGainRatioPolicy": "RejectUndefined",
+    "InternalGainTimeBasis": "CalendarMonthHours"
+  },
+  "SiteDesignTemperature": null,
+  "HeatingDhwDefinitions": [],
+  "RltDefinitions": [
+    {
+      "VentilationId": {
+        "Value": "VENT-1"
+      },
+      "SystemKind": "AirRenewal",
+      "Conditioning": "None",
+      "SourceId": "Fixture ordinary LE, comparison input",
+      "MaximumVolumeFlowCubicMetresPerHour": null,
+      "SupplySpecificFanPowerWattsPerCubicMetrePerSecond": null,
+      "ExtractSpecificFanPowerWattsPerCubicMetrePerSecond": null,
+      "SupplyPressureRisePascal": null,
+      "ExtractPressureRisePascal": null,
+      "SupplyFanEfficiency": null,
+      "ExtractFanEfficiency": null,
+      "ConstantPressureFractionSupply": null,
+      "ConstantPressureFractionExtract": null,
+      "HeatingSupplyTemperatureLimitCelsius": 35,
+      "CoolingSupplyTemperatureLimitCelsius": 17,
+      "SourceInputsClosed": true,
+      "SourceNote": "H5057 residential default SFP, heating-only LE comparison",
+      "Humidifier": null,
+      "HeatRecoveryKind": "None",
+      "HeatRecoveryFraction": null,
+      "MoistureRecoveryFraction": null,
+      "GroundHeatExchangerHeatingEfficiency": 0,
+      "GroundHeatExchangerCoolingEfficiency": 0,
+      "ProcessCharacteristicVariantNumber": null,
+      "SfpUsageClass": "CentralMultiFamily",
+      "UseNormativeDefaultSfp": true,
+      "DailyRltHoursOverride": 24,
+      "NightVentilationAirChangePerHourOverride": null,
+      "DailyNightVentilationHoursOverride": null,
+      "UseAnnualProcessCharacteristic": false,
+      "MonthlyProcessCharacteristics": null,
+      "ResidentialMechanicalNightVentilation": false,
+      "ResidentialAnnualFanBoundaryConfirmed": false,
+      "DiagnosticEquipmentIndependentHeatingDays": false,
+      "AirHeating": null,
+      "FrostProtection": null,
+      "MonthlyNightVentilationDays": null,
+      "HumidityRequirement": "None",
+      "HumidifierKind": "None"
+    }
+  ],
+  "CoolingDefinitions": [],
+  "LightingDefinitions": [],
+  "InstalledPhysicalSelection": {
+    "ZoneId": {
+      "Value": "Z1"
+    },
+    "SourceId": "H5050 source equipment",
+    "Equipment": {
+      "UsageProfileId": "WG_10_PLUS",
+      "GeneratorKind": "DistrictHeating",
+      "Carrier": "DistrictHeat",
+      "Services": "DomesticHotWater, SpaceHeating, CombinedGeneration",
+      "ThermalAndRenewableParameters": {
+        "HeatingFlowTemperatureCelsius": 70,
+        "HeatingReturnTemperatureCelsius": 55,
+        "DhwMeanTemperatureCelsius": 60,
+        "HeatingEmissionLossFraction": 0.03,
+        "HeatingDistributionLossFraction": 0.06,
+        "HeatingStorageLossFraction": 0,
+        "DhwEmissionLossFraction": 0,
+        "DhwDistributionLossFraction": 0.07,
+        "DhwStorageLossFraction": 0.06,
+        "GeneratorEfficiencyAtFullLoad": 0.995,
+        "GeneratorEfficiencyAtPartLoad": 0.995,
+        "StandbyLossFractionPerHour": 0.0007,
+        "HigherToLowerHeatingValueFactor": 1,
+        "AuxiliaryFractionHeating": 0.006,
+        "AuxiliaryFractionDhw": 0.006,
+        "HeatPumpThermodynamicQualityFactor": 0.42,
+        "HeatPumpSourceTemperatureCelsius": 10,
+        "HeatPumpBivalenceTemperatureCelsius": -2,
+        "SolarCollectorAreaSquareMetres": 0,
+        "SolarOpticalEfficiency": 0.75,
+        "SolarLossCoefficientWattsPerSquareMetreKelvin": 3.5,
+        "SolarPipeLossFraction": 0.08,
+        "PvPeakPowerKilowatts": 0,
+        "PvSystemPerformanceRatio": 0.8,
+        "ElectricalStorageCapacityKilowattHours": 0,
+        "ElectricalStorageRoundTripEfficiency": 0.9,
+        "ChpThermalEfficiency": 0.6,
+        "ChpElectricalEfficiency": 0.3,
+        "UsesConditionedHeatingDistribution": true,
+        "UsesConditionedDhwStorage": false,
+        "SourceInputsClosed": false,
+        "SourceNote": "H 5056-2 \u00A75.1.3 district-heating topology; exact final-2025 system defaults remain numerical-closure inputs."
+      },
+      "Generation": {
+        "Route": "CombinedDistrictSecondary",
+        "SystemUnitCount": 1,
+        "NominalPowerPerSystemKilowatts": 0,
+        "Modulating": false,
+        "Placement": "Unconditioned",
+        "Fuel": "Gas",
+        "EfficiencyA": 0,
+        "EfficiencyB": 0,
+        "EfficiencyC": 0,
+        "EfficiencyD": 0,
+        "StandbyE": 0,
+        "StandbyF": 0,
+        "RoomHeaterEnergyExpenditureFactor": 0,
+        "HasDhwStorage": false,
+        "HeatExchangerInsulated": true,
+        "CombinedBoilerDhwTemperatureBasis": "NotApplicable",
+        "Source": "H5056-2 Table 13: district heat secondary.",
+        "IsBoiler": false,
+        "IsCombined": true,
+        "HasHydronicHeatingDistribution": true,
+        "UsesDedicatedRoomHeaterEq94LossRoute": false,
+        "Eq114SourceStatus": "NotApplicable",
+        "Eq114PrintedStorageTemperatureIsDefined": false
+      },
+      "Emission": {
+        "RoomControlType": "ThermostaticValves",
+        "EmitterType": "RadiatorOrIndividualHeater",
+        "HeatingCostAccountingType": "Individual",
+        "SourceTranscribed": true,
+        "Source": "H 5056-2 Table 13, p. 21: individual RH consumption determination/accounting; H 5056-1 Tables 22-24"
+      },
+      "Distribution": {
+        "DesignFlowTemperatureCelsius": 70,
+        "DesignReturnTemperatureCelsius": 55,
+        "CircuitControlMode": "Sliding",
+        "EmitterType": "RadiatorOrIndividualHeater",
+        "DistributionLocation": "Unconditioned",
+        "DistributionInsulation": "ThreeThirds",
+        "DistributionFittingsInsulated": false,
+        "RiserLocation": "Unconditioned",
+        "RiserInsulation": "ThreeThirds",
+        "RiserFittingsInsulated": false,
+        "BranchInsulation": "None",
+        "BranchFittingsInsulated": false,
+        "SystemUnitCount": 1,
+        "SharedTwoPipeDistribution": false,
+        "SourceTranscribed": true,
+        "Source": "H 5056-2 Table 13, p.21; H 5056-1 Eq.(66)-(70), Tables 2-3 and 25-28"
+      },
+      "Dhw": {
+        "FittingType": "TwoHandle",
+        "AccountingType": "Individual",
+        "DistributionLocation": "Unconditioned",
+        "DistributionInsulation": "ThreeThirds",
+        "DistributionFittingsInsulated": false,
+        "RiserLocation": "Unconditioned",
+        "RiserInsulation": "ThreeThirds",
+        "RiserFittingsInsulated": false,
+        "HasCirculation": false,
+        "BranchMaterial": "SteelOrUnknown",
+        "UsageCategory": "ResidentialHospitalityHospitalCare",
+        "StorageType": "None",
+        "StorageHasElectricImmersionHeater": false,
+        "StorageHasSolarRegister": false,
+        "StorageConnectionsInsulated": false,
+        "StorageLocation": "NotApplicable",
+        "SystemUnitCount": 1,
+        "GrossFloorAreaPerSystemSquareMetres": null,
+        "SingleFamilyHouse": false,
+        "SourceTranscribed": true,
+        "Source": "H 5056-2 Table 13, pp.20-22; H 5056-1 Eq.(28)-(36), Tables 4-17",
+        "DistributionAndRiserApplicable": true,
+        "ProjectDeclaredAndValidated": false,
+        "DistributionLengthMetres": null,
+        "RiserLengthMetres": null,
+        "BranchLengthMetres": null,
+        "CirculationDistributionLengthMetres": null,
+        "CirculationRiserLengthMetres": null,
+        "StorageVolumeLitres": null,
+        "LocalStorageUnitCount": null
+      },
+      "Auxiliaries": {
+        "SystemUnitCount": 1,
+        "HasHydronicHeatingDistributionPump": true,
+        "HasFanCoilEmission": false,
+        "HasHeatingStorageChargingPump": false,
+        "HasDhwCirculationPump": false,
+        "HasDhwStorageChargingPump": false,
+        "HasDhwHeatExchangerChargingPump": true,
+        "HasOilPump": false,
+        "BurnerFanType": "None",
+        "BiomassFeedType": "None",
+        "ComponentAge": "From2004",
+        "SourceTranscribed": true,
+        "Source": "H 5056-2 Table 13, pp.20-22: secondary district heat, no DHW circulation/storage. H 5056-1 Eq.(223)-(258), Tables 55-61."
+      },
+      "HeatingStorage": null,
+      "SolarMandate": false,
+      "MonthlyConversionFactors": false
+    },
+    "ClimateAndAssessment": {
+      "SourceId": "REF9Q source-compatible declared equipment",
+      "DesignBenchmark": "TightenedNewBuilding",
+      "SiteDesignOutdoorTemperatureCelsius": -13.4,
+      "ReferenceTemperatureClasses": null,
+      "SiteTemperatureClasses": null,
+      "LocalHeatPumpEquipment": null
+    },
+    "Overrides": null,
+    "DwellingUnitContext": null,
+    "DhwTopology": {
+      "LossInput": {
+        "FittingType": "TwoHandle",
+        "AccountingType": "Individual",
+        "DistributionLocation": "Unconditioned",
+        "DistributionInsulation": "EqualDiameterPre2025",
+        "DistributionFittingsInsulated": false,
+        "RiserLocation": "Unconditioned",
+        "RiserInsulation": "EqualDiameterPre2025",
+        "RiserFittingsInsulated": false,
+        "HasCirculation": false,
+        "BranchMaterial": "SteelOrUnknown",
+        "UsageCategory": "ResidentialHospitalityHospitalCare",
+        "StorageType": "None",
+        "StorageHasElectricImmersionHeater": false,
+        "StorageHasSolarRegister": false,
+        "StorageConnectionsInsulated": false,
+        "StorageLocation": "NotApplicable",
+        "SystemUnitCount": 1,
+        "GrossFloorAreaPerSystemSquareMetres": null,
+        "SingleFamilyHouse": false,
+        "SourceTranscribed": false,
+        "Source": "Explicit historical insulation comparison input; era unspecified in table",
+        "DistributionAndRiserApplicable": true,
+        "ProjectDeclaredAndValidated": false,
+        "DistributionLengthMetres": null,
+        "RiserLengthMetres": null,
+        "BranchLengthMetres": null,
+        "CirculationDistributionLengthMetres": null,
+        "CirculationRiserLengthMetres": null,
+        "StorageVolumeLitres": null,
+        "LocalStorageUnitCount": null
+      },
+      "GeneratorConnection": "SharedHeatingGenerator",
+      "GeneratorPhysicalId": "REF7-FW-Z1",
+      "SourceId": "Declared comparison input, not confirmed installation era"
+    },
+    "HeatingDistribution": {
+      "DistributionLocation": null,
+      "RiserLocation": null,
+      "DistributionInsulation": "EqualDiameterPre2025",
+      "RiserInsulation": "EqualDiameterPre2025",
+      "BranchInsulation": null,
+      "DistributionFittingsInsulated": null,
+      "RiserFittingsInsulated": null,
+      "BranchFittingsInsulated": null,
+      "DistributionLengthMetres": null,
+      "RiserLengthMetres": null,
+      "BranchLengthMetres": null,
+      "SharedTwoPipeDistribution": null,
+      "SourceId": "Explicit historical insulation comparison input; era unspecified in table",
+      "DesignFlowTemperatureCelsius": null,
+      "DesignReturnTemperatureCelsius": null,
+      "CircuitControlMode": null
+    },
+    "HeatingStorage": null,
+    "PvPartition": null
+  },
+  "InstalledT59ApSelection": null
+}

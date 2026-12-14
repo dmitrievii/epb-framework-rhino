@@ -1,0 +1,73 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.14",
+  "title": "Moisture content and latent heat load",
+  "package_version_added": "v0.37_hourly_moisture_content_and_latent_heat_load_clause_6_5_14",
+  "implemented_scope": "Selected single-zone single-hour helper equations for Clause 6.5.14: humidification/dehumidification moisture loads, latent heat conversion, RH-to-moisture-content set-points, saturation pressure, required central supply-air moisture contents, resulting central-system-specific zone moisture content, central system-specific latent loads, and local/no humidification-dehumidification zone moisture content.",
+  "implemented_audit_ids": [
+    "ISO52016_EQ_71",
+    "ISO52016_EQ_72",
+    "ISO52016_EQ_73",
+    "ISO52016_EQ_74",
+    "ISO52016_EQ_75",
+    "ISO52016_EQ_76",
+    "ISO52016_EQ_77",
+    "ISO52016_EQ_78",
+    "ISO52016_EQ_79",
+    "ISO52016_EQ_80",
+    "ISO52016_EQ_81",
+    "ISO52016_EQ_82",
+    "ISO52016_EQ_83",
+    "ISO52016_EQ_84",
+    "ISO52016_TBL_A_20",
+    "ISO52016_TBL_B_20"
+  ],
+  "not_implemented_in_this_step": [
+    "Full hourly moisture-state simulation loop integration",
+    "Material moisture absorption/desorption model beyond explicit G_abs input",
+    "System feasibility and HVAC energy-use calculation under EPB modules M6-5 and M7-5"
+  ],
+  "tables_a20_b20": {
+    "annex_a_template": {
+      "audit_id": "ISO52016_TBL_A_20",
+      "table": "A.20",
+      "short_title": "Choice of method for moisture absorption and desorption in materials",
+      "normative_status": "normative template",
+      "description": "Template requiring an explicit Yes/No choice on whether moisture absorption and desorption are calculated; if Yes, a method reference must be supplied.",
+      "reproduced_text_policy": "short normalized metadata only"
+    },
+    "informative_default": {
+      "audit_id": "ISO52016_TBL_B_20",
+      "table": "B.20",
+      "short_title": "Default choice of method for moisture absorption and desorption in materials",
+      "normative_status": "informative default choice",
+      "moisture_absorption_desorption_calculated": false,
+      "g_abs_kg_s": 0.0,
+      "apply_silently": false,
+      "description": "Informative default indicates no moisture absorption/desorption calculation and G_abs = 0; package exposes the value as data only and does not silently apply it unless the input explicitly selects it.",
+      "reproduced_text_policy": "short normalized metadata only"
+    }
+  },
+  "sign_convention": {
+    "humidification_moisture_load": "positive kg/s means moisture supplied to zone or supply air",
+    "dehumidification_moisture_load": "positive kg/s means moisture removed from zone or supply air",
+    "g_abs": "positive kg/s means absorption by materials; negative kg/s means desorption",
+    "local_system_moisture_supply_or_removal": "positive kg/s means local supply to zone air; negative kg/s means local removal from zone air; zero means no local system"
+  },
+  "unit_convention": {
+    "moisture_content": "kg/kg dry air",
+    "volume_flow": "m3/s",
+    "moisture_load": "kg/s",
+    "latent_heat_load": "W",
+    "temperature": "degC",
+    "pressure": "Pa",
+    "time_interval": "s"
+  },
+  "external_dependencies": [
+    "EPB module M1-6 for humidity set-points and moisture production schedules",
+    "EPB module M1-13 for external air moisture content",
+    "EPB module M5-5 for air volume flow rates",
+    "EPB module M5-6/M6-5/M7-5 for treated supply-air moisture content and system feasibility"
+  ]
+}

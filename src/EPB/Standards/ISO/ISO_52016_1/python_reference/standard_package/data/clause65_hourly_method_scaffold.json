@@ -1,0 +1,142 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.24_hourly_method_scaffold_clause_6_5",
+  "scope": "Selected Clause 6.5 hourly-method scaffold helpers. This data file is not a full hourly solver.",
+  "implemented_equations": {
+    "ISO52016_EQ_9": {
+      "clause": "6.5.4.2",
+      "equation": "(9)",
+      "description": "Monthly sensible heating/cooling need from hourly loads.",
+      "function": "standard_core/hourly_method.py::hourly_sensible_energy_need_month_kwh",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_10": {
+      "clause": "6.5.4.2",
+      "equation": "(10)",
+      "description": "Annual sensible heating/cooling need from monthly needs.",
+      "function": "standard_core/hourly_method.py::hourly_energy_need_annual_kwh",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_11": {
+      "clause": "6.5.4.3",
+      "equation": "(11)",
+      "description": "Monthly latent humidification/dehumidification need from hourly latent loads.",
+      "function": "standard_core/hourly_method.py::hourly_latent_energy_need_month_kwh",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_12": {
+      "clause": "6.5.4.3",
+      "equation": "(12)",
+      "description": "Annual latent humidification/dehumidification need from monthly needs.",
+      "function": "standard_core/hourly_method.py::hourly_energy_need_annual_kwh",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_13": {
+      "clause": "6.5.4.5.2",
+      "equation": "(13)",
+      "description": "Design sensible heating load of a thermal zone as maximum hourly heating load.",
+      "function": "standard_core/hourly_method.py::design_zone_heating_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_14": {
+      "clause": "6.5.4.5.3",
+      "equation": "(14)",
+      "description": "Design sensible heating load of a subsystem as maximum of superposed zone load profiles.",
+      "function": "standard_core/hourly_method.py::design_subsystem_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_15": {
+      "clause": "6.5.4.5.4",
+      "equation": "(15)",
+      "description": "Design sensible cooling load of a thermal zone as maximum hourly cooling load.",
+      "function": "standard_core/hourly_method.py::design_zone_cooling_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_16": {
+      "clause": "6.5.4.5.5",
+      "equation": "(16)",
+      "description": "Design sensible cooling load of a subsystem as maximum of superposed zone load profiles.",
+      "function": "standard_core/hourly_method.py::design_subsystem_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_17": {
+      "clause": "6.5.4.5.6",
+      "equation": "(17)",
+      "description": "Design humidification moisture load as maximum hourly moisture load.",
+      "function": "standard_core/hourly_method.py::design_humidification_moisture_load_kg_s",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_18": {
+      "clause": "6.5.4.5.6",
+      "equation": "(18)",
+      "description": "Design dehumidification moisture load as maximum hourly moisture load.",
+      "function": "standard_core/hourly_method.py::design_dehumidification_moisture_load_kg_s",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_19": {
+      "clause": "6.5.4.5.6",
+      "equation": "(19)",
+      "description": "Design latent heat load for humidification as maximum hourly latent load.",
+      "function": "standard_core/hourly_method.py::design_latent_humidification_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_20": {
+      "clause": "6.5.4.5.6",
+      "equation": "(20)",
+      "description": "Design latent heat load for dehumidification as maximum hourly latent load.",
+      "function": "standard_core/hourly_method.py::design_latent_dehumidification_load_w",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_21": {
+      "clause": "6.5.4.5.6",
+      "equation": "(21)",
+      "description": "Design humidification supply-air moisture-content increase compared with external air.",
+      "function": "standard_core/hourly_method.py::design_supply_air_moisture_content_delta_kg_kg",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_22": {
+      "clause": "6.5.4.5.6",
+      "equation": "(22)",
+      "description": "Design dehumidification supply-air moisture-content decrease compared with external air.",
+      "function": "standard_core/hourly_method.py::design_supply_air_moisture_content_delta_kg_kg",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_23": {
+      "clause": "6.5.5.2",
+      "equation": "(23)",
+      "description": "Carry calculated hourly air and construction-node temperatures forward as previous-state values.",
+      "function": "standard_core/hourly_method.py::carry_forward_hourly_temperature_state_c",
+      "status": "implemented"
+    },
+    "ISO52016_EQ_24": {
+      "clause": "6.5.5.2",
+      "equation": "(24)",
+      "description": "Zero heating/cooling load and actual operative temperature equal to free-floating temperature when inside the set-point band.",
+      "function": "standard_core/hourly_method.py::free_floating_within_setpoints_result",
+      "status": "implemented"
+    }
+  },
+  "implemented_procedures": {
+    "ISO52016_PROC_6_5_1_NODE_COUNT": {
+      "clause": "6.5.1",
+      "description": "Opaque elements use five nodes; windows and doors use two nodes for hourly-method matrix sizing.",
+      "function": "standard_core/hourly_method.py::hourly_node_count",
+      "status": "implemented"
+    },
+    "ISO52016_PROC_6_5_HOURLY_METHOD_SCAFFOLD_SUMMARY": {
+      "clause": "6.5",
+      "description": "Runs the implemented scaffold helpers from explicit input profiles and scalar values.",
+      "function": "standard_core/hourly_method.py::summarize_hourly_method_scaffold_6_5",
+      "status": "implemented"
+    }
+  },
+  "limitations": {
+    "full_hourly_matrix_solver": "not_implemented",
+    "node_balance_equations_39_to_52": "not_implemented",
+    "heating_cooling_load_iteration_equations_25_to_38": "not_implemented",
+    "hourly_weather_preprocessing": "external_reference_required",
+    "use_condition_schedules": "external_reference_required",
+    "dynamic_control_state_generation": "not_implemented"
+  }
+}

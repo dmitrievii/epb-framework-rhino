@@ -1,0 +1,984 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "B8110_5_REFERENCE_CLIMATE_2025",
+  "source": "ÖNORM B 8110-5:2025-10 Annex A, Tables A.1–A.7",
+  "monthlyTemperatureCelsius": [
+    0.47,
+    2.73,
+    6.81,
+    11.62,
+    16.2,
+    19.33,
+    21.12,
+    20.56,
+    17.03,
+    11.64,
+    6.16,
+    2.19
+  ],
+  "monthlyHorizontalGlobalIrradiationKWhPerSquareMetre": [
+    29.79,
+    51.42,
+    83.4,
+    112.81,
+    153.36,
+    155.23,
+    160.58,
+    138.5,
+    98.97,
+    64.35,
+    31.47,
+    22.34
+  ],
+  "normalOutdoorTemperatureCelsius": -13.0,
+  "surfaceIrradiation": [
+    {
+      "tiltDegrees": 90.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            39.63,
+            60.16,
+            78.4,
+            78.97,
+            87.41,
+            77.61,
+            81.9,
+            87.26,
+            82.15,
+            70.14,
+            41.85,
+            34.4
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            36.95,
+            56.56,
+            75.06,
+            78.97,
+            90.48,
+            82.27,
+            86.71,
+            90.03,
+            80.17,
+            66.28,
+            39.02,
+            31.94
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            31.88,
+            49.36,
+            69.22,
+            77.84,
+            92.02,
+            86.93,
+            91.53,
+            90.03,
+            75.22,
+            59.2,
+            33.35,
+            27.03
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            25.62,
+            40.62,
+            60.88,
+            73.33,
+            92.02,
+            88.48,
+            94.74,
+            87.26,
+            68.29,
+            50.19,
+            26.75,
+            20.77
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            19.66,
+            32.39,
+            52.54,
+            67.69,
+            88.95,
+            88.48,
+            93.14,
+            81.72,
+            60.37,
+            41.18,
+            20.14,
+            14.74
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            15.79,
+            26.22,
+            42.53,
+            59.79,
+            79.75,
+            82.27,
+            85.11,
+            72.02,
+            51.47,
+            32.82,
+            16.05,
+            11.39
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            13.71,
+            22.62,
+            35.03,
+            50.76,
+            70.55,
+            74.51,
+            75.47,
+            59.56,
+            43.55,
+            27.03,
+            13.84,
+            10.05
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            13.11,
+            21.08,
+            30.02,
+            44.0,
+            61.34,
+            65.2,
+            67.44,
+            49.86,
+            37.61,
+            23.81,
+            13.22,
+            9.6
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            13.11,
+            21.08,
+            28.36,
+            39.48,
+            55.21,
+            58.99,
+            59.42,
+            44.32,
+            35.63,
+            23.81,
+            13.22,
+            9.6
+          ]
+        }
+      ]
+    },
+    {
+      "tiltDegrees": 75.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            42.9,
+            66.84,
+            90.91,
+            95.89,
+            110.42,
+            100.9,
+            107.59,
+            109.42,
+            96.99,
+            79.15,
+            45.31,
+            36.85
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            40.22,
+            63.24,
+            86.74,
+            94.76,
+            111.95,
+            104.0,
+            110.8,
+            110.8,
+            94.02,
+            74.65,
+            42.48,
+            34.4
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            35.16,
+            56.05,
+            80.06,
+            92.5,
+            111.95,
+            105.55,
+            112.41,
+            108.03,
+            88.09,
+            67.57,
+            37.13,
+            29.48
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            28.9,
+            46.79,
+            70.89,
+            86.86,
+            108.89,
+            107.11,
+            112.41,
+            103.88,
+            80.17,
+            57.92,
+            30.21,
+            23.23
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            22.64,
+            37.02,
+            60.88,
+            80.09,
+            104.28,
+            105.55,
+            110.8,
+            95.57,
+            70.27,
+            47.62,
+            23.28,
+            16.75
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            18.17,
+            30.34,
+            49.21,
+            68.81,
+            93.55,
+            97.79,
+            101.17,
+            83.1,
+            59.38,
+            37.97,
+            18.56,
+            12.95
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            15.79,
+            26.22,
+            40.03,
+            58.66,
+            81.28,
+            86.93,
+            88.32,
+            69.25,
+            49.49,
+            30.89,
+            16.05,
+            11.39
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            15.2,
+            24.17,
+            34.19,
+            49.64,
+            70.55,
+            76.06,
+            77.08,
+            58.17,
+            42.56,
+            27.03,
+            15.1,
+            10.94
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            15.2,
+            24.17,
+            31.69,
+            45.12,
+            62.88,
+            69.85,
+            69.05,
+            49.86,
+            39.59,
+            26.38,
+            15.1,
+            10.94
+          ]
+        }
+      ]
+    },
+    {
+      "tiltDegrees": 60.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            44.39,
+            70.44,
+            99.25,
+            110.55,
+            130.36,
+            122.63,
+            128.47,
+            128.81,
+            107.88,
+            84.3,
+            47.2,
+            37.52
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            42.01,
+            66.84,
+            95.91,
+            109.42,
+            130.36,
+            124.18,
+            130.07,
+            127.42,
+            104.91,
+            80.44,
+            44.68,
+            35.29
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            37.54,
+            60.16,
+            88.4,
+            104.91,
+            130.36,
+            124.18,
+            131.68,
+            124.65,
+            98.97,
+            73.36,
+            39.65,
+            30.82
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            31.58,
+            51.42,
+            79.23,
+            98.14,
+            125.75,
+            122.63,
+            130.07,
+            117.73,
+            90.07,
+            63.71,
+            33.04,
+            24.79
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            25.33,
+            42.16,
+            67.55,
+            90.25,
+            119.62,
+            119.52,
+            125.25,
+            109.42,
+            80.17,
+            53.41,
+            26.12,
+            18.76
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            20.26,
+            33.94,
+            55.88,
+            78.97,
+            107.35,
+            111.76,
+            115.62,
+            95.57,
+            67.3,
+            43.11,
+            20.77,
+            14.74
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            17.88,
+            29.31,
+            45.87,
+            67.69,
+            95.08,
+            100.9,
+            102.77,
+            80.33,
+            56.41,
+            34.75,
+            17.94,
+            12.73
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            16.69,
+            26.74,
+            38.36,
+            57.53,
+            84.35,
+            91.58,
+            91.53,
+            66.48,
+            48.5,
+            30.24,
+            16.68,
+            12.28
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            16.69,
+            26.74,
+            35.03,
+            49.64,
+            75.15,
+            88.48,
+            86.71,
+            56.79,
+            43.55,
+            28.96,
+            16.68,
+            12.28
+          ]
+        }
+      ]
+    },
+    {
+      "tiltDegrees": 45.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            43.5,
+            69.93,
+            102.58,
+            118.45,
+            147.23,
+            139.7,
+            146.13,
+            141.27,
+            112.83,
+            85.59,
+            46.25,
+            36.18
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            41.71,
+            67.36,
+            99.25,
+            117.32,
+            145.69,
+            139.7,
+            146.13,
+            139.89,
+            109.86,
+            81.72,
+            44.05,
+            34.17
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            37.84,
+            61.7,
+            92.57,
+            112.81,
+            142.62,
+            138.15,
+            146.13,
+            135.73,
+            104.91,
+            75.29,
+            39.96,
+            30.6
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            32.77,
+            53.99,
+            84.23,
+            107.17,
+            138.02,
+            136.6,
+            142.92,
+            128.81,
+            96.99,
+            66.92,
+            34.61,
+            25.69
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            27.11,
+            45.76,
+            74.23,
+            99.27,
+            131.89,
+            133.49,
+            138.1,
+            120.5,
+            87.1,
+            57.27,
+            28.32,
+            20.1
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            22.64,
+            38.05,
+            62.55,
+            87.99,
+            121.15,
+            125.73,
+            130.07,
+            108.03,
+            76.21,
+            47.62,
+            22.97,
+            16.08
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            19.66,
+            32.39,
+            52.54,
+            77.84,
+            111.95,
+            117.97,
+            120.44,
+            95.57,
+            65.32,
+            39.25,
+            19.82,
+            14.07
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            18.47,
+            29.31,
+            44.2,
+            68.81,
+            104.28,
+            113.32,
+            114.01,
+            84.49,
+            56.41,
+            33.46,
+            18.25,
+            13.4
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            18.47,
+            28.79,
+            39.2,
+            63.17,
+            101.22,
+            111.76,
+            112.41,
+            80.33,
+            50.48,
+            30.89,
+            18.25,
+            13.4
+          ]
+        }
+      ]
+    },
+    {
+      "tiltDegrees": 30.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            40.82,
+            66.84,
+            100.91,
+            122.96,
+            156.43,
+            150.57,
+            157.37,
+            146.81,
+            113.82,
+            82.37,
+            43.42,
+            33.06
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            39.63,
+            64.79,
+            98.41,
+            121.83,
+            154.89,
+            150.57,
+            157.37,
+            145.43,
+            111.84,
+            79.79,
+            41.85,
+            31.72
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            36.65,
+            60.67,
+            93.41,
+            117.32,
+            151.83,
+            150.57,
+            155.76,
+            142.66,
+            107.88,
+            75.29,
+            39.02,
+            29.26
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            33.07,
+            55.02,
+            86.74,
+            111.68,
+            147.23,
+            147.47,
+            154.16,
+            137.12,
+            100.95,
+            68.85,
+            34.61,
+            25.46
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            28.6,
+            48.85,
+            78.4,
+            106.04,
+            142.62,
+            144.36,
+            149.34,
+            130.19,
+            93.03,
+            61.13,
+            29.89,
+            21.44
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            24.43,
+            42.16,
+            70.06,
+            98.14,
+            134.96,
+            139.7,
+            142.92,
+            120.5,
+            84.13,
+            53.41,
+            25.49,
+            17.64
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            21.45,
+            37.02,
+            61.72,
+            90.25,
+            128.82,
+            136.6,
+            138.1,
+            112.19,
+            76.21,
+            45.69,
+            22.03,
+            15.41
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            19.66,
+            32.91,
+            55.88,
+            85.73,
+            125.75,
+            133.49,
+            134.89,
+            106.65,
+            70.27,
+            39.9,
+            19.82,
+            14.29
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            19.37,
+            30.85,
+            51.71,
+            83.48,
+            124.22,
+            131.94,
+            134.89,
+            103.88,
+            67.3,
+            36.68,
+            19.19,
+            14.29
+          ]
+        }
+      ]
+    },
+    {
+      "tiltDegrees": 15.0,
+      "orientations": [
+        {
+          "orientationGroup": "S",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            36.05,
+            60.67,
+            94.24,
+            120.71,
+            157.96,
+            156.78,
+            163.79,
+            146.81,
+            108.87,
+            75.29,
+            38.39,
+            28.14
+          ]
+        },
+        {
+          "orientationGroup": "SSW+SSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            35.46,
+            59.64,
+            92.57,
+            118.45,
+            156.43,
+            155.23,
+            162.19,
+            145.43,
+            107.88,
+            73.36,
+            37.44,
+            27.47
+          ]
+        },
+        {
+          "orientationGroup": "SW+SO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            33.97,
+            57.07,
+            90.07,
+            117.32,
+            154.89,
+            155.23,
+            160.58,
+            142.66,
+            104.91,
+            71.43,
+            35.87,
+            26.36
+          ]
+        },
+        {
+          "orientationGroup": "WSW+OSO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            31.88,
+            53.99,
+            85.9,
+            113.94,
+            153.36,
+            153.67,
+            158.98,
+            139.89,
+            101.94,
+            67.57,
+            33.67,
+            24.35
+          ]
+        },
+        {
+          "orientationGroup": "W+O",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            29.2,
+            50.39,
+            81.73,
+            110.55,
+            150.29,
+            152.12,
+            157.37,
+            135.73,
+            96.99,
+            63.06,
+            31.15,
+            22.11
+          ]
+        },
+        {
+          "orientationGroup": "WNW+ONO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            27.11,
+            46.79,
+            76.73,
+            107.17,
+            147.23,
+            150.57,
+            154.16,
+            130.19,
+            92.05,
+            58.56,
+            28.32,
+            19.88
+          ]
+        },
+        {
+          "orientationGroup": "NW+NO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            25.03,
+            43.71,
+            73.39,
+            103.78,
+            144.16,
+            149.02,
+            152.55,
+            127.42,
+            89.08,
+            54.7,
+            26.12,
+            18.09
+          ]
+        },
+        {
+          "orientationGroup": "NNW+NNO",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            23.54,
+            41.65,
+            70.06,
+            101.53,
+            142.62,
+            147.47,
+            150.95,
+            124.65,
+            86.11,
+            52.12,
+            24.54,
+            16.75
+          ]
+        },
+        {
+          "orientationGroup": "N",
+          "monthlyIrradiationKWhPerSquareMetre": [
+            22.94,
+            40.62,
+            69.22,
+            100.4,
+            141.09,
+            147.47,
+            150.95,
+            123.27,
+            85.12,
+            50.84,
+            23.6,
+            16.3
+          ]
+        }
+      ]
+    }
+  ]
+}

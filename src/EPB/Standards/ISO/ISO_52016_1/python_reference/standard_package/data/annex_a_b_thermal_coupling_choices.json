@@ -1,0 +1,67 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "source_clause": "6.4.7",
+  "scope": "Choice and default metadata for thermally coupled or uncoupled thermal zones. Annex D solver is not implemented in v0.7; Annex D helper terms are implemented but the complete solver is not implemented.",
+  "tables": {
+    "ISO52016_TBL_A_7": {
+      "table_number": "A.7",
+      "annex": "A",
+      "normative_status": "normative template",
+      "description": "Template for choosing between calculations with thermally coupled or uncoupled thermal zones.",
+      "allowed_rows": [
+        "thermally_uncoupled",
+        "thermally_coupled",
+        "both_methods_allowed"
+      ],
+      "only_one_yes_per_application": true,
+      "application_columns": "data_sheet_required"
+    },
+    "ISO52016_TBL_A_8": {
+      "table_number": "A.8",
+      "annex": "A",
+      "normative_status": "normative template",
+      "description": "Template for thermal coupling properties in case thermally coupled zones are selected.",
+      "quantities": [
+        {
+          "key": "transmission_heat_transfer_between_zones",
+          "symbol": "Htr,zy",
+          "unit": "W/K",
+          "valid_range": ">= 0"
+        },
+        {
+          "key": "ventilation_heat_transfer_from_zone_z_to_zone_y",
+          "symbol": "Hve,z->y",
+          "unit": "W/K",
+          "valid_range": ">= 0"
+        },
+        {
+          "key": "ventilation_heat_transfer_from_zone_y_to_zone_z",
+          "symbol": "Hve,y->z",
+          "unit": "W/K",
+          "valid_range": ">= 0"
+        }
+      ]
+    },
+    "ISO52016_TBL_B_7": {
+      "table_number": "B.7",
+      "annex": "B",
+      "normative_status": "informative default choice",
+      "description": "Informative default choice between thermally uncoupled and thermally coupled calculation.",
+      "thermally_uncoupled_default": true,
+      "thermally_coupled_default": false,
+      "both_methods_allowed_default": false,
+      "default_selection": "thermally_uncoupled"
+    },
+    "ISO52016_TBL_B_8": {
+      "table_number": "B.8",
+      "annex": "B",
+      "normative_status": "informative default values",
+      "description": "Informative default coupling properties in case thermally coupled zones are selected.",
+      "default_values_available": false,
+      "transmission_heat_transfer_between_zones": "not_applicable",
+      "ventilation_heat_transfer_from_zone_z_to_zone_y": "not_applicable",
+      "ventilation_heat_transfer_from_zone_y_to_zone_z": "not_applicable"
+    }
+  }
+}

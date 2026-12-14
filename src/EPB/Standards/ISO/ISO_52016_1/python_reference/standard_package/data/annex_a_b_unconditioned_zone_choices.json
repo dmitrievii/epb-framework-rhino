@@ -1,0 +1,40 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "source_clauses": ["6.4.5", "Annex A", "Annex B"],
+  "copyright_note": "Short metadata/default values only; no large copyrighted table text is reproduced.",
+  "tables": {
+    "ISO52016_TBL_A_4": {
+      "table_number": "A.4",
+      "normative_status": "normative template",
+      "short_description": "Template for thermally unconditioned-zone type options and optional adjustment-factor defaults.",
+      "external_zone_default_b_values": "data_sheet_required; range 0..1",
+      "internal_zone_type_allowed_choice": "yes_or_no",
+      "internal_zone_default_b_values": "optional data_sheet_required; range 0..1"
+    },
+    "ISO52016_TBL_A_5": {
+      "table_number": "A.5",
+      "normative_status": "normative template",
+      "short_description": "Template for default contribution of ventilation in the external construction of a thermally unconditioned zone.",
+      "default_allowed_choice": "yes_or_no",
+      "ventilation_contribution_factor_range": "0..1"
+    },
+    "ISO52016_TBL_B_4": {
+      "table_number": "B.4",
+      "normative_status": "informative default choice",
+      "short_description": "Informative choice data for thermally unconditioned zones.",
+      "external_zone_default_b_values": "no default values provided",
+      "internal_zone_type_allowed": true,
+      "internal_zone_default_b_values": "no default values provided"
+    },
+    "ISO52016_TBL_B_5": {
+      "table_number": "B.5",
+      "normative_status": "informative default choice",
+      "short_description": "Informative default contribution of ventilation in external construction of a thermally unconditioned zone.",
+      "application": "all applications",
+      "default_allowed": true,
+      "ventilation_contribution_factor": 0.5,
+      "unit": "dimensionless"
+    }
+  }
+}

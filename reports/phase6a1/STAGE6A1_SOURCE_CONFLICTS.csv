@@ -1,0 +1,9 @@
+Id,TRReference,Topic,Classification,ImplementationAction,Stage6A1Disposition
+TR-CONFLICT-001,"Table 2 and 5.3.2, printed pages 8 and 23",Fuel heat input worked example,source_internal_arithmetic_conflict,Do not use this worked value to validate Formula (34); retain Formula (34) from EN 15316-4-1.,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-002,"5.4.2 and 5.8.2, printed pages 24 and 32",Auxiliary-energy worked example,source_internal_arithmetic_conflict,"Do not use these lines as validation for Formulae (35), (56), or (57); Formula (6) endpoint examples remain usable.",DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-003,"5.5.2.2, printed page 25",Actual-load thermal-loss interpolation,source_internal_numeric_conflict,Do not use the worked value to validate Formulae (38)-(39).,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-004,"5.6.1.2 and 5.6.2.2, printed pages 29-30",Recoverable thermal losses,source_example_chain_incomplete_or_conflicting,Validate Formula (50) independently; do not use the total Formula (49) value as an end-to-end reference.,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-005,"Annex B, printed pages 60-62",Annex B table numbering,cross_document_numbering_conflict,Keep EN 15316-4-1 numbering in executable data; record TR numbering only as companion-reference metadata.,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-006,"Table B.10.4, printed page 58",Biomass Siegert constants,cross_document_data_conflict,Keep the EN 15316-4-1 Table B.10d data and its existing anomaly guard; do not overwrite it from the TR.,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-007,"5.11.3 Formula (75), printed page 36",Formula (75) output unit,cross_document_unit_conflict,Keep the EN standard kW implementation.,DOCUMENTED_NO_SECOND_EXECUTABLE
+TR-CONFLICT-008,"5.6.2, printed page 30",Envelope-loss default table cross-reference,source_cross_reference_conflict,"Keep Table B.7 as the source for f_gen,env.",DOCUMENTED_NO_SECOND_EXECUTABLE

@@ -1,0 +1,5 @@
+dimension_id,table_number,clause,dimension_label,description,examples,applicability,combination_role,audit_id,normative_status
+primary,Table 18,6.4.3.1,Primary,Covering the transparent area or not,"Retracted; partially extended; fully extended venetian or roller blind; curtain; shutter",Dynamic solar shading,base_dimension,ISO52016-3-TBL-018,normative
+secondary_option_1,Table 18,6.4.3.1,"Secondary, option 1",Change of properties,"Slat position of venetian blinds; duo-blind position shift; second blind with different properties",Dynamic solar shading,optional_property_dimension,ISO52016-3-TBL-018,normative
+secondary_option_2,Table 18,6.4.3.1,"Secondary, option 2","A secondary solar-shading component covering the transparent area or not",As primary,Dynamic solar shading,optional_covering_dimension,ISO52016-3-TBL-018,normative
+tertiary,Table 18,6.4.3.1,Tertiary,"Combination of primary, secondary option 2 and secondary option 1",Combination of examples above,Dynamic solar shading,combined_dimension,ISO52016-3-TBL-018,normative

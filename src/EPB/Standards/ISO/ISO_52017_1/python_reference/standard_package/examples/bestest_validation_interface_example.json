@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_bestest_validation_interface_case",
+  "standard": "ISO 52017-1",
+  "model": "bestest_validation_interface_demo",
+  "calculation_level": "bestest_external_reference_validation_interface",
+  "description": "Minimal v0.17 demonstration of the external-reference BESTEST / ANSI ASHRAE 140 validation interface. Reference values and tolerances are intentionally not invented.",
+  "inputs": {
+    "validation_cases": [
+      {
+        "validation_case_id": "VAL-52017-BESTEST-PLACEHOLDER-001",
+        "standard_reference": "ISO 52017-1:2017 Clause 7.2; external BESTEST / ANSI ASHRAE 140 case data required",
+        "external_suite": "BESTEST / ANSI ASHRAE 140",
+        "input_file": null,
+        "comments": "Placeholder interface case. Supply external BESTEST input data, reference results and tolerances to convert this from external_reference_required to pass/fail comparison.",
+        "targets": [
+          {
+            "target_id": "annual_sensible_heating_load",
+            "quantity_name": "Annual sensible heating load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "source_reference": "external_reference_required",
+            "comments": "No BESTEST reference result is supplied in ISO 52017-1 itself."
+          },
+          {
+            "target_id": "annual_sensible_cooling_load",
+            "quantity_name": "Annual sensible cooling load",
+            "unit": "kWh",
+            "calculated_value": null,
+            "reference_value": null,
+            "tolerance_abs": null,
+            "tolerance_rel": null,
+            "source_reference": "external_reference_required",
+            "comments": "No BESTEST reference result is supplied in ISO 52017-1 itself."
+          }
+        ]
+      }
+    ]
+  }
+}

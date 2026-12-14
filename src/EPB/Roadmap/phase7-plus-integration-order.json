@@ -1,0 +1,92 @@
+{
+  "schema": "ivancalc-epb-integration-roadmap-1.0",
+  "roadmap": [
+    {
+      "order": 1,
+      "standard": "EN ISO 6946",
+      "purpose": "opaque-element thermal resistance / U-value primitive",
+      "status": "INTEGRATED_PHASE7_1"
+    },
+    {
+      "order": 2,
+      "standard": "EN ISO 10077-1 / -2",
+      "purpose": "windows/doors thermal transmittance",
+      "status": "INTEGRATED_PHASE7_2_SIMPLIFIED_PART1__PART2_DETAILED_EXTERNAL_ROUTE"
+    },
+    {
+      "order": 3,
+      "standard": "EN ISO 13370",
+      "purpose": "ground heat transfer",
+      "status": "INTEGRATED_PHASE7_3"
+    },
+    {
+      "order": 4,
+      "standard": "EN ISO 14683",
+      "purpose": "simplified/default linear thermal bridges",
+      "status": "INTEGRATED_PHASE7_4"
+    },
+    {
+      "order": 5,
+      "standard": "EN ISO 13786",
+      "purpose": "dynamic thermal characteristics / thermal mass",
+      "status": "INTEGRATED_PHASE7_5"
+    },
+    {
+      "order": 6,
+      "standard": "EN ISO 52022-1 / -3",
+      "purpose": "glazing + solar protection solar/daylight characteristics",
+      "status": "INTEGRATED_PHASE7_6"
+    },
+    {
+      "order": 7,
+      "standard": "EN ISO 52010-1",
+      "purpose": "external climate conversion and solar geometry/transposition",
+      "status": "INTEGRATED_PHASE7_7"
+    },
+    {
+      "order": 8,
+      "standard": "EN 16798-1",
+      "purpose": "M1-6 indoor environmental conditions, occupancy and operating profiles",
+      "status": "INTEGRATED_PHASE7_8"
+    },
+    {
+      "order": 9,
+      "standard": "EN ISO 13789",
+      "purpose": "M2-5/M2-6 transmission and ventilation heat-transfer aggregation / ISO 52016-1 upstream handoff",
+      "status": "INTEGRATED_PHASE7_8_1"
+    },
+    {
+      "order": 10,
+      "standard": "EN ISO 52016-1",
+      "purpose": "generic monthly + hourly energy needs / temperatures / loads",
+      "status": "INTEGRATED_PHASE7_9"
+    },
+    {
+      "order": 11,
+      "standard": "EN ISO 52017-1",
+      "purpose": "generic transient hourly/subhourly calculation procedures",
+      "status": "INTEGRATED_PHASE7_14"
+    },
+    {
+      "order": 12,
+      "standard": "EN ISO 52016-3",
+      "purpose": "adaptive building-envelope elements on ISO 52016-1 hourly methodology",
+      "status": "INTEGRATED_PHASE7_13"
+    },
+    {
+      "order": 13,
+      "standard": "ISO 13790:2008",
+      "purpose": "legacy comparison / validation reference only",
+      "status": "INTEGRATED_PHASE7_15_PRIMARY_PDF_RECONCILED",
+      "primarySourceGate": "PASS_WITH_CLASSIFIED_SOURCE_ISSUE_ISO13790_SRC_001"
+    }
+  ],
+  "relatedFutureStandards": [
+    {
+      "standard": "ISO 17772-1",
+      "purpose": "separate ISO indoor-environment input reconciliation/provider route; not integrated by Phase 7.8",
+      "status": "PLANNED_SEPARATE_RECONCILIATION"
+    }
+  ],
+  "currentClosure": "Phase 7.15 alpha.2 integrates ISO 13790:2008 as a primary-PDF-reconciled superseded legacy/reference owner. The 153 equation refs and 35 table refs match the source-page inventory; ISO13790-SRC-001 explicitly classifies the malformed printed Eq.(71)/(72) RHS. No AT2025 or legal/whole-standard certification claim is made."
+}

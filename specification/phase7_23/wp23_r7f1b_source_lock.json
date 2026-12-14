@@ -1,0 +1,25 @@
+{
+  "stage": "WP23_R7F1B_NUMERICAL_CURVES_SOURCE_RESOLUTION_CANDIDATE",
+  "parent": "WP23_R7F1A",
+  "sourceCsFileCount": 677,
+  "sourceCsFingerprintSha256": "0c1045a9c2682f6e1b8ddfd4dd98da4f1b9fc758c1ae03c2e8873771377a88d3",
+  "modifiedParentFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "8f5ac84be434829f32f8eef05bdb49be7944a3b3da883fcb6b9567954746843f",
+      "candidateSha256": "c879cf3d59342fe7a221b4220ebea6a83c66360b1fe0acde6bb052f5a5ef9e79"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+      "parentSha256": "fd092bb838e684ff27e8e89ace65f1a4b0dc826ab9b403543f50f0ee441eac59",
+      "candidateSha256": "8707e7c365b6ebcd60f6e7b9203b6cfb3743b0aaa29bd37ef87fa6161d7007da"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGTemperatureCurveAuthoring.cs",
+      "parentSha256": null,
+      "candidateSha256": "cf35acc0fe8458861efb85cd2e49ba65374b44111f7b9761fa7009707626b369"
+    }
+  ],
+  "nativeRhino8UiAcceptance": "PENDING",
+  "systemDesigner": "EXCLUDED"
+}

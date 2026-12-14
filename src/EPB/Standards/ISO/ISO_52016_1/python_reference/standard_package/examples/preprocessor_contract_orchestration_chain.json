@@ -1,0 +1,74 @@
+{
+  "case_id": "preprocessor_contract_orchestration_chain_v092",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "purpose": "Preprocessor-to-solver chain description for modular integration.",
+  "chain": [
+    {
+      "order": 1,
+      "package": "ISO 52010-1",
+      "produces": "hourly_climate_and_solar",
+      "consumed_by": [
+        "hourly_solar_gains.py",
+        "hourly_time_loop_scaffold.py"
+      ]
+    },
+    {
+      "order": 2,
+      "package": "EN 16798-1",
+      "produces": "use_profile",
+      "consumed_by": [
+        "hourly_internal_heat_gains.py",
+        "hourly_ventilation.py",
+        "hourly_load_control.py"
+      ]
+    },
+    {
+      "order": 3,
+      "package": "ISO 6946 / ISO 13786 / ISO 13789",
+      "produces": "element_thermal_properties",
+      "consumed_by": [
+        "hourly_node_properties.py",
+        "hourly_thermal_transmission.py",
+        "hourly_state_vector.py"
+      ]
+    },
+    {
+      "order": 4,
+      "package": "ISO 13370",
+      "produces": "ground_boundary",
+      "consumed_by": [
+        "hourly_adjacent_unconditioned_temperature.py",
+        "monthly_transmission.py"
+      ]
+    },
+    {
+      "order": 5,
+      "package": "ISO 10077 / ISO 52022",
+      "produces": "transparent_element_properties",
+      "consumed_by": [
+        "annex_e_windows.py",
+        "annex_f_shading.py",
+        "hourly_solar_gains.py"
+      ]
+    },
+    {
+      "order": 6,
+      "package": "ISO 52016-3",
+      "produces": "adaptive_state",
+      "consumed_by": [
+        "annex_g_dynamic.py",
+        "hourly_time_loop_scaffold.py"
+      ]
+    },
+    {
+      "order": 7,
+      "package": "ISO 52016-1",
+      "produces": "solver_result",
+      "consumed_by": [
+        "reports",
+        "downstream systems"
+      ]
+    }
+  ],
+  "claim": "documentation_only_no_runtime_external_package_integration_claim"
+}

@@ -1,0 +1,16 @@
+{
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.4.5",
+  "implemented_equation_audit_ids": [
+    "ISO52016_EQ_1",
+    "ISO52016_EQ_2",
+    "ISO52016_EQ_3",
+    "ISO52016_EQ_4",
+    "ISO52016_EQ_5",
+    "ISO52016_EQ_6"
+  ],
+  "implementation_module": "standard_core/unconditioned_zones.py",
+  "copyright_note": "Short equation metadata only; full standard text is not reproduced.",
+  "scope": "Monthly adjacent thermally unconditioned-zone temperature, adjustment factor, distribution factor, and optional external-ventilation contribution utility."
+}

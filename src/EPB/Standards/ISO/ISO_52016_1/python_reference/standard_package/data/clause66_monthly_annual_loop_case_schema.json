@@ -1,0 +1,16 @@
+{
+  "audit_id": "ISO52016_PROC_66_MONTHLY_ANNUAL_LOOP_PRECHECK",
+  "standard": "ISO 52016-1:2017",
+  "clause": "6.6 monthly calculation procedures",
+  "topic": "Annual monthly loop over implemented Clause 6.6 monthly helper precheck",
+  "status": "implemented",
+  "implemented_functions": [
+    "standard_core.monthly_annual_loop.run_monthly_annual_loop_6_6",
+    "standard_core.monthly_annual_loop.summarize_monthly_annual_loop_6_6"
+  ],
+  "notes": [
+    "Package wrapper only; not a numbered standard equation.",
+    "Uses Equation (95) and Equation (99) annual aggregation after monthly helper evaluation.",
+    "Requires twelve explicit monthly configurations and does not infer external EPB module inputs."
+  ]
+}

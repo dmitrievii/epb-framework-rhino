@@ -1,0 +1,89 @@
+﻿table_id,document_id,table_number,title,role,runtime_strategy,status
+ONORM_B_8110_5_2025_10_1,ONORM_B_8110_5_2025_10,1,Symbole und Einheiten,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_2,ONORM_B_8110_5_2025_10,2,NAT datafile pattern,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_3,ONORM_B_8110_5_2025_10,3,NAT-T13 datafile pattern,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_4,ONORM_B_8110_5_2025_10,4,Nutzungstage Januar-Juni,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_5,ONORM_B_8110_5_2025_10,5,Nutzungstage Juli-Dezember,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_6,ONORM_B_8110_5_2025_10,6,Taegliche und jaehrliche Nutzungsstunden,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_7,ONORM_B_8110_5_2025_10,7,Temperaturen und Luftwechselraten,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_8,ONORM_B_8110_5_2025_10,8,Heizungs- und Kuehlungsbetrieb,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_9,ONORM_B_8110_5_2025_10,9,"Wartungswert, Waermegewinne und Warmwasser",Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_1,ONORM_B_8110_5_2025_10,A.1,Referenzklima table A.1,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_2,ONORM_B_8110_5_2025_10,A.2,Referenzklima table A.2,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_3,ONORM_B_8110_5_2025_10,A.3,Referenzklima table A.3,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_4,ONORM_B_8110_5_2025_10,A.4,Referenzklima table A.4,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_5,ONORM_B_8110_5_2025_10,A.5,Referenzklima table A.5,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_6,ONORM_B_8110_5_2025_10,A.6,Referenzklima table A.6,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_A_7,ONORM_B_8110_5_2025_10,A.7,Referenzklima table A.7,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_1,ONORM_B_8110_5_2025_10,B.1,Monatstemperatur-Regressionskoeffizienten region B.1,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_2,ONORM_B_8110_5_2025_10,B.2,Monatstemperatur-Regressionskoeffizienten region B.2,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_3,ONORM_B_8110_5_2025_10,B.3,Monatstemperatur-Regressionskoeffizienten region B.3,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_4,ONORM_B_8110_5_2025_10,B.4,Monatstemperatur-Regressionskoeffizienten region B.4,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_5,ONORM_B_8110_5_2025_10,B.5,Monatstemperatur-Regressionskoeffizienten region B.5,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_6,ONORM_B_8110_5_2025_10,B.6,Monatstemperatur-Regressionskoeffizienten region B.6,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_B_7,ONORM_B_8110_5_2025_10,B.7,Monatstemperatur-Regressionskoeffizienten region B.7,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_C_1,ONORM_B_8110_5_2025_10,C.1,Tagesamplitude,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_C_2,ONORM_B_8110_5_2025_10,C.2,Monatsamplitude,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_1,ONORM_B_8110_5_2025_10,D.1,Globalstrahlungs-Regressionskoeffizienten D.1,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_2,ONORM_B_8110_5_2025_10,D.2,Globalstrahlungs-Regressionskoeffizienten D.2,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_3,ONORM_B_8110_5_2025_10,D.3,Globalstrahlungs-Regressionskoeffizienten D.3,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_4,ONORM_B_8110_5_2025_10,D.4,Globalstrahlungs-Regressionskoeffizienten D.4,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_5,ONORM_B_8110_5_2025_10,D.5,Globalstrahlungs-Regressionskoeffizienten D.5,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_6,ONORM_B_8110_5_2025_10,D.6,Globalstrahlungs-Regressionskoeffizienten D.6,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_7,ONORM_B_8110_5_2025_10,D.7,Globalstrahlungs-Regressionskoeffizienten D.7,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_8,ONORM_B_8110_5_2025_10,D.8,Globalstrahlungs-Regressionskoeffizienten D.8,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_9,ONORM_B_8110_5_2025_10,D.9,Globalstrahlungs-Regressionskoeffizienten D.9,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_10,ONORM_B_8110_5_2025_10,D.10,Globalstrahlungs-Regressionskoeffizienten D.10,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_11,ONORM_B_8110_5_2025_10,D.11,Globalstrahlungs-Regressionskoeffizienten D.11,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_12,ONORM_B_8110_5_2025_10,D.12,Globalstrahlungs-Regressionskoeffizienten D.12,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_13,ONORM_B_8110_5_2025_10,D.13,Globalstrahlungs-Regressionskoeffizienten D.13,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_D_14,ONORM_B_8110_5_2025_10,D.14,Globalstrahlungs-Regressionskoeffizienten D.14,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_1,ONORM_B_8110_5_2025_10,E.1,Transpositionsfaktoren E.1,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_2,ONORM_B_8110_5_2025_10,E.2,Transpositionsfaktoren E.2,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_3,ONORM_B_8110_5_2025_10,E.3,Transpositionsfaktoren E.3,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_4,ONORM_B_8110_5_2025_10,E.4,Transpositionsfaktoren E.4,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_5,ONORM_B_8110_5_2025_10,E.5,Transpositionsfaktoren E.5,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_6,ONORM_B_8110_5_2025_10,E.6,Transpositionsfaktoren E.6,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_5_2025_10_E_7,ONORM_B_8110_5_2025_10,E.7,Transpositionsfaktoren E.7,Climate/profile normative data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_1,ONORM_B_8110_6_1_2025_10,1,Symbole und Einheiten,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_2,ONORM_B_8110_6_1_2025_10,2,Psi default values,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_3,ONORM_B_8110_6_1_2025_10,3,Chi default values,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_4,ONORM_B_8110_6_1_2025_10,4,Temperature correction outdoor,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_5,ONORM_B_8110_6_1_2025_10,5,Temperature correction unconditioned,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_6,ONORM_B_8110_6_1_2025_10,6,Temperature correction ground,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_7,ONORM_B_8110_6_1_2025_10,7,Corrected supply-air temperature ratio defaults,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_8,ONORM_B_8110_6_1_2025_10,8,Ground heat exchanger defaults residential,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_9,ONORM_B_8110_6_1_2025_10,9,Heat recovery defaults non-residential,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_10,ONORM_B_8110_6_1_2025_10,10,Ground heat exchanger defaults non-residential,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_11,ONORM_B_8110_6_1_2025_10,11,Room load factors exhaust-air luminaires,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_12,ONORM_B_8110_6_1_2025_10,12,Horizon shading factors,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_13,ONORM_B_8110_6_1_2025_10,13,Horizontal overhang factors,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_14,ONORM_B_8110_6_1_2025_10,14,Vertical fin factors,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_15,ONORM_B_8110_6_1_2025_10,15,Glazing and solar-control defaults,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_16,ONORM_B_8110_6_1_2025_10,16,ZON orientation and inclination factors,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_17,ONORM_B_8110_6_1_2025_10,17,Opaque irradiation correction,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_18,ONORM_B_8110_6_1_2025_10,18,Solar-control activation parameters,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_19,ONORM_B_8110_6_1_2025_10,19,Typical gtot external controls U<=1.5,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_20,ONORM_B_8110_6_1_2025_10,20,Typical gtot external controls U>1.5,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_1_2025_10_21,ONORM_B_8110_6_1_2025_10,21,Typical gtot internal controls,Building-demand rule/data,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_1,ONORM_B_8110_6_2_2025_10,1,EFH object data,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_2,ONORM_B_8110_6_2_2025_10,2,EFH U-value variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_3,ONORM_B_8110_6_2_2025_10,3,EFH heat-recovery variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_4,ONORM_B_8110_6_2_2025_10,4,EFH variant 1 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_5,ONORM_B_8110_6_2_2025_10,5,EFH variant 2 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_6,ONORM_B_8110_6_2_2025_10,6,MFH object data,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_7,ONORM_B_8110_6_2_2025_10,7,MFH U-value variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_8,ONORM_B_8110_6_2_2025_10,8,MFH heat-recovery variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_9,ONORM_B_8110_6_2_2025_10,9,MFH variant 1 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_10,ONORM_B_8110_6_2_2025_10,10,MFH variant 2.1 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_11,ONORM_B_8110_6_2_2025_10,11,MFH variant 2.2 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_12,ONORM_B_8110_6_2_2025_10,12,MFH variant 2.3 results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_13,ONORM_B_8110_6_2_2025_10,13,NWG object data,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_14,ONORM_B_8110_6_2_2025_10,14,NWG U-value and shading variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_15,ONORM_B_8110_6_2_2025_10,15,NWG shading and lighting variants,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_16,ONORM_B_8110_6_2_2025_10,16,NWG variant 1 heating results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_17,ONORM_B_8110_6_2_2025_10,17,NWG variant 1 cooling results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_18,ONORM_B_8110_6_2_2025_10,18,NWG variant 1 external cooling results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_19,ONORM_B_8110_6_2_2025_10,19,NWG variant 2 heating results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_20,ONORM_B_8110_6_2_2025_10,20,NWG variant 2 cooling results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered
+ONORM_B_8110_6_2_2025_10_21,ONORM_B_8110_6_2_2025_10,21,NWG variant 2 external cooling results,Validation inputs/results,Reviewed canonical data or rule; no PDF access at runtime,Registered

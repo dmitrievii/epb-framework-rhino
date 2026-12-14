@@ -1,0 +1,175 @@
+{
+  "case_id": "preprocessor_contract_example_v091",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "purpose": "schema hardening smoke example; not a physical validation case",
+  "hourly_climate_and_solar": {
+    "contract_id": "clim_demo",
+    "source_standard": "ISO 52010-1",
+    "time_axis": {
+      "initialization_hours": 1,
+      "annual_hours": 8760,
+      "time_step_hours": 1.0,
+      "total_hours": 2
+    },
+    "outdoor_air_temperature_c": [
+      0.0,
+      1.0
+    ],
+    "solar_irradiance_by_orientation_w_m2": {
+      "SV": [
+        0,
+        100
+      ],
+      "HOR": [
+        0,
+        50
+      ]
+    },
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "ISO 52010-1",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  },
+  "use_profile": {
+    "contract_id": "profile_demo",
+    "source_standard": "EN 16798-1",
+    "time_axis": {
+      "initialization_hours": 1,
+      "annual_hours": 8760,
+      "time_step_hours": 1.0,
+      "total_hours": 2
+    },
+    "heating_setpoint_c": [
+      20,
+      20
+    ],
+    "cooling_setpoint_c": [
+      27,
+      27
+    ],
+    "internal_gains_w": [
+      200,
+      200
+    ],
+    "ventilation_airflow_m3_s": [
+      0.01,
+      0.01
+    ],
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "EN 16798-1",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  },
+  "element_thermal_properties": {
+    "contract_id": "opaque_demo",
+    "source_standard": "ISO 6946 / ISO 13786",
+    "elements": [
+      {
+        "element_id": "WALL_S",
+        "area_m2": 10,
+        "u_value_w_m2k": 0.3,
+        "areal_heat_capacity_j_m2k": 165000,
+        "node_count": 5,
+        "orientation_id": "SV",
+        "boundary_type": "outdoor"
+      }
+    ],
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "ISO 6946 / ISO 13786",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  },
+  "ground_boundary": {
+    "contract_id": "ground_demo",
+    "source_standard": "ISO 13370",
+    "ground_elements": [
+      {
+        "element_id": "FLOOR_STRICT",
+        "ground_model": "strict_iso52016_ground_nodes",
+        "effective_thermal_resistance_m2k_w": 2.0,
+        "ground_layer_thermal_resistance_m2k_w": 1.0,
+        "virtual_ground_layer_thermal_resistance_m2k_w": 4.0,
+        "areal_heat_capacity_j_m2k": 80000.0,
+        "ground_areal_heat_capacity_j_m2k": 120000.0,
+        "mass_distribution_class": "M",
+        "virtual_ground_temperature_c": 10.0,
+        "method": "iso52016_1_eq_48_49_50_from_iso13370_preprocessor"
+      }
+    ],
+    "traceability": {
+      "source_package": "example_iso13370_preprocessor",
+      "source_standard": "ISO 13370",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace_strict_ground_eq48_49_50"
+    }
+  },
+  "transparent_element_properties": {
+    "contract_id": "window_demo",
+    "source_standard": "ISO 10077 / ISO 52022",
+    "transparent_elements": [
+      {
+        "element_id": "WIN_S",
+        "area_m2": 2,
+        "u_value_w_m2k": 1.2,
+        "g_value": 0.55,
+        "shading_reduction_factor": 0.9,
+        "orientation_id": "SV"
+      }
+    ],
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "ISO 10077 / ISO 52022",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  },
+  "adaptive_state": {
+    "contract_id": "adaptive_demo",
+    "source_standard": "ISO 52016-3",
+    "time_axis": {
+      "initialization_hours": 1,
+      "annual_hours": 8760,
+      "time_step_hours": 1.0,
+      "total_hours": 2
+    },
+    "state_by_element": {
+      "WIN_S": [
+        0,
+        1
+      ]
+    },
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "ISO 52016-3",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  },
+  "solver_settings": {
+    "contract_id": "settings_demo",
+    "source_standard": "ISO 52016-1",
+    "calculation_method": "hourly_zone_solver",
+    "initialization_hours": 1,
+    "annual_hours": 8760,
+    "time_step_hours": 1.0,
+    "traceability": {
+      "source_package": "example_preprocessor",
+      "source_standard": "ISO 52016-1",
+      "source_version": "v0",
+      "validation_status": "validation_pending",
+      "audit_reference": "example_trace"
+    }
+  }
+}

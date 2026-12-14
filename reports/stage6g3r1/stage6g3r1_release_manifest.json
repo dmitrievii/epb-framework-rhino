@@ -1,0 +1,37 @@
+{
+  "stage": "6G.3R1",
+  "date": "2026-10-31",
+  "standard": "EN15316-4-10:2017",
+  "status": "PARTIAL_PHYSICAL_HOURLY_DISPATCH__WIND_CREDIT_BLOCKED__DEVICE_LINEAGE_NOT_NATIVE_AUTHENTICATED",
+  "base_sha256": "9fe0ad2ae54731f476b0cebf3c31d497a06682862d4d4066d39bb75478c1133d",
+  "tests_working": {
+    "stage6g3r1": 34,
+    "stage6g3": 29,
+    "stage6g2": 419,
+    "stage6g1": 54,
+    "stage6f4r3": 18
+  },
+  "grasshopper_stub_build": "PASS 0 warnings 0 errors",
+  "coldload": {
+    "gh_components": 135,
+    "assembly_types": 4022,
+    "source_defined_types": 2389,
+    "source_type_sha256": "d027626ba7f08992091e24acbec3812294c1a684e968d22394ca3f6c1cd98041",
+    "external_ivancalc_dll": 0
+  },
+  "native_rhino8_verified": false,
+  "oib_h5050_wind_credit_authorized": false,
+  "pv_chp_device_lineage_native_authenticated": false,
+  "battery_physical_conservation": true,
+  "h5050_final_energy_modified": false,
+  "h5050_primary_energy_modified": false,
+  "h5050_co2_modified": false,
+  "limitations": [
+    "wind national credit lacks verified clause and Land/edition authorization",
+    "PV/CHP row keys declared and monthly reconciled but not native-authenticated",
+    "hourly profiles external, never synthesized from 12 monthly totals",
+    "no native Rhino8/Zone Manager authoring verification",
+    "battery dispatch physical opt-in without national PV credit"
+  ],
+  "primary_audit": "docs/EN15316_4_10_STAGE6G3R1_AUSTRIAN_WIND_LINEAGE_HOURLY_DISPATCH_AUDIT.md"
+}

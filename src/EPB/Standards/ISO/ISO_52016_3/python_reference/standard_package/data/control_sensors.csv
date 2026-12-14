@@ -1,0 +1,18 @@
+audit_id,table_number,category,variable,symbol,unit,comment,implemented_value_source
+ISO52016-3-TBL-023,Table 23,external,External solar irradiance on adaptive building envelope element,Isol;w,W/m2,"Total hemispherical, perpendicular to adaptive building envelope element.",climatic_input_data
+ISO52016-3-TBL-023,Table 23,external,External global horizontal solar irradiance,Isol;hor,W/m2,Part of climatic input data.,climatic_input_data
+ISO52016-3-TBL-023,Table 23,external,External global illuminance on adaptive building envelope element,EV;e;w,lx,"Total hemispherical, perpendicular to adaptive building envelope element; calculated from irradiance.",calculated_from_irradiance
+ISO52016-3-TBL-023,Table 23,external,External global horizontal illuminance,EV;e;hor,lx,Calculated from irradiance.,calculated_from_irradiance
+ISO52016-3-TBL-023,Table 23,external,External outdoor air temperature,θe;a,°C,Part of climatic input data.,climatic_input_data
+ISO52016-3-TBL-023,Table 23,external,Cloudiness of the sky,okta,okta,Part of climatic input data.,climatic_input_data
+ISO52016-3-TBL-023,Table 23,external,Wind speed at location,uwind,m/s,Part of climatic input data.,climatic_input_data
+ISO52016-3-TBL-023,Table 23,internal,Indoor air temperature,θint;a,°C,Calculated.,calculated_iso52016_1_external_interface
+ISO52016-3-TBL-023,Table 23,internal,Internal operative temperature,θint;op,°C,Calculated.,calculated_iso52016_1_external_interface
+ISO52016-3-TBL-023,Table 23,internal,Temperature set-point for heating,θint;set;H,°C,Part of input data.,input_data
+ISO52016-3-TBL-023,Table 23,internal,Temperature set-point for cooling,θint;set;C,°C,Part of input data.,input_data
+ISO52016-3-TBL-023,Table 23,internal,Sensible hourly heating load,ΦH;ld,W,Calculated.,calculated_iso52016_1_external_interface
+ISO52016-3-TBL-023,Table 23,internal,Sensible hourly cooling load,ΦC;ld,W,Calculated.,calculated_iso52016_1_external_interface
+ISO52016-3-TBL-023,Table 23,internal,Occupancy,Oc,-,Part of input data.,input_data
+ISO52016-3-TBL-023,Table 23,internal,Internal horizontal daylight illuminance on work plane,"EV;int,wp",lx,Special calculation.,calculated_special
+ISO52016-3-TBL-023,Table 23,internal,Internal daylight illuminance behind adaptive building envelope element,EV;int;w,lx,Special calculation.,calculated_special
+ISO52016-3-TBL-023,Table 23,internal,Other technology-specific building parameter,technology_specific,varies,For example glazing surface temperature or transmitted direct solar radiation.,technology_specific_calculated

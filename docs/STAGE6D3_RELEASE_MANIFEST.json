@@ -1,0 +1,26 @@
+{
+  "stage": "6D3",
+  "previous_source_zip": "IVANCALC_Eaw_EPB_EN15316_4_4_STAGE6D2_NORMATIVE_LOAD_PROFILE_NUMERICAL_CHP_FULL_SOURCE.zip",
+  "build": "net8.0 monolithic stub 0 errors / 0 warnings",
+  "new_stage_tests": "63/63",
+  "main_changes": [
+    "README.md",
+    "src/IVANCALC.Eaw.Orchestration/En15316Part44ChpPhysicalCandidate.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Runtime/Stage6D3ChpStorageCouplingRuntime.cs",
+    "src/IVANCALC.Eaw.Orchestration/H5056UnifiedStorageAtomicClosure.cs",
+    "src/IVANCALC.Eaw.Orchestration/H5056UnifiedStorageSharedPlantClosure.cs",
+    "src/IVANCALC.Eaw.Orchestration/EawCalculationRequest.cs",
+    "src/IVANCALC.Eaw.Orchestration/H5050ScenarioMaterializer.cs",
+    "tests/IVANCALC.Eaw.EN15316Part44Stage6D3.Coupling.Tests/Program.cs",
+    "tests/IVANCALC.Eaw.EN15316Part44Stage6D3.Coupling.Tests/IVANCALC.Eaw.EN15316Part44Stage6D3.Coupling.Tests.csproj",
+    "tests/IVANCALC.Eaw.Grasshopper.MonolithicColdLoad.Tests/Program.cs",
+    "specification/phase7_23/phase7_23_12_en15316_4_4_stage6d3_storage_h505x_monolithic_component_snapshot.json",
+    "docs/EN15316_4_4_STAGE6D3_CHP_STORAGE_H505X_COUPLING_AUDIT.md",
+    "scripts/RUN_STAGE6D3_CHP_STORAGE_H505X.bat"
+  ],
+  "uncertainties": [
+    "H5056 split for heating and DHW remains source-open",
+    "native Rhino 8 not tested",
+    "independent full normative CHP example remains unavailable"
+  ]
+}

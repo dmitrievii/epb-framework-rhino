@@ -1,0 +1,1205 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "0.6.0-alpha.87-phase5.9-h5056-annex-ab-section18-cross-standard-coupling",
+  "extensionPolicy": {
+    "closedEnums": "Changing an existing value or numeric ordinal is breaking. Additions require a new contract minor version.",
+    "catalogIds": "UseProfileId, HeatingPresetId, RltPresetId, CoolingPresetId, MetricId and ValidationCaseId are stable string catalogs, not enums."
+  },
+  "enums": [
+    {
+      "enumId": "BuildingCategory",
+      "values": [
+        {
+          "name": "Automatic",
+          "ordinal": 0
+        },
+        {
+          "name": "ResidentialBuilding",
+          "ordinal": 1
+        },
+        {
+          "name": "NonResidentialBuilding",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "ClimateBasis",
+      "values": [
+        {
+          "name": "Site",
+          "ordinal": 0
+        },
+        {
+          "name": "Reference",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "ThermalMassClass",
+      "values": [
+        {
+          "name": "Automatic",
+          "ordinal": 0
+        },
+        {
+          "name": "Light",
+          "ordinal": 1
+        },
+        {
+          "name": "Medium",
+          "ordinal": 2
+        },
+        {
+          "name": "Heavy",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "BoundaryType",
+      "values": [
+        {
+          "name": "OutdoorAir",
+          "ordinal": 0
+        },
+        {
+          "name": "Ground",
+          "ordinal": 1
+        },
+        {
+          "name": "UnconditionedSpace",
+          "ordinal": 2
+        },
+        {
+          "name": "AdjacentConditionedZone",
+          "ordinal": 3
+        },
+        {
+          "name": "AdjacentBuilding",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "OpaqueConstructionType",
+      "values": [
+        {
+          "name": "Wall",
+          "ordinal": 0
+        },
+        {
+          "name": "Roof",
+          "ordinal": 1
+        },
+        {
+          "name": "Floor",
+          "ordinal": 2
+        },
+        {
+          "name": "Ceiling",
+          "ordinal": 3
+        },
+        {
+          "name": "Door",
+          "ordinal": 4
+        },
+        {
+          "name": "Other",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "FixedShadingSource",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "GeometryAngles",
+          "ordinal": 1
+        },
+        {
+          "name": "Declared",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "SolarProtectionControl",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "Manual",
+          "ordinal": 1
+        },
+        {
+          "name": "IrradianceControlled",
+          "ordinal": 2
+        },
+        {
+          "name": "TemperatureControlled",
+          "ordinal": 3
+        },
+        {
+          "name": "ScheduleControlled",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "SolarProtectionType",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "ExternalBlind",
+          "ordinal": 1
+        },
+        {
+          "name": "ExternalShutter",
+          "ordinal": 2
+        },
+        {
+          "name": "Awning",
+          "ordinal": 3
+        },
+        {
+          "name": "InternalBlind",
+          "ordinal": 4
+        },
+        {
+          "name": "BetweenGlass",
+          "ordinal": 5
+        },
+        {
+          "name": "Custom",
+          "ordinal": 6
+        }
+      ]
+    },
+    {
+      "enumId": "SolarProtectionColour",
+      "values": [
+        {
+          "name": "VeryLight",
+          "ordinal": 0
+        },
+        {
+          "name": "Light",
+          "ordinal": 1
+        },
+        {
+          "name": "Medium",
+          "ordinal": 2
+        },
+        {
+          "name": "Dark",
+          "ordinal": 3
+        },
+        {
+          "name": "Custom",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "ProfileOverridePolicy",
+      "values": [
+        {
+          "name": "NormativeOnly",
+          "ordinal": 0
+        },
+        {
+          "name": "DeclaredProjectData",
+          "ordinal": 1
+        },
+        {
+          "name": "ValidationOnly",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "VentilationMode",
+      "values": [
+        {
+          "name": "Natural",
+          "ordinal": 0
+        },
+        {
+          "name": "Mechanical",
+          "ordinal": 1
+        },
+        {
+          "name": "Mixed",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "HeatRecoveryType",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "Sensible",
+          "ordinal": 1
+        },
+        {
+          "name": "Enthalpy",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "GroundHeatExchangerType",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "AirGroundHeatExchanger",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "LightingCalculationMode",
+      "values": [
+        {
+          "name": "FastTrack",
+          "ordinal": 0
+        },
+        {
+          "name": "Benchmark",
+          "ordinal": 1
+        },
+        {
+          "name": "DeclaredValidation",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "RoomLoadTreatment",
+      "values": [
+        {
+          "name": "Standard",
+          "ordinal": 0
+        },
+        {
+          "name": "ExhaustLuminaire",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "HeatingService",
+      "values": [
+        {
+          "name": "SpaceHeating",
+          "ordinal": 0
+        },
+        {
+          "name": "DomesticHotWater",
+          "ordinal": 1
+        },
+        {
+          "name": "Combined",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "RltSystemKind",
+      "values": [
+        {
+          "name": "AirRenewal",
+          "ordinal": 0
+        },
+        {
+          "name": "ConstantVolumeProcess",
+          "ordinal": 1
+        },
+        {
+          "name": "VariableVolumeProcess",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "RltConditioning",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "Heating",
+          "ordinal": 1
+        },
+        {
+          "name": "HeatingHumidificationCooling",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "CoolingSystemKind",
+      "values": [
+        {
+          "name": "AirCooledRoomCompression",
+          "ordinal": 0
+        },
+        {
+          "name": "WaterCooledCentralCompression",
+          "ordinal": 1
+        },
+        {
+          "name": "RltPlusFanCoilCompression",
+          "ordinal": 2
+        },
+        {
+          "name": "AbsorptionActivatedSlab",
+          "ordinal": 3
+        },
+        {
+          "name": "DistrictCooling",
+          "ordinal": 4
+        },
+        {
+          "name": "Passive",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "HeatSource",
+      "values": [
+        {
+          "name": "OutdoorAir",
+          "ordinal": 0
+        },
+        {
+          "name": "Groundwater",
+          "ordinal": 1
+        },
+        {
+          "name": "Ground",
+          "ordinal": 2
+        },
+        {
+          "name": "ExhaustAir",
+          "ordinal": 3
+        },
+        {
+          "name": "Wastewater",
+          "ordinal": 4
+        },
+        {
+          "name": "Other",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "HeatSink",
+      "values": [
+        {
+          "name": "Water35",
+          "ordinal": 0
+        },
+        {
+          "name": "Water45",
+          "ordinal": 1
+        },
+        {
+          "name": "Water55",
+          "ordinal": 2
+        },
+        {
+          "name": "Water65",
+          "ordinal": 3
+        },
+        {
+          "name": "DirectAir",
+          "ordinal": 4
+        },
+        {
+          "name": "DomesticHotWater",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "HeatPumpConstructionPeriod",
+      "values": [
+        {
+          "name": "UpTo1978",
+          "ordinal": 0
+        },
+        {
+          "name": "From1979To1994",
+          "ordinal": 1
+        },
+        {
+          "name": "From1995To2004",
+          "ordinal": 2
+        },
+        {
+          "name": "From2005To2016",
+          "ordinal": 3
+        },
+        {
+          "name": "From2017To2022",
+          "ordinal": 4
+        },
+        {
+          "name": "From2023To2024",
+          "ordinal": 5
+        },
+        {
+          "name": "From2025",
+          "ordinal": 6
+        }
+      ]
+    },
+    {
+      "enumId": "HeatPumpOperatingMode",
+      "values": [
+        {
+          "name": "Monovalent",
+          "ordinal": 0
+        },
+        {
+          "name": "BivalentAlternative",
+          "ordinal": 1
+        },
+        {
+          "name": "BivalentParallel",
+          "ordinal": 2
+        },
+        {
+          "name": "BivalentPartParallel",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "BivalentOperatingMode",
+      "values": [
+        {
+          "name": "Alternative",
+          "ordinal": 0
+        },
+        {
+          "name": "Parallel",
+          "ordinal": 1
+        },
+        {
+          "name": "PartParallel",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "DistrictHeatStage",
+      "values": [
+        {
+          "name": "Primary",
+          "ordinal": 0
+        },
+        {
+          "name": "Secondary",
+          "ordinal": 1
+        },
+        {
+          "name": "Tertiary",
+          "ordinal": 2
+        },
+        {
+          "name": "TwoPipe",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "BatteryDispatchStrategy",
+      "values": [
+        {
+          "name": "SelfConsumptionPriority",
+          "ordinal": 0
+        },
+        {
+          "name": "SolargebotMonthlyBalance",
+          "ordinal": 1
+        },
+        {
+          "name": "CustomDeclared",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "ChpTechnology",
+      "values": [
+        {
+          "name": "CogenerationUnit",
+          "ordinal": 0
+        },
+        {
+          "name": "HydrogenFuelCell",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "EnergyCarrier",
+      "values": [
+        {
+          "name": "Electricity",
+          "ordinal": 0
+        },
+        {
+          "name": "NaturalGas",
+          "ordinal": 1
+        },
+        {
+          "name": "HeatingOil",
+          "ordinal": 2
+        },
+        {
+          "name": "Coal",
+          "ordinal": 3
+        },
+        {
+          "name": "SolidBiogenic",
+          "ordinal": 4
+        },
+        {
+          "name": "LiquidBiogenic",
+          "ordinal": 5
+        },
+        {
+          "name": "DistrictHeat",
+          "ordinal": 6
+        },
+        {
+          "name": "DistrictCooling",
+          "ordinal": 7
+        },
+        {
+          "name": "Hydrogen",
+          "ordinal": 8
+        },
+        {
+          "name": "EnvironmentalHeat",
+          "ordinal": 9
+        },
+        {
+          "name": "SolarThermal",
+          "ordinal": 10
+        },
+        {
+          "name": "PhotovoltaicGeneration",
+          "ordinal": 11
+        },
+        {
+          "name": "ChpElectricityYield",
+          "ordinal": 12
+        }
+      ]
+    },
+    {
+      "enumId": "EnergyService",
+      "values": [
+        {
+          "name": "SpaceHeating",
+          "ordinal": 0
+        },
+        {
+          "name": "DomesticHotWater",
+          "ordinal": 1
+        },
+        {
+          "name": "Cooling",
+          "ordinal": 2
+        },
+        {
+          "name": "Ventilation",
+          "ordinal": 3
+        },
+        {
+          "name": "Humidification",
+          "ordinal": 4
+        },
+        {
+          "name": "Lighting",
+          "ordinal": 5
+        },
+        {
+          "name": "Auxiliary",
+          "ordinal": 6
+        },
+        {
+          "name": "Generation",
+          "ordinal": 7
+        },
+        {
+          "name": "Export",
+          "ordinal": 8
+        }
+      ]
+    },
+    {
+      "enumId": "CalculationScenario",
+      "values": [
+        {
+          "name": "Real_RK",
+          "ordinal": 0
+        },
+        {
+          "name": "Real_SK",
+          "ordinal": 1
+        },
+        {
+          "name": "Reference_RK",
+          "ordinal": 2
+        },
+        {
+          "name": "Reference_SK",
+          "ordinal": 3
+        },
+        {
+          "name": "Allowable_RK",
+          "ordinal": 4
+        },
+        {
+          "name": "Allowable_SK",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "RequirementRoute",
+      "values": [
+        {
+          "name": "Automatic",
+          "ordinal": 0
+        },
+        {
+          "name": "Residential",
+          "ordinal": 1
+        },
+        {
+          "name": "NonResidential",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "ExportFormat",
+      "values": [
+        {
+          "name": "Csv",
+          "ordinal": 0
+        },
+        {
+          "name": "JsonEvidence",
+          "ordinal": 1
+        },
+        {
+          "name": "PdfReportData",
+          "ordinal": 2
+        },
+        {
+          "name": "ZipEvidenceBundle",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "SourceClosureStatus",
+      "values": [
+        {
+          "name": "SourceExact",
+          "ordinal": 0
+        },
+        {
+          "name": "ReconciledProduction",
+          "ordinal": 1
+        },
+        {
+          "name": "ValidationOnly",
+          "ordinal": 2
+        },
+        {
+          "name": "SourceOpen",
+          "ordinal": 3
+        },
+        {
+          "name": "Blocked",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "DiagnosticSeverity",
+      "values": [
+        {
+          "name": "Information",
+          "ordinal": 0
+        },
+        {
+          "name": "Warning",
+          "ordinal": 1
+        },
+        {
+          "name": "Error",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "ValidationReplayProfile",
+      "values": [
+        {
+          "name": "Part1Production",
+          "ordinal": 0
+        },
+        {
+          "name": "ReconciledProduction",
+          "ordinal": 1
+        },
+        {
+          "name": "Part2Compatibility",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "ComparisonScope",
+      "values": [
+        {
+          "name": "Summary",
+          "ordinal": 0
+        },
+        {
+          "name": "MonthlyMetrics",
+          "ordinal": 1
+        },
+        {
+          "name": "CarrierLedger",
+          "ordinal": 2
+        },
+        {
+          "name": "Compliance",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "ThermalBridgeKind",
+      "values": [
+        {
+          "name": "Linear",
+          "ordinal": 0
+        },
+        {
+          "name": "Point",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "ThermalBridgeValueSource",
+      "values": [
+        {
+          "name": "NormativeTable",
+          "ordinal": 0
+        },
+        {
+          "name": "CalculatedDeclared",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "ProfileSource",
+      "values": [
+        {
+          "name": "Normative",
+          "ordinal": 0
+        },
+        {
+          "name": "DeclaredValidation",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "CollectorService",
+      "values": [
+        {
+          "name": "DomesticHotWater",
+          "ordinal": 0
+        },
+        {
+          "name": "SpaceHeating",
+          "ordinal": 1
+        },
+        {
+          "name": "Combined",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "PvInstallationType",
+      "values": [
+        {
+          "name": "Unventilated",
+          "ordinal": 0
+        },
+        {
+          "name": "Ventilated",
+          "ordinal": 1
+        },
+        {
+          "name": "FreeStanding",
+          "ordinal": 2
+        },
+        {
+          "name": "CustomDeclared",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "ChpLoadControl",
+      "values": [
+        {
+          "name": "NonModulating",
+          "ordinal": 0
+        },
+        {
+          "name": "Modulating",
+          "ordinal": 1
+        }
+      ]
+    },
+    {
+      "enumId": "ChpOperatingMode",
+      "values": [
+        {
+          "name": "HeatLed",
+          "ordinal": 0
+        },
+        {
+          "name": "ElectricityLed",
+          "ordinal": 1
+        },
+        {
+          "name": "DeclaredSchedule",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "HeatingGeneratorType",
+      "values": [
+        {
+          "name": "Boiler",
+          "ordinal": 0
+        },
+        {
+          "name": "HeatPump",
+          "ordinal": 1
+        },
+        {
+          "name": "DistrictHeat",
+          "ordinal": 2
+        },
+        {
+          "name": "ElectricHeating",
+          "ordinal": 3
+        },
+        {
+          "name": "Bivalent",
+          "ordinal": 4
+        },
+        {
+          "name": "Chp",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "CoolingGeneratorType",
+      "values": [
+        {
+          "name": "CompressionAirCooled",
+          "ordinal": 0
+        },
+        {
+          "name": "CompressionWaterCooled",
+          "ordinal": 1
+        },
+        {
+          "name": "Absorption",
+          "ordinal": 2
+        },
+        {
+          "name": "DistrictCooling",
+          "ordinal": 3
+        },
+        {
+          "name": "Passive",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "CalculationStatus",
+      "values": [
+        {
+          "name": "NotRun",
+          "ordinal": 0
+        },
+        {
+          "name": "Queued",
+          "ordinal": 1
+        },
+        {
+          "name": "Running",
+          "ordinal": 2
+        },
+        {
+          "name": "Completed",
+          "ordinal": 3
+        },
+        {
+          "name": "Failed",
+          "ordinal": 4
+        },
+        {
+          "name": "Cancelled",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "HumidityRequirement",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "WithTolerance",
+          "ordinal": 1
+        },
+        {
+          "name": "WithoutTolerance",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "HumidifierKind",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "Evaporative",
+          "ordinal": 1
+        },
+        {
+          "name": "Steam",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "EvaporativeHumidifierType",
+      "values": [
+        {
+          "name": "ContactOrTrickle",
+          "ordinal": 0
+        },
+        {
+          "name": "RecirculatingSpray",
+          "ordinal": 1
+        },
+        {
+          "name": "HighPressure",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "EvaporativeControlKind",
+      "values": [
+        {
+          "name": "Unregulated",
+          "ordinal": 0
+        },
+        {
+          "name": "ValveControlled",
+          "ordinal": 1
+        },
+        {
+          "name": "Cycled",
+          "ordinal": 2
+        },
+        {
+          "name": "SpeedControlled",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "SteamHumidifierTechnology",
+      "values": [
+        {
+          "name": "ElectricElectrodeOrResistance",
+          "ordinal": 0
+        },
+        {
+          "name": "GasRawWaterCondensingBased",
+          "ordinal": 1
+        },
+        {
+          "name": "OilRawWaterCondensingBased",
+          "ordinal": 2
+        },
+        {
+          "name": "DistrictSteamWithoutJacket",
+          "ordinal": 3
+        },
+        {
+          "name": "DistrictSteamWithJacket",
+          "ordinal": 4
+        }
+      ]
+    },
+    {
+      "enumId": "AirHeatingTopology",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "CentralOutdoorAirIndirect",
+          "ordinal": 1
+        },
+        {
+          "name": "CentralOutdoorAirDirect",
+          "ordinal": 2
+        },
+        {
+          "name": "CentralOutdoorAirCombined",
+          "ordinal": 3
+        },
+        {
+          "name": "CentralMixedAir",
+          "ordinal": 4
+        },
+        {
+          "name": "CentralRecirculation",
+          "ordinal": 5
+        }
+      ]
+    },
+    {
+      "enumId": "AirDistributionLossKind",
+      "values": [
+        {
+          "name": "InsideConditionedZone",
+          "ordinal": 0
+        },
+        {
+          "name": "OutsideConditionedExactSurface",
+          "ordinal": 1
+        },
+        {
+          "name": "OutsideConditionedInsulatedDefault",
+          "ordinal": 2
+        },
+        {
+          "name": "OutsideConditionedUnknownInsulationDefault",
+          "ordinal": 3
+        }
+      ]
+    },
+    {
+      "enumId": "FrostPreheaterControlKind",
+      "values": [
+        {
+          "name": "None",
+          "ordinal": 0
+        },
+        {
+          "name": "Uncontrolled",
+          "ordinal": 1
+        },
+        {
+          "name": "Controlled",
+          "ordinal": 2
+        }
+      ]
+    },
+    {
+      "enumId": "BoilerType",
+      "values": [
+        {
+          "name": "Standard",
+          "ordinal": 0
+        },
+        {
+          "name": "LowTemperature",
+          "ordinal": 1
+        },
+        {
+          "name": "Condensing",
+          "ordinal": 2
+        },
+        {
+          "name": "CombinationInstantaneous",
+          "ordinal": 3
+        },
+        {
+          "name": "SolidHandFed",
+          "ordinal": 4
+        },
+        {
+          "name": "PelletAutomatic",
+          "ordinal": 5
+        },
+        {
+          "name": "PelletCondensing",
+          "ordinal": 6
+        },
+        {
+          "name": "WoodChipAutomatic",
+          "ordinal": 7
+        }
+      ]
+    }
+  ]
+}

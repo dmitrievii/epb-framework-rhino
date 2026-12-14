@@ -1,0 +1,22 @@
+{
+  "default": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "eb21efd45c926635379c21cb657451e7242bfb1c10e67cae204b1d042e643328",
+      "rows": 113
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "2bd2c5b660787e34e8081bf494658af4748856ee09e5c691f334dd15285482e0",
+      "rows": 1356
+    }
+  },
+  "freq-0": {
+    "H5056_2_FINAL_RECERTIFICATION_113.csv": {
+      "sha256": "648b11638e306e4d9f8852fbe14f5f907fa1fb7399a2b00705269c7aed3bfc65",
+      "rows": 2
+    },
+    "H5056_2_MONTHLY_1356.csv": {
+      "sha256": "92ee695322711780af537a9bf88df46dcfe6abd427a4df17960155096c1f539c",
+      "rows": 24
+    }
+  }
+}

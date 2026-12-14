@@ -1,0 +1,1080 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "AT2025-Reconciled-Interpretation-Profile",
+  "version": "1.4-phase2.2",
+  "status": "PHASE2_B8110_COMPILED_NUMERICAL_CLOSURE_AND_H5050_FOUNDATIONS",
+  "purpose": "Phase 2.2 closes the actual compiled C# B8110-6-2 gate after reconciling the Part1/Part2 monthly-time conflict, the omitted residential-HR validation n50, the H5050 Eq.(9) residential/NWG resolver scope, and a compiled Eq.(108) integration defect that suppressed the explicitly prescribed nInf=0.15 contribution for natural-mode NWG projects. The immutable Part-2 oracle remains unchanged and is never read by production arithmetic.",
+  "frozenImplementationBaseline": {
+    "archive": "IVANCALC_Eaw_v0_6_0_alpha_33_hotfix_9_b8110_executor_diagnostic_type_fix.zip",
+    "sha256": "06a37d5c06510dd2e6858356fabecc38394c638246a7dd887505e9b1947056f6"
+  },
+  "classifications": {
+    "SourceResolved": "Part1/source is sufficiently explicit.",
+    "CrossStandardResolved": "Another normative document resolves the meaning/interface.",
+    "Part2Resolved": "Validation Part2 decisively identifies intended execution for the validation/reconciled route.",
+    "DigitalPolicy": "Physical/source method is clear enough but a numerical edge policy is required and must be reported.",
+    "ExplicitlyOpen": "Source corpus does not yet yield one justified execution; production must fail visible on the discriminating branch.",
+    "EditorialNormalization": "Identifier/unit/cross-reference typo that may be normalized with provenance.",
+    "ScopeLimitation": "Source explicitly does not specify a fully general topology."
+  },
+  "principles": [
+    "No oracle fitting: expected values never enter production arithmetic.",
+    "Localize validation mismatch to the first diverging normative intermediate.",
+    "No silent resolution of source contradictions.",
+    "Validation-specific Part2 overrides are isolated from generic production rules.",
+    "Units and energy levels are represented as typed contracts.",
+    "N/A is not numeric zero.",
+    "Raw monthly values are aggregated before display rounding whenever Part2 specifies that rule."
+  ],
+  "decisions": [
+    {
+      "id": "AT25-X-001",
+      "standards": [
+        "B 8110-6-1",
+        "B 8110-6-2"
+      ],
+      "topic": "Monthly time basis",
+      "classification": "Part2Resolved",
+      "executionPolicy": "For the reconciled AT2025 executable B8110 monthly balance, use calendar-month duration as the common monthly t. Retain usage-days × daily-usage-hours as a source-literal audit discriminator because literal Part1 wording does not reproduce the complete official Part2 corpus.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [
+        "B 8110-6-1 symbol t",
+        "B 8110-6-2 complete 2025 validation corpus"
+      ],
+      "implementationAuditIds": [
+        "XIMP-001"
+      ],
+      "notes": "Explicit Part1/Part2 conflict. Complete independent replay and compiled execution close all 456 monthly display cells and all 38 annual indicators only with CalendarMonthHours. NWG usage schedules remain embedded in monthly ACH, so L_V×t preserves scheduled ventilation energy.",
+      "implementationStatus": "PHASE2_2_COMPILED_AND_NUMERICALLY_RESOLVED"
+    },
+    {
+      "id": "AT25-X-002",
+      "standards": [
+        "B 8110-5",
+        "H 5050-1"
+      ],
+      "topic": "Reference ventilation air change",
+      "classification": "CrossStandardResolved",
+      "executionPolicy": "H5050 Eq.(9): for residential buildings use the natural air-change rate of the corresponding B8110-5 residential usage profile (WG_1_2=0.28 1/h; WG_3_9 and WG_10_PLUS=0.38 1/h). Only NWG uses the H5050 §7.1 BGF mapping (≤1000 m² → WG_3_9; >1000 m² → WG_10_PLUS). In all cases use Eq.(9) reference effective volume BGF×2.6×0.8.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [
+        "H 5050-1 §7.1 Eq.(9)",
+        "B 8110-5 Table 7 residential usage profiles"
+      ],
+      "implementationAuditIds": [
+        "H50-IMP-001",
+        "H50-IMP-002"
+      ],
+      "notes": "Initial Phase 2 applied the NWG BGF resolver too broadly. EFH Fall-2 closure requires the corresponding WG_1_2 profile and nL,Ref=0.28 1/h; NWG retains the dedicated BGF mapping.",
+      "implementationStatus": "PHASE2_2_COMPILED_AND_NUMERICALLY_RESOLVED"
+    },
+    {
+      "id": "AT25-X-003",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "Heating days vs heating fraction",
+      "classification": "SourceResolved",
+      "executionPolicy": "Keep dHeiz and fH as distinct typed quantities. In a heating month dHeiz equals calendar days; fH is calculated separately from the heat-balance ratio.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H56-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "PHASE1_IMPLEMENTED"
+    },
+    {
+      "id": "AT25-X-004",
+      "standards": [
+        "H 5057-1",
+        "H 5056-1"
+      ],
+      "topic": "Humidification energy level",
+      "classification": "CrossStandardResolved",
+      "executionPolicy": "Treat QSt,RLT handed from H5057 as useful humidification energy; convert once in H5056 via the final-energy factor.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H56-IMP-012"
+      ],
+      "notes": null,
+      "implementationStatus": "PHASE1_PARTIAL_TYPED_LEVEL_ONLY",
+      "implementationNote": "QSt,RLT is typed as useful energy; exact H5056 final-energy conversion and Eq.258 auxiliary are intentionally deferred because the airflow/time-basis contract remains open."
+    },
+    {
+      "id": "AT25-X-005",
+      "standards": [
+        "H 5059-1",
+        "H 5059-2"
+      ],
+      "topic": "Lighting Eq.2 dimensional interpretation",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Normalize Eq.1 connected power by BGF before Eq.2; this reproduces all H5059-2 variants and restores dimensional consistency.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H59-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-X-006",
+      "standards": [
+        "H 5059-1",
+        "H 5059-2"
+      ],
+      "topic": "Fast-track Wpc behavior",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Use Wpc=1.5 kWh/(m2 a) in the fast-track validation behavior even for the manual-only Variant 1; retain the Part1 semantic conflict in trace metadata.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H59-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-X-007",
+      "standards": [
+        "H 5059-1"
+      ],
+      "topic": "Monthly lighting allocation",
+      "classification": "SourceResolved",
+      "executionPolicy": "Allocate annual lighting energy to months in proportion to B8110-5 usage days; do not distribute by calendar days.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H59-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B5-001",
+      "standards": [
+        "B 8110-5"
+      ],
+      "topic": "Residential internal gains Table 9",
+      "classification": "SourceResolved",
+      "executionPolicy": "Use qi,h = 2.6875 / 4.0625 / 4.0625 W/m2 for WG 1–2 / 3–9 / 10+ and qi,c=N/A for residential.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B5-002",
+      "standards": [
+        "B 8110-5"
+      ],
+      "topic": "High-altitude summer temperature Eq.7/8 vs Annex G",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "No silent production choice. Fail visible when the contradictory >1500 m branch is reached unless an explicitly named audit/reconciliation policy is selected.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B5-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B5-003",
+      "standards": [
+        "B 8110-5"
+      ],
+      "topic": "Annex C daily reconstruction",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Retain the literal Annex-C day-15/month-boundary slope construction for source transcription. Do not claim that its discrete calendar-day arithmetic mean is exactly mean-preserving. The text states mittelwertstreu, but the literal day-15 construction for 28/30/31-day calendar months does not uniquely define an exact discrete-mean-preserving digital reconstruction; Part 2 does not resolve this.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B5-IMP-002"
+      ],
+      "notes": "A proposed discrete-centroid cyclic system was rejected during Phase 2 because the 12-month system is rank-deficient/inconsistent for arbitrary monthly means. Production source remains the literal Annex-C construction until a defensible external/source clarification exists.",
+      "implementationStatus": "PHASE2_RECLASSIFIED_OPEN_SOURCE_CONFLICT"
+    },
+    {
+      "id": "AT25-B6-001",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Deep-ground correction caps",
+      "classification": "SourceResolved",
+      "executionPolicy": "Apply Table 6 caps: deep ground wall U*f <=0.70 W/(m2K), deep ground floor U*f <=0.50 W/(m2K).",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-002",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Detailed shading applicability",
+      "classification": "SourceResolved",
+      "executionPolicy": "Apply overhang/side-fin table routes only for the source-defined angle >30° applicability.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-003",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Simplified permanent shading Fs",
+      "classification": "SourceResolved",
+      "executionPolicy": "Resolve Fs,h by building class/size: 0.65 / 0.50 / 0.40; Fs,c=1.00.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-004",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "H05 glazing",
+      "classification": "SourceResolved",
+      "executionPolicy": "H05 is a correction to H01-H04, not a standalone glazing construction.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-005",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Table 21 internal shading",
+      "classification": "SourceResolved",
+      "executionPolicy": "Rows marked glare-only/N/A must remain N/A; do not fabricate a thermal gtot.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-006",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Eq.34 denominator conflict",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Keep both source interpretations available only in audit mode; production route remains fail-visible until reconciled by a later explicit policy.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-007",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Eq.48 sign/condition conflict",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not silently select a signed all-month branch as normative. Fail visible on discriminating states until policy resolution.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-002"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-008",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Eq.62 reversed-flow sign",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not silently normalize the sign. Preserve source conflict as an explicit audit branch.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-003"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-009",
+      "standards": [
+        "B 8110-6-1",
+        "B 8110-6-2"
+      ],
+      "topic": "Cooling Eq.88/91 balance order",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Adopt gains-minus-utilized-losses as the reconciled production interpretation; retain literal printed order as an audit-only branch. Final qualification requires full B8110-6-2 closure.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-004"
+      ],
+      "notes": "The Part1 equation/prose conflict is discriminated by the complete official B8110-6-2 corpus: gains-minus-utilized-losses closes ordinary cooling and all four external-cooling vectors together with the rest of the 456/456 monthly + 38/38 annual compiled gate.",
+      "implementationStatus": "PHASE2_2_COMPILED_FULL_CORPUS_RESOLVED"
+    },
+    {
+      "id": "AT25-B6-010",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "muL placement",
+      "classification": "SourceResolved",
+      "executionPolicy": "Use the printed denominator interpretation. Multiplier interpretation is audit-only.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-011",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Eq.95 gamma=0",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "Do not divide by zero. Represent gamma=0 as an explicit undefined normative edge state; fail closed unless a later mathematically justified limit policy is selected.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-005"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-012",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Wintergarden Eq.71",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "No source-closure claim until complete monthly/public geometry materialization is implemented and verified.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-006"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-013",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Transparent insulation annual defaults to monthly balance",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not invent a monthly allocation of annual TI defaults. Require EN ISO 52016 monthly inputs or a future explicitly justified allocation policy.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-007"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-B6-014",
+      "standards": [
+        "B 8110-6-1"
+      ],
+      "topic": "Eq.108 scope",
+      "classification": "SourceResolved",
+      "executionPolicy": "Do not impose a validation-specific NWG-only restriction in the core equation.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H50-001",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "NWG reference HWB §7.2.7",
+      "classification": "CrossStandardResolved",
+      "executionPolicy": "For NWG reference-HWB use the specified residential analogue usage profile + shading selection, then apply 3/(V/BGF) to the computed HWBRef. Do not convert unrelated NWG subsystems to residential defaults.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-003"
+      ],
+      "notes": "Implemented as a separate immutable calculation view: NWG physical project remains unchanged; raw B8110 Fall-2 values stay un-normalized for B8110-6-2, while downstream H5050 HWBRef applies 3/(V/BGF).",
+      "implementationStatus": "PHASE2_IMPLEMENTED_FOUNDATIONAL"
+    },
+    {
+      "id": "AT25-H50-002",
+      "standards": [
+        "H 5050-2"
+      ],
+      "topic": "NWG validation overlay",
+      "classification": "Part2Resolved",
+      "executionPolicy": "For H5050-2 NWG validation apply its explicit +50% BelEB internal-gain rule and its distinct benchmark/allowable height transformations as a validation overlay, not as generic H5050-1 production logic.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-004"
+      ],
+      "notes": "Allowable/benchmark inverse height transform is implemented. The B8110 NWG internal-gain kernel already applies 50% of lighting gains to heating; full H5050-2 end-to-end overlay acceptance remains pending H5050-2 numerical execution.",
+      "implementationStatus": "PHASE2_PARTIAL"
+    },
+    {
+      "id": "AT25-H50-003",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "BGF exactly 1000 m2 boundary",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Expose the §7.1 vs §7.2.7 boundary inconsistency; do not hide it in <=/> comparisons without a named policy.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-009"
+      ],
+      "notes": "No single boundary is invented: Eq.(9) keeps <=1000/>1000 while §7.2.7 keeps <1000/>=1000. The two resolvers are intentionally separate and contract-tested.",
+      "implementationStatus": "PHASE2_EXPLICIT_BOUNDARY_SPLIT"
+    },
+    {
+      "id": "AT25-H50-004",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "LT,zul iteration",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "Use the printed Eq.(10) fixed-point iteration through one implementation only. Digital policy: explicit demand residual tolerance, explicit maximum iterations, no silent clamping, and fail-visible non-convergence. A generic bracket/bisection replacement must not silently supersede printed Eq.(10).",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-005"
+      ],
+      "notes": "The prior duplicate bisection path was removed from H5050 scenario materialization; convergence evidence is returned by H5050TransmissionIterationResult.",
+      "implementationStatus": "PHASE2_IMPLEMENTED_DIGITAL_POLICY"
+    },
+    {
+      "id": "AT25-H50-005",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "Reference gain state symbols",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not collapse Qg,real and Qg,Ref. Keep separate typed states and fail visible where source formulas mix them until later reconciliation.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-008"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H50-006",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "Allowable gain state symbols",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not collapse Qg,real and Qg,zul. Keep typed states and explicit source conflict.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "B6-IMP-008"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H50-007",
+      "standards": [
+        "H 5050-1",
+        "H 5050-2"
+      ],
+      "topic": "eAWZ denominator zero",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Represent not-applicable ratios as N/A/null and render “--”; never substitute numeric zero for a zero denominator.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-007"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H50-008",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "gamma=0 / 1/gamma branches",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "No silent eta=1 substitution. Preserve undefined branch and fail visible unless a separately justified limit policy is adopted.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-006"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H50-009",
+      "standards": [
+        "H 5050-1",
+        "OIB RL6"
+      ],
+      "topic": "Cooling compliance",
+      "classification": "SourceResolved",
+      "executionPolicy": "Use the calculated cooling requirement/limit in the compliance verdict; never hard-code cooling compliance=true.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H50-IMP-008"
+      ],
+      "notes": "Requirement rows now use calculated REAL_RK external-cooling demand rather than hard-coded compliance=true.",
+      "implementationStatus": "PHASE2_IMPLEMENTED_FOUNDATIONAL"
+    },
+    {
+      "id": "AT25-H56-001",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "theta_ed vs theta_gr collision",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Use separate typed variables OutdoorDailyMeanTemperature and HeatingLimitTemperature. Do not globally alias theta_ed; Eqs.5-6 remain a named source anomaly pending final reconciliation.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H56-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H56-002",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "Heating-period zero denominators/cyclic positive-month search",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "Guard zero denominators and missing positive-month search explicitly; do not invent numeric gamma values.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "PHASE1_IMPLEMENTED"
+    },
+    {
+      "id": "AT25-H56-003",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "No-RLT additional ventilation loss",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "The narrative requirement must not be ignored or converted into an undocumented formula. Keep route fail-visible until a traceable computational interpretation is defined.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H56-004",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "Solar QSol,H limiting demand",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not silently apply the text’s DHW limit to a space-heating solar allocation. Keep as source anomaly until resolved.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H56-IMP-014"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H56-005",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "PV xOpt allocation",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not infer xOpt silently. If derived as residual 1-xSolG-xKomp, mark it as an explicit reconciled policy and validate against H5056-2/H5050-2 PV cases.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H56-006",
+      "standards": [
+        "H 5056-1",
+        "H 5057-1"
+      ],
+      "topic": "Humidifier airflow basis Eq.258",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not feed a monthly-mean airflow that already includes time weighting into a formula that multiplies operating time again. Preserve separate operating-rate and monthly-mean types; final basis requires a dedicated cross-standard discriminator.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H56-IMP-013"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H56-007",
+      "standards": [
+        "H 5056-1"
+      ],
+      "topic": "Multiple systems",
+      "classification": "ScopeLimitation",
+      "executionPolicy": "Do not claim arbitrary multi-system topology as directly source-specified. Use only source-supported whole-system weighted methodology or mark extension as non-normative.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-001",
+      "standards": [
+        "H 5057-1",
+        "B 8110-5"
+      ],
+      "topic": "22°C characteristic basis vs 20°C 2025 setpoint",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not rewrite tabulated H5057 characteristics from 22°C to 20°C without a source-defined correction. Keep the basis conflict explicit.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-002",
+      "standards": [
+        "H 5057-1"
+      ],
+      "topic": "VVS time basis",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Preserve total-usage-day and heating/cooling-day quantities separately; do not merge until a validated interpretation is established.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-003",
+      "standards": [
+        "H 5057-1"
+      ],
+      "topic": "Cooling correction Eqs.82-84 sign",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Keep printed and physically monotone alternatives isolated in audit mode; no silent production choice before a controlled H5057-2 discriminator.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-004",
+      "standards": [
+        "H 5057-1",
+        "H 5057-2"
+      ],
+      "topic": "Moisture recovery",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Generic Part1 conflict remains open, but H5057-2 Variant 4 must use the explicit 73% heat / 50% moisture validation inputs.",
+      "productionEligible": true,
+      "validationOverride": "Variant4 override: eta_heat=0.73, eta_moisture=0.50",
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-005",
+      "standards": [
+        "H 5057-2",
+        "B 8110",
+        "H 5058-2"
+      ],
+      "topic": "Site climate heading",
+      "classification": "CrossStandardResolved",
+      "executionPolicy": "Interpret -13.50°C headings as editorial typo; use -13.40°C.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H57-006",
+      "standards": [
+        "H 5057-1"
+      ],
+      "topic": "Open-ended PSFP >4500",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "No finite default can be inferred from an open-ended range. Require planner value or fail visible.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-001",
+      "standards": [
+        "H 5058-1"
+      ],
+      "topic": "RLT loss Eq.11-12 implicit relation",
+      "classification": "SourceResolved",
+      "executionPolicy": "Solve QC_RLT_total = QC_RLT_room/(1-fK); do not use one-pass loss=fK*room.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H58-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-002",
+      "standards": [
+        "H 5058-1"
+      ],
+      "topic": "Residual conventional cooling <=0",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Source requires positive residual but does not print a max(0,.) operator. Keep clamp as named reconciliation policy only; not a silent source claim.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H58-IMP-002"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-003",
+      "standards": [
+        "H 5058-1"
+      ],
+      "topic": "Multiple-chiller allocation / Eq.21 index",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Do not reject multiple machines, but do not invent allocation silently. Keep machine-level allocation policy explicit and verify conservation.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H58-IMP-005",
+        "H58-IMP-006"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-004",
+      "standards": [
+        "H 5058-1"
+      ],
+      "topic": "Monthly generator materialization",
+      "classification": "ExplicitlyOpen",
+      "executionPolicy": "Annual PLV/EER equations do not uniquely define monthly allocation. Require an explicit monthly policy validated against all 16 H5058-2 result tables.",
+      "productionEligible": false,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "H58-IMP-006"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-005",
+      "standards": [
+        "H 5058-1"
+      ],
+      "topic": "Pump zero-load",
+      "classification": "DigitalPolicy",
+      "executionPolicy": "Inactive cooling/pump state yields zero pump energy without evaluating singular beta^-1 terms; record this as a numerical edge policy.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-H58-006",
+      "standards": [
+        "H 5058-1",
+        "H 5058-2"
+      ],
+      "topic": "Variant1 Multisplit / part-load class D conflict",
+      "classification": "Part2Resolved",
+      "executionPolicy": "Generic equipment resolver follows H5058-1 classification; H5058-2 Variant1 uses explicit validation override class D.",
+      "productionEligible": true,
+      "validationOverride": "Variant1 class D override",
+      "sourceRefs": [],
+      "implementationAuditIds": [],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-VAL-001",
+      "standards": [
+        "All Part-2 standards"
+      ],
+      "topic": "Oracle ownership",
+      "classification": "SourceResolved",
+      "executionPolicy": "Every oracle cell is tagged as direct-module, upstream-integration or validation-specific overlay before acceptance is interpreted.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "VAL-IMP-002"
+      ],
+      "notes": null,
+      "implementationStatus": "UNCHANGED_FROM_PHASE0"
+    },
+    {
+      "id": "AT25-VAL-002",
+      "standards": [
+        "All Part-2 standards"
+      ],
+      "topic": "Oracle isolation",
+      "classification": "SourceResolved",
+      "executionPolicy": "Published targets are validation-only and must never be read by production kernels or materializers.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "VAL-IMP-003"
+      ],
+      "notes": null,
+      "implementationStatus": "PHASE1_IMPLEMENTED"
+    },
+    {
+      "id": "AT25-VAL-003",
+      "standards": [
+        "All standards"
+      ],
+      "topic": "Closure claims",
+      "classification": "SourceResolved",
+      "executionPolicy": "Source closure, input closure, executable coverage, Part2 numerical acceptance and reconciled-policy coverage are separate statuses. No aggregate green claim may substitute for them.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [],
+      "implementationAuditIds": [
+        "XIMP-003",
+        "UI-IMP-001"
+      ],
+      "notes": null,
+      "implementationStatus": "PHASE2_GOVERNANCE_EXTENDED",
+      "implementationNote": "H5050/H5056/H5058 broad source-closure flags are downgraded, but full UI/report claim separation is deferred."
+    },
+    {
+      "id": "AT25-H50-010",
+      "standards": [
+        "H 5050-1"
+      ],
+      "topic": "Specific H5050 indicator normalization area",
+      "classification": "SourceResolved",
+      "executionPolicy": "Normalize HWB/HEB/EEB/PEB/CO2 specific quantities by conditioned Bruttogrundfläche BGF as printed in H5050 equations (e.g. HWBRK=Qh,real,RK,a/BGF). Do not use B8110 reference floor area BF=0.8*BGF as the H5050 denominator.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [
+        "H5050-1 Eq.(13),(15),(17) and indicator equations"
+      ],
+      "implementationAuditIds": [
+        "H50-IMP-BGF-001"
+      ],
+      "notes": "Phase 2 corrects the scenario/materializer normalization boundary while retaining obsolete aliases for API compatibility.",
+      "implementationStatus": "PHASE2_IMPLEMENTED_FOUNDATIONAL"
+    },
+    {
+      "id": "AT25-B62-VAL-N50-001",
+      "standards": [
+        "B 8110-6-1",
+        "B 8110-6-2",
+        "H 5057-2"
+      ],
+      "topic": "Residential heat-recovery n50 missing from B8110-6-2 validation inputs",
+      "classification": "Part2Resolved",
+      "executionPolicy": "For the affected official residential B8110-6-2 heat-recovery validation fixtures, materialize n50=0.60 1/h. B8110-6-1 Eq.(23) then gives nInf=0.042 1/h. This is validation-fixture materialization only and must not become a generic production default.",
+      "productionEligible": false,
+      "validationOverride": "n50 = 0.60 1/h for the official residential HR validation states only",
+      "sourceRefs": [
+        "B 8110-6-1 Eqs.(22)-(24)",
+        "B 8110-6-2 residential HR validation vectors",
+        "H 5057-2 §4.1 n50=0.6 1/h"
+      ],
+      "implementationAuditIds": [
+        "B62-P01"
+      ],
+      "notes": "B8110-6-2 omits n50 although the HR infiltration route requires it. Exactly nine executed real-HR validation project states use the named override; reference-ventilation Fall 2 does not depend on physical HR n50.",
+      "implementationStatus": "PHASE2_2_VALIDATION_FIXTURE_COMPILED_AND_RESOLVED"
+    },
+    {
+      "id": "AT25-B6-015",
+      "standards": [
+        "B 8110-6-1",
+        "B 8110-6-2"
+      ],
+      "topic": "Equation (108) explicit infiltration in the external-cooling special state",
+      "classification": "SourceResolved",
+      "executionPolicy": "For Q*c under Eq.(108), set the ventilation air-change rate to zero but still add the separately prescribed infiltration nInf=0.15 1/h to ventilation heat transfer and to the L_T+L_V time-constant denominator. The original ventilation mode must not suppress this explicit Eq.(108) infiltration term.",
+      "productionEligible": true,
+      "validationOverride": null,
+      "sourceRefs": [
+        "B 8110-6-1 §11.3.4 Eq.(108)"
+      ],
+      "implementationAuditIds": [
+        "B6-EQ108-IMP-001"
+      ],
+      "notes": "Compiled Phase 2.1 exposed a narrow integration defect: nInf=0.15 was present in the scenario conductance and τ but Natural mode omitted it from Q_V,c. Restoring that explicitly prescribed term simultaneously closes all four official KB* vectors.",
+      "implementationStatus": "PHASE2_2_IMPLEMENTED_COMPILED_FULL_CORPUS_RESOLVED"
+    }
+  ],
+  "summary": {
+    "decisionCount": 58,
+    "byClassification": {
+      "CrossStandardResolved": 4,
+      "DigitalPolicy": 6,
+      "ExplicitlyOpen": 21,
+      "Part2Resolved": 9,
+      "ScopeLimitation": 1,
+      "SourceResolved": 17
+    },
+    "productionEligible": 31,
+    "nonProductionEligible": 27
+  },
+  "phase1": {
+    "baseline": "Phase-0 immutable oracle + hotfix.9 frozen implementation baseline",
+    "scope": "Foundational time/state/energy-level contracts and source-resolved cross-standard interfaces only; no proxy H5056/H5058 formula reconstruction in this phase.",
+    "implementedDecisionIds": [
+      "AT25-X-001",
+      "AT25-X-002",
+      "AT25-X-003",
+      "AT25-VAL-002",
+      "AT25-H56-002"
+    ],
+    "partiallyImplementedDecisionIds": [
+      "AT25-X-004",
+      "AT25-VAL-003"
+    ],
+    "explicitlyDeferredDecisionIds": [
+      "AT25-H50-001",
+      "AT25-H50-002",
+      "AT25-H56-006",
+      "AT25-H58-001"
+    ],
+    "compiledAcceptance": "PENDING_WINDOWS_DOTNET"
+  },
+  "phase2": {
+    "baseline": "Phase-1 foundations + Phase-0 immutable oracle",
+    "scope": "B8110-6-2 numerical integration and H5050 foundational building-demand states; no H5056/H5057/H5058 proxy-system reconstruction.",
+    "implementedDecisionIds": [
+      "AT25-X-001",
+      "AT25-X-002",
+      "AT25-B6-009",
+      "AT25-B6-015",
+      "AT25-H50-001",
+      "AT25-H50-003",
+      "AT25-H50-004",
+      "AT25-H50-009",
+      "AT25-H50-010"
+    ],
+    "validationOnlyDecisionIds": [
+      "AT25-B62-VAL-N50-001"
+    ],
+    "partiallyImplementedDecisionIds": [
+      "AT25-H50-002"
+    ],
+    "reclassifiedOpenDecisionIds": [
+      "AT25-B5-003"
+    ],
+    "explicitlyDeferredDecisionIds": [
+      "AT25-H50-005",
+      "AT25-H50-006",
+      "AT25-H50-008"
+    ],
+    "compiledAcceptance": "PASS_LINUX_DOTNET_8_0_423",
+    "b8110NumericalAcceptance": "PASS_38_OF_38_456_OF_456_38_OF_38_STRUCTURAL_0",
+    "immutableOracle": "PASS_15_LOCKED_FILES_UNCHANGED"
+  }
+}

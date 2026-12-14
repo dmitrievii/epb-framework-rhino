@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/SolverSettingsContract.schema.json",
+  "title": "SolverSettingsContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "calculation_method",
+    "initialization_hours",
+    "annual_hours",
+    "time_step_hours",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "calculation_method": {
+      "type": "string",
+      "enum": [
+        "hourly_zone_solver",
+        "monthly_helper",
+        "validation_postprocessing"
+      ]
+    },
+    "initialization_hours": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "annual_hours": {
+      "type": "integer",
+      "enum": [
+        8760,
+        8784
+      ]
+    },
+    "time_step_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "load_control_mode": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object"
+    }
+  }
+}

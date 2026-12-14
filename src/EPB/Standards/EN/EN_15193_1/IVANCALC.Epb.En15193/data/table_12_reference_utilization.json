@@ -1,0 +1,85 @@
+{
+  "audit_id": "EN15193-1-TBL-12",
+  "standard": "ÖNORM EN 15193-1:2021-11-01",
+  "standard_reference": "Clause 6.5, Table 12",
+  "normative_status": "normative",
+  "quantity": "reference_utilization_factor_Fue",
+  "room_index_grid": [
+    0.6,
+    0.8,
+    1.0,
+    1.25,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    4.0,
+    5.0
+  ],
+  "rows_by_upward_flux_fraction_percent": {
+    "0": [
+      0.5,
+      0.61,
+      0.69,
+      0.78,
+      0.84,
+      0.9,
+      0.95,
+      0.99,
+      1.03,
+      1.05
+    ],
+    "10": [
+      0.45,
+      0.52,
+      0.56,
+      0.62,
+      0.64,
+      0.69,
+      0.72,
+      0.76,
+      0.79,
+      0.79
+    ],
+    "30": [
+      0.39,
+      0.44,
+      0.48,
+      0.51,
+      0.54,
+      0.57,
+      0.6,
+      0.62,
+      0.64,
+      0.67
+    ],
+    "70": [
+      0.26,
+      0.31,
+      0.36,
+      0.41,
+      0.45,
+      0.51,
+      0.56,
+      0.57,
+      0.64,
+      0.67
+    ],
+    "90": [
+      0.19,
+      0.24,
+      0.28,
+      0.33,
+      0.36,
+      0.43,
+      0.48,
+      0.52,
+      0.57,
+      0.62
+    ]
+  },
+  "lookup_rule": {
+    "room_index": "linear interpolation between tabulated room-index values is explicitly permitted by the note to Table 12",
+    "upward_flux_fraction_percent": "exact listed category only; no interpolation rule is stated"
+  }
+}

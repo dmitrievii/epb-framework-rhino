@@ -1,0 +1,1218 @@
+{
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "normative_status": "normative",
+  "source": "main body Tables 6-29",
+  "tables": {
+    "6": {
+      "title": "Annual or monthly output data of method 1 for water heating",
+      "clause": "6.1.1.1",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "name": "Back-up heater contribution to heat use",
+          "symbol": "QW;bu;out",
+          "unit": "kWh",
+          "destination": "M8-8-x"
+        },
+        {
+          "name": "Heat output to distribution",
+          "symbol": "QW;sol;bu;out",
+          "unit": "kWh",
+          "destination": "M8-6"
+        },
+        {
+          "name": "Solar-system auxiliary energy consumption",
+          "symbol": "WW;sol;aux",
+          "unit": "kWh",
+          "destination": "M8-1"
+        },
+        {
+          "name": "Recoverable solar-system losses",
+          "symbol": "QW;sol;ls;rbl",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Reduced back-up auxiliary energy consumption",
+          "symbol": "WW;bu;aux",
+          "unit": "kWh",
+          "destination": "M8-8-x"
+        },
+        {
+          "name": "Reduced back-up thermal losses",
+          "symbol": "QW;bu;ls",
+          "unit": "kWh",
+          "destination": "M8-8-x"
+        }
+      ]
+    },
+    "7": {
+      "title": "Product technical input data list — method 1",
+      "clause": "6.1.1.3.1",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "characteristic": "Energy required for DHW service",
+          "symbol": "QW;sol;us;an,i",
+          "unit": "kWh",
+          "catalogue_symbol": "Qd",
+          "catalogue_unit": "MJ",
+          "validity": ">=0",
+          "varying": true
+        },
+        {
+          "characteristic": "Auxiliary energy consumption",
+          "symbol": "WW;sol;aux;an,i",
+          "unit": "kWh",
+          "catalogue_symbol": "Qpar",
+          "catalogue_unit": "MJ",
+          "validity": ">=0",
+          "varying": true
+        },
+        {
+          "characteristic": "Solar contribution to heat use (SOL_TYPE=SER)",
+          "symbol": "QW;sol;out;an,i",
+          "unit": "kWh",
+          "catalogue_symbol": "QL",
+          "catalogue_unit": "MJ",
+          "validity": ">=0",
+          "varying": true
+        },
+        {
+          "characteristic": "Back-up contribution to heat use (SOL_TYPE=PAR)",
+          "symbol": "QW;bu;out;an,i",
+          "unit": "kWh",
+          "catalogue_symbol": "Qaux;net",
+          "catalogue_unit": "MJ",
+          "validity": ">=0",
+          "varying": true
+        }
+      ]
+    },
+    "8": {
+      "title": "Operating conditions method 1",
+      "clause": "6.1.1.3.3",
+      "kind": "operating_conditions",
+      "rows": [
+        {
+          "name": "Calculation time step",
+          "symbol": "tci",
+          "unit": "h",
+          "minimum": 672,
+          "maximum": 8760,
+          "varying": true
+        },
+        {
+          "name": "Average solar irradiance south-facing 45 degree plane",
+          "symbol": "Isol;s45",
+          "unit": "W/m2",
+          "minimum": 0,
+          "maximum": 1200,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Average outside air temperature",
+          "symbol": "theta_e",
+          "unit": "degC",
+          "minimum": -20,
+          "maximum": 30,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Energy required for DHW service",
+          "symbol": "QW;sol;us",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-2",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up auxiliary energy",
+          "symbol": "WW;bu;aux;nom",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-8.x",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up heat losses",
+          "symbol": "QW;bu;ls;nom",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-8.x",
+          "varying": true
+        },
+        {
+          "name": "Space-heating energy required",
+          "symbol": "QH;sol;us;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M3-2",
+          "varying": true
+        }
+      ]
+    },
+    "9": {
+      "title": "Output data of method 2 for selected service",
+      "clause": "6.1.2.1",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "name": "Back-up heater contribution",
+          "symbol": "Qx;bu;out;m",
+          "unit": "kWh",
+          "destination": "M8-1 / M3-1"
+        },
+        {
+          "name": "Heat output to distribution",
+          "symbol": "Qx;sol;bu;out;m",
+          "unit": "kWh",
+          "destination": "Distribution"
+        },
+        {
+          "name": "Solar-designated storage losses",
+          "symbol": "Qx;sol;sto;ls;m",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Back-up-designated storage losses",
+          "symbol": "Qx;bu;sto;ls;m",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Back-up heater loop losses",
+          "symbol": "Qx;bu;dis;ls;m",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Recoverable solar-system losses",
+          "symbol": "Qx;sol;ls;rbl;m",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Solar auxiliary energy",
+          "symbol": "Wx;sol;aux;m",
+          "unit": "kWh",
+          "destination": "M8-1 / M3-1"
+        },
+        {
+          "name": "Reduced back-up auxiliary energy",
+          "symbol": "Wx;bu;aux;m",
+          "unit": "kWh",
+          "destination": "M8-8-x / M3-8-x"
+        },
+        {
+          "name": "Reduced back-up thermal losses",
+          "symbol": "Qx;bu;ls;m",
+          "unit": "kWh",
+          "destination": "M8-8-x / M3-8-x"
+        }
+      ]
+    },
+    "10": {
+      "title": "Product technical input data list — method 2",
+      "clause": "6.1.2.3.1",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "characteristic": "Collector reference area",
+          "symbol": "Asol;mod",
+          "unit": "m2",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Peak collector efficiency",
+          "symbol": "eta_o",
+          "unit": "1",
+          "maximum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector heat-loss coefficient",
+          "symbol": "a1",
+          "unit": "W/(m2 K)",
+          "minimum": 0,
+          "maximum": 100,
+          "varying": false
+        },
+        {
+          "characteristic": "Temperature-dependent collector heat-loss coefficient",
+          "symbol": "a2",
+          "unit": "W/(m2 K2)",
+          "minimum": 0,
+          "maximum": 10,
+          "varying": false
+        },
+        {
+          "characteristic": "Hemispherical incidence-angle modifier at 50 degrees",
+          "symbol": "Khem(50deg)",
+          "unit": "1",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump power",
+          "symbol": "Psol;pmp",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Total storage volume",
+          "symbol": "Vsto;tot",
+          "unit": "l",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Back-up-designated storage volume",
+          "symbol": "Vsto;bu",
+          "unit": "l",
+          "minimum": 0,
+          "maximum_relation": "<=Vsto;tot",
+          "varying": false
+        },
+        {
+          "characteristic": "Storage heat-loss coefficient",
+          "symbol": "Hsto;ls;tot",
+          "unit": "W/K",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Heat-exchanger heat-transfer value",
+          "symbol": "Hsto;hx",
+          "unit": "W/K",
+          "minimum_exclusive": 0,
+          "varying": false
+        }
+      ]
+    },
+    "11": {
+      "title": "Operating conditions method 2",
+      "clause": "6.1.2.3.3",
+      "kind": "operating_conditions",
+      "rows": [
+        {
+          "name": "Hours in month",
+          "symbol": "tci;m",
+          "unit": "h",
+          "minimum": 672,
+          "maximum": 744,
+          "varying": true
+        },
+        {
+          "name": "Monthly average solar irradiance south-facing 45 degree plane",
+          "symbol": "Isol;S45;m",
+          "unit": "W/m2",
+          "minimum": 0,
+          "maximum": 1200,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Monthly average outside air temperature",
+          "symbol": "theta_e;m",
+          "unit": "degC",
+          "minimum": -30,
+          "maximum": 60,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Space-heating energy required",
+          "symbol": "QH;sol;us;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M3-2",
+          "varying": true
+        },
+        {
+          "name": "DHW energy required",
+          "symbol": "QW;sol;us;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-2",
+          "varying": true
+        },
+        {
+          "name": "Cold-water temperature",
+          "symbol": "theta_W;cw;m",
+          "unit": "degC",
+          "minimum_exclusive": 0,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Domestic hot-water temperature",
+          "symbol": "theta_W;hw",
+          "unit": "degC",
+          "minimum": 0,
+          "maximum": 100,
+          "origin": "M8-6",
+          "varying": false
+        },
+        {
+          "name": "Domestic hot-water service temperature",
+          "symbol": "theta_W;srv",
+          "unit": "degC",
+          "minimum": 0,
+          "maximum": 100,
+          "origin": "M8-6",
+          "varying": false
+        },
+        {
+          "name": "Back-up heat output for water heating",
+          "symbol": "QW;bu;out;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-8.x",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up auxiliary energy for water heating",
+          "symbol": "WW;bu;aux;nom;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-8.x",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up heat losses for water heating",
+          "symbol": "QW;bu;ls;nom;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M8-8.x",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up auxiliary energy for space heating",
+          "symbol": "WH;bu;aux;nom;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M3-8.x",
+          "varying": true
+        },
+        {
+          "name": "Nominal back-up heat losses for space heating",
+          "symbol": "QH;bu;ls;nom;m",
+          "unit": "kWh",
+          "minimum": 0,
+          "origin": "M3-8.x",
+          "varying": true
+        }
+      ]
+    },
+    "12": {
+      "title": "Parameter settings for water-heating service",
+      "clause": "6.1.2.5.2",
+      "kind": "procedure_parameter_map",
+      "rows": [
+        {
+          "symbol": "Qx;sol;us,m",
+          "unit": "kWh",
+          "source": "QW;sol;us,m"
+        },
+        {
+          "symbol": "fx;use,m",
+          "unit": "1",
+          "source": "Formula (15)"
+        },
+        {
+          "symbol": "Ax;sol,m",
+          "unit": "m2",
+          "source": "Formula (16)"
+        },
+        {
+          "symbol": "Vx;sto;tot",
+          "unit": "l",
+          "source": "Formula (17)"
+        },
+        {
+          "symbol": "Vx;sto;bu",
+          "unit": "l",
+          "source": "Formula (18)"
+        },
+        {
+          "symbol": "Hx;sto;ls",
+          "unit": "W/K",
+          "source": "Formula (19)"
+        },
+        {
+          "symbol": "Hx;sto;hx",
+          "unit": "W/K",
+          "source": "Hsto;hx"
+        },
+        {
+          "symbol": "theta_x;ref,m",
+          "unit": "degC",
+          "source": "Formula (20)"
+        },
+        {
+          "symbol": "theta_x;low,m",
+          "unit": "degC",
+          "source": "theta_W;cw,m"
+        },
+        {
+          "symbol": "theta_x;high,m",
+          "unit": "degC",
+          "source": "theta_W;hw"
+        },
+        {
+          "symbol": "theta_x;bu;set",
+          "unit": "degC",
+          "source": "theta_W;bu;set"
+        },
+        {
+          "symbol": "Wx;bu;aux;nom,m",
+          "unit": "kWh",
+          "source": "WW;bu;aux;nom,m"
+        },
+        {
+          "symbol": "Qx;bu;ls;nom,m",
+          "unit": "kWh",
+          "source": "QW;bu;ls;nom,m"
+        },
+        {
+          "symbol": "Px;sol;pmp",
+          "unit": "W",
+          "source": "Formula (21)"
+        }
+      ]
+    },
+    "13": {
+      "title": "Parameter settings for space-heating service",
+      "clause": "6.1.2.5.3",
+      "kind": "procedure_parameter_map",
+      "rows": [
+        {
+          "symbol": "Qx;sol;us,m",
+          "unit": "kWh",
+          "source": "QH;sol;us,m"
+        },
+        {
+          "symbol": "fx;use,m",
+          "unit": "1",
+          "source": "Formula (22)"
+        },
+        {
+          "symbol": "Ax;sol,m",
+          "unit": "m2",
+          "source": "Formula (23)"
+        },
+        {
+          "symbol": "Vx;sto;tot",
+          "unit": "l",
+          "source": "Formula (24)"
+        },
+        {
+          "symbol": "Vx;sto;bu",
+          "unit": "l",
+          "source": "Formula (25)"
+        },
+        {
+          "symbol": "Hx;sto;ls",
+          "unit": "W/K",
+          "source": "Formula (26)"
+        },
+        {
+          "symbol": "Hx;sto;hx",
+          "unit": "W/K",
+          "source": "Hsto;hx"
+        },
+        {
+          "symbol": "theta_x;ref,m",
+          "unit": "degC",
+          "source": "Formula (27)"
+        },
+        {
+          "symbol": "theta_x;low,m",
+          "unit": "degC",
+          "source": "theta_i;hr"
+        },
+        {
+          "symbol": "theta_x;high,m",
+          "unit": "degC",
+          "source": "theta_H;dis;rtn"
+        },
+        {
+          "symbol": "theta_x;bu;set",
+          "unit": "degC",
+          "source": "theta_H;bu;set"
+        },
+        {
+          "symbol": "Wx;bu;aux;nom,m",
+          "unit": "kWh",
+          "source": "WH;bu;aux;nom,m"
+        },
+        {
+          "symbol": "Qx;bu;ls;nom,m",
+          "unit": "kWh",
+          "source": "QH;bu;ls;nom,m"
+        },
+        {
+          "symbol": "Px;sol;pmp",
+          "unit": "W",
+          "source": "Formula (28)"
+        }
+      ]
+    },
+    "14": {
+      "title": "Hourly output data of method 3",
+      "clause": "6.1.3.1",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "name": "Collector-loop heat output request to storage",
+          "symbol": "Qsol;loop;out;req",
+          "unit": "kWh",
+          "destination": "M3-7 / M8-7"
+        },
+        {
+          "name": "Iteration number; Nsol;it=3 is final calculation",
+          "symbol": "Nsol;it",
+          "unit": "1",
+          "destination": "M3-7 / M8-7"
+        },
+        {
+          "name": "Heat generated in collector absorber",
+          "symbol": "Qsol;gen",
+          "unit": "kWh",
+          "destination": "M1-9"
+        },
+        {
+          "name": "Collector heat output",
+          "symbol": "Qsol;col;out",
+          "unit": "kWh",
+          "destination": "M1-9"
+        },
+        {
+          "name": "Collector-loop heat output",
+          "symbol": "Qsol;loop;out",
+          "unit": "kWh",
+          "destination": "M1-9"
+        },
+        {
+          "name": "Collector-loop heat losses",
+          "symbol": "Qsol;loop;ls",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Recoverable collector-loop heat losses",
+          "symbol": "Qsol;loop;ls;rbl",
+          "unit": "kWh",
+          "destination": "M2-2"
+        },
+        {
+          "name": "Collector-loop auxiliary electrical energy",
+          "symbol": "Esol;aux",
+          "unit": "kWh",
+          "destination": "M1-9"
+        },
+        {
+          "name": "Final iteration indication",
+          "symbol": "SOL_FINAL",
+          "unit": "1",
+          "destination": "M3-7 / M8-7"
+        }
+      ]
+    },
+    "15": {
+      "title": "Product technical input data list — method 3",
+      "clause": "6.1.3.3.1",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "characteristic": "Collector module reference area",
+          "symbol": "Asol;mod",
+          "unit": "m2",
+          "minimum_exclusive": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Peak collector efficiency",
+          "symbol": "eta_o",
+          "unit": "1",
+          "maximum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "First-order heat-loss coefficient",
+          "symbol": "a1",
+          "unit": "W/(m2 K)",
+          "minimum": 0,
+          "maximum": 100,
+          "varying": false
+        },
+        {
+          "characteristic": "Second-order heat-loss coefficient",
+          "symbol": "a2",
+          "unit": "W/(m2 K2)",
+          "minimum": 0,
+          "maximum": 10,
+          "varying": false
+        },
+        {
+          "characteristic": "Hemispherical incidence-angle modifier",
+          "symbol": "Khem(50deg)",
+          "unit": "1",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector-loop mass flow per area",
+          "symbol": "mdot_col;h",
+          "unit": "kg/(s m2)",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump power",
+          "symbol": "Psol;pmp",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        },
+        {
+          "characteristic": "Collector pump controller power",
+          "symbol": "Psol;ctr",
+          "unit": "W",
+          "minimum": 0,
+          "varying": false
+        }
+      ]
+    },
+    "16": {
+      "title": "System design data — method 3",
+      "clause": "6.1.3.3.2",
+      "kind": "system_design",
+      "rows": [
+        {
+          "characteristic": "Location of main collector-loop piping",
+          "symbol": "SOL_LOC",
+          "unit": "code",
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Number of collector modules",
+          "symbol": "Ncol",
+          "unit": "1",
+          "minimum_exclusive": 0,
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Collector tilt angle",
+          "symbol": "alpha_sol;tilt",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 90,
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Collector azimuth",
+          "symbol": "alpha_sol;ori",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum_exclusive": 360,
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Solar-loop mass flow",
+          "symbol": "mdot_sol",
+          "unit": "kg/s",
+          "minimum_exclusive": 0,
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Solar-loop heat-loss coefficient",
+          "symbol": "Hsol;loop",
+          "unit": "W/K",
+          "minimum_exclusive": 0,
+          "reference": "Annex A",
+          "varying": false
+        },
+        {
+          "characteristic": "Heated-room air temperature",
+          "symbol": "theta_i;hr",
+          "unit": "degC",
+          "minimum": 15,
+          "maximum": 25,
+          "reference": "Annex A",
+          "varying": false
+        }
+      ]
+    },
+    "17": {
+      "title": "Operating conditions method 3",
+      "clause": "6.1.3.3.3",
+      "kind": "operating_conditions",
+      "rows": [
+        {
+          "name": "Calculation interval",
+          "symbol": "tci",
+          "unit": "h",
+          "value": 1,
+          "origin": "M1-9",
+          "varying": false
+        },
+        {
+          "name": "Solar irradiance on collector plane",
+          "symbol": "Isol;h",
+          "unit": "W/m2",
+          "minimum": 0,
+          "maximum": 1200,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Outside air temperature",
+          "symbol": "theta_e;h",
+          "unit": "degC",
+          "minimum": -30,
+          "maximum": 50,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Storage model segment 1 temperature at previous step",
+          "symbol": "theta_sto;vol;1,h-1",
+          "unit": "degC",
+          "origin": "M3-7 / M8-7",
+          "varying": true
+        },
+        {
+          "name": "Return temperature from storage to collector loop",
+          "symbol": "theta_sto;sol;out,h",
+          "unit": "degC",
+          "origin": "M3-7 / M8-7",
+          "varying": true
+        },
+        {
+          "name": "Heat from collector loop input to storage",
+          "symbol": "Qsto;sol;in,h",
+          "unit": "kWh",
+          "origin": "M3-7 / M8-7",
+          "varying": true
+        },
+        {
+          "name": "Space-heating demand",
+          "symbol": "QH;sol;us,h",
+          "unit": "kWh",
+          "origin": "M3-2",
+          "varying": true
+        }
+      ]
+    },
+    "18": {
+      "title": "Constants and physical data — method 3",
+      "clause": "6.1.3.3.4",
+      "kind": "physical_constants",
+      "rows": [
+        {
+          "name": "Water specific heat",
+          "symbol": "cw",
+          "unit": "J/(kg K)",
+          "value": 4186
+        }
+      ]
+    },
+    "19": {
+      "title": "Output data of photovoltaic method 4",
+      "clause": "6.2.2.1",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "symbol": "Eel;pv;out",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;out",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls;rbl",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Wpv;gen;aux",
+          "unit": "kWh",
+          "destination": "M3-1"
+        }
+      ]
+    },
+    "20": {
+      "title": "Input data — photovoltaic method 4",
+      "clause": "6.2.2.2",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "description": "Global solar irradiation on horizontal surface",
+          "symbol": "Esol;hor",
+          "unit": "kWh/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Tilt and orientation factor",
+          "symbol": "ftlt",
+          "unit": "1",
+          "origin": "M1-13"
+        },
+        {
+          "description": "System performance factor",
+          "symbol": "fperf",
+          "unit": "1",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Peak power coefficient",
+          "symbol": "Kpk",
+          "unit": "kW/m2",
+          "origin": "M1-13"
+        }
+      ]
+    },
+    "21": {
+      "title": "Product data — photovoltaic method 4",
+      "clause": "6.2.2.3",
+      "kind": "product_data",
+      "rows": [
+        {
+          "characteristic": "Total PV module area without frame",
+          "symbol": "A",
+          "unit": "m2",
+          "minimum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module azimuth angle",
+          "symbol": "alpha",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 360,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module tilt angle",
+          "symbol": "beta",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 90,
+          "varying": false
+        }
+      ]
+    },
+    "22": {
+      "title": "Output data of photovoltaic method 5",
+      "clause": "6.2.3.2",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "symbol": "Eel;pv;out,m",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;out,m",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls,m",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls;rbl,m",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Wpv;gen;aux,m",
+          "unit": "kWh",
+          "destination": "M3-1"
+        }
+      ]
+    },
+    "23": {
+      "title": "Input data — photovoltaic method 5",
+      "clause": "6.2.3.3",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "description": "Monthly global solar irradiation on horizontal surface",
+          "symbol": "Esol;hor,m",
+          "unit": "kWh/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Monthly tilt and orientation factor",
+          "symbol": "ftlt,m",
+          "unit": "1",
+          "origin": "M1-13"
+        },
+        {
+          "description": "System performance factor",
+          "symbol": "fperf",
+          "unit": "1",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Peak power coefficient",
+          "symbol": "Kpk",
+          "unit": "kW/m2",
+          "origin": "M1-13"
+        }
+      ]
+    },
+    "24": {
+      "title": "Product data — photovoltaic method 5",
+      "clause": "6.2.3.4",
+      "kind": "product_data",
+      "rows": [
+        {
+          "characteristic": "Total PV module area without frame",
+          "symbol": "A",
+          "unit": "m2",
+          "minimum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module azimuth angle",
+          "symbol": "alpha",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 360,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module tilt angle",
+          "symbol": "beta",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 90,
+          "varying": false
+        }
+      ]
+    },
+    "25": {
+      "title": "Output data of photovoltaic method 6",
+      "clause": "6.2.4.2",
+      "kind": "output_interface",
+      "rows": [
+        {
+          "symbol": "Eel;pv;out,h",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;out,h",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls,h",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Qpv;gen;ls;rbl,h",
+          "unit": "kWh",
+          "destination": "M3-1"
+        },
+        {
+          "symbol": "Wpv;gen;aux,h",
+          "unit": "kWh",
+          "destination": "M3-1"
+        }
+      ]
+    },
+    "26": {
+      "title": "Input data — photovoltaic method 6",
+      "clause": "6.2.4.4",
+      "kind": "input_contract",
+      "rows": [
+        {
+          "description": "Global solar irradiation on horizontal surface",
+          "symbol": "Esol;hor",
+          "unit": "kWh/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Normal direct solar irradiance",
+          "symbol": "Idin",
+          "unit": "W/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Isotropically diffuse solar irradiance",
+          "symbol": "Idif",
+          "unit": "W/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Direct irradiance reaching PV",
+          "symbol": "Idin;pv",
+          "unit": "W/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Diffuse irradiance reaching PV",
+          "symbol": "Idif;pv",
+          "unit": "W/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Reflected irradiance reaching PV",
+          "symbol": "Irfl;pv",
+          "unit": "W/m2",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Outside air temperature",
+          "symbol": "theta_e",
+          "unit": "degC",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Site latitude",
+          "symbol": "lat",
+          "unit": "deg",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Solar azimuth angle relative to south",
+          "symbol": "psi",
+          "unit": "deg",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Apparent height of sun",
+          "symbol": "gamma",
+          "unit": "deg",
+          "origin": "M1-13"
+        },
+        {
+          "description": "Wind speed at 10 m",
+          "symbol": "Vent",
+          "unit": "m/s",
+          "origin": "M1-13"
+        }
+      ]
+    },
+    "27": {
+      "title": "Product data — photovoltaic method 6",
+      "clause": "6.2.4.5",
+      "kind": "product_data",
+      "rows": [
+        {
+          "characteristic": "Number of PV modules",
+          "symbol": "N",
+          "unit": "1",
+          "minimum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "Total PV module area without frame",
+          "symbol": "A",
+          "unit": "m2",
+          "minimum": 1,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module azimuth angle",
+          "symbol": "alpha",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 360,
+          "varying": false
+        },
+        {
+          "characteristic": "PV module tilt angle",
+          "symbol": "beta",
+          "unit": "deg",
+          "minimum": 0,
+          "maximum": 90,
+          "varying": false
+        }
+      ]
+    },
+    "28": {
+      "title": "Product technical input data list — photovoltaic method 6",
+      "clause": "6.2.4.6",
+      "kind": "product_technical_data",
+      "rows": [
+        {
+          "characteristic": "Peak power coefficient",
+          "symbol": "Kpk",
+          "unit": "kW/m2",
+          "minimum": 0.04,
+          "maximum": 0.25,
+          "varying": false
+        },
+        {
+          "characteristic": "System performance factor",
+          "symbol": "fperf",
+          "unit": "1",
+          "minimum": 0.7,
+          "maximum": 1.0,
+          "varying": false
+        }
+      ]
+    },
+    "29": {
+      "title": "Operating conditions data list — photovoltaic method 6",
+      "clause": "6.2.4.6",
+      "kind": "operating_conditions",
+      "rows": [
+        {
+          "name": "Solar irradiation on PV module area",
+          "symbol": "Esol;pv,h",
+          "unit": "kWh/m2",
+          "minimum": 0,
+          "origin": "M1-13",
+          "varying": true
+        },
+        {
+          "name": "Calculation interval",
+          "symbol": "tci",
+          "unit": "h",
+          "minimum": 1,
+          "maximum": 8760,
+          "origin": "M1-9",
+          "varying": true
+        },
+        {
+          "name": "External temperature",
+          "symbol": "theta_e",
+          "unit": "degC",
+          "minimum": -50,
+          "maximum": 50,
+          "origin": "M1-13",
+          "varying": true
+        }
+      ]
+    }
+  }
+}

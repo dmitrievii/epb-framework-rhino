@@ -1,0 +1,47 @@
+[
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Orchestration/H5050NwgActualPairAdmission.cs",
+    "line": 142,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Grasshopper/Runtime/BuildingModelComponentRuntime.cs",
+    "line": 1550,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058GenerationCatalog.cs",
+    "line": 123,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058Contracts.cs",
+    "line": 38,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "EnumMemberDeclaration",
+    "mapped": false
+  },
+  {
+    "name": "ScrewSlideSingleStageV",
+    "file": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5058_1_2025/H5058PartLoadCatalog.cs",
+    "line": 49,
+    "label": false,
+    "inFingerprint": false,
+    "syntax": "IdentifierName",
+    "mapped": false
+  }
+]

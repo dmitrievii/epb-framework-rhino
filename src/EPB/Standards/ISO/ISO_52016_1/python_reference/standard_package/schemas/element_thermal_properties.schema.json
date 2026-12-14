@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/iso52016-1/ElementThermalPropertiesContract.schema.json",
+  "title": "ElementThermalPropertiesContract",
+  "type": "object",
+  "required": [
+    "contract_id",
+    "source_standard",
+    "elements",
+    "traceability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_standard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traceability": {
+      "type": "object",
+      "required": [
+        "source_package",
+        "source_standard",
+        "source_version",
+        "validation_status",
+        "audit_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_standard": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validation_status": {
+          "type": "string",
+          "enum": [
+            "validated",
+            "validation_pending",
+            "external_reference_required",
+            "not_claimed"
+          ]
+        },
+        "audit_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "element_id",
+          "area_m2",
+          "u_value_w_m2k",
+          "areal_heat_capacity_j_m2k",
+          "node_count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "element_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "u_value_w_m2k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "areal_heat_capacity_j_m2k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "node_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "orientation_id": {
+            "type": "string"
+          },
+          "boundary_type": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "object"
+    }
+  }
+}

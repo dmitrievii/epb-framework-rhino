@@ -1,0 +1,39 @@
+{
+  "release": "Stage 7.2R3 - clause pump migration (PARTIAL)",
+  "baseline_zip": "IVANCALC_Eaw_EPB_EN15316_STAGE72R2_EFFECTIVE_EQUATION_MIGRATION_PARTIAL_FULL_SOURCE.zip",
+  "baseline_sha256": "4b5cfea36d00f25ee78f0b69a0a09ec60f09d389ebfa86a43a37f7fa0024b05b",
+  "status": "PARTIAL_EXECUTABLE_CLAUSE_MIGRATION_NOT_FULL_NORMATIVE_CLOSURE",
+  "normative_sources": [
+    "EN15316-3:2017 (original user Library)",
+    "OENORM H5056-1:2025-10-15 (original user Library)",
+    "OENORM H5058-1:2025-10-15 (original user Library)"
+  ],
+  "core": "src/IVANCALC.Eaw.Core/TechnicalSystems/EffectiveEpbDistributionPumpEquations.cs",
+  "registry": "audit_inventory/en15316_stage72r3/clause_resolution_register.csv",
+  "tests": {
+    "Stage72R3": "1357/1357 PASS",
+    "Stage72R2": "398/398 PASS",
+    "H5057H5058": "105 checks / 0 failed",
+    "H5056BaseChain": "4/4 PASS",
+    "EN15316Part3": "28/28 PASS",
+    "Stage72R1": "24/24 PASS",
+    "Stage7": "26/26 PASS",
+    "Stage72": "22/22 PASS"
+  },
+  "GH_API_stub": {
+    "errors": 0,
+    "warnings": 0,
+    "coldload": "PASS",
+    "concreteComponents": 135,
+    "sourceTypes": 2410,
+    "sourceTypeSha256": "fdaea95807da7e5a33978a09a39d5f428b779f71c2eafc588abb5d3ae95dd844",
+    "externalIVANCALCDll": 0
+  },
+  "blockers": [
+    "full H505x clauses and catalogs not completely migrated",
+    "pump H5058 EEI/control curve is not equal by assumption to EN Eq24",
+    "canonical per-device pump electricity and ISO dynamic feedback not audited end-to-end",
+    "multiple-source heating+DHW fuel allocation must not be fabricated",
+    "native Windows Rhino8 untested"
+  ]
+}

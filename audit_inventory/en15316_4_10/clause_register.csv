@@ -1,0 +1,18 @@
+clause_id,standard,clause,annex,page_start,page_end,title,normative_status,contains_equations,contains_tables,contains_validation_example,implementation_relevance,comments
+INTRO,BS EN 15316-4-10:2017,Introduction,,4,4,Introduction,informative,no,no,no,context,CEN defaults may be replaced nationally; no national choice is assumed by this package.
+C1,BS EN 15316-4-10:2017,1,,5,7,Scope,normative,no,yes,no,high,WPS <= 75 kW; sizing and inspection excluded.
+C2,BS EN 15316-4-10:2017,2,,7,7,Normative references,normative,no,no,no,high,EN 15603 and EN 15316-1 are external normative references and are not bundled.
+C3,BS EN 15316-4-10:2017,3,,7,7,Terms and definitions,normative,no,no,no,medium,Terms/definitions inherited from external standards.
+C4,BS EN 15316-4-10:2017,4,,8,8,Symbols and abbreviations,normative,no,yes,no,high,Tables 2 and 3; source unit inconsistency for WS recorded.
+C5,BS EN 15316-4-10:2017,5,,8,11,Wind power systems (WPS),normative,yes,yes,no,high,Parent clause for the calculation procedure.
+C5.1,BS EN 15316-4-10:2017,5.1,,8,8,Input quantities from other parts of the heating system standards,normative,no,yes,no,high,Table 4 input contract.
+C5.2,BS EN 15316-4-10:2017,5.2,,9,9,Output quantities from other parts of the heating system standards,normative,no,yes,no,high,Table 5 output contract.
+C5.3,BS EN 15316-4-10:2017,5.3,,9,9,Monthly mean wind velocity v1 in m/s,normative,no,no,no,high,Requires national weather-service data or local measurements; site measurement is strongly recommended.
+C5.4,BS EN 15316-4-10:2017,5.4,,9,9,Determination of the WPS and hub height,normative,no,yes,no,high,Table 6 provides rough categories when details are unavailable.
+C5.5,BS EN 15316-4-10:2017,5.5,,9,10,Determination of the wind power in the respective month,normative,yes,no,no,high,"Equations (1)-(3), class range guidance, and Weibull distribution."
+C5.6,BS EN 15316-4-10:2017,5.6,,10,11,Determination of the WPS capacity,normative,yes,no,no,high,Equations (4)-(5); source notes that detailed WPS product data may be available as a product-power curve. v0.5 provides explicit class-capacity ingestion plus provenance/coverage validation; no external curve is bundled.
+C5.7,BS EN 15316-4-10:2017,5.7,,11,11,Mean monthly operating time t in h/mth,normative,yes,no,no,high,Equations (6)-(7); cut-in/out limits and defaults.
+C5.8,BS EN 15316-4-10:2017,5.8,,11,11,Determination of the monthly yield,normative,yes,no,no,high,Equation (8) monthly net electricity production.
+A,BS EN 15316-4-10:2017,Annex A,A,12,12,Additional values for parametering the WPS,informative,no,yes,no,medium,Parameter placeholders without numerical values.
+B,BS EN 15316-4-10:2017,Annex B,B,13,13,Additional default values for parametering the WPS,informative,no,yes,no,high,"Default alpha, k, and mean power coefficient."
+C,BS EN 15316-4-10:2017,Annex C,C,14,15,Calculation example,informative,no,yes,yes,high,Worked monthly example and wind-class reference table; displayed 4..16 m/s class powers remain validation-only. v0.5 records that no authoritative external curve/source was supplied.

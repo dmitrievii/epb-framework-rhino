@@ -1,0 +1,14 @@
+{
+  "status": "PASS_SOURCE_ROSTER",
+  "source_files": 1821,
+  "byte_exact": 1818,
+  "moved": 472,
+  "source_lock_records": 6862,
+  "changed_source_files": [
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/Ahu/AhuWorkspaceDialog.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/PhysicalInventoryDialog.cs",
+    "src/IVANCALC.Eaw.Grasshopper/Components/Systems/ZoneManagerAndAssignmentComponents.cs"
+  ],
+  "namespace_policy": "CLR type identities preserved within existing assemblies; directory structure reorganized",
+  "native_runtime": "NOT_RUN"
+}

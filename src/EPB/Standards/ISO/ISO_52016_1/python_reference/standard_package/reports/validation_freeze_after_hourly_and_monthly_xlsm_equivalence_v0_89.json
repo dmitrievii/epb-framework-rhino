@@ -1,0 +1,236 @@
+{
+  "freeze_id": "v0.89_validation_freeze_after_hourly_and_monthly_xlsm_equivalence",
+  "package_version": "v0.89_validation_freeze_after_hourly_and_monthly_xlsm_equivalence",
+  "overall_status": "frozen_partial_validation_checkpoint_not_final_clause72_validation",
+  "status_counts": {
+    "passed": 6,
+    "failed": 1,
+    "pending": 2,
+    "blocked": 1
+  },
+  "passed_claimable_layers": [
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "hourly Output_t cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual heating difference +2.3315e-05 kWh; annual cooling difference -2.1277e-05 kWh; max hourly signed-load difference 2.6282e-05 W; max operative-temperature difference 5.3632e-08 K."
+    },
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "Output_details selected node-temperature equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Passed after corrected 744 h initialization offset; 48 h, 33 nodes/h, 1584 values; max node-temperature difference 4.2721e-08 K."
+    },
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual monthly-method heating 3017.291508 kWh and cooling 6338.951820 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "hourly Output_t cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual heating difference +0.000011 kWh; annual cooling difference -0.000027 kWh; max hourly signed-load difference 0.000047 W; max operative-temperature difference 5.6e-08 K."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "Output_details selected node-temperature equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "48 h, 33 nodes/h, 1584 values; max node-temperature difference 2.3494e-08 K."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual monthly-method heating 1854.509051 kWh and cooling 4467.274486 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+    }
+  ],
+  "pending_or_nonclaim_layers": [
+    {
+      "case_id": "BEST900_v230",
+      "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+      "route": "input-only package execution against Clause 7.2 reference tables",
+      "status": "failed",
+      "claim_allowed": false,
+      "evidence": "Input binding exists, but no xlsm workbook-equivalence source is available; v0.86 reference-table comparison failed and v0.87 records a reference/load-direction diagnostic."
+    },
+    {
+      "case_id": "BEST640",
+      "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+      "route": "hourly and monthly validation",
+      "status": "pending",
+      "claim_allowed": false,
+      "evidence": "No cached xlsm output route has been validated yet."
+    },
+    {
+      "case_id": "multi_case_clause72",
+      "source_workbook": "multiple",
+      "route": "final Clause 7.2 multi-case validation",
+      "status": "pending",
+      "claim_allowed": false,
+      "evidence": "BEST600 and BEST940 workbook equivalence passed; BEST640 pending; BEST900 unresolved without xlsm output source."
+    },
+    {
+      "case_id": "legal_certification",
+      "source_workbook": "not_applicable",
+      "route": "legal/compliance certification",
+      "status": "blocked",
+      "claim_allowed": false,
+      "evidence": "The package is an auditable implementation and validation artifact, not a legal certification."
+    }
+  ],
+  "claim_gates": {
+    "cached_xlsm_equivalence_for_best600_best940_claim_allowed": true,
+    "monthly_method_cached_xlsm_equivalence_for_best600_best940_claim_allowed": true,
+    "iso52016_as_hourly_zone_solver_architecture_claim_allowed": true,
+    "best900_clause72_pass_claim_allowed": false,
+    "best640_clause72_pass_claim_allowed": false,
+    "final_multi_case_clause72_validation_claim_allowed": false,
+    "whole_standard_fully_validated_claim_allowed": false,
+    "legal_certification_claim_allowed": false
+  },
+  "preprocessor_contract_scaffold": {
+    "solver_role": "ISO 52016-1 hourly zone solver",
+    "integration_rule": "Other validated standard packages shall provide preprocessed inputs to the solver; they shall not be merged monolithically into the ISO 52016-1 core.",
+    "input_blocks": [
+      {
+        "input_block": "hourly_climate",
+        "expected_preprocessor": "ISO 52010-1",
+        "unit_basis": "8760 h or 9504 h series; degC, W/m2 by plane/orientation",
+        "status": "schema_scaffold"
+      },
+      {
+        "input_block": "opaque_element_thermal_properties",
+        "expected_preprocessor": "ISO 6946 and ISO 13786",
+        "unit_basis": "U W/(m2 K), R m2K/W, areal heat capacity J/(m2 K), layer/node properties",
+        "status": "schema_scaffold"
+      },
+      {
+        "input_block": "ground_boundary",
+        "expected_preprocessor": "ISO 13370",
+        "unit_basis": "monthly/hourly equivalent boundary temperatures or heat-transfer terms",
+        "status": "schema_scaffold"
+      },
+      {
+        "input_block": "transparent_elements",
+        "expected_preprocessor": "ISO 10077 and ISO 52022",
+        "unit_basis": "U W/(m2 K), g-value, frame/glazing/shading properties",
+        "status": "schema_scaffold"
+      },
+      {
+        "input_block": "use_profiles",
+        "expected_preprocessor": "EN 16798-1 and project schedules",
+        "unit_basis": "hourly occupancy, internal gains W/m2, setpoints degC, ventilation m3/(h m2)",
+        "status": "schema_scaffold"
+      },
+      {
+        "input_block": "aggregate_heat_transfer",
+        "expected_preprocessor": "ISO 13789 where used",
+        "unit_basis": "H coefficients W/K and audit metadata",
+        "status": "schema_scaffold"
+      }
+    ]
+  },
+  "recommended_next_steps": [
+    "Freeze this validation state before further BEST640/BEST900 work.",
+    "Create strict preprocessor input schemas for climate, envelope, ground, transparent elements, and schedules.",
+    "Quarantine historical Code.txt routes as non-active validation metadata.",
+    "Prepare a user-facing ISO 52016-1 hourly-zone-solver guide.",
+    "Resume full Clause 7.2 multi-case validation later when additional output workbooks or accepted reference routes are available."
+  ],
+  "validation_matrix": [
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "hourly Output_t cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual heating difference +2.3315e-05 kWh; annual cooling difference -2.1277e-05 kWh; max hourly signed-load difference 2.6282e-05 W; max operative-temperature difference 5.3632e-08 K."
+    },
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "Output_details selected node-temperature equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Passed after corrected 744 h initialization offset; 48 h, 33 nodes/h, 1584 values; max node-temperature difference 4.2721e-08 K."
+    },
+    {
+      "case_id": "BEST600_v300",
+      "source_workbook": "DemoCalc_ISO_52016-1_v3.00_BEST600_DRYCOLD_2026-02-16.xlsm",
+      "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual monthly-method heating 3017.291508 kWh and cooling 6338.951820 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "hourly Output_t cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual heating difference +0.000011 kWh; annual cooling difference -0.000027 kWh; max hourly signed-load difference 0.000047 W; max operative-temperature difference 5.6e-08 K."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "Output_details selected node-temperature equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "48 h, 33 nodes/h, 1584 values; max node-temperature difference 2.3494e-08 K."
+    },
+    {
+      "case_id": "BEST940_v293",
+      "source_workbook": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+      "route": "monthly Calc_H_m/Calc_C_m cached workbook equivalence",
+      "status": "passed",
+      "claim_allowed": true,
+      "evidence": "Annual monthly-method heating 1854.509051 kWh and cooling 4467.274486 kWh reproduced with zero reported difference against cached workbook intermediates and Output_m consistency."
+    },
+    {
+      "case_id": "BEST900_v230",
+      "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+      "route": "input-only package execution against Clause 7.2 reference tables",
+      "status": "failed",
+      "claim_allowed": false,
+      "evidence": "Input binding exists, but no xlsm workbook-equivalence source is available; v0.86 reference-table comparison failed and v0.87 records a reference/load-direction diagnostic."
+    },
+    {
+      "case_id": "BEST640",
+      "source_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+      "route": "hourly and monthly validation",
+      "status": "pending",
+      "claim_allowed": false,
+      "evidence": "No cached xlsm output route has been validated yet."
+    },
+    {
+      "case_id": "multi_case_clause72",
+      "source_workbook": "multiple",
+      "route": "final Clause 7.2 multi-case validation",
+      "status": "pending",
+      "claim_allowed": false,
+      "evidence": "BEST600 and BEST940 workbook equivalence passed; BEST640 pending; BEST900 unresolved without xlsm output source."
+    },
+    {
+      "case_id": "legal_certification",
+      "source_workbook": "not_applicable",
+      "route": "legal/compliance certification",
+      "status": "blocked",
+      "claim_allowed": false,
+      "evidence": "The package is an auditable implementation and validation artifact, not a legal certification."
+    }
+  ]
+}

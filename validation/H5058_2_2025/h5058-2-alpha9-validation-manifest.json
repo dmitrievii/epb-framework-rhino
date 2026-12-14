@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.9",
+  "sourceStandard": "ÖNORM H 5058-1:2025-10",
+  "validationStandard": "ÖNORM H 5058-2:2025-10",
+  "purpose": "Validation-only registry. Published H 5058-2 result values are not referenced by production code.",
+  "variants": [
+    {
+      "id": "H5058-V1",
+      "variant": 1,
+      "identity": "Office / decentral air-cooled multisplit compression cooling",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5058-V2",
+      "variant": 2,
+      "identity": "Office / central water-cooled compression cooling with RLT cooling",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5058-V3",
+      "variant": 3,
+      "identity": "Office / combined RLT + fan-coil central compression cooling",
+      "inputIdentityClosed": false
+    },
+    {
+      "id": "H5058-V4",
+      "variant": 4,
+      "identity": "Office / absorption chiller + activated slab cooling",
+      "inputIdentityClosed": false
+    }
+  ],
+  "summary": {
+    "validationVariantsRegistered": 4,
+    "publishedTargetSetsTranscribed": 0,
+    "compiledProductionExecutions": 0,
+    "numericallyAccepted": 0
+  },
+  "productionSafety": {
+    "validationTargetLookupUsed": false,
+    "publicH5058ComponentAdded": false,
+    "integrationOwnedByCompleteCalculation": true
+  },
+  "claimBoundary": "Alpha.9 closes the H 5058 final-energy/carrier hand-off, including Q_LF,c placement. Exact generation/part-load/rejection/pump/default-table source closure and H 5058-2 numerical acceptance remain false."
+}

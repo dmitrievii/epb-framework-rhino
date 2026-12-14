@@ -1,0 +1,10 @@
+Native.Execution run;
+        if(Environment.GetEnvironmentVariable("R7H6_E5C1_AUTO")=="1"){
+            var src5=supplement with {ExteriorAirflow=supplement.ExteriorAirflow?.ToDictionary(p=>p.Key,p=>(IReadOnlyList<V.Input>)p.Value.Skip(744).Select((v,h)=>v with {Hour=h}).ToArray()),Lighting=supplement.Lighting is null?null:supplement.Lighting with {CircuitHoursByZoneId=supplement.Lighting.CircuitHoursByZoneId.ToDictionary(p=>p.Key,p=>(IReadOnlyList<LightingHourInput>)p.Value.Skip(744).ToArray())}};
+            var env5=env with {Comfort=env.Comfort.Select(c=>c with {CoolingClothing=c.CoolingClothing.Skip(744).ToArray(),RelativeVelocityMS=c.RelativeVelocityMS.Skip(744).ToArray(),VapourPressurePa=c.VapourPressurePa?.Skip(744).ToArray()}).ToArray(),Daylight=env.Daylight.Select(d=>d with {Lux=d.Lux.Skip(744).ToArray()}).ToArray(),Adaptive=env.Adaptive.Select(a=>a with {Signals=a.Signals.Skip(744).ToArray()}).ToArray()};
+            var bnd5=new BR.Boundary(model.R7H6PhysicalSnapshot!.Fingerprint,"MODEL:E5C1 annual reporting-year source",climate.Samples.Select(w=>w.Timestamp).ToArray(),hyd.Dhw,hours?.Skip(744).ToArray(),env5,src5);
+            var pre5=D4Solve(model,Native.Route,false,bnd5,annualSolar);if(pre5.State!=Native.Status.PreflightReady)throw new Exception(pre5.Summary);
+            run=D4Solve(model,Native.Route,true,bnd5,annualSolar);
+            if(run.ExecutionFingerprint!=pre5.ExecutionFingerprint||run.ResourceAdmission is null)throw new Exception("E5C1 preflight/execution identity mismatch");
+            Console.WriteLine("E5C1 ANNUAL: automatic reporting-year boundary prepared and resource admitted");
+        }else run=nativeDisk is null?D4Solve(model,Native.Route,true,req,annualSolar):Native.ExecuteDiskBacked(nativeDisk,model,req,true,annualSolar);

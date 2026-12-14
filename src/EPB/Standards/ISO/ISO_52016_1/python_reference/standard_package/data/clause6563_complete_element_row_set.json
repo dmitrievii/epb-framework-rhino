@@ -1,0 +1,24 @@
+{
+  "audit_id": "ISO52016_DATA_6_5_6_3_COMPLETE_ELEMENT_ROW_SET_METADATA",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.53_hourly_solver_complete_element_row_set_clause_6_5_6_3",
+  "clause": "6.5.6.3",
+  "equations": ["39", "40", "41", "42"],
+  "topic": "Complete building-element row set for Equation (37) matrix assembly",
+  "normative_status": "normative row assembly route using already implemented Equation (39) to Equation (42) coefficient mappers",
+  "implemented_scope": [
+    "build one element-node row for every element node in the Clause 6.5.6.1 state-vector layout",
+    "select Equation (41) for external surface rows unless Equation (42) is explicitly requested for an internal partition",
+    "select Equation (40) for intermediate construction nodes",
+    "select Equation (39) for internal surface rows",
+    "insert all element-node rows into the Matrix A / Vector B scaffold"
+  ],
+  "not_implemented_scope": [
+    "Equation (38) zone-air row is not assembled here",
+    "Equation (37) is not solved here",
+    "hourly time-loop state propagation is not implemented here",
+    "Clause 7.2 verification cases remain non-runnable"
+  ],
+  "release_gate": "complete_element_rows_only_zone_air_row_and_solver_still_required"
+}

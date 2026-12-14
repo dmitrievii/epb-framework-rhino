@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "release": "v0.6.0-alpha.31",
+  "standard": "ÖNORM H 5058-2:2025-10",
+  "validationOracleClosed": true,
+  "inputIdentitiesClosed": 4,
+  "validationFinalTargetSetsTranscribed": 8,
+  "compiledHarnessImplemented": true,
+  "compiledProductionExecutions": 0,
+  "numericallyAccepted": 0,
+  "H5058_2NumericallyAccepted": false,
+  "acceptanceRule": "Promote to 4/4 only after the compiled production-vs-oracle harness executes both reference and site climates for all four variants within 0.011 kWh monthly absolute tolerance for every published final-energy component.",
+  "currentBlocker": "H 5058 variants that depend on H 5057 period-dependent fan/process outputs remain blocked until source-closed H 5056 dHeiz is materialized. H 5058 native formulas are unchanged in alpha.31; independent natural-ventilation variants remain executable. Windows execution required.",
+  "compiledExecutionPerformed": false,
+  "acceptanceEvidence": null
+}

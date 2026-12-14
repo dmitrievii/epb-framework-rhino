@@ -1,0 +1,1038 @@
+{
+  "cases": [
+    {
+      "Case": "heating",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 288.2908816330705,
+      "InitCarrier": 67.38689038127126,
+      "Heating": 1153.163526532282,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.5855919122695923e-07,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 62.807817094244875
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 40.06205266329547
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 16.605319420386493
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.0039941798724596
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.0924976220663226
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 7.318039089990902
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 34.862030253802544
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 56.128363583601185
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 69.41076772581054
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 288.2908816330705
+        }
+      ],
+      "Seconds": 36.9789128,
+      "PeakWorkingSetBytes": 733155328,
+      "ArchiveAudit": {
+        "case": "heating.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 288.2908816330705,
+        "initialization_kwh": 67.38689038127126,
+        "maximum_ledger_residual_kwh": 0,
+        "independently_reconstructed_node_residual_kwh": 0,
+        "max_thermal_residual_j": 3.5855919122695923e-07,
+        "annual_signed_thermal_residual_j": 0.00015671442724851659,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "dcd6c6ec728a00285562e41c460dbfdad5056e6501f360826a6db4d5f47555ab"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": null
+    },
+    {
+      "Case": "shared",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 490.49181026439624,
+      "InitCarrier": 114.22220502103188,
+      "Heating": 1961.9672410575856,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.4924596548080444e-07,
+      "MaximumLedgerResidualKwh": 1.1102230246251565e-16,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 105.8020642487458
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 68.32717748161824
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 28.594623516975606
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.9719371270499624
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.18499221099949809
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 13.442602188547555
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 61.2650397024868
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 94.63865309553698
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 116.26472069243614
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 490.49181026439624
+        }
+      ],
+      "Seconds": 65.6435752,
+      "PeakWorkingSetBytes": 726183936,
+      "ArchiveAudit": {
+        "case": "shared.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 490.49181026439624,
+        "initialization_kwh": 114.22220502103188,
+        "maximum_ledger_residual_kwh": 1.1102230246251565e-16,
+        "independently_reconstructed_node_residual_kwh": 1.1102230246251565e-16,
+        "max_thermal_residual_j": 3.4924596548080444e-07,
+        "annual_signed_thermal_residual_j": 0.00016231006611633347,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "d6e4634d3b9005e22d1008d11a0ab47d494fd3ed3725030028051db25ff1cf33"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "curve",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 341.07551919853404,
+      "InitCarrier": 82.12540287699214,
+      "Heating": 1364.3020767941362,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.4691765904426575e-07,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 76.29954398183551
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 46.180854074006476
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 17.826182809465216
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.1596073526659216
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.0924976220663226
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 7.922718375594067
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 40.424576601767406
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 66.949061370029
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 84.22047701110455
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 341.07551919853404
+        }
+      ],
+      "Seconds": 74.9570021,
+      "PeakWorkingSetBytes": 734302208,
+      "ArchiveAudit": {
+        "case": "curve.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 341.07551919853404,
+        "initialization_kwh": 82.12540287699214,
+        "maximum_ledger_residual_kwh": 0,
+        "independently_reconstructed_node_residual_kwh": 0,
+        "max_thermal_residual_j": 3.4691765904426575e-07,
+        "annual_signed_thermal_residual_j": 0.00015668614287278615,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "a03f1b6b1ac79d48385b226d3b06bb9cd07b7ef78eadb17dfb0e938ab9b6a991"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "pump",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 298.36801597227714,
+      "InitCarrier": 69.49924124175108,
+      "Heating": 1043.036002369022,
+      "Cooling": 0,
+      "Pump": 1.5600646167391266,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.641471266746521e-07,
+      "MaximumLedgerResidualKwh": 6.661338147750939e-16,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 64.95764060078577
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 41.675280928968405
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 17.099020619853224
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 1.1185001812692532
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 0.09317220254616199
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 7.551475971629052
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 36.48402823716474
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 57.88764821233708
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 71.50124901772438
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 296.80795135553956
+        },
+        {
+          "Device": "pump/PUMP",
+          "Carrier": "Electricity",
+          "Kwh": 1.5600646167391266
+        }
+      ],
+      "Seconds": 75.1582331,
+      "PeakWorkingSetBytes": 828968960,
+      "ArchiveAudit": {
+        "case": "pump.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 298.3680159722703,
+        "initialization_kwh": 69.49924124175138,
+        "maximum_ledger_residual_kwh": 6.661338147750939e-16,
+        "independently_reconstructed_node_residual_kwh": 6.661338147750939e-16,
+        "max_thermal_residual_j": 3.641471266746521e-07,
+        "annual_signed_thermal_residual_j": 0.00015642041307728505,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "224c872f1609e75a640e1629a551e553e8441e4990b4326f8a9ba01814064c36"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "cooling",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 525.5122573257572,
+      "InitCarrier": 0,
+      "Heating": 0,
+      "Cooling": 2102.049029303029,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 4.10713255405426e-07,
+      "MaximumLedgerResidualKwh": 4.440892098500626e-16,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 2.620580786228436
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 26.315449208317162
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 65.18905065136246
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 95.38939026943734
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 104.78376828191963
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 107.00149878436315
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 74.3393152731121
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 41.3866669482827
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 8.486537122734873
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 0
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/CH",
+          "Carrier": "Electricity",
+          "Kwh": 525.5122573257572
+        }
+      ],
+      "Seconds": 89.7573214,
+      "PeakWorkingSetBytes": 728686592,
+      "ArchiveAudit": {
+        "case": "cooling.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 525.5122573257572,
+        "initialization_kwh": 0.0,
+        "maximum_ledger_residual_kwh": 4.440892098500626e-16,
+        "independently_reconstructed_node_residual_kwh": 4.440892098500626e-16,
+        "max_thermal_residual_j": 4.10713255405426e-07,
+        "annual_signed_thermal_residual_j": 0.0002457074533595005,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "d25ff918799a976ab866604afb1dda63f64a91c79ebb2e520a1377c37d146066"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "buffer",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 365.070722707307,
+      "InitCarrier": 71.85039766415278,
+      "Heating": 885.837340295164,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": -1.9814644864127318e-09,
+      "MaximumThermalResidualJoules": 3.5873381420969963e-07,
+      "MaximumLedgerResidualKwh": 5.9396931817445875e-15,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 65.37518318194678
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 43.1898061568943
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 21.9753672426283
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 11.367620613771726
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 10.050146654585777
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 9.074451461371876
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 9.607965802087703
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 10.881133753424425
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 14.952962645926828
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 38.95050115154715
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 58.0522978953777
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 71.59328614774404
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 365.07072270730725
+        }
+      ],
+      "Seconds": 224.4153816,
+      "PeakWorkingSetBytes": 1349783552,
+      "ArchiveAudit": {
+        "case": "buffer.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 365.07072270730725,
+        "initialization_kwh": 71.85039766415274,
+        "maximum_ledger_residual_kwh": 5.9396931817445875e-15,
+        "independently_reconstructed_node_residual_kwh": 5.9396931817445875e-15,
+        "max_thermal_residual_j": 3.51370545104146e-07,
+        "annual_signed_thermal_residual_j": 0.00015824136244191322,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "9e0675885d6b49c6f7a75f18ddac3374c39d955be7d1bf2d61d993a258139c7f"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": null
+    },
+    {
+      "Case": "dhw",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 182.5,
+      "InitCarrier": 15.5,
+      "Heating": 0,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 0,
+      "Dhw": 730.0000000000001,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.5669654607772827e-07,
+      "MaximumLedgerResidualKwh": 1.7763568394002505e-15,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 14
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 15
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 15
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 15
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 15
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 15.5
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 182.5
+        }
+      ],
+      "Seconds": 27.4692927,
+      "PeakWorkingSetBytes": 856248320,
+      "ArchiveAudit": {
+        "case": "dhw.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 182.5,
+        "initialization_kwh": 15.5,
+        "maximum_ledger_residual_kwh": 1.7763568394002505e-15,
+        "independently_reconstructed_node_residual_kwh": 1.7763568394002505e-15,
+        "max_thermal_residual_j": 3.5669654607772827e-07,
+        "annual_signed_thermal_residual_j": 0.00014898486551828682,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "d28b8761cdfc04ecc79e06e6efe65882fe7fe4f013c77acb3a8bd1bb130464a6"
+      },
+      "SourceRevision": "E1 final AHU clock fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "ahu",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 990.9882019497361,
+      "InitCarrier": 81.58952324932145,
+      "Heating": 3217.2203563623852,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 142.8831128591634,
+      "Lighting": 0,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 1.7246929928660393e-07,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 82.2796544368974
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 76.07312186875212
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 86.30348333922737
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 80.69212635044838
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 83.76516369758987
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 82.78035591999495
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 82.79754144762451
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 85.47619429290756
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 81.37551363602302
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 82.44943735998535
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 83.41269482415346
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 83.58291477612282
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "ahu-aux/AHU-D1",
+          "Carrier": "Electricity",
+          "Kwh": 43.800000000003955
+        },
+        {
+          "Device": "fan/AHU-D1|EXF",
+          "Carrier": "Electricity",
+          "Kwh": 48.378402156762334
+        },
+        {
+          "Device": "fan/AHU-D1|SUPF",
+          "Carrier": "Electricity",
+          "Kwh": 94.5047107023787
+        },
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 804.3050890905963
+        }
+      ],
+      "Seconds": 102.1746364,
+      "PeakWorkingSetBytes": 1119080448,
+      "ArchiveAudit": {
+        "case": "ahu.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 990.9882019497634,
+        "initialization_kwh": 81.58952324932292,
+        "maximum_ledger_residual_kwh": 0,
+        "independently_reconstructed_node_residual_kwh": 0,
+        "max_thermal_residual_j": 1.7246929928660393e-07,
+        "annual_signed_thermal_residual_j": 4.364841151982546e-05,
+        "ahu_rows": 9504,
+        "ahu_max_dry_air_residual_kg": 7.742681873423862e-08,
+        "ahu_max_water_residual_kg": 5.015543536046607e-10,
+        "ahu_max_enthalpy_residual_kwh": 6.727143286866522e-10,
+        "sha256": "3d218e585a7bb6c69a968c1b92b77ca4545cebcb126c5336044da8778e16e8e9"
+      },
+      "SourceRevision": "E1 final AHU clock fix",
+      "ProcessExitCode": 0
+    },
+    {
+      "Case": "lighting-comfort",
+      "Status": "PASS",
+      "coverage": true,
+      "conservation": true,
+      "exercised": true,
+      "exportOk": true,
+      "AcceptedHours": 9504,
+      "ReportingHours": 8760,
+      "InitializationHours": 744,
+      "Carrier": 1223.0626802601587,
+      "InitCarrier": 137.56899977185955,
+      "Heating": 1762.010721040587,
+      "Cooling": 0,
+      "Pump": 0,
+      "Fans": 0,
+      "Lighting": 782.5599999999853,
+      "Dhw": 0,
+      "StorageInventory": 0,
+      "MaximumThermalResidualJoules": 3.4656841307878494e-07,
+      "MaximumLedgerResidualKwh": 0,
+      "Months": [
+        {
+          "Period": "2025-01",
+          "Carrier": "Electricity",
+          "Kwh": 138.88564836171057
+        },
+        {
+          "Period": "2025-02",
+          "Carrier": "Electricity",
+          "Kwh": 117.74863597455706
+        },
+        {
+          "Period": "2025-03",
+          "Carrier": "Electricity",
+          "Kwh": 110.29968103916926
+        },
+        {
+          "Period": "2025-04",
+          "Carrier": "Electricity",
+          "Kwh": 83.63732538325053
+        },
+        {
+          "Period": "2025-05",
+          "Carrier": "Electricity",
+          "Kwh": 69.00271176225831
+        },
+        {
+          "Period": "2025-06",
+          "Carrier": "Electricity",
+          "Kwh": 64.32000000000079
+        },
+        {
+          "Period": "2025-07",
+          "Carrier": "Electricity",
+          "Kwh": 66.61148201340902
+        },
+        {
+          "Period": "2025-08",
+          "Carrier": "Electricity",
+          "Kwh": 78.22706017796474
+        },
+        {
+          "Period": "2025-09",
+          "Carrier": "Electricity",
+          "Kwh": 97.61903212276084
+        },
+        {
+          "Period": "2025-10",
+          "Carrier": "Electricity",
+          "Kwh": 123.9113507587967
+        },
+        {
+          "Period": "2025-11",
+          "Carrier": "Electricity",
+          "Kwh": 131.78185190533756
+        },
+        {
+          "Period": "2025-12",
+          "Carrier": "Electricity",
+          "Kwh": 141.01790076093516
+        }
+      ],
+      "Devices": [
+        {
+          "Device": "generator/A",
+          "Carrier": "Electricity",
+          "Kwh": 440.50268026014675
+        },
+        {
+          "Device": "lighting/L1",
+          "Carrier": "Electricity",
+          "Kwh": 782.5599999999853
+        }
+      ],
+      "Seconds": 79.2965937,
+      "PeakWorkingSetBytes": 1213992960,
+      "ArchiveAudit": {
+        "case": "lighting-comfort.physical.zip",
+        "status": "PASS",
+        "reporting_kwh": 1223.062680260166,
+        "initialization_kwh": 137.56899977185878,
+        "maximum_ledger_residual_kwh": 0,
+        "independently_reconstructed_node_residual_kwh": 0,
+        "max_thermal_residual_j": 3.4656841307878494e-07,
+        "annual_signed_thermal_residual_j": 0.00014344713690661592,
+        "ahu_rows": 0,
+        "ahu_max_dry_air_residual_kg": 0,
+        "ahu_max_water_residual_kg": 0,
+        "ahu_max_enthalpy_residual_kwh": 0,
+        "sha256": "9bde859498b3e0fae6599eb210c4b46b8d48179497566fa15bf1f01845bed10e"
+      },
+      "SourceRevision": "D4B production source, E1 campaign tests before AHU fix",
+      "ProcessExitCode": 0
+    }
+  ],
+  "failedAttempts": [
+    {
+      "Case": "ahu",
+      "Status": "BLOCKED_OR_FAILED",
+      "Error": "System.InvalidOperationException: Hold: R7H6PHYSICAL \u00b7 Hold\nSnapshot: f3a4112564d5888806a2ea724fb6e10334a313d0df2c0f9439c049f923d9588f\nPhysical preflight rejected. No physical hour executed.\nR7H6D3D-HOLD: 1 configuration finding(s)\nD3D-071 [ContractRejected] D3-building/Native ventilation source: EN16798-STAGE-J HOLD: ISO prepared exterior pressure series missing: Z1 Action: Resolve the named native contract before retrying.\n   at Program.<Main>$(String[] args) in /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/Program.cs:line 1184",
+      "Seconds": 1.8371957
+    },
+    {
+      "Case": "ahu",
+      "Status": "BLOCKED_OR_FAILED",
+      "Error": "System.InvalidOperationException: Failed: R7H6PHYSICAL \u00b7 Failed\nSnapshot: f3a4112564d5888806a2ea724fb6e10334a313d0df2c0f9439c049f923d9588f\nHOLD: zone/hour/scenario lineage differs from EN16798-7\nR7H6D3D-HOLD: 1 configuration finding(s)\nD4A-011 [ContractRejected] D3-building/Physical execution: HOLD: zone/hour/scenario lineage differs from EN16798-7 Action: Resolve the named physical contract and retry.\n   at Program.<Main>$(String[] args) in /mnt/data/d2a_work/tests/IVANCALC.Eaw.R7H3.Topology.Tests/Program.cs:line 1184",
+      "Seconds": 2.2297145
+    }
+  ],
+  "source_scope": "7 annual cases before AHU clock fix; 2 annual cases on final fixed source; final 421 short checks rerun",
+  "annual_cases_passed": 9,
+  "accepted_hours": 85536,
+  "reporting_hours": 78840,
+  "initialization_hours": 6696
+}

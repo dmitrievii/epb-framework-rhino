@@ -1,0 +1,1027 @@
+{
+  "status": "PASS",
+  "checks": 346,
+  "properties": 167,
+  "excludedNonPublic": [
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.PumpInventoryText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.HydraulicInventoryText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.PumpRoutingText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.PhysicalProfileSourcesText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.StaticHydronicEquipmentText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.AhuInventoryText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.AirInventoryText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.Co2InventoryText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.StaticEnvironmentalEquipmentText",
+    "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent.BuildingOwnershipView",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryEnergyInput.SharedBlower",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryEnergyInput.HistoricalEq236",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryEnergyInput.DistrictDesignRuntime",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryEnergyInput.DistrictHeatingExchangerRatingKw",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056PresetMetadata.RecertificationOpenFindings",
+    "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatPumpGenerationCalculation.HourlyDiagnosticMonths"
+  ],
+  "rows": [
+    {
+      "type": "IVANCALC.Eaw.Orchestration.EawOrchestrationResult",
+      "member": "IntegratedPhysicalAudit",
+      "pascal": "Stage7PhysicalAudit",
+      "camel": "stage7PhysicalAudit"
+    },
+    {
+      "type": "IVANCALC.Eaw.Orchestration.EawOrchestrationResult",
+      "member": "ProductionElectricalOwnershipClosed",
+      "pascal": "Stage72R6ProductionElectricalOwnershipClosed",
+      "camel": "stage72R6ProductionElectricalOwnershipClosed"
+    },
+    {
+      "type": "IVANCALC.Eaw.Orchestration.EawOrchestrationResult",
+      "member": "ProductionH5050CircuitOwnershipClosed",
+      "pascal": "Stage72R9ProductionH5050Closed",
+      "camel": "stage72R9ProductionH5050Closed"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Runtime.EawFrozenComponentIdentity",
+      "member": "BaselineEffectiveExposure",
+      "pascal": "EffectiveStageAExposure",
+      "camel": "effectiveStageAExposure"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Runtime.EawContractFreezeManifest",
+      "member": "CanonicalContractComponents",
+      "pascal": "Phase4CanonicalContractComponents",
+      "camel": "phase4CanonicalContractComponents"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "StaticEnvironmentalEquipment",
+      "pascal": "R7H6StaticEnvironment",
+      "camel": "r7H6StaticEnvironment"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PhysicalAhuDhwConnections",
+      "pascal": "Ref15b4Hf7Hf1bDhw",
+      "camel": "ref15b4Hf7Hf1bDhw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PhysicalFanCoils",
+      "pascal": "Ref15b4FanCoils",
+      "camel": "ref15b4FanCoils"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PassiveAhuCoupling",
+      "pascal": "Ref15b4Hf2PassiveAhuCoupling",
+      "camel": "ref15b4Hf2PassiveAhuCoupling"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "HeatingCoil",
+      "pascal": "Ref15b4Hf2aHeatingCoil",
+      "camel": "ref15b4Hf2aHeatingCoil"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "CoolingCoil",
+      "pascal": "Ref15b4Hf2bCoolingCoil",
+      "camel": "ref15b4Hf2bCoolingCoil"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "AhuMonthlyCooling",
+      "pascal": "Ref15b4Hf2bHf2MonthlyCooling",
+      "camel": "ref15b4Hf2bHf2MonthlyCooling"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "AhuMonthlyHeatingSources",
+      "pascal": "Ref15b4Hf2cHf3MonthlyHeatingSources",
+      "camel": "ref15b4Hf2cHf3MonthlyHeatingSources"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "StaticHydronicEquipment",
+      "pascal": "R7H6StaticHydronic",
+      "camel": "r7H6StaticHydronic"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PhysicalProfileSources",
+      "pascal": "R7H6ProfileSources",
+      "camel": "r7H6ProfileSources"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "FrozenLuminaires",
+      "pascal": "WP21R2DFrozenLuminaires",
+      "camel": "wP21R2DFrozenLuminaires"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "NativeCo2Zones",
+      "pascal": "StageINativeCo2Zones",
+      "camel": "stageINativeCo2Zones"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "NativeAhus",
+      "pascal": "StageHNativeAhus",
+      "camel": "stageHNativeAhus"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "AhuHeatingCircuitBindings",
+      "pascal": "StageJ5FrozenHeatingCircuitBindings",
+      "camel": "stageJ5FrozenHeatingCircuitBindings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "AhuConditioningClaims",
+      "pascal": "StageJ6FrozenConditioningClaims",
+      "camel": "stageJ6FrozenConditioningClaims"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "NativeAirNetworks",
+      "pascal": "StageJNativeNetworks",
+      "camel": "stageJNativeNetworks"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "FrozenPumps",
+      "pascal": "Stage72R6FrozenPumps",
+      "camel": "stage72R6FrozenPumps"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PumpControls",
+      "pascal": "Stage72R8PumpControls",
+      "camel": "stage72R8PumpControls"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "CircuitControls",
+      "pascal": "Stage72R8CircuitControls",
+      "camel": "stage72R8CircuitControls"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PumpRoutings",
+      "pascal": "Stage72R9PumpRoutings",
+      "camel": "stage72R9PumpRoutings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PhysicalDeviceNodes",
+      "pascal": "Stage5ERealDevices",
+      "camel": "stage5ERealDevices"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "PhysicalHeatBasisPolicy",
+      "pascal": "Stage5EHeatBasisPolicy",
+      "camel": "stage5EHeatBasisPolicy"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "NativeDeviceBindings",
+      "pascal": "Stage5DNativeDeviceBindings",
+      "camel": "stage5DNativeDeviceBindings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "DeviceH5050Bindings",
+      "pascal": "Stage5CDeviceH5050Bindings",
+      "camel": "stage5CDeviceH5050Bindings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawBuildingSystems",
+      "member": "TechnicalSystemSelections",
+      "pascal": "StageDSelections",
+      "camel": "stageDSelections"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "RequiresHourlyTerminals",
+      "pascal": "Ref14c5RequiresHourlyTerminals",
+      "camel": "ref14c5RequiresHourlyTerminals"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "CanonicalHeating",
+      "pascal": "Ref15b2CanonicalHeating",
+      "camel": "ref15b2CanonicalHeating"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "PhysicalDhwService",
+      "pascal": "Ref15b3DhwService",
+      "camel": "ref15b3DhwService"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeSharedWallLayersByPairId",
+      "pascal": "NativeWP05SharedWallLayersByPairId",
+      "camel": "nativeWP05SharedWallLayersByPairId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeBoilerCandidates",
+      "pascal": "Stage6A4NativeBoilerCandidates",
+      "camel": "stage6A4NativeBoilerCandidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeHeatPumpCandidates",
+      "pascal": "Stage6B4NativeHeatPumpCandidates",
+      "camel": "stage6B4NativeHeatPumpCandidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativePumpCandidates",
+      "pascal": "WP21R2DNativePumpCandidates",
+      "camel": "wP21R2DNativePumpCandidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeLightingCandidates",
+      "pascal": "WP21R2DNativeLightingCandidates",
+      "camel": "wP21R2DNativeLightingCandidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51AirNetworkDemandsByAhuId",
+      "pascal": "NativeEn16798Part51StageJDemandsByAhuId",
+      "camel": "nativeEn16798Part51StageJDemandsByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51AirNetworkHourSourcesByAhuId",
+      "pascal": "NativeEn16798Part51StageJ2HourSourcesByAhuId",
+      "camel": "nativeEn16798Part51StageJ2HourSourcesByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51InitialHumidityKgKgByZoneId",
+      "pascal": "NativeEn16798Part51StageJ2InitialHumidityKgKgByZoneId",
+      "camel": "nativeEn16798Part51StageJ2InitialHumidityKgKgByZoneId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51AhuStateByZoneId",
+      "pascal": "NativeEn16798Part51AhuStageFStateByZoneId",
+      "camel": "nativeEn16798Part51AhuStageFStateByZoneId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51SharedAhuPlantsByAhuId",
+      "pascal": "NativeEn16798Part51StageGPlantsByAhuId",
+      "camel": "nativeEn16798Part51StageGPlantsByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51SharedAhuHoursByAhuId",
+      "pascal": "NativeEn16798Part51StageGHoursByAhuId",
+      "camel": "nativeEn16798Part51StageGHoursByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51SharedZoneHoursByZoneId",
+      "pascal": "NativeEn16798Part51StageGZoneHoursByZoneId",
+      "camel": "nativeEn16798Part51StageGZoneHoursByZoneId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51ControlHoursByAhuId",
+      "pascal": "NativeEn16798Part51StageHControlHoursByAhuId",
+      "camel": "nativeEn16798Part51StageHControlHoursByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn16798Part51Co2BoundaryByAhuId",
+      "pascal": "NativeEn16798Part51StageICo2BoundaryByAhuId",
+      "camel": "nativeEn16798Part51StageICo2BoundaryByAhuId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeHourlyCircuitSourceYears",
+      "pascal": "Stage72R9NativeHourlyCircuitSourceYears",
+      "camel": "stage72R9NativeHourlyCircuitSourceYears"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "HvacGraph",
+      "pascal": "Stage72R13HvacGraph",
+      "camel": "stage72R13HvacGraph"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "HvacSourceYears",
+      "pascal": "Stage72R13HvacSourceYears",
+      "camel": "stage72R13HvacSourceYears"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "DirectGenerationCircuitPlans",
+      "pascal": "Stage72R14DirectGenerationCircuitPlans",
+      "camel": "stage72R14DirectGenerationCircuitPlans"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "DirectGeneratorWeather",
+      "pascal": "Stage72R14DirectGeneratorWeather",
+      "camel": "stage72R14DirectGeneratorWeather"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "SharedStorageCircuitPlans",
+      "pascal": "Stage72R15SharedStorageCircuitPlans",
+      "camel": "stage72R15SharedStorageCircuitPlans"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "SharedStorageWeather",
+      "pascal": "Stage72R15SharedStorageWeather",
+      "camel": "stage72R15SharedStorageWeather"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "PotableDraws",
+      "pascal": "Stage72R15PotableDraws",
+      "camel": "stage72R15PotableDraws"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "ThermalReferenceCelsius",
+      "pascal": "Stage72R15ThermalReferenceCelsius",
+      "camel": "stage72R15ThermalReferenceCelsius"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeSharedPlantEvidence",
+      "pascal": "Stage6B6NativeSharedPlantEvidence",
+      "camel": "stage6B6NativeSharedPlantEvidence"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeDistrictEnergyCandidates",
+      "pascal": "Stage6E3NativeDistrictEnergyCandidates",
+      "camel": "stage6E3NativeDistrictEnergyCandidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "HourlyOperatingSchedules",
+      "pascal": "Stage6F3HourlyOperatingSchedules",
+      "camel": "stage6F3HourlyOperatingSchedules"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "NativeEn48Candidates",
+      "pascal": "Stage6F3NativeEn48Candidates",
+      "camel": "stage6F3NativeEn48Candidates"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "TerminalCapacitySchedules",
+      "pascal": "Stage6F4TerminalCapacitySchedules",
+      "camel": "stage6F4TerminalCapacitySchedules"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "HydronicBindings",
+      "pascal": "Stage6F4HydronicBindings",
+      "camel": "stage6F4HydronicBindings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "SharedHydronicBindings",
+      "pascal": "Stage6F4R1SharedHydronicBindings",
+      "camel": "stage6F4R1SharedHydronicBindings"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "PhysicalResearchOnly",
+      "pascal": "R7H6ResearchOnly",
+      "camel": "r7H6ResearchOnly"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawModel",
+      "member": "PhysicalEquipmentSnapshot",
+      "pascal": "R7H6PhysicalSnapshot",
+      "camel": "r7H6PhysicalSnapshot"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalDhwServiceReceipt",
+      "pascal": "Ref15b3DhwServiceReceipt",
+      "camel": "ref15b3DhwServiceReceipt"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalCoolingHours",
+      "pascal": "Ref15b4CoolingHours",
+      "camel": "ref15b4CoolingHours"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalAhuHours",
+      "pascal": "Ref15b4Hf2AhuHours",
+      "camel": "ref15b4Hf2AhuHours"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalAirflowHours",
+      "pascal": "Ref15b4Hf2AirflowHours",
+      "camel": "ref15b4Hf2AirflowHours"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SharedPhysicalCoolingHours",
+      "pascal": "Ref15b4SharedCoolingHours",
+      "camel": "ref15b4SharedCoolingHours"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "AcceptedLightingByPreparedHour",
+      "pascal": "WP05AcceptedLightingByPreparedHour",
+      "camel": "wP05AcceptedLightingByPreparedHour"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "ReadOnlyLightingAnnualElectricityKwhByZoneId",
+      "pascal": "WP05ReadOnlyLightingAnnualElectricityKwhByZoneId",
+      "camel": "wP05ReadOnlyLightingAnnualElectricityKwhByZoneId"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "LiveFanSourceProof",
+      "pascal": "WP21R1LiveFanSourceProof",
+      "camel": "wP21R1LiveFanSourceProof"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "NationalSourceProof",
+      "pascal": "WP21R1StageBNationalSourceProof",
+      "camel": "wP21R1StageBNationalSourceProof"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "UnifiedDeviceEnergyProof",
+      "pascal": "WP21R2UnifiedDeviceEnergyProof",
+      "camel": "wP21R2UnifiedDeviceEnergyProof"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "NativeNationalPostingProof",
+      "pascal": "WP21R2DNativeNationalProof",
+      "camel": "wP21R2DNativeNationalProof"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalMonthlyClosure",
+      "pascal": "WP21R2E1PhysicalMonthlyClosure",
+      "camel": "wP21R2E1PhysicalMonthlyClosure"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "GroupPhysicalDeviceMonths",
+      "pascal": "WP21GroupPhysicalDeviceMonths",
+      "camel": "wP21GroupPhysicalDeviceMonths"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SameHourGeneratorSourceEvidence",
+      "pascal": "WP21R2SameHourGeneratorSource",
+      "camel": "wP21R2SameHourGeneratorSource"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SameHourGeneratorSourceAudit",
+      "pascal": "WP21R2SameHourSourceAudit",
+      "camel": "wP21R2SameHourSourceAudit"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalGeneratorMonths",
+      "pascal": "Ref14c7PhysicalGeneratorMonths",
+      "camel": "ref14c7PhysicalGeneratorMonths"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SameHourHydronicSourceEvidence",
+      "pascal": "WP21R2CHydronicSource",
+      "camel": "wP21R2CHydronicSource"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SameHourHydronicSourceAudit",
+      "pascal": "WP21R2CHydronicSourceAudit",
+      "camel": "wP21R2CHydronicSourceAudit"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalHeatBasisAndTopology",
+      "pascal": "Stage5EHeatBasisAndTopology",
+      "camel": "stage5EHeatBasisAndTopology"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "PhysicalEquipmentProvenance",
+      "pascal": "Stage5FEquipmentProvenance",
+      "camel": "stage5FEquipmentProvenance"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "NativeEn48HourlyLedgers",
+      "pascal": "Stage6F3NativeEn48HourlyLedgers",
+      "camel": "stage6F3NativeEn48HourlyLedgers"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "AcceptedHydronicStorage",
+      "pascal": "Stage6F4AcceptedHydronicStorage",
+      "camel": "stage6F4AcceptedHydronicStorage"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawCalculationResultData",
+      "member": "SharedHydronicStorage",
+      "pascal": "Stage6F4R1SharedHydronicStorage",
+      "camel": "stage6F4R1SharedHydronicStorage"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawSourceLink",
+      "member": "EnableThermalFeedback",
+      "pascal": "EnableStage5BThermalFeedback",
+      "camel": "enableStage5BThermalFeedback"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawSourceLink",
+      "member": "InjectionTopology",
+      "pascal": "Stage5BInjectionTopology",
+      "camel": "stage5BInjectionTopology"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "MultiEmitterGraph",
+      "pascal": "R7F2Authoring",
+      "camel": "r7F2Authoring"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "MultiEmitterProjection",
+      "pascal": "R7F2Projection",
+      "camel": "r7F2Projection"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "MultiEmitterFingerprint",
+      "pascal": "R7F2AuthoringFingerprint",
+      "camel": "r7F2AuthoringFingerprint"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "EquipmentAdmissionSnapshot",
+      "pascal": "R7F3Admission",
+      "camel": "r7F3Admission"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "LegacyActualHourlyRequested",
+      "pascal": "R7GActualHourlyRequested",
+      "camel": "r7GActualHourlyRequested"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "ZoneHvacLimits",
+      "pascal": "R7GZoneLimits",
+      "camel": "r7GZoneLimits"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "AirTerminalAllocations",
+      "pascal": "Ref14c4AirAllocations",
+      "camel": "ref14c4AirAllocations"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "DefaultDhwServiceMode",
+      "pascal": "Ref15b3DefaultDhwMode",
+      "camel": "ref15b3DefaultDhwMode"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "NormativeCoolingPartitions",
+      "pascal": "Ref15b4Hf1fNormativeCoolingPartitions",
+      "camel": "ref15b4Hf1fNormativeCoolingPartitions"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Goo.EawZoneAssignmentPlan",
+      "member": "BuildingOwnershipView",
+      "pascal": "R7HBuildingOwnership",
+      "camel": "r7HBuildingOwnership"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "PhysicalDeviceInventoryJson",
+      "pascal": "Stage5EDeviceInventory",
+      "camel": "stage5EDeviceInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "PhysicalPumpInventoryJson",
+      "pascal": "Stage72R6PumpInventory",
+      "camel": "stage72R6PumpInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "HydraulicInventoryJson",
+      "pascal": "Stage72R8HydraulicInventory",
+      "camel": "stage72R8HydraulicInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "PumpRoutingInventoryJson",
+      "pascal": "Stage72R9PumpRoutingInventory",
+      "camel": "stage72R9PumpRoutingInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "NativeAhuInventoryJson",
+      "pascal": "StageHNativeAhuInventory",
+      "camel": "stageHNativeAhuInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "StaticEnvironmentalEquipmentJson",
+      "pascal": "R7H6StaticEnvironmentJson",
+      "camel": "r7H6StaticEnvironmentJson"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "StaticHydronicEquipmentJson",
+      "pascal": "R7H6StaticHydronicJson",
+      "camel": "r7H6StaticHydronicJson"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "PhysicalProfileSourcesJson",
+      "pascal": "R7H6ProfileSourcesJson",
+      "camel": "r7H6ProfileSourcesJson"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "NativeCo2ZoneInventoryJson",
+      "pascal": "StageINativeCo2ZoneInventory",
+      "camel": "stageINativeCo2ZoneInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "NativeAirNetworkInventoryJson",
+      "pascal": "StageJNativeNetworkInventory",
+      "camel": "stageJNativeNetworkInventory"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "PhysicalHeatBasisPolicy",
+      "pascal": "Stage5EHeatBasisPolicy",
+      "camel": "stage5EHeatBasisPolicy"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "DirectDhwInventoryJson",
+      "pascal": "Ref15b3Hf2DirectDhw",
+      "camel": "ref15b3Hf2DirectDhw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ZoneManagerComponent\u002BManagedSystemSetState",
+      "member": "SharedCoolingInventoryJson",
+      "pascal": "Ref15b4Hf1fSharedCooling",
+      "camel": "ref15b4Hf1fSharedCooling"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryEnergyMonthDiagnostic",
+      "member": "HeatingExchangerRatingKw",
+      "pascal": "Ref6fHeatingExchangerRatingKw",
+      "camel": "ref6fHeatingExchangerRatingKw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryPreGenerationCalculation",
+      "member": "LocalHydronicUnitCount",
+      "pascal": "Ref5sLocalHydronicCount",
+      "camel": "ref5sLocalHydronicCount"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056AuxiliaryPreGenerationCalculation",
+      "member": "SharedHydronicRatingTotalKw",
+      "pascal": "Ref5sSharedRatingTotalKw",
+      "camel": "ref5sSharedRatingTotalKw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056FullSystemCalculation",
+      "member": "HourlyDiagnosticMonths",
+      "pascal": "Ref5wMonths",
+      "camel": "ref5wMonths"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056PresetMetadata",
+      "member": "ConventionalGeneratorSourceSemantics",
+      "pascal": "Phase53ConventionalGeneratorSemantics",
+      "camel": "phase53ConventionalGeneratorSemantics"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticJointTimebase",
+      "pascal": "DiagnosticRef6dJointTimebase",
+      "camel": "diagnosticRef6dJointTimebase"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticAirSourceOwnership",
+      "pascal": "DiagnosticRef6dAirSourceOwnership",
+      "camel": "diagnosticRef6dAirSourceOwnership"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticStoredReference",
+      "pascal": "DiagnosticRef6dStoredReference",
+      "camel": "diagnosticRef6dStoredReference"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticReferenceOwnership",
+      "pascal": "DiagnosticRef6eReferenceOwnership",
+      "camel": "diagnosticRef6eReferenceOwnership"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticHistoricalEq236",
+      "pascal": "DiagnosticRef6eHistoricalEq236",
+      "camel": "diagnosticRef6eHistoricalEq236"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticDistrictDesignRuntime",
+      "pascal": "DiagnosticRef6eDistrictDesignRuntime",
+      "camel": "diagnosticRef6eDistrictDesignRuntime"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticDistrictSeparateExchangerPump",
+      "pascal": "DiagnosticRef6eDistrictSeparateExchangerPump",
+      "camel": "diagnosticRef6eDistrictSeparateExchangerPump"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticDistrictTopology",
+      "pascal": "DiagnosticRef6fDistrictTopology",
+      "camel": "diagnosticRef6fDistrictTopology"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticMfhHeatPump",
+      "pascal": "DiagnosticRef6fMfhHeatPump",
+      "camel": "diagnosticRef6fMfhHeatPump"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "HourlyDiagnosticMode",
+      "pascal": "Ref5wHourlyMode",
+      "camel": "ref5wHourlyMode"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "HourlyDiagnosticSolar",
+      "pascal": "Ref5wSolar",
+      "camel": "ref5wSolar"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "SolarFanOperatingDays",
+      "pascal": "Ref5xSolarFanDays",
+      "camel": "ref5xSolarFanDays"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "HourlyDiagnosticReplayHours",
+      "pascal": "Ref5wReplayHours",
+      "camel": "ref5wReplayHours"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticTertiaryOnly",
+      "pascal": "DiagnosticRef5tTertiaryOnly",
+      "camel": "diagnosticRef5tTertiaryOnly"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticContinuousTwoPipe",
+      "pascal": "DiagnosticRef5tContinuousTwoPipe",
+      "camel": "diagnosticRef5tContinuousTwoPipe"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticSharedRating",
+      "pascal": "DiagnosticRef5sSharedRating",
+      "camel": "diagnosticRef5sSharedRating"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticGasReference",
+      "pascal": "DiagnosticRef6gGasReference",
+      "camel": "diagnosticRef6gGasReference"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ExecutionContext",
+      "member": "DiagnosticMixedPelletAge",
+      "pascal": "DiagnosticRef6gMixedPelletAge",
+      "camel": "diagnosticRef6gMixedPelletAge"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwDefinition",
+      "member": "ActualAuxiliaryPreset",
+      "pascal": "Ref6eActualAuxiliaryPreset",
+      "camel": "ref6eActualAuxiliaryPreset"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwDefinition",
+      "member": "DistrictHeatingExchangerRatingKw",
+      "pascal": "Ref6fDistrictHeatingExchangerRatingKw",
+      "camel": "ref6fDistrictHeatingExchangerRatingKw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056ZoneHeatingDhwSystemResult",
+      "member": "HourlyDiagnosticMonths",
+      "pascal": "Ref5wMonths",
+      "camel": "ref5wMonths"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "EffectiveUnitMultiplier",
+      "pascal": "Ref6pEffectiveUnitMultiplier",
+      "camel": "ref6pEffectiveUnitMultiplier"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "HigherToLowerHeatingValueFactor",
+      "pascal": "Ref6pHigherToLowerHeatingValueFactor",
+      "camel": "ref6pHigherToLowerHeatingValueFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "Modulating",
+      "pascal": "Ref6pModulating",
+      "camel": "ref6pModulating"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "RoomHeaterExpenditureFactor",
+      "pascal": "Ref6pRoomHeaterExpenditureFactor",
+      "camel": "ref6pRoomHeaterExpenditureFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "HeatingCyclingFactor",
+      "pascal": "Ref6pHeatingCyclingFactor",
+      "camel": "ref6pHeatingCyclingFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "CarrierFactor",
+      "pascal": "Ref6pCarrierFactor",
+      "camel": "ref6pCarrierFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "OverheatFactor",
+      "pascal": "Ref6pOverheatFactor",
+      "camel": "ref6pOverheatFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "CombinedExchangerStandby",
+      "pascal": "Ref6pCombinedExchangerStandby",
+      "camel": "ref6pCombinedExchangerStandby"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingGenerationMonthDiagnostic",
+      "member": "CombinedStandbyRating",
+      "pascal": "Ref6pCombinedStandbyRating",
+      "camel": "ref6pCombinedStandbyRating"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CrossClassReceipt",
+      "member": "CrossClassNominalRatingKw",
+      "pascal": "Ref6qNominalRatingKw",
+      "camel": "ref6qNominalRatingKw"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CrossClassReceipt",
+      "member": "CrossClassHeatingSinkCelsius",
+      "pascal": "Ref6qHeatingSinkCelsius",
+      "camel": "ref6qHeatingSinkCelsius"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CrossClassReceipt",
+      "member": "CrossClassDhwSinkCelsius",
+      "pascal": "Ref6qDhwSinkCelsius",
+      "camel": "ref6qDhwSinkCelsius"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CrossClassReceipt",
+      "member": "CrossClassQualityFactor",
+      "pascal": "Ref6qQualityFactor",
+      "camel": "ref6qQualityFactor"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ActualAuxiliaryEquipmentPreset",
+      "pascal": "Ref6eActualPreset",
+      "camel": "ref6eActualPreset"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceAuxiliaryEquipmentPreset",
+      "pascal": "Ref6eReferencePreset",
+      "camel": "ref6eReferencePreset"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "AuxiliaryAge",
+      "pascal": "Ref6eAuxiliaryAge",
+      "camel": "ref6eAuxiliaryAge"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ActualUnitCount",
+      "pascal": "Ref6eActualUnitCount",
+      "camel": "ref6eActualUnitCount"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceUnitCount",
+      "pascal": "Ref6eReferenceUnitCount",
+      "camel": "ref6eReferenceUnitCount"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "DistrictWitnesses",
+      "pascal": "Ref6fDistrictWitnesses",
+      "camel": "ref6fDistrictWitnesses"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceDhwStorageMeanC",
+      "pascal": "Ref6fDhwStorageMeanC",
+      "camel": "ref6fDhwStorageMeanC"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceMfhHeatPump",
+      "pascal": "Ref6fMfhHeatPump",
+      "camel": "ref6fMfhHeatPump"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceDirectHeatingApplies",
+      "pascal": "Ref6fDirectHeatingApplies",
+      "camel": "ref6fDirectHeatingApplies"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceDirectDhwApplies",
+      "pascal": "Ref6fDirectDhwApplies",
+      "camel": "ref6fDirectDhwApplies"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ApplicableServiceAllowanceKwh",
+      "pascal": "Ref6fApplicableServiceAllowanceKwh",
+      "camel": "ref6fApplicableServiceAllowanceKwh"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceDhwService",
+      "pascal": "Ref6fDhwService",
+      "camel": "ref6fDhwService"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "GasWitnesses",
+      "pascal": "Ref6gGasWitnesses",
+      "camel": "ref6gGasWitnesses"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "MixedServiceWitnesses",
+      "pascal": "Ref6gMixedServiceWitnesses",
+      "camel": "ref6gMixedServiceWitnesses"
+    },
+    {
+      "type": "IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ReferencePlantReceipt",
+      "member": "ReferenceServiceScope",
+      "pascal": "Ref6gServiceScope",
+      "camel": "ref6gServiceScope"
+    }
+  ]
+}

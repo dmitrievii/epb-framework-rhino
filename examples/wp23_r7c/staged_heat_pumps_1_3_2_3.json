@@ -1,0 +1,32 @@
+{
+  "Generators": [
+    {
+      "Id": "HP01",
+      "Technology": "HeatPump",
+      "Services": "Heating",
+      "HeatingPerformance": {
+        "Method": "Constant",
+        "ConstantCapacityKw": 10.0,
+        "ConstantCopOrEer": 4.0,
+        "Boundary": "WholeUnitIncludingAuxiliaries",
+        "Evidence": "ILLUSTRATIVE ONLY: replace with product rating evidence"
+      }
+    },
+    {
+      "Id": "HP02",
+      "Technology": "HeatPump",
+      "Services": "Heating",
+      "HeatingPerformance": {
+        "Method": "Constant",
+        "ConstantCapacityKw": 20.0,
+        "ConstantCopOrEer": 4.0,
+        "Boundary": "WholeUnitIncludingAuxiliaries",
+        "Evidence": "ILLUSTRATIVE ONLY: replace with product rating evidence"
+      }
+    }
+  ],
+  "Arrangement": "ParallelStaged",
+  "Strategy": "CapacityBased",
+  "Evidence": "ILLUSTRATIVE TEST DATA, not manufacturer's heat pump performance",
+  "Priority": ["Dhw", "Heating", "Cooling"]
+}

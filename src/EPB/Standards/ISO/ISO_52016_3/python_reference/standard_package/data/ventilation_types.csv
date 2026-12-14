@@ -1,0 +1,4 @@
+identifier,name,description,implementation_status
+AVF_NAT,Natural ventilation,Air flow rate is a function of geometry and local conditions with movable vents,external_reference_required_iso15099_or_m2_8
+AVF_HYB,Hybrid ventilation,Partly natural and partly mechanical ventilation,external_reference_required_iso15099_or_m2_8
+AVF_MECH,Mechanical ventilation,Air flow rate is actively controlled by the ventilation system,schema_and_metadata

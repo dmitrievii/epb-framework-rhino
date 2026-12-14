@@ -1,0 +1,113 @@
+{
+  "package_version": "v0.77_best940_v293_output_details_node_temperature_extraction_and_selected_day_comparison",
+  "audit_id": "ISO52016_PROC_7_2_BEST940_V293_OUTPUT_DETAILS_NODE_TEMPERATURE_COMPARISON_V077",
+  "workbook_source": {
+    "file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf",
+    "case_id": "BESTEST940",
+    "workbook_version": "v2.93",
+    "role": "single_macro_calculation_workbook_with_inputs_and_cached_outputs",
+    "macro_execution_status": "not_executed_in_package_environment_cached_values_only",
+    "input_file_copied_into_workbook": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+    "climate_file_copied_into_workbook": "Demo_ISO_52010-1_Output_DRYCOLD_TMY_2019-11-19_8_planes.xlsx",
+    "input_copied_at": "2025-08-12 // 22:28:20",
+    "calculation_started_at": "12-8-2025 23:20:53",
+    "calculation_ended_at": "12-8-2025 23:22:58"
+  },
+  "validation_source_policy": {
+    "code_txt_used_for_validation": false,
+    "single_xlsm_used_as_primary_validation_source": true,
+    "single_xlsm_file_name": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+    "excel_vba_macro_executed_in_package_environment": false,
+    "cached_excel_output_details_used_as_reference_target": true
+  },
+  "extraction_manifest": {
+    "source_sheet": "Output_details",
+    "node_temperature_header_rows": [
+      5,
+      8
+    ],
+    "period_1_source_rows": [
+      10,
+      33
+    ],
+    "period_2_source_rows": [
+      43,
+      66
+    ],
+    "node_columns": [
+      "E",
+      "AK"
+    ],
+    "nodes_per_hour_extracted": 33,
+    "hours_extracted": 48,
+    "workbook_sha256": "ca009843f0b0538a587f43c55c8e672216b00b29c85c2110dcd55560e5b7b9bf"
+  },
+  "node_map_count": 33,
+  "comparison": {
+    "status": "cached_workbook_Output_details_node_temperature_equivalence_passed_single_case",
+    "period_summaries": [
+      {
+        "period_id": "period_1_january_4",
+        "label": "m1; d4",
+        "hours_compared": 24,
+        "nodes_compared_per_hour": 33,
+        "node_temperature_values_compared": 792,
+        "max_absolute_node_temperature_difference_k": 2.349439753857041e-08,
+        "mean_absolute_node_temperature_difference_k": 2.7326452279524655e-09
+      },
+      {
+        "period_id": "period_2_july_27",
+        "label": "m7; d27",
+        "hours_compared": 24,
+        "nodes_compared_per_hour": 33,
+        "node_temperature_values_compared": 792,
+        "max_absolute_node_temperature_difference_k": 8.123429040551855e-09,
+        "mean_absolute_node_temperature_difference_k": 1.8917983049902312e-09
+      }
+    ],
+    "overall": {
+      "periods_compared": 2,
+      "hours_compared": 48,
+      "nodes_compared_per_hour": 33,
+      "node_temperature_values_compared": 1584,
+      "max_absolute_node_temperature_difference_k": 2.349439753857041e-08,
+      "mean_absolute_node_temperature_difference_k": 2.3122217664713483e-09,
+      "max_difference_location": {
+        "period_id": "period_1_january_4",
+        "hour_in_period": 14,
+        "excel_timestep_1_based": 830,
+        "state_vector_index": 0,
+        "output_details_node_number": 1,
+        "absolute_difference_k": 2.349439753857041e-08,
+        "signed_difference_k": -2.349439753857041e-08,
+        "package_temperature_c": 20.696098042454818,
+        "cached_excel_temperature_c": 20.696098065949215
+      }
+    },
+    "tolerance_policy": {
+      "selected_node_temperature_absolute_tolerance_k": 1e-06,
+      "basis": "cached workbook equivalence regression tolerance; not final Clause 7.2 legal tolerance"
+    },
+    "pass_fail": {
+      "passed": true,
+      "criterion": "max_abs_node_temperature_difference_k <= 1e-6"
+    }
+  },
+  "claims": {
+    "output_details_cached_values_extracted": true,
+    "package_selected_state_vectors_generated": true,
+    "compared_to_cached_excel_output_details": true,
+    "node_temperature_equivalence_to_cached_excel_output_details_passed": true,
+    "excel_vba_macro_reexecuted": false,
+    "code_txt_used_for_validation": false,
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "known_limitations": [
+    "Excel VBA was not re-executed; the target is cached Output_details from the uploaded workbook state.",
+    "Only BESTEST940 v2.93 is compared at node-temperature detail level.",
+    "Other Clause 7.2 cases and final multi-case tolerance policy remain pending."
+  ],
+  "next_step": "v0.78_best940_v293_clause72_reference_tables_report_and_validation_status_hardening"
+}

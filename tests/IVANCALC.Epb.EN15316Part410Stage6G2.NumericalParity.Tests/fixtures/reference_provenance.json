@@ -1,0 +1,7 @@
+{
+  "python_release": "v1.0",
+  "seed": 15316410,
+  "cases": 402,
+  "repository": "EN15316_4_10_standard_package_v1.0_final_audit_validated.zip",
+  "status": "Python independent numerical oracle; Annex C full closure remains unresolved"
+}

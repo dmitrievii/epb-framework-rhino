@@ -1,0 +1,17 @@
+{
+  "baselineArchive": "REF18E_CLEAN_COMPACT.zip",
+  "baselineArchiveSha256": "f6f7e225a0d5be91eb6812a0aba27d3de71aa5870256b9094a0672ee3578504e",
+  "baselineArchiveBytes": 55727817,
+  "baseManifestSha256": "7f7ddcf5771272eecc6b841e42dcb8429623aeb6ff49d44d25b15cd605d6b717",
+  "sdk": "8.0.423",
+  "sourceTreeUnchanged": true,
+  "baselineValidationSha256": "6c33ac6020d32c93b00661a7e244b66cf8eb3289e57868220cd38bf5bb731658",
+  "baselineEvidenceSha256": "a67cb30ee5c21153c2c8b2d81411c065b49cffae614b928a585921d6a75764a5",
+  "historyVerificationSha256": "36ebd2b7f64a059cd3714410fe8905bcd3bad29f849bef30371f743f64d1d6a5",
+  "nativeRhinoExecuted": false,
+  "analysisProfiles": [
+    "managed GRASSHOPPER_STUBS",
+    "native syntax MONOLITHIC_GHA; WINDOWS"
+  ],
+  "methodGraphScope": "compiled managed assemblies; no native binary, reflection/virtual dispatch completeness or liveness claim"
+}

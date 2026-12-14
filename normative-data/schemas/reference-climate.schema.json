@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B 8110-5 reference climate",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "datasetId",
+    "source",
+    "monthlyTemperatureCelsius",
+    "monthlyHorizontalGlobalIrradiationKWhPerSquareMetre",
+    "normalOutdoorTemperatureCelsius",
+    "surfaceIrradiation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "datasetId": {
+      "const": "B8110_5_REFERENCE_CLIMATE_2025"
+    },
+    "monthlyTemperatureCelsius": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "monthlyHorizontalGlobalIrradiationKWhPerSquareMetre": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "number"
+      }
+    },
+    "normalOutdoorTemperatureCelsius": {
+      "type": "number"
+    },
+    "surfaceIrradiation": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "surface",
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "tiltDegrees",
+          "orientations"
+        ],
+        "properties": {
+          "tiltDegrees": {
+            "type": "number"
+          },
+          "orientations": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "title": "orientation",
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "orientationGroup",
+                "monthlyIrradiationKWhPerSquareMetre"
+              ],
+              "properties": {
+                "orientationGroup": {
+                  "type": "string"
+                },
+                "monthlyIrradiationKWhPerSquareMetre": {
+                  "type": "array",
+                  "minItems": 12,
+                  "maxItems": 12,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

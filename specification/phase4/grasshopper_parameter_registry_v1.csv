@@ -1,0 +1,416 @@
+component_contract_id,direction,slot,name,nickname,data_type,goo_type_id,enum_id,access,required,unit,default,expert_only
+eaw.project.metadata,Input,0,Name,Name,Text,,,Item,true,,EAW Project,false
+eaw.project.metadata,Input,1,Building Category,Category,Enum,,BuildingCategory,Item,false,,Automatic,false
+eaw.project.metadata,Input,2,Description,Description,Text,,,Item,false,,,false
+eaw.project.metadata,Input,3,Project Number,Project No.,Text,,,Item,false,,,false
+eaw.project.metadata,Input,4,Author,Author,Text,,,Item,false,,,false
+eaw.project.metadata,Output,0,Project,Project,Goo,eaw.gh.project-metadata,,Item,true,,,false
+eaw.project.metadata,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.project.location,Input,0,KGNR,KGNR,Integer,,,Item,false,,0,false
+eaw.project.location,Input,1,Municipality,Municipality,Text,,,Item,false,,,false
+eaw.project.location,Input,2,Place Name,Place,Text,,,Item,false,,,false
+eaw.project.location,Input,3,Elevation Override,Elevation,Number,,,Item,false,m,,false
+eaw.project.location,Input,4,Climate Basis,Climate,Enum,,ClimateBasis,Item,true,,Site,false
+eaw.project.location,Output,0,Location,Location,Goo,eaw.gh.location,,Item,true,,,false
+eaw.project.location,Output,1,Climate Status,Climate Status,Text,,,Item,true,,,false
+eaw.project.location,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.project.use-profile,Input,0,Profile ID,Profile ID,CatalogId,,,Item,true,,WG_1_2,false
+eaw.project.use-profile,Input,1,Profile Source,Source,Enum,,ProfileSource,Item,true,,Normative,false
+eaw.project.use-profile,Input,2,Building Category,Category,Enum,,BuildingCategory,Item,false,,Automatic,false
+eaw.project.use-profile,Output,0,Use Profile,Use Profile,Goo,eaw.gh.use-profile,,Item,true,,,false
+eaw.project.use-profile,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.project.model,Input,0,Project,Project,Goo,eaw.gh.project-metadata,,Item,true,,,false
+eaw.project.model,Input,1,Location,Location,Goo,eaw.gh.location,,Item,true,,,false
+eaw.project.model,Input,2,Building,Building,Goo,eaw.gh.building,,Item,true,,,false
+eaw.project.model,Input,3,Systems,Systems,Goo,eaw.gh.building-systems,,Item,true,,,false
+eaw.project.model,Output,0,Model,Model,Goo,eaw.gh.model,,Item,true,,,false
+eaw.project.model,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.zone,Input,0,Geometry,Geometry,Brep,,,List,true,,,false
+eaw.geometry.zone,Input,1,Name,Name,Text,,,Item,true,,Zone 1,false
+eaw.geometry.zone,Input,2,Zone Use,Zone Use,Goo,eaw.gh.zone-use,,Item,true,,,false
+eaw.geometry.zone,Input,3,Conditioned,Conditioned,Boolean,,,Item,true,,true,false
+eaw.geometry.zone,Input,4,Heating Active,Heating,Boolean,,,Item,true,,true,false
+eaw.geometry.zone,Input,5,Cooling Active,Cooling,Boolean,,,Item,true,,false,false
+eaw.geometry.zone,Input,6,Thermal Mass Class,Mass,Enum,,ThermalMassClass,Item,true,,Automatic,false
+eaw.geometry.zone,Input,7,Dwelling Units,Dwellings,Integer,,,Item,false,,,false
+eaw.geometry.zone,Input,8,Conditioned Net Floor Area Override,NGF Override,Number,,,Item,false,m²,,true
+eaw.geometry.zone,Output,0,Zone,Zone,Goo,eaw.gh.zone,,Item,true,,,false
+eaw.geometry.zone,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.opaque-construction,Input,0,Name,Name,Text,,,Item,true,,Opaque Construction,false
+eaw.geometry.opaque-construction,Input,1,Construction Type,Type,Enum,,OpaqueConstructionType,Item,true,,Wall,false
+eaw.geometry.opaque-construction,Input,2,Layers,Layers,Goo,eaw.gh.material-layer,,List,false,,,false
+eaw.geometry.opaque-construction,Input,3,U-Value Override,U Override,Number,,,Item,false,W/(m²·K),,true
+eaw.geometry.opaque-construction,Input,4,Mass Distribution,Mass Distribution,Text,,,Item,false,,AUTO,false
+eaw.geometry.opaque-construction,Input,5,Surface Colour,Surface Colour,Text,,,Item,false,,INTERMEDIATE,false
+eaw.geometry.opaque-construction,Output,0,Construction,Construction,Goo,eaw.gh.opaque-construction,,Item,true,,,false
+eaw.geometry.opaque-construction,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.window-construction,Input,0,Name,Name,Text,,,Item,true,,Window Construction,false
+eaw.geometry.window-construction,Input,1,Window Type ID,Window Type,CatalogId,,,Item,false,,B01,false
+eaw.geometry.window-construction,Input,2,U-Value Override,U Override,Number,,,Item,false,W/(m²·K),,true
+eaw.geometry.window-construction,Input,3,g-Value Override,g Override,Number,,,Item,false,1,,true
+eaw.geometry.window-construction,Input,4,Effective Glazing Fraction,Fg,Number,,,Item,false,1,0.7,false
+eaw.geometry.window-construction,Input,5,Visible Transmittance Override,Tv Override,Number,,,Item,false,1,,true
+eaw.geometry.window-construction,Output,0,Construction,Construction,Goo,eaw.gh.window-construction,,Item,true,,,false
+eaw.geometry.window-construction,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.fixed-shading,Input,0,Source,Source,Enum,,FixedShadingSource,Item,true,,GeometryAngles,false
+eaw.geometry.fixed-shading,Input,1,Horizon Angle,Horizon,Number,,,Item,false,deg,0.0,false
+eaw.geometry.fixed-shading,Input,2,Overhang Angle,Overhang,Number,,,Item,false,deg,0.0,false
+eaw.geometry.fixed-shading,Input,3,Side-Fin Angle,Side Fin,Number,,,Item,false,deg,0.0,false
+eaw.geometry.fixed-shading,Input,4,"Declared Fs,H","Fs,H",Number,,,Item,false,1,,true
+eaw.geometry.fixed-shading,Input,5,"Declared Fs,C","Fs,C",Number,,,Item,false,1,,true
+eaw.geometry.fixed-shading,Output,0,Fixed Shading,Fixed Shading,Goo,eaw.gh.fixed-shading,,Item,true,,,false
+eaw.geometry.fixed-shading,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.solar-protection,Input,0,Control,Control,Enum,,SolarProtectionControl,Item,true,,None,false
+eaw.geometry.solar-protection,Input,1,Type,Type,Enum,,SolarProtectionType,Item,true,,None,false
+eaw.geometry.solar-protection,Input,2,Subcategory ID,Subtype,CatalogId,,,Item,false,,None,false
+eaw.geometry.solar-protection,Input,3,Colour,Colour,Enum,,SolarProtectionColour,Item,false,,VeryLight,false
+eaw.geometry.solar-protection,Input,4,Declared gTot,gTot,Number,,,Item,false,1,,true
+eaw.geometry.solar-protection,Output,0,Solar Protection,Solar Protection,Goo,eaw.gh.solar-protection,,Item,true,,,false
+eaw.geometry.solar-protection,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.opaque-surface,Input,0,Surface,Surface,Surface,,,Item,true,,,false
+eaw.geometry.opaque-surface,Input,1,Zone,Zone,Goo,eaw.gh.zone,,Item,true,,,false
+eaw.geometry.opaque-surface,Input,2,Construction,Construction,Goo,eaw.gh.opaque-construction,,Item,true,,,false
+eaw.geometry.opaque-surface,Input,3,Boundary Type,Boundary,Enum,,BoundaryType,Item,true,,OutdoorAir,false
+eaw.geometry.opaque-surface,Input,4,Adjacent Zone,Adjacent Zone,Goo,eaw.gh.zone,,Item,false,,,false
+eaw.geometry.opaque-surface,Output,0,Opaque Surface,Opaque Surface,Goo,eaw.gh.opaque-surface,,Item,true,,,false
+eaw.geometry.opaque-surface,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.window,Input,0,Surface,Surface,Surface,,,Item,true,,,false
+eaw.geometry.window,Input,1,Zone,Zone,Goo,eaw.gh.zone,,Item,true,,,false
+eaw.geometry.window,Input,2,Construction,Construction,Goo,eaw.gh.window-construction,,Item,true,,,false
+eaw.geometry.window,Input,3,Boundary Type,Boundary,Enum,,BoundaryType,Item,true,,OutdoorAir,false
+eaw.geometry.window,Input,4,Fixed Shading,Fixed Shading,Goo,eaw.gh.fixed-shading,,Item,false,,,false
+eaw.geometry.window,Input,5,Operable Solar Protection,Solar Protection,Goo,eaw.gh.solar-protection,,Item,false,,,false
+eaw.geometry.window,Output,0,Window,Window,Goo,eaw.gh.window,,Item,true,,,false
+eaw.geometry.window,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.thermal-bridge,Input,0,Zone,Zone,Goo,eaw.gh.zone,,Item,true,,,false
+eaw.geometry.thermal-bridge,Input,1,Bridge Kind,Kind,Enum,,ThermalBridgeKind,Item,true,,Linear,false
+eaw.geometry.thermal-bridge,Input,2,Value Source,Source,Enum,,ThermalBridgeValueSource,Item,true,,NormativeTable,false
+eaw.geometry.thermal-bridge,Input,3,Construction ID,Construction,CatalogId,,,Item,false,,ParapetTopFloor,false
+eaw.geometry.thermal-bridge,Input,4,Name,Name,Text,,,Item,false,,,false
+eaw.geometry.thermal-bridge,Input,5,Length,Length,Number,,,Item,false,m,10.0,false
+eaw.geometry.thermal-bridge,Input,6,Point Count,Count,Integer,,,Item,false,,1,false
+eaw.geometry.thermal-bridge,Input,7,Calculated Value,Value,Number,,,Item,false,W/(m·K) or W/K,,true
+eaw.geometry.thermal-bridge,Output,0,Thermal Bridge,Thermal Bridge,Goo,eaw.gh.thermal-bridge,,Item,true,,,false
+eaw.geometry.thermal-bridge,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.geometry.building,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.geometry.building,Input,1,Opaque Surfaces,Opaque Surfaces,Goo,eaw.gh.opaque-surface,,List,true,,,false
+eaw.geometry.building,Input,2,Windows,Windows,Goo,eaw.gh.window,,List,true,,,false
+eaw.geometry.building,Input,3,Thermal Bridges,Thermal Bridges,Goo,eaw.gh.thermal-bridge,,List,false,,,false
+eaw.geometry.building,Output,0,Building,Building,Goo,eaw.gh.building,,Item,true,,,false
+eaw.geometry.building,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.profile.zone-use,Input,0,Use Profile,Use Profile,Goo,eaw.gh.use-profile,,Item,true,,,false
+eaw.profile.zone-use,Input,1,Override Policy,Override Policy,Enum,,ProfileOverridePolicy,Item,true,,NormativeOnly,false
+eaw.profile.zone-use,Input,2,Heating Setpoint Override,Heating Setpoint,Number,,,Item,false,°C,,true
+eaw.profile.zone-use,Input,3,Cooling Setpoint Override,Cooling Setpoint,Number,,,Item,false,°C,,true
+eaw.profile.zone-use,Input,4,Hygienic Air Change Override,Air Change,Number,,,Item,false,1/h,,true
+eaw.profile.zone-use,Input,5,Internal Gains Heating Override,Gains H,Number,,,Item,false,W/m²,,true
+eaw.profile.zone-use,Input,6,Internal Gains Cooling Override,Gains C,Number,,,Item,false,W/m²,,true
+eaw.profile.zone-use,Output,0,Zone Use,Zone Use,Goo,eaw.gh.zone-use,,Item,true,,,false
+eaw.profile.zone-use,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.profile.ventilation,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.profile.ventilation,Input,1,Ventilation Type,Type,Enum,,VentilationMode,Item,true,,Natural,false
+eaw.profile.ventilation,Input,2,Air Tightness n50,n50,Number,,,Item,true,1/h,1.0,false
+eaw.profile.ventilation,Input,3,Mechanical Air Flow,Air Flow,Number,,,Item,false,m³/h,,false
+eaw.profile.ventilation,Input,4,Heat Recovery Type,Heat Recovery,Enum,,HeatRecoveryType,Item,true,,None,false
+eaw.profile.ventilation,Input,5,Declared Heat-Recovery Ratio,ηHR,Number,,,Item,false,1,,true
+eaw.profile.ventilation,Input,6,Mechanical Volume Fraction,Mechanical Fraction,Number,,,Item,false,1,1.0,false
+eaw.profile.ventilation,Input,7,Night Ventilation Available,Night Ventilation,Boolean,,,Item,true,,false,false
+eaw.profile.ventilation,Input,8,Summer Heat-Recovery Bypass,Summer Bypass,Boolean,,,Item,true,,true,false
+eaw.profile.ventilation,Input,9,Ground Heat Exchanger,Ground HX,Enum,,GroundHeatExchangerType,Item,true,,None,false
+eaw.profile.ventilation,Output,0,Ventilation,Ventilation,Goo,eaw.gh.ventilation,,Item,true,,,false
+eaw.profile.ventilation,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.profile.lighting,Input,0,Zone,Zone,Goo,eaw.gh.zone,,Item,true,,,false
+eaw.profile.lighting,Input,1,Calculation Mode,Mode,Enum,,LightingCalculationMode,Item,true,,FastTrack,false
+eaw.profile.lighting,Input,2,Area Share,Area Share,Number,,,Item,true,%,100.0,false
+eaw.profile.lighting,Input,3,Luminaire Construction ID,Luminaire,CatalogId,,,Item,true,,RasterPrismatic,false
+eaw.profile.lighting,Input,4,Lamp Type ID,Lamp,CatalogId,,,Item,true,,LedUnspecified,false
+eaw.profile.lighting,Input,5,Occupancy Control ID,Occupancy,CatalogId,,,Item,true,,ManualOnOff,false
+eaw.profile.lighting,Input,6,Constant-Light System ID,Constant Light,CatalogId,,,Item,true,,NonDimmable,false
+eaw.profile.lighting,Input,7,Emergency Lighting,Emergency,Boolean,,,Item,true,,false,false
+eaw.profile.lighting,Input,8,Specific Connected Power Override,Power Override,Number,,,Item,false,W/m²,,true
+eaw.profile.lighting,Input,9,Declared BelEB,Declared BelEB,Number,,,Item,false,kWh/(m²·a),,true
+eaw.profile.lighting,Input,10,Room-Load Treatment,Room Load,Enum,,RoomLoadTreatment,Item,true,,Standard,false
+eaw.profile.lighting,Input,11,Exhaust Air Path ID,Air Path,CatalogId,,,Item,false,,CeilingVoid,false
+eaw.profile.lighting,Input,12,Specific Airflow,Specific Airflow,Number,,,Item,false,m³/(h·W),0.2,true
+eaw.profile.lighting,Output,0,Lighting,Lighting,Goo,eaw.gh.lighting-system,,Item,true,,,false
+eaw.profile.lighting,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.presets,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.presets,Input,1,Heating Preset ID,Heating,CatalogId,,,Item,true,,AUTO_STANDARD,false
+eaw.system.presets,Input,2,Cooling Preset ID,Cooling,CatalogId,,,Item,true,,NONE,false
+eaw.system.presets,Input,3,Ventilation Preset ID,Ventilation,CatalogId,,,Item,true,,NATURAL,false
+eaw.system.presets,Input,4,Photovoltaic,PV,Goo,eaw.gh.photovoltaic-system,,List,false,,,false
+eaw.system.presets,Input,5,Thermal Bridge Policy,Bridge Policy,Text,,,Item,false,,AUTOMATIC,false
+eaw.system.presets,Output,0,Systems,Systems,Goo,eaw.gh.building-systems,,Item,true,,,false
+eaw.system.presets,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.building-systems,Input,0,Heating,Heating,Goo,eaw.gh.heating-system,,List,false,,,false
+eaw.system.building-systems,Input,1,Ventilation,Ventilation,Goo,eaw.gh.ventilation,,List,false,,,false
+eaw.system.building-systems,Input,2,RLT,RLT,Goo,eaw.gh.rlt-system,,List,false,,,false
+eaw.system.building-systems,Input,3,Cooling,Cooling,Goo,eaw.gh.cooling-system,,List,false,,,false
+eaw.system.building-systems,Input,4,Lighting,Lighting,Goo,eaw.gh.lighting-system,,List,false,,,false
+eaw.system.building-systems,Input,5,Solar Thermal,Solar Thermal,Goo,eaw.gh.solar-thermal-system,,List,false,,,false
+eaw.system.building-systems,Input,6,Photovoltaic,PV,Goo,eaw.gh.photovoltaic-system,,List,false,,,false
+eaw.system.building-systems,Input,7,Battery,Battery,Goo,eaw.gh.battery-system,,List,false,,,false
+eaw.system.building-systems,Input,8,CHP / Fuel Cell,CHP,Goo,eaw.gh.chp-system,,List,false,,,false
+eaw.system.building-systems,Output,0,Systems,Systems,Goo,eaw.gh.building-systems,,Item,true,,,false
+eaw.system.building-systems,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.utility.unpack,Input,0,Data,Data,Goo,eaw.gh.project-metadata|eaw.gh.location|eaw.gh.use-profile|eaw.gh.zone-use|eaw.gh.zone|eaw.gh.opaque-construction|eaw.gh.material-layer|eaw.gh.window-construction|eaw.gh.fixed-shading|eaw.gh.solar-protection|eaw.gh.opaque-surface|eaw.gh.window|eaw.gh.thermal-bridge|eaw.gh.building|eaw.gh.ventilation|eaw.gh.lighting-system|eaw.gh.heat-emission|eaw.gh.heating-distribution|eaw.gh.heating-storage|eaw.gh.dhw-system|eaw.gh.heat-generator|eaw.gh.heating-system|eaw.gh.rlt-system|eaw.gh.cooling-distribution|eaw.gh.cooling-generator|eaw.gh.cooling-system|eaw.gh.solar-thermal-system|eaw.gh.photovoltaic-system|eaw.gh.battery-system|eaw.gh.chp-system|eaw.gh.building-systems|eaw.gh.model|eaw.gh.diagnostics|eaw.gh.source-closure|eaw.gh.result|eaw.gh.scenario-result|eaw.gh.result-summary|eaw.gh.monthly-series|eaw.gh.carrier-ledger|eaw.gh.compliance-result|eaw.gh.comparison-result|eaw.gh.validation-replay-result|eaw.gh.identity-check-result,,Item,true,,,false
+eaw.utility.unpack,Input,1,Key,Key,Text,,,Item,false,,,false
+eaw.utility.unpack,Output,0,Names,Names,Text,,,List,true,,,false
+eaw.utility.unpack,Output,1,Children,Children,Goo,eaw.gh.project-metadata|eaw.gh.location|eaw.gh.use-profile|eaw.gh.zone-use|eaw.gh.zone|eaw.gh.opaque-construction|eaw.gh.material-layer|eaw.gh.window-construction|eaw.gh.fixed-shading|eaw.gh.solar-protection|eaw.gh.opaque-surface|eaw.gh.window|eaw.gh.thermal-bridge|eaw.gh.building|eaw.gh.ventilation|eaw.gh.lighting-system|eaw.gh.heat-emission|eaw.gh.heating-distribution|eaw.gh.heating-storage|eaw.gh.dhw-system|eaw.gh.heat-generator|eaw.gh.heating-system|eaw.gh.rlt-system|eaw.gh.cooling-distribution|eaw.gh.cooling-generator|eaw.gh.cooling-system|eaw.gh.solar-thermal-system|eaw.gh.photovoltaic-system|eaw.gh.battery-system|eaw.gh.chp-system|eaw.gh.building-systems|eaw.gh.model|eaw.gh.diagnostics|eaw.gh.source-closure|eaw.gh.result|eaw.gh.scenario-result|eaw.gh.result-summary|eaw.gh.monthly-series|eaw.gh.carrier-ledger|eaw.gh.compliance-result|eaw.gh.comparison-result|eaw.gh.validation-replay-result|eaw.gh.identity-check-result,,List,true,,,false
+eaw.utility.unpack,Output,2,Selected,Selected,Goo,eaw.gh.project-metadata|eaw.gh.location|eaw.gh.use-profile|eaw.gh.zone-use|eaw.gh.zone|eaw.gh.opaque-construction|eaw.gh.material-layer|eaw.gh.window-construction|eaw.gh.fixed-shading|eaw.gh.solar-protection|eaw.gh.opaque-surface|eaw.gh.window|eaw.gh.thermal-bridge|eaw.gh.building|eaw.gh.ventilation|eaw.gh.lighting-system|eaw.gh.heat-emission|eaw.gh.heating-distribution|eaw.gh.heating-storage|eaw.gh.dhw-system|eaw.gh.heat-generator|eaw.gh.heating-system|eaw.gh.rlt-system|eaw.gh.cooling-distribution|eaw.gh.cooling-generator|eaw.gh.cooling-system|eaw.gh.solar-thermal-system|eaw.gh.photovoltaic-system|eaw.gh.battery-system|eaw.gh.chp-system|eaw.gh.building-systems|eaw.gh.model|eaw.gh.diagnostics|eaw.gh.source-closure|eaw.gh.result|eaw.gh.scenario-result|eaw.gh.result-summary|eaw.gh.monthly-series|eaw.gh.carrier-ledger|eaw.gh.compliance-result|eaw.gh.comparison-result|eaw.gh.validation-replay-result|eaw.gh.identity-check-result,,Item,false,,,false
+eaw.utility.unpack,Output,3,Selected Name,Selected Name,Text,,,Item,false,,,false
+eaw.utility.unpack,Output,4,Info,Info,Text,,,List,true,,,false
+eaw.utility.unpack,Output,5,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.renewable.solar-thermal,Input,0,Collector Surfaces,Collector Surfaces,Surface,,,List,true,,,false
+eaw.renewable.solar-thermal,Input,1,Collector Type ID,Collector Type,CatalogId,,,Item,true,,VACUUM_TUBE,false
+eaw.renewable.solar-thermal,Input,2,Served Service,Service,Enum,,CollectorService,Item,true,,Combined,false
+eaw.renewable.solar-thermal,Input,3,Heating System,Heating System,Goo,eaw.gh.heating-system,,Item,false,,,false
+eaw.renewable.solar-thermal,Input,4,Horizon Angle,Horizon,Number,,,Item,false,deg,0.0,false
+eaw.renewable.solar-thermal,Input,5,Pipe Length Override,Pipe Length,Number,,,Item,false,m,,true
+eaw.renewable.solar-thermal,Output,0,Solar Thermal,Solar Thermal,Goo,eaw.gh.solar-thermal-system,,Item,true,,,false
+eaw.renewable.solar-thermal,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.renewable.photovoltaic,Input,0,PV Surfaces,PV Surfaces,Surface,,,List,true,,,false
+eaw.renewable.photovoltaic,Input,1,Installation Type,Installation,Enum,,PvInstallationType,Item,true,,Unventilated,false
+eaw.renewable.photovoltaic,Input,2,Solargebot Peak Power,P SolG,Number,,,Item,false,kWp,0,false
+eaw.renewable.photovoltaic,Input,3,Compensation Peak Power,P Komp,Number,,,Item,false,kWp,0,false
+eaw.renewable.photovoltaic,Input,4,Optimization Peak Power,P Opt,Number,,,Item,false,kWp,0,false
+eaw.renewable.photovoltaic,Output,0,Photovoltaic,Photovoltaic,Goo,eaw.gh.photovoltaic-system,,Item,true,,,false
+eaw.renewable.photovoltaic,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.renewable.battery,Input,0,Usable Capacity,Capacity,Number,,,Item,true,kWh,,false
+eaw.renewable.battery,Input,1,Charge Efficiency,ηcharge,Number,,,Item,true,1,,false
+eaw.renewable.battery,Input,2,Discharge Efficiency,ηdischarge,Number,,,Item,true,1,,false
+eaw.renewable.battery,Input,3,Maximum Charge Power,Pcharge,Number,,,Item,true,kW,,false
+eaw.renewable.battery,Input,4,Maximum Discharge Power,Pdischarge,Number,,,Item,true,kW,,false
+eaw.renewable.battery,Input,5,Dispatch Strategy,Dispatch,Enum,,BatteryDispatchStrategy,Item,true,,SelfConsumptionPriority,false
+eaw.renewable.battery,Input,6,Declared Schedule,Schedule,NumberTree,,,Item,false,kWh,,true
+eaw.renewable.battery,Output,0,Battery,Battery,Goo,eaw.gh.battery-system,,Item,true,,,false
+eaw.renewable.battery,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.renewable.chp-fuel-cell,Input,0,Technology,Technology,Enum,,ChpTechnology,Item,true,,HydrogenFuelCell,false
+eaw.renewable.chp-fuel-cell,Input,1,Fuel,Fuel,Enum,,EnergyCarrier,Item,true,,Hydrogen,false
+eaw.renewable.chp-fuel-cell,Input,2,Thermal Power,Thermal Power,Number,,,Item,true,kW,,false
+eaw.renewable.chp-fuel-cell,Input,3,Electrical Power,Electrical Power,Number,,,Item,true,kW,,false
+eaw.renewable.chp-fuel-cell,Input,4,Backup Generator,Backup,Goo,eaw.gh.heat-generator,,Item,false,,,false
+eaw.renewable.chp-fuel-cell,Input,5,Load Control,Load Control,Enum,,ChpLoadControl,Item,true,,Modulating,false
+eaw.renewable.chp-fuel-cell,Input,6,Operating Mode,Operating Mode,Enum,,ChpOperatingMode,Item,true,,HeatLed,false
+eaw.renewable.chp-fuel-cell,Output,0,CHP System,CHP System,Goo,eaw.gh.chp-system,,Item,true,,,false
+eaw.renewable.chp-fuel-cell,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.calculate.validate-model,Input,0,Model,Model,Goo,eaw.gh.model,,Item,true,,,false
+eaw.calculate.validate-model,Output,0,Is Valid,Is Valid,Boolean,,,Item,true,,,false
+eaw.calculate.validate-model,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.calculate.validate-model,Output,2,Source Closure,Source Closure,Goo,eaw.gh.source-closure,,Item,true,,,false
+eaw.calculate.complete,Input,0,Model,Model,Goo,eaw.gh.model,,Item,true,,,false
+eaw.calculate.complete,Input,1,Run,Run,Boolean,,,Item,true,,true,false
+eaw.calculate.complete,Output,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.calculate.complete,Output,1,Status,Status,Enum,,CalculationStatus,Item,true,,,false
+eaw.calculate.complete,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.scenario-selector,Input,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.result.scenario-selector,Input,1,Scenario,Scenario,Enum,,CalculationScenario,Item,true,,Real_SK,false
+eaw.result.scenario-selector,Output,0,Scenario Result,Scenario Result,Goo,eaw.gh.scenario-result,,Item,true,,,false
+eaw.result.scenario-selector,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.summary,Input,0,Scenario Result,Scenario Result,Goo,eaw.gh.scenario-result,,Item,true,,,false
+eaw.result.summary,Output,0,Scenario Summary,Scenario,Goo,eaw.gh.result-summary,,Item,true,,,false
+eaw.result.summary,Output,1,Heating Demand,Heating Demand,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,2,Cooling Demand,Cooling Demand,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,3,Heating Energy Demand,Heating Energy,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,4,Heating Technology Energy,Heating Tech.,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,5,Cooling Energy Demand,Cooling Energy,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,6,Cooling Technology Energy,Cooling Tech.,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,7,Lighting Energy Demand,Lighting,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,8,Humidification Energy Demand,Humidification,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,9,Final Energy Demand,Final Energy,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,10,Primary Energy Demand,Primary Energy,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,11,Non-renewable Primary Energy,Primary Non-ren.,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,12,Renewable Primary Energy,Primary Renewable,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,13,CO₂-equivalent Emissions,CO₂e,Number,,,Item,true,kg/(m²·a),,false
+eaw.result.summary,Output,14,PV Export,PV Export,Number,,,Item,true,kWh/(m²·a),,false
+eaw.result.summary,Output,15,Compliant,Compliant,Boolean,,,Item,true,,,false
+eaw.result.summary,Output,16,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.monthly,Input,0,Scenario Result,Scenario Result,Goo,eaw.gh.scenario-result,,Item,true,,,false
+eaw.result.monthly,Input,1,Metric ID,Metric,CatalogId,,,Item,true,,HWB,false
+eaw.result.monthly,Output,0,Monthly Series,Monthly Series,Goo,eaw.gh.monthly-series,,Item,true,,,false
+eaw.result.monthly,Output,1,Values,Values,Number,,,List,true,,,false
+eaw.result.monthly,Output,2,Annual,Annual,Number,,,Item,true,,,false
+eaw.result.monthly,Output,3,Unit,Unit,Text,,,Item,true,,,false
+eaw.result.monthly,Output,4,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.carrier-ledger,Input,0,Scenario Result,Scenario Result,Goo,eaw.gh.scenario-result,,Item,true,,,false
+eaw.result.carrier-ledger,Input,1,Carrier Filter,Carrier,Enum,,EnergyCarrier,Item,false,,,false
+eaw.result.carrier-ledger,Input,2,Service Filter,Service,Enum,,EnergyService,Item,false,,,false
+eaw.result.carrier-ledger,Output,0,Carrier Ledger,Carrier Ledger,Goo,eaw.gh.carrier-ledger,,Item,true,,,false
+eaw.result.carrier-ledger,Output,1,Values,Values,NumberTree,,,Item,true,kWh,,false
+eaw.result.carrier-ledger,Output,2,Paths,Paths,Text,,,List,true,,,false
+eaw.result.carrier-ledger,Output,3,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.compliance,Input,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.result.compliance,Input,1,Requirement Route,Route,Enum,,RequirementRoute,Item,true,,Automatic,false
+eaw.result.compliance,Output,0,Compliance,Compliance,Goo,eaw.gh.compliance-result,,Item,true,,,false
+eaw.result.compliance,Output,1,Is Compliant,Is Compliant,Boolean,,,Item,true,,,false
+eaw.result.compliance,Output,2,Checks,Checks,Text,,,List,true,,,false
+eaw.result.compliance,Output,3,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.comparison,Input,0,Result A,Result A,Goo,eaw.gh.result,,Item,true,,,false
+eaw.result.comparison,Input,1,Result B,Result B,Goo,eaw.gh.result,,Item,true,,,false
+eaw.result.comparison,Input,2,Scenario,Scenario,Enum,,CalculationScenario,Item,true,,Real_SK,false
+eaw.result.comparison,Input,3,Scope,Scope,Enum,,ComparisonScope,Item,true,,Summary,false
+eaw.result.comparison,Output,0,Comparison,Comparison,Goo,eaw.gh.comparison-result,,Item,true,,,false
+eaw.result.comparison,Output,1,Delta Summary,Delta Summary,Text,,,List,true,,,false
+eaw.result.comparison,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.result.export,Input,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.result.export,Input,1,Format,Format,Enum,,ExportFormat,Item,true,,ZipEvidenceBundle,false
+eaw.result.export,Input,2,Path,Path,FilePath,,,Item,true,,,false
+eaw.result.export,Input,3,Include Evidence,Evidence,Boolean,,,Item,true,,true,false
+eaw.result.export,Input,4,Run,Run,Boolean,,,Item,true,,false,false
+eaw.result.export,Input,5,Validation Trace,Trace,Generic,,,Item,false,,,false
+eaw.result.export,Input,6,Model,Model,Generic,,,Item,false,,,false
+eaw.result.export,Input,7,Building ID,Building ID,Text,,,Item,false,,,false
+eaw.result.export,Input,8,Variant Name,Variant,Text,,,Item,false,,,false
+eaw.result.export,Input,9,Include Visualization,Visualization,Boolean,,,Item,false,,true,false
+eaw.result.export,Output,0,Files,Files,FilePath,,,List,true,,,false
+eaw.result.export,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.audit.interpretation-profile,Input,0,Model or Result,Model / Result,Goo,eaw.gh.model,,Item,true,,,false
+eaw.audit.interpretation-profile,Output,0,Profile IDs,Profile IDs,Text,,,List,true,,,false
+eaw.audit.interpretation-profile,Output,1,Reconciliations,Reconciliations,Text,,,List,true,,,false
+eaw.audit.interpretation-profile,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.audit.source-closure,Input,0,Model or Result,Model / Result,Goo,eaw.gh.model,,Item,true,,,false
+eaw.audit.source-closure,Output,0,Source Closure,Source Closure,Goo,eaw.gh.source-closure,,Item,true,,,false
+eaw.audit.source-closure,Output,1,Status,Status,Enum,,SourceClosureStatus,Item,true,,,false
+eaw.audit.source-closure,Output,2,Open Exceptions,Exceptions,Text,,,List,true,,,false
+eaw.audit.source-closure,Output,3,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.audit.validation-replay,Input,0,Validation Case ID,Case ID,CatalogId,,,Item,true,,,false
+eaw.audit.validation-replay,Input,1,Profile,Profile,Enum,,ValidationReplayProfile,Item,true,,Part2Compatibility,false
+eaw.audit.validation-replay,Input,2,Run,Run,Boolean,,,Item,true,,false,false
+eaw.audit.validation-replay,Output,0,Replay Result,Replay Result,Goo,eaw.gh.validation-replay-result,,Item,true,,,false
+eaw.audit.validation-replay,Output,1,Status,Status,Text,,,Item,true,,,false
+eaw.audit.validation-replay,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.audit.identity-check,Input,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.audit.identity-check,Input,1,Tolerance,Tolerance,Number,,,Item,true,kWh,1e-09,false
+eaw.audit.identity-check,Output,0,Identity Result,Identity Result,Goo,eaw.gh.identity-check-result,,Item,true,,,false
+eaw.audit.identity-check,Output,1,Is Valid,Is Valid,Boolean,,,Item,true,,,false
+eaw.audit.identity-check,Output,2,Checks,Checks,Text,,,List,true,,,false
+eaw.audit.identity-check,Output,3,Maximum Absolute Residual,Max Residual,Number,,,Item,true,kWh,,false
+eaw.audit.identity-check,Output,4,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.audit.evidence-export,Input,0,Result,Result,Goo,eaw.gh.result,,Item,true,,,false
+eaw.audit.evidence-export,Input,1,Path,Path,FilePath,,,Item,true,,,false
+eaw.audit.evidence-export,Input,2,Include Monthly,Monthly,Boolean,,,Item,true,,true,false
+eaw.audit.evidence-export,Input,3,Run,Run,Boolean,,,Item,true,,false,false
+eaw.audit.evidence-export,Output,0,Files,Files,FilePath,,,List,true,,,false
+eaw.audit.evidence-export,Output,1,Manifest SHA-256,Manifest Hash,Text,,,Item,true,,,false
+eaw.audit.evidence-export,Output,2,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.heat-emission,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.advanced.heat-emission,Input,1,Emitter Type ID,Emitter,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heat-emission,Input,2,Control Type ID,Control,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heat-emission,Input,3,Design Supply Temperature,Supply T,Number,,,Item,false,°C,,false
+eaw.system.advanced.heat-emission,Input,4,Design Return Temperature,Return T,Number,,,Item,false,°C,,false
+eaw.system.advanced.heat-emission,Input,5,Heated Envelope Surfaces,Heated Surfaces,Goo,eaw.gh.opaque-surface,,List,false,,,false
+eaw.system.advanced.heat-emission,Output,0,Heat Emission,Heat Emission,Goo,eaw.gh.heat-emission,,Item,true,,,false
+eaw.system.advanced.heat-emission,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.heating-distribution,Input,0,Distribution Type ID,Type,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heating-distribution,Input,1,Location ID,Location,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heating-distribution,Input,2,Pipe Lengths,Pipe Lengths,Number,,,List,false,m,,false
+eaw.system.advanced.heating-distribution,Input,3,Insulation ID,Insulation,CatalogId,,,Item,false,,,false
+eaw.system.advanced.heating-distribution,Input,4,Fittings Insulated,Fittings Insulated,Boolean,,,Item,true,,,false
+eaw.system.advanced.heating-distribution,Output,0,Heating Distribution,Heating Distribution,Goo,eaw.gh.heating-distribution,,Item,true,,,false
+eaw.system.advanced.heating-distribution,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.heating-storage,Input,0,Storage Type ID,Type,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heating-storage,Input,1,Volume,Volume,Number,,,Item,true,l,,false
+eaw.system.advanced.heating-storage,Input,2,Location ID,Location,CatalogId,,,Item,true,,,false
+eaw.system.advanced.heating-storage,Input,3,Connections Insulated,Connections Insulated,Boolean,,,Item,true,,,false
+eaw.system.advanced.heating-storage,Output,0,Heating Storage,Heating Storage,Goo,eaw.gh.heating-storage,,Item,true,,,false
+eaw.system.advanced.heating-storage,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.dhw-system,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.advanced.dhw-system,Input,1,Distribution,Distribution,Goo,eaw.gh.heating-distribution,,Item,false,,,false
+eaw.system.advanced.dhw-system,Input,2,Storage,Storage,Goo,eaw.gh.heating-storage,,Item,false,,,false
+eaw.system.advanced.dhw-system,Input,3,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.dhw-system,Input,4,Circulation,Circulation,Boolean,,,Item,true,,false,false
+eaw.system.advanced.dhw-system,Output,0,DHW System,DHW System,Goo,eaw.gh.dhw-system,,Item,true,,,false
+eaw.system.advanced.dhw-system,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.boiler,Input,0,Fuel,Fuel,Enum,,EnergyCarrier,Item,true,,,false
+eaw.system.advanced.boiler,Input,1,Boiler Type ID,Boiler Type,CatalogId,,,Item,true,,,false
+eaw.system.advanced.boiler,Input,2,Year Class ID,Year Class,CatalogId,,,Item,false,,,false
+eaw.system.advanced.boiler,Input,3,Rated Power,Power,Number,,,Item,true,kW,,false
+eaw.system.advanced.boiler,Input,4,Combined DHW,Combined DHW,Boolean,,,Item,true,,false,false
+eaw.system.advanced.boiler,Input,5,Location ID,Location,CatalogId,,,Item,false,,,false
+eaw.system.advanced.boiler,Output,0,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.boiler,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.heat-pump,Input,0,Heat Source,Source,Enum,,HeatSource,Item,true,,,false
+eaw.system.advanced.heat-pump,Input,1,Heat Sink,Sink,Enum,,HeatSink,Item,true,,,false
+eaw.system.advanced.heat-pump,Input,2,Rated Power,Power,Number,,,Item,true,kW,,false
+eaw.system.advanced.heat-pump,Input,3,Construction Period,Period,Enum,,HeatPumpConstructionPeriod,Item,true,,,false
+eaw.system.advanced.heat-pump,Input,4,Operating Mode,Mode,Enum,,HeatPumpOperatingMode,Item,true,,Monovalent,false
+eaw.system.advanced.heat-pump,Input,5,Bivalence Point,Bivalence,Number,,,Item,false,°C,,false
+eaw.system.advanced.heat-pump,Input,6,Buffer Storage,Buffer,Goo,eaw.gh.heating-storage,,Item,false,,,false
+eaw.system.advanced.heat-pump,Input,7,DHW Operation,DHW,Boolean,,,Item,true,,false,false
+eaw.system.advanced.heat-pump,Output,0,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.heat-pump,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.district-heat,Input,0,Stage,Stage,Enum,,DistrictHeatStage,Item,true,,Secondary,false
+eaw.system.advanced.district-heat,Input,1,Rated Power,Power,Number,,,Item,false,kW,,false
+eaw.system.advanced.district-heat,Input,2,Combined DHW,Combined DHW,Boolean,,,Item,true,,false,false
+eaw.system.advanced.district-heat,Input,3,Network ID,Network,CatalogId,,,Item,false,,,false
+eaw.system.advanced.district-heat,Output,0,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.district-heat,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.electric-heating,Input,0,Type ID,Type,CatalogId,,,Item,true,,,false
+eaw.system.advanced.electric-heating,Input,1,Rated Power,Power,Number,,,Item,false,kW,,false
+eaw.system.advanced.electric-heating,Input,2,DHW Included,DHW,Boolean,,,Item,true,,false,false
+eaw.system.advanced.electric-heating,Output,0,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.electric-heating,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.bivalent-generator,Input,0,Primary Generator,Primary,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.bivalent-generator,Input,1,Secondary Generator,Secondary,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.bivalent-generator,Input,2,Operating Mode,Mode,Enum,,BivalentOperatingMode,Item,true,,,false
+eaw.system.advanced.bivalent-generator,Input,3,Bivalence Point,Bivalence,Number,,,Item,true,°C,,false
+eaw.system.advanced.bivalent-generator,Output,0,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.bivalent-generator,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.heating-system,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.advanced.heating-system,Input,1,Heat Emission,Emission,Goo,eaw.gh.heat-emission,,Item,true,,,false
+eaw.system.advanced.heating-system,Input,2,Distribution,Distribution,Goo,eaw.gh.heating-distribution,,Item,false,,,false
+eaw.system.advanced.heating-system,Input,3,Storage,Storage,Goo,eaw.gh.heating-storage,,Item,false,,,false
+eaw.system.advanced.heating-system,Input,4,Generator,Generator,Goo,eaw.gh.heat-generator,,Item,true,,,false
+eaw.system.advanced.heating-system,Input,5,DHW System,DHW,Goo,eaw.gh.dhw-system,,Item,false,,,false
+eaw.system.advanced.heating-system,Output,0,Heating System,Heating System,Goo,eaw.gh.heating-system,,Item,true,,,false
+eaw.system.advanced.heating-system,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.rlt-unit,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.advanced.rlt-unit,Input,1,System Kind,System,Enum,,RltSystemKind,Item,true,,,false
+eaw.system.advanced.rlt-unit,Input,2,Conditioning,Conditioning,Enum,,RltConditioning,Item,true,,None,false
+eaw.system.advanced.rlt-unit,Input,3,Design Air Flow,Air Flow,Number,,,Item,true,m³/h,,false
+eaw.system.advanced.rlt-unit,Input,4,Heat Recovery Type,Heat Recovery,Enum,,HeatRecoveryType,Item,true,,None,false
+eaw.system.advanced.rlt-unit,Input,5,Supply SFP,Supply SFP,Number,,,Item,false,W/(m³/s),,false
+eaw.system.advanced.rlt-unit,Input,6,Extract SFP,Extract SFP,Number,,,Item,false,W/(m³/s),,false
+eaw.system.advanced.rlt-unit,Input,7,Operating Profile ID,Operating Profile,CatalogId,,,Item,false,,,false
+eaw.system.advanced.rlt-unit,Input,8,Humidity Requirement,Humidity,Enum,,HumidityRequirement,Item,false,,None,false
+eaw.system.advanced.rlt-unit,Input,9,Humidifier Kind,Humidifier,Enum,,HumidifierKind,Item,false,,None,false
+eaw.system.advanced.rlt-unit,Input,10,Evaporative Type,Evap Type,Enum,,EvaporativeHumidifierType,Item,false,,RecirculatingSpray,false
+eaw.system.advanced.rlt-unit,Input,11,Evaporative Control,Evap Control,Enum,,EvaporativeControlKind,Item,false,,SpeedControlled,false
+eaw.system.advanced.rlt-unit,Input,12,Humidity Setpoint,x Hum,Number,,,Item,false,g/kg,,false
+eaw.system.advanced.rlt-unit,Input,13,Steam Technology,Steam Tech,Enum,,SteamHumidifierTechnology,Item,false,,ElectricElectrodeOrResistance,false
+eaw.system.advanced.rlt-unit,Input,14,Heat Recovery Efficiency,HR Eff.,Number,,,Item,false,-,,false
+eaw.system.advanced.rlt-unit,Input,15,Moisture Recovery Efficiency,Moisture Eff.,Number,,,Item,false,-,,false
+eaw.system.advanced.rlt-unit,Input,16,Air Heating Topology,Air Heat Topology,Enum,,AirHeatingTopology,Item,false,,None,false
+eaw.system.advanced.rlt-unit,Input,17,Air Distribution Loss,Air Dist. Loss,Enum,,AirDistributionLossKind,Item,false,,InsideConditionedZone,false
+eaw.system.advanced.rlt-unit,Input,18,External Duct Surface,Duct Area,Number,,,Item,false,m²,,false
+eaw.system.advanced.rlt-unit,Input,19,Air Heating Emission Efficiency,Air ηWA,Number,,,Item,false,-,1.0,false
+eaw.system.advanced.rlt-unit,Input,20,Air Heating Transfer Efficiency,Air ηWU,Number,,,Item,false,-,0.95,false
+eaw.system.advanced.rlt-unit,Input,21,Direct Second Stage Share,Direct Share 2,Number,,,Item,false,-,,false
+eaw.system.advanced.rlt-unit,Input,22,Frost Preheater Control,Frost Control,Enum,,FrostPreheaterControlKind,Item,false,,None,false
+eaw.system.advanced.rlt-unit,Input,23,Frost Air Leakage Efficiency,Frost ηL,Number,,,Item,false,-,,false
+eaw.system.advanced.rlt-unit,Input,24,Frost Design Outdoor Temperature,Frost θne,Number,,,Item,false,°C,,false
+eaw.system.advanced.rlt-unit,Input,25,Frost Runtime,Frost Runtime,Number,,,Item,false,h,,false
+eaw.system.advanced.rlt-unit,Output,0,RLT System,RLT System,Goo,eaw.gh.rlt-system,,Item,true,,,false
+eaw.system.advanced.rlt-unit,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.cooling-distribution,Input,0,Distribution Type ID,Type,CatalogId,,,Item,true,,,false
+eaw.system.advanced.cooling-distribution,Input,1,Declared Efficiency Override,η Override,Number,,,Item,false,1,,true
+eaw.system.advanced.cooling-distribution,Input,2,Pump Definition ID,Pump,CatalogId,,,Item,false,,,false
+eaw.system.advanced.cooling-distribution,Input,3,Design Flow,Flow,Number,,,Item,false,m³/h,,false
+eaw.system.advanced.cooling-distribution,Input,4,Design Pressure,Pressure,Number,,,Item,false,Pa,,false
+eaw.system.advanced.cooling-distribution,Output,0,Cooling Distribution,Cooling Distribution,Goo,eaw.gh.cooling-distribution,,Item,true,,,false
+eaw.system.advanced.cooling-distribution,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.cooling-generator,Input,0,Generator Type,Type,Enum,,CoolingGeneratorType,Item,true,,,false
+eaw.system.advanced.cooling-generator,Input,1,Carrier,Carrier,Enum,,EnergyCarrier,Item,true,,Electricity,false
+eaw.system.advanced.cooling-generator,Input,2,Rated Capacity,Capacity,Number,,,Item,true,kW,,false
+eaw.system.advanced.cooling-generator,Input,3,EER / COP Override,EER/COP,Number,,,Item,false,,,true
+eaw.system.advanced.cooling-generator,Input,4,Rejection System ID,Rejection,CatalogId,,,Item,false,,,false
+eaw.system.advanced.cooling-generator,Output,0,Cooling Generator,Cooling Generator,Goo,eaw.gh.cooling-generator,,Item,true,,,false
+eaw.system.advanced.cooling-generator,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false
+eaw.system.advanced.cooling-system,Input,0,Zones,Zones,Goo,eaw.gh.zone,,List,true,,,false
+eaw.system.advanced.cooling-system,Input,1,Emission Type ID,Emission,CatalogId,,,Item,true,,,false
+eaw.system.advanced.cooling-system,Input,2,Distribution,Distribution,Goo,eaw.gh.cooling-distribution,,Item,false,,,false
+eaw.system.advanced.cooling-system,Input,3,Storage,Storage,Goo,eaw.gh.heating-storage,,Item,false,,,false
+eaw.system.advanced.cooling-system,Input,4,Generator,Generator,Goo,eaw.gh.cooling-generator,,Item,true,,,false
+eaw.system.advanced.cooling-system,Input,5,RLT Link,RLT Link,Goo,eaw.gh.rlt-system,,Item,false,,,false
+eaw.system.advanced.cooling-system,Output,0,Cooling System,Cooling System,Goo,eaw.gh.cooling-system,,Item,true,,,false
+eaw.system.advanced.cooling-system,Output,1,Diagnostics,Diagnostics,Goo,eaw.gh.diagnostics,,Item,true,,,false

@@ -1,0 +1,128 @@
+{
+  "audit_id": "ISO52016_PROC_6_5_5_6_5_6_SINGLE_STEP_RESULT_EXTRACTION_SUMMARY",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "package_version": "v0.56_hourly_solver_single_step_result_extraction_clause_6_5_5_6_5_6",
+  "clauses": [
+    "6.5.5.3",
+    "6.5.5.4",
+    "6.5.5.5",
+    "6.5.6.1"
+  ],
+  "equation_references": [
+    "35",
+    "36",
+    "37"
+  ],
+  "zone_id": "ztc_1",
+  "internal_air_temperature": {
+    "audit_id": "ISO52016_PROC_6_5_5_4_INTERNAL_AIR_FROM_EQ37_SOLUTION",
+    "standard_reference": "Clauses 6.5.5.4 and 6.5.6.1 / Equation (37)",
+    "zone_id": "ztc_1",
+    "state_vector_index": 5,
+    "internal_air_temperature_c": 19.29286654989564,
+    "source": "Equation (37) solved state-vector X internal air-temperature entry"
+  },
+  "internal_surface_temperatures": [
+    {
+      "audit_id": "ISO52016_PROC_6_5_5_5_INTERNAL_SURFACE_FROM_EQ37_SOLUTION",
+      "standard_reference": "Clauses 6.5.5.5 and 6.5.6.1 / Equation (37)",
+      "zone_id": "ztc_1",
+      "element_id": "wall_1",
+      "internal_surface_node_number": 3,
+      "state_vector_index": 4,
+      "area_m2": 10.0,
+      "internal_surface_temperature_c": 19.390493030714293,
+      "source": "Equation (37) solved state-vector X element node pli = pln"
+    },
+    {
+      "audit_id": "ISO52016_PROC_6_5_5_5_INTERNAL_SURFACE_FROM_EQ37_SOLUTION",
+      "standard_reference": "Clauses 6.5.5.5 and 6.5.6.1 / Equation (37)",
+      "zone_id": "ztc_1",
+      "element_id": "window_1",
+      "internal_surface_node_number": 2,
+      "state_vector_index": 3,
+      "area_m2": 2.0,
+      "internal_surface_temperature_c": 15.131830191198182,
+      "source": "Equation (37) solved state-vector X element node pli = pln"
+    }
+  ],
+  "mean_radiant_temperature": {
+    "audit_id": "ISO52016_EQ_36_FROM_SOLVED_STATE_VECTOR",
+    "standard_reference": "Clause 6.5.5.3 / Equation (36)",
+    "mean_radiant_temperature_c": 18.68071589079494,
+    "area_weighted_surface_count": 2,
+    "total_area_m2": 12.0,
+    "surface_temperature_records": [
+      {
+        "audit_id": "ISO52016_PROC_6_5_5_5_INTERNAL_SURFACE_FROM_EQ37_SOLUTION",
+        "standard_reference": "Clauses 6.5.5.5 and 6.5.6.1 / Equation (37)",
+        "zone_id": "ztc_1",
+        "element_id": "wall_1",
+        "internal_surface_node_number": 3,
+        "state_vector_index": 4,
+        "area_m2": 10.0,
+        "internal_surface_temperature_c": 19.390493030714293,
+        "source": "Equation (37) solved state-vector X element node pli = pln"
+      },
+      {
+        "audit_id": "ISO52016_PROC_6_5_5_5_INTERNAL_SURFACE_FROM_EQ37_SOLUTION",
+        "standard_reference": "Clauses 6.5.5.5 and 6.5.6.1 / Equation (37)",
+        "zone_id": "ztc_1",
+        "element_id": "window_1",
+        "internal_surface_node_number": 2,
+        "state_vector_index": 3,
+        "area_m2": 2.0,
+        "internal_surface_temperature_c": 15.131830191198182,
+        "source": "Equation (37) solved state-vector X element node pli = pln"
+      }
+    ]
+  },
+  "operative_temperature": {
+    "audit_id": "ISO52016_EQ_35_FROM_SOLVED_STATE_VECTOR",
+    "standard_reference": "Clause 6.5.5.3 / Equation (35)",
+    "internal_air_temperature_c": 19.29286654989564,
+    "mean_radiant_temperature_c": 18.68071589079494,
+    "operative_temperature_c": 18.98679122034529
+  },
+  "combined_heating_cooling_load_w": 200.0,
+  "load_split": {
+    "heating_load_w": 200.0,
+    "cooling_load_w": 0.0
+  },
+  "linear_solution_validation": {
+    "valid": true,
+    "dimension": 6,
+    "residuals": [
+      0.0,
+      0.0,
+      -1.4210854715202004e-14,
+      -2.4868995751603507e-14,
+      2.842170943040401e-14,
+      0.0
+    ],
+    "absolute_residuals": [
+      0.0,
+      0.0,
+      1.4210854715202004e-14,
+      2.4868995751603507e-14,
+      2.842170943040401e-14,
+      0.0
+    ],
+    "max_abs_residual": 2.842170943040401e-14,
+    "residual_tolerance": 1e-08,
+    "layout_valid": true,
+    "ready_for_one_hour_solution_reporting": true,
+    "complete_hourly_time_loop": false,
+    "load_control_iteration_complete": false,
+    "clause_7_2_verified": false,
+    "errors": [],
+    "release_gate": "linear_system_solved_for_one_hour_only_no_time_loop_no_load_control_no_clause_7_2_verification"
+  },
+  "ready_for_single_step_temperature_reporting": true,
+  "complete_hourly_time_loop": false,
+  "load_control_iteration_complete": false,
+  "clause_7_2_verified": false,
+  "status": "single_step_temperatures_extracted_from_one_hour_solution_no_time_loop_no_load_control_no_clause_7_2_verification",
+  "release_gate": "hourly_time_loop_load_control_iteration_and_clause_7_2_verification_still_required"
+}

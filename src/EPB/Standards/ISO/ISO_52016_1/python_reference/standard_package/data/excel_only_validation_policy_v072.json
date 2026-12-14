@@ -1,0 +1,374 @@
+{
+  "package_version": "v0.72_excel_tables_only_validation_source_policy_and_neutral_schema",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "standard_version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "status": "excel_tables_are_primary_validation_source_code_txt_ignored",
+  "decision_record": {
+    "user_instruction": "Forget about Code.txt; use the Excel tables for validation.",
+    "effective_from_version": "v0.72_excel_tables_only_validation_source_policy_and_neutral_schema",
+    "code_txt_validation_status": "ignored_not_used_as_reference_not_used_as_adapter",
+    "active_validation_source": "EPB Center Excel input and calculation workbooks",
+    "reason": "The user explicitly selected Excel tables as validation evidence. The previous Code.txt workflow remains historical metadata only."
+  },
+  "source_manifest": {
+    "active_sources": [
+      {
+        "source_id": "xlsx_input_v230_bestest600",
+        "filename": "ISO_52016-1_INPUT_v2.30_BESTEST600_2023-11-21.xlsx",
+        "role": "input_dataset",
+        "case_id": "BESTEST600",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsx_input_v230_bestest640",
+        "filename": "ISO_52016-1_INPUT_v2.30_BESTEST640_2023-11-21.xlsx",
+        "role": "input_dataset",
+        "case_id": "BESTEST640",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsx_input_v230_bestest900",
+        "filename": "ISO_52016-1_INPUT_v2.30_BESTEST900_2023-11-21.xlsx",
+        "role": "input_dataset",
+        "case_id": "BESTEST900",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsx_input_v230_bestest940",
+        "filename": "ISO_52016-1_INPUT_v2.30_BESTEST940_2023-11-21.xlsx",
+        "role": "input_dataset",
+        "case_id": "BESTEST940",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsx_input_v230_sfhn",
+        "filename": "ISO_52016-1_INPUT_v2.30_SFHn_2023-09-21.xlsx",
+        "role": "input_dataset",
+        "case_id": "SFHn",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsx_input_v230_soff",
+        "filename": "ISO_52016-1_INPUT_v2.30_SOff_2023-09-21a.xlsx",
+        "role": "input_dataset",
+        "case_id": "SOff",
+        "contains_macros": false,
+        "use_for": [
+          "neutral_case_input_extraction"
+        ],
+        "validation_weight": "input_source_only_no_final_outputs"
+      },
+      {
+        "source_id": "xlsm_calc_v293_soff_ath",
+        "filename": "Demo_ISO_52016-1_v2.93_Soff_Ath_2025-08-12.xlsm",
+        "role": "macro_enabled_calculation_workbook",
+        "case_id": "SOff_Ath",
+        "contains_macros": true,
+        "use_for": [
+          "cached_reference_outputs",
+          "macro_reference_outputs_if_executed"
+        ],
+        "validation_weight": "reference_output_source_when_inputs_are_confirmed"
+      },
+      {
+        "source_id": "xlsm_calc_v293_best940",
+        "filename": "Demo_ISO_52016-1_v2.93_BEST940_2025-08-12.xlsm",
+        "role": "macro_enabled_calculation_workbook",
+        "case_id": "BESTEST940",
+        "contains_macros": true,
+        "use_for": [
+          "cached_reference_outputs",
+          "macro_reference_outputs_if_executed"
+        ],
+        "validation_weight": "reference_output_source_when_inputs_are_confirmed"
+      },
+      {
+        "source_id": "zip_v300_single_zone_workbooks",
+        "filename": "Demo_XLS_on_ISO_52016-1_v3.00_2026-02-16.zip",
+        "role": "calculation_and_input_workbook_archive",
+        "case_id": "BESTEST600/BESTEST640/BESTEST900/BESTEST940/SFHn/SOff variants",
+        "contains_macros": true,
+        "use_for": [
+          "preferred_excel_validation_basis",
+          "cached_reference_outputs",
+          "input_schema_extraction"
+        ],
+        "validation_weight": "preferred_excel_reference_family_for_new_validation"
+      },
+      {
+        "source_id": "zip_v300_multizone_workbooks",
+        "filename": "Demo_XLS_on_ISO_52016-1_MultiZone_2026-02-16.zip",
+        "role": "multizone_calculation_and_input_workbook_archive",
+        "case_id": "MuZo_940_940_600FF",
+        "contains_macros": true,
+        "use_for": [
+          "later_multizone_validation"
+        ],
+        "validation_weight": "future_multizone_reference_family"
+      },
+      {
+        "source_id": "pdf_v300_application_guide",
+        "filename": "Application-Guide-XLS-52016-1_v.3.00_2026-02-16.pdf",
+        "role": "method_and_workbook_usage_documentation",
+        "case_id": "all_excel_cases",
+        "contains_macros": false,
+        "use_for": [
+          "workbook_role_interpretation",
+          "known_errata_and_limitations"
+        ],
+        "validation_weight": "documentation_not_numerical_reference"
+      }
+    ],
+    "ignored_sources": [
+      {
+        "source_id": "code_txt_external_solver",
+        "filename": "Code.txt",
+        "previous_versions": [
+          "v0.67",
+          "v0.68",
+          "v0.69",
+          "v0.71"
+        ],
+        "new_status": "ignored_for_validation_from_v0_72",
+        "reason": "Superseded by explicit user instruction to validate with Excel tables."
+      }
+    ]
+  },
+  "sheet_role_map": {
+    "xlsx_input_v230": {
+      "INFO": "General EPB spreadsheet information and disclaimer.",
+      "Explanation": "Purpose, conventions, sheet roles, and input-copy workflow.",
+      "Method_input": "Main tabulated ISO 52016-1 method/input choices; primary editable columns D and K.",
+      "Input_GrFl": "Ground-floor input data linked to ISO 13370.",
+      "Input_0": "Building-element properties, areas, U/R values, mass/solar/orientation/surface coefficients.",
+      "Input_p": "Hourly time-varying use/operation profile, normally rows 17 to 9520.",
+      "CalcShad": "Placeholder/incomplete shading sheet; not a validated shading reference unless explicitly populated.",
+      "AdaptW": "Optional adaptive window/shading library linked to ISO 52016-3 concepts."
+    },
+    "xlsm_calculation_workbook_v293": {
+      "Method_input": "Copied/active method-input interface.",
+      "Input_GrFl": "Ground-floor input interface.",
+      "Input_0": "Element input interface.",
+      "Input_p": "Hourly profile input interface.",
+      "ClimDat_t": "Hourly climate and solar input.",
+      "ClimDat_m": "Monthly climate and solar input.",
+      "Calc_GrFl": "Ground-floor calculation output/input support.",
+      "Calc_H_m": "Monthly heating method formula calculation.",
+      "Calc_C_m": "Monthly cooling method formula calculation.",
+      "Input_t": "Hourly calculation pre-processing.",
+      "Output_t": "Hourly solver outputs.",
+      "Method_output": "Formal ISO-style output interface.",
+      "Output_m": "Monthly/annual aggregation and summary outputs.",
+      "Output_details": "Detailed node temperatures and selected 24-hour output periods.",
+      "Graphs": "Graphical summaries.",
+      "DynamVent": "Optional ventilative cooling extension.",
+      "EN_16798-7": "Optional ventilation link.",
+      "EN_15316-4-2": "Optional heat pump/system link."
+    },
+    "xlsx_or_xlsm_v300_new_structure": {
+      "Input_c": "Construction-layer properties, introduced in v3.00.",
+      "Input_z": "Zone-level allocation, areas and element positions, introduced in v3.00.",
+      "Output_details": "Includes ASHRAE 140 / BESTEST-style summary values in v3.00 calculated workbooks."
+    }
+  },
+  "neutral_extraction_schema": {
+    "schema_id": "excel_table_validation_neutral_case_schema_v0_72",
+    "root_keys_order": [
+      "case_id",
+      "source_register",
+      "method_input",
+      "geometry",
+      "ground_floor",
+      "constructions_or_elements",
+      "zone_element_allocation",
+      "hourly_profiles",
+      "climate_hourly",
+      "monthly_climate",
+      "calculation_options",
+      "reference_outputs",
+      "macro_execution_metadata",
+      "comparison_results",
+      "discrepancy_log"
+    ],
+    "sections": {
+      "source_register": [
+        "source_id",
+        "filename",
+        "version",
+        "sha256",
+        "role",
+        "sheet_names",
+        "macro_state",
+        "cached_formula_state"
+      ],
+      "method_input": [
+        "calculation_method",
+        "case_id",
+        "climate_id",
+        "available_heating_power",
+        "available_cooling_power",
+        "useful_floor_area",
+        "air_volume",
+        "options_and_switches"
+      ],
+      "geometry": [
+        "A_use",
+        "V_air",
+        "zone_count",
+        "space_count",
+        "orientation_convention"
+      ],
+      "ground_floor": [
+        "Input_GrFl raw values",
+        "Calc_GrFl outputs",
+        "ISO 13370 trace"
+      ],
+      "constructions_or_elements": [
+        "Input_0 for v2.x",
+        "Input_c layer data for v3.00",
+        "U/R values",
+        "thermal capacities",
+        "solar properties",
+        "surface coefficients"
+      ],
+      "zone_element_allocation": [
+        "Input_z for v3.00",
+        "Input_0 element table for v2.x",
+        "areas",
+        "tilt",
+        "azimuth",
+        "adjacent zone"
+      ],
+      "hourly_profiles": [
+        "Input_p setpoints",
+        "ventilation",
+        "internal gains",
+        "available powers",
+        "humidity/moisture profiles"
+      ],
+      "climate_hourly": [
+        "ClimDat_t external temperature",
+        "direct/diffuse solar by plane/element",
+        "solar position where available"
+      ],
+      "reference_outputs": [
+        "Output_t hourly loads/temperatures",
+        "Output_m monthly/annual aggregations",
+        "Method_output formal outputs",
+        "Output_details selected node-temperature slices"
+      ],
+      "macro_execution_metadata": [
+        "not_executed_cached_only",
+        "executed_with_excel_vba",
+        "execution_timestamp",
+        "workbook_saved_after_execution",
+        "calculation_status_flags"
+      ],
+      "comparison_results": [
+        "python_metric",
+        "excel_metric",
+        "delta_abs",
+        "delta_rel",
+        "tolerance",
+        "status"
+      ],
+      "discrepancy_log": [
+        "classification",
+        "source_sheet",
+        "cell_or_range",
+        "standard_clause",
+        "description",
+        "decision"
+      ]
+    }
+  },
+  "validation_workflow": [
+    {
+      "step": 1,
+      "name": "register_excel_sources",
+      "status": "ready",
+      "description": "Hash and classify xlsx input files, xlsm calculation files, zip archives, and guide PDF."
+    },
+    {
+      "step": 2,
+      "name": "extract_input_tables",
+      "status": "next",
+      "description": "Extract Method_input, Input_GrFl, Input_0/Input_c, Input_z and Input_p into neutral schema."
+    },
+    {
+      "step": 3,
+      "name": "extract_climate_tables",
+      "status": "next",
+      "description": "Extract ClimDat_t and ClimDat_m from calculated workbooks or bundled climate files."
+    },
+    {
+      "step": 4,
+      "name": "extract_reference_outputs",
+      "status": "next",
+      "description": "Extract cached or macro-executed Output_t, Output_m, Method_output and Output_details results."
+    },
+    {
+      "step": 5,
+      "name": "compare_python_package_to_excel_reference",
+      "status": "blocked_until_schema_extraction",
+      "description": "Run package with neutral schema and compare to Excel reference outputs."
+    },
+    {
+      "step": 6,
+      "name": "classify_discrepancies",
+      "status": "blocked_until_comparison",
+      "description": "Document package bug, workbook issue, input mapping issue, tolerance-only or unresolved."
+    }
+  ],
+  "case600_cached_excel_reference_target": {
+    "source_version": "v3.00 cached calculated workbook from prior v0.70 extraction",
+    "case_id": "BESTEST600_DRYCOLD",
+    "annual_heating_need_kwh": 5384.667,
+    "annual_cooling_need_kwh": 8041.146,
+    "peak_heating_load_kw": 4.304,
+    "peak_heating_time": "Jan 4 hour 2",
+    "peak_cooling_load_kw": 6.743,
+    "peak_cooling_time": "Oct 16 hour 13",
+    "use_as": "excel_v3_cached_output_target_not_iso_2017_final_reference_table"
+  },
+  "discrepancy_taxonomy": [
+    "PACKAGE_BUG",
+    "EXCEL_WORKBOOK_ISSUE",
+    "EXCEL_CACHED_VALUE_STALE",
+    "MACRO_EXECUTION_DIFFERENCE",
+    "INPUT_MAPPING_ERROR",
+    "VERSION_MISMATCH_V230_V293_V300",
+    "STANDARD_INTERPRETATION_DIFFERENCE",
+    "TOLERANCE_ONLY",
+    "UNRESOLVED_NEEDS_REVIEW"
+  ],
+  "claims": {
+    "code_txt_used_for_validation": false,
+    "external_code_adapter_active": false,
+    "excel_tables_used_for_validation": true,
+    "excel_cached_values_equal_macro_executed_values": "not_claimed_until_macro_execution_or_recalculation_status_is proven",
+    "final_clause_7_2_validation_claimed": false,
+    "legal_certification": false
+  },
+  "next_step": "v0.73_case600_excel_table_neutral_schema_extraction_and_cached_output_comparison"
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.17",
+  "case_id": "calculation_procedure_scaffold_case",
+  "standard": "ISO 52017-1",
+  "model": "calculation_procedure_scaffold",
+  "calculation_level": "generic_hourly_subhourly_scaffold",
+  "description": "Supplementary v0.8 retained case that keeps the v0.8 retained generic calculation-procedure scaffold available.",
+  "inputs": {
+    "time_interval_s": 3600.0,
+    "calculation_period_type": "short_cycle",
+    "initialization_cycle_repetitions": 1,
+    "boundary_condition_type": "defined_adjacent_temperature",
+    "load_solution_mode": "given_as_input",
+    "moisture_solution_mode": "given_as_input",
+    "time_steps": [
+      {
+        "air_fraction": 0.5,
+        "internal_air_temperature_c": 20.0,
+        "surface_temperatures_c": [
+          20.0,
+          24.0
+        ],
+        "surface_areas_m2": [
+          3.0,
+          1.0
+        ],
+        "convective_coefficient_w_m2k": 3.0,
+        "surface_temperature_c": 22.0,
+        "adjacent_air_temperature_c": 20.0,
+        "ventilation": {
+          "specific_heat_capacity_air_j_kgk": 1000.0,
+          "dry_air_density_kg_m3": 1.2,
+          "volume_air_flow_rate_m3_s": 0.1,
+          "supply_air_temperature_c": 15.0,
+          "latent_heat_of_vaporization_j_kg": 2466000.0,
+          "supply_moisture_content_kg_kg": 0.008,
+          "internal_moisture_content_kg_kg": 0.01
+        }
+      }
+    ]
+  }
+}

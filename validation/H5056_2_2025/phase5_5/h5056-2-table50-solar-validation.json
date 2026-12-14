@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0",
+  "release": "0.6.0-alpha.83-phase5.5-h5056-solar-thermal-balance-auxiliary",
+  "standard": "ÖNORM H 5056-2:2025-10",
+  "tableNumber": 50,
+  "purpose": "Independent validation-only Table-50 vector fixture. Production lookup is forbidden. Phase 5.5 adds the domain-specific acceptance surface; final source-consistent certification remains Phase 5.10.",
+  "validationOnly": true,
+  "productionLookupForbidden": true,
+  "sourceOraclePath": "validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle.json",
+  "sourceOracleSha256": "6ea485e4dede71c2837d19d5d24edbe3c5df1f4699901940a2eb2941a043ccee",
+  "sourceTableSha256": "1200c4b568c801a82c6a457711a6b0a240e61847453bd3d4cfdec8a8eaa9a30a",
+  "grossFloorAreaM2": 192.0,
+  "semanticMappingProfileId": "AT2025-H5056-PART2-TABLE50-RK-SK-SEMANTIC-MAPPING-v1",
+  "editorialConflict": {
+    "findingId": "AUD-H5056-023",
+    "status": "CORRIGENDUM_PENDING",
+    "rule": "Index by semanticCase. Do not fabricate or remap a Fall 4 result from the conflicting prose label."
+  },
+  "vectors": [
+    {
+      "fall": 1,
+      "semanticCase": "REAL_REFERENCE",
+      "monthlyHEBKWh": [
+        1568.37,
+        1016.58,
+        643.07,
+        391.71,
+        21.26,
+        20.21,
+        21.12,
+        20.49,
+        16.74,
+        439.93,
+        1024.86,
+        1479.35
+      ],
+      "annualSpecificHEBKWhM2a": 34.71
+    },
+    {
+      "fall": 2,
+      "semanticCase": "MAX_REFERENCE",
+      "monthlyHEBKWh": [
+        2318.28,
+        1798.19,
+        1499.31,
+        904.56,
+        374.78,
+        352.87,
+        358.81,
+        360.63,
+        360.09,
+        1001.75,
+        1623.19,
+        2143.56
+      ],
+      "annualSpecificHEBKWhM2a": 68.21
+    },
+    {
+      "fall": 3,
+      "semanticCase": "REAL_SITE",
+      "monthlyHEBKWh": [
+        1797.35,
+        1206.63,
+        846.09,
+        498.67,
+        401.99,
+        51.38,
+        19.05,
+        19.11,
+        375.9,
+        581.86,
+        1206.86,
+        1803.86
+      ],
+      "annualSpecificHEBKWhM2a": 45.88
+    }
+  ],
+  "claimBoundary": "The vectors are immutable validation targets only. They cannot select irradiation plane, pipe row, storage connections, cap allocation, or any production equation."
+}

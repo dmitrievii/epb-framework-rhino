@@ -1,0 +1,67 @@
+{
+  "stage": "6A.1",
+  "standard": "EN 15316-4-1:2017",
+  "reference_package_version": "v1.0_final_audit_validated",
+  "reference_package_sha256": "086ed89a0090da0480b6938f49230c277a098ce673842840461ded0f655e6b3b",
+  "normative_inventory": {
+    "clauses": 75,
+    "equations": 84,
+    "tables": 55,
+    "companion_tr_conflicts": 8
+  },
+  "authoring_owner": "Zone Manager",
+  "calculate": "read-only frozen audit",
+  "canonical_generator_binding": "EawUniversalGenerationPlant.Generators[].Id",
+  "source_model": "EawHeatGeneratorData.En15316Part4BoilerAuthoring",
+  "frozen_model": "EawUniversalGenerator.En15316Part4Boiler",
+  "status_model": "EawCalculationResultData.En15316Part4BoilerContractAudit",
+  "data_routes": [
+    "DefaultValues",
+    "ProductValues",
+    "MeasuredValues"
+  ],
+  "source_reference_prefixes": {
+    "DefaultValues": "STANDARD:EN15316-4-1:2017/ANNEX_B/<national-choice>",
+    "ProductValues": "PRODUCT:<evidence-id>",
+    "MeasuredValues": "MEASUREMENT:<test-id>"
+  },
+  "mandatory_en_table5_classifications": [
+    "GeneratorFuelId",
+    "GeneratorTypeId",
+    "BurnerTypeId",
+    "GenerationControlTypeId",
+    "GenerationCircuitTypologyId",
+    "ThermalLocationId"
+  ],
+  "required_existing_generator_fields": [
+    "Id",
+    "Kind",
+    "Carrier",
+    "RatedThermalPowerKilowatts"
+  ],
+  "eligible_generator_kinds": [
+    "Boiler",
+    "CondensingBoiler",
+    "CombinationBoiler"
+  ],
+  "explicit_auxiliary_ownership": {
+    "GenerationOnlyAuxiliaryDeviceIds": "generator-dedicated only",
+    "DistributionPumpDeviceIds": "distribution regardless of installation location"
+  },
+  "prohibitions": [
+    "No generator creates itself in Calculate",
+    "No implicit Annex B activation",
+    "No inferred pump IDs",
+    "No H5050/ISO fuel/thermal/electric posting",
+    "No simultaneous generator/distribution device claim",
+    "No stale-authoring/frozen mismatch"
+  ],
+  "stage6a1_numerical_implementation": "NOT_STARTED; Stage6A2",
+  "unsupported": [
+    "Standalone DHW boilers without frozen universal plant",
+    "Rhino8 cold-load/GUI verified authoring",
+    "global physical auxiliary inventory beyond existing Stage5F graph",
+    "independent re-extraction of licensed EN PDF"
+  ],
+  "h505x_gate": "prior 10/13 combinations 60/78 scenarios remains not cured by Stage6A1"
+}

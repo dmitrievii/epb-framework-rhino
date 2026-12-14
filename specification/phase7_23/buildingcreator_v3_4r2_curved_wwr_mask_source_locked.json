@@ -1,0 +1,28 @@
+{
+  "stage": "v3_4r2_curved_wwr_independent_directional_masks",
+  "status": "SOURCE_REVIEWED_PORTABLE_TESTED_RHINO_8_NATIVE_MODEL_PENDING",
+  "sourceProvenance": "Building Creator cylindrical facades, direct FacadeWWR one authoring direction expanded to 24 computational bands; prevent already authored automatic preview AABBs from reducing independent band wall-mask capacity; manual openings remain genuine blockers; no scaling or fabricated area; validation fail-closed remains.",
+  "previousQualificationFile": "visualization_v3_4_partitioned_export_source_locked.json",
+  "previousSourceCsFingerprintSha256": "c3313047158cbdb2811790c4ff09c35e3afdf7d70c627114f524873525c8e009",
+  "sourceCsFileCount": 593,
+  "sourceCsFingerprintSha256": "81eef0cc0ef2d8ad3f2e47ada95ba5823773521e09e88f585b477dde50cd833e",
+  "approvedModifiedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.BuildingCreator.Rhino/BuildingCreatorEngine.cs",
+      "baselineSha256": "cd37d748a5ee975c2842f606b6deda859848a365837487dea00b789d89ac16d5",
+      "qualifiedSha256": "b8478c1ac1792d25e3a1d8f459d2e9fb984a8808effde4633098c40c56b8ccb8"
+    }
+  ],
+  "sourceDataOwnership": "Computational sector cell sets are unique/disjoint. Manual windows block physical masks. Automatic preview Brep axis-aligned bounding boxes are not authoritative occupancy masks. No soft-fail and no fabricated windows.",
+  "regressionModel": "BMW Tower user diagnosis (19 stories / 19 zones / 24 curved bands, 50% WWR, 17 errors) - actual Rhino/Grasshopper reproduction pending user-supplied 3dm/GH.",
+  "historicalQualificationPolicy": "All preexisting source-lock JSON files remain byte-for-byte unchanged; this is a cumulative additional qualification.",
+  "approvedV33AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV2Component",
+  "approvedV33R2AddedType": "IVANCALC.Eaw.Grasshopper.Components.EawResultExportV3Component",
+  "p3Hf51ObservedRosterSha256": "4e7f05e8fff0b776770d9ddcdf97b7118381faea09386916a568db7eb6a47d0c",
+  "p3Hf51ObservedRosterCount": 2582,
+  "approvedP4AddedType": "IVANCALC.Epb.Iso52016.Iso52016HourlySolver+MatrixWorkspace",
+  "p4ExpectedAssemblyTypeCount": 4427,
+  "p4ExpectedSourceTypeCount": 2585,
+  "historicalP3SnapshotSha256": "334d44acdc463fa670b1f9f8fd0887ecf90290df2ddf321a2b0f92057b88e996",
+  "historicalP3SnapshotPolicy": "Preserve all historical locks through V3.3R1. Qualify exactly five modified production files, one new GH V3 export type and the entire source fingerprint."
+}

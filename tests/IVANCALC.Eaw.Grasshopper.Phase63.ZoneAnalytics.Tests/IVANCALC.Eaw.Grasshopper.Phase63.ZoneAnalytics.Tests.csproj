@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>IVANCALC.Eaw.Grasshopper.Phase63.ZoneAnalytics.Tests</AssemblyName>
+    <RootNamespace>IVANCALC.Eaw.Grasshopper.Phase63.ZoneAnalytics.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.BuildingIntegration\IVANCALC.Eaw.BuildingIntegration.csproj" />
+    <ProjectReference Include="..\..\src\EPB\Standards\ISO\ISO_10077_1\IVANCALC.Epb.Iso10077\IVANCALC.Epb.Iso10077.csproj" />
+    <ProjectReference Include="..\..\src\IVANCALC.Eaw.Grasshopper\IVANCALC.Eaw.Grasshopper.csproj" AdditionalProperties="UseGrasshopperStubs=true" />
+    <ProjectReference Include="..\..\tools\IVANCALC.Eaw.Grasshopper.ApiStubs\IVANCALC.Eaw.Grasshopper.ApiStubs.csproj" />
+  </ItemGroup>
+</Project>

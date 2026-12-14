@@ -1,0 +1,38 @@
+[
+  [
+    "ISO 13790:2008 Audit Workbook",
+    null
+  ],
+  [
+    "Purpose",
+    "Inventory all equations and tables and prepare clause-to-code traceability for a standards-to-code implementation."
+  ],
+  [
+    "Important limitation",
+    "This workbook is an audit inventory. Full copyrighted equations and table values are not reproduced wholesale; each row points to the source location for controlled manual transcription and review."
+  ],
+  [
+    "Source file",
+    "ISO 13790-2008.pdf"
+  ],
+  [
+    "Source title",
+    "Energy performance of buildings — Calculation of energy use for space heating and cooling"
+  ],
+  [
+    "Generated",
+    "2026-06-11 23:31"
+  ],
+  [
+    "Equation rows",
+    153
+  ],
+  [
+    "Table rows",
+    35
+  ],
+  [
+    "Recommended next pass",
+    "Start with Clauses 7, 8, 9, 10, 11, 12 and Annex C. For each equation: transcribe symbolic equation, define units, write reference function, write unit test."
+  ]
+]

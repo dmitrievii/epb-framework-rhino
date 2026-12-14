@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>IVANCALC.Epb.Iso13786</AssemblyName>
+    <RootNamespace>IVANCALC.Epb.Iso13786</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Core\IVANCALC.Epb.Core\IVANCALC.Epb.Core.csproj" />
+    <ProjectReference Include="..\..\ISO_6946\IVANCALC.Epb.Iso6946\IVANCALC.Epb.Iso6946.csproj" />
+  </ItemGroup>
+</Project>

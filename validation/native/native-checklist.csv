@@ -1,0 +1,13 @@
+id,action,acceptance,status
+1,Install exact current EPB release from clean directory,Build receipt and loaded GHA version and SHA-256 match source-lock.json,PENDING
+2,Open Building / AHU on populated test copy,Independent owners and declared graph visible,PENDING
+3,Edit variable branches / connections,All building zones offered and explicit supply and return rows editable,PENDING
+4,Change 2+1 topology to 1+2,Physical owner rows follow actual graph terminals,PENDING
+5,Stage duplicate zone or missing return branch,Rejected without partial changes,PENDING
+6,Apply incompatible owner passport after reassignment,Rejected without partial changes,PENDING
+7,Complete matching explicit source roster then Apply,Five declarations committed together,PENDING
+8,Open Section connections,Actual declared generator and circuit IDs shown,PENDING
+9,Double click section connection,Correct owner source editor and existing generation IDs visible,PENDING
+10,Run NATIVE_AHU_ROUNDTRIP.py,Native GH archive exact equality across five declarations,PENDING
+11,Open roundtrip.gh manually and Calculate,Supported model completes and matches current model fingerprint,PENDING
+12,Check unsupported route,Existing fail-closed behaviour preserved,PENDING

@@ -1,0 +1,11 @@
+{
+  "case_id": "core_equation_smoke_case",
+  "standard": "BS EN 15316-4-3:2017",
+  "package_version": "v0.8_companion_TR_validation_and_external_reference_resolution",
+  "status": "engineering_smoke_case_pass",
+  "numerical_outputs": {
+    "pv_plane_monthly_irradiation_kwh_m2": 110.00000000000001,
+    "pv_monthly_electricity_kwh": 440.0000000000001
+  },
+  "comments": "Runnable smoke calculation for Formulas (66) and (65). It is not a source validation benchmark."
+}

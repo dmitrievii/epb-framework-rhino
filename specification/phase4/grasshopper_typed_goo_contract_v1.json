@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "0.6.0-alpha.87-phase5.9-h5056-annex-ab-section18-cross-standard-coupling",
+  "status": "FROZEN",
+  "gooTypes": [
+    {
+      "typeId": "eaw.gh.project-metadata",
+      "clrType": "EawProjectMetadata",
+      "parameterGuid": "c0d9b094-ee17-5899-a04c-01bc365d37bc",
+      "description": "Project metadata and immutable normative edition binding.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.location",
+      "clrType": "EawLocation",
+      "parameterGuid": "b9095b7d-c5bd-5d7b-8ba9-ddf275329145",
+      "description": "Resolved Austrian location and climate basis.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.use-profile",
+      "clrType": "EawUseProfile",
+      "parameterGuid": "618a69c0-f216-5cc9-aa22-ddbf19d97b57",
+      "description": "Resolved B 8110-5 usage profile.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.zone-use",
+      "clrType": "EawZoneUse",
+      "parameterGuid": "b15690fd-94a4-5cf5-83e5-b50654a8ef59",
+      "description": "Usage profile plus explicitly permitted overrides.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.zone",
+      "clrType": "EawZone",
+      "parameterGuid": "c99fef6b-a936-5ec0-a61a-59ba9214c58a",
+      "description": "Conditioned or unconditioned model zone.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.opaque-construction",
+      "clrType": "EawOpaqueConstruction",
+      "parameterGuid": "cd09c27f-283f-5b4e-99f1-0ce31ac54b35",
+      "description": "Opaque construction definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.material-layer",
+      "clrType": "EawMaterialLayer",
+      "parameterGuid": "28228edd-b7ae-5c6f-b33a-e8949058deaf",
+      "description": "Material layer contract reserved for the Phase 4.2 material library.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.window-construction",
+      "clrType": "EawWindowConstruction",
+      "parameterGuid": "fa3f162d-4214-52c8-a1e5-d6881e7de6bf",
+      "description": "Transparent construction definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.fixed-shading",
+      "clrType": "EawFixedShading",
+      "parameterGuid": "9729a06d-a2b0-5548-9c0e-fe20db233f26",
+      "description": "Permanent geometric or declared shading definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.solar-protection",
+      "clrType": "EawSolarProtection",
+      "parameterGuid": "7b405315-74e3-58e6-9f12-dc037345e1f5",
+      "description": "Operable solar-protection definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.opaque-surface",
+      "clrType": "EawOpaqueSurface",
+      "parameterGuid": "852f998a-9c28-5260-8f76-53cb742011a9",
+      "description": "Opaque boundary assigned to a zone.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.window",
+      "clrType": "EawWindow",
+      "parameterGuid": "0eb4c788-287f-5a9d-a44a-f448679b591f",
+      "description": "Transparent boundary assigned to a zone.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.thermal-bridge",
+      "clrType": "EawThermalBridge",
+      "parameterGuid": "6db56b8b-656d-50d3-8e78-e5dc8f65493a",
+      "description": "Linear or point thermal bridge.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.building",
+      "clrType": "EawBuilding",
+      "parameterGuid": "3ee3f15b-fa48-5b90-9944-893a6be7d506",
+      "description": "Complete building geometry and envelope graph.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.ventilation",
+      "clrType": "EawVentilation",
+      "parameterGuid": "2c8fa5cb-274e-5dc3-9255-f810247e097e",
+      "description": "B 8110 ventilation and airtightness definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.lighting-system",
+      "clrType": "EawLightingSystem",
+      "parameterGuid": "c2009ce2-6ddc-5227-97c8-72837fae011a",
+      "description": "H 5059 lighting definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.heat-emission",
+      "clrType": "EawHeatEmission",
+      "parameterGuid": "76771fe7-6721-5a73-95c0-2c4cf9b19d8b",
+      "description": "H 5056 heat-emission definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.heating-distribution",
+      "clrType": "EawHeatingDistribution",
+      "parameterGuid": "a7589059-bc6a-5bea-9f05-858728d9ea1d",
+      "description": "H 5056 heating-distribution definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.heating-storage",
+      "clrType": "EawHeatingStorage",
+      "parameterGuid": "b917e48c-2e04-5f96-8d02-8f5683483ba9",
+      "description": "H 5056 heating-storage definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.dhw-system",
+      "clrType": "EawDhwSystem",
+      "parameterGuid": "84d2cb17-f46e-56a4-85c9-44aec34bafb2",
+      "description": "H 5056 domestic-hot-water system definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.heat-generator",
+      "clrType": "EawHeatGenerator",
+      "parameterGuid": "a756356d-ef7e-541a-be50-dd32c97f9f27",
+      "description": "Typed heating generator including carrier identity.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.heating-system",
+      "clrType": "EawHeatingSystem",
+      "parameterGuid": "2a91eeb4-e463-5b52-b202-b92874594c49",
+      "description": "Complete H 5056 heating/DHW system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.rlt-system",
+      "clrType": "EawRltSystem",
+      "parameterGuid": "fbacda89-a38e-5ef4-80ce-c97c2fbba344",
+      "description": "Complete H 5057 RLT system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.cooling-distribution",
+      "clrType": "EawCoolingDistribution",
+      "parameterGuid": "3b750ce9-5b23-5719-9b55-2851505cc1d5",
+      "description": "H 5058 cooling-distribution definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.cooling-generator",
+      "clrType": "EawCoolingGenerator",
+      "parameterGuid": "ce5830a1-0376-5462-8c6e-38b3bc32a1f1",
+      "description": "H 5058 cooling-generator definition.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.cooling-system",
+      "clrType": "EawCoolingSystem",
+      "parameterGuid": "b5e4c08e-823c-5ccb-9b28-9ef1d6ab9535",
+      "description": "Complete H 5058 cooling system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.solar-thermal-system",
+      "clrType": "EawSolarThermalSystem",
+      "parameterGuid": "a2a04cbf-e615-5d42-90c1-f5297b5184f4",
+      "description": "Thermal-solar system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.photovoltaic-system",
+      "clrType": "EawPhotovoltaicSystem",
+      "parameterGuid": "4f1375e6-3f12-52a1-b9b2-62f1123eb884",
+      "description": "Photovoltaic system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.battery-system",
+      "clrType": "EawBatterySystem",
+      "parameterGuid": "5c0ccebb-2c14-5125-856a-ad90c2dd7508",
+      "description": "Declared electrical-storage system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.chp-system",
+      "clrType": "EawChpSystem",
+      "parameterGuid": "987f5feb-10c0-59b6-b5e0-dd1dd96c023d",
+      "description": "CHP or hydrogen fuel-cell system.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.building-systems",
+      "clrType": "EawBuildingSystems",
+      "parameterGuid": "0e5f4c23-0fbf-518e-b369-d417a4f0c36f",
+      "description": "Aggregate technical-system graph.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.model",
+      "clrType": "EawModel",
+      "parameterGuid": "d7afcf95-08ba-5ec5-92b8-93110cf089cc",
+      "description": "Complete immutable calculation input model.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.diagnostics",
+      "clrType": "EawDiagnostics",
+      "parameterGuid": "de734800-8ae7-507e-9809-43fdc218eca4",
+      "description": "Structured diagnostics collection.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.source-closure",
+      "clrType": "EawSourceClosure",
+      "parameterGuid": "f699bd01-4ca8-5adf-815f-4960855f49f4",
+      "description": "Source-closure and reconciliation status.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.result",
+      "clrType": "EawResult",
+      "parameterGuid": "9e3ecad5-4426-56a5-adc0-b4925bbda4ea",
+      "description": "All six calculation scenarios and evidence metadata.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.scenario-result",
+      "clrType": "EawScenarioResult",
+      "parameterGuid": "dfd1690d-bda7-58bd-831a-e645091c4fe4",
+      "description": "One selected calculation scenario.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.result-summary",
+      "clrType": "EawResultSummary",
+      "parameterGuid": "00fd63f3-e77f-5374-ac09-0e2bcd4c402b",
+      "description": "Annual indicator summary.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.monthly-series",
+      "clrType": "EawMonthlySeries",
+      "parameterGuid": "866e2153-0ab5-5882-ba43-567ead770d70",
+      "description": "Typed 12-month metric series.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.carrier-ledger",
+      "clrType": "EawCarrierLedger",
+      "parameterGuid": "5c8c5aab-5b4e-593b-8b0d-eaccdde41d4a",
+      "description": "Carrier- and service-resolved monthly ledger.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.compliance-result",
+      "clrType": "EawComplianceResult",
+      "parameterGuid": "b6368e48-868d-549f-a2bb-68f94ed84bd2",
+      "description": "Requirement checks and compliance decision.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.comparison-result",
+      "clrType": "EawComparisonResult",
+      "parameterGuid": "26468898-e642-5f47-89eb-93bd945a5efa",
+      "description": "Typed comparison of two results.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.validation-replay-result",
+      "clrType": "EawValidationReplayResult",
+      "parameterGuid": "107f89ed-0377-5260-b381-e7a312860fd6",
+      "description": "Validation-only replay result.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    },
+    {
+      "typeId": "eaw.gh.identity-check-result",
+      "clrType": "EawIdentityCheckResult",
+      "parameterGuid": "33114729-8a2c-5ec1-8af5-cd61bc2b63d7",
+      "description": "Balance and identity verification result.",
+      "schemaVersion": "1.0.0",
+      "serialization": "GH_IO_CHUNK_V1",
+      "lifecycle": "Frozen"
+    }
+  ]
+}

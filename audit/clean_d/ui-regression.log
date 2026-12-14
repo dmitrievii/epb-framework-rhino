@@ -1,0 +1,123 @@
+  Determining projects to restore...
+  Restored /tmp/cleand/tests/IVANCALC.Eaw.H5056.Validation.Tests/IVANCALC.Eaw.H5056.Validation.Tests.csproj (in 184 ms).
+  Restored /tmp/cleand/tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests.csproj (in 169 ms).
+  25 of 27 projects are up-to-date for restore.
+  IVANCALC.Eaw.Core -> /tmp/cleand/src/IVANCALC.Eaw.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.Core.dll
+  IVANCALC.Epb.Core -> /tmp/cleand/src/EPB/Core/IVANCALC.Epb.Core/bin/amd64/Release/net8.0/IVANCALC.Epb.Core.dll
+  IVANCALC.Eaw.Serialization -> /tmp/cleand/src/IVANCALC.Eaw.Serialization/bin/amd64/Release/net8.0/IVANCALC.Eaw.Serialization.dll
+  IVANCALC.Epb.Iso6946 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_6946/IVANCALC.Epb.Iso6946/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso6946.dll
+  IVANCALC.Epb.Iso13786 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13786/IVANCALC.Epb.Iso13786/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13786.dll
+  IVANCALC.Epb.Iso52017 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52017_1/IVANCALC.Epb.Iso52017/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52017.dll
+  IVANCALC.Epb.Iso52010 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52010_1/IVANCALC.Epb.Iso52010/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52010.dll
+  IVANCALC.Epb.Iso10077 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_10077_1/IVANCALC.Epb.Iso10077/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso10077.dll
+  IVANCALC.Epb.Iso13370 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13370/IVANCALC.Epb.Iso13370/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13370.dll
+  IVANCALC.Epb.Iso14683 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_14683/IVANCALC.Epb.Iso14683/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso14683.dll
+  IVANCALC.Epb.En16798 -> /tmp/cleand/src/EPB/Standards/CEN/EN_16798_1/IVANCALC.Epb.En16798/bin/amd64/Release/net8.0/IVANCALC.Epb.En16798.dll
+  IVANCALC.Epb.Iso52022 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52022/IVANCALC.Epb.Iso52022/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52022.dll
+  IVANCALC.Eaw.Grasshopper.ApiStubs -> /tmp/cleand/tools/IVANCALC.Eaw.Grasshopper.ApiStubs/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.ApiStubs.dll
+  IVANCALC.Eaw.Grasshopper.Contracts -> /tmp/cleand/src/IVANCALC.Eaw.Grasshopper.Contracts/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.Contracts.dll
+  IVANCALC.Epb.Iso13789 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13789/IVANCALC.Epb.Iso13789/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13789.dll
+  IVANCALC.Eaw.BuildingCreator.Core -> /tmp/cleand/src/IVANCALC.Eaw.BuildingCreator.Core/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingCreator.Core.dll
+  IVANCALC.Epb.Iso52016 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_1/IVANCALC.Epb.Iso52016/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016.dll
+  IVANCALC.Epb.Iso7730 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_7730/IVANCALC.Epb.Iso7730/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso7730.dll
+  Ivancalc.Epb.En15193 -> /tmp/cleand/src/EPB/Standards/EN/EN_15193_1/IVANCALC.Epb.En15193/bin/amd64/Release/net8.0/IVANCALC.Epb.En15193.dll
+  IVANCALC.Eaw.Normative.At2025 -> /tmp/cleand/src/IVANCALC.Eaw.Normative.At2025/bin/amd64/Release/net8.0/IVANCALC.Eaw.Normative.At2025.dll
+  IVANCALC.Epb.Iso13790 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_13790/IVANCALC.Epb.Iso13790/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso13790.dll
+  IVANCALC.Epb.Iso52016Part3 -> /tmp/cleand/src/EPB/Standards/ISO/ISO_52016_3/IVANCALC.Epb.Iso52016Part3/bin/amd64/Release/net8.0/IVANCALC.Epb.Iso52016Part3.dll
+  IVANCALC.Eaw.Orchestration -> /tmp/cleand/src/IVANCALC.Eaw.Orchestration/bin/amd64/Release/net8.0/IVANCALC.Eaw.Orchestration.dll
+  IVANCALC.Eaw.BuildingIntegration -> /tmp/cleand/src/IVANCALC.Eaw.BuildingIntegration/bin/amd64/Release/net8.0/IVANCALC.Eaw.BuildingIntegration.dll
+  IVANCALC.Eaw.H5056.Validation.Tests -> /tmp/cleand/tests/IVANCALC.Eaw.H5056.Validation.Tests/bin/amd64/Release/net8.0/IVANCALC.Eaw.H5056.Validation.Tests.dll
+  IVANCALC.Eaw.Grasshopper -> /tmp/cleand/src/IVANCALC.Eaw.Grasshopper/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.dll
+  IVANCALC.Eaw.Grasshopper.REF7F.Tests -> /tmp/cleand/tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests/bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.REF7F.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:17.97
+PASS Functional source default and effective value distinct from absent override
+PASS Functional explicit setpoint accepted
+PASS Functional automatic source unchanged by override
+PASS Functional effective value reaches ordinary assignment fingerprint
+PASS Nonfinite override rejected without mutation
+PASS Functional reset restores source and fingerprint exactly
+PASS Explicit zero is not Auto
+PASS Zero reset restores Auto
+PASS Missing default not fabricated as zero
+PROPERTY original HeatingFlowDesign PropertyValue { Key = HeatingFlowDesign, Unit = °C, Auto = 60 °C, Override = —, Effective = 60 °C, Status = AUTO, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY original HeatingReturnDesign PropertyValue { Key = HeatingReturnDesign, Unit = °C, Auto = 35 °C, Override = —, Effective = 35 °C, Status = AUTO, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY original HeatingDistributionLength PropertyValue { Key = HeatingDistributionLength, Unit = m, Auto = 11.34 m, Override = —, Effective = 11.34 m, Status = AUTO, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY original HeatingRiserLength PropertyValue { Key = HeatingRiserLength, Unit = m, Auto = 8 m, Override = —, Effective = 8 m, Status = AUTO, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY original HeatingBranchLength PropertyValue { Key = HeatingBranchLength, Unit = m, Auto = 56 m, Override = —, Effective = 56 m, Status = AUTO, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PASS All five H5056 pipe defaults resolved from actual owner
+PASS No heating characteristic invented without source temperatures
+PASS Heating snapshot invalidated immediately on edit
+PROPERTY edited HeatingFlowDesign PropertyValue { Key = HeatingFlowDesign, Unit = °C, Auto = 60 °C, Override = 80 °C, Effective = 80 °C, Status = OVERRIDE, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY edited HeatingReturnDesign PropertyValue { Key = HeatingReturnDesign, Unit = °C, Auto = 35 °C, Override = 40 °C, Effective = 40 °C, Status = OVERRIDE, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY edited HeatingDistributionLength PropertyValue { Key = HeatingDistributionLength, Unit = m, Auto = 11.34 m, Override = 12 m, Effective = 12 m, Status = OVERRIDE, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY edited HeatingRiserLength PropertyValue { Key = HeatingRiserLength, Unit = m, Auto = 8 m, Override = 9 m, Effective = 9 m, Status = OVERRIDE, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PROPERTY edited HeatingBranchLength PropertyValue { Key = HeatingBranchLength, Unit = m, Auto = 56 m, Override = 18 m, Effective = 18 m, Status = OVERRIDE, Source = Actual H5056 distribution input; Tables 25–28; per-zone BF/BGF, system-unit basis; not Ref/Zul or annual consumption. }
+PASS H5056 five auto values independent of corresponding override
+PASS Projected H5056 effective values equal typed input
+PASS Physical input edit invalidates assignment fingerprint
+PASS Individual reset matches projected default: HeatingFlowDesign
+PASS Individual reset matches projected default: HeatingReturnDesign
+PASS Individual reset matches projected default: HeatingDistributionLength
+PASS Individual reset matches projected default: HeatingRiserLength
+PASS Individual reset matches projected default: HeatingBranchLength
+PASS All physical resets restore exact baseline fingerprint
+PASS Curve sourced from actual frozen ordinary heating circuit
+PASS All 101 curve points bit-identical to existing hourly operator
+PASS Heating curve design and limit endpoints
+PASS Preview does not fabricate demand or generator input
+CURVE -12 65 35 65 35
+CURVE -5 56.06664899905593 32.02221633301865 56.06664899905593 32.02221633301865
+CURVE 2 46.40286035010409 28.800953450034697 46.40286035010409 28.800953450034697
+CURVE 9 35.49135632593553 25.16378544197851 35.49135632593553 25.16378544197851
+CURVE 16 20 20 20 20
+PASS Heating curve invalidated before recompute
+PASS Heating curve reacts to actual circuit override
+PASS Partial curve declaration never shown as valid
+PASS Inherited capacity defaults use original resolver
+PASS Zero capacity separate from Auto
+PASS Explicit no rating is distinct from inherited rating and physical nameplate
+RESTORED PropertyValue { Key = REF14C:HourlyHeatingCapacity:Z1, Unit = W, Auto = 4000 W, Override = 0 W, Effective = 0 W, Status = OVERRIDE, Source = Actual local hourly rated capacity; Auto inherits System Set rating; no rating is not a physical nameplate. }; PropertyValue { Key = REF14C:HourlyCoolingCapacity:Z1, Unit = W, Auto = 5000 W, Override = No rating (1 MW solver ceiling), Effective = No rating (1 MW solver ceiling), Status = OVERRIDE, Source = Actual local hourly rated capacity; Auto inherits System Set rating; no rating is not a physical nameplate. }
+PASS Existing GH_Chunk override persistence preserves property states
+PASS Capacity reset restores inherited values
+PASS Not installed distinct from installed zero rating
+PASS Airflow automatic defaults use actual unequal zone volumes
+PASS Airflow view rejects stale allocation
+PASS Conserved group override displayed independently from Auto
+PASS Common AHU flow conserved
+PASS Group reset restores original property values and fingerprint
+PASS Different geometric defaults reported as range, not mean
+REF14D PROPERTIES 40/40 PASS
+PASS Qualified generator and boiler scalar routes share Building table
+PASS Normal generation view removes both duplicate scalar actions
+PASS Advanced search retains exact property aliases
+PASS DHW branch routes to Building property editor
+PASS Non-migrated DHW controls retained
+PASS Duplicate ventilation preset removed from normal table; searchable alias retained
+PASS Compound fan and cooling controls retained
+PASS Compatibility import/export remains accessible
+PASS Canonical destination accessible in Building
+PASS Presentation and search do not change calculation fingerprint
+PASS Stale snapshot does not suppress existing edit control
+PASS Canonical edit reset restores original assignment exactly
+PASS HeatingGeneratorMaxAvailable legacy reset exact
+PASS HeatingGeneratorMaxAvailable canonical and legacy effective fingerprint identical
+PASS HeatingGeneratorMaxAvailable canonical reset exact
+PASS HeatingGeneratorEfficiency legacy reset exact
+PASS HeatingGeneratorEfficiency canonical and legacy effective fingerprint identical
+PASS HeatingGeneratorEfficiency canonical reset exact
+PASS DhwBranchLength legacy reset exact
+PASS DhwBranchLength canonical and legacy effective fingerprint identical
+PASS DhwBranchLength canonical reset exact
+PASS Technology-specific heat pump route does not redirect boiler efficiency
+PASS HeatingHeatPumpF0 legacy reset exact
+PASS HeatingHeatPumpF0 canonical and legacy effective fingerprint identical
+PASS HeatingHeatPumpF0 canonical reset exact
+PASS Heat pump group and direct search link use canonical property table
+PASS Multiple owners retain existing zone authoring
+PASS Default selection alone does not bypass multi-owner guard
+REF14E INTERFACE 28/28 PASS

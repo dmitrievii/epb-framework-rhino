@@ -1,0 +1,63 @@
+{
+  "parent": "WP23_R7F1B_NUMERICAL_CURVES_SOURCE_FULL_SOURCE.zip",
+  "parentZipSha256": "61631d5e8ca98cbef6e52e77ac18070329219dae53608a72c9bff63cdfde32c7",
+  "sourceCsFileCount": 678,
+  "sourceCsFingerprintSha256": "72eb7c4b6e344d9f344c7fa75343767df5433ab73fa8db3368e998ac604f7ad0",
+  "changedFiles": [
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Components/StageGZoneAssignmentComponents.cs",
+      "parentSha256": "c879cf3d59342fe7a221b4220ebea6a83c66360b1fe0acde6bb052f5a5ef9e79",
+      "candidateSha256": "cfe4b03da061698be7b8c51c7ae71a7ad3b122d30ed48e1a90a0d640d3afaa31"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Goo/ZoneAssignmentContracts.cs",
+      "parentSha256": "f10ffeb9d7fe712e3d9782b4f78657b3507c026f122985dd90f6fc9067132877",
+      "candidateSha256": "1a4bda9587372d5862ff215f8762062fa0b5d8cf92fb715efc33487847adfb32"
+    },
+    {
+      "path": "tests/IVANCALC.Eaw.Grasshopper.Phase72311.Repair11ZoneManagerUi.Tests/Program.cs",
+      "parentSha256": "8707e7c365b6ebcd60f6e7b9203b6cfb3743b0aaa29bd37ef87fa6161d7007da",
+      "candidateSha256": "ab262030a4cd5be4faa9cc4e9501a93bdb0e414be82f95a6fde49dfddb1eff28"
+    },
+    {
+      "path": "WP23_R7F2_QUALIFICATION_REPORT.md",
+      "parentSha256": null,
+      "candidateSha256": "f5418660657e450d483e043c3915967159d11aa4452e0a985b64da432ac5e247"
+    },
+    {
+      "path": "scripts/CHECK_WP23_R7F2_SOURCE_GATE.py",
+      "parentSha256": null,
+      "candidateSha256": "b5c72a3578c8098525d5a2cb4a48b2c338cc4fdd8438dc5c5d7186a9321db928"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f2_qualification_evidence/build.log",
+      "parentSha256": null,
+      "candidateSha256": "7bc0fcb1f509ddcbde44d9a823069f970ebf8147a9ce6fd28f8b9db557be5d9e"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f2_qualification_evidence/generation_73.log",
+      "parentSha256": null,
+      "candidateSha256": "8fd00992c569fa59a56641a686305ff20f0ecbe3c98d645a28c85a3487b9fbd4"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f2_qualification_evidence/native_stub_parse.log",
+      "parentSha256": null,
+      "candidateSha256": "19696e6b459c6bc8be4edb5a05f96d0db91a4b9e6dc28839ebbd740ea72e2a08"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f2_qualification_evidence/storage_113.log",
+      "parentSha256": null,
+      "candidateSha256": "70422552d5ff44ee645c4deb8a46d3c4f9674257a83a22b59fbc4b3278b81624"
+    },
+    {
+      "path": "specification/phase7_23/wp23_r7f2_qualification_evidence/ui_242.log",
+      "parentSha256": null,
+      "candidateSha256": "715fdb4f4528483883747d52ffe7823320aac192ecf98f26a8eb0822fd9bb546"
+    },
+    {
+      "path": "src/IVANCALC.Eaw.Grasshopper/Runtime/StageGMultiEmitterAuthoring.cs",
+      "parentSha256": null,
+      "candidateSha256": "4700304268b257777f1831ef80cc6046bc7ba9e3eac0a7d019dc2f888d4f4d19"
+    }
+  ]
+}

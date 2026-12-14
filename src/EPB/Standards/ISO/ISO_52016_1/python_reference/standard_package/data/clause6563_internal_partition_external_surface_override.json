@@ -1,0 +1,40 @@
+{
+  "package_version": "v0.52_hourly_solver_internal_partition_external_surface_override_clause_6_5_6_3",
+  "standard": "ÖNORM EN ISO 52016-1 / EN ISO 52016-1 / ISO 52016-1",
+  "version": "ÖNORM edition 2018-02-01; ISO 52016-1:2017",
+  "clause": "6.5.6.3.6",
+  "equation": "42",
+  "topic": "Internal-partition external-side surface-node override for hourly matrix assembly",
+  "normative_status": "normative equation helper",
+  "short_description": "Equation (42) forces external convective exchange, external radiative exchange, external solar absorption, and extra sky-radiation terms to zero for the external-side surface node of an internal partition represented to the middle of the construction.",
+  "implemented_functions": [
+    "load_internal_partition_external_surface_override_metadata",
+    "get_internal_partition_external_surface_override_parameters_42",
+    "get_internal_partition_external_surface_state_vector_indices_42",
+    "build_internal_partition_external_surface_override_matrix_row_spec_42",
+    "evaluate_internal_partition_external_surface_override_residual_42",
+    "summarize_hourly_solver_internal_partition_external_surface_override_6_5_6_3",
+    "write_internal_partition_external_surface_override_report_files"
+  ],
+  "override_parameters": {
+    "external_convective_heat_transfer_coefficient_w_m2k": 0.0,
+    "external_radiative_heat_transfer_coefficient_w_m2k": 0.0,
+    "solar_absorption_coefficient": 0.0,
+    "sky_heat_flow_rate_w_m2": 0.0
+  },
+  "inputs_required": [
+    "Equation (37) state-vector layout",
+    "element_id",
+    "areal_heat_capacity_j_m2k",
+    "time_step_s",
+    "conductance_to_next_node_w_m2k",
+    "previous_external_surface_temperature_c"
+  ],
+  "outputs": [
+    "MatrixAssemblyRowSpec with Equation (42) row coefficients",
+    "partial Matrix A / Vector B scaffold report",
+    "optional residual against supplied state-vector temperatures"
+  ],
+  "release_gate": "Equation (42) row only; full hourly solver and Clause 7.2 verification remain not implemented.",
+  "copyright_note": "Contains only concise metadata and implementation notes; no copyrighted standard text or table body is reproduced."
+}

@@ -1,0 +1,578 @@
+{
+  "case_id": "hourly_load_control_time_series_case",
+  "model": "hourly_load_control_time_series_driver_demo",
+  "status": "completed_hourly_load_control_time_series_driver_demo",
+  "outputs": {
+    "time_series": {
+      "status": "completed_hourly_load_control_time_series",
+      "time_interval_s": 3600.0,
+      "previous_state_mode": "carry_forward_solution",
+      "initialization_step_count": 1,
+      "actual_step_count": 2,
+      "initialization_step_results": [
+        {
+          "time_index": 0,
+          "timestamp": "initialization-hour-0",
+          "role": "initialization",
+          "previous_air_temperature_c": 19.0,
+          "calculated_air_temperature_c": 20.000000000000643,
+          "applied_sensible_load_w": 530.0000000000426,
+          "limit_status": "unconstrained",
+          "build_result": {
+            "load_control": {
+              "control_input": {
+                "target_type": "air_temperature",
+                "setpoint_temperature_c": 20.0,
+                "convective_fraction": 1.0,
+                "radiative_fraction": 0.0,
+                "operative_air_fraction": null,
+                "minimum_sensible_load_w": -1000.0,
+                "maximum_sensible_load_w": 1000.0,
+                "source_note": "Initialization setpoint and load split."
+              },
+              "unconstrained_sensible_load_w": 530.0000000000426,
+              "applied_sensible_load_w": 530.0000000000426,
+              "limit_status": "unconstrained",
+              "base_target_temperature_c": 12.05,
+              "target_temperature_response_per_w_k_w": 0.014999999999998792,
+              "final_target_temperature_c": 20.000000000000643,
+              "base_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  14.700000000000003,
+                  12.05
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 14.700000000000003,
+                  "theta_int_a_c": 12.05
+                },
+                "residuals": [
+                  7.105427357601002e-15,
+                  0.0
+                ],
+                "max_abs_residual": 7.105427357601002e-15
+              },
+              "unit_load_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  14.71,
+                  12.065
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 14.71,
+                  "theta_int_a_c": 12.065
+                },
+                "residuals": [
+                  3.552713678800501e-15,
+                  1.1368683772161603e-13
+                ],
+                "max_abs_residual": 1.1368683772161603e-13
+              },
+              "final_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  20.000000000000433,
+                  20.000000000000643
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 20.000000000000433,
+                  "theta_int_a_c": 20.000000000000643
+                },
+                "residuals": [
+                  1.4210854715202004e-14,
+                  0.0
+                ],
+                "max_abs_residual": 1.4210854715202004e-14
+              },
+              "final_load_application": {
+                "sensible_load_w": 530.0000000000426,
+                "convective_component_w": 530.0000000000426,
+                "radiative_component_w": 0.0,
+                "radiative_heat_flux_w_m2": 0.0,
+                "augmented_surface_inputs": [
+                  {
+                    "surface_index": 1,
+                    "area_m2": 10.0,
+                    "convective_coefficient_w_m2k": 2.0,
+                    "additional_surface_temperature_coefficient_w_m2k": 1.0,
+                    "known_heat_flux_to_surface_w_m2": -20.0,
+                    "source_note": "Simple surface row for initialization step. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder."
+                  }
+                ],
+                "augmented_air_balance_input": {
+                  "known_heat_flow_to_air_w": 1200.0000000000427,
+                  "additional_air_temperature_coefficient_w_k": -60.0,
+                  "air_capacity_heat_flow_w": 0.0,
+                  "source_note": "Initialization air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                },
+                "notes": [
+                  "Sensible load split was supplied explicitly; no hidden default split was used.",
+                  "Radiative sensible-load density follows Formula (6) as total radiative load divided by total internal surface area."
+                ]
+              },
+              "notes": [
+                "The load was calculated by a linear response-factor solve over the already assembled surface-air balance system.",
+                "The standard leaves load-control solution techniques to application-specific procedures; this package reports the numerical choice explicitly."
+              ]
+            },
+            "surface_air_result": {
+              "system": {
+                "number_of_internal_surfaces": 1,
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "coefficient_matrix": [
+                  [
+                    3.0,
+                    -2.0
+                  ],
+                  [
+                    20.0,
+                    -80.0
+                  ]
+                ],
+                "known_terms": [
+                  20.0,
+                  -1200.0000000000427
+                ],
+                "row_source_formulas": [
+                  "Formula (4) with Formula (13)",
+                  "Formula (3) with Formula (13)"
+                ],
+                "row_notes": [
+                  "Simple surface row for initialization step. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder.",
+                  "Initialization air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                ]
+              },
+              "solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  20.000000000000433,
+                  20.000000000000643
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 20.000000000000433,
+                  "theta_int_a_c": 20.000000000000643
+                },
+                "residuals": [
+                  1.4210854715202004e-14,
+                  0.0
+                ],
+                "max_abs_residual": 1.4210854715202004e-14
+              },
+              "assembly_notes": [
+                "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+                "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+                "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+                "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+              ]
+            },
+            "notes": [
+              "Final surface-air system was built with the load calculated by the v0.12 response-factor setpoint solver.",
+              "This is a transparent calculation layer and not an equipment or application-standard controller model."
+            ]
+          },
+          "notes": [
+            "Previous-state internal-air capacity term was applied explicitly for this step."
+          ]
+        }
+      ],
+      "actual_time_step_results": [
+        {
+          "time_index": 1,
+          "timestamp": "actual-hour-1",
+          "role": "actual",
+          "previous_air_temperature_c": 20.000000000000643,
+          "calculated_air_temperature_c": 20.50000000000068,
+          "applied_sensible_load_w": 652.5000000000423,
+          "limit_status": "unconstrained",
+          "build_result": {
+            "load_control": {
+              "control_input": {
+                "target_type": "air_temperature",
+                "setpoint_temperature_c": 20.5,
+                "convective_fraction": 1.0,
+                "radiative_fraction": 0.0,
+                "operative_air_fraction": null,
+                "minimum_sensible_load_w": -1000.0,
+                "maximum_sensible_load_w": 1000.0,
+                "source_note": "Actual-step setpoint and load split."
+              },
+              "unconstrained_sensible_load_w": 652.5000000000423,
+              "applied_sensible_load_w": 652.5000000000423,
+              "limit_status": "unconstrained",
+              "base_target_temperature_c": 11.395348837209392,
+              "target_temperature_response_per_w_k_w": 0.013953488372091982,
+              "final_target_temperature_c": 20.50000000000068,
+              "base_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  15.930232558139593,
+                  11.395348837209392
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 15.930232558139593,
+                  "theta_int_a_c": 11.395348837209392
+                },
+                "residuals": [
+                  -3.552713678800501e-15,
+                  0.0
+                ],
+                "max_abs_residual": 3.552713678800501e-15
+              },
+              "unit_load_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  15.939534883720988,
+                  11.409302325581484
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 15.939534883720988,
+                  "theta_int_a_c": 11.409302325581484
+                },
+                "residuals": [
+                  -3.552713678800501e-15,
+                  0.0
+                ],
+                "max_abs_residual": 3.552713678800501e-15
+              },
+              "final_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  22.000000000000455,
+                  20.50000000000068
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 22.000000000000455,
+                  "theta_int_a_c": 20.50000000000068
+                },
+                "residuals": [
+                  7.105427357601002e-15,
+                  0.0
+                ],
+                "max_abs_residual": 7.105427357601002e-15
+              },
+              "final_load_application": {
+                "sensible_load_w": 652.5000000000423,
+                "convective_component_w": 652.5000000000423,
+                "radiative_component_w": 0.0,
+                "radiative_heat_flux_w_m2": 0.0,
+                "augmented_surface_inputs": [
+                  {
+                    "surface_index": 1,
+                    "area_m2": 10.0,
+                    "convective_coefficient_w_m2k": 2.0,
+                    "additional_surface_temperature_coefficient_w_m2k": 1.0,
+                    "known_heat_flux_to_surface_w_m2": -25.0,
+                    "source_note": "Simple surface row for actual step 1. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder."
+                  }
+                ],
+                "augmented_air_balance_input": {
+                  "known_heat_flow_to_air_w": 1302.5000000000487,
+                  "additional_air_temperature_coefficient_w_k": -65.0,
+                  "air_capacity_heat_flow_w": 0.0,
+                  "source_note": "Actual-step air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                },
+                "notes": [
+                  "Sensible load split was supplied explicitly; no hidden default split was used.",
+                  "Radiative sensible-load density follows Formula (6) as total radiative load divided by total internal surface area."
+                ]
+              },
+              "notes": [
+                "The load was calculated by a linear response-factor solve over the already assembled surface-air balance system.",
+                "The standard leaves load-control solution techniques to application-specific procedures; this package reports the numerical choice explicitly."
+              ]
+            },
+            "surface_air_result": {
+              "system": {
+                "number_of_internal_surfaces": 1,
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "coefficient_matrix": [
+                  [
+                    3.0,
+                    -2.0
+                  ],
+                  [
+                    20.0,
+                    -85.0
+                  ]
+                ],
+                "known_terms": [
+                  25.0,
+                  -1302.5000000000487
+                ],
+                "row_source_formulas": [
+                  "Formula (4) with Formula (13)",
+                  "Formula (3) with Formula (13)"
+                ],
+                "row_notes": [
+                  "Simple surface row for actual step 1. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder.",
+                  "Actual-step air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                ]
+              },
+              "solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  22.000000000000455,
+                  20.50000000000068
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 22.000000000000455,
+                  "theta_int_a_c": 20.50000000000068
+                },
+                "residuals": [
+                  7.105427357601002e-15,
+                  0.0
+                ],
+                "max_abs_residual": 7.105427357601002e-15
+              },
+              "assembly_notes": [
+                "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+                "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+                "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+                "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+              ]
+            },
+            "notes": [
+              "Final surface-air system was built with the load calculated by the v0.12 response-factor setpoint solver.",
+              "This is a transparent calculation layer and not an equipment or application-standard controller model."
+            ]
+          },
+          "notes": [
+            "Previous-state internal-air capacity term was applied explicitly for this step."
+          ]
+        },
+        {
+          "time_index": 2,
+          "timestamp": "actual-hour-2",
+          "role": "actual",
+          "previous_air_temperature_c": 20.50000000000068,
+          "calculated_air_temperature_c": 21.000000000000707,
+          "applied_sensible_load_w": 470.0000000000366,
+          "limit_status": "unconstrained",
+          "build_result": {
+            "load_control": {
+              "control_input": {
+                "target_type": "air_temperature",
+                "setpoint_temperature_c": 21.0,
+                "convective_fraction": 1.0,
+                "radiative_fraction": 0.0,
+                "operative_air_fraction": null,
+                "minimum_sensible_load_w": -1000.0,
+                "maximum_sensible_load_w": 1000.0,
+                "source_note": "Actual-step setpoint and load split."
+              },
+              "unconstrained_sensible_load_w": 470.0000000000366,
+              "applied_sensible_load_w": 470.0000000000366,
+              "limit_status": "unconstrained",
+              "base_target_temperature_c": 13.378378378378489,
+              "target_temperature_response_per_w_k_w": 0.01621621621621472,
+              "final_target_temperature_c": 21.000000000000707,
+              "base_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  13.91891891891899,
+                  13.378378378378489
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 13.91891891891899,
+                  "theta_int_a_c": 13.378378378378489
+                },
+                "residuals": [
+                  -7.105427357601002e-15,
+                  0.0
+                ],
+                "max_abs_residual": 7.105427357601002e-15
+              },
+              "unit_load_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  13.9297297297298,
+                  13.394594594594704
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 13.9297297297298,
+                  "theta_int_a_c": 13.394594594594704
+                },
+                "residuals": [
+                  -7.105427357601002e-15,
+                  0.0
+                ],
+                "max_abs_residual": 7.105427357601002e-15
+              },
+              "final_solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  19.000000000000483,
+                  21.000000000000707
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 19.000000000000483,
+                  "theta_int_a_c": 21.000000000000707
+                },
+                "residuals": [
+                  3.552713678800501e-14,
+                  2.2737367544323206e-13
+                ],
+                "max_abs_residual": 2.2737367544323206e-13
+              },
+              "final_load_application": {
+                "sensible_load_w": 470.0000000000366,
+                "convective_component_w": 470.0000000000366,
+                "radiative_component_w": 0.0,
+                "radiative_heat_flux_w_m2": 0.0,
+                "augmented_surface_inputs": [
+                  {
+                    "surface_index": 1,
+                    "area_m2": 10.0,
+                    "convective_coefficient_w_m2k": 2.0,
+                    "additional_surface_temperature_coefficient_w_m2k": 1.0,
+                    "known_heat_flux_to_surface_w_m2": -15.0,
+                    "source_note": "Simple surface row for actual step 2. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder."
+                  }
+                ],
+                "augmented_air_balance_input": {
+                  "known_heat_flow_to_air_w": 1195.0000000000434,
+                  "additional_air_temperature_coefficient_w_k": -55.0,
+                  "air_capacity_heat_flow_w": 0.0,
+                  "source_note": "Actual-step air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                },
+                "notes": [
+                  "Sensible load split was supplied explicitly; no hidden default split was used.",
+                  "Radiative sensible-load density follows Formula (6) as total radiative load divided by total internal surface area."
+                ]
+              },
+              "notes": [
+                "The load was calculated by a linear response-factor solve over the already assembled surface-air balance system.",
+                "The standard leaves load-control solution techniques to application-specific procedures; this package reports the numerical choice explicitly."
+              ]
+            },
+            "surface_air_result": {
+              "system": {
+                "number_of_internal_surfaces": 1,
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "coefficient_matrix": [
+                  [
+                    3.0,
+                    -2.0
+                  ],
+                  [
+                    20.0,
+                    -75.0
+                  ]
+                ],
+                "known_terms": [
+                  15.0,
+                  -1195.0000000000434
+                ],
+                "row_source_formulas": [
+                  "Formula (4) with Formula (13)",
+                  "Formula (3) with Formula (13)"
+                ],
+                "row_notes": [
+                  "Simple surface row for actual step 2. | Formula (6) sensible-load radiative component added uniformly by v0.12 load-control builder.",
+                  "Actual-step air row before v0.14 capacity augmentation. | Backward-Euler Formula (3) internal-air capacity term added by v0.14 time-series driver. Minimal air-node capacity for explicit previous-state demonstration. | Formula (3) sensible-load convective component added by v0.12 load-control builder."
+                ]
+              },
+              "solution": {
+                "unknown_labels": [
+                  "theta_is_1_c",
+                  "theta_int_a_c"
+                ],
+                "temperatures_c": [
+                  19.000000000000483,
+                  21.000000000000707
+                ],
+                "temperature_by_label": {
+                  "theta_is_1_c": 19.000000000000483,
+                  "theta_int_a_c": 21.000000000000707
+                },
+                "residuals": [
+                  3.552713678800501e-14,
+                  2.2737367544323206e-13
+                ],
+                "max_abs_residual": 2.2737367544323206e-13
+              },
+              "assembly_notes": [
+                "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+                "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+                "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+                "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+              ]
+            },
+            "notes": [
+              "Final surface-air system was built with the load calculated by the v0.12 response-factor setpoint solver.",
+              "This is a transparent calculation layer and not an equipment or application-standard controller model."
+            ]
+          },
+          "notes": [
+            "Previous-state internal-air capacity term was applied explicitly for this step."
+          ]
+        }
+      ],
+      "notes": [
+        "Initialization/warm-up steps are reported separately from actual-period steps.",
+        "The driver reuses the v0.12 single-step load-control solver and does not hide time-series assumptions."
+      ]
+    },
+    "actual_step_count": 2,
+    "initialization_step_count": 1,
+    "actual_sensible_loads_w": [
+      652.5000000000423,
+      470.0000000000366
+    ],
+    "maximum_actual_sensible_load_w": 652.5000000000423,
+    "minimum_actual_sensible_load_w": 470.0000000000366,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/hourly_load_control_time_series_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/hourly_load_control_time_series_case_outputs.json"
+  }
+}

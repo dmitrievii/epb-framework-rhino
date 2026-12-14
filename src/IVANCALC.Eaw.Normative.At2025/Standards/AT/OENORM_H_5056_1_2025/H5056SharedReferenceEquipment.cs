@@ -1,0 +1,119 @@
+using IVANCALC.Eaw.Core.Primitives;
+using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
+namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
+
+/// <summary>REF9O: independently materialized reference network and stored gas/pellet boiler.
+/// Numerical kernels are the existing B9/REF7 comparison operators. No statutory admission.</summary>
+public static class H5056SharedReferenceEquipment
+{
+    public const string Source="REF9O: REF7/B9 gas reference equipment, H5056 Tables 4-17, 25-28, 56-57; comparative only";
+    private static readonly double[] Days={31,28,31,30,31,30,31,31,30,31,30,31};
+    public sealed record Rows(H5056HeatingDistributionInput Heating,H5056DhwLossInput Dhw,H5056AuxiliaryEnergyInput Auxiliary,
+        double HeatingMainMetres,double HeatingRiserMetres,double HeatingBranchMetres)
+    { public H5056HeatingStorageInput? HeatingBuffer {get;init;} }
+    public sealed record PipeLoss(double Main,double Riser,double Branch)
+    { public double Total=>Main+Riser+Branch; public double Conditioned=>Riser+Branch; }
+    public sealed record Energy(MonthlyValues<EnergyKWh> HeatingFuel,MonthlyValues<EnergyKWh> DhwFuel,
+        MonthlyValues<EnergyKWh> HeatingPump,MonthlyValues<EnergyKWh> CirculationPump,MonthlyValues<EnergyKWh> StoragePump,
+        MonthlyValues<EnergyKWh> Burner,H5056HeatingGenerationDiagnostics Generation)
+    {
+        public H5056HeatingStorageDiagnostics? HeatingBuffer {get;init;}
+        public MonthlyValues<EnergyKWh> HeatingBufferPump {get;init;}=MonthlyValues<EnergyKWh>.Zero;
+        public MonthlyValues<EnergyKWh> BiomassBlower {get;init;}=MonthlyValues<EnergyKWh>.Zero;
+        public MonthlyValues<EnergyKWh> Auxiliary=>V(m=>HeatingPump[m]+CirculationPump[m]+StoragePump[m]+Burner[m]+HeatingBufferPump[m]+BiomassBlower[m]);
+        public MonthlyValues<EnergyKWh> Heb=>V(m=>K.Eq14MonthlyHeatingEnergyDemand(HeatingFuel[m],DhwFuel[m],Auxiliary[m]));
+    }
+    private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+    private static void Require(bool ok,string s){if(!ok)throw new InvalidOperationException("REF9O-HOLD: "+s);}
+    public static Rows Materialize(bool efh,double bf,double flow,double ret,double hm,double hr,double hb,double wm,double wr,double wb,double wc,double wcr,double litres,bool pellet=false)
+    {
+        Require(new[]{bf,flow,ret,litres,hm,hr,hb,wm,wr,wb,wc,wcr}.All(x=>double.IsFinite(x)&&x>=0)&&bf>0&&flow>ret&&ret>0&&litres>0&&hb>0&&wb>0&&(!efh||wc+wcr==0),"invalid reference dimensions");
+        var source=pellet?"REF9P: REF7/B9 pellet reference equipment; comparative only":Source;
+        // B9 reference projection: individual accounting from the physical reference rows;
+        // fixed reference control, insulation, location and category circulation. No Actual rows.
+        var h=new H5056HeatingDistributionInput(flow,ret,H5056HeatingCircuitControlMode.Sliding,H5056EmitterType.RadiatorOrIndividualHeater,
+            H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,H5056PipeInsulationRatio.OneThird,true,1,false,false,source);
+        var w=new H5056DhwLossInput(H5056DhwFittingType.TwoHandle,H5056DhwAccountingType.Individual,H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,!efh,H5056DhwBranchMaterial.Plastic,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,
+            H5056DhwStorageType.IndirectPost1994,false,false,true,H5056PipeLocation.Unconditioned,1,null,efh,false,source)
+            {DistributionLengthMetres=wm,RiserLengthMetres=wr,BranchLengthMetres=wb,CirculationDistributionLengthMetres=wc,CirculationRiserLengthMetres=wcr,StorageVolumeLitres=litres};
+        // Existing reference family auxiliary row (Table19), with B9 category circulation and charging overrides.
+        var aux=H5056AuxiliaryEnergyCatalog.Resolve(pellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) with
+            {HasDhwCirculationPump=!efh,HasDhwStorageChargingPump=true,SourceTranscribed=false,Source=source};
+        // Existing B9/REF7I modern reference pellet branch: distinct unconditioned heating buffer, blower, charging pump.
+        if(pellet)aux=aux with{ComponentAge=H5056AuxiliaryComponentAge.From2004,HasHeatingStorageChargingPump=true,BiomassFeedType=H5056AuxiliaryBiomassFeedType.Blower,Source="REF9P: B9 reference pellet auxiliary, comparison only"};
+        var buffer=pellet?new H5056HeatingStorageInput(H5056HeatingStorageAgeClass.From1994,H5056HeatingStorageSizingRoute.OtherHeatingSystem,H5056HeatingStorageTemperatureRoute.HeatingBoiler,H5056PipeLocation.Unconditioned,true,false,true,false,true,null,null,false,"B9 OIB §8.2.4 load-balancing buffer; location hypothesis"):null;
+        return new(h,w,aux,hm,hr,hb){HeatingBuffer=buffer};
+    }
+    public static Rows MaterializeDistrict(Rows rows,bool nwg=false)
+    {
+        Require(rows.HeatingBuffer is null&&(nwg?!rows.Dhw.SingleFamilyHouse&&rows.Dhw.HasCirculation:rows.Dhw.SingleFamilyHouse&&!rows.Dhw.HasCirculation),"district reference EFH stored noncirculating or NWG stored circulating scope");
+        var source=nwg?"REF18D HF5: B9 NWG stored circulating district reference; common reference network; comparative":"REF18B HF4: B9 district reference single charge loop; common reference network; comparative";
+        return rows with{Heating=rows.Heating with{Source=source},Dhw=rows.Dhw with{Source=source},
+            Auxiliary=H5056AuxiliaryEnergyCatalog.Resolve(nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhDistrictHeating70_55) with{
+                HasDhwCirculationPump=nwg,HasDhwStorageChargingPump=true,HasDhwHeatExchangerChargingPump=false,SourceTranscribed=false,Source=source}};
+    }
+    public static Energy SettleDistrict(Rows rows,H5056HeatingGenerationInput generator,H5056DhwLossDiagnostics dhw,double bf,double dailyDhwWh,double room,double dailyHours,
+        IReadOnlyList<double> usageDays,IReadOnlyList<double> heatingDays,IReadOnlyList<double> outdoor,IReadOnlyList<double> mean,
+        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> usefulDhw)
+    {
+        Require(new[]{usageDays,heatingDays,outdoor,mean}.All(x=>x.Count==12&&x.All(double.IsFinite))&&requiredHeating.ToArray().All(x=>double.IsFinite(x)&&x>=0)&&usefulDhw.ToArray().All(x=>double.IsFinite(x)&&x>=0),"invalid district reference operation boundary");
+        var rating=generator.NominalPowerPerSystemKilowatts;
+        Require(double.IsFinite(rating)&&rating>0&&generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary&&generator.HasDhwStorage&&generator.SystemUnitCount==1&&rows.HeatingBuffer is null&&rows.Auxiliary.HasHydronicHeatingDistributionPump&&rows.Auxiliary.HasDhwStorageChargingPump&&rows.Auxiliary.HasDhwCirculationPump==rows.Dhw.HasCirculation&&!rows.Auxiliary.HasDhwHeatExchangerChargingPump&&!rows.Auxiliary.HasHeatingStorageChargingPump&&rows.Auxiliary.BurnerFanType==H5056AuxiliaryBurnerFanType.None&&rows.Auxiliary.BiomassFeedType==H5056AuxiliaryBiomassFeedType.None,"one district exchanger and one storage charging loop required");
+        var circulation=V(m=>rows.Auxiliary.HasDhwCirculationPump?K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]):0);
+        var charging=V(m=>K.Eq227DhwStorageChargingPumpAuxiliary(bf,K.Eq228Or230DhwDailyChargingRuntime(usefulDhw[m],usageDays[m],rating),usageDays[m]));
+        var water=V(m=>K.Eq38RequiredDhwEnergy(usefulDhw[m],dhw.EmissionLosses[m],dhw.DistributionLosses[m],dhw.StorageLosses[m],0,0,circulation[m]));
+        var gen=H5056HeatingGenerationCalculator.Calculate(generator,requiredHeating.ToArray(),water.ToArray(),requiredHeating.ToArray(),heatingDays,usageDays,dailyHours,mean,outdoor,bf,dailyDhwWh,room,dhw.StorageMeanTemperatureCelsius,dhw.MeanPipeTemperatureCelsius.ToArray(),1,resolvedDhwStorageVolumePerSystemLitres:dhw.StorageVolumePerSystemLitres,singleFamilyHouse:rows.Dhw.SingleFamilyHouse,diagnosticMaximumReferenceCombinedRuntime:true);
+        var power=K.Table56HydronicPumpPowerKilowatts(bf,rows.Heating.DesignFlowTemperatureCelsius,rows.Heating.DesignReturnTemperatureCelsius,rows.Heating.EmitterType,rating);
+        var runtime=Enumerable.Range(0,12).Select(m=>K.Eq79Or107GeneratorRuntimeHours(requiredHeating[m]+water[m],rating)).ToArray();
+        Require(runtime.Select((x,m)=>double.IsFinite(x)&&x>=0&&x<=Days[m]*24).All(x=>x),"district combined reference runtime exceeds calendar");
+        var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(power,runtime[m]));
+        var heat=V(m=>requiredHeating[m]+gen.HeatingGenerationLosses[m]);
+        var dhwEnergy=V(m=>K.Eq16MonthlyDhwHeatingEnergyDemand(usefulDhw[m],dhw.EmissionLosses[m]+dhw.DistributionLosses[m]+dhw.StorageLosses[m]+gen.DhwGenerationLosses[m],0,0,circulation[m],0));
+        Require(new[]{heat,dhwEnergy,pump,charging,circulation}.All(v=>v.ToArray().All(x=>double.IsFinite(x)&&x>=0)),"invalid district reference energy ledger");
+        Require(Enumerable.Range(0,12).All(m=>Math.Abs(gen.HeatingGenerationLosses[m]+gen.DhwGenerationLosses[m]-K.Eq98Or121SecondaryHeatExchangerLoss(requiredHeating[m]+water[m]))<=1e-8),"district reference generator loss allocation mismatch");
+        return new(heat,dhwEnergy,pump,circulation,charging,MonthlyValues<EnergyKWh>.Zero,gen.Diagnostics);
+    }
+    public static H5056DhwLossDiagnostics Dhw(Rows rows,double bgf,double bf,IReadOnlyList<double> usageDays,double dailyHours,IReadOnlyList<double> outdoor,double room)
+        =>H5056DhwLossCalculator.Calculate(rows.Auxiliary.HasDhwStorageChargingPump&&!rows.Auxiliary.HasDhwHeatExchangerChargingPump&&rows.Auxiliary.BurnerFanType==H5056AuxiliaryBurnerFanType.None?H5056HeatingDhwPreset.EfhDistrictHeating70_55:H5056HeatingDhwPreset.EfhGasCombination70_55,rows.Dhw,bgf,bf,usageDays,dailyHours,outdoor,room);
+    public static PipeLoss HeatingLoss(Rows rows,double bgf,double mean,double outdoor,double room,double heatingDays,double dailyHours)
+    {
+        var h=rows.Heating;
+        double Q(H5056PipeSection section,H5056PipeInsulationRatio ins)=>H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(ins,H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(bgf,section));
+        double F(H5056PipeSection section,H5056PipeInsulationRatio ins,bool fit)=>H5056HeatingDistributionCatalog.EquivalentLengthFactor(section,ins,fit);
+        var qm=Q(H5056PipeSection.Distribution,h.DistributionInsulation);var qr=Q(H5056PipeSection.Riser,h.RiserInsulation);var qb=Q(H5056PipeSection.Branch,h.BranchInsulation);
+        var fm=F(H5056PipeSection.Distribution,h.DistributionInsulation,h.DistributionFittingsInsulated);var fr=F(H5056PipeSection.Riser,h.RiserInsulation,h.RiserFittingsInsulated);var fb=F(H5056PipeSection.Branch,h.BranchInsulation,h.BranchFittingsInsulated);
+        var deltaC=K.Eq69HeatingTemperatureDifferenceConditioned(mean,room);var deltaU=K.Eq70HeatingTemperatureDifferenceUnconditioned(mean,K.Eq1UnconditionedRoomTemperature(outdoor,room));
+        var main=K.Eq68UnconditionedHeatingPipeEquivalentPower(deltaU,rows.HeatingMainMetres,qm,fm,0,qr,fr);
+        var riser=K.Eq67ConditionedHeatingPipeEquivalentPower(deltaC,0,qm,fm,rows.HeatingRiserMetres,qr,fr,0,qb,fb);
+        var branch=K.Eq67ConditionedHeatingPipeEquivalentPower(deltaC,0,qm,fm,0,qr,fr,rows.HeatingBranchMetres,qb,fb);
+        return new(K.Eq66MonthlyHeatingDistributionLoss(0,main,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(riser,0,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(branch,0,heatingDays,dailyHours));
+    }
+    public static Energy Settle(Rows rows,H5056HeatingGenerationInput generator,H5056DhwLossDiagnostics dhw,double bf,double dailyDhwWh,double room,double dailyHours,
+        IReadOnlyList<double> usageDays,IReadOnlyList<double> heatingDays,IReadOnlyList<double> outdoor,IReadOnlyList<double> mean,
+        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> usefulDhw)
+    {
+        Require(new[]{usageDays,heatingDays,outdoor,mean}.All(x=>x.Count==12&&x.All(double.IsFinite))&&requiredHeating.ToArray().All(x=>double.IsFinite(x)&&x>=0)&&usefulDhw.ToArray().All(x=>double.IsFinite(x)&&x>=0),"invalid reference operation boundary");
+        var rating=generator.NominalPowerPerSystemKilowatts;
+        var pellet=generator.Fuel==H5056BoilerFuel.Solid;
+        Require(rating>0&&generator.Modulating&&generator.Route==H5056HeatingGenerationRoute.CombinedBoiler&&(generator.Fuel is H5056BoilerFuel.Gas or H5056BoilerFuel.Solid)&&generator.HasDhwStorage&&generator.SystemUnitCount==1&&pellet==(rows.HeatingBuffer is not null)&&pellet==rows.Auxiliary.HasHeatingStorageChargingPump,"reference combined gas/pellet boiler and compatible buffer required");
+        var circulation=V(m=>rows.Auxiliary.HasDhwCirculationPump?K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]):0);
+        // B9 combined-rating charging runtime, not the Actual Eq43 storage-pump rating.
+        var charging=V(m=>K.Eq227DhwStorageChargingPumpAuxiliary(bf,K.Eq228Or230DhwDailyChargingRuntime(usefulDhw[m],usageDays[m],rating),usageDays[m]));
+        var requiredDhw=V(m=>K.Eq38RequiredDhwEnergy(usefulDhw[m],dhw.EmissionLosses[m],dhw.DistributionLosses[m],dhw.StorageLosses[m],0,0,circulation[m]));
+        var gen=H5056HeatingGenerationCalculator.Calculate(generator,requiredHeating.ToArray(),requiredDhw.ToArray(),requiredHeating.ToArray(),heatingDays,usageDays,dailyHours,mean,outdoor,bf,dailyDhwWh,room,dhw.StorageMeanTemperatureCelsius,dhw.MeanPipeTemperatureCelsius.ToArray(),H5056NormativeDefaults.HigherToLowerHeatingValueFactor(pellet?H5056EnergyCarrier.Biomass:H5056EnergyCarrier.NaturalGas),resolvedDhwStorageVolumePerSystemLitres:dhw.StorageVolumePerSystemLitres,singleFamilyHouse:rows.Dhw.SingleFamilyHouse,diagnosticMaximumReferenceCombinedRuntime:true);
+        var power=K.Table56HydronicPumpPowerKilowatts(bf,rows.Heating.DesignFlowTemperatureCelsius,rows.Heating.DesignReturnTemperatureCelsius,rows.Heating.EmitterType,rating);
+        var burnerPower=K.Table57HeatingBurnerFanPowerKilowatts(rating,rows.Auxiliary.ComponentAge==H5056AuxiliaryComponentAge.From2004,pellet,rows.Auxiliary.BurnerFanType!=H5056AuxiliaryBurnerFanType.None);
+        var runtime=Enumerable.Range(0,12).Select(m=>K.Eq79Or107GeneratorRuntimeHours(requiredHeating[m]+requiredDhw[m],rating)).ToArray();
+        Require(runtime.Select((x,m)=>double.IsFinite(x)&&x>=0&&x<=Days[m]*24).All(x=>x),"combined reference runtime exceeds calendar");
+        var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(power,runtime[m]));
+        var burner=V(m=>H5056AuxiliaryEnergyCalculator.CombinedBoilerDrive(burnerPower,runtime[m],1,true,true,usageDays[m],heatingDays[m]));
+        var bufferPump=V(m=>pellet?K.Eq245HeatingStoragePumpAuxiliary(bf,K.Eq246HeatingStorageRuntime(requiredHeating[m]+requiredDhw[m],rating)):0);
+        var blowerPower=pellet?K.Table57BiomassFeedPowerKilowatts(rating,true,false):0;
+        var blower=V(m=>pellet?K.Eq253HeatingBiomassBlowerAuxiliary(blowerPower,heatingDays[m],usageDays[m],true):0);
+        var heat=V(m=>requiredHeating[m]+gen.HeatingGenerationLosses[m]);
+        var water=V(m=>K.Eq16MonthlyDhwHeatingEnergyDemand(usefulDhw[m],dhw.EmissionLosses[m]+dhw.DistributionLosses[m]+dhw.StorageLosses[m]+gen.DhwGenerationLosses[m],0,0,circulation[m],0));
+        Require(new[]{heat,water,pump,circulation,charging,burner,bufferPump,blower}.All(v=>v.ToArray().All(x=>double.IsFinite(x)&&x>=0)),"invalid reference energy ledger");
+        return new(heat,water,pump,circulation,charging,burner,gen.Diagnostics){HeatingBufferPump=bufferPump,BiomassBlower=blower};
+    }
+}

@@ -1,0 +1,50 @@
+service,national_clause,en_clause,owner,executable_status,resolution_notes
+Heating/DHW,H5056 29,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 32,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 33,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 34,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 66,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 67,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 68,EN15316-3 6.4.3 (7),PIPE_DISTRIBUTION,EXECUTABLE_SHARED_OPERATOR,National pipe geometry and operating periods remain national
+Heating/DHW,H5056 226,EN15316-3 6.4.5 physical rated electrical work,DISTRIBUTION_PUMP,EXECUTABLE_SHARED_OPERATOR,National area default coefficient remains original
+Heating/DHW,H5056 227,EN15316-3 6.4.5 physical rated electrical work,DISTRIBUTION_PUMP,EXECUTABLE_SHARED_OPERATOR,National area default coefficient remains original
+Heating/DHW,H5056 229,EN15316-3 6.4.5 physical rated electrical work,DISTRIBUTION_PUMP,EXECUTABLE_SHARED_OPERATOR,National area default coefficient remains original
+Heating/DHW,H5056 243,EN15316-3 6.4.5 physical rated electrical work,DISTRIBUTION_PUMP,EXECUTABLE_SHARED_OPERATOR,National area default coefficient remains original
+Heating/DHW,H5056 245,EN15316-3 6.4.5 physical rated electrical work,DISTRIBUTION_PUMP,EXECUTABLE_SHARED_OPERATOR,National area default coefficient remains original
+Cooling,H5058 32,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,ANNUAL_SUM_NATIVE,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 33,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,ANNUAL_SUM_NATIVE,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 34,EN15316-3 (23),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 35,EN15316-3 (23),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 36,EN15316-3 (22),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 37,EN15316-3 (22),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 38,EN15316-3 (20),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 39,EN15316-3 (20),COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 43,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 44,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 55,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 56,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 57,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 58,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 59,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 60,EN15316-3 6.4.5 national-specific resolution,COOLING_PUMP,EXECUTABLE_SHARED_OPERATOR,No automatic coefficient equivalence or repeated posting
+Cooling,H5058 40,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 41,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 42,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 45,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 46,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 47,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 48,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 49,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 50,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 51,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 52,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 53,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Cooling,H5058 54,EN15316-3 6.4.5 general hydraulic context,COOLING_PUMP,NATIONAL_EXECUTABLE_RETAINED,"National design pressure, capacities, controls and boundaries not proven equivalent"
+Heating/DHW,H5056 228,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 230,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 240,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 242,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 246,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 256,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/DHW,H5056 258,EN15316-3 6.4.5 / national generation auxiliary,MIXED_PUMP_OR_GENERATOR,NATIONAL_EXECUTABLE_RETAINED,"Requires device and service accounting review, not a proven pipe/pump identity"
+Heating/Cooling/DHW,EN-only zone recovery,EN15316-3 (32)-(35),DISTRIBUTION_PUMP_RECOVERY,CORE_NON_POSTING,Not yet linked to canonical native ownership receipts

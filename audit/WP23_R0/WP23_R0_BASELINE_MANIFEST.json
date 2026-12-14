@@ -1,0 +1,44 @@
+{
+  "baseline_state": "WP22-R2_RELEASE_SOURCE + WP22-R3_WORKTREE_TEST_CANDIDATE",
+  "caveats": [
+    "GH static ports unresolved for helper-based registrations: use runtime stubs as additional evidence, not native Rhino truth.",
+    "A full .gh saved-file binary compatibility test must run separately in native Rhino/Grasshopper.",
+    "Source-contract inventory cannot prove same-hour physical SCC, convergence or ledger ownership; WP-22 remains authority.",
+    "No source code has been renamed or modified under src/ by R0."
+  ],
+  "csproj_count": 324,
+  "gh_componentguid_declarations": 180,
+  "gh_guid_collisions": {},
+  "gh_headless_runtime_failures": [
+    {
+      "reason": "Cannot dynamically create an instance of type 'IVANCALC.Eaw.Grasshopper.Components.ExternalSolarRadiationMissingComponent'. Reason: No parameterless constructor defined.",
+      "type": "IVANCALC.Eaw.Grasshopper.Components.ExternalSolarRadiationMissingComponent"
+    }
+  ],
+  "gh_headless_runtime_objects": 136,
+  "gh_owners_with_no_direct_port_calls": 93,
+  "gh_static_explicit_port_calls": 834,
+  "gh_statically_resolved_owner_ports": 81,
+  "gh_unique_guids": 180,
+  "historical_type_names": 188,
+  "historically_tagged_src_files": 165,
+  "public_api_declarations": 13231,
+  "r2_release_zip_sha256": "75af70bc1082cb1878faf4858a492b83ea04b3c4025d972b62b2566a6ae1b689",
+  "r2_vs_r3_static_contracts": {
+    "r2_gh_guids_added": [],
+    "r2_gh_guids_changed": [],
+    "r2_gh_guids_removed": [],
+    "r2_gh_registration_changes": [],
+    "r2_public_api_added": 0,
+    "r2_public_api_removed": 0,
+    "r2_serialization_sites_added": 0,
+    "r2_serialization_sites_removed": 0
+  },
+  "root_hash_source_files": "0e8bf633942418bdc1dc8dc39391ac03ec8764ec7efa3d8ac53b257b4f6cd5b4",
+  "schema": "wp23-r0-freeze-v1",
+  "serialization_dynamic_indirect_sites": 483,
+  "serialization_sites": 625,
+  "source_file_count": 2517,
+  "source_type_declarations": 2786,
+  "src_cs_files": 645
+}

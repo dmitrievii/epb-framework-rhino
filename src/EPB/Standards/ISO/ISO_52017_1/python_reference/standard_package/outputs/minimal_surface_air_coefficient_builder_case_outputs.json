@@ -1,0 +1,85 @@
+{
+  "case_id": "minimal_surface_air_coefficient_builder_case",
+  "model": "surface_air_coefficient_builder_demo",
+  "status": "completed_surface_air_coefficient_builder_demo",
+  "outputs": {
+    "system": {
+      "number_of_internal_surfaces": 2,
+      "unknown_labels": [
+        "theta_is_1_c",
+        "theta_is_2_c",
+        "theta_int_a_c"
+      ],
+      "coefficient_matrix": [
+        [
+          5.0,
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          5.0,
+          -4.0
+        ],
+        [
+          30.0,
+          20.0,
+          -50.0
+        ]
+      ],
+      "known_terms": [
+        45.0,
+        30.0,
+        70.0
+      ],
+      "row_source_formulas": [
+        "Formula (4) with Formula (13)",
+        "Formula (4) with Formula (13)",
+        "Formula (3) with Formula (13)"
+      ],
+      "row_notes": [
+        "Demonstration row: convective coupling plus explicit additional linearized surface term.",
+        "Demonstration row: convective coupling plus explicit additional linearized surface term.",
+        "Demonstration air row with supplied non-surface term; no full HVAC or ventilation derivation is hidden."
+      ]
+    },
+    "assembly_notes": [
+      "Internal-surface rows use Formula (4) residual structure plus Formula (13) convective coupling.",
+      "Internal-air row uses Formula (3) residual structure plus area-weighted Formula (13) convective coupling.",
+      "Non-convective coefficients are explicit user/application supplied terms, not hidden physical defaults.",
+      "The air row can include an additional linear air-temperature coefficient for derived ventilation or thermal-bridge terms."
+    ],
+    "unknown_labels": [
+      "theta_is_1_c",
+      "theta_is_2_c",
+      "theta_int_a_c"
+    ],
+    "temperatures_c": [
+      20.99999999999999,
+      21.999999999999993,
+      19.999999999999993
+    ],
+    "temperature_by_label": {
+      "theta_is_1_c": 20.99999999999999,
+      "theta_is_2_c": 21.999999999999993,
+      "theta_int_a_c": 19.999999999999993
+    },
+    "residuals": [
+      -3.552713678800501e-14,
+      0.0,
+      -1.1368683772161603e-13
+    ],
+    "max_abs_residual": 1.1368683772161603e-13,
+    "total_equations": 34,
+    "implemented_equations": 34,
+    "unresolved_equations": 0,
+    "total_tables": 7,
+    "unresolved_tables": 0
+  },
+  "report_files": {
+    "final_audit_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/final_audit_report.md",
+    "validation_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/validation_report.md",
+    "case_report_md": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/reports/minimal_surface_air_coefficient_builder_case_run_report.md",
+    "case_outputs_json": "/mnt/data/phase715_work/src/EPB/Standards/ISO/ISO_52017_1/python_reference/standard_package/outputs/minimal_surface_air_coefficient_builder_case_outputs.json"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": "0.17",
+  "case_id": "minimal_surface_air_external_boundary_builder_case",
+  "standard": "ISO 52017-1",
+  "model": "surface_air_external_boundary_builder_demo",
+  "calculation_level": "surface_air_external_surface_boundary_terms_builder",
+  "description": "Minimal v0.8 case that derives Formula (9) external-surface terms from external convection, short-wave solar absorption and long-wave sky exchange, condenses them with one-dimensional transient conduction, then assembles the Formula (10) surface-air system.",
+  "inputs": {
+    "solve": true,
+    "surface_balance_terms": [
+      {
+        "surface_index": 1,
+        "area_m2": 10.0,
+        "convective_coefficient_w_m2k": 3.0,
+        "additional_surface_temperature_coefficient_w_m2k": 0.0,
+        "known_heat_flux_to_surface_w_m2": 0.0,
+        "source_note": "Internal surface row with convection plus derived conduction using an explicit external-surface boundary."
+      }
+    ],
+    "external_boundary_conduction_operators": [
+      {
+        "surface_index": 1,
+        "time_interval_s": 3600.0,
+        "previous_node_temperatures_c": [
+          20.0
+        ],
+        "source_note": "One-cell demonstration construction; external boundary at 20 degC with no solar or sky correction for an equilibrium check.",
+        "layers": [
+          {
+            "thickness_m": 0.1,
+            "thermal_conductivity_w_mk": 1.0,
+            "density_kg_m3": 1.0,
+            "specific_heat_capacity_j_kgk": 1.0,
+            "node_count": 1,
+            "source_term_w_m3": 0.0
+          }
+        ],
+        "external_boundary": {
+          "external_convective_coefficient_w_m2k": 10.0,
+          "external_air_temperature_c": 20.0,
+          "solar_absorptance": 0.0,
+          "sunlit_factor": 1.0,
+          "direct_irradiance_w_m2": 0.0,
+          "diffuse_irradiance_w_m2": 0.0,
+          "surface_emissivity": 0.0,
+          "longwave_reference_external_air_temperature_k": 293.15,
+          "longwave_reference_external_surface_temperature_k": 293.15,
+          "sky_view_factor": 0.0,
+          "sky_temperature_k": 293.15,
+          "source_note": "Zero-radiation external boundary for equilibrium; all radiation inputs remain explicit."
+        }
+      }
+    ],
+    "air_balance_terms": {
+      "known_heat_flow_to_air_w": 0.0,
+      "air_capacity_heat_flow_w": 0.0,
+      "source_note": "No non-surface air term is supplied in this equilibrium demonstration."
+    }
+  }
+}

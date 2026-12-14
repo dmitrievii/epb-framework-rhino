@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/IVANCALC.Eaw.Normative.At2025/IVANCALC.Eaw.Normative.At2025.csproj" /><Compile Include="../IVANCALC.Eaw.H5056.B11NDiagnostics/IntervalCoupling.cs" Link="ParentIntervalCoupling.cs" /></ItemGroup>
+</Project>
