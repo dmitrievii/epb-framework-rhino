@@ -26,6 +26,7 @@ public static class AhuGroup
         Need(branches.Count>0&&Id(heatingId)&&Id(coolingId)&&heatingId!=coolingId,"valid distinct plant owners required");
         Need(branches.All(b=>b.Heating.GeneratorId==heatingId&&b.Cooling.GeneratorId==coolingId),"the qualified hourly dispatcher requires one common heating/cooling pair");
         ValidateTopology(branches,zones,owners);
+        Need(branches.All(b=>b.Heating.Humidifier is null),"humidifier not admitted in group hourly trial");
     }
     // Physical ownership is independent of the current paired execution admission.
     internal static void ValidateTopology(IReadOnlyList<Branch> branches,IReadOnlyCollection<string> zones,IReadOnlyList<H.FrozenAhu> owners)
@@ -42,8 +43,10 @@ public static class AhuGroup
         foreach(var b in branches)
         {
             var h=b.Heating;var c=b.Cooling;
-            Need(Id(b.AhuId)&&b.ZoneIds.Count>0&&h.AhuId==b.AhuId&&c.AhuId==b.AhuId&&NN(h.MaximumKw)&&NN(c.MaximumKw)&&Id(h.Provenance)&&Id(c.Provenance)&&h.TargetSupplyCelsius is >=0 and <=45&&c.TargetSupplyCelsius is >=0 and <=45&&c.WaterSupplyCelsius is >=0 and <=35&&double.IsFinite(c.MinimumApproachK)&&c.MinimumApproachK>0&&h.TargetSupplyCelsius<c.TargetSupplyCelsius&&double.IsFinite(h.MinimumApproachK)&&h.MinimumApproachK>0&&c.MoistCoil is {HeatingChangeover:true}&&h.Hydronic is null&&h.ReheatWaterSide is null&&h.Humidifier is null,"exact paired wet changeover coils; heating hydraulics, reheat and humidifier not admitted in group trial");
+            Need(Id(b.AhuId)&&b.ZoneIds.Count>0&&h.AhuId==b.AhuId&&c.AhuId==b.AhuId&&NN(h.MaximumKw)&&NN(c.MaximumKw)&&Id(h.Provenance)&&Id(c.Provenance)&&h.TargetSupplyCelsius is >=0 and <=45&&c.TargetSupplyCelsius is >=0 and <=45&&c.WaterSupplyCelsius is >=0 and <=35&&double.IsFinite(c.MinimumApproachK)&&c.MinimumApproachK>0&&h.TargetSupplyCelsius<c.TargetSupplyCelsius&&double.IsFinite(h.MinimumApproachK)&&h.MinimumApproachK>0&&c.MoistCoil is {HeatingChangeover:true}&&h.Hydronic is null&&h.ReheatWaterSide is null,"exact paired wet changeover coils; heating hydraulics and reheat not admitted");
             MoistCoil.Validate(c);
+            if(h.Humidifier is {} steam)
+                Need(!steam.Evaporative&&steam.AfterHeating&&steam.AtomizationPump is null,"only declared downstream electric steam is supported in grouped physical authoring");
             deviceIds.Add(h.CoilId);deviceIds.Add(c.CoilId);
             if(c.Hydronic is {} d){HydronicCoil.Validate(d,c.MoistCoil!.WaterSide,true);deviceIds.Add(d.Distribution.Circulator.Id);deviceIds.Add(d.Distribution.Supply.Id);deviceIds.Add(d.Distribution.Return.Id);}
         }
