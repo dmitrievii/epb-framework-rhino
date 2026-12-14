@@ -171,6 +171,47 @@ public static class En15316Part4NativeH5056Runtime
             result.Count(x=>x.NativeGeneratorIdentity is null));
     }
 
+    /// <summary>Bind the explicit native common monthly network. A heating-only
+    /// boiler and separate, validated point-of-use electric devices are distinct
+    /// physical service owners. The older grouped EN15316 route is unchanged.
+    /// No generator is dispatched and no energy or normative closure is inferred here.</summary>
+    internal static Result BindCommonMonthly(EawBuildingSystems systems,
+        IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalSystemModel graph,
+        IReadOnlyList<H5056HeatingDhwDefinition> definitions,
+        H5056CommonMonthlyHeatingSource source,
+        IReadOnlyList<H5050NativeEn48HeatingCandidate>? en48Candidates)
+    {
+        void Need(bool condition,string detail)
+        {if(!condition)throw new InvalidOperationException("EAW-COMMON-MONTHLY-H5056-OWNER: "+detail);}
+        var zones=definitions.Select(d=>d.ZoneId).ToArray();
+        Need(zones.Length>=2&&zones.Distinct().Count()==zones.Length&&
+            (en48Candidates?.Count??0)==0&&systems.AhuMonthlyHeatingSources?.Installation is null&&
+            definitions.All(d=>d.NativeGeneratorIdentity is null),
+            "exact unbound zone roster and no competing EN48 or legacy heating installation required");
+        AhuSourceRegistry.RequireNativeMonthlyComponentInputs(systems,graph,zones.Select(z=>z.Value).ToArray());
+        var devices=LocalElectricDhwAuthoring.ValidateRoster(systems.Dhw,zones);
+        var bound=BuildingModelComponentRuntime.BindDeclaredCommonHeatingOwner(systems,graph,definitions);
+        Need(bound.Count==zones.Length&&source.Destinations.Count==zones.Length&&
+            source.Destinations.Select(d=>d.ZoneId).ToHashSet().SetEquals(zones)&&
+            bound.All(d=>d.NativeGeneratorIdentity is {} n&&n.GeneratorId==source.GeneratorId&&
+                n.SystemId==source.PlantId&&n.ZoneId==d.ZoneId&&n.ServesHeating&&!n.ServesDhw&&
+                d.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} water&&
+                water.GeneratorPhysicalId==devices[d.ZoneId].Generator.PhysicalOwnerId&&
+                water.GeneratorPhysicalId!=source.GeneratorId),
+            "common heating owner or independent DHW identity mismatch");
+        var expected=devices.Values.Select(d=>d.Generator.PhysicalOwnerId!).ToHashSet(StringComparer.Ordinal);
+        Need(graph.GeneratorUnits.Where(g=>g.Services.HasFlag(IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalService.DomesticHotWater))
+            .Select(g=>g.Id).ToHashSet(StringComparer.Ordinal).SetEquals(expected)&&
+            bound.All(d=>graph.Circuits.Count(c=>c.Id==LocalElectricDhwAuthoring.CircuitId(d.DhwTopology!.GeneratorPhysicalId!)&&
+                c.Services==IVANCALC.Eaw.Core.TechnicalSystems.EawTechnicalService.DomesticHotWater&&
+                c.ScopeReferenceId==d.DhwTopology.GeneratorPhysicalId&&c.DetailedModelId==d.ZoneId.Value)==1),
+            "exact local DHW physical circuit and generator roster required");
+        var evidence=bound.Select(d=>new Evidence(d.NativeGeneratorIdentity!.SystemId,
+            d.NativeGeneratorIdentity!.GeneratorId,d.ZoneId.Value,
+            "COMMON_MONTHLY_HEATING_OWNER_BOUND_INDEPENDENT_DHW_BUILDING_SETTLEMENT_REQUIRED")).ToArray();
+        return new(bound,evidence,bound.Count,0);
+    }
+
     // The existing physical generator is the sole identity authority. This binds ownership,
     // not per-zone capacity or fuel purchases. The original shared execution guard stays active.
     private static Result BindGrouped(EawBuildingSystems systems,IReadOnlyList<H5056HeatingDhwDefinition> definitions,

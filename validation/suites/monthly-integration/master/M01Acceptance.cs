@@ -98,6 +98,21 @@ public static class MasterM01Acceptance
             throw;
         }
         Need(request.CommonMonthlyHeatingSource?.ModelFingerprint==m.ValueFingerprint,"common monthly model fingerprint");
+        var installedHeat=request.CommonMonthlyHeatingSource!;
+        Need(request.HeatingDhwDefinitions.Count==4&&request.HeatingDhwDefinitions.All(d=>
+            d.NativeGeneratorIdentity is {ServesHeating:true,ServesDhw:false} h&&h.SystemId==installedHeat.PlantId&&
+            h.GeneratorId==hotIds[0]&&h.ZoneId==d.ZoneId&&
+            d.DhwTopology is {GeneratorConnection:IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwGeneratorConnection.IndependentDirectElectric} w&&
+            w.GeneratorPhysicalId!=h.GeneratorId)&&
+            request.HeatingDhwDefinitions.Select(d=>d.DhwTopology!.GeneratorPhysicalId).Distinct(StringComparer.Ordinal).Count()==4,
+            "actual native request retains one heating owner and four distinct electric DHW owners");
+        Save(directory,"M01-native-request",new{Status="NATIVE_REQUEST_PREPARED",Source=installedHeat,
+            request.HeatingDhwDefinitions,request.RltDefinitions,request.CoolingDefinitions});
+        bool oldRejected=false;
+        try{_=En15316Part4NativeH5056Runtime.Bind(m.Systems,m.HeatingDhwDefinitions);}
+        catch(InvalidOperationException ex) when(ex.Message=="RC2HF3-H5056-OWNER: competing DHW owner"){oldRejected=true;}
+        Need(oldRejected,"old grouped EN15316 route must still reject independent local DHW");
+        Console.WriteLine("PASS ordinary native request preserves shared heating and independent DHW identity; old route remains held");
         var componentRuns=new List<EawOrchestrationResult>();
         foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
         {

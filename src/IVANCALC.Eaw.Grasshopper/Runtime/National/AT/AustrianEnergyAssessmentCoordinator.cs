@@ -1810,8 +1810,16 @@ public static class EnergyAssessmentWorker
         var photovoltaicDefinitions = MaterializePhotovoltaicDefinitions(model);
         pvScope.Dispose();
         using var hScope=EpbExecutionProfiler.Measure("Native.H5056StaticFreeze");
-        var nativeH5056 = En15316Part4NativeH5056Runtime.Bind(model.Systems,model.HeatingDhwDefinitions,
-            model.NativeEn48Candidates);
+        var groupedGraph=model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph;
+        var commonMonthlySource=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(
+            model.Systems,groupedGraph,model.ValueFingerprint);
+        if(commonMonthlySource is not null&&(model.AuthoringRoute!="AT_NORMATIVE"||model.CoreProject is null||
+            model.PhysicalResearchOnly||model.RegulatoryPartitions.Count>1))
+            throw new InvalidOperationException("EAW-COMMON-MONTHLY-H5056-OWNER: ordinary native monthly project required.");
+        var nativeH5056 = commonMonthlySource is null
+            ? En15316Part4NativeH5056Runtime.Bind(model.Systems,model.HeatingDhwDefinitions,model.NativeEn48Candidates)
+            : En15316Part4NativeH5056Runtime.BindCommonMonthly(model.Systems!,groupedGraph!,
+                model.HeatingDhwDefinitions,commonMonthlySource,model.NativeEn48Candidates);
         hScope.Dispose();
         // Guard against energy receipts that are not rooted in the one frozen Zone Manager
         // configuration. No late-static supplier resolution or heuristic matching.
@@ -1928,8 +1936,7 @@ public static class EnergyAssessmentWorker
         }
         var request = new EawCalculationRequest(
             model.CoreProject!, model.ClimateBasis, model.OpaqueSolarInputs, null,
-            model.LightingDefinitions, BuildingModelComponentRuntime.BindDeclaredCommonHeatingOwner(model.Systems,
-                model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,nativeH5056.Definitions),
+            model.LightingDefinitions, nativeH5056.Definitions,
             EawCalculationPolicies.Production(model.ThermalBridgeMethod),
             12, null, model.RltDefinitions, model.CoolingDefinitions, photovoltaicDefinitions,
             model.CalculationClimateOverride, model.MonthlyEnergyNeedOverride)
@@ -1937,8 +1944,7 @@ public static class EnergyAssessmentWorker
           OrdinaryDistrictEvidence=model.OrdinaryDistrictEvidence?.Freeze(),
           GroupedCanonicalGraph=model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,
           GroupedNwgNetworkEvidence=model.CanonicalH505xNumericalAdapter?.GroupedNwgNetworkEvidence,
-          CommonMonthlyHeatingSource=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(model.Systems,
-              model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,model.ValueFingerprint),
+          CommonMonthlyHeatingSource=commonMonthlySource,
           NativeR13HvacGraph=model.HvacGraph,
           NativeR13HvacSourceYears=r14GraphSources,
           NativeSharedThermalServicePlansByClimate=r14PhysicalPlans,
