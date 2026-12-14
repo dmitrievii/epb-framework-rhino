@@ -193,12 +193,6 @@ public static class AhuNormativeProjection
         var air=s.PhysicalProfileSources?.Air;
         if(air is null)return s;
         var declared=air.Where(a=>a.ActiveSections?.CoolingCatalog is not null).Select(a=>(Owner:a,Catalog:a.ActiveSections!.CoolingCatalog!)).ToArray();
-        var pumpDeclarations=air.Where(a=>a.ActiveSections?.CoolingPump is not null).Select(a=>(Owner:a,Pump:a.ActiveSections!.CoolingPump!)).ToArray();
-        Require(pumpDeclarations.All(p=>p.Owner.ActiveSections!.Cooling.GeneratorId==p.Pump.GeneratorId&&
-            !string.IsNullOrWhiteSpace(p.Pump.PumpId)&&p.Pump.PumpId!=p.Pump.GeneratorId&&declared.Count(d=>d.Catalog.GeneratorId==p.Pump.GeneratorId)==1)&&
-            pumpDeclarations.Select(p=>p.Pump.GeneratorId).Distinct(StringComparer.Ordinal).Count()==pumpDeclarations.Length&&
-            pumpDeclarations.Select(p=>p.Pump.PumpId).Distinct(StringComparer.Ordinal).Count()==pumpDeclarations.Length,
-            "exact unique common cooling pump must bind to its declared physical catalog source");
         if(declared.Length==0)return s;
         Require(declared.All(d=>d.Catalog.GeneratorId==d.Owner.ActiveSections!.Cooling.GeneratorId)&&
             declared.Select(d=>d.Catalog.GeneratorId).Distinct(StringComparer.Ordinal).Count()==declared.Length,"one explicit catalog declaration per connected physical cooling source");
@@ -211,32 +205,11 @@ public static class AhuNormativeProjection
             var served=air.Where(a=>a.ActiveSections?.Cooling.GeneratorId==x.GeneratorId).ToArray();
             Require(served.Length>0&&served.SelectMany(a=>a.Zones.Select(z=>z.ZoneId)).ToHashSet(StringComparer.Ordinal).SetEquals(data.ZoneIds.Select(z=>z.Value))&&
                 served.All(a=>a.SensibleRecoveryEfficiency>0)&&core.RltHeatRecoveryPresent&&core.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&core.CoolingTopology==H5058CoolingTopology.RltOnly&&
-                core.StaticPumpCircuit is null&&core.GeneratorMachines is not {Count:>1}&&core.DeclaredMonthlyRatedEer is null&&
+                core.StaticPumpCircuit is null&&core.RltPumpCircuit is not null&&core.GeneratorMachines is not {Count:>1}&&core.DeclaredMonthlyRatedEer is null&&
                 data.Generator.RatedCapacityKilowatts>0&&data.RltOnlyCompressorEer is >0&&x.Refrigerant!=H5058Refrigerant.Unspecified&&x.CompressorKind!=H5058CompressorKind.Unspecified&&
                 x.CoolingWaterTemperatures!=H5058CoolingWaterTemperaturePair.Unspecified&&x.ChilledWaterTemperatures!=H5058ChilledWaterTemperaturePair.Unspecified&&
                 x.HeatRejectionKind==H5058HeatRejectionKind.Dry&&x.CoolingWaterOperation is H5058CoolingWaterOperationKind.ConstantDry or H5058CoolingWaterOperationKind.VariableDry&&Enum.IsDefined(x.Availability),
                 "catalog requires exact RLT-only water-cooled dry-rejection source and separate physical hourly rating");
-            var physicalPump=pumpDeclarations.SingleOrDefault(p=>p.Pump.GeneratorId==x.GeneratorId).Pump;
-            if(physicalPump is null)
-                Require(core.RltPumpCircuit is not null&&core.IndependentPumps is null,"legacy aggregate RLT circuit requires no independent pump declaration");
-            else
-            {
-                Require(served.All(a=>a.ActiveSections!.Cooling.Hydraulics is null),"common RLT pump cannot coexist with branch-local pumps");
-                // Bind the existing component sizing contract to the single physical pump.
-                // No generator-derived stand-in, duplicate aggregate circuit or energy vector.
-                if(core.IndependentPumps is null)
-                {
-                    Require(core.RltPumpCircuit is not null,"explicit component circuit required for common pump");
-                    core=core with{IndependentPumps=new[]{new H5058IndependentPumpDefinition(physicalPump.PumpId,null,core.RltPumpCircuit!)},RltPumpCircuit=null};
-                }
-                else
-                    Require(core.RltPumpCircuit is null&&core.IndependentPumps.Count==1&&core.IndependentPumps[0].Id==physicalPump.PumpId&&core.IndependentPumps[0].ZoneId is null,
-                        "common RLT pump cannot have competing aggregate, duplicate or zone owner");
-                var circuit=core.IndependentPumps![0].Circuit;
-                Require(circuit is not null&&circuit.GeneratorHeatExchanger==H5058PumpComponent.PlateEvaporator&&
-                    circuit.ControlValve==H5058PumpValveKind.ThrottleOnOff&&circuit.ConsumerHeatExchanger==H5058PumpComponent.CentralAirCooler,
-                    "declared RLT component-based circuit required");
-            }
             // Resolve the existing tables now; unsupported/blank selectors never get published.
             _=H5058NormativeDefaults.WaterCooledEer(x.Refrigerant,x.CompressorKind,x.CoolingWaterTemperatures,x.ChilledWaterTemperatures);
             _=H5058GenerationCatalog.WaterCooledPartLoad(x.PartLoadControlKind,true,true,x.CoolingWaterOperation);

@@ -178,9 +178,10 @@ Check(cooling is {HeatRejectionKind:H5058HeatRejectionKind.Dry,CoolingOperatingT
 var eer7=H5058NormativeDefaults.WaterCooledEer(machineR2.Refrigerant,machineR2.CompressorKind,machineR2.CoolingWaterTemperatures,machineR2.ChilledWaterTemperatures);
 var table9=H5058GenerationCatalog.WaterCooledPartLoad(machineR2.PartLoadControlKind,true,true,machineR2.CoolingWaterOperation);
 Check(eer7==3&&table9.PartLoadFactor==1.27&&table9.HeatRejectionPartLoadFactor==.08,"Table 7/9 exact selected numerical coefficients");
-Check(cooling.RltPumpCircuit is null&&cooling.StaticPumpCircuit is null&&cooling.IndependentPumps is {Count:1}&&
-    cooling.IndependentPumps[0].Id==coldPump.PumpId&&cooling.IndependentPumps[0].ZoneId is null&&
-    cooling.IndependentPumps[0].Circuit==pump,"exact existing H5058 independent common pump contract, same component circuit");
+Check(cooling.RltPumpCircuit==pump&&cooling.StaticPumpCircuit is null&&cooling.IndependentPumps is null&&
+    cooling.RltCoolingPumpEnergyRatio==0&&cooling.StaticCoolingPumpEnergyRatio==0&&
+    systems.PhysicalProfileSources!.Air!.Count(a=>a.ActiveSections?.CoolingPump==coldPump)==1,
+    "exact WP03 authored pump input: unique physical passport plus original component circuit; no competing pump");
 var frozenCooling=plan.CanonicalH505xNumericalAdapter!.FinalCoolingDefinitions!.Single();
 Check(EawFingerprint.Of(frozenCooling)==EawFingerprint.Of(cooling),"static numerical adapter preserves exact common pump definition");
 Save("M01-R2-cooling-characteristics",new{Machine=machineR2,Table7Eer=eer7,Table9=table9,cooling.CoolingOperatingTimeKind,cooling.RltPumpCircuit,cooling.IndependentPumps,HourlyEer=roster.Cooling[cId].Eer,Status="CHARACTERISTICS_ONLY_NOT_MONTHLY_SETTLEMENT"});
@@ -201,10 +202,9 @@ void RejectCommonPump(H5058CoolingDefinition invalid,string label)
     var modified=original with{Data=original.Data! with{CoreDefinition=invalid}};
     Hold(()=>CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph.CanonicalModel,systems with{Cooling=new[]{modified}}),label);
 }
-RejectCommonPump(cooling with{IndependentPumps=null},"missing exact common cooling pump rejected");
-RejectCommonPump(cooling with{RltPumpCircuit=pump},"competing aggregate cooling circuit rejected");
-RejectCommonPump(cooling with{IndependentPumps=new[]{cooling.IndependentPumps![0],cooling.IndependentPumps[0]}},"duplicate physical common cooling pump rejected");
-RejectCommonPump(cooling with{IndependentPumps=new[]{cooling.IndependentPumps![0] with{ZoneId=zoneIds[0]}}},"zone-local pump cannot claim common cooling owner");
+RejectCommonPump(cooling with{RltPumpCircuit=null},"missing authored common cooling circuit rejected");
+RejectCommonPump(cooling with{IndependentPumps=new[]{new H5058IndependentPumpDefinition(coldPump.PumpId,null,pump)}},"competing independent and aggregate pump declaration rejected");
+RejectCommonPump(cooling with{RltCoolingPumpEnergyRatio=.01},"competing ratio-based cooling pump rejected");
 Check(roster.Branches.All(b=>b.Cooling.Hydronic is null),"one common cooling pump; no competing local coil circulators");
 Check(heatNetwork.Destinations.Sum(d=>d.MainFraction*heatNetwork.MainMetres)==16&&heatNetwork.Destinations.Sum(d=>d.RiserFraction*heatNetwork.RiserMetres)==4&&heatNetwork.Destinations.Sum(d=>d.PumpRecoveryFraction)==1,"conserved common main/riser lengths and pump destination shares");
 Save("M01-R2-common-network",new{Heating=heatNetwork,Cooling=coldPump,Status="PHYSICAL_AUTHORED_NETWORK_ONLY",Runtime="CALCULATED_H5056_H5058_PERIODS_REQUIRED",NoEnergyVector=true});
@@ -223,7 +223,7 @@ foreach(var data in ownerData.Values)
     var dry=ResidentialFanBinding.Apply(data with{Humidifier=H5057HumidifierDefinition.None},branch.Ventilation,row with{Humidifier=H5057HumidifierDefinition.None,UseCatalogSiteClimateConversion=false,UseLoadResolvedKvsCharacteristics=false});
     Check(!dry.UseCatalogSiteClimateConversion&&!dry.UseLoadResolvedKvsCharacteristics&&!dry.SourceInputsClosed,"dry OFFICE cannot select installed-steam conversion: "+data.PhysicalAhuOwnerId);
 }
-Save("M01-R2-final-cross-package-inputs",new{Rlt=finalRlt,Cooling=frozenCooling,HeatingNetwork=heatNetwork,Status="TYPED_SOURCE_SELECTION_ONLY",NormativeCalculation="NOT_ADMITTED"});
+Save("M01-R2-final-cross-package-inputs",new{Rlt=finalRlt,Cooling=frozenCooling,CoolingPump=coldPump,HeatingNetwork=heatNetwork,Status="TYPED_SOURCE_SELECTION_ONLY",CoolingBinding="WP03 BindAuthoredCommonPump once before calculated request fingerprint",NormativeCalculation="NOT_ADMITTED"});
 Hold(()=>Roster.ValidateAuthoringResolved(systems with{Cooling=[]},ids),"missing chiller rejected");
 // The separate graph-only entry invokes the real EPB Model gate; Create itself must remain strict.
 // Native GH document Write/Read is compiled out of the managed API-stub build.

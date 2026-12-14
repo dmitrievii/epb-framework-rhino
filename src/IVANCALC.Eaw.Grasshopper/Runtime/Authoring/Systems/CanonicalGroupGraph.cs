@@ -52,9 +52,12 @@ public static class CanonicalGroupGraph
             var served=air.Where(x=>x.ActiveSections?.Cooling.GeneratorId==p.GeneratorId).ToArray();
             Need(served.Length>0&&served.All(x=>x.ActiveSections!.Cooling.Hydraulics is null),"common water pump cannot compete with branch-local pumps");
             var d=systems.Cooling.Single(x=>x.Data!.Generator.Machine.Id==p.GeneratorId).Data!.CoreDefinition;
-            Need(d.CoolingTopology==IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingTopology.RltOnly&&d.RltPumpCircuit is null&&d.StaticPumpCircuit is null&&
-                d.IndependentPumps is {Count:1}&&d.IndependentPumps[0].Id==p.PumpId&&d.IndependentPumps[0].ZoneId is null,
-                "one exact physical common normative RLT pump; no competing aggregate or zone circuit");
+            Need(d.CoolingTopology==IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingTopology.RltOnly&&
+                d.RltPumpCircuit is not null&&d.StaticPumpCircuit is null&&d.IndependentPumps is null&&
+                d.RltCoolingPumpEnergyRatio==0&&d.StaticCoolingPumpEnergyRatio==0,
+                "one authored RLT component circuit required; no competing independent or ratio-based pump");
+            // WP03 binds the existing circuit to the unique persisted physical PumpId
+            // in the calculated request, not in this frozen authoring definition.
         }
     }
     static EawEnergyPort Port(string id,bool output,S service,M medium)=>new(id+(output?".OUT":".IN"),id,output?EawEnergyPortDirection.Output:EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,output?EawEnergyPortRole.UsefulService:EawEnergyPortRole.SourceEnergy,service,medium,"THERMAL",SourceId:Source);
