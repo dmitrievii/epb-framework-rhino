@@ -154,12 +154,20 @@ var src=new EpbSourceReference("M01-F01","1",EvidenceStatus:EpbSourceEvidenceSta
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);
 var modelDa=new GH_TestDataAccess().WithInput(0,climateDa.Data[0]!).WithInput(1,building).WithInput(2,BuildConstruction(building,src)).WithInput(3,plan);
-new EpbModelComponent().TestSolve(modelDa);
+// Verify the typed ordinary Zone Manager numerical adapter before crossing the
+// Master-owned execution boundary. A valid graph is not numerical admission.
+Check(plan.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph is not null &&
+    EawFingerprint.Of(plan.CanonicalH505xNumericalAdapter.GroupedCanonicalGraph)==EawFingerprint.Of(graph.CanonicalModel),
+    "ordinary Zone Manager numerical adapter transports exact grouped graph");
+const string frozenGate="HF7HF4HF1-ROSTER-HOLD: active Multi-AHU roster is not yet admitted to ordinary or research Calculate; shared accepted-hour plant settlement must be connected";
+string? gate=null;
+try{new EpbModelComponent().TestSolve(modelDa);}
+catch(InvalidOperationException ex) when(ex.Message==frozenGate){gate=ex.Message;}
 var model=(modelDa.Data.GetValueOrDefault(0) as EawModelGoo)?.Value;
-Save("M01-epb-boundary",new{Summary=modelDa.Data.GetValueOrDefault(1),Diagnostics=(modelDa.Data.GetValueOrDefault(2) as EawDiagnosticsGoo)?.Value.Entries,Resolved=model?.ResolvedEpbModel?.IsResolved,Graph=model?.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph});
-Check(model?.ResolvedEpbModel?.IsResolved==true&&EawFingerprint.Of(model.CanonicalH505xNumericalAdapter!.GroupedCanonicalGraph)==EawFingerprint.Of(graph.CanonicalModel),"ordinary EPB Model transports exact graph");
-Save("M01-model-result",new{checks,Status="MANAGED_GRAPH_ONLY",HeatingGeneratorId=hId,CoolingGeneratorId=cId,NormativeCalendar="OPEN",NormativeCalculation="NOT_ADMITTED",NativeRhino="NOT_RUN"});
-Console.WriteLine($"M01 MODEL PASS {checks}/{checks}; no statutory or native qualification");
+Save("M01-epb-boundary",new{Status=gate is null?"RETURNED":"BLOCKED_BY_MASTER_EXECUTION_GATE",Gate=gate,Summary=modelDa.Data.GetValueOrDefault(1),Diagnostics=(modelDa.Data.GetValueOrDefault(2) as EawDiagnosticsGoo)?.Value.Entries,Resolved=model?.ResolvedEpbModel?.IsResolved,Graph=model?.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph});
+Check(gate==frozenGate&&model is null,"ordinary EPB Model rejects source-open M01 at exact frozen execution boundary");
+Save("M01-model-result",new{checks,Status="MANAGED_GRAPH_ONLY",HeatingGeneratorId=hId,CoolingGeneratorId=cId,NormativeCalendar="OPEN",EpbModelHandoff="BLOCKED_BY_MASTER_EXECUTION_GATE",NormativeCalculation="NOT_ADMITTED",NativeRhino="NOT_RUN"});
+Console.WriteLine($"M01 MANAGED GRAPH PASS {checks}/{checks}; EPB Model handoff BLOCKED; no statutory or native qualification");
 
 static EawConstructionAssignment BuildConstruction(BuildingModelSnapshot model,EpbSourceReference source)
 {
