@@ -24,6 +24,10 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
     // as the existing physical heating selection. Explicit comparator overrides
     // remain non-certifying; an independently authored allowable plant wins.
     internal H5050AllowableHwbDiagnostic.DesignBenchmark? ResolveAllowableBenchmark(EawCalculationRequest request)
+        =>ResolveBenchmark(request,NwgAllowableHeatingBenchmark,AllowablePlant);
+
+    private static H5050AllowableHwbDiagnostic.DesignBenchmark? ResolveBenchmark(EawCalculationRequest request,
+        H5050AllowableHwbDiagnostic.DesignBenchmark? NwgAllowableHeatingBenchmark,H5050ComparativePlantDefinition? AllowablePlant)
     {
         if(NwgAllowableHeatingBenchmark is not null) return NwgAllowableHeatingBenchmark;
         if(AllowablePlant is not null || request.HeatingDhwDefinitions.Count!=1 ||
@@ -114,13 +118,30 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
 
     internal EawCalculationRequest Bind(EawCalculationRequest request)
     {
+        if(request.RltDefinitions.Count!=0||request.CoolingDefinitions.Count!=0)
+            throw new InvalidOperationException("Competing installed and project air service definitions.");
+        return BindServices(request,SourceId,RltDefinitions,CoolingDefinitions,ReferencePlant,AllowablePlant,NwgAllowableHeatingBenchmark);
+    }
+
+    internal static EawCalculationRequest BindAuthored(EawCalculationRequest request,string source,
+        out H5050AllowableHwbDiagnostic.DesignBenchmark? benchmark)
+    {
+        if(!CanAutoBind(request))throw new InvalidOperationException("Physical air-service ownership unresolved.");
+        benchmark=ResolveBenchmark(request,null,null);
+        return BindServices(request,source,request.RltDefinitions,request.CoolingDefinitions,null,null,null);
+    }
+
+    private static EawCalculationRequest BindServices(EawCalculationRequest request,string SourceId,
+        IReadOnlyList<H5057RltDefinition> RltDefinitions,IReadOnlyList<H5058CoolingDefinition> CoolingDefinitions,
+        H5050ComparativePlantDefinition? ReferencePlant,H5050ComparativePlantDefinition? AllowablePlant,
+        H5050AllowableHwbDiagnostic.DesignBenchmark? NwgAllowableHeatingBenchmark)
+    {
         if(HasSharedPhysicalAuthority(request) || string.IsNullOrWhiteSpace(SourceId) || RltDefinitions is null || CoolingDefinitions is null ||
             RltDefinitions.Count+CoolingDefinitions.Count==0 ||
             request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding ||
             request.Project.UseZones.Count!=1 || request.Project.VentilationDefinitions.Count!=1 ||
             request.HeatingDhwDefinitions.Count!=1 || request.LightingDefinitions.Count!=1 ||
             request.InstalledPhysicalSelection is not null || request.InstalledCatalogInputs is not null ||
-            request.RltDefinitions.Count!=0 || request.CoolingDefinitions.Count!=0 ||
             request.EnableApEquivalentRltCoolingComparison || request.EnableApEquivalentH5050Settlement ||
             request.ComparativeReferencePlant is not null || request.ComparativeAllowablePlant is not null ||
             request.Project.ExternalBalanceTransfers.ZoneTransfers.Count!=0 ||

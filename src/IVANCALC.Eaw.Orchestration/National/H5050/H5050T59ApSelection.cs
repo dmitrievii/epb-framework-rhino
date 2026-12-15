@@ -132,11 +132,18 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         if(Math.Abs(e.GrossFloorAreaSquareMetres-request.Project.UseZones.Single().ConditionedGrossFloorAreaSquareMetres)>1e-8)
             throw new InvalidOperationException("REF12H2: declared equipment area differs from the physical project.");
         var candidates=RequireDeclaration();
-        // Preserve the frozen pre-balance convention. These requests provide only building and
-        // heating-period data. The canonical orchestrator must not run the seed gas generator.
+        // Keep the installed generator in the building model. The recovered
+        // comparison convention depends only on the instantaneous DHW network.
+        var heating=request.HeatingDhwDefinitions.Single();
+        var network=H5056DhwLossCatalog.InstantaneousResidentialNetwork();
+        if(ActualPhysicalGeneration is {} actual)
+            heating=heating with {DhwTopology=new H5056DhwPhysicalTopology(network,
+                H5056DhwGeneratorConnection.IndependentDirectElectric,actual.DhwOwnerId,network.Source).Validate()};
+        else
+            // A historical witness without a declared owner cannot create an equipment ID.
+            heating=new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhGasCombination70_55,"REF12H2 thermal scaffold only");
         var requests=H5050MonthlyStateSchedule.Climates().Select(basis=>request with {
-            InstalledT59ApSelection=null,ClimateBasis=basis,
-            HeatingDhwDefinitions=new[]{new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhGasCombination70_55,"REF12H2 thermal scaffold only")}}).ToArray();
+            InstalledT59ApSelection=null,ClimateBasis=basis,HeatingDhwDefinitions=new[]{heating}}).ToArray();
         return new ThermalInputs(this,request,Array.AsReadOnly(candidates),Array.AsReadOnly(requests));
     }
 

@@ -1,5 +1,4 @@
 using IVANCALC.Eaw.Core.Model;
-using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
@@ -119,11 +118,9 @@ public sealed partial class At2025EawCalculationOrchestrator
         if(activateInstalledPlant&&H5050InstalledAirServiceSelection.CanAutoBind(request))
         {
             var autoPhysical=request with {Policies=request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}};
-            var selected=H5050InstalledAirServiceSelection.FromAuthoredRequest(autoPhysical,"Automatic declared physical air services");
-            var owner=selected.InstalledAirServiceSelection!;
-            var bound=owner.Bind(selected);
-            var benchmark=owner.ResolveAllowableBenchmark(selected);
-            return new(p=>PlanBoundAirServices(bound,owner.SourceId,benchmark,autoPhysical,cancellationToken,progress,p));
+            const string source="Automatic declared physical air services";
+            var bound=H5050InstalledAirServiceSelection.BindAuthored(autoPhysical,source,out var benchmark);
+            return new(p=>PlanBoundAirServices(bound,source,benchmark,autoPhysical,cancellationToken,progress,p));
         }
         return null;
     }
@@ -143,7 +140,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         var thermalBasis=states.SingleOrDefault(basis=>basis.Request.ClimateBasis==request.ClimateBasis&&basis.Exception is null&&basis.Geometry is not null);
         if(H5050T59MonthlyCarrierSettlement.CompletePhysicalStates(receipt) is {} t59Physical && thermalBasis is {} thermal)
         {
-            // The gas scaffold provides geometry/climate only; no gas plant ledger or AP witness is copied.
+            // Only independent geometry and climate cross the thermal boundary.
             var settled=new EawOrchestrationResult {Request=request,EffectiveProject=request.Project,Geometry=thermal.Geometry,Climate=thermal.Climate,
                 Stage="Declared T59 monthly physical carrier settlement",InstalledT59ApCompatibility=receipt};
             settled.InitializeModuleStatuses();
@@ -152,7 +149,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             output.Complete(new(settled,new(t59Physical,H5050T59MonthlyCarrierSettlement.ProductionProfileId,new[]{new Diagnostic("T59_PHYSICAL_MONTHLY_SOURCE_OPEN",DiagnosticSeverity.Warning,"All six declared monthly physical ledgers cover demand and conserve energy; thermal convention, reference equipment and carrier factors remain non-statutory.")})));yield break;
         }
         // The T59 operator already evaluated its independent building basis. Do not
-        // fall back to the unsupported legacy fuel-cell preset or publish gas-scaffold energy.
+        // fall back to the unsupported legacy fuel-cell preset or publish thermal preparation as energy.
         var held=new EawOrchestrationResult {Request=request,EffectiveProject=request.Project,
             Geometry=thermalBasis?.Geometry,Climate=thermalBasis?.Climate,
             Stage="T59 monthly carrier settlement held",InstalledT59ApCompatibility=receipt};

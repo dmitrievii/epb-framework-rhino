@@ -1641,8 +1641,7 @@ public static class EnergyAssessmentWorker
                     // Preserve explicit comparison scope and typed physical ownership.
                     // A legacy catalogue-only model remains readable; ordinary authored equipment
                     // is routed through its frozen typed source, not a validation identifier.
-                    routedRequest=model.InstalledPhysicalSelection is {} selection &&
-                        !catalog.LegacyHebOnly && !catalog.IncludeComparativeEnergy && !catalog.IncludeReferenceVentilation && !catalog.IncludeAllClimateStates && !catalog.IncludeActualOnlyServices
+                    routedRequest=model.InstalledPhysicalSelection is {} selection
                         ? request with {InstalledPhysicalSelection=selection}
                         : request with {InstalledCatalogInputs=catalog};
                 }
