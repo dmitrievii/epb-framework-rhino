@@ -218,12 +218,12 @@ public static class H5056MultiCircuitNetwork
         IReadOnlyList<double>? bufferDays=null;double? bufferSupply=null;
         if(p.Buffer is {} shared)
         {
-            var control=p.Heating.Single(c=>c.Id==shared.ControlCircuitId);
-            bufferDays=periods[scope.HeatingZones[control.Id][0]].MonthlyHeatingDays!;
+            var bufferControl=p.Heating.Single(c=>c.Id==shared.ControlCircuitId);
+            bufferDays=periods[scope.HeatingZones[bufferControl.Id][0]].MonthlyHeatingDays!;
             Need(p.Heating.All(c=>Enumerable.Range(0,12).All(m=>periods[scope.HeatingZones[c.Id][0]].MonthlyHeatingDays![m]<=bufferDays[m]+1e-8)),
                 "shared buffer control calendar must cover connected branches");
-            bufferSupply=control.Distribution.DesignFlowTemperatureCelsius;
-            var mean=K.Eq2MeanHeatingCircuitTemperature(bufferSupply.Value,control.Distribution.DesignReturnTemperatureCelsius);
+            bufferSupply=bufferControl.Distribution.DesignFlowTemperatureCelsius;
+            var mean=K.Eq2MeanHeatingCircuitTemperature(bufferSupply.Value,bufferControl.Distribution.DesignReturnTemperatureCelsius);
             var loss=H5056HeatingStorageCalculator.Calculate(shared.Buffer.Storage,0,Enumerable.Repeat(mean,12).ToArray(),
                 bufferDays.ToArray(),outdoor,p.Room);
             bufferGross=loss.TotalMonthlyLosses;bufferConditioned=loss.ConditionedMonthlyLosses;

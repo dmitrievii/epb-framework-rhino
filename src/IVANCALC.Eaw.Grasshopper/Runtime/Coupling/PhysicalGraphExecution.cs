@@ -132,7 +132,7 @@ public static class PhysicalGraphExecution
                         "Generator"=>asset.Id==heatPumpGroup.GeneratorId?prefix+"/classification":prefix+"/services",
                         "DistributionCircuit"=>additional>=0?prefix+"/additionalHeatingCircuits/"+additional:
                             asset.Services==EawTechnicalService.SpaceHeating?prefix+"/physical/heatingNetwork":prefix+"/physical/dhwNetwork",
-                        "Storage"=>asset.Id==heatPumpGroup.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork",
+                        "Storage"=>asset.Id==heatPumpGroup.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork/storageVolumeLitres",
                         _=>prefix+"/graph"};
                     var technology=asset.Kind=="Generator"?heatPumpGroup.Graph.GeneratorUnits.Single(x=>x.Id==asset.Id).TechnologyId:asset.Kind;
                     nodes.Add(new(asset.Id,asset.Kind,technology,path,"Declared canonical graph ID"));
