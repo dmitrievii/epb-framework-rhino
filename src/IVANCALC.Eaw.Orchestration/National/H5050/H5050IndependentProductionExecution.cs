@@ -24,16 +24,18 @@ public sealed record H5050IndependentProductionExecution(
         var reference=new List<EawOrchestrationResult>();
         var holds=new Dictionary<H5050ScenarioKind,string>();
         var energies=actual.Select(r=>r.IndependentMonthlyPlantSettlement!.Actual).ToDictionary(e=>e.Scenario);
-        foreach(var climate in new[]{ClimateBasis.Reference,ClimateBasis.Site})
+        var referenceBatch=new H5050MonthlyStateSchedule.Batch();
+        foreach(var climate in H5050MonthlyStateSchedule.Climates())
         {
-            token.ThrowIfCancellationRequested();
-            var kind=climate==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate;
+            var kind=H5050MonthlyStateSchedule.InstalledIdentity(climate,true);
+            referenceBatch.Claim(kind,token);
             try
             {
                 var run=new At2025EawCalculationOrchestrator().Calculate(basis with{ClimateBasis=climate,ComparisonReferenceVentilation=true},token,progress);
                 var energy=run.IndependentMonthlyPlantSettlement?.Actual;
                 if(run.Exception is not null||energy is null||energy.Scenario!=kind||energy.IsComplete)
                     throw new InvalidOperationException(run.Exception?.Message??"Incomplete independent reference-ventilation settlement.");
+                H5050MonthlyStateSchedule.Batch.Verify(kind,energy.Scenario,token);
                 energies.Add(kind,energy);reference.Add(run);
             }
             catch(InvalidOperationException ex){holds.Add(kind,ex.Message);}

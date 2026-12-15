@@ -37,7 +37,7 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public P.Outlet? DhwOutlet {get;init;}
     }
-    internal sealed record Prepared(H5056SharedMonthlyPlan Plan,P.Result PreBalance,B.Operation Operation);
+    internal sealed record Prepared(H5056SharedMonthlyPlan Plan,P.Result PreBalance,B.Operation Operation,B.Topology Topology);
     private static void Require(bool ok,string detail){if(!ok)throw new InvalidOperationException("REF9L-HOLD: "+detail);}
     private static bool N(double x)=>double.IsFinite(x)&&x>=0;
     private static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-12*Math.Max(Math.Abs(a),Math.Abs(b));
@@ -61,10 +61,8 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
         if(!plan.CalculateBothActualClimates)throw new InvalidOperationException("REF9M-HOLD: paired climate operation not selected");
         var batch=new H5050MonthlyStateSchedule.Batch();
         var states=new List<EawOrchestrationResult>();
-        foreach(var climate in H5050MonthlyStateSchedule.Climates())
-        foreach(var referenceVentilation in plan.IncludeReferenceVentilation?new[]{false,true}:new[]{false})
+        foreach(var (climate,referenceVentilation,kind) in H5050MonthlyStateSchedule.InstalledStates(plan.IncludeReferenceVentilation))
         {
-            var kind=H5050MonthlyStateSchedule.Identity(referenceVentilation?EawReferenceCompatibleState.ReferenceVentilation:EawReferenceCompatibleState.Actual,climate);
             batch.Claim(kind,token);
             var run=new At2025EawCalculationOrchestrator().Calculate(basis with{ClimateBasis=climate,ComparisonReferenceVentilation=referenceVentilation},token,progress);
             if(run.Exception is not null||run.SharedMonthlyHeb is null||run.SharedMonthlyComparison is null)
@@ -107,7 +105,58 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
         var days=Array.AsReadOnly(first.MonthlyUsageDays.ToArray());
         var pre=P.Calculate(plan.Owner,plan.BuildingId,plan.Physical,zoneInputs,days,first.DailyDhwHeatDemandWhPerSquareMetre,first.DailyHeatingHours,first.HeatingSetpointCelsius,climate.MonthlyOutdoorTemperatureCelsius.ToArray(),plan.Emissions.Where(e=>e.DhwOutlet is not null).ToDictionary(e=>e.Id,e=>e.DhwOutlet!));
         var operation=new B.Operation(days,first.DailyHeatingHours,first.DailyHeatingHours,first.DailyDhwHeatDemandWhPerSquareMetre,first.HeatingSetpointCelsius,pre.Common.StorageMeanTemperatureCelsius,Array.AsReadOnly(pre.Common.MeanPipeTemperatureCelsius.ToArray()),plan.HeatingPumpHours,fuelFactor,plan.Source+"; usage profile + common DHW operator"){HeatingPumpRating=plan.HeatingPumpRating};
-        return new(plan,pre,operation);
+        return new(plan,pre,operation,topology);
+    }
+
+    // The physical settlement owner is a set of generator/plant groups, not a
+    // separate algorithm for a single shared plant versus independent plants.
+    // These are already source-resolved physical owners; no preset or case ID
+    // participates in partitioning the building's calculated thermal period.
+    internal static IReadOnlyList<Prepared> PreparePlantSet(EawCalculationRequest request,IUsageProfileService profiles,ClimateResult climate)
+    {
+        Require((request.SharedMonthlyPlan is null)!=(request.IndependentMonthlyPlantGroups is null),"exactly one physical plant-set source required");
+        var plants=request.IndependentMonthlyPlantGroups is not null
+            ?H5056IndependentMonthlyPlantGroups.Prepare(request,profiles,climate)
+            :Array.AsReadOnly(new[]{Prepare(request,profiles,climate)});
+        ValidatePlantRoster(request.Project.UseZones.Select(z=>z.Id.Value),plants.Select(Describe));
+        return plants;
+    }
+
+    private static (string GeneratorId,string PlantId,IReadOnlyList<string> Zones) Describe(Prepared p)
+        =>(p.Topology.Generator.Id,p.Topology.Plant.Id,p.PreBalance.Transfer.Zones.Select(z=>z.ZoneId.Value).ToArray());
+
+    internal static void ValidatePlantRoster(IEnumerable<string> zoneRoster,
+        IEnumerable<(string GeneratorId,string PlantId,IReadOnlyList<string> Zones)> groups)
+    {
+        var zones=zoneRoster.ToArray();var rows=groups.ToArray();
+        var assigned=rows.SelectMany(g=>g.Zones).ToArray();
+        Require(rows.Length>0&&zones.Length>0&&zones.All(z=>!string.IsNullOrWhiteSpace(z))&&
+            zones.Distinct(StringComparer.Ordinal).Count()==zones.Length,"unique full-building physical zone roster required");
+        Require(rows.All(g=>!string.IsNullOrWhiteSpace(g.GeneratorId)&&!string.IsNullOrWhiteSpace(g.PlantId)&&g.Zones.Count>0)&&
+            rows.Select(g=>g.GeneratorId).Distinct(StringComparer.Ordinal).Count()==rows.Length&&
+            rows.Select(g=>g.PlantId).Distinct(StringComparer.Ordinal).Count()==rows.Length,"each physical generator and plant must settle exactly once");
+        Require(assigned.Length==zones.Length&&assigned.Distinct(StringComparer.Ordinal).Count()==assigned.Length&&
+            assigned.ToHashSet(StringComparer.Ordinal).SetEquals(zones),"missing, duplicate or foreign zone in physical plant set");
+    }
+
+    internal static IReadOnlyList<B.Result> CompletePlantSet(IReadOnlyList<Prepared> plants,H5056HeatingPeriodResult period)
+    {
+        Require(period.ExecutableHeatingPeriodClosed,"complete full-building heating period required");
+        ValidatePlantRoster(period.Zones.Select(z=>z.ZoneId.Value),plants.Select(Describe));
+        var results=new List<B.Result>(plants.Count);
+        foreach(var p in plants)
+        {
+            var zones=p.Plan.Emissions.Select(z=>z.Id).ToHashSet();
+            // The one-group case consumes the original period, not a thermal
+            // subproject. Multi-group execution partitions only the period rows.
+            var groupPeriod=plants.Count==1?period:period with
+                {Zones=Array.AsReadOnly(period.Zones.Where(z=>zones.Contains(z.ZoneId)).ToArray())};
+            var result=Complete(p,groupPeriod);
+            Require(result.Boundary.GeneratorId==p.Topology.Generator.Id&&result.Boundary.PlantId==p.Topology.Plant.Id,
+                "physical owner identity changed during monthly settlement");
+            results.Add(result);
+        }
+        return results.AsReadOnly();
     }
 
     internal static B.Result Complete(Prepared p,H5056HeatingPeriodResult period)

@@ -90,22 +90,15 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     {
         var period=run.H5056HeatingPeriods!;
         Require(period.ExecutableHeatingPeriodClosed,"full-building heating period required");
-        var results=groups.Select(g=>{
-            var roster=g.Plan.Emissions.Select(e=>e.Id).ToHashSet();
-            var p=period with{Zones=Array.AsReadOnly(period.Zones.Where(z=>roster.Contains(z.ZoneId)).ToArray())};
-            var balance=H5056SharedMonthlyPlan.Complete(g,p);
-            return new GroupResult(balance.Boundary.PlantId,g.Plan.FuelCarrier!.Value,balance);
-        }).ToArray();
+        var balances=H5056SharedMonthlyPlan.CompletePlantSet(groups,period);
+        var results=balances.Select((balance,i)=>new GroupResult(balance.Boundary.PlantId,groups[i].Plan.FuelCarrier!.Value,balance)).ToArray();
         var household=new H5050HouseholdElectricityCalculator().Calculate(run.EffectiveProject,profiles);
         var flows=new List<H5050MonthlyEnergyFlow>();
         foreach(var g in results)
         {
             var h=g.Balance;
-            var carrier=g.Carrier==H5056EnergyCarrier.NaturalGas?H5050EnergyCarrier.GaseousFossil:H5050EnergyCarrier.SolidBiogenic;
             for(int m=0;m<12;m++)Require(new[]{h.HeatingFuel[m],h.DhwFuel[m],h.Auxiliary[m],h.Heb[m]}.All(x=>double.IsFinite(x)&&x>=0)&&Near(h.Heb[m],h.HeatingFuel[m]+h.DhwFuel[m]+h.Auxiliary[m]),"group HEB/carrier closure");
-            flows.Add(new(H5050EnergyUse.SpaceHeating,carrier,h.HeatingFuel,h.Boundary.GeneratorId+"/space heating"));
-            flows.Add(new(H5050EnergyUse.DomesticHotWater,carrier,h.DhwFuel,h.Boundary.GeneratorId+"/DHW"));
-            flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.Auxiliary,g.PlantId+"/shared auxiliary"));
+            flows.AddRange(H5050PhysicalBoilerComparisonEnergy.PlantCarrierFlows(h,g.Carrier,g.PlantId));
         }
         flows.Add(new(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,groups[0].Plan.BuildingId+"/HHSB"));
         var heb=V(m=>results.Sum(g=>g.Balance.Heb[m]));

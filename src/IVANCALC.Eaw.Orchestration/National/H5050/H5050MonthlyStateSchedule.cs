@@ -28,6 +28,16 @@ internal static class H5050MonthlyStateSchedule
     internal static IReadOnlyList<ClimateBasis> Climates(ClimateBasis first=ClimateBasis.Reference) =>
         Array.AsReadOnly(new[]{first,Other(first)});
 
+    // Only installed Actual and reference-ventilation states are scheduled here.
+    // Allowable plants must be independently materialized and sized first.
+    internal static H5050ScenarioKind InstalledIdentity(ClimateBasis climate,bool referenceVentilation)
+        =>Identity(referenceVentilation?EawReferenceCompatibleState.ReferenceVentilation:EawReferenceCompatibleState.Actual,climate);
+
+    internal static IReadOnlyList<(ClimateBasis Climate,bool ReferenceVentilation,H5050ScenarioKind Scenario)> InstalledStates(bool includeReference)
+        =>Array.AsReadOnly((from climate in Climates()
+            from reference in includeReference?new[]{false,true}:new[]{false}
+            select (climate,reference,InstalledIdentity(climate,reference))).ToArray());
+
     /// <summary>One calculation transaction owns each independent state. An
     /// attempted state cannot be retried through a different settlement path.
     /// A hold remains a hold; no substitute or zero ledger is manufactured.</summary>

@@ -53,6 +53,24 @@ internal static class H5050PhysicalBoilerComparisonEnergy
             run.Request.HeatingDhwDefinitions.Single().PhysicalHeatPumpServices?.SecondaryBoiler is not null);
     }
 
+    // Shared and independent plant sets both post the same three service
+    // contributions per resolved physical generator. Caller supplies the
+    // existing auxiliary owner label; household electricity remains building-owned.
+    internal static IReadOnlyList<H5050MonthlyEnergyFlow> PlantCarrierFlows(
+        H5056SharedMonthlyBuildingBalance.Result balance,H5056EnergyCarrier fuel,string auxiliaryOwner)
+    {
+        var carrier=fuel switch
+        {
+            H5056EnergyCarrier.NaturalGas=>H5050EnergyCarrier.GaseousFossil,
+            H5056EnergyCarrier.Biomass=>H5050EnergyCarrier.SolidBiogenic,
+            _=>throw new InvalidOperationException("Unsupported comparative plant fuel carrier.")
+        };
+        return Array.AsReadOnly(new H5050MonthlyEnergyFlow[]{
+            new(H5050EnergyUse.SpaceHeating,carrier,balance.HeatingFuel,balance.Boundary.GeneratorId+"/space heating"),
+            new(H5050EnergyUse.DomesticHotWater,carrier,balance.DhwFuel,balance.Boundary.GeneratorId+"/DHW"),
+            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,balance.Auxiliary,auxiliaryOwner+"/shared auxiliary")});
+    }
+
     /// <summary>REF9M: post the existing closed building service ledger to the same
     /// comparative H5050 carrier kernel. The source must declare natural gas; no preset fallback.</summary>
     internal static H5050ScenarioResult CalculateShared(EawOrchestrationResult run,IUsageProfileService profiles)
@@ -63,11 +81,8 @@ internal static class H5050PhysicalBoilerComparisonEnergy
             throw new InvalidOperationException("REF9P-HOLD: shared gas/pellet ledger source required");
         var carrier=plan.FuelCarrier==H5056EnergyCarrier.Biomass?H5050EnergyCarrier.SolidBiogenic:H5050EnergyCarrier.GaseousFossil;
         var household=new H5050HouseholdElectricityCalculator().Calculate(run.EffectiveProject,profiles);
-        var ledger=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{
-            new(H5050EnergyUse.SpaceHeating,carrier,h.HeatingFuel,h.Boundary.GeneratorId+"/space heating"),
-            new(H5050EnergyUse.DomesticHotWater,carrier,h.DhwFuel,h.Boundary.GeneratorId+"/DHW"),
-            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.Auxiliary,plan.BuildingId+"/shared auxiliary"),
-            new(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,plan.BuildingId+"/HHSB")}).Freeze();
+        var ledger=new H5050MonthlyServiceSettlement(PlantCarrierFlows(h,plan.FuelCarrier.Value,plan.BuildingId).Append(
+            new H5050MonthlyEnergyFlow(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,plan.BuildingId+"/HHSB")).ToArray()).Freeze();
         var scenario=run.Request.ComparisonReferenceVentilation
             ?(run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
             :(run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);

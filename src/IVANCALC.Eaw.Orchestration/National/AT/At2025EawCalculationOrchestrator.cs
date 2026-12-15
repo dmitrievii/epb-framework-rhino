@@ -249,15 +249,16 @@ public sealed partial class At2025EawCalculationOrchestrator
             request=request with{OrdinaryDistrictEvidence=districtEvidence.Freeze()};
             H5050OrdinaryDistrictProduction.Validate(request);
             var runs=new List<EawOrchestrationResult>();
-            foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
-            foreach(var reference in new[]{false,true})
+            var districtBatch=new H5050MonthlyStateSchedule.Batch();
+            foreach(var (basis,reference,kind) in H5050MonthlyStateSchedule.InstalledStates(true))
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                districtBatch.Claim(kind,cancellationToken);
                 var work=new MonthlyKernelWork(request with{ClimateBasis=basis,ComparisonReferenceVentilation=reference},MonthlyKernelScope.NativeFull,progress);
                 yield return work;
                 var run=work.Read();
                 if(run.Exception is not null || run.OrdinaryDistrictStates is not {Count:1})
                 { output.Complete(run);yield break; }
+                H5050MonthlyStateSchedule.Batch.Verify(kind,run.OrdinaryDistrictStates.Single().Energy.Scenario,cancellationToken);
                 runs.Add(run);
             }
             var selected=runs.Single(r=>r.Request.ClimateBasis==request.ClimateBasis&&!r.Request.ComparisonReferenceVentilation);
@@ -752,14 +753,15 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.Climate=new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(request.ClimateBasis,
                     request.ClimateBasis==ClimateBasis.Site?request.Project.Location.CadastralCommunityNumber:null,
                     request.ClimateBasis==ClimateBasis.Site?request.Project.Location.ElevationMetres:null,sharedSurfaces));
+                var plants=H5056SharedMonthlyPlan.PreparePlantSet(request,profiles,outcome.Climate);
                 if(request.IndependentMonthlyPlantGroups is not null)
                 {
-                    independentGroups=H5056IndependentMonthlyPlantGroups.Prepare(request,profiles,outcome.Climate);
-                    outcome.H5056DhwPreBalance=new H5056DhwPreBalanceResult(independentGroups.SelectMany(g=>g.PreBalance.Transfer.Zones).ToArray(),independentGroups.SelectMany(g=>g.PreBalance.Transfer.Diagnostics).ToArray());
+                    independentGroups=plants;
+                    outcome.H5056DhwPreBalance=new H5056DhwPreBalanceResult(plants.SelectMany(g=>g.PreBalance.Transfer.Zones).ToArray(),plants.SelectMany(g=>g.PreBalance.Transfer.Diagnostics).ToArray());
                 }
                 else
                 {
-                    sharedMonthly=H5056SharedMonthlyPlan.Prepare(request,profiles,outcome.Climate);
+                    sharedMonthly=plants.Single();
                     outcome.H5056DhwPreBalance=sharedMonthly.PreBalance.Transfer;
                 }
                 var byZone=transfers.ExternalBalanceTransfers.ZoneTransfers.ToDictionary(x=>x.ZoneId,x=>x);
@@ -817,7 +819,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                     .Concat(request.PhotovoltaicDefinitions.SelectMany(x => x.Surfaces)
                         .Select(x => new SurfaceOrientation(x.SurfaceId, x.AzimuthDegrees, x.TiltDegrees))),
                 request.HeatingDhwDefinitions);
-            if (sharedMonthly is not null || ordinaryDistrict is not null || request.CommonMonthlyHeatingSource is not null) { /* Exact climate already resolved for DHW. */ }
+            if (sharedMonthly is not null || independentGroups is not null || ordinaryDistrict is not null || request.CommonMonthlyHeatingSource is not null) { /* Exact climate already resolved for DHW. */ }
             else if (request.ClimateOverride is not null)
             {
                 outcome.Climate = request.ClimateOverride;
@@ -985,7 +987,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 EnterStage("H 5056 shared monthly building settlement");
                 if(hasErrors || outcome.H5056HeatingPeriods is null)
                     throw new InvalidOperationException("REF9L-HOLD: complete thermal balance and heating period required.");
-                outcome.SharedMonthlyHeb=H5056SharedMonthlyPlan.Complete(sharedMonthly,outcome.H5056HeatingPeriods);
+                outcome.SharedMonthlyHeb=H5056SharedMonthlyPlan.CompletePlantSet(new[]{sharedMonthly},outcome.H5056HeatingPeriods).Single();
                 outcome.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,"REF9L calculated shared actual HEB; statutory and H5050 state admission not established.");
                 if(sharedMonthly.Plan.FuelCarrier is not null)
                     outcome.SharedMonthlyComparison=H5050PhysicalBoilerComparisonEnergy.CalculateShared(outcome,profiles);

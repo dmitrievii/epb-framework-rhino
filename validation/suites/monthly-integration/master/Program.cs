@@ -182,6 +182,26 @@ RejectComparative(new(){{rows[1].Scenario,comparativeMap[rows[0].Scenario]}},"co
 RejectComparative(new(){{(H5050ScenarioKind)999,comparativeMap[rows[0].Scenario]}},"common publication rejects unknown scenario");
 RejectComparative(new(){{rows[0].Scenario,comparativeMap[rows[0].Scenario] with{IsComplete=true}}},"comparative factory rejects source-closed ledger");
 // Keep execution and admission tests in the existing Master suite; no separate qualification route.
+// Common plant-set owner boundary: synthetic topology controls, not fixture-specific energy.
+var groupOne=("gen-1","plant-1",(IReadOnlyList<string>)new[]{"z1","z2"});
+var groupTwo=("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z3","z4"});
+var zoneRoster=new[]{"z1","z2","z3","z4"};
+H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,groupTwo});
+H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{("gen-all","plant-all",(IReadOnlyList<string>)zoneRoster)});
+Check(true,"same owner boundary accepts one shared or several disjoint plants");
+Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-1","plant-2",groupTwo.Item3)}),"one generator cannot settle twice");
+Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-1",groupTwo.Item3)}),"one plant cannot settle twice");
+Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z2","z4"})}),"overlapping physical zone ownership rejected");
+Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne}),"incomplete physical plant coverage rejected");
+Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z3","foreign"})}),"foreign zone rejected");
+var installedStates=H5050MonthlyStateSchedule.InstalledStates(true);
+Check(installedStates.Select(s=>s.Scenario).SequenceEqual(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.RealSiteClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),"common installed state order and identity");
+Check(H5050MonthlyStateSchedule.InstalledStates(false).Select(s=>s.Scenario).SequenceEqual(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate}),"Actual-only state roster does not invent Ref or Zul");
+var scheduleBatch=new H5050MonthlyStateSchedule.Batch();
+scheduleBatch.Claim(installedStates[0].Scenario,default);
+Hold(()=>scheduleBatch.Claim(installedStates[0].Scenario,default),"duplicate installed state execution rejected");
+Hold(()=>H5050MonthlyStateSchedule.Batch.Verify(installedStates[0].Scenario,installedStates[1].Scenario,default),"cross-state publication rejected");
+
 // Routing identity controls, synthetic inlet vectors, never production energy.
 var rk=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-a");
 var other=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-b");
