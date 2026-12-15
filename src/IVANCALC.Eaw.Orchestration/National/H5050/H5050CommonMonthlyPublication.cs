@@ -211,9 +211,13 @@ internal static class H5050CommonMonthlyPublication
                 if(hp is null)Add(kind,"HP_REFERENCE","OIB §8.3","Independent combined A/W benchmark missing.");
                 else
                 {
+                    // Eq103 belongs to the combined boiler section; equality
+                    // with that design candidate alone cannot authorize an HP.
+                    // Preserve the actual joint capacity solution and open
+                    // nominal-rating authority until an applicable policy is qualified.
                     if(!Close(hp.Energy.ExecutedRatingKw,hp.Energy.DesignRatingKw))
-                        Add(kind,"HP_RATING_AUTHORITY","H5056 Eq103 and joint intervals",
-                            FormattableString.Invariant($"Eq103 {hp.Energy.DesignRatingKw:R} kW; minimum {hp.Energy.MinimumJointRatingKw:R} kW; executed {hp.Energy.ExecutedRatingKw:R} kW. Capacity extension is engineering evidence, not normative rating authority."));
+                        Add(kind,"HP_RATING_AUTHORITY","OIB section 8.3 / H5056 section 9",
+                            FormattableString.Invariant($"Eq103 combined boiler candidate {hp.Energy.DesignRatingKw:R} kW; joint interval minimum {hp.Energy.MinimumJointRatingKw:R} kW; executed {hp.Energy.ExecutedRatingKw:R} kW. Independent reference HP nominal rating policy not qualified."));
                     Add(kind,"HP_AUXILIARY_AND_STORAGE","H5056/OIB §8.3",hp.Energy.Source,!hp.Energy.StorageAndAuxiliaryVerified);
                     var residual=hp.Zones.SelectMany(z=>z.HeatingBalance??Array.Empty<H5050SharedReferenceSettlement.ReferenceHeatingMonth>()).Sum(m=>m.HeatingCalendarExcludedHeat);
                     if(residual>1e-8)Add(kind,"HEATING_CALENDAR_RESIDUAL","H5056 Eq59–63 and Eq74",
@@ -252,8 +256,14 @@ internal static class H5050CommonMonthlyPublication
                 else Add(kind,"REFERENCE_FAN_COMPONENT","H5050 Eq58–67","Scoped reference TW recovery, actual fixed-power CAV calendar and HEB/KEB conservation verified independently of compressor sizing; whole H5050 admission remains separate.",false);
             }
             Fan(H5050ScenarioKind.RealReferenceClimate,mixed.ReferenceFan);Fan(H5050ScenarioKind.RealSiteClimate,mixed.SiteFan);
-            if(mixed.AnnualReferenceRequirement is null)Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Independent annual requirement missing.");
-            else Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_AUTHORITY","H5050/OIB","Annual Eq84 calculated separately from the monthly comparator; normative requirement boundary is not admitted.");
+            if(mixed.AnnualReferenceRequirement is not {} annual||mixed.ReferenceAllowable is not {} allowableRk)
+                Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Independent annual requirement missing.");
+            else if(!H5050AnnualOfficeRequirement.Verify(selected.Request.Project,selected.Request.CoolingDefinitions,allowableRk.Energy,annual))
+                Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Annual RK independent source arithmetic or input selection differs.");
+            else if(allowableRk.Energy.ReferenceRequirementBoundary?.NormativeLimitAvailable!=true||
+                list.Any(f=>f.BlocksSourceClosure&&(f.Scenario is null||f.Scenario==H5050ScenarioKind.AllowableReferenceClimate)))
+                Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_AUTHORITY","H5050/OIB","Annual Eq82/84 arithmetic independently verified; reference plant/state authority remains open.");
+            else Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_VERIFIED","H5050/OIB","Annual RK independent Eq82/84 input and arithmetic verified with admitted reference boundary.",false);
         }
         // Historical Part-2 qualification is neither implied by synthetic
         // M01 nor an excuse to block unrelated scope by global flags.

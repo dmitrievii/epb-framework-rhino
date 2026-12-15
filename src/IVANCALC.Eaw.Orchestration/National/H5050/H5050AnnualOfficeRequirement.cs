@@ -49,6 +49,28 @@ public static class H5050AnnualOfficeRequirement
         return new(50,factor,50*1.33*factor,Source);
     }
 
+    // Independent verification of the annual RK Eq82/84 quantity. The
+    // calculated monthly cooling energy is NOT an annual normative limit.
+    // This verifies arithmetic and input selection, not plant admission.
+    internal static bool Verify(EawProject project,IReadOnlyList<H5058CoolingDefinition> cooling,
+        H5050ScenarioResult allowableRk,Annual annual)
+    {
+        var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
+        if(!double.IsFinite(area)||area<=0||allowableRk.Scenario!=H5050ScenarioKind.AllowableReferenceClimate||
+            ResolveCoolingLimit(project,cooling) is not {} limit)return false;
+        bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&a>=0&&b>=0&&
+            Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+        var lighting=project.UseZones.Sum(z=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*
+            IVANCALC.Eaw.Normative.At2025.H5059_1.H5059LightingCatalog.BenchmarkBelEb(z.ResolveUsageProfile(profiles).Id)*
+            z.ConditionedGrossFloorAreaSquareMetres)/area;
+        var bsb=new H5050OperationalElectricityCalculator().Calculate(project,profiles).AnnualSum/area;
+        var heat=allowableRk.HeatingEnergyDemand.AnnualSum/area;
+        return Near(area,allowableRk.GrossFloorAreaSquareMetres)&&Near(annual.HeatingIncludingHeatingFan,heat)&&
+            Near(annual.AnnualCoolingLimit,limit.SpecificAnnualLimit)&&Near(annual.LightingBenchmarkComponent,lighting)&&
+            Near(annual.OperationalElectricity,bsb)&&Near(annual.AnnualAllowableEeb,heat+limit.SpecificAnnualLimit+lighting+bsb);
+    }
+
     public static Annual Calculate(double heating,Limit cooling,double lighting,double operational,string source)
     {
         ArgumentNullException.ThrowIfNull(cooling);

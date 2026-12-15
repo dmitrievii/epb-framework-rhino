@@ -495,6 +495,62 @@ public static class H5050SharedReferenceSettlement
             {RecoveryAndCalendarVerified=true,ReferenceRecovery=refPre};
     }
 
+    // Bind the independently executed building reference HP and the authored
+    // service selection to the requirement boundary. The comparative receipt
+    // does not acquire normative rating authority merely by being attached.
+    private static H5050ReferenceRequirementBoundary BindMixedRequirement(
+        EawCalculationRequest request,HeatPumpBenchmark hp,MixedHeatingSettlement heating)
+    {
+        var project=request.Project;
+        var category=project.RegulatoryContext.BuildingCategory;
+        var roster=project.UseZones.Select(z=>z.Id.Value).ToHashSet(StringComparer.Ordinal);
+        var plans=request.HeatingDhwDefinitions.Select(d=>H5050ReferenceEquipmentPlanner.Resolve(d,category)).ToArray();
+        Require(plans.Length==roster.Count&&plans.Select(p=>p.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(roster)&&
+            plans.All(p=>p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
+                p.DirectDhwExpenditure&&!p.DirectHeatingExpenditure)&&
+            hp.Zones.Count==roster.Count&&hp.Zones.Select(z=>z.Id.Value).ToHashSet(StringComparer.Ordinal).SetEquals(roster),
+            "exact independent mixed reference service plans and zone ownership");
+        var pre=hp.ReferencePreBalance??throw new InvalidOperationException("Missing independently calculated reference DHW inputs.");
+        var thermal=hp.ReferenceDemand??throw new InvalidOperationException("Missing independently calculated reference useful heat.");
+        Require(pre.IsCalculated&&pre.Zones.Count==roster.Count&&
+            pre.Zones.Select(z=>z.ZoneId.Value).ToHashSet(StringComparer.Ordinal).SetEquals(roster)&&
+            thermal.Zones.Count==roster.Count&&thermal.Zones.Select(z=>z.ZoneId.Value).ToHashSet(StringComparer.Ordinal).SetEquals(roster),
+            "reference plant receipt does not match the physical zone roster");
+        var e=hp.Energy;
+        var usefulDhw=V(m=>pre.Zones.Sum(z=>z.UsefulDhwHeatDemandKilowattHours[m]));
+        var dhw=H5050ReferenceElectricityExpenditure.Calculate(H5050ReferenceElectricService.DomesticHotWater,
+            usefulDhw.AnnualSum,e.DhwDrive.AnnualSum,e.DhwAuxiliary.AnnualSum);
+        Require(Near(dhw.AllowableElectricityKwh,hp.DhwExpenditure.AllowableElectricityKwh)&&
+            Near(dhw.UsefulDemandKwh,hp.DhwExpenditure.UsefulDemandKwh)&&
+            Enumerable.Range(0,12).All(m=>
+                Near(e.RequiredHeating[m],hp.Zones.Sum(z=>z.HeatingInlet[m]))&&
+                Near(e.RequiredHeating[m],e.HeatingDrive[m]+e.HeatingEnvironmentalHeat[m])&&
+                Near(e.RequiredDhw[m],e.DhwDrive[m]+e.DhwEnvironmentalHeat[m])&&
+                Near(e.DhwDrive[m],heating.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.DomesticHotWater&&!f.IsExport).Sum(f=>f.EnergyKilowattHours[m]))),
+            "independent reference HP / mixed selected service energy does not reconcile");
+        var plant=new H5050ReferencePlantReceipt("INDEPENDENT_MIXED_HP_COMPARATIVE",
+            "OIB section 8.3 combined A/W benchmark, one building owner; direct TW selected; sizing and statutory requirement authority remain separate.")
+        {
+            CombinedRatingKw=e.ExecutedRatingKw,StorageLitres=hp.Dhw.StorageVolumePerSystemLitres,
+            ReferenceAreaM2=hp.Dhw.TotalReferenceFloorAreaSquareMetres,UsefulHeating=thermal.HeatingDemand.ToArray(),
+            UsefulDhw=usefulDhw.ToArray(),RecoverableDhw=hp.Dhw.RecoverableLosses.ToArray(),
+            RequiredHeating=e.RequiredHeating.ToArray(),RequiredDhw=e.RequiredDhw.ToArray(),
+            ElectricityHeating=e.HeatingDrive.ToArray(),ElectricityDhw=e.DhwDrive.ToArray(),
+            EnvironmentalHeating=e.HeatingEnvironmentalHeat.ToArray(),EnvironmentalDhw=e.DhwEnvironmentalHeat.ToArray(),
+            AuxiliaryHeating=e.HeatingPump.ToArray(),AuxiliaryDhw=e.DhwAuxiliary.ToArray(),
+            Heb=V(m=>e.HeatingDrive[m]+e.DhwDrive[m]+e.HeatingPump[m]+e.DhwAuxiliary[m]).ToArray(),
+            CrossClassCells=e.Intervals,ReferenceTechnology="AirWaterHeatPump",
+            RatingAuthority="H5056 section 8.5.7.2 Eq103 boiler candidate; section 9 joint interval capacity calculation; independent HP nominal rating authority not established",
+            DhwCirculation=plans.All(p=>p.DirectElectricBenchmark!.Circulation),
+            ReferenceDirectHeatingApplies=false,ReferenceDirectDhwApplies=true,
+            ReferenceDhwService=dhw,ApplicableServiceAllowanceKwh=dhw.AllowableElectricityKwh,
+            ReferenceServiceScope="DHW-only selected allowance; combined HP benchmark not posted as a second physical heating plant",
+            ConditionalHeatingLedger=heating.Ledger
+        };
+        var boundary=H5050ReferenceRequirementBoundary.Evaluate(plans);
+        return boundary with{IndependentPlant=plant,Status="REFERENCE_MIXED_PLANT_EXECUTED_AUTHORITY_HOLD"};
+    }
+
     internal static MixedAllowableSettlement CalculateMixedAllowable(EawOrchestrationResult actual,
         MixedHeatingSettlement heating,HeatPumpBenchmark hp,IUsageProfileService profiles)
     {
@@ -558,8 +614,10 @@ public static class H5050SharedReferenceSettlement
         var heb=V(m=>heating.HeatingEnergyDemand[m]+hfan[m]);
         var note=(realReference?"Real-envelope Ref LT/LV and independent mixed RH/TW equipment; actual lighting.":"Independently evaluated Zul envelope and mixed RH/TW reference costs; benchmark lighting.")+
             " OIB section 8 inherited cooling equipment, independently recalculated with reference thermal and air inputs; unsupported raw Eq82–84 characteristic rows and unmet useful cooling retained. Eq82 annual limit separate; whole-state admission open.";
+        var boundary=realReference?null:BindMixedRequirement(request,hp,heating);
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
-            final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note));
+            final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note)
+            {ReferenceRequirementBoundary=boundary});
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
             Near(hfan[m],steam.Sum(x=>x.HeatingFan[m]))&&
             Near(energy.FinalEnergyDemand[m],heb[m]+final.MonthlyCoolingEnergyDemand[m]+lighting[m]+bsb[m])&&

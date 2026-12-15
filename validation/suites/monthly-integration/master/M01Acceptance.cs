@@ -327,6 +327,19 @@ public static class MasterM01Acceptance
             Probe(key+"annual-requirement",()=>{
             if(mixedBenchmark is null||mixedBenchmark.ReferenceAllowable is null)throw new InvalidOperationException("Missing RK allowable energy");
             var zulRk=mixedBenchmark.ReferenceAllowable;
+            foreach(var pair in new[]{(mixedBenchmark.ReferenceAllowable,mixedBenchmark.ReferenceHeatPump),(mixedBenchmark.SiteAllowable,mixedBenchmark.SiteHeatPump)})
+            {
+                var state=pair.Item1??throw new InvalidOperationException("Missing independent allowable scenario");
+                var hp=pair.Item2??throw new InvalidOperationException("Missing independent allowable HP");
+                var bound=state.Energy.ReferenceRequirementBoundary??throw new InvalidOperationException("Missing reference requirement boundary");
+                var plant=bound.IndependentPlant??throw new InvalidOperationException("Missing independently executed reference plant");
+                Need(bound.Plans.Count==4&&bound.Plans.Select(p=>p.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(new[]{"Z1","Z2","Z3","Z4"})&&
+                    bound.Plans.All(p=>p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true})&&
+                    plant.ReferenceDhwService is {} service&&Near(service.AllowableElectricityKwh,hp.DhwExpenditure.AllowableElectricityKwh)&&
+                    plant.ElectricityDhw is {Length:12} drive&&plant.AuxiliaryDhw is {Length:12} aux&&
+                    Enumerable.Range(0,12).All(m=>Near(drive[m],hp.Energy.DhwDrive[m])&&Near(aux[m],hp.Energy.DhwAuxiliary[m])),
+                    "independent reference plan and calculated monthly DHW receipt must bind to each allowable climate");
+            }
             Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
                 Near(annual.HeatingIncludingHeatingFan,zulRk.Energy.HeatingEnergyDemand.AnnualSum/zulRk.Energy.GrossFloorAreaSquareMetres)&&
                 Near(annual.AnnualCoolingLimit,19.95)&&Near(annual.AnnualAllowableEeb,
