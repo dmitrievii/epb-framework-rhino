@@ -4,6 +4,9 @@ on:
   push:
     branches: ['feature/monthly-master', 'integration/monthly']
     paths:
+      - 'src/IVANCALC.Eaw.Core/TechnicalSystems/**'
+      - 'src/IVANCALC.Eaw.Grasshopper/Runtime/Host/**'
+      - 'src/IVANCALC.Eaw.Grasshopper/Components/Systems/**'
       - 'tools/wp22_dependency_audit/**'
       - '.github/workflows/architecture-audit.yml'
 concurrency:

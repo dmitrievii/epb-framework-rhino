@@ -15,6 +15,14 @@ Run 49559141316 at 019b375 built Master with zero errors and warnings. The three
 
 Review of caller symbols in SemanticEdges.csv revealed an eighth production assembly of Eq. 65 in H5050T59ApSelection. The follow-up moves it to the same operator. StaticPhysicalSystemResolver and ZoneManagerAndAssignmentComponents display individual contributions so they retain the component lookups. The interval check now rejects equality for positive heating duty while accepting zero runtime in zero-day bins. Neither change grants statutory status.
 
+## Fresh semantic comparison
+
+Actions 49559128940 extracted 991 source file hashes in both contexts at 019b375. The 26 managed projects contain 4,018 type declarations by compilation identity. The 27 native projects contain 6,622, including linked assembly copies. The union has 4,081 primary file/line locations. Both unresolved-symbol lists were empty. Managed reported no compiler errors. Native reported CS0136 in EnvironmentalEquipmentDialog.cs line 53. Empty unresolved lists do not guarantee compilation.
+
+Both contexts identified the same two direct Eq. 65 callers at 019b375, the new catalog and the remaining fuel-cell selection. Both identified the hourly circuit resolver as a direct consumer of the same exponent method used by the monthly heating calculator. f6db544 redirects the fuel-cell selection, with no change to the caller's calendar or service ownership.
+
+All four files in the prior dialog, equipment validation and host registration patches matched their pre-change Git blobs at f6db544. Restore the verified cellText rename from 7b0a9fd and the shared physical identity, port ownership and Grasshopper parameter registration implementation from 31c06c0. The remaining comparative six-state prototype was excluded because its older execution paths diverge from Master.
+
 ## Dependency and ownership review
 
 The prior graph contains 502 core, 76 contracts/services, 277 integration, 1,288 normative, 356 orchestration and 1,562 host type locations. The direction of dependencies is already useful. No direct foundation-to-host edge was reported. Yet the host has 4,297 typed dependencies on normative code and 1,352 on orchestration. These are grouped static references, not call counts. Moving classes without changing who chooses inputs would leave the route split intact.

@@ -153,30 +153,14 @@ public sealed record EawEmissionSystem(
 {
     public EawEmissionSystem Validate()
     {
-        ValidateIdentity(Id, TechnologyId, SourceId, "emission");
+        EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "emission");
         if ((Services & (EawTechnicalService.SpaceHeating | EawTechnicalService.SpaceCooling | EawTechnicalService.AirHeating | EawTechnicalService.AirCooling)) == 0)
             throw new InvalidOperationException($"Emission '{Id}' does not expose a space-conditioning service.");
-        ValidateOwnedPorts(Id, Ports);
+        EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         return this;
     }
 
-    internal static void ValidateIdentity(string id, string technologyId, string sourceId, string role)
-    {
-        if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException($"{role} ID is required.");
-        if (string.IsNullOrWhiteSpace(technologyId)) throw new ArgumentException($"{role} technology ID is required.");
-        if (string.IsNullOrWhiteSpace(sourceId)) throw new ArgumentException($"{role} source ID is required.");
-    }
 
-    internal static void ValidateOwnedPorts(string ownerId, IReadOnlyList<EawEnergyPort> ports)
-    {
-        if (ports is null) throw new ArgumentNullException(nameof(ports));
-        foreach (var port in ports)
-        {
-            port.Validate();
-            if (!string.Equals(port.OwnerId, ownerId, StringComparison.Ordinal))
-                throw new InvalidOperationException($"Port '{port.Id}' declares owner '{port.OwnerId}', expected '{ownerId}'.");
-        }
-    }
 }
 
 /// <summary>Explicit ID-based terminal assignment. Generator presence never determines conditioning state.</summary>
@@ -226,8 +210,8 @@ public sealed record EawDistributionCircuit(
 {
     public EawDistributionCircuit Validate()
     {
-        EawEmissionSystem.ValidateIdentity(Id, TechnologyId, SourceId, "circuit");
-        EawEmissionSystem.ValidateOwnedPorts(Id, Ports);
+        EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "circuit");
+        EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         if (DesignSupplyTemperatureCelsius.HasValue && !double.IsFinite(DesignSupplyTemperatureCelsius.Value))
             throw new ArgumentOutOfRangeException(nameof(DesignSupplyTemperatureCelsius));
         if (DesignReturnTemperatureCelsius.HasValue && !double.IsFinite(DesignReturnTemperatureCelsius.Value))
@@ -265,8 +249,8 @@ public sealed record EawGeneratorUnit(
 {
     public EawGeneratorUnit Validate()
     {
-        EawEmissionSystem.ValidateIdentity(Id, TechnologyId, SourceId, "generator");
-        EawEmissionSystem.ValidateOwnedPorts(Id, Ports);
+        EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "generator");
+        EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         foreach (var capability in Capabilities) capability.Validate();
         var outputIds = Ports.Where(x => x.Direction == EawEnergyPortDirection.Output).Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var capability in Capabilities)
@@ -288,8 +272,8 @@ public sealed record EawStorageUnit(
 {
     public EawStorageUnit Validate()
     {
-        EawEmissionSystem.ValidateIdentity(Id, TechnologyId, SourceId, "storage");
-        EawEmissionSystem.ValidateOwnedPorts(Id, Ports);
+        EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "storage");
+        EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         if (VolumeLitres.HasValue && (!double.IsFinite(VolumeLitres.Value) || VolumeLitres.Value <= 0.0))
             throw new ArgumentOutOfRangeException(nameof(VolumeLitres));
         return this;
@@ -310,7 +294,7 @@ public sealed record EawPlant(
 {
     public EawPlant Validate()
     {
-        EawEmissionSystem.ValidateIdentity(Id, TechnologyId, SourceId, "plant");
+        EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "plant");
         return this;
     }
 }

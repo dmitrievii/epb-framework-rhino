@@ -50,8 +50,8 @@ internal static class EnvironmentalEquipmentDialog
                 var index=grid.Rows.Add();for(int i=0;i<d.Fields.Length;i++)
                 {
                     var f=d.Fields[i];JsonNode? val=obj;foreach(var part in f.Path.Split('.'))val=val?[part];
-                    if(val is null)continue;var text=f.Kind=="text"?val.GetValue<string>():val.ToJsonString();
-                    if(grid.Columns[i] is DataGridViewComboBoxColumn combo&&!combo.Items.Contains(text))combo.Items.Add(text);grid.Rows[index].Cells[i].Value=text;
+                    if(val is null)continue;var cellText=f.Kind=="text"?val.GetValue<string>():val.ToJsonString();
+                    if(grid.Columns[i] is DataGridViewComboBoxColumn combo&&!combo.Items.Contains(cellText))combo.Items.Add(cellText);grid.Rows[index].Cells[i].Value=cellText;
                 }
             }
             if(d.Key=="Surfaces")
