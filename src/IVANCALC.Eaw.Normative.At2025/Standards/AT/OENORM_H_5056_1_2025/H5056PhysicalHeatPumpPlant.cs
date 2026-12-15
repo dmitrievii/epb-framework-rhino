@@ -27,6 +27,80 @@ public static class H5056PhysicalHeatPumpPlant
         IReadOnlyList<double> HeatingDays,double DailyHeatingHours,double IndoorCelsius,
         H5056EmitterType Emitter,double ReferenceArea,string SourceId);
 
+    // All circuit energy vectors are the resolved post-loss generator
+    // inlets. Distribution and recovery remain physical network operators,
+    // not hidden corrections inside the compressor dispatch.
+    public sealed record CircuitInlet(string CircuitId,EawTechnicalService Service,
+        MonthlyValues<EnergyKWh> RequiredHeat,IReadOnlyList<double> SinkCelsius,
+        IReadOnlyList<double> HeatingDays,double DailyHeatingHours,double IndoorCelsius,
+        bool LargeAreaEmission,string Source);
+    public sealed record CircuitInterval(int Month,int DailyClass,int HourlyClass,string CircuitId,EawTechnicalService Service,
+        double CalendarHours,double FullPowerHours,double ActualHours,double SharedOccupancy,
+        double SinkCelsius,double SourceCelsius,double CapacityKw,double PartLoadFactor,
+        double DeliveredHeat,double CompressorDrive,double EnvironmentalHeat,double SourceDrive);
+    public sealed record CircuitDispatch(string GeneratorId,string PlantId,ClimateBasis Climate,double NominalKw,
+        IReadOnlyList<CircuitInterval> Intervals,IReadOnlyList<double> MonthlyMinimumRatingKw,string Source)
+    {
+        public bool StatutoryAdmission=>false;
+        public MonthlyValues<EnergyKWh> Heat(string id)=>new(Enumerable.Range(1,12).Select(m=>Intervals.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.DeliveredHeat)));
+        public MonthlyValues<EnergyKWh> Electricity(string id)=>new(Enumerable.Range(1,12).Select(m=>Intervals.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.CompressorDrive+x.SourceDrive)));
+    }
+
+    /// <summary>Graph-authenticated time-sharing of one electric compressor
+    /// between independently resolved heating sink curves and a DHW cylinder.
+    /// A shared manifold/hydraulic simultaneous-temperature policy is not
+    /// inferred. The caller supplies its resolved generator-inlet energy.</summary>
+    public static CircuitDispatch CalculateMultiCircuit(EawTechnicalSystemModel graph,string generatorId,
+        H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,ClimateResult climate,ClimateResult site,
+        IReadOnlyList<CircuitInlet> inlets,double? declaredQualityFactor=null)
+    {
+        services.Validate(services.Family);
+        Need(services.EffectiveBackup is null,"multi-circuit hybrid dispatch needs independently resolved secondary eligibility and runtime");
+        var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+        Need(topology.IsTopologicallyResolved,"complete multi-circuit physical graph required");
+        var generator=graph.GeneratorUnits.Single(g=>g.Id==generatorId);
+        Need(generator.TechnologyId.Split('.').Last().ToUpperInvariant() is "HEAT_PUMP" or "HEATPUMP",
+            "explicit heat-pump technology required");
+        Need(classification.IndependentProductionGenerator&&classification.GeneratorKind==H5056GeneratorKind.HeatPump&&
+            classification.Fuel==H5056EnergyCarrier.Electricity&&classification.HeatPumpSourceSinkFamily==services.Family&&
+            classification.NominalPowerKilowatts is double kw&&Positive(kw),"physical HP classification and nameplate required");
+        var rating=classification.NominalPowerKilowatts!.Value;
+        var paths=topology.Paths.Where(x=>x.GeneratorUnitIds.Contains(generatorId)).ToArray();
+        Need(paths.Length>0&&paths.All(x=>x.IsComplete&&x.Service is H or W&&x.CircuitIds.Count==1&&x.PlantIds.Count==1),
+            "complete exclusive single-circuit paths required");
+        var plantId=paths[0].PlantIds.Single();
+        Need(paths.All(x=>x.PlantIds.Single()==plantId),"one physical compressor plant required");
+        var plant=graph.Plants.Single(x=>x.Id==plantId);
+        Need(plant.GeneratorUnitIds.SequenceEqual(new[]{generatorId}),"one compressor with no undeclared additional generator required");
+        foreach(var path in paths)EawCanonicalGeneratorDispatch.Bind(topology,path).VerifySingleRating(generatorId,rating,true);
+        Need(inlets.Count>0&&inlets.Select(x=>x.CircuitId).Distinct(StringComparer.Ordinal).Count()==inlets.Count&&
+            inlets.Select(x=>x.CircuitId).ToHashSet().SetEquals(plant.CircuitIds)&&
+            paths.SelectMany(x=>x.CircuitIds).ToHashSet().SetEquals(plant.CircuitIds),
+            "exact physical circuit roster required");
+        foreach(var inlet in inlets)
+        {
+            var circuit=graph.Circuits.Single(x=>x.Id==inlet.CircuitId);
+            Need(inlet.Service is H or W&&circuit.Services==inlet.Service&&paths.Where(x=>x.CircuitIds[0]==inlet.CircuitId).All(x=>x.Service==inlet.Service)&&
+                TextInput(inlet.Source)&&inlet.SinkCelsius.Count==12&&inlet.SinkCelsius.All(x=>double.IsFinite(x)&&x>inlet.IndoorCelsius)&&
+                inlet.RequiredHeat.ToArray().All(Nonnegative)&&inlet.HeatingDays.Count==12&&
+                inlet.HeatingDays.Select((x,m)=>Nonnegative(x)&&x<=new[]{31,28,31,30,31,30,31,31,30,31,30,31}[m]).All(x=>x)&&
+                Positive(inlet.DailyHeatingHours)&&inlet.DailyHeatingHours<=24&&double.IsFinite(inlet.IndoorCelsius),
+                "invalid resolved circuit service, heat, temperatures or calendar");
+        }
+        var storage=graph.StorageUnits.Where(x=>plant.StorageUnitIds.Contains(x.Id)).ToArray();
+        var water=storage.Where(x=>x.Services==W).ToArray();var buffer=storage.Where(x=>x.Services==H).ToArray();
+        Need(inlets.Count(x=>x.Service==W)==1&&water.Length==1&&buffer.Length<=1&&storage.Length==water.Length+buffer.Length&&
+            storage.Length==plant.StorageUnitIds.Count&&storage.All(x=>x.VolumeLitres is double v&&Positive(v))&&
+            paths.All(x=>x.StorageUnitIds.ToHashSet().SetEquals(x.Service==W?water.Select(y=>y.Id):buffer.Select(y=>y.Id))),
+            "one connected DHW cylinder and optional common heating buffer required");
+        double f0=declaredQualityFactor??H5056HeatPumpTable41.DefaultThermodynamicQualityFactor(services.Family,
+            H5056HeatPumpTable41.PeriodFromConstructionYear(classification.ConstructionYear??throw new InvalidOperationException("Missing HP construction year.")));
+        Need(Positive(f0)&&f0<=1,"valid thermodynamic quality factor required");
+        return H5056HeatPumpGenerationCalculator.CalculateCircuitDispatch(generatorId,plantId,services,climate,site,rating,f0,
+            buffer.SingleOrDefault()?.VolumeLitres??0,water[0].VolumeLitres!.Value,inlets);
+        static bool TextInput(string x)=>!string.IsNullOrWhiteSpace(x);
+    }
+
     public sealed class Prepared
     {
         internal Prepared(string plantId,string generatorId,IReadOnlyList<ZoneId> zones,

@@ -385,7 +385,7 @@ var hpDefaults=H5056NormativeDefaults.Resolve(H5056HeatingDhwCatalog.Metadata(H5
 var hpDistribution=new H5056HeatingDistributionDiagnostics(H5056HeatingDhwPreset.EfhGroundwaterHeatPump,
     hpCalendar.Select((d,m)=>new H5056HeatingCircuitMonthDiagnostics(m+1,"Constant",d,d,1,true,-5,-12,null,null,35,30,32.5,12.5,20,0,0,H5056HeatingCircuitMonthSourceStatus.SourceExactConstantCircuitEq7)).ToArray(),
     false,hpControlSource,hpControlSource);
-EawTechnicalSystemModel HpGraph(int count)
+EawTechnicalSystemModel HpGraph(int count,bool splitHeating=false,double secondSupply=55)
 {
     const EawTechnicalService h=EawTechnicalService.SpaceHeating,w=EawTechnicalService.DomesticHotWater;
     EawEnergyPort Port(string id,string owner,EawEnergyPortDirection direction,EawTechnicalService service,EawEnergyPortRole role=EawEnergyPortRole.UsefulService)
@@ -402,8 +402,12 @@ EawTechnicalSystemModel HpGraph(int count)
         new EawDistributionCircuit("HP-TW","DHW",w,EawTransferMedium.Water,
         new[]{Port("HP-TW:in","HP-TW",EawEnergyPortDirection.Input,w,EawEnergyPortRole.SourceEnergy),Port("HP-TW:out","HP-TW",EawEnergyPortDirection.Output,w)},
         45,null,EawThermalQualityClass.Unspecified,null,null,hpControlSource)};
+    if(splitHeating)circuits=circuits.Append(new EawDistributionCircuit("HP-RH2","HYDRONIC",h,EawTransferMedium.Water,
+        new[]{Port("HP-RH2:in","HP-RH2",EawEnergyPortDirection.Input,h,EawEnergyPortRole.SourceEnergy),Port("HP-RH2:out","HP-RH2",EawEnergyPortDirection.Output,h)},
+        secondSupply,secondSupply-5,EawThermalQualityClass.Unspecified,null,null,hpControlSource)).ToArray();
     var connections=new List<EawSystemConnection>{new("HP-L1","HP:H","HP-RH:in",h,hpControlSource),
         new("HP-L2","HP:W","HP-TANK:in",w,hpControlSource),new("HP-L3","HP-TANK:out","HP-TW:in",w,hpControlSource)};
+    if(splitHeating)connections.Add(new("HP-L4","HP:H","HP-RH2:in",h,hpControlSource));
     var emissions=new List<EawEmissionSystem>();var assignments=new List<EawZoneEmissionAssignment>();
     foreach(var i in Enumerable.Range(1,count))
     {
@@ -413,10 +417,10 @@ EawTechnicalSystemModel HpGraph(int count)
             emissions.Add(new(id,"TEST.EMISSION",service,EawEmissionSupplyMode.Circuit,
                 new[]{Port(id+":in",id,EawEnergyPortDirection.Input,service)},hpControlSource));
             assignments.Add(new(new ZoneId("HP-Z"+i),id,service,EawEmissionAllocationMode.FullService,null,null,hpControlSource));
-            connections.Add(new("LINK:"+id,service==h?"HP-RH:out":"HP-TW:out",id+":in",service,hpControlSource));
+            connections.Add(new("LINK:"+id,service==h?(splitHeating&&i==2?"HP-RH2:out":"HP-RH:out"):"HP-TW:out",id+":in",service,hpControlSource));
         }
     }
-    var plant=new EawPlant("HP-PLANT","HEAT_PUMP_PLANT",h|w,new[]{"HP"},new[]{"HP-TANK"},new[]{"HP-RH","HP-TW"},null,hpControlSource);
+    var plant=new EawPlant("HP-PLANT","HEAT_PUMP_PLANT",h|w,new[]{"HP"},new[]{"HP-TANK"},circuits.Select(c=>c.Id).ToArray(),null,hpControlSource);
     return new("1",emissions,assignments,circuits,new[]{hp},new[]{tank},new[]{plant},connections,Array.Empty<EawDispatchPolicy>(),hpControlSource);
 }
 H5056PhysicalHeatPumpPlant.ZoneInlet[] HpLoads(int count)
@@ -424,6 +428,36 @@ H5056PhysicalHeatPumpPlant.ZoneInlet[] HpLoads(int count)
         new MonthlyValues<EnergyKWh>(Enumerable.Repeat(120d/count,12)),new MonthlyValues<EnergyKWh>(Enumerable.Repeat(60d/count,12)),
         hpCalendar,24,20,H5056EmitterType.SurfaceHeating,100d/count,hpControlSource+":"+i)).ToArray();
 var hpGraphOne=HpGraph(1);var hpGraphTwo=HpGraph(2);
+void CheckSharedMultiCircuitDispatch()
+{
+    var sharedGraph=HpGraph(2,true);
+    var physicalServices=hpServices with{SourceAuxiliary=new H5056PhysicalSourceAuxiliary(hpControlSource,3,true,1)};
+    H5056PhysicalHeatPumpPlant.CircuitInlet Inlet(string id,EawTechnicalService service,double heat,double sink,double dayFraction)
+        =>new(id,service,new MonthlyValues<EnergyKWh>(Enumerable.Repeat(heat,12)),Enumerable.Repeat(sink,12).ToArray(),
+            hpCalendar.Select(x=>x*dayFraction).ToArray(),24,20,true,hpControlSource);
+    var heating=Inlet("HP-RH",EawTechnicalService.SpaceHeating,60,35,1);
+    var second=Inlet("HP-RH2",EawTechnicalService.SpaceHeating,60,55,.8);
+    var water=Inlet("HP-TW",EawTechnicalService.DomesticHotWater,60,45,1);
+    var state=H5056PhysicalHeatPumpPlant.CalculateMultiCircuit(sharedGraph,"HP",physicalServices,hpClassification,hpClimate,hpClimate,new[]{heating,second,water});
+    Check(state.NominalKw==12&&Near(state.Heat("HP-RH").AnnualSum,720)&&Near(state.Heat("HP-RH2").AnnualSum,720)&&Near(state.Heat("HP-TW").AnnualSum,720)&&
+        state.Intervals.GroupBy(x=>(x.Month,x.DailyClass,x.HourlyClass)).All(x=>x.Sum(y=>y.ActualHours)<=x.First().CalendarHours+1e-8),
+        "one physical compressor closes three circuit heat loads and the common runtime calendar");
+    Check(state.Intervals.Where(x=>x.CircuitId=="HP-RH2").All(x=>x.SinkCelsius==55)&&
+        state.Electricity("HP-RH2").AnnualSum>state.Electricity("HP-RH").AnnualSum,
+        "distinct sink temperatures change actual circuit drive without averaging");
+    var same=second with{SinkCelsius=heating.SinkCelsius,HeatingDays=heating.HeatingDays};
+    var split=H5056PhysicalHeatPumpPlant.CalculateMultiCircuit(HpGraph(2,true,35),"HP",physicalServices,hpClassification,hpClimate,hpClimate,new[]{heating,same,water});
+    var merged=H5056PhysicalHeatPumpPlant.CalculateMultiCircuit(hpGraphTwo,"HP",physicalServices,hpClassification,hpClimate,hpClimate,
+        new[]{heating with{RequiredHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(120d,12))},water});
+    Check(Enumerable.Range(0,12).All(m=>Near(split.Electricity("HP-RH")[m]+split.Electricity("HP-RH2")[m],merged.Electricity("HP-RH")[m])&&
+        Near(split.Electricity("HP-TW")[m],merged.Electricity("HP-TW")[m])),"identical circuit partition preserves compressor and source drive");
+    Hold(()=>H5056PhysicalHeatPumpPlant.CalculateMultiCircuit(sharedGraph,"HP",physicalServices,hpClassification,hpClimate,hpClimate,new[]{heating,water}),
+        "missing physical circuit cannot disappear at generation boundary");
+    Hold(()=>H5056PhysicalHeatPumpPlant.CalculateMultiCircuit(sharedGraph,"HP",physicalServices,hpClassification,hpClimate,hpClimate,
+        new[]{heating with{RequiredHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(100000d,12))},second,water}),
+        "shared compressor capacity exhaustion fails without clipping");
+}
+CheckSharedMultiCircuitDispatch();
 var dhwOnlyGraph=hpGraphOne with{ZoneEmissionAssignments=hpGraphOne.ZoneEmissionAssignments.Where(a=>a.Service==EawTechnicalService.DomesticHotWater).ToArray()};
 var dhwOnlyTopology=EawTechnicalSystemTopologyResolver.Resolve(dhwOnlyGraph);
 var dhwOnlyZone=dhwOnlyGraph.ZoneEmissionAssignments.Single().ZoneId;

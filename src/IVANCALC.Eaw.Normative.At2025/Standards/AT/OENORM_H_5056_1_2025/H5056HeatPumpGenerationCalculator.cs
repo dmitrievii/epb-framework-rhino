@@ -828,6 +828,78 @@ internal static class H5056HeatPumpGenerationCalculator
         return new(heat,driveH,heat-driveH,driveTw,water-driveTw,runtime);
     }
 
+    internal static H5056PhysicalHeatPumpPlant.CircuitDispatch CalculateCircuitDispatch(string generatorId,string plantId,
+        H5056PhysicalHeatPumpServices services,ClimateResult climate,ClimateResult site,double nominal,double f0,
+        double bufferLitres,double cylinderLitres,IReadOnlyList<H5056PhysicalHeatPumpPlant.CircuitInlet> inlets)
+    {
+        if(site.Basis!=ClimateBasis.Site||site.MonthlyDailyTemperatureAmplitudeKelvin is not {} daily||
+            site.MonthlyTemperatureAmplitudeKelvin is not {} monthly||string.IsNullOrWhiteSpace(site.ClimateRegionCode)||
+            climate.Basis==ClimateBasis.Site&&!site.Equals(climate))
+            throw new InvalidOperationException("Multi-circuit HP requires the same resolved regional temperature calendar.");
+        var frequency=new H5056HeatPumpTemperatureFrequencyInput(daily,monthly,site.ClimateRegionCode,climate.Basis!=ClimateBasis.Site,
+            InterpretationProfileId,"B 8110-5 site amplitudes / "+site.ClimateRegionCode);
+        var bins=inlets.ToDictionary(x=>x.CircuitId,x=>BuildTemperatureBins(climate,frequency,x.HeatingDays,true),StringComparer.Ordinal);
+        var sourcePower=services.SourceAuxiliary?.ResolvePower(services.SourceKind)
+            ??throw new InvalidOperationException("Explicit common source-drive COP boundary required.");
+        var intervals=new List<H5056PhysicalHeatPumpPlant.CircuitInterval>();var minima=new List<double>();
+        for(int m=0;m<12;m++)
+        {
+            var calendar=bins[inlets[0].CircuitId][m].CrossClassHours!;
+            var runtime=new List<H5056JointTimebaseDiagnostic.ServiceRuntime>();
+            double Capacity(H5056PhysicalHeatPumpPlant.CircuitInlet inlet,int key,double rating)
+                =>H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(services.Family,rating,inlet.SinkCelsius[m],services.SourceTemperature(key));
+            foreach(var inlet in inlets)
+            {
+                var b=bins[inlet.CircuitId][m];
+                if(b.CrossClassHours!.Count!=calendar.Count||b.CrossClassHours.Any(x=>calendar.GetValueOrDefault(x.Key)!=x.Value))
+                    throw new InvalidOperationException("Competing compressor temperature calendars.");
+                var heating=inlet.Service==EawTechnicalService.SpaceHeating;
+                var weights=heating?b.HeatingDayCounts.ToDictionary(x=>x.Key,x=>Math.Max(0,inlet.IndoorCelsius-x.Key)*x.Value):
+                    b.HourCounts.ToDictionary(x=>x.Key,x=>x.Value);
+                var total=weights.Values.Sum();var heat=inlet.RequiredHeat[m];
+                if(heat>0&&total<=0)throw new InvalidOperationException("Positive circuit heat has no temperature class: "+inlet.CircuitId);
+                runtime.Add(new(inlet.CircuitId,heating,weights.Where(x=>heat>0&&x.Value>0)
+                    .ToDictionary(x=>x.Key,x=>heat*x.Value/total/Capacity(inlet,x.Key,1))));
+            }
+            var schedule=H5056JointTimebaseDiagnostic.AllocateServices(calendar,runtime,nominal);
+            minima.Add(schedule.SharedCalendar.MinimumRatingForUniformPolicy);
+            foreach(var cell in schedule.SharedCalendar.Cells)
+            {
+                var (h,w,_,modulation)=services.ResolveSharedRuntime(cell.HeatingHours,cell.DhwHours,cell.CalendarHours);
+                var occupancy=(h+w)/cell.CalendarHours;
+                EawGeneratorDispatch.RequireCalendar(cell.CalendarHours,1e-8,h,w);
+                foreach(var slice in schedule.Services.Where(x=>x.DailyClass==cell.DailyClass&&x.HourlyClass==cell.HourlyClass&&x.FullPowerHours>0))
+                {
+                    var inlet=inlets.Single(x=>x.CircuitId==slice.Id);
+                    var hours=slice.FullPowerHours*(slice.Heating?h/cell.HeatingHours:w/cell.DhwHours);
+                    var key=slice.Heating?cell.DailyClass:cell.HourlyClass;
+                    var capacity=Capacity(inlet,key,nominal);
+                    var heat=slice.FullPowerHours*capacity;
+                    var (ph,pw)=services.PartLoad(occupancy,inlet.LargeAreaEmission,bufferLitres,cylinderLitres,nominal);
+                    var part=slice.Heating?ph:pw;
+                    var energy=H5056HeatPumpIntervalEquations.CalculateEnergy(heat,f0,inlet.SinkCelsius[m],services.SourceTemperature(key),part,modulation);
+                    intervals.Add(new(m+1,cell.DailyClass,cell.HourlyClass,slice.Id,inlet.Service,cell.CalendarHours,slice.FullPowerHours,hours,
+                        occupancy,inlet.SinkCelsius[m],services.SourceTemperature(key),capacity,part,heat,energy.DriveEnergyKilowattHours,
+                        energy.EnvironmentalHeatKilowattHours,H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(sourcePower,hours)));
+                }
+            }
+            foreach(var inlet in inlets)
+            {
+                var rows=intervals.Where(x=>x.Month==m+1&&x.CircuitId==inlet.CircuitId).ToArray();
+                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m],0,1e-8,new[]{rows.Sum(x=>x.DeliveredHeat)});
+                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m],0,1e-8,new[]{rows.Sum(x=>x.CompressorDrive),rows.Sum(x=>x.EnvironmentalHeat)});
+                if(inlet.Service==EawTechnicalService.SpaceHeating)
+                    foreach(var day in rows.GroupBy(x=>x.DailyClass))
+                    {
+                        var available=bins[inlet.CircuitId][m].HeatingDayCounts[day.Key]*inlet.DailyHeatingHours;
+                        if(day.Sum(x=>x.ActualHours)>=available)throw new InvalidOperationException("Circuit heating duty exceeds resolved calendar: "+inlet.CircuitId);
+                    }
+            }
+        }
+        return new(generatorId,plantId,climate.Basis,nominal,intervals.AsReadOnly(),minima.AsReadOnly(),
+            "H5056 Tables43–45/Eq128 and Eq256; shared class time-sharing engineering witness; separate physical sink temperatures");
+    }
+
     private static IReadOnlyList<HeatPumpTemperatureBins> BuildTemperatureBins(
         ClimateResult climate,
         H5056HeatPumpTemperatureFrequencyInput temperatureFrequency,
