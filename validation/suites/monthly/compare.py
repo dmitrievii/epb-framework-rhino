@@ -2,13 +2,59 @@
 """Compare current managed Calculate receipts and report projection to REF16B evidence.
 The native UI/geometry/archive remains a separate gate. Run replay.sh first.
 """
-import argparse, csv, json, pathlib
+import argparse, csv, json, pathlib, sys
 from collections import Counter
 p=argparse.ArgumentParser();p.add_argument('baseline',type=pathlib.Path);p.add_argument('replay',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
 rows=[]; categories=Counter(); state_records=0; report_states=0
 # Route evidence is separate from the byte-exact historical oracle. A
 # component entry-point pass must not imply a single canonical solver.
 route_rows=[]; routes=Counter(); closed_states=0
+# Scan all historical files before the strict existing comparison. A failure
+# in one configuration must not conceal discrepancies in the remaining 43.
+a.output.mkdir(parents=True,exist_ok=True)
+discrepancies=[]
+def differences(old,new,path=''):
+    if type(old)!=type(new):
+        yield {'path':path,'expected':str(type(old).__name__),'actual':str(type(new).__name__)};return
+    if isinstance(old,dict):
+        for k in sorted(old.keys()|new.keys()):
+            p=path+'/'+k
+            if k not in old or k not in new:yield {'path':p,'expected':'present' if k in old else 'absent','actual':'present' if k in new else 'absent'}
+            else:yield from differences(old[k],new[k],p)
+    elif isinstance(old,list):
+        if len(old)!=len(new):yield {'path':path+'/length','expected':len(old),'actual':len(new)}
+        for i,(x,y) in enumerate(zip(old,new)):yield from differences(x,y,path+'/'+str(i))
+    elif old!=new:
+        yield {'path':path,'expected':old,'actual':new}
+for group in ('conventional','local','nwg'):
+    for mode in ('receipts','direct'):
+        old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')}
+        new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')}
+        for name in sorted(old.keys()|new.keys()):
+            key={'group':group,'mode':mode,'configuration':name}
+            if name not in old or name not in new:
+                discrepancies.append({**key,'status':'MISSING_OR_EXTRA_RECEIPT'});continue
+            try:
+                prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(new[name].read_text())['Receipt']
+                if prev!=cur:
+                    # Bound stored detail, not the number of cases scanned.
+                    count=0;sample=[]
+                    for d in differences(prev,cur):
+                        count+=1
+                        if len(sample)<24:sample.append(d)
+                    discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'first_differences':sample})
+                if mode=='direct':
+                    stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports'
+                    rep=json.loads((d/(stem+'.json')).read_text())
+                    if len(rep['States'])!=6 or rep['RkRequirement']!=cur['RkRequirement'] or any(row['AutomaticCompliance'] or row['Eeb'] is None or row['MethodologyAdmission']=='NOT_PUBLISHED' for row in rep['States']):
+                        discrepancies.append({**key,'status':'REPORT_CONTRACT_DIFFERENCE'})
+                    if len(list(csv.DictReader((d/(stem+'-states.csv')).open())))<6 or len(list(csv.DictReader((d/(stem+'-requirements.csv')).open())))!=1:
+                        discrepancies.append({**key,'status':'REPORT_CSV_ROSTER_DIFFERENCE'})
+            except Exception as ex:
+                discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
+(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\\n')
+if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
+# Exact oracle below is intentionally unchanged.
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()

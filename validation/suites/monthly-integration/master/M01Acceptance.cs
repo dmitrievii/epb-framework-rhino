@@ -126,24 +126,69 @@ public static class MasterM01Acceptance
             "historical single-zone and native common-zone Eq82 use one identical operator");
         Need(H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,new[]{legacyCold}) is null,
             "incomplete physical cooling roster must not inherit the homogeneous annual limit");
+        var checkMatrix=new List<object>();
+        var failures=new List<string>();
+        var failedGroups=new HashSet<string>(StringComparer.Ordinal);
+        void Probe(string name,Action test,params string[] prerequisites)
+        {
+            var blocked=prerequisites.Where(failedGroups.Contains).ToArray();
+            if(blocked.Length>0)
+            {
+                failedGroups.Add(name);
+                failures.Add(name+": blocked by "+string.Join(", ",blocked));
+                checkMatrix.Add(new{Check=name,Status="BLOCKED",Dependencies=blocked,Error=(string?)null});
+            }
+            else try
+            {
+                test();
+                checkMatrix.Add(new{Check=name,Status="PASS",Dependencies=prerequisites,Error=(string?)null});
+            }
+            catch(Exception ex)
+            {
+                failedGroups.Add(name);
+                failures.Add(name+": "+ex.Message);
+                checkMatrix.Add(new{Check=name,Status="FAIL",Dependencies=prerequisites,Error=ex.ToString()});
+                Console.WriteLine("CHECK FAIL "+name+": "+ex.Message);
+            }
+            Save(directory,"M01-check-matrix",new{Status=failures.Count==0?"IN_PROGRESS":"FAIL_OR_BLOCKED",Checks=checkMatrix});
+        }
         var componentRuns=new List<EawOrchestrationResult>();
         foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
         {
-            var run=new At2025EawCalculationOrchestrator().Calculate(request with{ClimateBasis=basis});
-            componentRuns.Add(run);
+            EawOrchestrationResult? calculatedRun=null;
+            string key=basis.ToString()+"/";
+            Probe(key+"execute",()=>{
+                calculatedRun=new At2025EawCalculationOrchestrator().Calculate(request with{ClimateBasis=basis});
+                componentRuns.Add(calculatedRun);
+                Save(directory,"M01-reference-services-"+basis,new{calculatedRun.CommonMonthlyReferencePair,calculatedRun.CommonMonthlyAnnualCoolingLimit,calculatedRun.Diagnostics});
+                Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",calculatedRun.Stage,
+                    Exception=calculatedRun.Exception?.ToString(),calculatedRun.Diagnostics,calculatedRun.H5056DhwPreBalance,calculatedRun.H5056HeatingPeriods,
+                    calculatedRun.H5057Rlt,calculatedRun.AhuMonthlyHandoff,calculatedRun.H5056HeatingDhw,calculatedRun.CommonMonthlyHeatingGeneration,calculatedRun.CommonMonthlyCoolingGeneration,
+                    calculatedRun.CommonMonthlyActualEnergy,HasFinalEnergy=calculatedRun.H5050FinalEnergy is not null});
+                Need(calculatedRun.Exception is null,"calculated state exception: "+calculatedRun.Exception);
+            });
+            if(calculatedRun is null)
+            {
+                foreach(var group in new[]{"actual-pair","thermal","mixed-topology","mixed-heating","hp-intervals","installed-reference","annual-cooling","zul-air","annual-requirement","reference-fans","independent-reference"})
+                    Probe(key+group,()=>{},key+"execute");
+                continue;
+            }
+            var run=calculatedRun;
+            var mixedBenchmark=run.CommonMonthlyMixedReferenceBenchmark;
+            var referenceThermal=run.CommonMonthlyReferenceThermal;
+            Probe(key+"actual-pair",()=>{
             Need(run.CommonMonthlyActualPair is {Count:2}&&run.CommonMonthlyActualPair.All(e=>!e.IsComplete)&&
                 run.CommonMonthlyActualPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate}),
                 "one ordinary transaction calculates both distinct Actual climate candidates");
-            var referenceThermal=run.CommonMonthlyReferenceThermal??throw new InvalidOperationException(
-                "M01 missing independent Ref/Zul thermal baselines: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+            });
+            Probe(key+"thermal",()=>{
+            if(referenceThermal is null)throw new InvalidOperationException("Missing independent Ref/Zul thermal baselines");
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing independent mixed reference benchmark");
             Need(referenceThermal.Count==4&&referenceThermal.All(x=>
                 x.Value.Zones.Count==4&&x.Key is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)),
                 "independent four Ref/Zul thermal baselines, no reuse of Actual energy");
             Save(directory,"M01-reference-thermal-"+basis,referenceThermal);
-            Save(directory,"M01-reference-services-"+basis,new{run.CommonMonthlyReferencePair,run.CommonMonthlyAnnualCoolingLimit,run.Diagnostics});
             Save(directory,"M01-mixed-reference-benchmark-"+basis,new{run.CommonMonthlyMixedReferenceBenchmark,run.Diagnostics});
-            var mixedBenchmark=run.CommonMonthlyMixedReferenceBenchmark??throw new InvalidOperationException(
-                "M01 missing independent mixed reference benchmarks: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
             Need(ReferenceEquals(referenceThermal,mixedBenchmark.ReferenceThermal)&&
                 referenceThermal[H5050ScenarioKind.AllowableReferenceClimate].HeatingDemand.ToArray()
                     .SequenceEqual(mixedBenchmark.ConventionalHeating.Reference.MonthlyHwbKilowattHours)&&
@@ -152,6 +197,9 @@ public static class MasterM01Acceptance
                 Near(referenceThermal[H5050ScenarioKind.AllowableReferenceClimate].AnnualHeatingDemandKilowattHours/
                     mixedBenchmark.ConventionalHeating.GrossAreaSquareMetres,mixedBenchmark.ConventionalHeating.Iteration.AchievedAnnualHeatingDemand),
                 "one canonical Eq10 thermal iteration and shared fixed RK LT for reference equipment and reporting");
+            });
+            Probe(key+"mixed-topology",()=>{
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing mixed reference benchmark");
             Need(!mixedBenchmark.StatutoryAdmission&&mixedBenchmark.HeatPumpDhwTopology.HasCirculation&&
                 mixedBenchmark.ReferenceDhw.SystemUnitCount==1&&mixedBenchmark.SiteDhw.SystemUnitCount==1&&
                 Near(mixedBenchmark.ReferenceDhw.StorageVolumePerSystemLitres,mixedBenchmark.SiteDhw.StorageVolumePerSystemLitres)&&
@@ -161,6 +209,9 @@ public static class MasterM01Acceptance
                 mixedBenchmark.ConventionalHeating.SiteEnergy is {Scenario.IsComplete:false},
                 "independently settled conventional RH benchmark pair: "+mixedBenchmark.ConventionalHeating.EnergyHold);
             Console.WriteLine("PASS independent conventional RH benchmark and separate HP DHW prebalance; no mixed Zul posting");
+            });
+            Probe(key+"mixed-heating",()=>{
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing mixed reference benchmark");
             Need(mixedBenchmark.ReferenceHeatPump is {StatutoryAdmission:false}&&mixedBenchmark.SiteHeatPump is {StatutoryAdmission:false},
                 "independent reference HP generation RK/SK: "+mixedBenchmark.HeatPumpHold);
             var selectedReference=mixedBenchmark.ReferenceMixedHeating??throw new InvalidOperationException(
@@ -226,6 +277,10 @@ public static class MasterM01Acceptance
                 }
                 Console.WriteLine($"PASS mixed reference {selected.Scenario} HEB including indirect air losses, excluding fans: {selected.AnnualHeatingEnergyDemand:R} kWh/a");
             }
+            });
+            Probe(key+"hp-intervals",()=>{
+            if(mixedBenchmark is null||mixedBenchmark.ReferenceHeatPump is null||mixedBenchmark.SiteHeatPump is null)
+                throw new InvalidOperationException("Missing independent reference HP intervals");
             foreach(var hp in new[]{mixedBenchmark.ReferenceHeatPump!,mixedBenchmark.SiteHeatPump!})
             {
                 Need(hp.Zones.Count==4&&hp.Energy.Intervals.Count>0&&hp.DhwExpenditure.UsefulDemandKwh>0&&
@@ -245,6 +300,8 @@ public static class MasterM01Acceptance
                         "reference HP monthly service conversion closure");
                 Console.WriteLine($"PASS independent HP DHW expenditure: {hp.DhwExpenditure.AllowableElectricityKwh:R} kWh/a");
             }
+            });
+            Probe(key+"installed-reference",()=>{
             var referencePair=run.CommonMonthlyReferencePair??throw new InvalidOperationException("M01 missing reference-ventilation service calculation");
             Need(referencePair.Count==2&&referencePair.All(e=>!e.IsComplete)&&
                 referencePair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),
@@ -257,15 +314,24 @@ public static class MasterM01Acceptance
                         "independent Ref candidate carrier balance "+candidate.Scenario+"/"+(month+1));
                 Console.WriteLine($"PASS Ref installed-equipment comparison {candidate.Scenario}: EEB={candidate.FinalEnergyDemand.AnnualSum:R}");
             }
+            });
+            Probe(key+"annual-cooling",()=>{
             Need(run.CommonMonthlyAnnualCoolingLimit is {} limit&&Near(limit.DefaultCoolingDemand,50)&&Near(limit.TechnologyFactor,.3)&&Near(limit.SpecificAnnualLimit,19.95),
                 "H5050 Eq82 OFFICE compression annual RK cooling limit");
-            var zulRk=mixedBenchmark.ReferenceAllowable??throw new InvalidOperationException("Zul RK air service: "+mixedBenchmark.AllowableAirHold);
-            var zulSk=mixedBenchmark.SiteAllowable??throw new InvalidOperationException("Zul SK air service: "+mixedBenchmark.AllowableAirHold);
+            });
+            Probe(key+"annual-requirement",()=>{
+            if(mixedBenchmark is null||mixedBenchmark.ReferenceAllowable is null)throw new InvalidOperationException("Missing RK allowable energy");
+            var zulRk=mixedBenchmark.ReferenceAllowable;
             Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
                 Near(annual.HeatingIncludingHeatingFan,zulRk.Energy.HeatingEnergyDemand.AnnualSum/zulRk.Energy.GrossFloorAreaSquareMetres)&&
                 Near(annual.AnnualCoolingLimit,19.95)&&Near(annual.AnnualAllowableEeb,
                     annual.HeatingIncludingHeatingFan+annual.AnnualCoolingLimit+annual.LightingBenchmarkComponent+annual.OperationalElectricity),
                 "independent annual RK Eq84 reference requirement including heating fan");
+            });
+            Probe(key+"zul-air",()=>{
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing mixed reference benchmark");
+            var zulRk=mixedBenchmark.ReferenceAllowable??throw new InvalidOperationException("Zul RK air service: "+mixedBenchmark.AllowableAirHold);
+            var zulSk=mixedBenchmark.SiteAllowable??throw new InvalidOperationException("Zul SK air service: "+mixedBenchmark.AllowableAirHold);
             Need(zulRk.Energy.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&zulSk.Energy.Scenario==H5050ScenarioKind.AllowableSiteClimate,
                 "independent Zul monthly scenario identity");
             foreach(var zul in new[]{zulRk,zulSk})
@@ -293,6 +359,9 @@ public static class MasterM01Acceptance
                 }
                 Console.WriteLine($"PASS independent Zul monthly comparison {zul.Energy.Scenario}: EEB={zul.Energy.FinalEnergyDemand.AnnualSum:R}");
             }
+            });
+            Probe(key+"reference-fans",()=>{
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing mixed reference benchmark");
             var rkFan=mixedBenchmark.ReferenceFan??throw new InvalidOperationException("Missing reference RK fan boundary: "+mixedBenchmark.ReferenceFanHold);
             var skFan=mixedBenchmark.SiteFan??throw new InvalidOperationException("Missing reference SK fan boundary: "+mixedBenchmark.ReferenceFanHold);
             Need(rkFan.Scenario==H5050ScenarioKind.ReferenceVentilationReferenceClimate&&skFan.Scenario==H5050ScenarioKind.ReferenceVentilationSiteClimate,
@@ -323,6 +392,9 @@ public static class MasterM01Acceptance
                         "reference fan reclassification conserves actual energy purchase");
                 Console.WriteLine($"PASS H5050 {fan.Scenario} reference TW fan calendar; heating={fan.HeatingFan.AnnualSum:R}, cooling={fan.CoolingFan.AnnualSum:R} kWh/a");
             }
+            });
+            Probe(key+"independent-reference",()=>{
+            if(mixedBenchmark is null)throw new InvalidOperationException("Missing mixed reference benchmark");
             var independent=mixedBenchmark.IndependentReference??throw new InvalidOperationException("Independent real-envelope Ref: "+mixedBenchmark.IndependentReferenceHold);
             Need(independent.Conventional.UsesRealReferenceTransmission&&
                 Near(independent.Conventional.EquipmentDesignTransmission,run.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin)&&
@@ -343,10 +415,7 @@ public static class MasterM01Acceptance
                         "Ref independent monthly carrier and HP conversion balance");
                 Console.WriteLine($"PASS independent real-envelope {e.Scenario}: EEB={e.FinalEnergyDemand.AnnualSum:R}");
             }
-            Save(directory,"M01-native-components-"+basis,new{Status="NATIVE_COMPONENT_TRACE",run.Stage,
-                Exception=run.Exception?.ToString(),run.Diagnostics,run.H5056DhwPreBalance,run.H5056HeatingPeriods,
-                run.H5057Rlt,run.AhuMonthlyHandoff,run.H5056HeatingDhw,run.CommonMonthlyHeatingGeneration,run.CommonMonthlyCoolingGeneration,
-                run.CommonMonthlyActualEnergy,HasFinalEnergy=run.H5050FinalEnergy is not null});
+            });
         }
         Need(EawCalculateCompleteComponent.AvailableCalculationModels(m).SequenceEqual(new[]{"MONTHLY"}),
             "ordinary common AHU exposes only native MONTHLY");
@@ -371,11 +440,12 @@ public static class MasterM01Acceptance
         Save(directory,"M01-result",new{data.Status,data.IsComplete,data.SourceModelFingerprint,data.Diagnostics,Receipt=receipt,NativeRhino="NOT_RUN"});
         Need(data.SourceModelFingerprint==m.ValueFingerprint,"Calculate did not execute on the ordinary model: "+string.Join("; ",data.Diagnostics.Select(d=>d.Code+":"+d.Message)));
         foreach(var run in componentRuns)
-            Need(run.Exception is null&&run.H5057Rlt is {SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
+            Probe(run.Request.ClimateBasis+"/native-chain",()=>Need(run.Exception is null&&run.H5057Rlt is {SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
                 run.H5056HeatingDhw is {Zones.Count:4},"native component chain "+run.Request.ClimateBasis+" / "+run.Stage+
-                ": "+run.Exception?.Message+" "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+                ": "+run.Exception?.Message+" "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message))));
         foreach(var run in componentRuns)
         {
+            Probe(run.Request.ClimateBasis+"/actual-heating-and-cooling",()=>{
             var g=run.CommonMonthlyHeatingGeneration?.Single()??throw new InvalidOperationException("M01 missing combined generator receipt");
             var combined=g.CombinedInlets??throw new InvalidOperationException("M01 missing combined Eq74 inlets");
             var hs=run.H5056HeatingDhw!.Zones;
@@ -482,6 +552,7 @@ public static class MasterM01Acceptance
                 Need(duplicateRejected,"single-owner guard remains held");
             }
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} common cooling: electricity={split.CoolingElectricity.AnnualSum:R}, cooling-period fans={split.VentilationElectricity.AnnualSum:R}; no H5050 posting");
+            });
         }
         // Independently verify the ordinary Results/Export binding before
         // the unchanged source-closed acceptance gate. Partial publication
@@ -538,13 +609,14 @@ public static class MasterM01Acceptance
             Console.WriteLine($"{(f.BlocksSourceClosure?"HOLD":"SCOPE")} {f.Scenario?.ToString()??"Transaction"} {f.Code}: {f.Detail}");
         Need(!receipt.AllSixSourceClosed||findings.All(f=>!f.BlocksSourceClosure),
             "no source-closed admission with unresolved scoped authority");
-        Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
-            "ordinary Calculate or exact six-state source closure incomplete; "+string.Join("; ",findings.Where(f=>f.BlocksSourceClosure).Select(f=>f.Scenario+"/"+f.Code)));
+        Probe("source-admission",()=>Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
+            "ordinary Calculate or exact six-state source closure incomplete; "+string.Join("; ",findings.Where(f=>f.BlocksSourceClosure).Select(f=>f.Scenario+"/"+f.Code))));
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
         var ledgers=receipt!.States.Select(s=>s.PublishedEnergy!).ToArray();
         double maximumResidual=0;
         foreach(var state in receipt.States)
         {
+            Probe("final-ledger/"+state.Scenario,()=>{
             var e=state.PublishedEnergy!;
             Need(e.Scenario==state.Scenario&&!string.IsNullOrWhiteSpace(state.PlantAuthority),
                 "state identity or independently materialized plant authority missing: "+state.Scenario);
@@ -569,9 +641,12 @@ public static class MasterM01Acceptance
                     "positive actual ventilation fan electricity required");
                 VerifyR2ActualServices(e.Ledger.Flows);
             }
+            });
         }
-        Need(ledgers.Select(e=>e.Scenario).Distinct().Count()==6,"six distinct state ledgers required");
+        Probe("final-state-roster",()=>Need(ledgers.Select(e=>e.Scenario).Distinct().Count()==6,"six distinct state ledgers required"));
+        Save(directory,"M01-check-matrix",new{Status=failures.Count==0?"PASS":"FAIL",Checks=checkMatrix,Failures=failures});
         File.WriteAllText(Path.Combine(directory,"M01-states.csv"),H5050ProductionReporting.StateCsv(report));
+        if(failures.Count>0)throw new InvalidOperationException("M01 full check matrix: "+string.Join(" | ",failures));
         Save(directory,"M01-acceptance",new{Status="MANAGED_M01_SIX_STATE_SOURCE_CLOSED",MaximumMonthlyCarrierResidualKwh=maximumResidual,
             receipt.AllSixPublished,receipt.AllSixSourceClosed,NativeRhino="NOT_RUN"});
     }
