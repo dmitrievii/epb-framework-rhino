@@ -75,14 +75,14 @@ internal static class BuildingWorkspace
         }
         if(independent is not null)
         {
-            foreach(var hp in independent.HeatPumps??Array.Empty<IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.HeatPumpGroup>())
+            foreach(var heatPumpGroup in independent.HeatPumps??Array.Empty<IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.HeatPumpGroup>())
             {
-                var owner=IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(hp);
-                var backup=hp.Services.EffectiveBackup;
+                var owner=IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(heatPumpGroup);
+                var backup=heatPumpGroup.Services.EffectiveBackup;
                 foreach(var circuit in owner.Circuits)
                 {
-                    var connected=hp.Graph.GeneratorUnits.Where(g=>circuit.GeneratorIds.Contains(g.Id)).ToArray();
-                    var rating=string.Join(" / ",connected.Select(g=>g.Id==hp.GeneratorId?$"{hp.Classification.NominalPowerKilowatts:0.##} kW":g.Id==backup?.GeneratorId?$"{backup.NominalThermalKw:0.##} kW":"Declared rating"));
+                    var connected=heatPumpGroup.Graph.GeneratorUnits.Where(g=>circuit.GeneratorIds.Contains(g.Id)).ToArray();
+                    var rating=string.Join(" / ",connected.Select(g=>g.Id==heatPumpGroup.GeneratorId?$"{heatPumpGroup.Classification.NominalPowerKilowatts:0.##} kW":g.Id==backup?.GeneratorId?$"{backup.NominalThermalKw:0.##} kW":"Declared rating"));
                     rows.Add(new(circuit.Id,string.Join(" + ",connected.Select(g=>g.TechnologyId+" · "+g.Id)),backup is not null&&circuit.GeneratorIds.Contains(backup.GeneratorId)?backup.Dispatch.ToString():"Shared compressor / service calendar",rating));
                 }
             }
