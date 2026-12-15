@@ -360,6 +360,11 @@ public sealed record H5057ZoneResult(
     /// <summary>Quantity-specific closure for the residential heating-fan route; null denotes inherited non-residential route.</summary>
     public bool? ResidentialHeatingFanSourceClosed { get; init; }
     public bool ResidentialAnnualFanCalculated { get; init; }
+    /// <summary>Scoped equation evidence from a fresh synchronized CAV
+    /// calculation and independent owner reconciliation. Does not establish
+    /// hypothetical equipment selection or statutory scenario admission.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SynchronizedTreatmentEquationsVerified { get; internal init; }
     public IReadOnlyList<H5057MonthlyFanReceipt> MonthlyFanReceipts { get; init; } = Array.Empty<H5057MonthlyFanReceipt>();
     public IReadOnlyList<H5057SiteCharacteristicReceipt> SiteCharacteristicCandidates { get; init; } = Array.Empty<H5057SiteCharacteristicReceipt>();
     public IReadOnlyList<H5057ProcessBoundaryDiagnostic.KvsTemperatureReceipt?> KvsTemperatureReceipts { get; init; } = Array.Empty<H5057ProcessBoundaryDiagnostic.KvsTemperatureReceipt?>();

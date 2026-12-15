@@ -89,7 +89,7 @@ internal static class H5050CommonMonthlyPublication
             {
                 var residual=cooling.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling.AnnualSum);
                 if(residual>1e-8)Add(kind,"RLT_UNALLOCATED_DEMAND","H5058 Eq1–18",
-                    FormattableString.Invariant($"Corrected cooling demand not served by the authored RLT-only topology: {residual:R} kWh/a. Equipment purchase is not comfort delivery."),false);
+                    FormattableString.Invariant($"Corrected cooling demand not served by the authored RLT-only topology: {residual:R} kWh/a. The scoped equipment purchase is reconciled; the existing full cooling-coverage admission contract remains unresolved."));
             }
             if(run.CommonMonthlyActualEnergy is null)Add(kind,"ACTUAL_LEDGER","H5050","Actual carrier ledger missing.");
         }
@@ -117,12 +117,15 @@ internal static class H5050CommonMonthlyPublication
                 if(air is null)Add(kind,"REFERENCE_AIR","H5057/H5058","Independent reference air comparison missing.");
                 else
                 {
-                    if(!air.Ventilation.SourceSurfaceClosed)
-                    {
-                        var count=air.Ventilation.Zones.Sum(z=>z.CoolingCharacteristicReceipts.Count(x=>x is {SourceSupported:false}));
+                    var count=air.Ventilation.Zones.Sum(z=>z.CoolingCharacteristicReceipts.Count(x=>x is {SourceSupported:false}));
+                    if(!air.Ventilation.IsCalculated||air.Ventilation.Zones.Count==0||
+                        air.Ventilation.Zones.Any(z=>!z.SynchronizedTreatmentEquationsVerified)||
+                        air.Ventilation.OperatingPeriods.Count!=air.Ventilation.Zones.Count||
+                        air.Ventilation.OperatingPeriods.Any(x=>!x.SourceInputsClosed))
                         Add(kind,"REFERENCE_AIR_CHARACTERISTIC","H5057 Eq82–84",
-                            FormattableString.Invariant($"Source-open air comparison; {count} unsupported active characteristic evaluations retained. The nonnegative candidate is not normative authority."));
-                    }
+                            FormattableString.Invariant($"Reference air equation evidence incomplete; {count} unsupported active characteristic evaluations retained. The nonnegative candidate is not normative authority."));
+                    else Add(kind,"REFERENCE_AIR_EQUATIONS","H5057 synchronized CAV",
+                        "Fresh reference-envelope period and owner treatment equations verified independently; normative equipment selection remains separate.",false);
                     Add(kind,"REFERENCE_COOLING_METHOD","H5058","Installed-air characteristics and cooling generator retained as comparative equipment; independent normative reference treatment not established.");
                     if(air.Energy.ReferenceRequirementBoundary is {NormativeLimitAvailable:false})
                         Add(kind,"REFERENCE_REQUIREMENT_BOUNDARY","H5050 reference equipment contract",air.Energy.ReferenceRequirementBoundary.Status);

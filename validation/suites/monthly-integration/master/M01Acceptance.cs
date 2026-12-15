@@ -263,6 +263,9 @@ public static class MasterM01Acceptance
                     zul.Ventilation.Zones.Count==4&&zul.Cooling.Branches.Count==4&&zul.Steam.Count==2&&
                     !string.IsNullOrWhiteSpace(zul.PhysicalPumpId),
                     "independent Zul air owner and comparative ledger");
+                Need(zul.Ventilation.Zones.All(z=>z.SynchronizedTreatmentEquationsVerified==
+                    (z.CoolingCharacteristicReceipts.Count==12&&z.CoolingCharacteristicReceipts.All(x=>x is not {SourceSupported:false}))),
+                    "scoped CAV verification must distinguish supported and unsupported raw characteristic rows");
                 for(int month=0;month<12;month++)
                 {
                     Need(Near(zul.Energy.FinalEnergyDemand[month],zul.Energy.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]))&&
@@ -448,6 +451,10 @@ public static class MasterM01Acceptance
                 var corrected=fan.ActualWithReferenceFanClassification;
                 var raw=actualPair.Single(e=>e.Scenario==corrected.Scenario);
                 var published=receipt!.States.Single(s=>s.Scenario==corrected.Scenario).PublishedEnergy!;
+                Need(raw.BuildingDemandState is not null&&raw.TechnicalEnergyState is not null&&
+                    published.BuildingDemandState==raw.BuildingDemandState&&published.TechnicalEnergyState is not null&&
+                    published.SystemFlowMetrics.ContainsKey("SYS.COOLING.UNALLOCATED"),
+                    "actual building and technical indicators survive reference fan reclassification");
                 for(int month=0;month<12;month++)
                     Need(Near(published.HeatingEnergyDemand[month],corrected.HeatingEnergyDemand[month])&&
                         Near(published.CoolingEnergyDemand[month],corrected.CoolingEnergyDemand[month])&&

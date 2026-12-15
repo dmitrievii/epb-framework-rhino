@@ -478,8 +478,13 @@ public static class H5050SharedReferenceSettlement
         var heb=V(m=>physical.HeatingEnergyDemand[m]-rlt.FanFinalEnergyHeating[m]+heating[m]);
         var keb=V(m=>physical.CoolingEnergyDemand[m]-rlt.FanFinalEnergyCooling[m]+cooling[m]);
         const string note="H5050 §7.4.2/§7.5.2 reference fan classification; real physical ledger and compressor/boiler purchases unchanged. Comparative pending complete production admission.";
+        var upstreamTech=physical.TechnicalEnergyState??throw new InvalidOperationException("Missing native actual technical indicators");
+        var revisedTech=upstreamTech with{HeatingEnergyDemand=heb,
+            HeatingTechnologyEnergyDemand=V(m=>upstreamTech.HeatingTechnologyEnergyDemand[m]+heb[m]-physical.HeatingEnergyDemand[m]),
+            CoolingEnergyDemand=keb,CoolingTechnologyEnergyDemand=keb};
         var corrected=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(physical.Scenario,physical.Ledger,heb,keb,
-            physical.LightingEnergyDemand,physical.HouseholdOrOperationalElectricity,physical.GrossFloorAreaSquareMetres,false,note));
+            physical.LightingEnergyDemand,physical.HouseholdOrOperationalElectricity,physical.GrossFloorAreaSquareMetres,false,note,
+            physical.BuildingDemandState,revisedTech){SystemFlowMetrics=physical.SystemFlowMetrics});
         Require(Enumerable.Range(0,12).All(m=>heb[m]>=0&&keb[m]>=0&&
             Near(heating[m]+cooling[m],rlt.FanFinalEnergyHeating[m]+rlt.FanFinalEnergyCooling[m])&&
             Near(corrected.FinalEnergyDemand[m],physical.FinalEnergyDemand[m])&&

@@ -756,8 +756,18 @@ public sealed class H5057RltCalculator
                         "independent owner/branch energy disagreement: "+d.VentilationId.Value);
                     // The fresh branch values have been checked against the one
                     // physical owner. Do not copy/promote a persisted diagnostic.
-                    settled.Add(z with{SourceInputsClosed=!allowableComparison,CoverageNote=allowableComparison
-                        ?"Nonposting allowable comparison: common fan/treatment reconciled; signed Eq82–84 negative raw characteristics retained; no normative closure."
+                    // Every applicable non-characteristic source gap was rejected
+                    // above. An allowable comparison may retain only bounded
+                    // negative raw characteristics, which cannot receive this
+                    // quantity-specific equation verification.
+                    var treatmentVerified=z.CoolingCharacteristicReceipts.Count==12&&
+                        z.CoolingCharacteristicReceipts.All(x=>x is not {SourceSupported:false});
+                    settled.Add(z with{SourceInputsClosed=!allowableComparison,
+                        SynchronizedTreatmentEquationsVerified=treatmentVerified,
+                        CoverageNote=allowableComparison
+                        ?(treatmentVerified
+                            ?"Reference-envelope CAV: native periods and independently evaluated owner fan/treatment equations verified; equipment selection and H5050 admission separate."
+                            :"Nonposting allowable comparison: common fan/treatment reconciled; signed Eq82–84 negative raw characteristics retained; no normative closure.")
                         :"Synchronized steam CAV: native periods, original prebalance and independently evaluated common fan/treatment reconciled; air-side component only."});
                 }
             }

@@ -1050,8 +1050,28 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var candidateNote=request.ComparisonReferenceVentilation
                     ?"Reference-ventilation technical comparison on the installed common equipment with physical OFFICE gains; independent normative DHW and Zul equipment not admitted."
                     :"Calculated common Actual H5056/H5057/H5058/H5059/BSB carrier accounting; recovery and independent Ref/Zul admission remain open.";
+                // The actual building-demand and technical-state indicators
+                // already exist in the upstream solvers. Materialize them at
+                // the same carrier boundary, not from final-energy defaults.
+                var demand=outcome.MonthlyDemand!;
+                var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
+                var buildingState=new H5050BuildingDemandStateResult(scenario,demand.HeatingDemand,demand.CoolingDemand,
+                    demand.AnnualHeatingDemandKilowattHours/area,demand.AnnualHeatingDemandKilowattHours/area,
+                    demand.AnnualCoolingDemandKilowattHours/area,null,
+                    outcome.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin,
+                    outcome.Ventilation!.TotalConductanceHeating[0],null,1,1,false,true,null,
+                    "Native independently calculated physical OFFICE building demand; installed-equipment reference replay is not the NWG residential analogue.");
+                var technicalState=new H5050TechnicalEnergyStateResult(heb,
+                    Vector(m=>waterHeat.Zones.Sum(z=>z.HeatingTechnologyEnergyDemandKilowattHours[m])),
+                    keb,keb,lighting,Vector(m=>waterHeat.Zones.Sum(z=>z.Ledger.HumidificationFinalEnergyElectricity[m])));
+                var metrics=H5050ScenarioMaterializer.BuildSystemFlowMetrics(demand,waterHeat,null)
+                    .ToDictionary(kv=>kv.Key,kv=>kv.Value,StringComparer.Ordinal);
+                metrics["SYS.COOLING.CORRECTED"]=Vector(m=>cooling.Branches.Sum(b=>b.Ledger.CorrectedCoolingDemand[m]));
+                metrics["SYS.COOLING.RLT_ROOM_USEFUL"]=Vector(m=>cooling.Branches.Sum(b=>b.Ledger.RltRoomCooling[m]));
+                metrics["SYS.COOLING.STATIC_USEFUL"]=Vector(m=>cooling.Branches.Sum(b=>b.Ledger.StaticUsefulCooling[m]));
+                metrics["SYS.COOLING.UNALLOCATED"]=Vector(m=>cooling.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling[m]));
                 var energy=new H5050ScenarioCalculator().Calculate(new H5050ScenarioInput(scenario,ledger,heb,keb,lighting,bsb,
-                    project.Building.ConditionedGrossFloorAreaSquareMetres,false,candidateNote));
+                    area,false,candidateNote,buildingState,technicalState){SystemFlowMetrics=metrics});
                 static bool CloseEnergy(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-10*Math.Abs(b);
                 var boiler=outcome.CommonMonthlyHeatingGeneration!.Single();
                 for(int m=0;m<12;m++)
