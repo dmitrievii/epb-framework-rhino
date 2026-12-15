@@ -26,6 +26,28 @@ using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
 using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
 if(args.Length<2||args.Length>3||(args.Length==3&&args[2]!="--require-m01"))throw new ArgumentException("Expected repository root, output directory and optional --require-m01.");
 Directory.CreateDirectory(args[1]);
+// Table 3 and Tables 22–24 are independent characteristics of the same emitter.
+// Monthly test boundary: 20 days x 10 h/day x 100 m², thermostatic valves and individual billing.
+foreach (var (terminal, curve, expectedKwh) in new[] {
+    (H5056EmitterType.FanCoil, 1.4, 27.5),
+    (H5056EmitterType.RadiatorOrIndividualHeater, 1.3, 30.0),
+    (H5056EmitterType.SurfaceHeating, 1.1, 35.0) })
+{
+    var specificLoss = H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(
+        H5056RoomControlType.ThermostaticValves, terminal, H5056HeatingCostAccountingType.Individual);
+    var monthlyLoss = H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(specificLoss,20,10,100);
+    if (Math.Abs(monthlyLoss-expectedKwh)>1e-10 || !double.IsFinite(monthlyLoss) ||
+        H5056HeatingDistributionCatalog.EmitterExponent(terminal)!=curve ||
+        H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(specificLoss,0,10,100)!=0)
+        throw new InvalidOperationException($"Emitter characteristic mismatch for {terminal}");
+}
+try
+{
+    H5056HeatingDistributionCatalog.EmitterExponent(H5056EmitterType.NotApplicable);
+    throw new Exception("Missing physical emitter was assigned a heating curve");
+}
+catch (InvalidOperationException) { }
+Console.WriteLine("PASS emitter curves and monthly emission losses, including zero days and absent emitter");
 var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
 int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}

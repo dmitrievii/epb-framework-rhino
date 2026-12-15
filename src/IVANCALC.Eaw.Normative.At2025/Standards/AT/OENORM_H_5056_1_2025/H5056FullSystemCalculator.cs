@@ -224,10 +224,7 @@ internal sealed class H5056FullSystemCalculator
                 SourceNote = exact.SourceNote + $" Project emission/control override: {resolvedEmission.Source}."
             };
         }
-        var specificHeatingEmissionLoss = H5056NormativeEquationKernel.Eq65SpecificHeatingEmissionLoss(
-            H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(exact.RoomControlType),
-            H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(exact.EmitterType),
-            H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(exact.HeatingCostAccountingType));
+        var specificHeatingEmissionLoss = H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(exact.RoomControlType, exact.EmitterType, exact.HeatingCostAccountingType);
         var dailyHeatingHours = profile.DailyHeatingHours;
 
         var usesDedicatedRoomHeaterEq94LossRoute = genericGenerator is null

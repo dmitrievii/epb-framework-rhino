@@ -195,7 +195,7 @@ public static class H5050SharedReferenceSettlement
         var pipes=Enumerable.Range(0,12).Select(m=>E.HeatingLoss(c.Equipment,design.GrossAreaSquareMetres,mean[m],weather[m],room,hd[m],hours)).ToArray();
         var buffer=c.Equipment.HeatingBuffer is {} br?H5056HeatingStorageCalculator.Calculate(br,design.Generator.NominalPowerPerSystemKilowatts,mean,hd.ToArray(),weather,room):null;
         Require(buffer is null||buffer.ConditionedMonthlyLosses.AnnualSum==0,"only independent unconditioned reference heating buffer supported");
-        var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(heatPump?H5056RoomControlType.ElectronicRoomControlWithOptimization:H5056RoomControlType.ZoneRoomThermostatWithTimeControl),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(c.Equipment.Heating.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(H5056HeatingCostAccountingType.Individual));
+        var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(heatPump?H5056RoomControlType.ElectronicRoomControlWithOptimization:H5056RoomControlType.ZoneRoomThermostatWithTimeControl, c.Equipment.Heating.EmitterType, H5056HeatingCostAccountingType.Individual);
         // Mixed NWG reference: run H5057 on the exact envelope, gains
         // and period of THIS hypothetical plant before Eq74, not after
         // generation. Gas and HP have independently calculated DHW gains.

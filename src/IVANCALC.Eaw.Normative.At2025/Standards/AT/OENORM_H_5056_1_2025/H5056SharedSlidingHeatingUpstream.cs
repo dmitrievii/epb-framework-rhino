@@ -196,8 +196,7 @@ public static class H5056SharedSlidingHeatingUpstream
             foreach(var b in branches)
             {
                 var z=thermal.Single(x=>x.Period.ZoneId==b.Owner.ZoneId);var t=z.Period.Months[m];var a=air.Single(x=>x.ZoneId==b.Owner.ZoneId.Value).AirHeating;
-                var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(b.Emission.RoomControlType),
-                    H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(b.Emission.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(b.Emission.HeatingCostAccountingType));
+                var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(b.Emission.RoomControlType, b.Emission.EmitterType, b.Emission.HeatingCostAccountingType);
                 var linear=Linear(H5056PipeSection.Branch,d.BranchInsulation,z.GrossArea);
                 var correction=Correction(H5056PipeSection.Branch,d.BranchInsulation,d.BranchFittingsInsulated);
                 var local=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,0,0,0,0,0,0,b.LengthMetres,linear,correction),0,runDays,z.DailyHeatingHours);

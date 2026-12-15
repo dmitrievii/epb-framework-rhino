@@ -699,13 +699,17 @@ public static class MasterM01Acceptance
             }
             else
             {
-                var baseline=run.CommonMonthlyReferenceThermal![state.Scenario];
-                Need(e.BuildingDemandState is {IsNwgResidentialAnalogue:true} building&&
-                    building.Scenario==state.Scenario&&building.RawHeatingDemand.ToArray().SequenceEqual(baseline.HeatingDemand.ToArray())&&
-                    Near(building.H5050ReferenceHeatingDemandKilowattHoursPerSquareMetreYear,
-                        building.RawHeatingDemandKilowattHoursPerSquareMetreYear*building.ComputedReferenceHeightFactor)&&
-                    projected.Hwb is double hwb&&Near(hwb,baseline.AnnualHeatingDemandKilowattHours/e.GrossFloorAreaSquareMetres),
-                    "independent certificate HWB must reach the same published Ref/Zul result and report");
+                Need(componentRuns.Count==2,"both climate executions required for independent reference checks");
+                foreach(var climateRun in componentRuns)
+                {
+                    var baseline=climateRun.CommonMonthlyReferenceThermal![state.Scenario];
+                    Need(e.BuildingDemandState is {IsNwgResidentialAnalogue:true} building&&
+                        building.Scenario==state.Scenario&&building.RawHeatingDemand.ToArray().SequenceEqual(baseline.HeatingDemand.ToArray())&&
+                        Near(building.H5050ReferenceHeatingDemandKilowattHoursPerSquareMetreYear,
+                            building.RawHeatingDemandKilowattHoursPerSquareMetreYear*building.ComputedReferenceHeightFactor)&&
+                        projected.Hwb is double hwb&&Near(hwb,baseline.AnnualHeatingDemandKilowattHours/e.GrossFloorAreaSquareMetres),
+                        "independent certificate HWB must reach the same published Ref/Zul result and report");
+                }
                 var coverage=state.PublishedCoolingCoverage??throw new InvalidOperationException("Missing published reference coverage");
                 Need(e.SystemFlowMetrics.TryGetValue("SYS.COOLING.UNALLOCATED_IN_PERIOD",out var unmet)&&
                     Near(unmet.AnnualSum,coverage.InPeriodShortfallKilowattHours)&&
