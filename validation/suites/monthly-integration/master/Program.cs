@@ -551,6 +551,54 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
     Hold(()=>WithBuffer(bufferNetwork with{Buffer=bufferNetwork.Buffer! with{ChargingRatingKw=.001}},bufferGraph),
         "buffer charging capacity cannot exceed available heating calendar");
 }
+// Use the real ordinary model's full-building B8110 thermal period, not a
+// manufactured post-loss heat-pump load. Both zones retain their physical IDs.
+{
+    var modelZones=lifecycleInput.Project.UseZones;
+    var graph=hpGraphTwo with{ZoneEmissionAssignments=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a with{
+        ZoneId=modelZones[int.Parse(a.ZoneId.Value.Split('-').Last())-1].Id}).ToArray()};
+    const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+    var heatingNetwork=H5056HeatingDistributionCatalog.Resolve(template) with{
+        DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
+        CircuitControlMode=H5056HeatingCircuitControlMode.Constant,
+        DistributionLocation=H5056PipeLocation.Unconditioned,RiserLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var waterNetwork=H5056DhwLossCatalog.Resolve(template) with{
+        StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,StorageHasElectricImmersionHeater=false,
+        StorageHasSolarRegister=false,StorageVolumeLitres=200,GrossFloorAreaPerSystemSquareMetres=null,BranchLengthMetres=0,
+        DistributionLengthMetres=3,RiserLengthMetres=2,CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,
+        DistributionLocation=H5056PipeLocation.Unconditioned,RiserLocation=H5056PipeLocation.Unconditioned,
+        StorageLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var pumps=H5056AuxiliaryEnergyCatalog.Resolve(template) with{Source=hpControlSource};
+    var physicalShares=modelZones.Select(z=>new HpNetwork.Share(z.Id,z.ConditionedGrossFloorAreaSquareMetres/
+        modelZones.Sum(x=>x.ConditionedGrossFloorAreaSquareMetres))).ToArray();
+    var boundary=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(physicalShares,null,hpControlSource);
+    var physical=new H5056SharedMonthlyBuildingBalance.CommonPhysical(heatingNetwork,4,2,waterNetwork,boundary,boundary,boundary);
+    foreach(var climateRun in individualPair)
+    {
+        var actualClimate=climateRun.Climate!;
+        var profileProvider=new At2025UsageProfileService(new IVANCALC.Eaw.Normative.At2025.Climate.At2025ClimateDataRepository());
+        var usage=modelZones[0].ResolveUsageProfile(profileProvider);
+        var definitions=modelZones.Select(z=>new H5056PhysicalHeatPumpPlant.ZoneDefinition(
+            new H5056SharedMonthlyDhwPreBalance.ZoneInput(z.Id,z.ResolveUsageProfile(profileProvider).Id,
+                z.ConditionedGrossFloorAreaSquareMetres,.8*z.ConditionedGrossFloorAreaSquareMetres),
+            individual.Groups[0].Emissions[0].Emission with{EmitterType=H5056EmitterType.SurfaceHeating})).ToArray();
+        var prepared=H5056PhysicalHeatPumpPlant.PrepareNetwork(graph,"B","HP",hpServices,physical,pumps,definitions,
+            usage.MonthlyUsageDays.ToArray(),usage.DailyDhwHeatDemandWhPerSquareMetre,usage.DailyHeatingHours,
+            usage.HeatingSetpointCelsius,actualClimate,Enumerable.Repeat(25d,12).ToArray());
+        var external=new ExternalBalanceTransfers(prepared.PreBalance.Zones.Select(z=>new ZoneExternalBalanceTransfer(
+            z.ZoneId,z.RecoverableDhwLossesKilowattHours,MonthlyValues<EnergyKWh>.Zero,z.SourceId)).ToArray());
+        var input=lifecycleInput with{ClimateBasis=actualClimate.Basis,
+            PreBalanceTransfers=lifecycleInput.PreBalanceTransfers with{ExternalBalanceTransfers=external}};
+        var thermalRun=new At2025EawCalculationOrchestrator().CalculateMonthlyBasis(input);
+        if(thermalRun.Exception is not null||thermalRun.H5056HeatingPeriods is null)
+            throw new InvalidOperationException("ordinary B8110 network thermal basis unavailable",thermalRun.Exception);
+        var coupled=H5056PhysicalHeatPumpPlant.BindPeriods(prepared,thermalRun.H5056HeatingPeriods);
+        Check(coupled.Plant.Climate==actualClimate.Basis&&coupled.Plant.Zones.ToHashSet().SetEquals(modelZones.Select(z=>z.Id))&&
+            coupled.Services.Zones.Count==modelZones.Count&&coupled.Plant.NominalKw==12&&
+            coupled.Plant.Loads.For(EawTechnicalService.DomesticHotWater).AnnualSum>prepared.PreBalance.AnnualUsefulDhwHeatDemandKilowattHours,
+            "ordinary B8110 period feeds one graph-owned heat pump "+actualClimate.Basis);
+    }
+}
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);
 foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})

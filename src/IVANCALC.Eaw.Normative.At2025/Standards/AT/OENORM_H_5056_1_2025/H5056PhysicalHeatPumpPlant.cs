@@ -1,5 +1,7 @@
 using IVANCALC.Eaw.Core.Model;
 using Network = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyMaterialization;
+using BuildingNetwork = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyBuildingBalance;
+using WaterNetwork = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyDhwPreBalance;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 
@@ -226,6 +228,90 @@ public static class H5056PhysicalHeatPumpPlant
         return new(prepared,network);
     }
 
+    // Same physical DHW and thermal-period operators as common boiler plants.
+    // Inputs are authored properties and B8110 results, not final-energy vectors.
+    public sealed record ZoneDefinition(WaterNetwork.ZoneInput Zone,H5056HeatingEmissionInput Emission,WaterNetwork.Outlet? Outlet=null);
+    public sealed class NetworkPreparation
+    {
+        internal NetworkPreparation(EawTechnicalSystemModel graph,string buildingId,H5056PhysicalHeatPumpServices services,
+            BuildingNetwork.CommonPhysical physical,H5056AuxiliaryEnergyInput auxiliary,Network.HeatingBuffer? buffer,
+            IReadOnlyList<ZoneDefinition> zones,BuildingNetwork.Operation operation,ClimateResult climate,WaterNetwork.NetworkReceipt water)
+        { Graph=graph;BuildingId=buildingId;Services=services;Physical=physical;Auxiliary=auxiliary;Buffer=buffer;
+          Zones=zones;Operation=operation;Climate=climate;Water=water; }
+        internal EawTechnicalSystemModel Graph {get;}
+        internal string BuildingId {get;}
+        internal H5056PhysicalHeatPumpServices Services {get;}
+        internal BuildingNetwork.CommonPhysical Physical {get;}
+        internal H5056AuxiliaryEnergyInput Auxiliary {get;}
+        internal Network.HeatingBuffer? Buffer {get;}
+        internal IReadOnlyList<ZoneDefinition> Zones {get;}
+        internal BuildingNetwork.Operation Operation {get;}
+        internal ClimateResult Climate {get;}
+        internal WaterNetwork.NetworkReceipt Water {get;}
+        public H5056DhwPreBalanceResult PreBalance=>Water.Transfer;
+    }
+
+    /// <summary>Resolve the graph and common DHW losses before building demand.
+    /// The caller posts the returned zone recovery into the full-building B8110 run.</summary>
+    public static NetworkPreparation PrepareNetwork(EawTechnicalSystemModel graph,string buildingId,string generatorId,
+        H5056PhysicalHeatPumpServices services,BuildingNetwork.CommonPhysical physical,H5056AuxiliaryEnergyInput auxiliary,
+        IReadOnlyList<ZoneDefinition> zones,IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,
+        double indoor,ClimateResult climate,IReadOnlyList<double> heatingPumpHours,Network.HeatingBuffer? buffer=null)
+    {
+        var source=ResolveGraph(graph,generatorId,services);
+        var identity=source.Identity;
+        Need(!string.IsNullOrWhiteSpace(buildingId)&&Enum.IsDefined(climate.Basis)&&
+            physical.DhwNetwork.StorageVolumeLitres is double cylinder&&Near(cylinder,source.CylinderLitres)&&
+            identity.HeatingBufferId==buffer?.Boundary.Id&&Near(buffer?.Storage.ExplicitVolumeLitres??0,source.BufferLitres),
+            "physical store volumes, building and graph must agree before thermal preparation");
+        var circuit=graph.Circuits.Single(c=>c.Id==identity.HeatingCircuitId);
+        Need(circuit.DesignSupplyTemperatureCelsius is double supply&&Near(supply,physical.HeatingNetwork.DesignFlowTemperatureCelsius)&&
+            circuit.DesignReturnTemperatureCelsius is double ret&&Near(ret,physical.HeatingNetwork.DesignReturnTemperatureCelsius),
+            "physical circuit temperatures differ from graph before thermal preparation");
+        BuildingNetwork.ComponentBoundary Freeze(BuildingNetwork.ComponentBoundary c)=>c with{Shares=Array.AsReadOnly(c.Shares.ToArray())};
+        physical=physical with{HeatingCircuit=Freeze(physical.HeatingCircuit),DhwCircuit=Freeze(physical.DhwCircuit),DhwStorage=Freeze(physical.DhwStorage)};
+        if(buffer is not null)buffer=buffer with{Boundary=buffer.Boundary with{Shares=Array.AsReadOnly(buffer.Boundary.Shares.ToArray())}};
+        var declared=Array.AsReadOnly(zones.ToArray());
+        var days=Array.AsReadOnly(usageDays.ToArray());
+        var water=WaterNetwork.CalculateNetwork(identity,physical,declared.Select(z=>z.Zone).ToArray(),
+            days,dailyDhwWh,dailyHours,indoor,climate.MonthlyOutdoorTemperatureCelsius.ToArray(),
+            H5056DhwStorageType.IndirectHeatPumpPost1994,declared.Where(z=>z.Outlet is not null).ToDictionary(z=>z.Zone.Id,z=>z.Outlet!));
+        var op=new BuildingNetwork.Operation(days,dailyHours,dailyHours,dailyDhwWh,indoor,water.Common.StorageMeanTemperatureCelsius,
+            Array.AsReadOnly(water.Common.MeanPipeTemperatureCelsius.ToArray()),Array.AsReadOnly(heatingPumpHours.ToArray()),1,services.SourceId);
+        return new(graph,buildingId,services,physical,auxiliary,buffer,declared,op,climate,water);
+    }
+
+    /// <summary>Materialize the exact calculated B8110 period of this physical
+    /// plant. A common generator consumes its subset of the full-building period,
+    /// not a second zone thermal solve. Recovery, circuit and climate must match.</summary>
+    public static CoupledPlant BindPeriods(NetworkPreparation prepared,H5056HeatingPeriodResult fullPeriod)
+    {
+        Need(fullPeriod.ExecutableHeatingPeriodClosed&&fullPeriod.Zones.Select(z=>z.ZoneId).Distinct().Count()==fullPeriod.Zones.Count,
+            "complete unique full-building heating period required");
+        var water=prepared.Water;
+        var locals=prepared.Zones.Select(z=>{
+            var thermal=fullPeriod.Zones.SingleOrDefault(p=>p.ZoneId==z.Zone.Id)
+                ??throw new InvalidOperationException("Physical monthly HP: missing calculated zone period.");
+            var pre=water.Transfer.Zones.Single(p=>p.ZoneId==z.Zone.Id);
+            Need(thermal.ClimateBasis==prepared.Climate.Basis&&thermal.Months.Count==12&&
+                Enumerable.Range(0,12).All(m=>Near(thermal.Months[m].MonthlyMeanOutdoorTemperatureCelsius,prepared.Climate.MonthlyOutdoorTemperatureCelsius[m])&&
+                    Near(thermal.Months[m].RecoverableDhwLossesKilowattHours,pre.RecoverableDhwLossesKilowattHours[m])),
+                "calculated heating period did not consume this climate and DHW recovery");
+            var emission=water.LocalEmission[z.Zone.Id];
+            var zero=MonthlyValues<EnergyKWh>.Zero;
+            return new BuildingNetwork.ZoneLocal(thermal,z.Zone.GrossArea,z.Zone.ReferenceArea,z.Emission,
+                zero,zero,emission,zero,emission,zero,prepared.Services.SourceId);
+        }).ToArray();
+        var bound=BuildingNetwork.BindNetwork(prepared.BuildingId,water.Identity,prepared.Physical,prepared.Operation,locals,
+            prepared.Zones.Any(z=>z.Outlet is not null),prepared.Buffer);
+        var coupled=BindCoupled(prepared.Graph,bound.GeneratorId,bound.Climate,bound.Timebase,prepared.Auxiliary,bound.Physical,
+            bound.Zones.Select(z=>new ThermalZone(z,locals.Single(l=>l.Period.ZoneId==z.ZoneId).ReferenceArea,
+                prepared.Services.SourceId+":"+z.ZoneId.Value)).ToArray(),prepared.Services);
+        Need(coupled.Plant.PlantId==water.Identity.PlantId,"physical plant identity changed");
+        WaterNetwork.VerifyNetwork(water,bound,coupled.Services.DhwDiagnostics,coupled.Services.Zones);
+        return coupled;
+    }
+
     /// <summary>Bind the complete graph-defined RH and TW service roster of a
     /// common HP. All branches must share a resolved heating calendar and
     /// emitter characteristics. Upstream common losses are included once in
@@ -233,6 +319,15 @@ public static class H5056PhysicalHeatPumpPlant
     public static Prepared BindGraph(EawTechnicalSystemModel graph,string generatorId,
         IReadOnlyList<ZoneInlet> inlets,H5056PhysicalHeatPumpServices services)
     {
+        var source=ResolveGraph(graph,generatorId,services);
+        return Prepare(source.Identity.PlantId,generatorId,source.Identity.Zones,inlets,
+            source.NominalKw,source.BufferLitres,source.CylinderLitres,services,true);
+    }
+
+    private sealed record GraphBoundary(BuildingNetwork.NetworkIdentity Identity,double NominalKw,double BufferLitres,double CylinderLitres);
+    private static GraphBoundary ResolveGraph(EawTechnicalSystemModel graph,string generatorId,H5056PhysicalHeatPumpServices services)
+    {
+        services.Validate(services.Family);
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
         Need(topology.IsTopologicallyResolved,"complete physical graph required; "+string.Join("; ",
             topology.StructuralValidation.Findings.Where(f=>f.IsError).Select(f=>f.Code+": "+f.Message)
@@ -292,20 +387,24 @@ public static class H5056PhysicalHeatPumpPlant
         var heatingCircuits=heating.SelectMany(p=>p.CircuitIds).Distinct().ToArray();
         Need(heatingCircuits.Length==1&&heating.All(p=>p.CircuitIds.SequenceEqual(heatingCircuits)),
             "common heating sink circuit required");
-        double Storage(EawResolvedTechnicalServicePath[] servicePaths,EawTechnicalService use,bool required)
+        var waterCircuits=dhw.SelectMany(p=>p.CircuitIds).Distinct().ToArray();
+        Need(waterCircuits.Length==1&&dhw.All(p=>p.CircuitIds.SequenceEqual(waterCircuits)),
+            "common DHW distribution circuit required");
+        (string? Id,double Litres) Storage(EawResolvedTechnicalServicePath[] servicePaths,EawTechnicalService use,bool required)
         {
             var storageIds=plant.StorageUnitIds.Where(id=>graph.StorageUnits.Single(s=>s.Id==id).Services.HasFlag(use)).ToArray();
             Need(storageIds.Length<2&&(!required||storageIds.Length==1)&&servicePaths.All(p=>p.StorageUnitIds.ToHashSet().SetEquals(storageIds)),
                 "exact connected storage ownership required for "+use);
-            if(storageIds.Length==0)return 0;
+            if(storageIds.Length==0)return (null,0);
             var store=graph.StorageUnits.Single(s=>s.Id==storageIds[0]);
             Need(store.Services==use&&store.VolumeLitres is double v&&Positive(v),"dedicated store and explicit volume required");
             if(use==H&&backup?.SharedBufferId is string bufferId)
                 Need(store.Id==bufferId,"secondary shared buffer identity differs from graph");
-            return store.VolumeLitres!.Value;
+            return (store.Id,store.VolumeLitres!.Value);
         }
         var buffer=Storage(heating,H,backup?.SharedBufferId is not null);
         var cylinder=Storage(dhw,W,true);
-        return Prepare(plantId,generatorId,zones,inlets,nominal!.Value,buffer,cylinder,services,true);
+        return new(new BuildingNetwork.NetworkIdentity(plantId,generatorId,heatingCircuits[0],waterCircuits[0],cylinder.Id!,
+            Array.AsReadOnly(zones),buffer.Id),nominal!.Value,buffer.Litres,cylinder.Litres);
     }
 }
