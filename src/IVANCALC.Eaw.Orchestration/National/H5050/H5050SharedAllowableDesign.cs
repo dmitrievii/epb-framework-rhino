@@ -246,10 +246,10 @@ public static class H5050SharedAllowableDesign
             {
                 if(realGas.ReferenceEnergy is null||realGas.SiteEnergy is null)Missing("Ref/Conventional",realGas.EnergyHold??"Missing conventional reference energy");
                 var rating=H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(realGas.HeatingPowerKilowatts,realGas.DhwPowerKilowatts);
+                var fanR=Try("Actual/RK/RefFan",()=>H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(rk,refRk,realGas,hpDhw,rd,profiles));
+                var fanS=Try("Actual/SK/RefFan",()=>H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(sk,refSk,realGas,hpDhw,sd,profiles));
                 var hpR=Try("Ref/RK/HP",()=>H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(realGas,rk,real.Rd,real.Transmission,real.Rv,profiles,hpDhw,rd,rating));
                 var hpS=Try("Ref/SK/HP",()=>H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(realGas,sk,real.Sd,real.Transmission,real.Sv,profiles,hpDhw,sd,rating));
-                var fanR=hpR is not null?Try("Actual/RK/RefFan",()=>H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(rk,refRk,hpR,profiles)):null;
-                var fanS=hpS is not null?Try("Actual/SK/RefFan",()=>H5050SharedReferenceSettlement.CalculateReferenceFanSettlement(sk,refSk,hpS,profiles)):null;
                 benchmark=benchmark with{ReferenceFan=fanR,SiteFan=fanS};
                 var mixedR=hpR is not null&&realGas.ReferenceEnergy is not null?Try("Ref/RK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.ReferenceEnergy,hpR)):null;
                 var mixedS=hpS is not null&&realGas.SiteEnergy is not null?Try("Ref/SK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.SiteEnergy,hpS)):null;

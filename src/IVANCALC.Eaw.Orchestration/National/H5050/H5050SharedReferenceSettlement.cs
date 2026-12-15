@@ -79,6 +79,36 @@ public static class H5050SharedReferenceSettlement
         var useful=V(m=>K.Eq8MonthlyUsefulDhw(p.DailyDhwHeatDemandWhPerSquareMetre,design.GrossAreaSquareMetres,p.MonthlyUsageDays[m]));
         return new(rows,dhw,useful);
     }
+    // Single recovery operator for reference RH/TW and the H5050 fan
+    // calendar. It depends only on the distribution/emission/storage
+    // recovery inputs, never on a generator rating or compressor runtime.
+    private static H5056DhwPreBalanceResult CalculateReferenceDhwRecovery(EawProject project,IUsageProfileService profiles,
+        H5050SharedAllowableDesign.Receipt design,H5056DhwLossInput w,H5056DhwLossDiagnostics dd,
+        MonthlyValues<EnergyKWh> useful,Allocation allocation,string source,bool commonMixed,bool heatPump)
+    {
+        var shares=allocation.Zones;
+        var roster=project.UseZones.Select(z=>z.Id).ToHashSet();
+        Require(shares.Count==roster.Count&&shares.Select(z=>z.Id).ToHashSet().SetEquals(roster)&&
+            Near(shares.Sum(z=>z.DhwRiser),1)&&Near(shares.Sum(z=>z.DhwBranch),1)&&
+            shares.All(z=>double.IsFinite(z.DhwRiser)&&z.DhwRiser>=0&&double.IsFinite(z.DhwBranch)&&z.DhwBranch>=0),
+            "exact reference DHW zone recovery allocation");
+        var profile=project.UseZones.First().ResolveUsageProfile(profiles);
+        var days=profile.MonthlyUsageDays.ToArray();var hours=profile.DailyHeatingHours;
+        var nwg=project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding;
+        var pre=project.UseZones.Select(z=>{
+            var sh=shares.Single(s=>s.Id==z.Id);var a=z.ConditionedGrossFloorAreaSquareMetres;var b=.8*a;
+            var emission=V(m=>K.Eq28MonthlyDhwEmissionLoss(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(w.FittingType),H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(w.AccountingType),b,days[m],hours));
+            var rec=V(m=>K.Eq21RecoverableDhwLosses(emission[m],dd.ConditionedDistributionLosses[m]*sh.DhwRiser+dd.BranchTemperatureChangeLosses[m]*sh.DhwBranch,0,0));
+            var emissionPower=(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(w.FittingType)+H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(w.AccountingType))*b;
+            var branchPower=dd.BranchLengthPerSystemMetres*dd.BranchTemperatureChangeLossWattsPerMetre*sh.DhwBranch;
+            var conditionedPower=dd.ConditionedDistributionLosses.AnnualSum*1000/(days.Sum()*hours)*sh.DhwRiser;
+            var breakdown=new H5056RecoverableDhwBreakdown(b,emissionPower,branchPower,conditionedPower,0,emissionPower+branchPower+conditionedPower,dd.StorageMeanTemperatureCelsius,hours,w.RiserInsulation.ToString(),w.BranchMaterial.ToString(),dd.BranchTemperatureChangeLossWattsPerMetre,dd.RiserPipeHeatEmissionWattsPerMetreKelvin,dd.RiserEquivalentLengthFactor);
+            return new H5056ZonePreBalanceResult(z.Id,profile.Id,heatPump?H5056HeatingDhwPreset.EfhGroundwaterHeatPump:commonMixed?H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999:nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,source+"; "+allocation.Source);
+        }).ToArray();
+        Require(Enumerable.Range(0,12).All(m=>Near(pre.Sum(p=>p.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m])&&Near(pre.Sum(p=>p.UsefulDhwHeatDemandKilowattHours[m]),useful[m])),"reference DHW recovery does not close");
+        return new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>());
+    }
+
     private sealed record ReferenceUpstream(MonthlyDemandResult Demand,H5056HeatingPeriodResult Period,
         double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject,
         H5056DhwPreBalanceResult PreBalance,H5057RltResult? ReferenceAir);
@@ -101,17 +131,7 @@ public static class H5050SharedReferenceSettlement
         var profile=project.UseZones.First().ResolveUsageProfile(profiles);var room=profile.HeatingSetpointCelsius;var days=profile.MonthlyUsageDays.ToArray();var hours=profile.DailyHeatingHours;var weather=climate.MonthlyOutdoorTemperatureCelsius.ToArray();
         var dd=c.Dhw;var bf=design.ReferenceAreaSquareMetres;var w=c.Equipment.Dhw;
         Require(dd.ConditionedStorageLosses.AnnualSum==0&&w.HasCirculation==nwg,"reference unconditioned tank and applicable category circulation required");
-        var pre=project.UseZones.Select(z=>{
-            var sh=shares.Single(s=>s.Id==z.Id);var a=z.ConditionedGrossFloorAreaSquareMetres;var b=.8*a;
-            var emission=V(m=>K.Eq28MonthlyDhwEmissionLoss(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(w.FittingType),H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(w.AccountingType),b,days[m],hours));
-            var rec=V(m=>K.Eq21RecoverableDhwLosses(emission[m],dd.ConditionedDistributionLosses[m]*sh.DhwRiser+dd.BranchTemperatureChangeLosses[m]*sh.DhwBranch,0,0));
-            var emissionPower=(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(w.FittingType)+H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(w.AccountingType))*b;
-            var branchPower=dd.BranchLengthPerSystemMetres*dd.BranchTemperatureChangeLossWattsPerMetre*sh.DhwBranch;
-            var conditionedPower=dd.ConditionedDistributionLosses.AnnualSum*1000/(days.Sum()*hours)*sh.DhwRiser;
-            var breakdown=new H5056RecoverableDhwBreakdown(b,emissionPower,branchPower,conditionedPower,0,emissionPower+branchPower+conditionedPower,dd.StorageMeanTemperatureCelsius,hours,w.RiserInsulation.ToString(),w.BranchMaterial.ToString(),dd.BranchTemperatureChangeLossWattsPerMetre,dd.RiserPipeHeatEmissionWattsPerMetreKelvin,dd.RiserEquivalentLengthFactor);
-            return new H5056ZonePreBalanceResult(z.Id,profile.Id,heatPump?H5056HeatingDhwPreset.EfhGroundwaterHeatPump:commonMixed?H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999:nwg?H5056HeatingDhwPreset.NwgDistrictHeating60_35:H5056HeatingDhwPreset.EfhGasCombination70_55,a,b,V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,a,days[m])),rec,breakdown,c.Equipment.Heating.Source+"; "+allocation.Source);
-        }).ToArray();
-        Require(Enumerable.Range(0,12).All(m=>Near(pre.Sum(p=>p.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m])&&Near(pre.Sum(p=>p.UsefulDhwHeatDemandKilowattHours[m]),c.UsefulDhw[m])),"reference DHW recovery does not close");
+        var pre=CalculateReferenceDhwRecovery(project,profiles,design,w,dd,c.UsefulDhw,allocation,c.Equipment.Heating.Source,commonMixed,heatPump).Zones.ToArray();
         // REF12H12: benchmark lighting vector, reference DHW recovery and the same
         // scaled RK envelope are supplied to the existing B8110 evaluator per climate.
         MonthlyValues<EnergyKWh> Light(ZoneId id)=>design.UsesRealReferenceTransmission
@@ -354,17 +374,37 @@ public static class H5050SharedReferenceSettlement
         H5050ScenarioResult ActualWithReferenceFanClassification,string Source)
     {
         public bool StatutoryAdmission=>false;
+        // Quantity-specific evidence: reference recovery and CAV calendar,
+        // not compressor capacity, DHW storage purchase or whole H5050.
+        public bool RecoveryAndCalendarVerified {get;internal init;}
+        public H5056DhwPreBalanceResult? ReferenceRecovery {get;internal init;}
     }
 
     internal static ReferenceFanSettlement CalculateReferenceFanSettlement(EawOrchestrationResult actual,
-        EawOrchestrationResult referenceVentilation,HeatPumpBenchmark hp,IUsageProfileService profiles)
+        EawOrchestrationResult referenceVentilation,H5050SharedAllowableDesign.Receipt design,
+        H5056DhwLossInput hpDhw,H5056DhwLossDiagnostics loss,IUsageProfileService profiles)
     {
         var project=actual.EffectiveProject;
         var climate=actual.Climate??throw new InvalidOperationException("Missing actual climate for Eq58–67.");
         var actualDemand=actual.MonthlyDemand??throw new InvalidOperationException("Missing real thermal demand.");
         var refDemand=referenceVentilation.MonthlyDemand??throw new InvalidOperationException("Missing reference LV thermal demand.");
         var realPre=actual.H5056DhwPreBalance??throw new InvalidOperationException("Missing real TW prebalance.");
-        var refPre=hp.ReferencePreBalance??throw new InvalidOperationException("Missing independent reference TW prebalance.");
+        // Table12 standby losses affect TW purchase, but an unconditioned
+        // tank contributes no recoverable storage heat to Eq60. The reference
+        // fan period can be established before the HP compressor is sized.
+        Require(design.UsesRealReferenceTransmission&&hpDhw.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994&&
+            hpDhw.StorageLocation==H5056PipeLocation.Unconditioned&&hpDhw.HasCirculation&&
+            hpDhw.DistributionLocation==H5056PipeLocation.Unconditioned&&hpDhw.RiserLocation==H5056PipeLocation.Conditioned&&
+            loss.SystemUnitCount==1&&Near(loss.StorageMeanTemperatureCelsius,60)&&loss.ConditionedStorageLosses.AnnualSum==0&&
+            Enumerable.Range(0,12).All(m=>Near(loss.RecoverableLosses[m],K.Eq21RecoverableDhwLosses(
+                loss.EmissionLosses[m],loss.ConditionedDistributionLosses[m],0,loss.BranchTemperatureChangeLosses[m]))),
+            "independent NWG reference TW recoverable inputs; Table16 temperature and Eq21 unconditioned storage boundary");
+        var profile=project.UseZones.First().ResolveUsageProfile(profiles);
+        var useful=V(m=>K.Eq8MonthlyUsefulDhw(profile.DailyDhwHeatDemandWhPerSquareMetre,
+            design.GrossAreaSquareMetres,profile.MonthlyUsageDays[m]));
+        var allocation=MaterializeZoneBasedAllocation(project,design,true);
+        var refPre=CalculateReferenceDhwRecovery(project,profiles,design,hpDhw,loss,useful,allocation,
+            "OIB section 8.3 independent TW recovery; H5056 Eq21/Table16",true,true);
         var rlt=actual.H5057Rlt??throw new InvalidOperationException("Missing actual air owner receipts.");
         var physical=actual.CommonMonthlyActualEnergy??throw new InvalidOperationException("Missing actual energy ledger.");
         var kind=climate.Basis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate;
@@ -408,8 +448,14 @@ public static class H5050SharedReferenceSettlement
             Require(q.MonthlyHeatingDays is not null&&original.SourceInputsClosed&&original.Months.Count==12&&
                 Enumerable.Range(0,12).All(m=>Near(original.Months[m].UsageDays,p.MonthlyUsageDays[m])&&
                     Near(original.Months[m].CalendarDays,Days[m])&&
-                    Near(a.MonthlyUsageDays[m],p.MonthlyUsageDays[m])),
-                "physical and reference CAV usage calendar mismatch");
+                    Near(a.MonthlyUsageDays[m],p.MonthlyUsageDays[m])&&
+                    original.Months[m].UsageDaysHeating.HasValue&&original.Months[m].UsageDaysCooling.HasValue&&
+                    Near(original.Months[m].UsageDaysHeating!.Value+original.Months[m].UsageDaysCooling!.Value,p.MonthlyUsageDays[m])&&
+                    Near(a.FanFinalEnergyHeating[m],(a.FanFinalEnergyHeating[m]+a.FanFinalEnergyCooling[m])*
+                        (p.MonthlyUsageDays[m]>0?original.Months[m].UsageDaysHeating!.Value/p.MonthlyUsageDays[m]:0))&&
+                    Near(a.FanFinalEnergyCooling[m],(a.FanFinalEnergyHeating[m]+a.FanFinalEnergyCooling[m])*
+                        (p.MonthlyUsageDays[m]>0?original.Months[m].UsageDaysCooling!.Value/p.MonthlyUsageDays[m]:0))),
+                "physical CAV fixed-power purchase must match the source heating/cooling calendar");
             // In a synchronized CAV owner the total fan purchase for a branch
             // is invariant to the heating/cooling partition. Repartition using
             // Eq3/4 on the freshly computed reference heating month.
@@ -440,7 +486,8 @@ public static class H5050SharedReferenceSettlement
             Near(corrected.PrimaryEnergyDemand[m],physical.PrimaryEnergyDemand[m])&&
             Near(corrected.FinalEnergyDemand[m],heb[m]+keb[m]+physical.LightingEnergyDemand[m]+physical.HouseholdOrOperationalElectricity[m])),
             "H5050 reference fan accounting must conserve actual EEB/PEB");
-        return new(kind,demand,period,Array.AsReadOnly(shares),heating,cooling,corrected,note);
+        return new(kind,demand,period,Array.AsReadOnly(shares),heating,cooling,corrected,note)
+            {RecoveryAndCalendarVerified=true,ReferenceRecovery=refPre};
     }
 
     internal static MixedAllowableSettlement CalculateMixedAllowable(EawOrchestrationResult actual,

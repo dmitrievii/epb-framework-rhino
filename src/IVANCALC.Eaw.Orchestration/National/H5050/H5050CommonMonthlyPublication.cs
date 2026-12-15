@@ -33,7 +33,7 @@ internal static class H5050CommonMonthlyPublication
         var result=physical.Select(e=>{
             var fan=fans.Single(f=>f.ActualWithReferenceFanClassification.Scenario==e.Scenario);
             var revised=fan.ActualWithReferenceFanClassification;
-            Need(!fan.StatutoryAdmission&&!e.IsComplete&&!revised.IsComplete&&
+            Need(!fan.StatutoryAdmission&&fan.RecoveryAndCalendarVerified&&fan.ReferenceRecovery is {IsCalculated:true}&&!e.IsComplete&&!revised.IsComplete&&
                 ReferenceEquals(e.Ledger,revised.Ledger)&&
                 Close(e.GrossFloorAreaSquareMetres,revised.GrossFloorAreaSquareMetres)&&
                 fan.Period.ExecutableHeatingPeriodClosed&&fan.Zones.Count>0,
@@ -136,7 +136,9 @@ internal static class H5050CommonMonthlyPublication
             void Fan(H5050ScenarioKind kind,H5050SharedReferenceSettlement.ReferenceFanSettlement? fan)
             {
                 if(fan is null)Add(kind,"REFERENCE_FAN_CALENDAR","H5050 Eq58–67","Reference heating-period fan allocation missing.");
-                else if(!fan.StatutoryAdmission)Add(kind,"REFERENCE_FAN_SOURCE","H5050 Eq58–67","Fan energy classification reconciled, but independent reference TW/timebase authority is not admitted.");
+                else if(!fan.RecoveryAndCalendarVerified||fan.ReferenceRecovery is not {IsCalculated:true})
+                    Add(kind,"REFERENCE_FAN_SOURCE","H5050 Eq58–67","Independent reference TW recovery and CAV timebase evidence incomplete.");
+                else Add(kind,"REFERENCE_FAN_COMPONENT","H5050 Eq58–67","Scoped reference TW recovery, actual fixed-power CAV calendar and HEB/KEB conservation verified independently of compressor sizing; whole H5050 admission remains separate.",false);
             }
             Fan(H5050ScenarioKind.RealReferenceClimate,mixed.ReferenceFan);Fan(H5050ScenarioKind.RealSiteClimate,mixed.SiteFan);
             if(mixed.AnnualReferenceRequirement is null)Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Independent annual requirement missing.");

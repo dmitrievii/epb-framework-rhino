@@ -277,6 +277,16 @@ public static class MasterM01Acceptance
                 "H5050 Eq58–67 independent RK/SK reference fan identity");
             foreach(var fan in new[]{rkFan,skFan})
             {
+                var pre=fan.ReferenceRecovery??throw new InvalidOperationException("Missing independent reference TW recovery receipt");
+                var independentHp=mixedBenchmark.IndependentReference??throw new InvalidOperationException("Missing independent reference equipment");
+                var hp=fan.Scenario==H5050ScenarioKind.ReferenceVentilationReferenceClimate?independentHp.ReferenceHp:independentHp.SiteHp;
+                Need(fan.RecoveryAndCalendarVerified&&pre.IsCalculated&&pre.Zones.Count==4&&!fan.StatutoryAdmission,
+                    "reference TW recovery and CAV calendar source evidence independent of HP capacity");
+                foreach(var zone in fan.Zones)
+                    for(int m=0;m<12;m++)
+                        Need(Near(zone.ReferenceDhwRecovery[m],pre.Zones.Single(z=>z.ZoneId==zone.Id).RecoverableDhwLossesKilowattHours[m])&&
+                            Near(zone.ReferenceDhwRecovery[m],hp.Zones.Single(z=>z.Id==zone.Id).RecoverableDhw[m]),
+                            "same canonical Eq21 recovery for reference fan and independent reference HP");
                 var physical=(run.CommonMonthlyActualPair??throw new InvalidOperationException("Missing actual pair")).Single(e=>e.Scenario==fan.ActualWithReferenceFanClassification.Scenario);
                 Need(!fan.StatutoryAdmission&&!fan.ActualWithReferenceFanClassification.IsComplete&&fan.Zones.Count==4&&fan.Period.ExecutableHeatingPeriodClosed,
                     "independent reference DHW gain and reference fan calendar");
