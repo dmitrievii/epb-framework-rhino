@@ -429,7 +429,7 @@ EawTechnicalSystemModel HpGraph(int count,bool splitHeating=false,double secondS
         foreach(var c in circuits.Where(c=>c.Services==h))connections.Add(new("LINK:"+bid+":"+c.Id,bid+":out",c.Id+":in",h,hpControlSource));
         policies.Add(new("HP-DISPATCH",secondary.Dispatch==H5056PhysicalBivalentDispatch.Alternative?EawDispatchMode.BivalentAlternative:EawDispatchMode.BivalentParallel,
             Array.Empty<EawDispatchServicePriority>(),new EawGeneratorDispatchPriority[]{new("HP",h|w,0),new(bid,h,1)},
-            new EawDispatchConstraint[]{new(EawDispatchConstraintKind.BalancePointTemperature,secondary.BivalenceCelsius,"C",hpControlSource)},hpControlSource));
+            new EawDispatchConstraint[]{new(EawDispatchConstraintKind.BalancePointTemperature,secondary.BivalenceCelsius,"degC",hpControlSource)},hpControlSource));
     }
     var plant=new EawPlant("HP-PLANT","HEAT_PUMP_PLANT",h|w,units.Select(u=>u.Id).ToArray(),new[]{"HP-TANK"},circuits.Select(c=>c.Id).ToArray(),
         secondary is null?null:"HP-DISPATCH",hpControlSource);
