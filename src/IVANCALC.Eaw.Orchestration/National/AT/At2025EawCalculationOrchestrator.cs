@@ -177,15 +177,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             // not a fabricated monthly or SK carrier ledger. M01 has one
             // compression machine and OFFICE throughout the served roster.
             var referenceProfiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
-            var cold=request.CoolingDefinitions.Single();
-            if(request.Project.UseZones.All(z=>z.IsCooled&&z.ResolveUsageProfile(referenceProfiles).Id==new UsageProfileId("OFFICE"))&&
-                cold.GeneratorMachines is {Count:1}&&cold.SystemKind is (H5058CoolingSystemKind.AirCooledRoomCompression or
-                    H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression))
-            {
-                var factor=OibRl6_2025Requirements.ReferenceCoolingEnergyRatio(OibReferenceCoolingType.Compression);
-                commonSelected.CommonMonthlyAnnualCoolingLimit=new(50,factor,50*1.33*factor,
-                    "H5050-1:2025 §8 Table 3 / Eq82; OFFICE compression, annual RK only");
-            }
+            commonSelected.CommonMonthlyAnnualCoolingLimit=H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,request.CoolingDefinitions);
             // Annual Eq84 requirement is a different quantity from the
             // monthly installed-air comparator. Use independent RH/TW costs
             // and the established NWG annual lighting and BSB conventions.
@@ -198,8 +190,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var bsb=new H5050OperationalElectricityCalculator().Calculate(request.Project,referenceProfiles).AnnualSum/area;
                 var heat=(mixedRk.AnnualHeatingEnergyDemand+allowableRk.HeatingFan.AnnualSum)/area;
                 if(new[]{heat,light,bsb,annualLimit.SpecificAnnualLimit}.All(v=>double.IsFinite(v)&&v>=0))
-                    commonSelected.CommonMonthlyMixedReferenceBenchmark=mixed with{AnnualReferenceRequirement=new(
-                        heat,annualLimit.SpecificAnnualLimit,light,bsb,heat+annualLimit.SpecificAnnualLimit+light+bsb,
+                    commonSelected.CommonMonthlyMixedReferenceBenchmark=mixed with{AnnualReferenceRequirement=H5050AnnualOfficeRequirement.Calculate(
+                        heat,annualLimit,light,bsb,
                         "H5050-1 §8 Eq84 independent annual RK heating benchmark including heating-period fans, lighting, BSB and cooling limit; no monthly or SK Eq82 allocation; comparative only")};
             }
             // Publish the exact completed engineering calculation transaction

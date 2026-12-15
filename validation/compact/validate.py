@@ -2,7 +2,7 @@
 """One-command managed qualification. Native Rhino remains a separate gate."""
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[2]; V=ROOT/'validation'; C=V/'compact'; BASE=V/'baselines/monthly'; S=V/'suites'; D=os.environ.get('DOTNET','dotnet')
-P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, AHU, source requests and 15 ordinary MONTHLY projects'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); args=P.parse_args()
+P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; excludes full HOURLY'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); args=P.parse_args()
 if args.restore_legacy or args.verify_legacy:
  cmd=[sys.executable,C/'restore_legacy.py']+(['--restore',args.restore_legacy] if args.restore_legacy else []);sys.exit(subprocess.run([str(x) for x in cmd]).returncode)
 if args.list:
@@ -16,7 +16,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)
@@ -77,15 +77,21 @@ try:
  require(ui_assembly.is_file(),'Equipment UI test assembly missing')
  require('REF14D PROPERTIES 40/40 PASS' in run('equipment-properties',[D,ui_assembly,'--ref14d-properties']),'Equipment property tests changed');stage('equipment_properties',passed=40)
  require('REF14E INTERFACE 28/28 PASS' in run('equipment-interface',[D,ui_assembly,'--ref14e-interface']),'Equipment interface tests changed');stage('equipment_interface',passed=28)
+ # Every integration PR must exercise the frozen 44 monthly models, not
+ # merely the 15 synthetic ordinary projects. Keep hourly full-mode only.
+ E=OUT/'monthly-replay';E.mkdir()
+ for group in ('conventional','local','nwg','guards'):
+  target=E/group;target.mkdir()
+  assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
+  flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
+  t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
+  if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
+ run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
+ census=read(OUT/'monthly-comparison/44-case-route-census.json')
+ require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
+ stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
+       source_closed_states=census['source_closed_states'],routes=census['routes'],canonical_qualification=census['canonical_qualification'])
  if not args.quick:
-  E=OUT/'monthly-replay';E.mkdir()
-  for group in ('conventional','local','nwg','guards'):
-   target=E/group;target.mkdir()
-   assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
-   flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
-   t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
-   if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
-  run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
   env=dict(os.environ,REF18E_HF4_HF2_FIXED_EPW='1'); expected=read(C/'hourly-baseline.json'); checks=[]; audits=[]
   for mode,flag,count in [('baseline',[],92),('variable',['--variable-branches'],95),('three',['--three-owners'],93)]:
    dest=OUT/('public-'+mode);dest.mkdir();t=run('hourly-'+mode,[D,replay,fixture,dest,'--matrix','--fan-coils','--manager-probe','--warm','--component',*flag],env);require(f'MANAGER PROBE PASS {count}/{count}' in t,'HOURLY check count changed')

@@ -6,6 +6,9 @@ import argparse, csv, json, pathlib
 from collections import Counter
 p=argparse.ArgumentParser();p.add_argument('baseline',type=pathlib.Path);p.add_argument('replay',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
 rows=[]; categories=Counter(); state_records=0; report_states=0
+# Route evidence is separate from the byte-exact historical oracle. A
+# component entry-point pass must not imply a single canonical solver.
+route_rows=[]; routes=Counter(); closed_states=0
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()
@@ -17,10 +20,28 @@ for group in ('conventional','local','nwg'):
             for row in rep['States']:
                 assert not row['AutomaticCompliance'] and row['Eeb'] is not None and row['MethodologyAdmission']!='NOT_PUBLISHED'
                 report_states+=1;categories[row['MethodologyAdmission']]+=1
+            route=cur.get('Route')
+            assert isinstance(route,str) and route,(group,stem,'missing runtime route')
+            routes[route]+=1
+            closed=sum(s.get('SourceClosed') is True for s in cur['States'])
+            closed_states+=closed
+            route_rows.append({'configuration':stem,'group':group,'route':route,
+                'published_states':len(cur['States']),'source_closed_states':closed,
+                'states':[{'scenario':s['Scenario'],'status':s['Status'],
+                    'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
+                    'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
             rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
 assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
 a.output.mkdir(parents=True,exist_ok=True)
 with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
 result={'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
-(a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+(a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+# The existing fixtures are comparative witnesses. Do not equate exact
+# replay with canonical qualification or native host execution.
+census={'configuration_count':len(route_rows),'published_states':report_states,
+    'source_closed_states':closed_states,'routes':dict(routes),
+    'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
+    'native_rhino':'NOT_RUN','cases':route_rows}
+(a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')
+print(json.dumps(result,indent=2))

@@ -199,31 +199,13 @@ public static class H5050ApEquivalentServiceSettlement
         return new(request,typedAirServices,nwgAllowableBenchmark,coolingLimit,states.AsReadOnly());
     }
 
-    private static NwgAnnualCoolingLimit? ResolveCoolingLimit(EawCalculationRequest request)
-    {
-        NwgAnnualCoolingLimit? coolingLimit=null;
-        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
-        if(request.Project.UseZones.Count==1 && request.Project.UseZones.Single().ResolveUsageProfile(profiles).Id==new UsageProfileId("OFFICE") &&
-           request.CoolingDefinitions.Count==0 && !request.Project.UseZones.Single().IsCooled)
-            coolingLimit=new(50,0,0,"H5050-1:2025 section 8 Table 3 / Eq.82; annual RK only");
-        else if(request.Project.UseZones.Count==1 && request.Project.UseZones.Single().ResolveUsageProfile(profiles).Id==new UsageProfileId("OFFICE") &&
-           request.CoolingDefinitions.Count==1 && request.CoolingDefinitions.Single().GeneratorMachines is not {Count:>0})
-        {
-            var type=request.CoolingDefinitions.Single().SystemKind switch
-            {
-                H5058CoolingSystemKind.None => (OibReferenceCoolingType?)OibReferenceCoolingType.None,
-                H5058CoolingSystemKind.AirCooledRoomCompression or H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression => OibReferenceCoolingType.Compression,
-                H5058CoolingSystemKind.AbsorptionActivatedSlab => OibReferenceCoolingType.Absorption,
-                _=>null
-            };
-            if(type is {} t)
-            {
-                var factor=OibRl6_2025Requirements.ReferenceCoolingEnergyRatio(t);
-                coolingLimit=new(50,factor,50*1.33*factor,"H5050-1:2025 section 8 Table 3 / Eq.82; annual RK only");
-            }
-        }
-        return coolingLimit;
-    }
+    // The historical comparison and ordinary common physical graph consume
+    // the same annual requirement operator. Its scope is independent of the
+    // number of use zones when the OFFICE benchmark and cooling technology
+    // are homogeneous. No annual requirement is a monthly purchased-energy row.
+    internal static NwgAnnualCoolingLimit? ResolveCoolingLimit(EawCalculationRequest request)
+        =>H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,request.CoolingDefinitions);
+
 
     private static EawCalculationRequest PrepareIndependentHeatingSeed(EawCalculationRequest request,ClimateBasis basis)
     {
@@ -403,7 +385,7 @@ public static class H5050ApEquivalentServiceSettlement
                     // Annual requirement arithmetic only: no allocation to month, SK or carrier.
                     var l=urk.Scenario.LightingEnergyDemand.AnnualSum/area;
                     var b=urk.Scenario.HouseholdOrOperationalElectricity.AnnualSum/area;
-                    annual=new(h,limit.SpecificAnnualLimit,l,b,h+limit.SpecificAnnualLimit+l+b,
+                    annual=H5050AnnualOfficeRequirement.Calculate(h,limit,l,b,
                         "H5050-1:2025 section 8 Eq.84 arithmetic; independent NWG B9 maximum-reference heating benchmark; nonstatutory");
                     var authority=urk.AllowableBenchmark!;
                     var f=authority.HeightFactor;

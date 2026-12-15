@@ -113,6 +113,17 @@ public static class MasterM01Acceptance
         catch(InvalidOperationException ex) when(ex.Message=="RC2HF3-H5056-OWNER: competing DHW owner"){oldRejected=true;}
         Need(oldRejected,"old grouped EN15316 route must still reject independent local DHW");
         Console.WriteLine("PASS ordinary native request preserves shared heating and independent DHW identity; old route remains held");
+        // Eq82 must be invariant to subdivision into homogeneous OFFICE
+        // zones. The same operator is called by historical and native paths.
+        var commonLimit=H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,request.CoolingDefinitions);
+        var firstZone=request.Project.UseZones.First();
+        var legacyProject=request.Project with{UseZones=new[]{firstZone}};
+        var legacyCold=request.CoolingDefinitions.Single() with{ZoneIds=new[]{firstZone.Id},GeneratorMachines=null};
+        var legacyLimit=H5050AnnualOfficeRequirement.ResolveCoolingLimit(legacyProject,new[]{legacyCold});
+        Need(commonLimit is not null&&commonLimit==legacyLimit&&Near(commonLimit.SpecificAnnualLimit,19.95),
+            "historical single-zone and native common-zone Eq82 use one identical operator");
+        Need(H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,new[]{legacyCold}) is null,
+            "incomplete physical cooling roster must not inherit the homogeneous annual limit");
         var componentRuns=new List<EawOrchestrationResult>();
         foreach(var basis in new[]{ClimateBasis.Reference,ClimateBasis.Site})
         {
