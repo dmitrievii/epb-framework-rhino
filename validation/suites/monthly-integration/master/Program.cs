@@ -245,6 +245,22 @@ Hold(()=>VerifyPrepared(lifecycleInput,null,ClimateBasis.Reference,ClimateBasis.
 Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Site,ClimateBasis.Reference),"common executor rejects changed request climate");
 Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Reference,ClimateBasis.Site),"common executor rejects changed calculated climate");
 
+// Common physical provider binding: use the actual control project's roster,
+// not a manufactured generator identity or numerical target.
+var physicalBinding=typeof(H5056SharedMonthlyPlan).Assembly.GetType("IVANCALC.Eaw.Orchestration.H505xPhysicalInputBinding",true)!;
+var validateBindings=physicalBinding.GetMethod("ValidateServiceBindings",BindingFlags.Static|BindingFlags.NonPublic)!;
+var projectForBinding=lifecycleInput.Project;
+var heatBindings=projectForBinding.UseZones.Select(z=>new H5056HeatingDhwDefinition(z.Id,H5056HeatingDhwPreset.EfhGasCombination70_55,"binding control")).ToArray();
+void ValidateBindings(IReadOnlyList<H5056HeatingDhwDefinition> heating)
+    =>InvokeInternal(validateBindings,null,projectForBinding,heating,
+        Array.Empty<IVANCALC.Eaw.Normative.At2025.H5057_1.H5057RltDefinition>(),Array.Empty<H5058CoolingDefinition>());
+ValidateBindings(heatBindings);
+Check(true,"common physical binding accepts multiple zone heating definitions");
+Hold(()=>ValidateBindings(heatBindings.Append(heatBindings[0]).ToArray()),"common physical binding rejects duplicate heating owner");
+Hold(()=>ValidateBindings(new[]{heatBindings[0] with{ZoneId=new ZoneId("foreign-zone")}}),"common physical binding rejects foreign heating zone");
+var localBinding=physicalBinding.GetMethod("RequireLocalHeating",BindingFlags.Static|BindingFlags.NonPublic)!;
+Hold(()=>InvokeInternal(localBinding,null,lifecycleInput with{HeatingDhwDefinitions=heatBindings},null),"local operator cannot claim a multi-zone building");
+
 // Complete catalog technology census, including the equivalent direct-row representation.
 // Tests independently preserve the historical applicability set; no expected energy is used.
 int technologyCount=0,directTechnologyCount=0;
@@ -273,6 +289,14 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         H5056ActualReferenceMethod.IsTwoPipe(direct)==H5056ActualReferenceMethod.IsTwoPipe(definition)&&
         H5056ActualReferenceMethod.IsSolarWoodchip(direct)==H5056ActualReferenceMethod.IsSolarWoodchip(definition),
         "same technology from catalog or direct rows "+meta.Preset);
+    // The existing canonical graph builder consumes the same rows as the
+    // numerical operator. Compare physical topology rather than source strings.
+    var directGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(heatingDhw:new[]{direct}).Model;
+    var catalogGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(heatingDhw:new[]{definition}).Model;
+    Check(directGraph.GeneratorUnits.Select(g=>(g.Id,g.TechnologyId,g.Services)).SequenceEqual(catalogGraph.GeneratorUnits.Select(g=>(g.Id,g.TechnologyId,g.Services)))&&
+        directGraph.Emissions.Select(e=>(e.Id,e.TechnologyId,e.Services)).SequenceEqual(catalogGraph.Emissions.Select(e=>(e.Id,e.TechnologyId,e.Services)))&&
+        directGraph.Circuits.Select(c=>(c.Id,c.TechnologyId,c.Services)).SequenceEqual(catalogGraph.Circuits.Select(c=>(c.Id,c.TechnologyId,c.Services))),
+        "canonical graph topology parity "+meta.Preset);
     directTechnologyCount++;
 }
 Console.WriteLine($"PHYSICAL TECHNOLOGY CENSUS PASS: {technologyCount} registered, {directTechnologyCount} supported direct-row families");

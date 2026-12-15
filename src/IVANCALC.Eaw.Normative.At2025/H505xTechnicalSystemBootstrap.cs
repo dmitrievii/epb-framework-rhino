@@ -85,13 +85,13 @@ public static class H505xTechnicalSystemBootstrap
         var prefix = $"AT.H5056.{zoneKey}";
         var metadata = H5056HeatingDhwCatalog.Metadata(definition.Preset);
         var source = $"{definition.SourceId}; {metadata.NormativeSource}";
-        var emissionRow = H5056HeatingEmissionCatalog.Resolve(definition.Preset);
+        var emissionRow = H5056ResolvedHeatingEquipment.Emission(definition);
         // Phase 7.23.3: generic Stage-D production generators deliberately reuse a source-backed
         // H5056 service-topology preset.  Physical generator identity belongs to GeneratorClassification
         // when present; using preset metadata here would incorrectly turn DIRECT_ELECTRIC into the
         // district-heating fixture's hydronic topology.
-        var effectiveGeneratorKind = definition.GeneratorClassification?.GeneratorKind ?? metadata.GeneratorKind;
-        var effectiveEnergyCarrier = definition.GeneratorClassification?.Fuel ?? metadata.EnergyCarrier;
+        var effectiveGeneratorKind = definition.GeneratorClassification?.GeneratorKind ?? H5056ResolvedHeatingEquipment.GeneratorKind(definition);
+        var effectiveEnergyCarrier = definition.GeneratorClassification?.Fuel ?? H5056ResolvedHeatingEquipment.Carrier(definition);
         var isDirectElectric = effectiveGeneratorKind == H5056GeneratorKind.DirectElectric;
         var emissionId = $"{prefix}.EM.H";
         var emissionInputPort = $"{emissionId}.IN";
@@ -117,7 +117,7 @@ public static class H505xTechnicalSystemBootstrap
         string? circuitOutputPort = null;
         if (emissionMode == EawEmissionSupplyMode.Circuit && H5056ResolvedHeatingEquipment.TryDistribution(definition, out var distribution))
         {
-            distribution = definition.HeatingDistributionAuthoring?.Apply(distribution) ?? distribution;
+            distribution = H5056ResolvedHeatingEquipment.Distribution(definition,distribution);
             circuitId = $"{prefix}.CIR.H";
             circuitInputPort = $"{circuitId}.IN";
             circuitOutputPort = $"{circuitId}.OUT";
@@ -149,9 +149,9 @@ public static class H505xTechnicalSystemBootstrap
         var generatorIds = new List<string>();
         var storageIds = new List<string>();
         var dispatchId = $"{prefix}.DSP";
-        var serviceFlags = EawTechnicalService.SpaceHeating | (metadata.Features.HasFlag(H5056SystemFeature.DomesticHotWater) ? EawTechnicalService.DomesticHotWater : EawTechnicalService.None);
+        var serviceFlags = EawTechnicalService.SpaceHeating | (H5056ResolvedHeatingEquipment.Services(definition).HasFlag(H5056SystemFeature.DomesticHotWater) ? EawTechnicalService.DomesticHotWater : EawTechnicalService.None);
 
-        if (definition.Preset == H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler)
+        if (H5056ResolvedHeatingEquipment.GeneratorKind(definition) == H5056GeneratorKind.BivalentHeatPump)
         {
             var hp = AddGenerator($"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", serviceFlags, source, generators);
             var boiler = AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", serviceFlags, source, generators);
@@ -168,10 +168,10 @@ public static class H505xTechnicalSystemBootstrap
                 source,
                 "H 5056 bivalent-alternative physical configuration"));
         }
-        else if (definition.Preset == H5056HeatingDhwPreset.MfhGasRoomHeaterWithElectricBoiler || definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler)
+        else if (H5056ResolvedHeatingEquipment.GeneratorKind(definition) is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove)
         {
-            var localTech = definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER";
-            var localCarrier = definition.Preset == H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS";
+            var localTech = H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.IndividualStove ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER";
+            var localCarrier = H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.IndividualStove ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS";
             var local = AddGenerator($"{prefix}.GEN.H", localTech, EawEnergyDomain.Fuel, localCarrier, EawTechnicalService.SpaceHeating, source, generators);
             var dhw = AddGenerator($"{prefix}.GEN.DHW", "DIRECT_ELECTRIC_DHW", EawEnergyDomain.Electrical, "ELECTRICITY", EawTechnicalService.DomesticHotWater, source, generators);
             generatorIds.Add(local.Id);

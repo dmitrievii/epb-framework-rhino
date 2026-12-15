@@ -72,6 +72,39 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         public bool WholeBuildingSettlement=>false;
         public bool CompleteSixStateSettlement=>false;
     }
+    /// <summary>One declaration authority for the authoring editor, persistence,
+    /// graph binding and calculation. Project-specific applicability is checked
+    /// separately during thermal input materialization.</summary>
+    public void ValidateDeclaration()=>_=RequireDeclaration();
+
+    private H5050T59ReferencePlantCandidate[] RequireDeclaration()
+    {
+        var e=Equipment;
+        if(e is null||string.IsNullOrWhiteSpace(SourceId)||string.IsNullOrWhiteSpace(ZoneId.Value)||
+            !double.IsFinite(SiteDesignTemperatureCelsius)||SiteDesignTemperatureCelsius>=20)
+            throw new InvalidOperationException("REF12H2: declared local fuel-cell equipment, zone and site design authority required.");
+        var positive=new[]{e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,e.ChpBasePowerKilowatts,e.ChpShare,e.ChpHigherLowerRatio,e.BackupPowerKilowatts,e.BackupHigherLowerRatio,e.HeatingBranchMetres,e.HeatingBranchDiameterMillimetres,e.DhwBranchMetres,e.DhwStorageLitres,e.DhwStorageTemperatureCelsius};
+        if(positive.Any(x=>!double.IsFinite(x)||x<=0)||e.ChpShare>1||e.ChpHigherLowerRatio<1||e.BackupHigherLowerRatio<1||e.DhwStorageTemperatureCelsius!=65||e.BackupPumpAreaSquareMetres!=0||
+            Math.Abs(e.NetFloorAreaSquareMetres-.8*e.GrossFloorAreaSquareMetres)>1e-8||
+            (e.ApWitnessAuxiliaryPowerKilowatts is double w&&(!double.IsFinite(w)||w<0||string.IsNullOrWhiteSpace(e.ApWitnessSource)))||
+            (e.ApWitnessAuxiliaryPowerKilowatts is null&&!string.IsNullOrWhiteSpace(e.ApWitnessSource)))
+            throw new InvalidOperationException("REF12H2: unsupported or unproven physical AP topology/auxiliary input.");
+        if(ApReportedGasAccountingSource is not null&&(string.IsNullOrWhiteSpace(ApReportedGasAccountingSource)||!e.ApWitnessAuxiliaryPowerKilowatts.HasValue))
+            throw new InvalidOperationException("REF12H3: AP gas accounting requires an explicit reporting source and separate auxiliary witness.");
+        var candidates=ReferencePlantCandidates?.ToArray()??Array.Empty<H5050T59ReferencePlantCandidate>();
+        if(candidates.Any(c=>c is null)||candidates.Length>2||candidates.Select(c=>c.StateAuthority).Distinct().Count()!=candidates.Length||
+            candidates.Select(c=>c.SourceId).Distinct().Count()!=candidates.Length||candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}).Distinct().Count()!=2*candidates.Length||
+            candidates.Any(c=>c.SourceId==SourceId)||candidates.Length>1&&candidates.Any(c=>c.StateAuthority=="Unassigned"))
+            throw new InvalidOperationException("REF12H4: distinct reference equipment, state and provenance required.");
+        foreach(var c in candidates)c.Validate();
+        var ownerIds=candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}.Concat(c.PhysicalGeneration?.Backup is {} b?new[]{b.OwnerId}:Array.Empty<string>()).Concat(c.MonthlyCarrierSelection is {} m?new[]{m.DistributionOwnerId}:Array.Empty<string>())).ToArray();
+        if(ownerIds.Distinct(StringComparer.Ordinal).Count()!=ownerIds.Length)throw new InvalidOperationException("REF12H6: duplicate reference generator owner.");
+        if(candidates.Where(c=>c.MonthlyCarrierSelection is not null).Select(c=>c.MonthlyCarrierSelection!.SourceId).Any(s=>new[]{SourceId,ApReportedGasAccountingSource,e.ApWitnessSource}.Contains(s)))
+            throw new InvalidOperationException("REF12H39: AP reporting is not independent reference carrier authority.");
+        ActualPhysicalGeneration?.Validate(this,ownerIds);
+        return candidates;
+    }
+
     // Declare thermal inputs and validate ownership without invoking any solver.
     internal sealed record ThermalInputs(H5050T59ApSelection Owner,EawCalculationRequest Original,
         IReadOnlyList<H5050T59ReferencePlantCandidate> Candidates,IReadOnlyList<EawCalculationRequest> Requests);
@@ -95,26 +128,10 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
             request.HeatingDhwDefinitions.Single()!=new H5056HeatingDhwDefinition(ZoneId,request.HeatingDhwDefinitions.Single().Preset,request.HeatingDhwDefinitions.Single().SourceId)||
             request.NativeAcceptedHydronicPumpCandidates.Count!=0||request.NativeAcceptedLuminaireCandidates.Count!=0||request.NativeSharedHeatPumpPlantEvidence.Count!=0||request.NativeR13HvacGraph is not null||request.NativeFrozenPumps.Count!=0||request.NativePumpHourlySources.Count!=0||request.NativePumpHydraulicControls.Count!=0||request.NativeCircuitHydraulicControls.Count!=0||request.NativeR13HvacSourceYears.Count!=0||request.NativeHourlyCircuitSourceYears.Count!=0||request.NativeHourlyPumpThermalRoutings.Count!=0||request.NativeHourlyPumpOperatingPoints.Count!=0||request.NativePumpH5050Bindings.Count!=0||request.NativeElectricDeviceBindings.Count!=0||request.ExternalMonthlyConversionFactors.Count!=0||request.UseOibReferenceBoilerCoefficientsInAllowableScenarios)
             throw new InvalidOperationException("REF12H2: exclusive declared local AP fuel-cell compatibility topology required.");
-        var positive=new[]{e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,e.ChpBasePowerKilowatts,e.ChpShare,e.ChpHigherLowerRatio,e.BackupPowerKilowatts,e.BackupHigherLowerRatio,e.HeatingBranchMetres,e.HeatingBranchDiameterMillimetres,e.DhwBranchMetres,e.DhwStorageLitres,e.DhwStorageTemperatureCelsius};
-        if(positive.Any(x=>!double.IsFinite(x)||x<=0)||e.ChpShare>1||e.ChpHigherLowerRatio<1||e.BackupHigherLowerRatio<1||e.DhwStorageTemperatureCelsius!=65||e.BackupPumpAreaSquareMetres!=0||
-            Math.Abs(e.GrossFloorAreaSquareMetres-request.Project.UseZones.Single().ConditionedGrossFloorAreaSquareMetres)>1e-8||
-            Math.Abs(e.NetFloorAreaSquareMetres-.8*e.GrossFloorAreaSquareMetres)>1e-8||
-            (e.ApWitnessAuxiliaryPowerKilowatts is double w&&(!double.IsFinite(w)||w<0||string.IsNullOrWhiteSpace(e.ApWitnessSource)))||
-            (e.ApWitnessAuxiliaryPowerKilowatts is null&&!string.IsNullOrWhiteSpace(e.ApWitnessSource)))
-            throw new InvalidOperationException("REF12H2: unsupported or unproven physical AP topology/auxiliary input.");
-        if(ApReportedGasAccountingSource is not null&&(string.IsNullOrWhiteSpace(ApReportedGasAccountingSource)||!e.ApWitnessAuxiliaryPowerKilowatts.HasValue))
-            throw new InvalidOperationException("REF12H3: AP gas accounting requires an explicit reporting source and separate auxiliary witness.");
-        var candidates=ReferencePlantCandidates?.ToArray()??Array.Empty<H5050T59ReferencePlantCandidate>();
-        if(candidates.Any(c=>c is null)||candidates.Length>2||candidates.Select(c=>c.StateAuthority).Distinct().Count()!=candidates.Length||
-            candidates.Select(c=>c.SourceId).Distinct().Count()!=candidates.Length||candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}).Distinct().Count()!=2*candidates.Length||
-            candidates.Any(c=>c.SourceId==SourceId)||candidates.Length>1&&candidates.Any(c=>c.StateAuthority=="Unassigned"))
-            throw new InvalidOperationException("REF12H4: distinct reference equipment, state and provenance required.");
-        foreach(var c in candidates)c.Validate();
-        var ownerIds=candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}.Concat(c.PhysicalGeneration?.Backup is {} b?new[]{b.OwnerId}:Array.Empty<string>()).Concat(c.MonthlyCarrierSelection is {} m?new[]{m.DistributionOwnerId}:Array.Empty<string>())).ToArray();
-        if(ownerIds.Distinct(StringComparer.Ordinal).Count()!=ownerIds.Length)throw new InvalidOperationException("REF12H6: duplicate reference generator owner.");
-        if(candidates.Where(c=>c.MonthlyCarrierSelection is not null).Select(c=>c.MonthlyCarrierSelection!.SourceId).Any(s=>new[]{SourceId,ApReportedGasAccountingSource,e.ApWitnessSource}.Contains(s)))
-            throw new InvalidOperationException("REF12H39: AP reporting is not independent reference carrier authority.");
-        ActualPhysicalGeneration?.Validate(this,ownerIds);
+        _=H505xPhysicalInputBinding.RequireLocalHeating(request,ZoneId);
+        if(Math.Abs(e.GrossFloorAreaSquareMetres-request.Project.UseZones.Single().ConditionedGrossFloorAreaSquareMetres)>1e-8)
+            throw new InvalidOperationException("REF12H2: declared equipment area differs from the physical project.");
+        var candidates=RequireDeclaration();
         // Preserve the frozen pre-balance convention. These requests provide only building and
         // heating-period data. The canonical orchestrator must not run the seed gas generator.
         var requests=H5050MonthlyStateSchedule.Climates().Select(basis=>request with {

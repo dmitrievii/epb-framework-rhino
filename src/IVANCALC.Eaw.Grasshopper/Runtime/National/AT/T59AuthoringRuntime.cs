@@ -33,21 +33,8 @@ public static class T59AuthoringRuntime
     public static string Serialize(H5050T59ApSelection s){Validate(s);return JsonSerializer.Serialize(new Contract(s),Options);}
     private static void Validate(H5050T59ApSelection s)
     {
-        var e=s.Equipment??throw new ArgumentException("T59 equipment required.");
-        if(s.ReferencePlantCandidates is {} candidates){
-            if(candidates.Any(c=>c is null)||candidates.Count>2||candidates.Select(c=>c.StateAuthority).Distinct().Count()!=candidates.Count||candidates.Select(c=>c.SourceId).Distinct().Count()!=candidates.Count||candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}).Distinct().Count()!=2*candidates.Count||candidates.Any(c=>c.SourceId==s.SourceId)||candidates.Count>1&&candidates.Any(c=>c.StateAuthority=="Unassigned"))throw new ArgumentException("T59 reference candidate ownership conflict.");
-            foreach(var candidate in candidates)candidate.Validate();
-            var owners=candidates.SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}.Concat(c.PhysicalGeneration?.Backup is {} b?new[]{b.OwnerId}:Array.Empty<string>()).Concat(c.MonthlyCarrierSelection is {} m?new[]{m.DistributionOwnerId}:Array.Empty<string>())).ToArray();
-            if(owners.Distinct(StringComparer.Ordinal).Count()!=owners.Length)throw new ArgumentException("REF12H6 duplicate reference generator owner.");
-            if(candidates.Where(c=>c.MonthlyCarrierSelection is not null).Select(c=>c.MonthlyCarrierSelection!.SourceId).Any(x=>new[]{s.SourceId,s.ApReportedGasAccountingSource,e.ApWitnessSource}.Contains(x)))throw new ArgumentException("REF12H39 reference settlement authority conflicts with AP reporting.");
-            if(s.ActualPhysicalGeneration is {} a&&new[]{a.Chp.GeneratorId,a.DistributionOwnerId,a.DhwOwnerId,a.Backup?.OwnerId}.Any(x=>x is not null&&owners.Contains(x)))throw new ArgumentException("REF12H39 conflicting Actual/reference owners.");
-        }
-        var physicalOwners=(s.ReferencePlantCandidates??Array.Empty<H5050T59ReferencePlantCandidate>()).SelectMany(c=>new[]{c.HeatingOwnerId,c.DhwOwnerId}.Concat(c.PhysicalGeneration?.Backup is {} backup?new[]{backup.OwnerId}:Array.Empty<string>()).Concat(c.MonthlyCarrierSelection is {} monthly?new[]{monthly.DistributionOwnerId}:Array.Empty<string>())).ToArray();
-        s.ActualPhysicalGeneration?.Validate(s,physicalOwners);
-        if(s.ApReportedGasAccountingSource is not null&&(string.IsNullOrWhiteSpace(s.ApReportedGasAccountingSource)||!e.ApWitnessAuxiliaryPowerKilowatts.HasValue))throw new ArgumentException("AP accounting requires a separate declared reporting source and auxiliary witness.");
-        if(string.IsNullOrWhiteSpace(s.SourceId)||string.IsNullOrWhiteSpace(s.ZoneId.Value)||!double.IsFinite(s.SiteDesignTemperatureCelsius)||s.SiteDesignTemperatureCelsius>=20||
-            new[]{e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,e.ChpBasePowerKilowatts,e.ChpShare,e.ChpHigherLowerRatio,e.BackupPowerKilowatts,e.BackupHigherLowerRatio,e.HeatingBranchMetres,e.HeatingBranchDiameterMillimetres,e.DhwBranchMetres,e.DhwStorageLitres,e.DhwStorageTemperatureCelsius}.Any(x=>!double.IsFinite(x)||x<=0)||e.ChpShare>1||e.ChpHigherLowerRatio<1||e.BackupHigherLowerRatio<1||e.BackupPumpAreaSquareMetres!=0||e.DhwStorageTemperatureCelsius!=65||Math.Abs(e.NetFloorAreaSquareMetres-.8*e.GrossFloorAreaSquareMetres)>1e-8||
-            (e.ApWitnessAuxiliaryPowerKilowatts is double w&&(!double.IsFinite(w)||w<0||string.IsNullOrWhiteSpace(e.ApWitnessSource)))||(e.ApWitnessAuxiliaryPowerKilowatts is null&&!string.IsNullOrWhiteSpace(e.ApWitnessSource)))throw new ArgumentException("T59 requires the supported explicit local topology and sourced auxiliary witness, if any.");
+        try{s.ValidateDeclaration();}
+        catch(InvalidOperationException ex){throw new ArgumentException(ex.Message,nameof(s),ex);}
     }
     public static H5056HeatingDhwDefinition Definition(H5050T59ApSelection s)=>new(s.ZoneId,H5056HeatingDhwPreset.EfhHydrogenFuelCell,s.SourceId);
     public static EawZoneAssignmentPlan Attach(EawZoneAssignmentPlan plan,H5050T59ApSelection s)
@@ -62,8 +49,8 @@ public static class T59AuthoringRuntime
         PhysicalAuthoringRuntime.RequirePartitionParity(model);
         // Existing graph must not own an additional heating definition.
         if(model.HeatingDhwDefinitions.Count!=0||model.InstalledT59ApSelection is not null)throw new InvalidOperationException("T59: competing installed heating owner.");
-        var defs=Array.AsReadOnly(new[]{Definition(s)});
-        var bound=model with{InstalledT59ApSelection=s,HeatingDhwDefinitions=defs,RegulatoryPartitions=Array.AsReadOnly(model.RegulatoryPartitions.Select(p=>p with{HeatingDhwDefinitions=defs}).ToArray()),ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,T59=s})};
+        var bound=PhysicalAuthoringRuntime.BindLocalHeatingPayload(model,Definition(s)) with
+            {InstalledT59ApSelection=s,ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,T59=s})};
         RequireModel(bound);return bound;
     }
     public static void RequireModel(EawModel model)

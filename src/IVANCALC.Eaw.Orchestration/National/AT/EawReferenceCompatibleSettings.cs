@@ -29,17 +29,17 @@ public sealed record EawReferenceCompatibleSettings(
         ArgumentNullException.ThrowIfNull(request);
         if (State is not (EawReferenceCompatibleState.Actual or EawReferenceCompatibleState.ReferenceVentilation or EawReferenceCompatibleState.Allowable) || ClimateBasis is null || !Enum.IsDefined(ClimateBasis.Value) ||
             string.IsNullOrWhiteSpace(MethodSourceId) || request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null ||
-            request.Project.UseZones.Count!=1 || request.HeatingDhwDefinitions.Count!=1 ||
-            request.HeatingDhwDefinitions[0].ZoneId!=request.Project.UseZones[0].Id || request.ClimateOverride is not null ||
+            request.ClimateOverride is not null ||
             request.UseOibReferenceBoilerCoefficientsInAllowableScenarios)
             throw new InvalidOperationException("REF7E: explicit state, climate, method source and one matching authored zone/plant are required; no competing method or climate override.");
+        var installed=H505xPhysicalInputBinding.RequireLocalHeating(request);
         var classes=ClimateClasses;
         if(classes is not null){classes.RequireBasis(ClimateBasis.Value);classes=classes with {Hours=classes.CopyHours()};}
-        var preset=request.HeatingDhwDefinitions[0].Preset;
+        // Numerical and graph materialization consume the same bound equipment rows.
         // NWG secondary district comparison uses calendar-hour internal gains in both states.
         var policies=request.Policies;
         if(request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
-           H5056HeatingGenerationCatalog.TryResolve(preset,out var row) && row.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary)
+           H5056ResolvedHeatingEquipment.TryGeneration(installed,out var row) && row.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary)
             policies=policies with {InternalGainTimeBasis=MonthlyTimeBasisPolicy.CalendarMonthHours};
         if(State is EawReferenceCompatibleState.Actual or EawReferenceCompatibleState.ReferenceVentilation)
         {

@@ -133,17 +133,18 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
             !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(request.HeatingDhwDefinitions.Single())))
             throw new InvalidOperationException("REF12H11: explicit existing NWG district heating benchmark and exclusive allowable authority required.");
         var z=request.Project.UseZones.Single();
-        if(request.HeatingDhwDefinitions.Single().ZoneId!=z.Id ||
-            z.IsCooled!=(CoolingDefinitions.Count==1) || CoolingDefinitions.Count>1 ||
+        if(z.IsCooled!=(CoolingDefinitions.Count==1) || CoolingDefinitions.Count>1 ||
             CoolingDefinitions.Any(d=>d.ZoneIds.Count!=1 || d.ZoneIds[0]!=z.Id))
             throw new InvalidOperationException("REF12F: cooling/heating service ownership mismatch.");
         if(ReferencePlant is not null && (StringComparer.Ordinal.Equals(ReferencePlant.SourceId,SourceId)||ReferenceEquals(ReferencePlant.Project,request.Project)) ||
             AllowablePlant is not null && (StringComparer.Ordinal.Equals(AllowablePlant.SourceId,SourceId)||ReferenceEquals(AllowablePlant.Project,request.Project)) ||
             ReferencePlant is not null && AllowablePlant is not null && (StringComparer.Ordinal.Equals(ReferencePlant.SourceId,AllowablePlant.SourceId)||ReferenceEquals(ReferencePlant.Project,AllowablePlant.Project)))
             throw new InvalidOperationException("REF12G: independently authored reference/allowable project and source owners required.");
-        return request with {InstalledAirServiceSelection=null,
+        var bound=request with {InstalledAirServiceSelection=null,
             ComparativeReferencePlant=ReferencePlant,ComparativeAllowablePlant=AllowablePlant,
             RltDefinitions=Array.AsReadOnly(RltDefinitions.ToArray()),CoolingDefinitions=Array.AsReadOnly(CoolingDefinitions.ToArray()),
             EnableApEquivalentRltCoolingComparison=true,EnableApEquivalentH5050Settlement=true};
+        _=H505xPhysicalInputBinding.RequireLocalHeating(bound);
+        return bound;
     }
 }

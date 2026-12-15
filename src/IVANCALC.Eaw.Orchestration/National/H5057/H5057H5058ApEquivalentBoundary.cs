@@ -50,6 +50,7 @@ public static class H5057H5058ApEquivalentBoundary
             request.StopAfterBuildingDemandStage!=12 || request.CatalogActualServicesOnly ||
             request.ActivateNativeEn48InNationalCalculate)
             throw new InvalidOperationException("REF11F: AP comparison requires independent single-zone nonresidential physical state without competing authorities.");
+        H505xPhysicalInputBinding.ValidateServiceBindings(request.Project,request.HeatingDhwDefinitions,request.RltDefinitions,request.CoolingDefinitions);
         var z=request.Project.UseZones.Single(); var v=request.Project.VentilationDefinitions.Single();
         if(v.ZoneIds.Count!=1 || v.ZoneIds[0]!=z.Id ||
             (v.Mode!=VentilationMode.Natural && (v.Mode!=VentilationMode.Mechanical || v.MechanicalVentilatedVolumeFraction!=1 ||

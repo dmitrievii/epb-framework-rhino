@@ -323,13 +323,13 @@ public static class H5056InstalledCatalogMigration
             request.NativeSolarThermalPostingsByClimate.Count!=0 || request.ExternalSystemEnergy!=new IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ExternalSystemEnergy() ||
             request.ExternalMonthlyConversionFactors.Count!=0 || request.DistrictCoolingConversionApproval is not null)
             throw new InvalidOperationException("REF9C: one source-owned catalog heating/DHW plant; competing calculation owners are not supported.");
-        var d=request.HeatingDhwDefinitions.Single();
+        var d=H505xPhysicalInputBinding.RequireLocalHeating(request);
         if(d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.AnnexCProjectPlant is not null || d.PhysicalHeatPumpServices is not null ||
-            d.ZoneId!=request.Project.UseZones.Single().Id || !H5056ActualReferenceMethod.Supports(d.Preset) || !H5050ReferenceComparisonMethod.Supports(d.Preset))
+            !H5056ActualReferenceMethod.Supports(d.Preset) || !H5050ReferenceComparisonMethod.Supports(d.Preset))
             throw new InvalidOperationException("REF9C: unsupported catalog-backed plant; independent physical generator contracts must use their own route.");
         if(source.DeclaredReferenceHeatPumpRating is not null && !H5050ReferenceComparisonMethod.IsHeatPumpReference(d.Preset))
             throw new InvalidOperationException("REF11N: declared reference HP rating requires an HP reference topology.");
-        if(source.DeclaredElectricalStorage is not null && (!H5050CatalogComparisonEnergy.IsPv(d)||!H5056HeatingDhwCatalog.Metadata(d.Preset).Features.HasFlag(H5056SystemFeature.ElectricalStorage)))
+        if(source.DeclaredElectricalStorage is not null && (!H5050CatalogComparisonEnergy.IsPv(d)||!H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.ElectricalStorage)))
             throw new InvalidOperationException("REF11Q: declared storage requires installed PV/storage topology; no implicit change of equipment owner.");
         H5056PhysicalOperatorResolution.ValidateBoundRows(d);
         if(source.IncludeComparativeEnergy && !H5050CatalogComparisonEnergy.Supports(request))
