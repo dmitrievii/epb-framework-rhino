@@ -662,6 +662,30 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
                 Near(mixedReceipt.Actual.FinalEnergyDemand[m],mixedReceipt.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
             "ordinary mixed boiler and HP physical plant-set carrier closure "+run.Request.ClimateBasis);
     }
+    var allocatedSet=mixed with{UseServiceOwnedReferenceAllocation=true};
+    var allocations=H5050SharedAllowableDesign.ResolveServiceAllocation(allocatedSet);
+    Check(allocations.Count==2&&allocations.Single(a=>a.Technology==H5050ReferenceGenerator.AirWaterHeatPump).Zones.SequenceEqual(new[]{hpZone})&&
+        allocations.SelectMany(a=>a.Zones).ToHashSet().SetEquals(modelZones.Select(z=>z.Id)),
+        "reference allocation follows exclusive physical service topology, not installed energy");
+    var allocatedExecution=H5050IndependentProductionExecution.Calculate(basis with{IndependentMonthlyPlantGroups=allocatedSet});
+    if(allocatedExecution.AllocatedReference is null||allocatedExecution.AllocatedAllowable is null)
+        throw new InvalidOperationException("Allocated mixed reference unavailable: "+string.Join("; ",allocatedExecution.SixState.States.SelectMany(x=>x.Holds)));
+    Check(allocatedExecution.SixState.AllSixPublished&&!allocatedExecution.SixState.AllSixSourceClosed,
+        "mixed boiler and HP independent six-state engineering publication");
+    foreach(var allocatedPair in new[]{allocatedExecution.AllocatedReference,allocatedExecution.AllocatedAllowable})
+    {
+        Check(allocatedPair.Plants.Count==2&&allocatedPair.Plants.Single(p=>p.HeatPump is not null).HeatPump!.Reference.Energy.ExecutedRatingKw==
+            allocatedPair.Plants.Single(p=>p.HeatPump is not null).HeatPump!.Site.Energy.ExecutedRatingKw,
+            "separate 40/30 HP and conventional reference circuits with paired rating");
+        foreach(var allocatedState in new[]{allocatedPair.Reference,allocatedPair.Site})
+        {
+            Check(allocatedState.Scenario.Ledger.Flows.Count(f=>f.Use==H5050EnergyUse.HouseholdElectricity)==1&&
+                allocatedState.Scenario.Ledger.Flows.Any(f=>f.Carrier==H5050EnergyCarrier.GaseousFossil)&&
+                allocatedState.Scenario.Ledger.Flows.Any(f=>f.Carrier==H5050EnergyCarrier.Electricity)&&
+                Enumerable.Range(0,12).All(m=>Near(allocatedState.Scenario.FinalEnergyDemand[m],allocatedState.Scenario.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
+                "allocated reference separate carriers and one building household electricity owner");
+        }
+    }
 }
 // Homogeneous HP plant set: same building as the qualified mixed control,
     // but independent reference equipment must not inherit installed rating,

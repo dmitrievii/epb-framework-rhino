@@ -1611,22 +1611,28 @@ public static class EnergyAssessmentWorker
                 // The six-state publication is the sole authority. Reference
                 // ventilation runs retained for evidence must not override a
                 // materialized HP reference or silently fill a held Ref state.
-                if(model.IndependentMonthlyPlantGroups.HeatPumps is {Count:>0}&&model.IndependentMonthlyPlantGroups.Groups.Count==0)
+                if(model.IndependentMonthlyPlantGroups.UseServiceOwnedReferenceAllocation||
+                    model.IndependentMonthlyPlantGroups.HeatPumps is {Count:>0}&&model.IndependentMonthlyPlantGroups.Groups.Count==0)
                 {
                     var independentStates=new[]{execution.ReferenceHeatPump?.Reference,execution.ReferenceHeatPump?.Site,
                         execution.AllowableHeatPump?.Reference,execution.AllowableHeatPump?.Site}.Where(x=>x is not null).Select(x=>x!).ToArray();
+                    var allocatedStates=new[]{execution.AllocatedReference?.Reference,execution.AllocatedReference?.Site,
+                        execution.AllocatedAllowable?.Reference,execution.AllocatedAllowable?.Site}.Where(x=>x is not null).Select(x=>x!).ToArray();
                     foreach(var state in execution.SixState.States.Where(s=>s.Scenario is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)))
                     {
                         var old=scenarios.FirstOrDefault(x=>x.CoreScenario==state.Scenario);
                         var hpState=independentStates.SingleOrDefault(x=>x.Scenario.Scenario==state.Scenario);
-                        if(hpState is null&&state.PublishedEnergy is not null)continue;
+                        var allocatedState=allocatedStates.SingleOrDefault(x=>x.Scenario.Scenario==state.Scenario);
+                        var independentEnergy=allocatedState?.Scenario??hpState?.Scenario;
+                        var independentUseful=allocatedState?.UsefulHeating??hpState?.UsefulHeating;
+                        if(independentEnergy is null&&state.PublishedEnergy is not null)continue;
                         scenarios.RemoveAll(x=>x.CoreScenario==state.Scenario);
-                        if(hpState is not null)
+                        if(independentEnergy is not null&&independentUseful is not null)
                         {
-                            var mapped=AustrianEnergyAssessmentCoordinator.ToScenario(hpState.Scenario,Array.Empty<EawRequirementCheckData>(),OibBuildingMeasure.NewBuilding);
+                            var mapped=AustrianEnergyAssessmentCoordinator.ToScenario(independentEnergy,Array.Empty<EawRequirementCheckData>(),OibBuildingMeasure.NewBuilding);
                             var metrics=mapped.Metrics.Where(m=>new[]{"HEB","EEB","PEB","PEBnr","PEBr","CO2eq","OperationalElectricity"}.Contains(m.Key,StringComparer.OrdinalIgnoreCase))
                                 .ToDictionary(m=>m.Key,m=>m.Value,StringComparer.OrdinalIgnoreCase);
-                            metrics["HWB"]=new("HWB",hpState.UsefulHeating.ToArray(),"kWh");
+                            metrics["HWB"]=new("HWB",independentUseful.ToArray(),"kWh");
                             scenarios.Add(mapped with{Metrics=metrics,IsComplete=false,AutomaticCompliance=false});
                         }
                         else if(old is not null)

@@ -19,6 +19,11 @@ public sealed record H5050IndependentProductionExecution(
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050SharedReferenceSettlement.IndependentHeatPumpPair? AllowableHeatPump {get;init;}
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050SharedAllowableDesign.AllocatedPair? AllocatedReference {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050SharedAllowableDesign.AllocatedPair? AllocatedAllowable {get;init;}
+
     public static H5050IndependentProductionExecution Calculate(EawCalculationRequest request,
         CancellationToken token=default,IProgress<EawCalculationProgress>? progress=null)
     {
@@ -50,8 +55,10 @@ public sealed record H5050IndependentProductionExecution(
         H5050SharedAllowableDesign.Receipt? allowable=null;
         string? zulHold=null;
         H5050SharedReferenceSettlement.IndependentHeatPumpPair? refHp=null,zulHp=null;
-        var independentHp=H5050SharedAllowableDesign.UsesIndependentHeatPumpReference(groups);
-        if(independentHp)
+        var allocated=groups.UseServiceOwnedReferenceAllocation;
+        H5050SharedAllowableDesign.AllocatedPair? refAllocated=null,zulAllocated=null;
+        var independentHp=!allocated&&H5050SharedAllowableDesign.UsesIndependentHeatPumpReference(groups);
+        if(independentHp||allocated)
         {
             // Installed reference-ventilation runs are thermal evidence, not
             // an independent reference HP energy result. Do not retain them
@@ -63,7 +70,26 @@ public sealed record H5050IndependentProductionExecution(
         {
             try
             {
-                if(independentHp)
+                if(allocated)
+                {
+                    (thermal,refAllocated,zulAllocated,var allocationHold,zulHold)=H5050SharedAllowableDesign.CalculateAllocated(reference[0],reference[1]);
+                    if(refAllocated is not null)
+                    {
+                        energies.Add(H5050ScenarioKind.ReferenceVentilationReferenceClimate,refAllocated.Reference.Scenario);
+                        energies.Add(H5050ScenarioKind.ReferenceVentilationSiteClimate,refAllocated.Site.Scenario);
+                    }
+                    else
+                    {
+                        holds[H5050ScenarioKind.ReferenceVentilationReferenceClimate]=allocationHold??"Allocated reference unavailable.";
+                        holds[H5050ScenarioKind.ReferenceVentilationSiteClimate]=allocationHold??"Allocated reference unavailable.";
+                    }
+                    if(zulAllocated is not null)
+                    {
+                        energies.Add(H5050ScenarioKind.AllowableReferenceClimate,zulAllocated.Reference.Scenario);
+                        energies.Add(H5050ScenarioKind.AllowableSiteClimate,zulAllocated.Site.Scenario);
+                    }
+                }
+                else if(independentHp)
                 {
                     (thermal,refHp,zulHp,var refHold,zulHold)=H5050SharedAllowableDesign.CalculateIndependentHeatPump(reference[0],reference[1]);
                     if(refHp is not null)
@@ -94,9 +120,9 @@ public sealed record H5050IndependentProductionExecution(
         else zulHold="Paired independent reference ventilation unavailable.";
         var report=H5050SixStateProductionReceipt.FromComparativeStates("IndependentMonthlyGroups",energies,
             (kind,e)=>kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
-                ?zulHp?.Source??allowable?.Source??(thermal is null?null:"Independent allowable building demand only")
+                ?zulAllocated?.Source??zulHp?.Source??allowable?.Source??(thermal is null?null:"Independent allowable building demand only")
                 :kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate
-                ?refHp?.Source??(independentHp?"Independent HP reference not admitted":"Independent reference ventilation; installed groups retained"):"Independent physical groups",
+                ?refAllocated?.Source??refHp?.Source??(independentHp||allocated?"Independent reference not admitted":"Independent reference ventilation; installed groups retained"):"Independent physical groups",
             (kind,e)=>e?.CompletenessNote??(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
                 ?zulHold:holds.GetValueOrDefault(kind))??"Independent state not admitted.",
             "REF14B6 invalid state identity/admission.");
@@ -114,8 +140,8 @@ public sealed record H5050IndependentProductionExecution(
             energies.TryGetValue(H5050ScenarioKind.AllowableReferenceClimate,out var e);
             report=report with{RkRequirement=H5050SixStateProductionReceipt.ComparativeRkRequirement(
                 request,thermal.Iteration.TargetAnnualHeatingDemand,e,
-                "REF14B6 independent comparative RK demand; "+(zulHold??zulHp?.Source??allowable?.Source??"thermal only"))};
+                "REF14B6 independent comparative RK demand; "+(zulHold??zulAllocated?.Source??zulHp?.Source??allowable?.Source??"thermal only"))};
         }
-        return new(actual,reference.AsReadOnly(),thermal,allowable,report){ReferenceHeatPump=refHp,AllowableHeatPump=zulHp};
+        return new(actual,reference.AsReadOnly(),thermal,allowable,report){ReferenceHeatPump=refHp,AllowableHeatPump=zulHp,AllocatedReference=refAllocated,AllocatedAllowable=zulAllocated};
     }
 }

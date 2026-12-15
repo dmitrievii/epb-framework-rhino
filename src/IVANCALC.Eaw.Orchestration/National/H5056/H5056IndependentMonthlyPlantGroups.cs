@@ -45,6 +45,10 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<HeatPumpGroup>? HeatPumps {get;init;}
+    // An explicitly selected engineering allocation, not an OIB statutory
+    // rule for selecting a single fuel from heterogeneous installed systems.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UseServiceOwnedReferenceAllocation {get;init;}
     internal sealed record PreparedHeatPump(HeatPumpGroup Source,HP.NetworkPreparation Network);
     public sealed record GroupResult(string PlantId, H5056EnergyCarrier Carrier, B.Result Balance);
     public sealed record Receipt(IReadOnlyList<GroupResult> Groups,H5050ScenarioResult Actual)
@@ -60,7 +64,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     private static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-12*Math.Max(Math.Abs(a),Math.Abs(b));
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
     public H5056IndependentMonthlyPlantGroups Freeze()=>new(Array.AsReadOnly(Groups.Select(g=>g.Freeze()).ToArray())){
-        HeatPumps=HeatPumps is null?null:Array.AsReadOnly(HeatPumps.Select(h=>h.Freeze()).ToArray())};
+        HeatPumps=HeatPumps is null?null:Array.AsReadOnly(HeatPumps.Select(h=>h.Freeze()).ToArray()),
+        UseServiceOwnedReferenceAllocation=UseServiceOwnedReferenceAllocation};
     public IReadOnlyList<ZoneId> ServedZones()=>Array.AsReadOnly(Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id))
         .Concat((HeatPumps??Array.Empty<HeatPumpGroup>()).SelectMany(h=>h.Emissions.Select(e=>e.Id))).ToArray());
     public string ResolveBuildingId()=>Groups.Select(g=>g.BuildingId).Concat((HeatPumps??Array.Empty<HeatPumpGroup>())

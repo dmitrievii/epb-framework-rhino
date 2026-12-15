@@ -128,6 +128,112 @@ public static class H5050SharedAllowableDesign
         return (thermal.Design,reference,allowable,referenceHold,allowableHold);
     }
 
+    public sealed record ServiceAllocation(string Id,H5050ReferenceGenerator Technology,IReadOnlyList<ZoneId> Zones,string Source);
+    public sealed record AllocatedPlant(ServiceAllocation Allocation,Receipt? Boiler,H5050SharedReferenceSettlement.IndependentHeatPumpPair? HeatPump);
+    public sealed record AllocatedState(H5050ScenarioResult Scenario,MonthlyValues<EnergyKWh> UsefulHeating);
+    public sealed record AllocatedPair(IReadOnlyList<AllocatedPlant> Plants,AllocatedState Reference,AllocatedState Site,string Source)
+    {
+        public bool StatutoryAdmission=>false;
+    }
+
+    // Technology follows the existing OIB family mapping, service ownership
+    // follows the declared graph. No installed energy fraction or rating is used.
+    public static IReadOnlyList<ServiceAllocation> ResolveServiceAllocation(H5056IndependentMonthlyPlantGroups groups)
+    {
+        groups.ValidateTopology(groups.ServedZones());
+        var source="Engineering reference allocation by exclusive installed RH/TW service roster; OIB technology mapping, not statutory allocation authority";
+        var rows=groups.Groups.Select(g=>(Technology:g.FuelCarrier==H5056EnergyCarrier.Biomass?
+            H5050ReferenceGenerator.Pellet:H5050ReferenceGenerator.GasCondensing,Zones:g.Emissions.Select(z=>z.Id).ToArray()))
+            .Concat((groups.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>()).Select(h=>{
+                Require(h.Services.EffectiveBackup is null||h.Services.EffectiveBackup.CompareAgainstMonovalentReference,
+                    "hybrid reference technology requires an independently declared monovalent reference");
+                return (Technology:H5050ReferenceGenerator.AirWaterHeatPump,Zones:h.Emissions.Select(z=>z.Id).ToArray());
+            })).OrderBy(x=>x.Zones.Select(z=>z.Value).OrderBy(z=>z,StringComparer.Ordinal).First(),StringComparer.Ordinal).ToArray();
+        return Array.AsReadOnly(rows.Select((x,i)=>new ServiceAllocation("ReferencePlant-"+(i+1),x.Technology,
+            Array.AsReadOnly(x.Zones.OrderBy(z=>z.Value,StringComparer.Ordinal).ToArray()),source)).ToArray());
+    }
+    internal static (ThermalDesign Thermal,AllocatedPair? Reference,AllocatedPair? Allowable,string? ReferenceHold,string? AllowableHold)
+        CalculateAllocated(EawOrchestrationResult rk,EawOrchestrationResult sk)
+    {
+        var groups=rk.Request.IndependentMonthlyPlantGroups??throw new InvalidOperationException("Missing physical plant set.");
+        Require(groups.UseServiceOwnedReferenceAllocation&&rk.Request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse&&
+            rk.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.NewBuilding,"explicit residential reference allocation policy required");
+        var thermal=CalculateThermal(rk,sk);
+        AllocatedPair? reference=null,allowable=null;string? rh=null,zh=null;
+        try{reference=ExecuteAllocated(rk,sk,thermal with{Rd=rk.MonthlyDemand!,Sd=sk.MonthlyDemand!,Transmission=rk.Transmission!},groups,true);}
+        catch(InvalidOperationException ex){rh=ex.Message;}catch(ArgumentException ex){rh=ex.Message;}
+        try{allowable=ExecuteAllocated(rk,sk,thermal,groups,false);}
+        catch(InvalidOperationException ex){zh=ex.Message;}catch(ArgumentException ex){zh=ex.Message;}
+        return (thermal.Design,reference,allowable,rh,zh);
+    }
+    private static AllocatedPair ExecuteAllocated(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,
+        H5056IndependentMonthlyPlantGroups groups,bool realReference)
+    {
+        var project=rk.Request.Project;var roster=project.UseZones.Select(z=>z.Id).ToHashSet();
+        var allocations=ResolveServiceAllocation(groups);
+        Require(allocations.SelectMany(a=>a.Zones).Count()==roster.Count&&
+            allocations.SelectMany(a=>a.Zones).ToHashSet().SetEquals(roster),"exact reference service coverage");
+        var plants=new List<AllocatedPlant>();
+        foreach(var allocation in allocations)
+        {
+            var scope=allocation.Zones.ToHashSet();
+            if(allocation.Technology==H5050ReferenceGenerator.AirWaterHeatPump)
+            {
+                var hp=H5050SharedReferenceSettlement.CalculateIndependentHeatPumpPair(rk,sk,thermal.Rd,thermal.Sd,
+                    thermal.Transmission,thermal.Rv,thermal.Sv,thermal.Profiles,realReference,scope);
+                plants.Add(new(allocation,null,hp));
+            }
+            else
+            {
+                var carrier=allocation.Technology==H5050ReferenceGenerator.Pellet?H5056EnergyCarrier.Biomass:H5056EnergyCarrier.NaturalGas;
+                var boiler=Settle(rk,sk,thermal,carrier,true,null,false,realReference:realReference,scope:scope);
+                Require(boiler.FullReferenceEnergyAvailable,allocation.Id+": "+boiler.EnergyHold);
+                plants.Add(new(allocation,boiler,null));
+            }
+        }
+        var household=new H5050HouseholdElectricityCalculator().Calculate(project,thermal.Profiles);
+        var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
+        const string note="Independent service-owned reference plant set; engineering allocation and sizing only; no statutory admission.";
+        MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+        AllocatedState Publish(bool site)
+        {
+            var kind=realReference?(site?H5050ScenarioKind.ReferenceVentilationSiteClimate:H5050ScenarioKind.ReferenceVentilationReferenceClimate):
+                (site?H5050ScenarioKind.AllowableSiteClimate:H5050ScenarioKind.AllowableReferenceClimate);
+            var service=new H5050MonthlyServiceSettlement();
+            var parts=new List<H5050ScenarioResult>();var useful=new List<MonthlyValues<EnergyKWh>>();
+            foreach(var plant in plants)
+            {
+                H5050ScenarioResult energy;
+                if(plant.HeatPump is {} hp)
+                {
+                    var x=site?hp.Site:hp.Reference;energy=x.Scenario;useful.Add(x.UsefulHeating);
+                }
+                else
+                {
+                    var x=(site?plant.Boiler!.SiteEnergy:plant.Boiler!.ReferenceEnergy)!;
+                    energy=x.Scenario;useful.Add(x.ExecutedReferenceDemand!.HeatingDemand);
+                }
+                Require(energy.Scenario==kind&&!energy.IsComplete&&energy.HouseholdOrOperationalElectricity.AnnualSum==0,
+                    "reference plant state or building electricity ownership mismatch");
+                H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(energy);
+                parts.Add(energy);
+                foreach(var flow in energy.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.HouseholdElectricity))
+                    service.Post(flow with{SourceId=plant.Allocation.Id+"/"+flow.SourceId});
+            }
+            service.Post(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,"REFERENCE/HHSB",retainZero:true);
+            var ledger=service.Freeze();var heb=V(m=>parts.Sum(p=>p.HeatingEnergyDemand[m]));
+            var result=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(kind,ledger,heb,
+                MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,household,area,false,note))
+                with{ExecutionProfileId="IndependentServiceAllocation-v1"};
+            Require(Enumerable.Range(0,12).All(m=>Math.Abs(result.FinalEnergyDemand[m]-heb[m]-household[m])<1e-6&&
+                Math.Abs(result.FinalEnergyDemand[m]-ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))<1e-6),
+                "allocated reference state carrier closure");
+            H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(result);
+            return new(result,V(m=>useful.Sum(x=>x[m])));
+        }
+        return new(plants.AsReadOnly(),Publish(false),Publish(true),note);
+    }
+
     // Existing B9 combined-rating convention and REF9O/P reference network.
     internal static Receipt CalculateOrdinaryDistrict(EawOrchestrationResult rk,EawOrchestrationResult sk,EawOrchestrationResult? actualRk=null,EawOrchestrationResult? actualSk=null)
     {
@@ -384,12 +490,17 @@ public static class H5050SharedAllowableDesign
         }
         return context;
     }
-    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups,bool commonMixed=false,bool realReference=false)
+    private static Receipt Settle(EawOrchestrationResult rk,EawOrchestrationResult sk,ThermalContext thermal,H5056EnergyCarrier carrier,bool autoTopology,H5050SharedReferenceSettlement.Allocation? explicitAllocation,bool independentGroups,bool commonMixed=false,bool realReference=false,IReadOnlySet<ZoneId>? scope=null)
     {
-        var project=rk.Request.Project;var profiles=thermal.Profiles;var design=thermal.Design;
-        var benchmark=design.Benchmark;var iteration=design.Iteration;var lv=design.ReferenceVentilationWattsPerKelvin;
-        var area=design.GrossAreaSquareMetres;var lt=realReference?thermal.Transmission.TotalTransmissionConductanceHeatingWattsPerKelvin:iteration.TransmissionConductanceWattsPerKelvin;
-        Require(!realReference||commonMixed,"real-envelope reference requires common mixed design");
+        var project=H5050SharedReferenceSettlement.ScopeProject(rk.Request.Project,scope);var profiles=thermal.Profiles;var design=thermal.Design;
+        var benchmark=design.Benchmark;var iteration=design.Iteration;var lv=scope is null?design.ReferenceVentilationWattsPerKelvin:
+            thermal.Rv.Zones.Where(z=>scope.Contains(z.ZoneId)).Sum(z=>z.TotalConductanceHeating[0]);
+        var area=scope is null?design.GrossAreaSquareMetres:project.UseZones.Sum(z=>z.ConditionedGrossFloorAreaSquareMetres);
+        var lt=scope is null?(realReference?thermal.Transmission.TotalTransmissionConductanceHeatingWattsPerKelvin:iteration.TransmissionConductanceWattsPerKelvin):
+            thermal.Transmission.Zones.Where(z=>scope.Contains(z.ZoneId)).Sum(z=>z.TotalTransmissionConductanceHeatingWattsPerKelvin);
+        Require(!realReference||commonMixed||scope is not null,"real-envelope reference requires independent reference design");
+        if(scope is not null)Require(Enumerable.Range(0,12).All(m=>Math.Abs(thermal.Rv.Zones.Where(z=>scope.Contains(z.ZoneId)).Sum(z=>z.TotalConductanceHeating[m])-lv)<1e-8&&
+            Math.Abs(thermal.Sv.Zones.Where(z=>scope.Contains(z.ZoneId)).Sum(z=>z.TotalConductanceHeating[m])-lv)<1e-8),"fixed scoped reference ventilation required");
         var p=project.UseZones.First().ResolveUsageProfile(profiles);
         var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(rk.Request)||commonMixed;
         Require(project.UseZones.All(z=>{var q=z.ResolveUsageProfile(profiles);return (nwg||q.Group==UsageProfileGroup.Residential)&&q.HeatingSetpointCelsius==p.HeatingSetpointCelsius&&q.DailyDhwHeatDemandWhPerSquareMetre==p.DailyDhwHeatDemandWhPerSquareMetre;}),"common profile and design setpoint required");
@@ -415,13 +526,19 @@ public static class H5050SharedAllowableDesign
         double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
         var dimensions=new ReferenceDimensions(H(H5056PipeSection.Distribution),H(H5056PipeSection.Riser),H(H5056PipeSection.Branch),
             W(H5056DhwPipeSection.Distribution),W(H5056DhwPipeSection.Riser),W(H5056DhwPipeSection.Branch),efh?0:W(H5056DhwPipeSection.CirculationDistribution),efh?0:W(H5056DhwPipeSection.CirculationRiser),H5056DhwLossCatalog.StorageVolumeLitres(H5056DhwStorageType.IndirectPost1994,bf));
+        ClimateDemand ScopedDemand(ClimateBasis climate,MonthlyDemandResult demand)
+        {
+            var zones=demand.Zones.Where(z=>scope!.Contains(z.ZoneId)).ToArray();
+            return new(climate,Enumerable.Range(0,12).Select(m=>zones.Sum(z=>z.HeatingDemand[m])).ToArray(),
+                zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray());
+        }
         var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,!efh,
-            realReference?new ClimateDemand(ClimateBasis.Reference,thermal.Rd.HeatingDemand.ToArray(),thermal.Rd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Reference,
-            realReference?new ClimateDemand(ClimateBasis.Site,thermal.Sd.HeatingDemand.ToArray(),thermal.Sd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Site,
+            scope is not null?ScopedDemand(ClimateBasis.Reference,thermal.Rd):realReference?new ClimateDemand(ClimateBasis.Reference,thermal.Rd.HeatingDemand.ToArray(),thermal.Rd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Reference,
+            scope is not null?ScopedDemand(ClimateBasis.Site,thermal.Sd):realReference?new ClimateDemand(ClimateBasis.Site,thermal.Sd.HeatingDemand.ToArray(),thermal.Sd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Site,
             realReference?source+"; real LT and Ref LV (not allowable LT)":source)
             {RealReferenceDesignTransmission=realReference?lt:null};
         try {
-            var rc=H5050SharedReferenceSettlement.Materialize(result,rk,profiles,commonMixed);var sc=H5050SharedReferenceSettlement.Materialize(result,sk,profiles,commonMixed);
+            var rc=H5050SharedReferenceSettlement.Materialize(result,rk,profiles,commonMixed,scope);var sc=H5050SharedReferenceSettlement.Materialize(result,sk,profiles,commonMixed,scope);
             result=result with{ReferenceComponents=rc,SiteComponents=sc};
             var allocation=autoTopology?H5050SharedReferenceSettlement.MaterializeZoneBasedAllocation(project,result,commonMixed):explicitAllocation;
             if(allocation is null)return result with{EnergyHold="Independent reference pipe location/length fractions not authored."};
@@ -440,8 +557,8 @@ public static class H5050SharedAllowableDesign
                 return result with{ReferenceEnergy=r,SiteEnergy=s,EnergyHold=errors.Count>0?string.Join("; ",errors):
                     "Combined gas RH benchmark only; do not post gas DHW. Independent HP DHW and air-service settlement remain required."};
             }
-            var re=H5050SharedReferenceSettlement.Calculate(result,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,rc,allocation,commonMixed);
-            var se=H5050SharedReferenceSettlement.Calculate(result,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,sc,allocation,commonMixed);
+            var re=H5050SharedReferenceSettlement.Calculate(result,rk,thermal.Rd,thermal.Transmission,thermal.Rv,profiles,rc,allocation,commonMixed,scope);
+            var se=H5050SharedReferenceSettlement.Calculate(result,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,sc,allocation,commonMixed,scope);
             return result with{ReferenceEnergy=re,SiteEnergy=se,EnergyHold=commonMixed?"Combined gas RH benchmark only; do not post gas DHW. Independent HP DHW and air-service settlement remain required.":null};
         } catch(InvalidOperationException ex) {return result with{EnergyHold=ex.Message};}
         catch(ArgumentException ex) {return result with{EnergyHold=ex.Message};}
