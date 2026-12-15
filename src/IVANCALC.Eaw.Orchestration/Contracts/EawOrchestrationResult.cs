@@ -118,9 +118,11 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050T59ApSelection.Receipt? InstalledT59ApCompatibility {get;internal set;}
     public H5058CoolingResult? H5058Cooling { get; set; }
-    /// <summary>Unified six-state view; no new calculation or admission.</summary>
+    // Runtime evidence of the single H5050 commit, for every provider.
+    // Retain the previous internal property name for the cold-Calculate evidence reader.
     [System.Text.Json.Serialization.JsonIgnore]
-    internal IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;set;}
+    internal IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;private set;}
+    /// <summary>Unified six-state view; no new calculation or admission.</summary>
     public H5050SixStateProductionReceipt SixStateProduction => H5050SixStateProductionReceipt.From(this);
     [System.Text.Json.Serialization.JsonInclude]
     public H5050Result? H5050FinalEnergy { get; private set; }
@@ -137,6 +139,7 @@ public sealed class EawOrchestrationResult
         // Every provider publishes through this boundary. Check the actual
         // monthly vectors, including the individual primary energy components.
         // Partial rosters are admissible, missing states are never synthesized.
+        var residuals=new Dictionary<H5050ScenarioKind,double>();
         foreach(var state in candidate.Scenarios)
         {
             var area=state.GrossFloorAreaSquareMetres;
@@ -156,7 +159,10 @@ public sealed class EawOrchestrationResult
             Verify("PEBnr",state.PrimaryEnergyNonRenewable.ToArray(),state.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear);
             Verify("PEBr",state.PrimaryEnergyRenewable.ToArray(),state.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear);
             Verify("CO2eq",state.CarbonDioxideEquivalentKilograms.ToArray(),state.CarbonDioxideEquivalentKilogramsPerSquareMetreYear);
+            residuals.Add(state.Scenario,H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(state));
         }
+        // Publish neither ledger nor evidence if any independent state fails.
+        LocalCarrierResiduals=new System.Collections.ObjectModel.ReadOnlyDictionary<H5050ScenarioKind,double>(residuals);
         H5050FinalEnergy = candidate;
     }
 

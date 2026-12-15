@@ -189,6 +189,40 @@ public sealed partial class At2025EawCalculationOrchestrator
         IProgress<EawCalculationProgress>? progress=null)
         =>SingleStatePlan(input,kind,batch,r=>KernelPlan(r,scope,progress),r=>r.Request,token);
 
+    // Shared and independent plant-set callers use the same transaction and
+    // state lifecycle as local and district execution, rather than calling
+    // the outer Calculate method independently for every climate.
+    internal IReadOnlyList<EawOrchestrationResult> ExecuteInstalledStateSequence(EawCalculationRequest basis,
+        bool includeReference,Func<EawOrchestrationResult,H5050ScenarioKind?> identify,string holdPrefix,
+        CancellationToken token,IProgress<EawCalculationProgress>? progress)
+        =>ExecuteMonthlyTransaction(new MonthlyPlan<IReadOnlyList<EawOrchestrationResult>>(
+            p=>PlanInstalledStateSequence(basis,includeReference,identify,holdPrefix,token,progress,p)),token);
+
+    private IEnumerable<MonthlyKernelWork> PlanInstalledStateSequence(EawCalculationRequest basis,
+        bool includeReference,Func<EawOrchestrationResult,H5050ScenarioKind?> identify,string holdPrefix,
+        CancellationToken token,IProgress<EawCalculationProgress>? progress,MonthlyPlan<IReadOnlyList<EawOrchestrationResult>> output)
+    {
+        var batch=new H5050MonthlyStateSchedule.Batch();
+        var results=new List<EawOrchestrationResult>();
+        foreach(var (climate,reference,kind) in H5050MonthlyStateSchedule.InstalledStates(includeReference))
+        {
+            var input=basis with{ClimateBasis=climate,ComparisonReferenceVentilation=reference};
+            // Reuse every existing outer ownership/admission guard, but submit
+            // the prepared jobs to this transaction instead of nesting it.
+            var plan=SingleStatePlan(input,kind,batch,
+                r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,token,progress,true,p)),
+                r=>r.Request,token);
+            foreach(var work in plan.Work())yield return work;
+            var run=plan.Read();
+            if(run.Exception is not null||identify(run) is not {} actual)
+                throw new InvalidOperationException(holdPrefix+": "+climate+"/"+reference+": "+
+                    (run.Exception?.Message??"incomplete physical settlement"),run.Exception);
+            H5050MonthlyStateSchedule.Batch.Verify(kind,actual,token);
+            results.Add(run);
+        }
+        output.Complete(results.AsReadOnly());
+    }
+
     private static IEnumerable<MonthlyKernelWork> PlanCatalogState(
         EawCalculationRequest input,EawReferenceCompatibleState state,string label,H5050MonthlyStateSchedule.Batch batch,CancellationToken token,
         MonthlyPlan<(EawOrchestrationResult Run,EawReferenceCompatibleResult Receipt)> output)

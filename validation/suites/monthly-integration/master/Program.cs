@@ -246,6 +246,27 @@ Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state 
 Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
 var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
     EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+// Verify the actual central H5050 publication boundary, not just its calculator.
+var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
+var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;
+var commitStates=rows.Select(r=>r.PublishedEnergy!).ToArray();
+var commitCandidate=new H5050Result(lifecycleInput.Project.RegulatoryContext.BuildingCategory,
+    commitStates[0].GrossFloorAreaSquareMetres,1,commitStates,
+    Array.Empty<H5050RequirementResult>(),Array.Empty<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>(),false,false);
+var committed=new EawOrchestrationResult{Request=lifecycleInput,EffectiveProject=lifecycleInput.Project};
+InvokeInternal(commitMethod,committed,commitCandidate);
+var committedResiduals=(IReadOnlyDictionary<H5050ScenarioKind,double>)residualProperty.GetValue(committed)!;
+Check(ReferenceEquals(committed.H5050FinalEnergy,commitCandidate)&&committedResiduals.Count==6&&
+    committedResiduals.Values.All(r=>r<=1e-8),"single H5050 commit reconciles all six physical carrier ledgers");
+Hold(()=>InvokeInternal(commitMethod,committed,commitCandidate),"second H5050 commit rejected");
+var altered=commitStates[^1].FinalEnergyDemand.ToArray();
+altered[0]+=1;altered[1]-=1;
+var rejectedCommit=new EawOrchestrationResult{Request=lifecycleInput,EffectiveProject=lifecycleInput.Project};
+var badCommit=commitCandidate with{Scenarios=commitStates.Take(5).Append(commitStates[^1] with{
+    FinalEnergyDemand=new MonthlyValues<EnergyKWh>(altered)}).ToArray()};
+Hold(()=>InvokeInternal(commitMethod,rejectedCommit,badCommit),"central H5050 commit rejects monthly drift with same annual result");
+Check(rejectedCommit.H5050FinalEnergy is null&&residualProperty.GetValue(rejectedCommit) is null,
+    "failed late monthly state cannot publish partial result or carrier evidence");
 var verifyPrepared=stateSchedule.GetMethod("VerifyPreparedSource",BindingFlags.Static|BindingFlags.NonPublic)!;
 void VerifyPrepared(EawCalculationRequest expected,EawCalculationRequest? returned,ClimateBasis inputClimate,ClimateBasis? calculatedClimate)
     =>InvokeInternal(verifyPrepared,null,actualRk,expected,returned,inputClimate,calculatedClimate,CancellationToken.None);

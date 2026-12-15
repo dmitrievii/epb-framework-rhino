@@ -59,18 +59,9 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
     {
         var plan=basis.SharedMonthlyPlan??throw new InvalidOperationException("REF9M-HOLD: shared physical source required");
         if(!plan.CalculateBothActualClimates)throw new InvalidOperationException("REF9M-HOLD: paired climate operation not selected");
-        var batch=new H5050MonthlyStateSchedule.Batch();
-        var states=new List<EawOrchestrationResult>();
-        foreach(var (climate,referenceVentilation,kind) in H5050MonthlyStateSchedule.InstalledStates(plan.IncludeReferenceVentilation))
-        {
-            batch.Claim(kind,token);
-            var run=new At2025EawCalculationOrchestrator().Calculate(basis with{ClimateBasis=climate,ComparisonReferenceVentilation=referenceVentilation},token,progress);
-            if(run.Exception is not null||run.SharedMonthlyHeb is null||run.SharedMonthlyComparison is null)
-                throw new InvalidOperationException($"REF9M-HOLD: {climate}/{referenceVentilation}: "+(run.Exception?.Message??"incomplete shared comparative ledger"),run.Exception);
-            H5050MonthlyStateSchedule.Batch.Verify(kind,run.SharedMonthlyComparison.Scenario,token);
-            states.Add(run);
-        }
-        return states.AsReadOnly();
+        return new At2025EawCalculationOrchestrator().ExecuteInstalledStateSequence(basis,plan.IncludeReferenceVentilation,
+            r=>r.SharedMonthlyHeb is not null?r.SharedMonthlyComparison?.Scenario:null,
+            "REF9M-HOLD",token,progress);
     }
 
     internal static Prepared Prepare(EawCalculationRequest request,IUsageProfileService profiles,ClimateResult climate,IReadOnlySet<ZoneId>? groupZones=null)

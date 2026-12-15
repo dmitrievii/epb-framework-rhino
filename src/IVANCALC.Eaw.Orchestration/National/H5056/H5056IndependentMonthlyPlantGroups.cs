@@ -67,15 +67,9 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     {
         Require(request.IndependentMonthlyPlantGroups is not null,"group owner required");
         var frozen=request.IndependentMonthlyPlantGroups!.Freeze();
-        var batch=new H5050MonthlyStateSchedule.Batch();
-        return H5050MonthlyStateSchedule.EvaluatePair(ClimateBasis.Reference,token,climate=>{
-            var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,climate);
-            batch.Claim(kind,token);
-            var run=new At2025EawCalculationOrchestrator().Calculate(request with{ClimateBasis=climate,IndependentMonthlyPlantGroups=frozen,ComparisonReferenceVentilation=false},token,progress);
-            if(run.Exception is not null||run.IndependentMonthlyPlantSettlement is null)throw new InvalidOperationException("REF14B5-HOLD: "+climate+": "+(run.Exception?.Message??"incomplete settlement"),run.Exception);
-            H5050MonthlyStateSchedule.Batch.Verify(kind,run.IndependentMonthlyPlantSettlement.Actual.Scenario,token);
-            return run;
-        });
+        return new At2025EawCalculationOrchestrator().ExecuteInstalledStateSequence(
+            request with{IndependentMonthlyPlantGroups=frozen},false,
+            r=>r.IndependentMonthlyPlantSettlement?.Actual.Scenario,"REF14B5-HOLD",token,progress);
     }
     public static H5050SixStateProductionReceipt Report(IEnumerable<Receipt> receipts)
     {

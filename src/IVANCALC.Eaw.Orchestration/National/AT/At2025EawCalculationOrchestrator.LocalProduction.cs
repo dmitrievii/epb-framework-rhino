@@ -23,14 +23,6 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(run.LocalCarrierResiduals is not null||run.H5050FinalEnergy is not null||run.Exception is not null)
                 throw new InvalidOperationException("Competing monthly transaction or failed physical preparation.");
             var states=batch.States.ToArray();
-            var residuals=new Dictionary<H5050ScenarioKind,double>();
-            var roster=new H5050MonthlyStateSchedule.Batch();
-            foreach(var state in states)
-            {
-                roster.Claim(state.Scenario,token);
-                _=H5050MonthlyStateSchedule.ClimateOf(state.Scenario);
-                residuals.Add(state.Scenario,H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(state));
-            }
             token.ThrowIfCancellationRequested();
             if(states.Length==0)
             {
@@ -39,7 +31,6 @@ public sealed partial class At2025EawCalculationOrchestrator
             else
             {
                 H5050ComparativeResultPublisher.Publish(run,states,batch.Profile,batch.Holds,batch.Reference);
-                run.LocalCarrierResiduals=new System.Collections.ObjectModel.ReadOnlyDictionary<H5050ScenarioKind,double>(residuals);
             }
         }
         if(run.InstalledCatalogExecution is {} execution)
