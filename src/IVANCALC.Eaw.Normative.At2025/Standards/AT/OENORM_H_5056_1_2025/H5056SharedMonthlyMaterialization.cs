@@ -73,6 +73,23 @@ public static class H5056SharedMonthlyMaterialization
         public H5056HeatingStorageDiagnostics? HeatingBufferDiagnostics {get;init;}
     }
 
+    // Common Eq66–70 pipe operator: one physical circuit, its own area,
+    // declared lengths, sink temperatures and operating calendar.
+    internal static (MonthlyValues<EnergyKWh> Gross,MonthlyValues<EnergyKWh> Conditioned) ResolveHeatingPipeLosses(
+        H5056HeatingDistributionInput h,double grossArea,double mainLength,double riserLength,B.Timebase t)
+    {
+        Require(h.SystemUnitCount==1&&!h.SharedTwoPipeDistribution&&(h.EmitterType is H5056EmitterType.RadiatorOrIndividualHeater or H5056EmitterType.SurfaceHeating)&&
+            Location(h.DistributionLocation)&&Location(h.RiserLocation)&&P(grossArea)&&N(mainLength)&&N(riserLength)&&Text(h.Source),
+            "resolved physical heating pipe boundary required");
+        double Q(H5056PipeSection section,H5056PipeInsulationRatio insulation)=>H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(insulation,H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(grossArea,section));
+        var qm=Q(H5056PipeSection.Distribution,h.DistributionInsulation);var qr=Q(H5056PipeSection.Riser,h.RiserInsulation);
+        var fm=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Distribution,h.DistributionInsulation,h.DistributionFittingsInsulated);var fr=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Riser,h.RiserInsulation,h.RiserFittingsInsulated);
+        double PipePower(int m,bool conditioned){var loc=conditioned?H5056PipeLocation.Conditioned:H5056PipeLocation.Unconditioned;var lm=h.DistributionLocation==loc?mainLength:0;var lr=h.RiserLocation==loc?riserLength:0;
+            return conditioned?K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(t.CircuitMeanCelsius[m],t.ConditionedTemperatureCelsius),lm,qm,fm,lr,qr,fr,0,0,0):K.Eq68UnconditionedHeatingPipeEquivalentPower(K.Eq70HeatingTemperatureDifferenceUnconditioned(t.CircuitMeanCelsius[m],K.Eq1UnconditionedRoomTemperature(t.OutdoorCelsius[m],t.ConditionedTemperatureCelsius)),lm,qm,fm,lr,qr,fr);}
+        var hc=V(m=>K.Eq66MonthlyHeatingDistributionLoss(PipePower(m,true),0,t.HeatingDays[m],t.DailyHeatingHours));var hg=V(m=>K.Eq66MonthlyHeatingDistributionLoss(PipePower(m,true),PipePower(m,false),t.HeatingDays[m],t.DailyHeatingHours));
+        return (hg,hc);
+    }
+
     // Independent of generation. Accounting shares and physical heat destinations
     // are intentionally separate. The coupled zone inlets already include losses.
     internal static ServiceNetwork ResolveNetwork(H5056AuxiliaryEnergyInput aux,B.Timebase t,PhysicalInput input,
@@ -108,12 +125,7 @@ public static class H5056SharedMonthlyMaterialization
         foreach(var c in components){Require(Text(c.Id)&&Text(c.Source)&&c.Shares.Count>0&&c.Shares.Select(s=>s.ZoneId).Distinct().Count()==c.Shares.Count&&c.Shares.All(s=>ids.Contains(s.ZoneId)&&N(s.Fraction))&&Near(c.Shares.Sum(s=>s.Fraction),1),"explicit conservative accounting shares required");Require(c.HeatRecipient is not ZoneId recipient||ids.Contains(recipient),"unknown physical heat recipient");}
         Require(components.Select(c=>c.Id).Distinct(StringComparer.Ordinal).Count()==components.Length,"duplicate equipment IDs");
         double F(Component c,ZoneId id)=>c.Shares.Where(s=>s.ZoneId==id).Sum(s=>s.Fraction);
-        double Q(H5056PipeSection section,H5056PipeInsulationRatio insulation)=>H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(insulation,H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(input.GrossFloorAreaSquareMetres,section));
-        var qm=Q(H5056PipeSection.Distribution,h.DistributionInsulation);var qr=Q(H5056PipeSection.Riser,h.RiserInsulation);
-        var fm=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Distribution,h.DistributionInsulation,h.DistributionFittingsInsulated);var fr=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Riser,h.RiserInsulation,h.RiserFittingsInsulated);
-        double PipePower(int m,bool conditioned){var loc=conditioned?H5056PipeLocation.Conditioned:H5056PipeLocation.Unconditioned;var lm=h.DistributionLocation==loc?input.MainLengthMetres:0;var lr=h.RiserLocation==loc?input.RiserLengthMetres:0;
-            return conditioned?K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(t.CircuitMeanCelsius[m],t.ConditionedTemperatureCelsius),lm,qm,fm,lr,qr,fr,0,0,0):K.Eq68UnconditionedHeatingPipeEquivalentPower(K.Eq70HeatingTemperatureDifferenceUnconditioned(t.CircuitMeanCelsius[m],K.Eq1UnconditionedRoomTemperature(t.OutdoorCelsius[m],t.ConditionedTemperatureCelsius)),lm,qm,fm,lr,qr,fr);}
-        var hc=V(m=>K.Eq66MonthlyHeatingDistributionLoss(PipePower(m,true),0,t.HeatingDays[m],t.DailyHeatingHours));var hg=V(m=>K.Eq66MonthlyHeatingDistributionLoss(PipePower(m,true),PipePower(m,false),t.HeatingDays[m],t.DailyHeatingHours));
+        var (hg,hc)=ResolveHeatingPipeLosses(h,input.GrossFloorAreaSquareMetres,input.MainLengthMetres,input.RiserLengthMetres,t);
         // Existing diagnostics label only: CalculateCore does not resolve a row from it.
         var dd=H5056DhwLossCalculator.Calculate(H5056HeatingDhwPreset.EfhGasCombination70_55,d,input.GrossFloorAreaSquareMetres,t.ReferenceAreaSquareMetres,t.UsageDays,input.DhwDailyOperatingHours,t.OutdoorCelsius,t.ConditionedTemperatureCelsius);
         Require(Near(dd.StorageVolumePerSystemLitres,t.DhwStorageLitres)&&Near(dd.StorageMeanTemperatureCelsius,t.DhwStorageMeanCelsius)&&dd.MeanPipeTemperatureCelsius.ToArray().Select((x,m)=>Near(x,t.DhwPipeMeanCelsius[m])).All(x=>x),"competing DHW temperature/volume authority");

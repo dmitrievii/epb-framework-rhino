@@ -113,8 +113,8 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
         IReadOnlyList<H5056IndependentMonthlyPlantGroups.PreparedHeatPump> HeatPumps)
     {
         internal H5056DhwPreBalanceResult PreBalance=>new(
-            Boilers.SelectMany(b=>b.PreBalance.Transfer.Zones).Concat(HeatPumps.SelectMany(h=>h.Network.PreBalance.Zones)).ToArray(),
-            Boilers.SelectMany(b=>b.PreBalance.Transfer.Diagnostics).Concat(HeatPumps.SelectMany(h=>h.Network.PreBalance.Diagnostics)).ToArray());
+            Boilers.SelectMany(b=>b.PreBalance.Transfer.Zones).Concat(HeatPumps.SelectMany(h=>h.PreBalance.Zones)).ToArray(),
+            Boilers.SelectMany(b=>b.PreBalance.Transfer.Diagnostics).Concat(HeatPumps.SelectMany(h=>h.PreBalance.Diagnostics)).ToArray());
     }
     internal static PreparedSet PreparePlantSet(EawCalculationRequest request,IUsageProfileService profiles,ClimateResult climate)
     {
@@ -124,7 +124,7 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
             :new PreparedSet(Array.AsReadOnly(new[]{Prepare(request,profiles,climate)}),Array.Empty<H5056IndependentMonthlyPlantGroups.PreparedHeatPump>());
         ValidatePlantRoster(request.Project.UseZones.Select(z=>z.Id.Value),plants.Boilers.Select(Describe)
             .Concat(plants.HeatPumps.Select(h=>(h.Source.GeneratorId,h.Source.Graph.Plants.Single().Id,
-                (IReadOnlyList<string>)h.Network.PreBalance.Zones.Select(z=>z.ZoneId.Value).ToArray()))));
+                (IReadOnlyList<string>)h.PreBalance.Zones.Select(z=>z.ZoneId.Value).ToArray()))));
         return plants;
     }
 

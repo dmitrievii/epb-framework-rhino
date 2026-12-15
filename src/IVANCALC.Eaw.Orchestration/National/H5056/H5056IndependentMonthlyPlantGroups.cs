@@ -25,6 +25,18 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         IReadOnlyList<double> HeatingPumpHours,string Source)
     {
         public J.HeatingBuffer? Buffer {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? PrimaryHeatingCircuitId {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit>? AdditionalHeatingCircuits {get;init;}
+        public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit> ResolveHeatingCircuits()
+        {
+            if(AdditionalHeatingCircuits is not {Count:>0}||string.IsNullOrWhiteSpace(PrimaryHeatingCircuitId)||Buffer is not null)
+                throw new InvalidOperationException("Multi-circuit HP requires an explicit primary circuit and additional circuits; independent buffer operation not yet resolved.");
+            return Array.AsReadOnly(new[]{new H5056MultiCircuitNetwork.HeatingCircuit(PrimaryHeatingCircuitId,Physical.HeatingNetwork,Physical.MainLengthMetres,
+                Physical.RiserLengthMetres,Physical.HeatingCircuit,Auxiliary.HasHydronicHeatingDistributionPump,HeatingPumpHours)}
+                .Concat(AdditionalHeatingCircuits).ToArray());
+        }
         public double? DeclaredQualityFactor {get;init;}
         public HeatPumpGroup Freeze()
         {
@@ -40,7 +52,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
                     ServicePriorities=F(p.ServicePriorities),GeneratorPriorities=F(p.GeneratorPriorities),Constraints=F(p.Constraints)}))};
             return this with{Graph=graph,Physical=Physical with{HeatingCircuit=Boundary(Physical.HeatingCircuit),
                 DhwCircuit=Boundary(Physical.DhwCircuit),DhwStorage=Boundary(Physical.DhwStorage)},Emissions=F(Emissions),
-                HeatingPumpHours=F(HeatingPumpHours),Buffer=Buffer is null?null:Buffer with{Boundary=Buffer.Boundary with{Shares=F(Buffer.Boundary.Shares)}}};
+                HeatingPumpHours=F(HeatingPumpHours),Buffer=Buffer is null?null:Buffer with{Boundary=Buffer.Boundary with{Shares=F(Buffer.Boundary.Shares)}},
+                AdditionalHeatingCircuits=AdditionalHeatingCircuits is null?null:F(AdditionalHeatingCircuits.Select(c=>c.Freeze()))};
         }
     }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -49,12 +62,17 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     // rule for selecting a single fuel from heterogeneous installed systems.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool UseServiceOwnedReferenceAllocation {get;init;}
-    internal sealed record PreparedHeatPump(HeatPumpGroup Source,HP.NetworkPreparation Network);
+    internal sealed record PreparedHeatPump(HeatPumpGroup Source,HP.NetworkPreparation? Network,H5056MultiCircuitNetwork.Prepared? Multi=null)
+    {
+        internal H5056DhwPreBalanceResult PreBalance=>Multi?.PreBalance??Network!.PreBalance;
+    }
     public sealed record GroupResult(string PlantId, H5056EnergyCarrier Carrier, B.Result Balance);
     public sealed record Receipt(IReadOnlyList<GroupResult> Groups,H5050ScenarioResult Actual)
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IReadOnlyList<HP.PlantEnergy>? HeatPumpBalances {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<H5056MultiCircuitNetwork.Result>? MultiCircuitBalances {get;init;}
         public bool StatutoryAdmission=>false;
         // Historical serialized name Actual is retained; the scenario enum is the authority.
         [System.Text.Json.Serialization.JsonIgnore]
@@ -71,8 +89,11 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     public string ResolveBuildingId()=>Groups.Select(g=>g.BuildingId).Concat((HeatPumps??Array.Empty<HeatPumpGroup>())
         .Select(h=>h.BuildingId)).Distinct(StringComparer.Ordinal).Single();
     public static EawBuildingOwnershipView ResolveHeatPumpOwnership(HeatPumpGroup h)
-        =>HP.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
-            h.Emissions.Select(e=>e.Id).ToArray(),h.Buffer);
+        =>h.AdditionalHeatingCircuits is {Count:>0}?
+            H5056MultiCircuitNetwork.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
+                h.ResolveHeatingCircuits(),h.Emissions.Select(e=>e.Id).ToArray()):
+            HP.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
+                h.Emissions.Select(e=>e.Id).ToArray(),h.Buffer);
     public EawBuildingOwnershipView ResolveOwnership()
     {
         ValidateTopology(ServedZones());
@@ -152,6 +173,10 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
                 return new HP.ZoneDefinition(new P.ZoneInput(x.Zone.Id,x.Profile.Id,x.Zone.ConditionedGrossFloorAreaSquareMetres,
                     .8*x.Zone.ConditionedGrossFloorAreaSquareMetres),emission.Emission,emission.DhwOutlet);
             }).ToArray();
+            if(h.AdditionalHeatingCircuits is {Count:>0})
+                return new PreparedHeatPump(h,null,H5056MultiCircuitNetwork.Prepare(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,
+                    h.Physical,h.Auxiliary,h.ResolveHeatingCircuits(),zones,first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,
+                    first.DailyHeatingHours,first.HeatingSetpointCelsius,climate));
             var network=HP.PrepareNetwork(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Physical,h.Auxiliary,zones,
                 first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,first.DailyHeatingHours,
                 first.HeatingSetpointCelsius,climate,h.HeatingPumpHours,h.Buffer);
@@ -184,7 +209,9 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         var boilerPeriod=plants.HeatPumps.Count==0?period:period with{Zones=Array.AsReadOnly(period.Zones.Where(z=>boilerZones.Contains(z.ZoneId)).ToArray())};
         var balances=groups.Count==0?Array.Empty<B.Result>():H5056SharedMonthlyPlan.CompletePlantSet(groups,boilerPeriod).ToArray();
         var results=balances.Select((balance,i)=>new GroupResult(balance.Boundary.PlantId,groups[i].Plan.FuelCarrier!.Value,balance)).ToArray();
-        var heatPumps=plants.HeatPumps.Select(h=>HP.CalculatePreparedNetwork(h.Network,period,h.Source.Classification,
+        var heatPumps=plants.HeatPumps.Where(h=>h.Multi is null).Select(h=>HP.CalculatePreparedNetwork(h.Network!,period,h.Source.Classification,
+            site??throw new InvalidOperationException("Missing physical HP site climate."),h.Source.DeclaredQualityFactor)).ToArray();
+        var multiCircuits=plants.HeatPumps.Where(h=>h.Multi is not null).Select(h=>H5056MultiCircuitNetwork.Calculate(h.Multi!,period,
             site??throw new InvalidOperationException("Missing physical HP site climate."),h.Source.DeclaredQualityFactor)).ToArray();
         var household=new H5050HouseholdElectricityCalculator().Calculate(run.EffectiveProject,profiles);
         var flows=new List<H5050MonthlyEnergyFlow>();
@@ -210,9 +237,18 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
             }
             else Require(h.Gas.AnnualSum==0&&h.Biomass.AnnualSum==0&&h.SecondaryDrive.AnnualSum==0,"unowned HP backup energy");
         }
+        foreach(var h in multiCircuits)
+        {
+            var id=h.Dispatch.GeneratorId;
+            flows.Add(new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Electricity,h.CompressorHeating,id+"/RH"));
+            flows.Add(new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,h.CompressorDhw,id+"/TW"));
+            flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.NetworkElectricity,h.Dispatch.PlantId+"/network"));
+            flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.SourceDriveHeating,id+"/source RH"));
+            flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.SourceDriveDhw,id+"/source TW"));
+        }
         var building=groups.Count>0?groups[0].Plan.BuildingId:plants.HeatPumps[0].Source.BuildingId;
         flows.Add(new(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,building+"/HHSB"));
-        var heb=V(m=>results.Sum(g=>g.Balance.Heb[m])+heatPumps.Sum(h=>h.TotalElectricity[m]+h.Gas[m]+h.Biomass[m]));
+        var heb=V(m=>results.Sum(g=>g.Balance.Heb[m])+heatPumps.Sum(h=>h.TotalElectricity[m]+h.Gas[m]+h.Biomass[m])+multiCircuits.Sum(h=>h.TotalElectricity[m]));
         var scenario=run.Request.ComparisonReferenceVentilation
             ? (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
             : (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);
@@ -223,6 +259,6 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
             Require(Near(s.HeatingEnergyDemand[m],heb[m])&&Near(s.FinalEnergyDemand[m],heb[m]+household[m])&&Near(s.PrimaryEnergyDemand[m],s.PrimaryEnergyNonRenewable[m]+s.PrimaryEnergyRenewable[m]),"whole-building carrier closure");
             Require(Near(s.CarbonDioxideEquivalentKilograms[m],flows.Sum(f=>f.EnergyKilowattHours[m]*H5050ConversionFactorCatalog.Resolve(f.Carrier).CarbonDioxideEquivalentGramsPerKilowattHour)/1000d),"whole-building carbon closure");
         }
-        return new(Array.AsReadOnly(results),s){HeatPumpBalances=heatPumps.Length==0?null:Array.AsReadOnly(heatPumps)};
+        return new(Array.AsReadOnly(results),s){HeatPumpBalances=heatPumps.Length==0?null:Array.AsReadOnly(heatPumps),MultiCircuitBalances=multiCircuits.Length==0?null:Array.AsReadOnly(multiCircuits)};
     }
 }

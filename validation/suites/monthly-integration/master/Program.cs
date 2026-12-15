@@ -748,6 +748,28 @@ void CheckIndependentHeatPumpReferencePair()
         individual.Groups.SelectMany(g=>g.Emissions).Select(e=>e with{Emission=e.Emission with{EmitterType=H5056EmitterType.SurfaceHeating}}).ToArray(),
         Enumerable.Repeat(25d,12).ToArray(),hpControlSource);
     var referenceControlPlantSet=new H5056IndependentMonthlyPlantGroups(Array.Empty<H5056SharedMonthlyPlan>()){HeatPumps=new[]{hpGroup}};
+    // Two physical heating circuits, the existing full-building DHW
+    // pre-balance and a conditioned pipe hosted in the other zone.
+    var twoCircuitGraph=HpGraph(2,true) with{ZoneEmissionAssignments=HpGraph(2,true).ZoneEmissionAssignments.Select(a=>a with{ZoneId=referenceControlZoneMap[a.ZoneId]}).ToArray()};
+    var firstBoundary=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(new[]{new HpNetwork.Share(modelZones[0].Id,1)},modelZones[1].Id,hpControlSource);
+    var secondBoundary=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(new[]{new HpNetwork.Share(modelZones[1].Id,1)},null,hpControlSource);
+    var multiGroup=hpGroup with{Graph=twoCircuitGraph,PrimaryHeatingCircuitId="HP-RH",
+        Physical=hpGroup.Physical with{HeatingNetwork=heating with{DistributionLocation=H5056PipeLocation.Conditioned},HeatingCircuit=firstBoundary},
+        AdditionalHeatingCircuits=new[]{new H5056MultiCircuitNetwork.HeatingCircuit("HP-RH2",heating with{DesignFlowTemperatureCelsius=55,
+            DesignReturnTemperatureCelsius=50},3,2,secondBoundary,true,Enumerable.Repeat(25d,12).ToArray())}};
+    var multiSet=referenceControlPlantSet with{HeatPumps=new[]{multiGroup}};
+    var multiRuns=H5056IndependentMonthlyPlantGroups.CalculateActualPair(lifecycleInput with{IndependentMonthlyPlantGroups=multiSet});
+    foreach(var run in multiRuns)
+    {
+        var actual=run.IndependentMonthlyPlantSettlement!;
+        var balance=actual.MultiCircuitBalances!.Single();
+        Check(run.H5056DhwPreBalance!.Zones.Count==2&&balance.Components.Count==4&&balance.Dispatch.Intervals.Select(x=>x.CircuitId).Distinct().Count()==3&&
+            balance.Components.Select(c=>c.EquipmentId).Distinct().Count()==4&&
+            balance.Zones.Single(z=>z.ZoneId==modelZones[1].Id).RecoverableHeating.AnnualSum>0&&
+            Enumerable.Range(0,12).All(m=>Near(actual.Actual.HeatingEnergyDemand[m],balance.TotalElectricity[m])&&
+                Near(actual.Actual.FinalEnergyDemand[m],actual.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
+            "ordinary multi-temperature HP with cross-circuit conditioned loss recovery and one H5050 settlement "+run.Request.ClimateBasis);
+    }
     var hpOwner=referenceControlPlantSet.ResolveOwnership();
     Check(hpOwner.BuildingEquipment.Count==5&&hpOwner.ZoneEmitters.Count==4&&
         hpOwner.BuildingEquipment.Single(e=>e.Id=="HP").ServedZoneIds.ToHashSet().SetEquals(modelZones.Select(z=>z.Id.Value))&&
