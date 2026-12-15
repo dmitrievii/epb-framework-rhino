@@ -347,6 +347,10 @@ public static class MasterM01Acceptance
             var g=run.CommonMonthlyHeatingGeneration?.Single()??throw new InvalidOperationException("M01 missing combined generator receipt");
             var combined=g.CombinedInlets??throw new InvalidOperationException("M01 missing combined Eq74 inlets");
             var hs=run.H5056HeatingDhw!.Zones;
+            Need(run.H5056HeatingDhw.NormativelyClosed&&hs.All(z=>z.Readiness.EquationChainRecertified&&
+                z.Readiness.SourceInputsClosed&&!z.Readiness.Part2NumericallyAccepted&&
+                z.Readiness.ProfileId=="AT2025-H5056-NativeCommonGasLocalElectricDhw-v1"&&z.Readiness.OpenFindings.Count==0),
+                "native H5056 equation-chain readiness is established independently of H5050 and Part-2");
             Need(g.GeneratorId==hotIds[0]&&g.LocalInlets.Count==0&&!g.HasIndependentServicePartition&&
                 !g.StatutoryAdmission&&combined.Count==4&&combined.Select(c=>c.Owner.ZoneId.Value).ToHashSet().SetEquals(zones),
                 "one combined boiler with no fabricated physical service allocation");
@@ -406,9 +410,10 @@ public static class MasterM01Acceptance
             // Once the engineering ledger has been committed, the live
             // H5058 entry point must reject a second calculation at the
             // competing-owner guard. Before posting it must reject the
-            // component-only H5056 receipt at the source-closure guard.
+            // unresolved RLT-only allocation at the strict Eq1–18 guard
+            // once the applicable native H5056 chain has been reconciled.
             var expectedHold=run.H5050FinalEnergy is null
-                ?"actual source-closed H5056"
+                ?(run.H5056HeatingDhw.NormativelyClosed?"Eq1–18 source, cooling allocation or normative period unresolved":"actual source-closed H5056")
                 :"competing or nonnormative calculated state";
             bool strictHeld=false;
             try{_=H5058CommonRltLiveBoundary.Calculate(run);}

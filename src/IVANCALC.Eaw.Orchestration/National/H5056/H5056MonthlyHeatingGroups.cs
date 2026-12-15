@@ -220,7 +220,9 @@ internal static class H5056MonthlyHeatingGroups
     internal sealed record R2Receipt(Receipt Heating,IReadOnlyList<D.Receipt> Dhw,IReadOnlyList<Steam.Owner> SteamOwners,
         H5056HeatingDhwResult Result,bool NativeInputsVerified)
     {
-        public bool SourceInputsClosed=>false;
+        // Component source and equation-chain closure are not a claim about
+        // H5050 reference equipment, Part-2 or statutory assessment.
+        public bool SourceInputsClosed=>NativeInputsVerified&&Result.NormativelyClosed;
         public bool StatutoryAdmission=>false;
     }
 
@@ -338,7 +340,8 @@ internal static class H5056MonthlyHeatingGroups
         }).ToArray();
         var result=CalculateR2(scope,graph,new[]{new Input(scope,installation,thermal,airBranches)
             {SlidingNetwork=network,CalculatedThermal=new S.CalculatedBoundary(climate,rows)}},local,air);
-        Need(result.NativeInputsVerified&&result.Heating.Inlets.State==scope&&result.Heating.Groups.Count==1&&
+        Need(result.NativeInputsVerified&&result.SourceInputsClosed&&result.Result.NormativelyClosed&&!result.StatutoryAdmission&&
+            result.Heating.Inlets.State==scope&&result.Heating.Groups.Count==1&&
             result.Heating.Groups[0].GeneratorId==physical.GeneratorId&&result.Dhw.Count==ids.Count,
             "native grouped heating component receipt incomplete");
         return result;
@@ -354,6 +357,104 @@ internal static class H5056MonthlyHeatingGroups
         var water=D.Calculate(graph,dhw,outdoor);
         var steam=Steam.CalculateOperator(inputs.SelectMany(i=>i.Air).Select(a=>new Steam.Branch(a.Result,a.Definition)).ToArray());
         return BuildR2(Calculate(state,graph,inputs),water,steam,inputs.SelectMany(i=>i.Thermal).ToArray(),useful,false);
+    }
+
+    // A native heating chain must establish its own scoped authority before
+    // H5050 consumes it. Never depend on the downstream six-state result.
+    // Reconcile the actual typed upstream rows, Eq74 inlet, Eq188 nonadditive
+    // air witness, common pump, boiler, local DHW and steam purchases. These
+    // checks are additional to the source validation performed by the native
+    // H5056/H5057 operators; a synthetic operator fixture cannot enter here.
+    private static void VerifyNativeComponentChain(Receipt heating,IReadOnlyList<D.Receipt> dhw,
+        IReadOnlyList<Steam.Owner> steam,IReadOnlyList<U.ZoneInput> thermal,
+        IReadOnlyList<H5056ZoneHeatingDhwSystemResult> zones)
+    {
+        Need(heating.Inlets.State.HasCalculatedClimate&&heating.Groups.Count>0&&
+            heating.Groups.All(g=>g.SlidingNetwork is {NativeThermalAndAirInputsVerified:true}&&
+                g.Generation is {CombinedInlets:not null,CapacityCompatible:true})&&
+            dhw.All(w=>w.SourceInputsClosed&&w.CapacityCompatible)&&
+            steam.All(s=>s.SourceInputsClosed),"native component source and capacity evidence incomplete");
+        var steamRow=H5056HumidificationCatalog.ResolveTable62(H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance);
+        foreach(var group in heating.Groups)
+        {
+            var network=group.SlidingNetwork!;
+            var g=group.Generation;
+            var combined=g.CombinedInlets!;
+            Need(g.LocalInlets.Count==0&&combined.Count==group.Upstream.Zones.Count&&
+                network.Common.Count==12&&g.Generation.Months.Count==12,
+                "native combined inlet, generation and pump roster");
+            foreach(var u in group.Upstream.Zones)
+            {
+                var id=new ZoneId(u.ZoneId);
+                var z=zones.Single(x=>x.ZoneId==id);
+                var b=network.Physical.Branches.Single(x=>x.Owner.ZoneId==id);
+                var p=thermal.Single(x=>x.Period.ZoneId==id);
+                var w=dhw.Single(x=>x.Physical.ZoneId==id);
+                var a=g.AirInlets.Single(x=>x.ZoneId==u.ZoneId).AirHeating;
+                var c=combined.Single(x=>x.Owner.ZoneId==id);
+                var share=steam.SelectMany(x=>x.Shares).Single(x=>x.ZoneId==id);
+                Need(p.Period.ExecutableHeatingPeriodClosed&&a.SourceClosed&&z.Ledger.AirHeatingSourceClosed&&
+                    z.Ledger.HumidificationSourceClosed&&w.Losses.SourceClosed&&u.Months.Count==12&&
+                    c.Owner==b.Owner&&z.NativeGeneratorIdentity==b.Owner,
+                    "native zone thermal/air/DHW identity "+id.Value);
+                for(int m=0;m<12;m++)
+                {
+                    var q=u.Months[m];var period=p.Period.Months[m];
+                    var recDhw=w.PreBalance.RecoverableDhwLossesKilowattHours[m];
+                    var recovery=K.Eq20RecoverableHeatingLosses(q.EmissionLoss,q.DistributionLoss,0);
+                    var eta=K.EvaluateSystemGainUtilization(q.Transfer,q.BaseGains,recovery,recDhw,0,a.RecoverableLoss[m],q.NumericalParameter).Eta;
+                    var inlet=K.Eq74RequiredHeatingEnergy(q.Transfer,q.EmissionLoss,q.DistributionLoss,0,0,0,eta,
+                        q.BaseGains,recovery,recDhw,0,a.RecoverableLoss[m],a.TotalLoss[m]);
+                    var dw=K.Eq38RequiredDhwEnergy(w.PreBalance.UsefulDhwHeatDemandKilowattHours[m],w.Losses.EmissionLosses[m],
+                        w.Losses.DistributionLosses[m],w.Losses.StorageLosses[m],0,0,0,0);
+                    var dwLoss=K.Eq54DirectElectricDhwGenerationLoss(dw);
+                    var ledger=z.Ledger;
+                    Need(q.MonthNumber==m+1&&Near(q.HeatingDays,period.HeatingDays!.Value)&&
+                        Near(q.HeatingFraction,period.HeatingFraction!.Value)&&
+                        Near(q.Transfer,Math.Max(0,period.HeatTransferHeatingKilowattHours*q.HeatingFraction))&&
+                        Near(q.BaseGains,Math.Max(0,period.BaseHeatGainsHeatingKilowattHours*q.HeatingFraction))&&
+                        Near(q.RecoverableHeating,recovery)&&Near(q.Utilization,eta)&&
+                        Near(q.RecoverableAir,a.RecoverableLoss[m])&&Near(q.AirLoss,a.TotalLoss[m])&&
+                        Near(q.PreparedCombined,inlet)&&Near(c.PreparedCombined[m],inlet)&&
+                        Near(q.AhuPrepared,a.IndirectSupply[m])&&Near(q.ZoneResidual,inlet-a.IndirectSupply[m])&&
+                        Near(q.PumpHours,q.HeatingDays*p.DailyHeatingHours)&&
+                        Near(q.PumpAuxiliary,network.Common[m].PumpAuxiliary*b.PumpFraction)&&
+                        Near(c.LocalAuxiliary[m],q.PumpAuxiliary)&&
+                        Near(w.GeneratorInlet[m],dw)&&Near(w.GenerationLoss[m],dwLoss)&&
+                        Near(w.Electricity[m],dw+dwLoss)&&Near(w.Auxiliary[m],0)&&
+                        Near(w.RuntimeHours[m],dw/w.RatingKw)&&w.RuntimeHours[m]<=w.AvailableHours[m]+1e-8&&
+                        Near(z.RecoverableDhwLossesKilowattHours[m],recDhw)&&
+                        Near(ledger.HeatingEmissionLosses[m],q.EmissionLoss)&&Near(ledger.HeatingDistributionLosses[m],q.DistributionLoss)&&
+                        Near(ledger.GenerationFinalEnergyElectricityDhw[m],w.Electricity[m])&&
+                        Near(ledger.VentilationFanAuxiliaryElectricity[m],share.HeatingFan[m])&&
+                        Near(ledger.HumidificationFinalEnergyElectricity[m],share.Electricity[m])&&
+                        Near(z.HeatingEnergyDemandKilowattHours[m],K.Eq14MonthlyHeatingEnergyDemand(
+                            ledger.GenerationFinalEnergyGaseousHeating[m],w.Electricity[m],
+                            ledger.AuxiliaryEnergyHeating[m]+ledger.AuxiliaryEnergyDhw[m]))&&
+                        Near(z.HeatingTechnologyEnergyDemandKilowattHours[m],K.Eq320MonthlyHeatingTechnologyEnergyDemand(
+                            z.HeatingEnergyDemandKilowattHours[m],z.UsefulSpaceHeatingDemandKilowattHours[m],z.UsefulDhwHeatDemandKilowattHours[m],0,0,0)),
+                        "native H5056 monthly Eq20/38/54/59–74/188/243/14/320 balance "+id.Value+"/"+(m+1));
+                }
+            }
+            for(int m=0;m<12;m++)
+            {
+                var common=network.Common[m];var local=zones.Where(z=>z.NativeGeneratorIdentity?.GeneratorId==g.GeneratorId).ToArray();
+                var inlet=combined.Sum(x=>x.PreparedCombined[m]);
+                Need(Near(common.PumpAuxiliary,K.Eq243HydronicHeatingPumpAuxiliary(network.Physical.PumpRatedKw,common.PumpHours))&&
+                    Near(common.PumpRecovery,K.Eq22HeatingPumpRecoveredHeat(common.PumpAuxiliary))&&
+                    Near(g.RequiredHeat[m],inlet)&&Near(g.GasFuel[m],inlet+g.GenerationLoss[m])&&
+                    Near(g.LocalAuxiliary[m],common.PumpAuxiliary)&&Near(g.MinimumShortfall[m],0)&&
+                    Near(local.Sum(z=>z.Ledger.GenerationFinalEnergyGaseousHeating[m]),g.GasFuel[m])&&
+                    Near(local.Sum(z=>z.Ledger.AuxiliaryEnergyHeating[m]-z.Ledger.VentilationFanAuxiliaryElectricity[m]),g.LocalAuxiliary[m]+g.BurnerAuxiliary[m]),
+                    "native once-only boiler, pump and Eq22 recovery balance "+g.GeneratorId+"/"+(m+1));
+            }
+        }
+        foreach(var owner in steam)
+            for(int m=0;m<12;m++)
+                Need(Near(owner.Electricity[m],K.SteamHumidificationFinalEnergy(owner.Useful[m],steamRow.EndEnergyFactor))&&
+                    Near(owner.Electricity[m],owner.Shares.Sum(x=>x.Electricity[m]))&&
+                    Near(owner.HeatingFan[m],owner.Shares.Sum(x=>x.HeatingFan[m])),
+                    "native Table62/Eq259 once-only steam/fan balance "+owner.OwnerKey+"/"+(m+1));
     }
 
     private static R2Receipt BuildR2(Receipt heating,IReadOnlyList<D.Receipt> dhw,IReadOnlyList<Steam.Owner> steam,
@@ -406,7 +507,7 @@ internal static class H5056MonthlyHeatingGroups
                 var qheb=V(m=>K.Eq14MonthlyHeatingEnergyDemand(gas[m],water.Electricity[m],aux[m]+water.Auxiliary[m]));
                 var hteb=V(m=>K.Eq320MonthlyHeatingTechnologyEnergyDemand(qheb[m],useful[id][m],water.PreBalance.UsefulDhwHeatDemandKilowattHours[m],0,0,0));
                 var readiness=new H5056SourceReadiness(native?H5056ClosureLevel.SourceInputsClosed:H5056ClosureLevel.TypedContractComplete,
-                    true,"AT2025-H5056-MONTHLY-R2",native?new[]{"MASTER_STATE_ADMISSION_PENDING"}:new[]{"TYPED_OPERATOR_FIXTURE_NONPOSTING"},
+                    true,"AT2025-H5056-MONTHLY-R2",native?new[]{"NATIVE_COMPONENT_EQUATION_RECONCILIATION_REQUIRED"}:new[]{"TYPED_OPERATOR_FIXTURE_NONPOSTING"},
                     "Physical component ledger; equation-chain and statutory admission remain independent.");
                 zones.Add(new(id,water.PreBalance.Preset,useful[id],water.PreBalance.UsefulDhwHeatDemandKilowattHours,
                     water.PreBalance.RecoverableDhwLossesKilowattHours,qheb,hteb,ledger,true,false,
@@ -427,6 +528,17 @@ internal static class H5056MonthlyHeatingGroups
             }
         }
         Need(zones.Count==ids.Count&&zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),"R2 result roster mismatch");
+        if(native)
+        {
+            VerifyNativeComponentChain(heating,dhw,steam,thermal,zones);
+            // This scope covers only the exact executed native common gas /
+            // local instantaneous electric TW / indirect CAV steam chain.
+            // No broader catalogue, historical Part-2 or H5050 claim is made.
+            for(int i=0;i<zones.Count;i++)
+                zones[i]=zones[i] with{Readiness=new H5056SourceReadiness(
+                    H5056ClosureLevel.EquationChainRecertified,true,"AT2025-H5056-NativeCommonGasLocalElectricDhw-v1",
+                    Array.Empty<string>(),"Exact physical source receipts and twelve-month applicable H5056 equations reconciled; H5050 and Part-2 admission remain independent.").Validate()};
+        }
         var result=new H5056HeatingDhwResult(new(dhw.Select(d=>d.PreBalance).ToArray(),[]),zones.AsReadOnly(),[])
             {HeatingPeriods=new(thermal.Select(z=>z.Period).ToArray(),[])};
         return new(heating,dhw,steam,result,native);
