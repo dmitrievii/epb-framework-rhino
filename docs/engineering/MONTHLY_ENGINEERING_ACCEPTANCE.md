@@ -1,0 +1,9 @@
+# Common monthly calculation and statutory review
+
+The ordinary calculation has two independently reported decisions. The default Master suite requires a verified engineering result. Statutory assessment is evaluated on every run and recorded in M01-statutory.json, M01-closure-findings.json and the integration summary. Set EPB_REQUIRE_STATUTORY=1 in the environment before running python build/dev_validate.py --quick to also require the strict source-admission assertion. A passing engineering run cannot certify compliance.
+
+Engineering requires the exact six scenario identities, independently closed actual chains, conserved service purchases, verified monthly capacity and full interval evidence, reference air treatment, storage and auxiliaries, selected service allowances, useful cooling reconciliation and the annual RK calculation. Only an evidenced comparative reference sizing extension, explicitly quantified reference cooling shortfall and the corresponding reference/annual authorisation holds can coexist with a verified engineering result. Unknown findings, missing evidence and unresolved actual system coverage remain failures. No equipment is added to satisfy unmet cooling demand.
+
+The engineering allowance is derived from the independent annual calculation. The published monthly equipment energy remains the calculated purchase. Annual regulatory cooling limits are never distributed into missing monthly cooling supply. SourceClosed, AllSixSourceClosed, IsComplete, NormativeLimitAvailable and automatic compliance retain their independent meanings. Grasshopper reports the engineering outcome separately and lists unmet cooling by state.
+
+The policy was selected on 2026-12-15. It does not extend the historical numerical qualification to new physical configurations or change any frozen targets.

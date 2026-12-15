@@ -1,0 +1,9 @@
+# Independent reference equipment and requirement closure
+
+Current implementation binds the actual per-zone equipment plans and the independently executed shared reference HP to each allowable climate. The selected direct DHW electricity expenditure and all monthly HP generation, environment, storage recovery and auxiliary quantities are attached to the original requirement boundary without posting a second heating plant. Real-envelope Ref has no allowable boundary. The historical oracle is unchanged.
+
+H5056-1:2025 section 8.5.7.2 Eq103 is the combined boiler storage sizing default; it is not itself proof of a reference HP nominal rating. H5056 section 9.2.1 / 9.3 imposes interval capacity and combined heating/DHW runtime conditions. OIB RL6 section 8.3 specifies the independent combined A/W reference technology but the applicable nominal rating policy for this mixed four-zone configuration is not established by the old single-zone comparative receipts. Do not equate engineering capacity extension, equality to Eq103, or an arithmetic ratio with statutory authority.
+
+H5050-1:2025 Eq82/84 annual RK requirement is distinct from the physically executed monthly cooling state. The independent verification recomputes heating/fan, cooling technology factor, lighting and operational electricity from the same authored physical input. The annual authority gate is conditional on the independent calculation and admitted upstream boundary, not an unconditional failure. No new normative result is claimed.
+
+Remaining upstream evidence gaps: joint HP rating policy for all four independent states, Eq74 residual outside the heating calendar, two unsupported H5057 active characteristic evaluations, H5058 in-period room cooling deficit and actual reference/allowable source admission. Frozen historical 44-case comparative parity is not canonical execution equivalence. No baseline edit, no special validation solver, no guard relaxation.

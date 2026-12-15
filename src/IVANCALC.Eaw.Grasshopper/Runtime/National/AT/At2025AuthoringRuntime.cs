@@ -432,7 +432,7 @@ public static class At2025AuthoringRuntime
         return result;
     }
 
-    private static ShadingControlMode ResolveShadingControl(string? control, double? activatedG)
+    internal static ShadingControlMode ResolveShadingControl(string? control, double? activatedG)
     {
         if (!activatedG.HasValue) return ShadingControlMode.None;
         var key = (control ?? string.Empty).Trim().ToUpperInvariant();
@@ -527,7 +527,7 @@ public static class At2025AuthoringRuntime
         return result;
     }
 
-    private static int? InferDwellingUnits(IEnumerable<string> profileIds)
+    internal static int? InferDwellingUnits(IEnumerable<string> profileIds)
     {
         var ids = profileIds.Select(x => (x ?? string.Empty).Trim().ToUpperInvariant()).ToArray();
         if (ids.Any(x => x == "WG_10_PLUS")) return 10;

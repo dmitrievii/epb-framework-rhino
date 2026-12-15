@@ -52,11 +52,32 @@ public static class H5050ProductionReporting
         }
         return metrics;
     }
+    private static void ValidateRoster(H5050SixStateProductionReceipt receipt)
+    {
+        if(receipt.States.Count!=Order.Count||!receipt.States.Select(x=>x.Scenario).ToHashSet().SetEquals(Order))
+            throw new InvalidOperationException("Six-state reporting: missing, duplicate or unknown scenario");
+        foreach(var state in receipt.States)
+        {
+            if((state.PublishedEnergy is not null&&!state.MonthlyResultAdmitted)||
+                new[]{state.ApReporting,state.EquipmentOnly,state.PhysicalCandidate,state.OverCapacityAccountingCandidate}
+                    .Any(x=>x is not null&&x.Scenario!=state.Scenario))
+                throw new InvalidOperationException("Six-state reporting: mismatched energy identity "+state.Scenario);
+        }
+    }
     public static EawScenarioResultData? Select(EawCalculationResultData data,H5050ScenarioKind kind)
     {
         var mapped=data.Scenarios.SingleOrDefault(x=>x.CoreScenario==kind);
-        var state=data.SixStateProduction?.States.SingleOrDefault(x=>x.Scenario==kind);
-        if(state is null)return mapped; // frozen legacy/other calculation mode
+        var receipt=data.SixStateProduction;
+        if(receipt is null)return mapped; // frozen legacy/other calculation mode
+        ValidateRoster(receipt);
+        // A present six-state receipt is authoritative, including its HOLDs. A missing
+        // state or mismatched ledger must not silently fall back to a legacy mapped row.
+        var state=receipt.States.SingleOrDefault(x=>x.Scenario==kind)
+            ?? throw new InvalidOperationException("Six-state reporting: missing scenario "+kind);
+        if((state.PublishedEnergy is not null&&!state.MonthlyResultAdmitted)||
+            (state.ApReporting is not null&&state.ApReporting.Scenario!=kind)||
+            (state.EquipmentOnly is not null&&state.EquipmentOnly.Scenario!=kind))
+            throw new InvalidOperationException("Six-state reporting: competing or mismatched energy identity "+kind);
         var e=state.PublishedEnergy??state.ApReporting??state.EquipmentOnly;
         if(e is not null)
         {
@@ -64,6 +85,17 @@ public static class H5050ProductionReporting
             {
                 var resolvedMetrics=mapped.Metrics.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.OrdinalIgnoreCase);
                 foreach(var flow in e.SystemFlowMetrics)resolvedMetrics[flow.Key]=new EawMetricSeriesData(flow.Key,flow.Value.ToArray(),"kWh");
+                if(receipt.Route=="NativeCommonMonthly"&&state.PublishedEnergy is not null&&!state.SourceClosed)
+                {
+                    // Keep independently executed certificate HWB, but the
+                    // residential analogue is heating-only. Its zero cooling
+                    // is not a physical KB result. Equipment cooling and
+                    // coverage remain visible in SYS.COOLING.*.
+                    if(e.BuildingDemandState is null){resolvedMetrics.Remove("HWB");resolvedMetrics.Remove("KB");}
+                    else if(e.BuildingDemandState.IsNwgResidentialAnalogue)resolvedMetrics.Remove("KB");
+                    if(e.TechnicalEnergyState is null){resolvedMetrics.Remove("HTEB");resolvedMetrics.Remove("KTEB");
+                        resolvedMetrics["BefEB"]=new("BefEB",Enumerable.Range(0,12).Select(m=>e.Ledger.Flows.Where(f=>!f.IsExport&&f.Use==H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m])).ToArray(),"kWh");}
+                }
                 return mapped with {Metrics=WithPostedFlowInputs(resolvedMetrics,e),CompletenessNote=state.Status+"; "+mapped.CompletenessNote,AutomaticCompliance=mapped.AutomaticCompliance && state.SourceClosed};
             }
             // AP and equipment-only ledgers are not a physical building balance.
@@ -84,6 +116,7 @@ public static class H5050ProductionReporting
     public static Report? Build(EawCalculationResultData data)
     {
         var receipt=data.SixStateProduction;if(receipt is null)return null;
+        ValidateRoster(receipt);
         var rows=new List<Row>();var candidates=new List<Row>();
         foreach(var kind in Order)
         {

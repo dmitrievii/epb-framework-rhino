@@ -1,0 +1,15 @@
+# Independent reference heat-pump capacity and cooling requirement scope
+
+Baseline CI 49541637267 at 0710d36: 44 historical cases and 88 receipts pass. Recovery of the H5050 signed reference heating-month operator resolved HEATING_CALENDAR_RESIDUAL, REFERENCE_AIR_CHARACTERISTIC and REFERENCE_COOLING_INPUTS. Eight strict source-admission findings remain: four HP nominal-rating authority findings, one Zul RK RLT delivery deficit, two reference requirement boundaries and one annual requirement authority.
+
+## Capacity calculation
+
+Preserve the previously executed comparative design candidate and deterministic joint-capacity extension. Independently reconstruct every month from the exact daily/hourly temperature-class calendar, degree-day heating allocation, hour-weighted DHW, Table 43 unit thermal capacity, heating duty and joint shared-compressor constraints. Verify the resulting minimum and chosen nominal capacity, every cell's heating/DHW runtime, occupancy, Table 44 factor, COP conversion and service energy. Apply the H5056 section 9.1 scope (electrically driven HP up to 400 kW). The sizing evidence must be produced from actual verified values; an Eq103 equality or a finite ledger alone is not evidence.
+
+Prior accepted historical production methodology includes engineering site sizing extensions and equipment energy with cooling shortfall; the frozen historical replay remains unchanged. This implements the same distinction for the common model, without claiming that the current four independent HP ratings have already been validated against an authoritative nominal-rating rule. The sizing proof is attached to each Ref/Zul published state. Reference and site extensions are explicitly classified, and shortfall classification retains the sizing proof instead of masking it.
+
+## Cooling and annual requirement
+
+Zul RK calculated RLT-only active-period deficit is 942.6330354568124 kWh/a in the inspected CI (June–September, all four zones). The exact existing equipment and its allocated energy are retained. The shortfall is not generator duty; no extra cooling terminal, fictitious energy or change of model is introduced. H5058 §5.4 Eq2/3 addresses combined systems; §6.1 Eq9/10 uses the calculated RLT energy. H5050 §8 Eq82 uses the independent annual technology factor and profile default, not the hypothetical monthly cooling shortfall. The annual Eq84 authority check therefore uses its own heating/DHW/fan and equipment-requirement dependencies; the full-state source admission and physical coverage gates remain unchanged.
+
+Neither numerical sizing evidence nor independent Eq84 arithmetic establishes statutory rating, comfort or whole-state admission. No acceptance target is changed. The strict M01 source-admission assertion remains intact, and no new canonical 44-case qualification is claimed.

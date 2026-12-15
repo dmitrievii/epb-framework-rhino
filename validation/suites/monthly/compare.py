@@ -2,10 +2,59 @@
 """Compare current managed Calculate receipts and report projection to REF16B evidence.
 The native UI/geometry/archive remains a separate gate. Run replay.sh first.
 """
-import argparse, csv, json, pathlib
+import argparse, csv, json, pathlib, sys
 from collections import Counter
 p=argparse.ArgumentParser();p.add_argument('baseline',type=pathlib.Path);p.add_argument('replay',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
 rows=[]; categories=Counter(); state_records=0; report_states=0
+# Route evidence is separate from the byte-exact historical oracle. A
+# component entry-point pass must not imply a single canonical solver.
+route_rows=[]; routes=Counter(); closed_states=0
+# Scan all historical files before the strict existing comparison. A failure
+# in one configuration must not conceal discrepancies in the remaining 43.
+a.output.mkdir(parents=True,exist_ok=True)
+discrepancies=[]
+def differences(old,new,path=''):
+    if type(old)!=type(new):
+        yield {'path':path,'expected':str(type(old).__name__),'actual':str(type(new).__name__)};return
+    if isinstance(old,dict):
+        for k in sorted(old.keys()|new.keys()):
+            p=path+'/'+k
+            if k not in old or k not in new:yield {'path':p,'expected':'present' if k in old else 'absent','actual':'present' if k in new else 'absent'}
+            else:yield from differences(old[k],new[k],p)
+    elif isinstance(old,list):
+        if len(old)!=len(new):yield {'path':path+'/length','expected':len(old),'actual':len(new)}
+        for i,(x,y) in enumerate(zip(old,new)):yield from differences(x,y,path+'/'+str(i))
+    elif old!=new:
+        yield {'path':path,'expected':old,'actual':new}
+for group in ('conventional','local','nwg'):
+    for mode in ('receipts','direct'):
+        old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')}
+        new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')}
+        for name in sorted(old.keys()|new.keys()):
+            key={'group':group,'mode':mode,'configuration':name}
+            if name not in old or name not in new:
+                discrepancies.append({**key,'status':'MISSING_OR_EXTRA_RECEIPT'});continue
+            try:
+                prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(new[name].read_text())['Receipt']
+                if prev!=cur:
+                    # Bound stored detail, not the number of cases scanned.
+                    count=0;sample=[]
+                    for d in differences(prev,cur):
+                        count+=1
+                        if len(sample)<24:sample.append(d)
+                    discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'first_differences':sample})
+                if mode=='direct':
+                    stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports'
+                    rep=json.loads((d/(stem+'.json')).read_text())
+                    if len(rep['States'])!=6 or rep['RkRequirement']!=cur['RkRequirement'] or any(row['AutomaticCompliance'] or row['Eeb'] is None or row['MethodologyAdmission']=='NOT_PUBLISHED' for row in rep['States']):
+                        discrepancies.append({**key,'status':'REPORT_CONTRACT_DIFFERENCE'})
+                    if len(list(csv.DictReader((d/(stem+'-states.csv')).open())))<6 or len(list(csv.DictReader((d/(stem+'-requirements.csv')).open())))!=1:
+                        discrepancies.append({**key,'status':'REPORT_CSV_ROSTER_DIFFERENCE'})
+            except Exception as ex:
+                discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
+(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
+if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
+# Exact oracle below is intentionally unchanged.
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()
@@ -17,10 +66,28 @@ for group in ('conventional','local','nwg'):
             for row in rep['States']:
                 assert not row['AutomaticCompliance'] and row['Eeb'] is not None and row['MethodologyAdmission']!='NOT_PUBLISHED'
                 report_states+=1;categories[row['MethodologyAdmission']]+=1
+            route=cur.get('Route')
+            assert isinstance(route,str) and route,(group,stem,'missing runtime route')
+            routes[route]+=1
+            closed=sum(s.get('SourceClosed') is True for s in cur['States'])
+            closed_states+=closed
+            route_rows.append({'configuration':stem,'group':group,'route':route,
+                'published_states':len(cur['States']),'source_closed_states':closed,
+                'states':[{'scenario':s['Scenario'],'status':s['Status'],
+                    'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
+                    'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
             rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
 assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
 a.output.mkdir(parents=True,exist_ok=True)
 with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
 result={'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
-(a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+(a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+# The existing fixtures are comparative witnesses. Do not equate exact
+# replay with canonical qualification or native host execution.
+census={'configuration_count':len(route_rows),'published_states':report_states,
+    'source_closed_states':closed_states,'routes':dict(routes),
+    'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
+    'native_rhino':'NOT_RUN','cases':route_rows}
+(a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')
+print(json.dumps(result,indent=2))

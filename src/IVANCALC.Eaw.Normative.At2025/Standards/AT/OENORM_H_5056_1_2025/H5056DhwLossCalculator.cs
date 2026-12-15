@@ -137,6 +137,48 @@ public static class H5056DhwLossCalculator
         };
     }
 
+    /// <summary>Verify the existing Eq35/36 and Tables12–16 storage
+    /// quantities against the physical topology and its own climate. Table13
+    /// explicitly includes solar/HP tanks under indirectly heated DHW
+    /// storage, hence the existing indirect Table12 standby formula applies.
+    /// This is component evidence, not a whole-generator admission flag.
+    /// Explicit authored volumes remain valid unless the caller requires
+    /// the normative default for an independently constructed reference.</summary>
+    public static bool VerifyStorageLosses(H5056DhwLossInput row,H5056DhwLossDiagnostics loss,
+        IReadOnlyList<double> outdoor,double room,bool requireDefaultVolume=false)
+    {
+        if(row is null||loss is null||outdoor is null||outdoor.Count!=12||outdoor.Any(v=>!double.IsFinite(v))||
+            !double.IsFinite(room)||row.SystemUnitCount<=0||loss.SystemUnitCount!=row.SystemUnitCount||
+            loss.StorageUnitCount!=(row.LocalStorageUnitCount??row.SystemUnitCount)||loss.StorageUnitCount<=0||
+            !double.IsFinite(loss.TotalReferenceFloorAreaSquareMetres)||loss.TotalReferenceFloorAreaSquareMetres<=0)
+            return false;
+        bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+        var bf=loss.TotalReferenceFloorAreaSquareMetres/loss.StorageUnitCount;
+        var defaultVolume=H5056DhwLossCatalog.StorageVolumeLitres(row.StorageType,bf);
+        var volume=row.StorageVolumeLitres??defaultVolume;
+        if(!Near(loss.StorageVolumePerSystemLitres,volume)||requireDefaultVolume&&!Near(volume,defaultVolume)||
+            !Near(loss.StorageDailyStandbyLossPerSystemKilowattHours,H5056DhwLossCatalog.StorageDailyStandbyLossKilowattHours(row.StorageType,volume,bf))||
+            !Near(loss.StorageConnectionLossPerSystemWattsPerKelvin,H5056DhwLossCatalog.StorageConnectionLossWattsPerKelvin(row))||
+            !Near(loss.StorageMeanTemperatureCelsius,H5056DhwLossCatalog.StorageMeanTemperatureCelsius(row)))return false;
+        if(row.StorageType!=H5056DhwStorageType.None&&
+            row.StorageLocation is not (H5056PipeLocation.Conditioned or H5056PipeLocation.Unconditioned))return false;
+        for(int m=0;m<12;m++)
+        {
+            var conditioned=row.StorageLocation==H5056PipeLocation.Conditioned;
+            var ambient=conditioned?room:H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(outdoor[m],room);
+            var expected=row.StorageType==H5056DhwStorageType.None?0:
+                loss.StorageUnitCount*H5056NormativeEquationKernel.Eq35MonthlyDhwStorageLoss(
+                    loss.StorageDailyStandbyLossPerSystemKilowattHours,loss.StorageConnectionLossPerSystemWattsPerKelvin,
+                    H5056NormativeEquationKernel.Eq36DhwStorageTemperatureDifference(loss.StorageMeanTemperatureCelsius,ambient),CalendarDays[m]);
+            if(!Near(loss.StorageLosses[m],expected)||!Near(loss.ConditionedStorageLosses[m],conditioned?expected:0)||
+                !Near(loss.UnconditionedStorageLosses[m],conditioned?0:expected)||
+                !Near(loss.RecoverableLosses[m],H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(
+                    loss.EmissionLosses[m],loss.ConditionedDistributionLosses[m]+loss.BranchTemperatureChangeLosses[m],
+                    loss.ConditionedStorageLosses[m],0)))return false;
+        }
+        return true;
+    }
+
     private static H5056DhwLossDiagnostics CalculateCore(
         H5056HeatingDhwPreset preset, H5056DhwLossInput row,
         double totalGrossFloorAreaSquareMetres, double totalReferenceFloorAreaSquareMetres,

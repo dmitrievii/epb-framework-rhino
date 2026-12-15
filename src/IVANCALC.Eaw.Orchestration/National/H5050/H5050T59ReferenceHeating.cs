@@ -40,7 +40,7 @@ public static class H5050T59ReferenceHeating
         var losses=H5050ScenarioMaterializer.Require<MonthlyHeatLossResult>(new B8110MonthlyHeatLossCalculator(profiles).Calculate(run.Prepared!,run.Climate!,transmission,ventilation,new MonthlyHeatLossCalculationOptions(run.Request.Policies.HeatingTransmissionPolicy,true)),"REF12H5 reference transfer").Zones.Single();
         var storage=H5050ScenarioMaterializer.Require<ThermalStorageResult>(new B8110ThermalStorageCalculator().Calculate(run.Prepared!,transmission,ventilation),"REF12H5 reference storage").Zones.Single();
         var rows=H5056SharedReferenceEquipment.Materialize(true,net,plant.HeatingFlowCelsius,plant.HeatingReturnCelsius,plant.HeatingDistributionMetres,plant.HeatingRiserMetres,plant.HeatingBranchMetres,plant.DhwLossInput.DistributionLengthMetres!.Value,plant.DhwLossInput.RiserLengthMetres!.Value,plant.DhwLossInput.BranchLengthMetres!.Value,0,0,plant.DhwLossInput.StorageVolumeLitres!.Value);
-        var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(H5056RoomControlType.ZoneRoomThermostatWithTimeControl),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(H5056EmitterType.RadiatorOrIndividualHeater),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(H5056HeatingCostAccountingType.Individual));
+        var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(H5056RoomControlType.ZoneRoomThermostatWithTimeControl, H5056EmitterType.RadiatorOrIndividualHeater, H5056HeatingCostAccountingType.Individual);
         var periods=run.H5056HeatingPeriods!.Zones.Single().Months;
         var result=new List<Month>();
         var chpRating=plant.ChpBaseRatingKw*plant.ChpShare;

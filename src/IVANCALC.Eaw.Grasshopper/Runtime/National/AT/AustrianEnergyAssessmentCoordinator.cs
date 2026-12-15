@@ -109,7 +109,17 @@ public static class AustrianEnergyAssessmentCoordinator
             return;
         }
         da.SetData(0, new EawResultGoo(execution.Result));
-        da.SetData(1, execution.Status.ToString());
+        var monthly=execution.Result.Data?.SixStateProduction;
+        if(monthly?.EngineeringCalculationVerified==true && !monthly.AllSixSourceClosed &&
+            execution.Result.Data!.Diagnostics.All(d=>!string.Equals(d.Severity,"Error",StringComparison.OrdinalIgnoreCase)))
+        {
+            var unmet=monthly.States.Where(s=>s.PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8})
+                .Select(s=>H5050ProductionReporting.Label(s.Scenario)+" "+s.PublishedCoolingCoverage!.InPeriodShortfallKilowattHours.ToString("0.##")+" kWh");
+            var detail=string.Join(", ",unmet);
+            da.SetData(1,"MONTHLY · six engineering balances verified · statutory approval pending"+
+                (detail.Length==0?"":" · unmet cooling "+detail));
+        }
+        else da.SetData(1, execution.Status.ToString());
         da.SetData(2, new EawDiagnosticsGoo(execution.Diagnostics));
     }
 
@@ -1810,8 +1820,16 @@ public static class EnergyAssessmentWorker
         var photovoltaicDefinitions = MaterializePhotovoltaicDefinitions(model);
         pvScope.Dispose();
         using var hScope=EpbExecutionProfiler.Measure("Native.H5056StaticFreeze");
-        var nativeH5056 = En15316Part4NativeH5056Runtime.Bind(model.Systems,model.HeatingDhwDefinitions,
-            model.NativeEn48Candidates);
+        var groupedGraph=model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph;
+        var commonMonthlySource=BuildingModelComponentRuntime.BindDeclaredCommonMonthlySource(
+            model.Systems,groupedGraph,model.ValueFingerprint);
+        if(commonMonthlySource is not null&&(model.AuthoringRoute!="AT_NORMATIVE"||model.CoreProject is null||
+            model.PhysicalResearchOnly||model.RegulatoryPartitions.Count>1))
+            throw new InvalidOperationException("EAW-COMMON-MONTHLY-H5056-OWNER: ordinary native monthly project required.");
+        var nativeH5056 = commonMonthlySource is null
+            ? En15316Part4NativeH5056Runtime.Bind(model.Systems,model.HeatingDhwDefinitions,model.NativeEn48Candidates)
+            : En15316Part4NativeH5056Runtime.BindCommonMonthly(model.Systems!,groupedGraph!,
+                model.HeatingDhwDefinitions,commonMonthlySource,model.NativeEn48Candidates);
         hScope.Dispose();
         // Guard against energy receipts that are not rooted in the one frozen Zone Manager
         // configuration. No late-static supplier resolution or heuristic matching.
@@ -1936,6 +1954,7 @@ public static class EnergyAssessmentWorker
           OrdinaryDistrictEvidence=model.OrdinaryDistrictEvidence?.Freeze(),
           GroupedCanonicalGraph=model.CanonicalH505xNumericalAdapter?.GroupedCanonicalGraph,
           GroupedNwgNetworkEvidence=model.CanonicalH505xNumericalAdapter?.GroupedNwgNetworkEvidence,
+          CommonMonthlyHeatingSource=commonMonthlySource,
           NativeR13HvacGraph=model.HvacGraph,
           NativeR13HvacSourceYears=r14GraphSources,
           NativeSharedThermalServicePlansByClimate=r14PhysicalPlans,

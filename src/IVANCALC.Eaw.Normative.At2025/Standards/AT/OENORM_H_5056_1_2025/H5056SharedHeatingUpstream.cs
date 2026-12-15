@@ -86,7 +86,7 @@ public static class H5056SharedHeatingUpstream
             Need(z.Period.ExecutableHeatingPeriodClosed&&z.Period.Months.Count==12&&P(z.GrossArea)&&P(z.ReferenceArea)&&z.GrossArea>=z.ReferenceArea&&P(z.DailyHeatingHours)&&z.DailyHeatingHours<=24&&double.IsFinite(z.RoomCelsius)&&
                 c.PumpRuntimeHours.Count==12&&N(c.PumpRatedKw)&&a.InterpretationProfileId=="HF2C-SHARED-INDIRECT-NONPOSTING"&&a.DirectSupply.AnnualSum==0&&a.FrostProtectionElectricity.AnnualSum==0,"closed period and indirect air/operation evidence required");
             var mean=K.Eq7ConstantMeanHeatingCircuitTemperature(d.DesignFlowTemperatureCelsius,d.DesignReturnTemperatureCelsius);
-            var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(e.RoomControlType),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(e.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(e.HeatingCostAccountingType));
+            var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(e.RoomControlType, e.EmitterType, e.HeatingCostAccountingType);
             var pipe=H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(d.BranchInsulation,H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(z.GrossArea,H5056PipeSection.Branch));
             var correction=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,d.BranchInsulation,d.BranchFittingsInsulated);
             var months=new List<Month>();

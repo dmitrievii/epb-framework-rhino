@@ -2,6 +2,8 @@ using System.Globalization;
 using Grasshopper.Kernel;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Orchestration;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.Climate;
@@ -114,6 +116,21 @@ public static class BuildingModelComponentRuntime
         foreach(var item in systems.Rlt.Where(x=>!x.IsPlaceholder&&x.Data is not null)) ResidentialFanBinding.ValidateUsage(item.Data!,zones);
         var rlt = BindRltDefinitions(systems.Rlt, ventilationDefinitions, diagnostics);
         var cooling = systems.Cooling.Where(x => !x.IsPlaceholder && x.Data is not null).Select(x => x.Data!.CoreDefinition).ToList();
+        // Preserve the authoring passport as the owner of physical identity. Only
+        // the immutable normative definitions receive the monthly operator inputs.
+        // No source-closed result is inferred by this projection.
+        if (AhuSourceRegistry.Present(systems.PhysicalProfileSources))
+        {
+            try
+            {
+                rlt = BindCommonSteamCharacteristics(systems, ventilationDefinitions, zones, rlt);
+                BindCommonCoolingPumpOwners(systems, cooling);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GROUPED-MONTHLY-SOURCE-HOLD", ex.Message));
+            }
+        }
 
         foreach (var zone in zones)
         {
@@ -246,6 +263,26 @@ public static class BuildingModelComponentRuntime
                 DiagnosticCodes.H5056HeatingWithoutDhwHold,
                 "Stage-D Heating is present but DHW is not materialized. The current H 5056 core uses a combined heating/DHW definition, so executing the Heating preset would otherwise silently create DHW service. Connect an independent typed DHW subsystem or keep this final-energy route unresolved."));
             return heatingDefinitions;
+        }
+
+        // Explicit local electric point-of-use equipment is a separate physical
+        // service. The helper validates the exact gas-heating and DHW rosters;
+        // it does not calculate energy or admit the monthly execution route.
+        if (dhwSystems.Any(LocalElectricDhwAuthoring.IsDeclared))
+        {
+            if (selections.Heating.IsExplicitNotInstalled || selections.Dhw.IsExplicitNotInstalled)
+                return heatingDefinitions; // existing conflict diagnostics above remain authoritative
+            try
+            {
+                if (LocalElectricDhwAuthoring.TryBindDefinitions(heatingSystems, dhwSystems, out var localDefinitions))
+                    return localDefinitions;
+                throw new InvalidOperationException("Declared local electric DHW roster did not bind.");
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                diagnostics.Add(EawDiagnosticsFactory.Error("EAW-LOCAL-ELECTRIC-DHW-HOLD", ex.Message));
+                return heatingDefinitions;
+            }
         }
 
         var usedDhw = new HashSet<EawDhwSystem>();
@@ -1275,6 +1312,165 @@ public static class BuildingModelComponentRuntime
         foreach (var group in result.GroupBy(x => x.VentilationId).Where(x => x.Count() > 1))
             diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GH-RLT-432", $"Ventilation '{group.Key.Value}' is assigned to more than one H 5057 RLT definition."));
         return result;
+    }
+
+    /// <summary>Bind the installed common heating owner to the final, graph-bound
+    /// request. The static per-zone service template is not the physical generator
+    /// identity or nominal rating. No boiler installation facts or closure are inferred.</summary>
+    public static IReadOnlyList<H5056HeatingDhwDefinition> BindDeclaredCommonHeatingOwner(
+        EawBuildingSystems? systems,EawTechnicalSystemModel? graph,IReadOnlyList<H5056HeatingDhwDefinition> definitions)
+    {
+        var declarations=systems?.PhysicalProfileSources?.Air?.Where(a=>a.ActiveSections?.HeatingNetwork is not null)
+            .Select(a=>a.ActiveSections!.HeatingNetwork!).ToArray();
+        if(declarations is null || declarations.Length==0)return definitions;
+        if(graph is null || systems is null)throw new InvalidOperationException("Common heating source requires the exact canonical graph");
+        CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph,systems);
+        var rows=definitions.ToArray();
+        var seen=new HashSet<ZoneId>();
+        foreach(var n in declarations)
+        {
+            var installed=systems.Heating.Where(h=>!h.IsPlaceholder&&h.Data?.ResolvedGenerationPlant?.Generators.Any(g=>g.Id==n.GeneratorId)==true).ToArray();
+            if(installed.Length!=1 || installed[0].Data!.ResolvedGenerationPlant is not {Control.Mode:"Single",Generators.Count:1} plant)
+                throw new InvalidOperationException("No unique physical common heating plant "+n.PlantId);
+            var g=plant.Generators[0];
+            var canonical=graph.GeneratorUnits.Single(x=>x.Id==n.GeneratorId);
+            if(g.Kind!=H5056GeneratorKind.Boiler || g.Carrier!=H5056EnergyCarrier.NaturalGas || !g.ServesHeating || g.ServesDhw ||
+                g.RatedThermalPowerKilowatts is not double kw || !double.IsFinite(kw) || kw<=0 ||
+                canonical.Services!=(EawTechnicalService.SpaceHeating|EawTechnicalService.AirHeating) ||
+                canonical.Capabilities.Count!=1 || canonical.Capabilities[0].NominalOutputKilowatts!=kw)
+                throw new InvalidOperationException("Common heating-only gas owner rating/technology mismatch "+n.GeneratorId);
+            foreach(var destination in n.Destinations)
+            {
+                var zone=new ZoneId(destination.ZoneId);
+                var index=Array.FindIndex(rows,d=>d.ZoneId==zone);
+                if(index<0 || rows.Count(d=>d.ZoneId==zone)!=1 || !seen.Add(zone))
+                    throw new InvalidOperationException("Missing or repeated common heating definition "+zone.Value);
+                var d=rows[index];
+                var cls=d.GeneratorClassification;
+                if(cls is not {GeneratorKind:H5056GeneratorKind.Boiler,Fuel:H5056EnergyCarrier.NaturalGas,IndependentProductionGenerator:true,Section18BoilerFamily:H5056Section18BoilerFamily.Standard} ||
+                    (cls.NominalPowerKilowatts is double oldRating && oldRating!=kw && !cls.AutomaticNominalPower) ||
+                    (d.Overrides?.NominalHeatingPowerKilowatts is double overrideRating && overrideRating!=kw))
+                    throw new InvalidOperationException("Competing common gas heating classification "+zone.Value);
+                var identity=new H5056NativeGeneratorIdentity(n.PlantId,n.GeneratorId,zone,g.Kind,g.Carrier,true,false,
+                    "ZONE_MANAGER:COMMON_HEATING:"+n.PlantId);
+                identity.Validate();
+                if(d.NativeGeneratorIdentity is {} existing && (existing.SystemId!=identity.SystemId ||
+                    existing.GeneratorId!=identity.GeneratorId || existing.ZoneId!=zone || existing.Kind!=identity.Kind ||
+                    existing.Carrier!=identity.Carrier || !existing.ServesHeating || existing.ServesDhw))
+                    throw new InvalidOperationException("Competing installed common heating identity "+zone.Value);
+                var classification=cls with{NominalPowerKilowatts=kw,AutomaticNominalPower=false};
+                if(n.BoilerInstallation is {} installation)
+                {
+                    if(cls.BoilerInstallation is not null&&cls.BoilerInstallation!=installation)
+                        throw new InvalidOperationException("Competing common boiler installation "+zone.Value);
+                    classification=classification with{BoilerInstallation=installation};
+                    _=installation.Validate(classification);
+                }
+                var distribution=d.HeatingDistributionAuthoring;
+                if(n.CircuitControlMode is {} mode)
+                {
+                    if(distribution is null||distribution.CircuitControlMode is {} oldMode&&oldMode!=mode)
+                        throw new InvalidOperationException("Competing common heating circuit control "+zone.Value);
+                    distribution=(distribution with{CircuitControlMode=mode}).Validate();
+                }
+                rows[index]=d with{NativeGeneratorIdentity=d.NativeGeneratorIdentity??identity,
+                    GeneratorClassification=classification,HeatingDistributionAuthoring=distribution};
+            }
+        }
+        return rows;
+    }
+
+    /// <summary>Transport the exact existing common network into the national
+    /// request. Missing installed facts remain a HOLD, not a normative default.</summary>
+    public static H5056CommonMonthlyHeatingSource? BindDeclaredCommonMonthlySource(
+        EawBuildingSystems? systems,EawTechnicalSystemModel? graph,string modelFingerprint)
+    {
+        var declarations=systems?.PhysicalProfileSources?.Air?.Where(a=>a.ActiveSections?.HeatingNetwork is not null)
+            .Select(a=>a.ActiveSections!.HeatingNetwork!).ToArray();
+        if(declarations is null||declarations.Length==0)return null;
+        if(systems is null||graph is null||declarations.Length!=1||string.IsNullOrWhiteSpace(modelFingerprint))
+            throw new InvalidOperationException("One explicit common heating network and model identity required");
+        CanonicalGroupGraph.ValidateDeclaredCommonNetworks(graph,systems);
+        var n=declarations[0];
+        if(n.BoilerInstallation is null||n.YearRoundAvailable!=true||n.CircuitControlMode!=H5056HeatingCircuitControlMode.Sliding||
+            n.MainMetres<=0||n.RiserMetres<=0)
+            throw new InvalidOperationException("Common monthly heating requires explicit boiler installation, year-round availability and sliding main/riser control");
+        return new H5056CommonMonthlyHeatingSource(modelFingerprint,n.GeneratorId,n.PlantId,n.PumpId,n.PumpRatedKw,
+            n.MainMetres,n.RiserMetres,n.Destinations.Select(d=>new H5056CommonMonthlyHeatingSource.Destination(
+                new ZoneId(d.ZoneId),d.CircuitId,d.LocalBranchMetres,d.MainFraction,d.RiserFraction,d.PumpRecoveryFraction)).ToArray(),
+            n.OperationAuthority,n.YearRoundAvailable.Value,"ZONE_MANAGER:COMMON_MONTHLY_HEATING:"+n.PlantId);
+    }
+
+    private static IReadOnlyList<H5057RltDefinition> BindCommonSteamCharacteristics(
+        EawBuildingSystems systems, IReadOnlyList<VentilationDefinition> ventilation,
+        IReadOnlyList<EawUseZone> zones, IReadOnlyList<H5057RltDefinition> definitions)
+    {
+        var air = systems.PhysicalProfileSources?.Air;
+        if (air is null) return definitions;
+        var rows = definitions.ToArray();
+        foreach (var owner in air.Where(a => a.ActiveSections?.ElectricSteam is not null &&
+                     a.NormativeCavCalendar is not null && a.NormativeAirHeating is not null))
+        {
+            // A mixed/VAV, night or different humidity class remains outside this
+            // synchronized CAV source path. Do not select an unqualified equation.
+            if (owner.Zones.Any(z => z.Vav is not null) || owner.NightPath is not null ||
+                owner.Zones.Count < 2 || owner.MinimumOutdoorFraction != 1 ||
+                owner.SensibleRecoveryEfficiency <= 0 || owner.MoistureRecoveryEfficiency != 0)
+                continue;
+            var ids = owner.Zones.Select(z => z.ZoneId).ToHashSet(StringComparer.Ordinal);
+            var use = zones.Where(z => ids.Contains(z.Id.Value)).ToArray();
+            if (use.Length != ids.Count || use.Any(z => z.ProfileOverrides is {HasAny:true} ||
+                !string.Equals(Convert.ToString(z.ResolveUsageProfile(UsageProfiles).HumidityRequirement,
+                    CultureInfo.InvariantCulture), "withTolerance", StringComparison.OrdinalIgnoreCase)))
+                continue;
+            var key = "RLT:AHU:" + Uri.EscapeDataString(owner.AhuId);
+            var matched = rows.Select((row, i) => (row, i)).Where(x => x.row.SharedFanOwner?.OwnerKey == key).ToArray();
+            if (matched.Length != ids.Count || matched.Any(x =>
+                    x.row.SystemKind != H5057SystemKind.ConstantVolumeProcess ||
+                    x.row.Conditioning != H5057ConditioningKind.HeatingHumidificationCooling ||
+                    x.row.Humidifier is not {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                        SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true} ||
+                    x.row.AirHeating is not {Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true} ||
+                    x.row.SharedFanOwner?.CommonCavCalendar is null))
+                throw new InvalidOperationException("Incomplete common CAV steam characteristic owner " + owner.AhuId);
+            var actual = matched.Select(x => ventilation.Single(v => v.Id == x.row.VentilationId)).ToArray();
+            if (actual.Any(v => v.ZoneIds.Count != 1 || v.NightVentilationAvailable || v.SummerBypassAvailable) ||
+                !actual.Select(v => v.ZoneIds[0].Value).ToHashSet(StringComparer.Ordinal).SetEquals(ids))
+                throw new InvalidOperationException("Common CAV steam ventilation owner mismatch " + owner.AhuId);
+            foreach (var (row, i) in matched)
+                rows[i] = row with {UseLoadResolvedKvsCharacteristics=true,UseCatalogSiteClimateConversion=true};
+        }
+        return rows;
+    }
+
+    private static void BindCommonCoolingPumpOwners(EawBuildingSystems systems,List<H5058CoolingDefinition> cooling)
+    {
+        var air = systems.PhysicalProfileSources?.Air;
+        if (air is null) return;
+        var declared = air.Where(a => a.ActiveSections?.CoolingPump is not null)
+            .Select(a => a.ActiveSections!.CoolingPump!).ToArray();
+        if (declared.Length == 0) return;
+        if (declared.Select(p=>p.GeneratorId).Distinct(StringComparer.Ordinal).Count()!=declared.Length ||
+            declared.Select(p=>p.PumpId).Distinct(StringComparer.Ordinal).Count()!=declared.Length)
+            throw new InvalidOperationException("Duplicate common cooling pump owner");
+        foreach (var pump in declared)
+        {
+            var match = cooling.Select((d,i)=>(d,i)).Where(x =>
+                x.d.GeneratorMachines is {Count:1} machines && machines[0].Id==pump.GeneratorId).ToArray();
+            var served = air.Where(a => a.ActiveSections?.Cooling.GeneratorId==pump.GeneratorId).ToArray();
+            if (match.Length!=1 || string.IsNullOrWhiteSpace(pump.PlantId) || string.IsNullOrWhiteSpace(pump.PumpId) ||
+                served.Length==0 || served.Any(a=>a.ActiveSections!.Cooling.Hydraulics is not null))
+                throw new InvalidOperationException("Missing physical common cooling owner or competing local pump " + pump.PumpId);
+            var (d,index)=match[0];
+            if (d.CoolingTopology!=H5058CoolingTopology.RltOnly || d.RltPumpCircuit is null ||
+                d.StaticPumpCircuit is not null || d.IndependentPumps is {Count:>0} ||
+                !served.SelectMany(a=>a.Zones.Select(z=>z.ZoneId)).ToHashSet(StringComparer.Ordinal)
+                    .SetEquals(d.ZoneIds.Select(z=>z.Value)))
+                throw new InvalidOperationException("Common cooling pump cannot be bound to exact RLT roster " + pump.PumpId);
+            var bound = d with {RltPumpCircuit=null,IndependentPumps=new[]{new H5058IndependentPumpDefinition(pump.PumpId,null,d.RltPumpCircuit)}};
+            _=H5058CoolingCalculator.ResolveCommonRltPump(bound);
+            cooling[index]=bound;
+        }
     }
 
     private static void ApplyRenewableRoutes(

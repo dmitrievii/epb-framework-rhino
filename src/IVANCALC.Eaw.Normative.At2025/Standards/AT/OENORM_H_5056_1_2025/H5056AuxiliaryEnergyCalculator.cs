@@ -172,6 +172,18 @@ internal static class H5056AuxiliaryEnergyCalculator
 
     private static readonly int[] CalendarDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
+    // One ownership-aware operator for the retained single/multi-system
+    // calculation and common reference networks. Preserve evaluation order
+    // and the independent charging rating, not the heating generator rating.
+    internal static double DhwCirculationEnergy(double bfPerSystem,double calendarDays,int units)
+        =>units*H5056NormativeEquationKernel.Eq226DhwCirculationPumpAuxiliary(bfPerSystem,calendarDays);
+    internal static double DhwStorageChargingEnergy(double bfPerStorage,double usefulPerStorage,
+        double usageDays,double chargingRating,int storageUnits)
+    {
+        var runtime=H5056NormativeEquationKernel.Eq228Or230DhwDailyChargingRuntime(usefulPerStorage,usageDays,chargingRating);
+        return storageUnits*H5056NormativeEquationKernel.Eq227DhwStorageChargingPumpAuxiliary(bfPerStorage,runtime,usageDays);
+    }
+
     public static H5056AuxiliaryPreGenerationCalculation CalculatePreGenerationDhw(
         H5056AuxiliaryEnergyInput row,
         H5056DhwLossInput dhwRow,
@@ -211,12 +223,11 @@ internal static class H5056AuxiliaryEnergyCalculator
         {
             var qtwPerSystem = usefulDhw[i] / units;
             if (row.HasDhwCirculationPump)
-                qWv[i] = units * H5056NormativeEquationKernel.Eq226DhwCirculationPumpAuxiliary(bfPerSystem, CalendarDays[i]);
+                qWv[i] = DhwCirculationEnergy(bfPerSystem, CalendarDays[i], units);
 
             if (row.HasDhwStorageChargingPump)
             {
-                var t = H5056NormativeEquationKernel.Eq228Or230DhwDailyChargingRuntime(usefulDhw[i]/storageUnits, usageDays[i], diagnosticStorageChargingRating ?? storageChargingPower);
-                qWs[i] = storageUnits * H5056NormativeEquationKernel.Eq227DhwStorageChargingPumpAuxiliary(storageBf, t, usageDays[i]);
+                qWs[i] = DhwStorageChargingEnergy(storageBf,usefulDhw[i]/storageUnits,usageDays[i],diagnosticStorageChargingRating ?? storageChargingPower,storageUnits);
             }
 
             if (row.HasDhwHeatExchangerChargingPump)

@@ -10,6 +10,24 @@ public sealed record EawTechnicalSystemValidationResult(IReadOnlyList<EawTechnic
 /// <summary>Structural/physical-typing validator only. Standard-specific eligibility stays in adapters.</summary>
 public static class EawTechnicalSystemValidator
 {
+    internal static void ValidateIdentity(string id, string technologyId, string sourceId, string role)
+    {
+        if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException($"{role} ID is required.");
+        if (string.IsNullOrWhiteSpace(technologyId)) throw new ArgumentException($"{role} technology ID is required.");
+        if (string.IsNullOrWhiteSpace(sourceId)) throw new ArgumentException($"{role} source ID is required.");
+    }
+
+    internal static void ValidateOwnedPorts(string ownerId, IReadOnlyList<EawEnergyPort> ports)
+    {
+        if (ports is null) throw new ArgumentNullException(nameof(ports));
+        foreach (var port in ports)
+        {
+            port.Validate();
+            if (!string.Equals(port.OwnerId, ownerId, StringComparison.Ordinal))
+                throw new InvalidOperationException($"Port '{port.Id}' declares owner '{port.OwnerId}', expected '{ownerId}'.");
+        }
+    }
+
     public static EawTechnicalSystemValidationResult Validate(EawTechnicalSystemModel model)
     {
         ArgumentNullException.ThrowIfNull(model);

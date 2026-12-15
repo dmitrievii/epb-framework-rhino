@@ -82,7 +82,7 @@ public static class HourlyHeatingCircuitResolver
             customization.HourlyExternalPipeAmbientCelsius ?? indoor;
         var flow=distribution.DesignFlowTemperatureCelsius;
         var ret=distribution.DesignReturnTemperatureCelsius;
-        var exponent=emitter==H5056EmitterType.SurfaceHeating?1.1:1.3;
+        var exponent=H5056HeatingDistributionCatalog.EmitterExponent(emitter);
         var result=new EawResolvedHourlyHeatingCircuit(indoor.Value,outdoor.Value,limit.Value,
             flow,ret,exponent,knownUa,environment,
             $"ZONE_MANAGER:{customization.Source}; H5056 Tables 2,3,25–28; BGF={totalBgf:0.###} m2; per-zone H5056 BF; " +

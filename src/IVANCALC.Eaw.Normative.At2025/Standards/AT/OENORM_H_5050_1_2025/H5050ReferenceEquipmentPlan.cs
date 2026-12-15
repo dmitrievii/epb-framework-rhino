@@ -54,7 +54,18 @@ public sealed record H5050DirectElectricReferencePlan(bool HeatingApplies, bool 
 
 public static class H5050ReferenceEquipmentPlanner
 {
-    public static H5050ReferenceEquipmentPlan Resolve(H5056HeatingDhwDefinition actual, BuildingCategory category, int? pipeInstallationYear = null)
+    public static H5050ReferenceEquipmentPlan Resolve(H5056HeatingDhwDefinition actual, BuildingCategory category, int? pipeInstallationYear = null) =>
+        ResolveCore(actual,category,pipeInstallationYear,false);
+
+    /// <summary>Resolve the conventional RH plan and the independent OIB
+    /// 8.3 direct TW expenditure plan together. This does not execute either
+    /// plant or infer that the installed services share equipment. The retained
+    /// combined-plan projection remains available for historical receipts.</summary>
+    public static H5050ReferenceEquipmentPlan ResolveServicePlans(H5056HeatingDhwDefinition actual, BuildingCategory category,
+        int? pipeInstallationYear = null) => ResolveCore(actual,category,pipeInstallationYear,true);
+
+    private static H5050ReferenceEquipmentPlan ResolveCore(H5056HeatingDhwDefinition actual, BuildingCategory category,
+        int? pipeInstallationYear,bool resolveSeparateServices)
     {
         ArgumentNullException.ThrowIfNull(actual);
         if (!Enum.IsDefined(category) || !Enum.IsDefined(actual.Preset)) throw new ArgumentOutOfRangeException(nameof(category));
@@ -66,7 +77,7 @@ public static class H5050ReferenceEquipmentPlanner
         var directW = actual.DhwTopology?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric ||
             (directH && (actual.DhwTopology is null || actual.DhwTopology.GeneratorConnection == H5056DhwGeneratorConnection.SharedHeatingGenerator)) || (actual.GeneratorClassification?.IndependentProductionGenerator != true && actual.Preset is H5056HeatingDhwPreset.EfhWorstCase or H5056HeatingDhwPreset.MfhGasRoomHeaterWithElectricBoiler or H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler);
         H5050ReferenceGenerator? generator = null; string clause = "8"; string? hold = null;
-        if ((directH && fuel != H5056EnergyCarrier.Electricity) || (kind == H5056GeneratorKind.HeatPump && fuel != H5056EnergyCarrier.Electricity) || kind is H5056GeneratorKind.BivalentHeatPump or H5056GeneratorKind.IndividualStove or H5056GeneratorKind.RoomHeater || fuel == H5056EnergyCarrier.Mixed || directH != directW)
+        if ((directH && fuel != H5056EnergyCarrier.Electricity) || (kind == H5056GeneratorKind.HeatPump && fuel != H5056EnergyCarrier.Electricity) || kind is H5056GeneratorKind.BivalentHeatPump or H5056GeneratorKind.IndividualStove or H5056GeneratorKind.RoomHeater || fuel == H5056EnergyCarrier.Mixed || (directH != directW && !(resolveSeparateServices && directW && !directH)))
             hold = "Mixed service/technology allocation must be explicitly resolved; no combined reference generator inferred.";
         else if (directH) { generator = H5050ReferenceGenerator.AirWaterHeatPump; clause = "8.3"; }
         else if (kind == H5056GeneratorKind.HeatPump) { generator = H5050ReferenceGenerator.AirWaterHeatPump; clause = "8.2.6–10"; }

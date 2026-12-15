@@ -35,6 +35,15 @@ public sealed record H5056HeatingEmissionAuthoringDefinition(
 
 public static class H5056HeatingEmissionCatalog
 {
+    /// <summary>H 5056-1 Tables 22–24 and Eq. 65. The caller owns the control and accounting
+    /// choices for its scenario. This operator has no knowledge of presets or buildings.</summary>
+    public static double SpecificLossWattsPerSquareMetre(
+        H5056RoomControlType control, H5056EmitterType emitter, H5056HeatingCostAccountingType accounting)
+        => H5056NormativeEquationKernel.Eq65SpecificHeatingEmissionLoss(
+            H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(control),
+            H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(emitter),
+            H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(accounting));
+
     private static readonly IReadOnlyDictionary<H5056HeatingDhwPreset, H5056HeatingEmissionInput> Rows =
         new Dictionary<H5056HeatingDhwPreset, H5056HeatingEmissionInput>
         {

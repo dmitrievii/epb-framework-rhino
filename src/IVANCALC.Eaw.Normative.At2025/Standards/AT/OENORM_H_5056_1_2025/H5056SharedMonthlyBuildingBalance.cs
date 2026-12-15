@@ -99,7 +99,7 @@ public static class H5056SharedMonthlyBuildingBalance
                 // Preserve the hold for any active signed thermal boundary.
                 Require(f[m]==0||(r.HeatTransferHeatingKilowattHours>=0&&r.BaseHeatGainsHeatingKilowattHours>=0),"signed active monthly thermal boundary unsupported");
             }
-            var specific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(z.Emission.RoomControlType),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(z.Emission.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(z.Emission.HeatingCostAccountingType));
+            var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(z.Emission.RoomControlType, z.Emission.EmitterType, z.Emission.HeatingCostAccountingType);
             zones.Add(new(p.ZoneId,V(m=>p.Months[m].HeatTransferHeatingKilowattHours*f[m]),V(m=>p.Months[m].BaseHeatGainsHeatingKilowattHours*f[m]),
                 Freeze(p.Months.Select(m=>m.NumericalParameterHeating!.Value)),V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,d[m],op.DailyHeatingHours,z.ReferenceArea)),z.HeatingDistribution,z.ConditionedHeatingDistribution,
                 V(m=>K.Eq8MonthlyUsefulDhw(op.DailyDhwWhPerSquareMetre,z.GrossArea,op.UsageDays[m])),z.DhwEmission,z.DhwDistribution,z.RecoverableDhw));

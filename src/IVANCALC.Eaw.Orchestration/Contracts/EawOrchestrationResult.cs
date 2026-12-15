@@ -51,6 +51,10 @@ public sealed class EawOrchestrationResult
     internal H5056HeatingPeriodResult? PreparedComparativeAirHeatingPeriods { get; set; }
     internal EawCalculationRequest? PreparedComparativeAirSourceInput { get; set; }
     public H5056HeatingDhwResult? H5056HeatingDhw { get; set; }
+    /// <summary>Combined normative generator component receipt; not physical
+    /// delivery per service and not a statutory H5050 admission.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5056SharedHeatingGeneration.Receipt>? CommonMonthlyHeatingGeneration {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056AnnexCProjectClosure? AnnexCProjectClosure {get;set;}
     public H5056AnnexAResult? H5056AnnexASurfaceHeating { get; set; }
@@ -59,6 +63,9 @@ public sealed class EawOrchestrationResult
     /// <summary>Physical owner air-side handoff; not final energy or a statutory posting.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public H5057OwnerMonthlyHandoff.Receipt? AhuMonthlyHandoff { get; internal set; }
+    // Fresh runtime-only authority; never reconstructed from serialized diagnostics.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal H5057RltCalculator.SynchronizedSteamSource? VerifiedSynchronizedSteamSource {get;set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5057MixedNwgBoundary.Receipt? GroupedRltDiagnostic {get;internal set;}
     /// <summary>Shared reference VVS receipt; not a statutory carrier result.</summary>
@@ -66,6 +73,34 @@ public sealed class EawOrchestrationResult
     public H5057SharedVvsResult? SharedVvsCoupling {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5058SharedCoolingReceipt? SharedCoolingAllocation {get;internal set;}
+    /// <summary>Verified common H5058 component ledger; not a zone-exclusive
+    /// result or a statutory carrier publication.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5058CoolingCalculator.CommonRltSourceReceipt? CommonMonthlyCoolingGeneration {get;internal set;}
+
+    /// <summary>Actual native common-equipment carrier calculation, not six-state admission.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050ScenarioResult? CommonMonthlyActualEnergy {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyActualPair {get;internal set;}
+    // Final per-state source assessment after the exact reference fan
+    // classification. Never reconstructed from a comparative receipt.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal IReadOnlyList<H5050ScenarioResult>? CommonMonthlyPublishedActualPair {get;set;}
+    public IReadOnlyDictionary<H5050ScenarioKind,H5058CoolingCoverageReceipt>? CommonMonthlyActualCoolingCoverage {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050ScenarioResult? CommonMonthlyReferenceEnergy {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyReferencePair {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050ApEquivalentServiceSettlement.NwgAnnualCoolingLimit? CommonMonthlyAnnualCoolingLimit {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050SharedAllowableDesign.CommonMixedBenchmark? CommonMonthlyMixedReferenceBenchmark {get;internal set;}
+    /// <summary>Independent B8110/H5050 building-demand baseline, never final energy or a plant receipt.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult>? CommonMonthlyReferenceThermal {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5050SixStateProductionReceipt.ClosureFinding>? CommonMonthlyClosureFindings {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedServiceHandoff.Receipt? SharedServiceHandoff {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

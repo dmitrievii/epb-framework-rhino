@@ -1,0 +1,83 @@
+name: EPB semantic architecture audit
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feature/monthly-master', 'integration/monthly']
+    paths:
+      - 'src/IVANCALC.Eaw.Core/TechnicalSystems/**'
+      - 'src/IVANCALC.Eaw.Grasshopper/Runtime/Host/**'
+      - 'src/IVANCALC.Eaw.Grasshopper/Components/Systems/**'
+      - 'tools/wp22_dependency_audit/**'
+      - '.github/workflows/architecture-audit.yml'
+concurrency:
+  group: epb-architecture-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  extract:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [managed, native]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.423'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged public and physical contracts
+        if: matrix.mode == 'managed'
+        shell: pwsh
+        run: |
+          $projects = @(
+            'IVANCALC.Eaw.Core.ContractTests',
+            'IVANCALC.Eaw.Phase7231.TechnicalSystemContracts.Tests',
+            'IVANCALC.Eaw.Grasshopper.Phase62.PublicContract.Tests',
+            'IVANCALC.Eaw.Grasshopper.Phase722.ContractFreeze.Tests'
+          )
+          foreach ($project in $projects) {
+            dotnet run --project "tests/$project/$project.csproj" --configuration Release -p:UseGrasshopperStubs=true
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Extract semantic compilation graph
+        run: python tools/wp22_dependency_audit/run_semantic_audit.py --mode ${{ matrix.mode }} --output architecture-evidence
+      - name: Publish graph and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semantic-${{ matrix.mode }}
+          path: architecture-evidence/
+          if-no-files-found: warn
+  report:
+    needs: extract
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: semantic-*
+          path: architecture-evidence
+          merge-multiple: true
+      - name: Generate architecture review
+        run: python tools/wp22_dependency_audit/semantic_report.py architecture-evidence --commit "$GITHUB_SHA"
+      - name: Publish architecture review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EPB-architecture-audit
+          path: architecture-evidence/
+          if-no-files-found: error

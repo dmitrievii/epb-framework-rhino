@@ -36,6 +36,16 @@ public enum EpbWeatherTimestampMeaning
     HourNumberEnd,
 }
 
+/// <summary>Assign weather intervals in the source clock, before any monthly grouping.</summary>
+public static class EpbWeatherCalendar
+{
+    // EPW hour 24 belongs to the source date even when represented as the next midnight.
+    public static int AggregationMonth(DateTimeOffset timestamp, EpbWeatherTimestampMeaning? meaning) =>
+        meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd
+            ? timestamp.AddTicks(-1).Month
+            : timestamp.Month;
+}
+
 /// <summary>
 /// Dataset-level metadata needed to use hourly climatic data without losing station, clock or provenance semantics.
 /// ISO 52010-1 consumes these values but does not itself certify that the source data were prepared to ISO 15927-4.

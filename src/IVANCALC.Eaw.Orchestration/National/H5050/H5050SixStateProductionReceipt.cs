@@ -19,10 +19,15 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
 {
     public sealed record State(H5050ScenarioKind Scenario,string Status,string? PlantAuthority,H5050ScenarioResult? PublishedEnergy,IReadOnlyList<double>? HebOnly,H5050ScenarioResult? EquipmentOnly,H5050ScenarioResult? ApReporting,H5050ScenarioResult? PhysicalCandidate,IReadOnlyList<string> Holds)
     {
-        public bool SourceClosed=>PublishedEnergy?.IsComplete==true;
+        public bool SourceClosed=>MonthlyResultAdmitted&&PublishedEnergy?.IsComplete==true;
         // Admission to ordinary MONTHLY result publication is not statutory certification.
-        public bool MonthlyResultAdmitted=>PublishedEnergy is not null;
-        public string MethodologyAdmission=>!MonthlyResultAdmitted?"NOT_PUBLISHED":Holds.Any(x=>x.StartsWith("REF16C_HF1_VVS_CAPACITY_LIMIT:",StringComparison.Ordinal))?"ENGINEERING_VVS_CAPACITY_LIMITED":Status switch
+        public bool MonthlyResultAdmitted=>PublishedEnergy is not null&&PublishedEnergy.Scenario==Scenario&&Enum.IsDefined(Scenario);
+        public string MethodologyAdmission=>!MonthlyResultAdmitted?"NOT_PUBLISHED":
+            !SourceClosed&&PublishedReferenceHeatPumpSizing is not null&&PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8}?"EQUIPMENT_ENERGY_WITH_SHORTFALL":
+            !SourceClosed&&PublishedReferenceHeatPumpSizing is {UsesCapacityExtension:true}?
+                (Scenario is H5050ScenarioKind.AllowableSiteClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate?
+                    "ENGINEERING_SITE_SIZING_EXTENSION":"ENGINEERING_REFERENCE_SIZING_EXTENSION"):
+            Holds.Any(x=>x.StartsWith("REF16C_HF1_VVS_CAPACITY_LIMIT:",StringComparison.Ordinal))?"ENGINEERING_VVS_CAPACITY_LIMITED":Status switch
         {
             "AP_VALIDATED_METHOD_ACCOUNTING"=>"HISTORICALLY_VALIDATED_ACCOUNTING",
             "SITE_REFERENCE_CAPACITY_SIZED"=>"ENGINEERING_SITE_SIZING_EXTENSION",
@@ -33,7 +38,11 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public H5050MaximumReferenceDiagnostic.SiteRatingRecovery? PublishedSiteRating {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedReferenceEquipment.ReferenceHeatPumpSizingEvidence? PublishedReferenceHeatPumpSizing {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingAllocationReceipt? PublishedCoolingShortfall {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingCoverageReceipt? PublishedCoolingCoverage {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public H5050ScenarioResult? OverCapacityAccountingCandidate { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -56,7 +65,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         var results=new List<ActualEngineeringResult>(2);
         foreach(var state in States.Where(x=>x.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate))
         {
-            if(state.PublishedEnergy is {} published)results.Add(new(state.Scenario,state.PublishedCoolingShortfall is null?ActualAuthority.Published:ActualAuthority.EquipmentOnly,published));
+            if(state.PublishedEnergy is {} published)results.Add(new(state.Scenario,state.PublishedCoolingShortfall is null&&state.PublishedCoolingCoverage is not {InPeriodShortfallKilowattHours:>1e-8}?ActualAuthority.Published:ActualAuthority.EquipmentOnly,published));
             else if(state.ApReporting is {} ap)results.Add(new(state.Scenario,ActualAuthority.ApReporting,ap));
             else if(state.EquipmentOnly is {} equipment)results.Add(new(state.Scenario,ActualAuthority.EquipmentOnly,equipment));
         }
@@ -64,10 +73,185 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
     }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ProductionRequirementBinding? RkRequirement {get;init;}
-    public bool AllSixPublished=>States.Count==6&&States.All(x=>x.PublishedEnergy is not null);
-    public bool AllSixSourceClosed=>States.Count==6&&States.All(x=>x.SourceClosed);
+    // Count alone is insufficient: duplicate/missing state keys must never appear
+    // as a complete six-state assessment, even if each contains an energy ledger.
+    private bool ExactScenarioRoster=>States.Count==6&&
+        States.Select(x=>x.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>());
+    public sealed record ClosureFinding(H5050ScenarioKind? Scenario,string Code,string Authority,string Detail,bool BlocksSourceClosure);
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ClosureFinding>? CommonClosureFindings {get;init;}
+    public bool AllSixPublished=>ExactScenarioRoster&&States.All(x=>x.MonthlyResultAdmitted);
+    public bool AllSixSourceClosed=>ExactScenarioRoster&&States.All(x=>x.SourceClosed)&&
+        (CommonClosureFindings is null||CommonClosureFindings.All(x=>!x.BlocksSourceClosure));
+    // Independent of statutory certification. Null for routes which have not
+    // supplied the underlying physical receipts. Do not change their wire format.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? EngineeringCalculationVerified => CommonClosureFindings is null ? null : VerifyEngineering();
+
+    private bool VerifyEngineering()
+    {
+        if(!AllSixPublished || CommonClosureFindings is not {} findings ||
+           RkRequirement?.EngineeringAllowableEeb is not double annual || !double.IsFinite(annual) || annual<0)
+            return false;
+        static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-10*Math.Abs(b);
+        bool Proof(H5050ScenarioKind kind,string code)=>findings.Any(f=>f.Scenario==kind&&f.Code==code&&!f.BlocksSourceClosure);
+        foreach(var state in States)
+        {
+            var kind=state.Scenario;
+            var e=state.PublishedEnergy!;
+            var area=e.GrossFloorAreaSquareMetres;
+            var coverage=state.PublishedCoolingCoverage;
+            if(!double.IsFinite(area)||area<=0||coverage is null||coverage.Months.Count!=12||
+               e.Ledger.Flows.Count==0||e.Ledger.Flows.Any(f=>f.IsExport||
+                  f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
+               !Near(e.FinalEnergyDemand.AnnualSum/area,e.FinalEnergyKilowattHoursPerSquareMetreYear))
+                return false;
+            for(int m=0;m<12;m++)
+            {
+                var c=coverage.Months[m];
+                if(c.Month!=m+1||!Near(c.CorrectedDemand+c.ExcessRlt,c.RltRoom+c.StaticUseful+c.Unallocated)||
+                   !Near(c.Unallocated,c.InPeriodShortfall+c.OutsidePeriodDemand)||
+                   !Near(e.FinalEnergyDemand[m],e.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m]))||
+                   !Near(e.FinalEnergyDemand[m],e.HeatingEnergyDemand[m]+e.CoolingEnergyDemand[m]+e.LightingEnergyDemand[m]+e.HouseholdOrOperationalElectricity[m]))
+                    return false;
+            }
+            if(kind is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)
+            {
+                if(!state.SourceClosed||!Proof(kind,"REFERENCE_FAN_COMPONENT")||coverage.InPeriodShortfallKilowattHours>1e-8)
+                    return false;
+                continue;
+            }
+            if(state.PublishedReferenceHeatPumpSizing is not {} hp ||
+               hp.Months.Count!=12 || !hp.Months.Select(x=>x.Month).SequenceEqual(Enumerable.Range(1,12)) ||
+               hp.Months.Any(x=>!double.IsFinite(x.JointMinimumKw)||!double.IsFinite(x.HeatingDutyMinimumKw)||
+                   x.JointMinimumKw<0||x.HeatingDutyMinimumKw<0) ||
+               !Near(hp.MinimumRequiredKw,hp.Months.Max(x=>x.RequiredMinimumKw))||
+               !(hp.DesignCandidateKw>0&&hp.ExecutedNominalKw>hp.MinimumRequiredKw&&hp.ExecutedNominalKw<=400)||
+               !Near(hp.ExecutedNominalKw,Math.Max(hp.DesignCandidateKw,hp.MinimumRequiredKw*(1+1e-8)+1e-9))||
+               !Proof(kind,"HP_CAPACITY_CALCULATION")||!Proof(kind,"HP_AUXILIARY_AND_STORAGE")||
+               !Proof(kind,"REFERENCE_AIR_EQUATIONS")||!Proof(kind,"REFERENCE_COOLING_EQUIPMENT")||
+               !Proof(kind,"REFERENCE_SERVICES_CALCULATED")||
+               !e.SystemFlowMetrics.TryGetValue("SYS.COOLING.UNALLOCATED_IN_PERIOD",out var unmet)||
+               !Enumerable.Range(0,12).All(m=>Near(unmet[m],coverage.Months[m].InPeriodShortfall)))
+                return false;
+            if(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
+            {
+                if(e.ReferenceRequirementBoundary is not {IndependentPlant:{} plant,IndependentConventionalPlant:{},CalculatedServiceAllowanceKwh:double allowance}||
+                   plant.CombinedRatingKw is not double rating||!Near(rating,hp.ExecutedNominalKw)||
+                   !e.SystemFlowMetrics.TryGetValue("SYS.DHW.GENERATOR_FINAL",out var drive)||
+                   !e.SystemFlowMetrics.TryGetValue("SYS.DHW.AUXILIARY",out var auxiliary)||
+                   !Near(allowance,drive.AnnualSum+auxiliary.AnnualSum))return false;
+            }
+        }
+        var rk=H5050ScenarioKind.AllowableReferenceClimate;
+        if(!Proof(rk,"ANNUAL_EQ84_VERIFIED"))return false;
+        // Only scoped limits with matching underlying evidence can coexist
+        // with an engineering result. Unknown findings fail closed.
+        foreach(var f in findings.Where(x=>x.BlocksSourceClosure))
+        {
+            if(f.Scenario is not {} kind)return false;
+            var state=States.SingleOrDefault(x=>x.Scenario==kind);
+            if(state is null || kind is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)return false;
+            bool separate=f.Code switch
+            {
+                "HP_RATING_AUTHORITY"=>state.PublishedReferenceHeatPumpSizing is {UsesCapacityExtension:true},
+                "COOLING_IN_PERIOD_SHORTFALL"=>state.PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8},
+                "REFERENCE_REQUIREMENT_BOUNDARY"=>state.PublishedEnergy?.ReferenceRequirementBoundary is {NormativeLimitAvailable:false},
+                "ANNUAL_REQUIREMENT_AUTHORITY"=>kind==rk&&RkRequirement?.NormativeLimitAvailable==false,
+                _=>false
+            };
+            if(!separate)return false;
+        }
+        return true;
+    }
+
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
+        if(run.CommonMonthlyActualPair is {} commonPair)
+        {
+            if(commonPair.Count!=2||commonPair.Any(e=>e.IsComplete)||
+                !commonPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate})||
+                (run.H5050FinalEnergy is {} finalResult&&finalResult.ExecutionProfileId!=H5050CommonMonthlyPublication.ProfileId))
+                throw new InvalidOperationException("Invalid common monthly Actual candidate pair or competing final posting.");
+            var referencePair=run.CommonMonthlyReferencePair??Array.Empty<H5050ScenarioResult>();
+            if(referencePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))||
+                referencePair.Select(e=>e.Scenario).Distinct().Count()!=referencePair.Count)
+                throw new InvalidOperationException("Invalid common reference-ventilation candidate identity or premature admission.");
+            var mixed=run.CommonMonthlyMixedReferenceBenchmark;
+            var independentRef=new[]{mixed?.IndependentReference?.Reference.Energy,mixed?.IndependentReference?.Site.Energy}.OfType<H5050ScenarioResult>().ToArray();
+            if(independentRef.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))||
+                independentRef.Select(e=>e.Scenario).Distinct().Count()!=independentRef.Length)
+                throw new InvalidOperationException("Invalid independent real-envelope Ref candidate.");
+            var allowablePair=new[]{mixed?.ReferenceAllowable?.Energy,mixed?.SiteAllowable?.Energy}.OfType<H5050ScenarioResult>().ToArray();
+            if(allowablePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))||
+                allowablePair.Select(e=>e.Scenario).Distinct().Count()!=allowablePair.Length)
+                throw new InvalidOperationException("Invalid independent allowable comparison state identity or premature admission.");
+            var posted=run.H5050FinalEnergy;
+            var postedActual=posted is null?commonPair:run.CommonMonthlyPublishedActualPair??
+                throw new InvalidOperationException("Missing independently assessed Actual source owners.");
+            if(postedActual.Count!=2||!postedActual.Select(e=>e.Scenario).ToHashSet().SetEquals(commonPair.Select(e=>e.Scenario))||
+                postedActual.Any(e=>!ReferenceEquals(e.Ledger,commonPair.Single(x=>x.Scenario==e.Scenario).Ledger)))
+                throw new InvalidOperationException("Actual publication does not belong to exact physical source owners.");
+            var expected=postedActual.Concat(independentRef).Concat(allowablePair).ToArray();
+            if(posted is not null&&(posted.SourceSurfaceClosed||posted.H5050_2NumericallyAccepted||
+                posted.Requirements.Any(x=>x.NormativeLimitAvailable||x.IsCompliant)||expected.Length!=6||
+                posted.Scenarios.Count!=6||posted.Scenarios.Any(e=>!expected.Any(x=>ReferenceEquals(x,e))||
+                    e.IsComplete&&!postedActual.Any(x=>ReferenceEquals(x,e)))||
+                !posted.Scenarios.Select(e=>e.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>())))
+                throw new InvalidOperationException("Common monthly posting differs from independent owning energy ledgers or claims premature admission.");
+            var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
+                var actual=commonPair.SingleOrDefault(e=>e.Scenario==kind);
+                var reference=independentRef.SingleOrDefault(e=>e.Scenario==kind)??referencePair.SingleOrDefault(e=>e.Scenario==kind);
+                var allowable=allowablePair.SingleOrDefault(e=>e.Scenario==kind);
+                var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
+                var publishedEnergy=posted?.Scenarios.Single(e=>e.Scenario==kind);
+                return new State(kind,publishedEnergy is not null?(publishedEnergy.IsComplete?"SOURCE_CLOSED":"COMPARATIVE_ENERGY"):actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
+                    actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?(independentRef.Contains(reference)?"Independent gas RH and A/W TW / real LT and Ref LV":"Installed common equipment / reference-ventilation replay"):
+                        allowable is not null?"Independent mixed gas RH and A/W TW benchmark / allowable air comparator":null,
+                    publishedEnergy,null,publishedEnergy is null?actual:null,null,publishedEnergy is null?reference??allowable:null,Array.AsReadOnly(new[]{publishedEnergy?.CompletenessNote??(actual is not null?actual.CompletenessNote:
+                        reference is not null?reference.CompletenessNote:allowable is not null?allowable.CompletenessNote:
+                        thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
+                        "Independent reference building and equipment calculation incomplete.")}));
+            }).ToArray();
+            // Publish the exact per-state useful-demand coverage, including
+            // outside-period demand. Never substitute a different climate's
+            // coverage or infer cooling delivery from the carrier ledger.
+            var coverage=run.CommonMonthlyActualCoolingCoverage?.ToDictionary(kv=>kv.Key,kv=>kv.Value)
+                ??new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingCoverageReceipt>();
+            foreach(var airState in new[]{mixed?.ReferenceAllowable,mixed?.SiteAllowable,mixed?.IndependentReference?.Reference,mixed?.IndependentReference?.Site})
+                if(airState is not null)coverage.Add(airState.Energy.Scenario,airState.Cooling.Coverage);
+            commonStates=commonStates.Select(state=>coverage.TryGetValue(state.Scenario,out var allocation)&&
+                state.PublishedEnergy is not null?state with{PublishedCoolingCoverage=allocation}:state).ToArray();
+            // Keep the actual independent nominal sizing receipt beside the
+            // cooling coverage, including cases with both conditions. This
+            // restores the historical engineering classification without
+            // claiming source closure or changing a monthly carrier ledger.
+            var hpSizing=new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedReferenceEquipment.ReferenceHeatPumpSizingEvidence>();
+            foreach(var pair in new[]{
+                (Air:mixed?.ReferenceAllowable,Hp:mixed?.ReferenceHeatPump),
+                (Air:mixed?.SiteAllowable,Hp:mixed?.SiteHeatPump),
+                (Air:mixed?.IndependentReference?.Reference,Hp:mixed?.IndependentReference?.ReferenceHp),
+                (Air:mixed?.IndependentReference?.Site,Hp:mixed?.IndependentReference?.SiteHp)})
+                if(pair.Air is not null&&pair.Hp?.Energy.SizingEvidence is {} sizing)
+                    hpSizing.Add(pair.Air.Energy.Scenario,sizing);
+            commonStates=commonStates.Select(state=>state.PublishedEnergy is not null&&hpSizing.TryGetValue(state.Scenario,out var proof)?
+                state with{PublishedReferenceHeatPumpSizing=proof}:state).ToArray();
+            var findings=run.CommonMonthlyClosureFindings;
+            if(findings is not null)
+                commonStates=commonStates.Select(state=>state with{Holds=Array.AsReadOnly(state.Holds.Concat(findings
+                    .Where(f=>f.BlocksSourceClosure&&(f.Scenario is null||f.Scenario==state.Scenario))
+                    .Select(f=>f.Code+" ["+f.Authority+"]: "+f.Detail)).Distinct(StringComparer.Ordinal).ToArray())}).ToArray();
+            var result=new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates))
+                {CommonClosureFindings=findings};
+            if(posted is not null&&mixed?.AnnualReferenceRequirement is {} annual)
+            {
+                var measure=run.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation?OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding;
+                result=result with{RkRequirement=new(measure,OibCompliancePath.Path1DesignReferenceDemand,
+                    mixed.ConventionalHeating.Iteration.TargetAnnualHeatingDemand,null,null,false,annual.Source)
+                    {EngineeringAllowableEeb=annual.AnnualAllowableEeb}};
+            }
+            return result;
+        }
         if(run.IndependentMonthlyPlantSettlement is {} groups)return H5056IndependentMonthlyPlantGroups.Report(new[]{groups});
         if(run.OrdinaryDistrictStates is {Count:4} district && run.H5050FinalEnergy is {} final)
         {

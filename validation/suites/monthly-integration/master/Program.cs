@@ -1,0 +1,218 @@
+using Grasshopper.Kernel;
+using IVANCALC.Analysis.Contracts;
+using IVANCALC.BuildingCreator.Core;
+using IVANCALC.Eaw.BuildingIntegration;
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Grasshopper.Components;
+using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.Eaw.Grasshopper.Enums;
+using IVANCALC.Eaw.Grasshopper.Runtime;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.B8110_6_1.PublicResources;
+using IVANCALC.Eaw.Normative.At2025.H5059_1;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using IVANCALC.Epb.Core.Building;
+using IVANCALC.Epb.Core.Climate;
+using IVANCALC.Epb.Core.Provenance;
+using IVANCALC.Epb.Iso52016;
+using System.Text.Json;
+using System.Reflection;
+using IVANCALC.Eaw.Orchestration;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
+using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
+if(args.Length<2||args.Length>3||(args.Length==3&&args[2]!="--require-m01"))throw new ArgumentException("Expected repository root, output directory and optional --require-m01.");
+Directory.CreateDirectory(args[1]);
+foreach (var stamp in new[] {
+    new DateTimeOffset(2024,3,1,0,0,0,TimeSpan.FromHours(1)),
+    new DateTimeOffset(2025,1,1,0,0,0,TimeSpan.FromHours(1)) })
+{
+    foreach (var meaning in new EpbWeatherTimestampMeaning?[] {
+        EpbWeatherTimestampMeaning.IntervalEnd, EpbWeatherTimestampMeaning.HourNumberEnd,
+        EpbWeatherTimestampMeaning.IntervalStart, EpbWeatherTimestampMeaning.IntervalMidpoint, null })
+    {
+        bool endLabel = meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd;
+        int expectedMonth = endLabel ? stamp.AddDays(-1).Month : stamp.Month;
+        if (EpbWeatherCalendar.AggregationMonth(stamp,meaning)!=expectedMonth ||
+            EpbWeatherCalendar.AggregationMonth(stamp.AddHours(1),meaning)!=stamp.Month)
+            throw new InvalidOperationException($"Weather month boundary mismatch at {stamp:O} for {meaning}");
+    }
+}
+Console.WriteLine("PASS common weather month grouping across year-end and leap day");
+// Table 3 and Tables 22–24 are independent characteristics of the same emitter.
+// Monthly test boundary: 20 days x 10 h/day x 100 m², thermostatic valves and individual billing.
+foreach (var (terminal, curve, expectedKwh) in new[] {
+    (H5056EmitterType.FanCoil, 1.4, 27.5),
+    (H5056EmitterType.RadiatorOrIndividualHeater, 1.3, 30.0),
+    (H5056EmitterType.SurfaceHeating, 1.1, 35.0) })
+{
+    var specificLoss = H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(
+        H5056RoomControlType.ThermostaticValves, terminal, H5056HeatingCostAccountingType.Individual);
+    var monthlyLoss = H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(specificLoss,20,10,100);
+    if (Math.Abs(monthlyLoss-expectedKwh)>1e-10 || !double.IsFinite(monthlyLoss) ||
+        H5056HeatingDistributionCatalog.EmitterExponent(terminal)!=curve ||
+        H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(specificLoss,0,10,100)!=0)
+        throw new InvalidOperationException($"Emitter characteristic mismatch for {terminal}");
+}
+try
+{
+    H5056HeatingDistributionCatalog.EmitterExponent(H5056EmitterType.NotApplicable);
+    throw new Exception("Missing physical emitter was assigned a heating curve");
+}
+catch (InvalidOperationException) { }
+Console.WriteLine("PASS emitter curves and monthly emission losses, including zero days and absent emitter");
+var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
+int checks=0;
+void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
+void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
+bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+var n=2;var profile="WG_1_2";
+var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
+new ClimateComponent().TestSolve(climateDa);var climate=climateDa.Data[0]!;
+    var ids=Enumerable.Range(1,n).Select(i=>$"Z{i}").ToArray();
+    string Bid(string id)=>profile=="SEPARATE_BUILDINGS"?"B-"+id:"B";
+    string Sid(string id)=>profile=="SEPARATE_BUILDINGS"?"S-"+id:"S";
+    var building=new BuildingModelSnapshot{ModelId=$"CLEAN-{profile}-{n}",GroundElevationM=0,IsValid=true,
+      Buildings=ids.GroupBy(Bid).Select(g=>new BuildingRecord{BuildingId=g.Key,GeometryRevision="G-"+g.Key,VolumeM3=g.Count()*300,ZoneIds=g.ToArray()}).ToArray(),
+      Storeys=ids.GroupBy(Sid).Select(g=>new StoreyRecord{StoreyId=g.Key,BuildingId=Bid(g.First()),LevelIndex=0,BottomElevationM=0,TopElevationM=3,ZoneIds=g.ToArray()}).ToArray(),
+      Zones=ids.Select((id,i)=>new ZoneRecord{ZoneId=id,BuildingId=Bid(id),StoreyId=Sid(id),GeometryRevision="ZG-"+id,LevelIndex=0,ComponentIndex=i,ExternalKey=id,VolumeM3=300,FloorAreaM2=100}).ToArray(),
+      Boundaries=ids.Select(id=>new BoundaryRecord{BoundaryId="EXT-"+id,BuildingId=Bid(id),StoreyId=Sid(id),ZoneId=id,GeometryRevision="EXT-G-"+id,Role=BoundaryRole.Wall,Condition=BoundaryConditionKind.Outdoors,ThermalTreatment=ThermalBoundaryTreatment.External,GrossAreaM2=60,NetOpaqueAreaM2=60,TiltDegrees=90,AzimuthDegrees=180,MinimumElevationM=0,MaximumElevationM=3}).ToArray(),
+      SurfaceElements=Array.Empty<SurfaceElementRecord>(),Openings=Array.Empty<OpeningRecord>(),Validation=Array.Empty<ValidationMessage>()};
+    var construction=BuildConstruction(building,source);
+    var manager=new ZoneManagerComponent();
+    EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
+    var plan=Solve();
+    if(profile!="UNTOUCHED"&&profile!="SEPARATE_BUILDINGS"){
+      void Edit(string name,params object[] args)=>typeof(ZoneManagerComponent).GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,args);
+      Edit("ActivateSet","Default");Edit("SetProfile","WG_1_2");Edit("SetMode","Systems");Edit("ActivateSet","Default");Edit("SetSystemService","Cooling","NOT_INSTALLED");if(profile!="WG_1_2")Edit("SetSystemService","Heating",profile);plan=Solve();
+    }
+
+Check(!plan.IsPlaceholder,"ordinary Zone Manager control");
+var modelDa=new GH_TestDataAccess().WithInput(0,climate).WithInput(1,building).WithInput(2,construction).WithInput(3,plan);
+new EpbModelComponent().TestSolve(modelDa);
+var model=modelDa.Data.GetValueOrDefault(0) as EawModelGoo??throw new InvalidOperationException("ordinary EPB Model control missing");
+var disabled=new GH_TestDataAccess().WithInput(0,model).WithInput(1,false).WithInput(2,"MONTHLY");
+new EawCalculateCompleteComponent().TestSolve(disabled);
+var stopped=(disabled.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+Check(stopped is {Status:"NotRun",IsComplete:false,SixStateProduction:null},"Run=false publishes no state");
+var calc=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");
+new EawCalculateCompleteComponent().TestSolve(calc);
+var data=(calc.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data??throw new InvalidOperationException("ordinary Calculate result missing");
+var receipt=data.SixStateProduction??throw new InvalidOperationException("six-state result missing");
+Check(receipt.AllSixPublished,"ordinary control publishes six independent state keys");
+Check(receipt.States.Select(x=>x.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>()),"exact scenario roster");
+var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("six-state report missing");
+double maxResidual=0;
+foreach(var s in receipt.States)
+{
+    var e=s.PublishedEnergy!;
+    Check(e.Scenario==s.Scenario&&s.MonthlyResultAdmitted,"correct state energy "+s.Scenario);
+    Check(e.HeatingEnergyDemand.ToArray().Length==12&&e.FinalEnergyDemand.ToArray().All(v=>double.IsFinite(v)&&v>=0),"finite monthly output "+s.Scenario);
+    Check(e.HeatingEnergyDemand.AnnualSum>0,"positive annual heating "+s.Scenario);
+    Check(!e.Ledger.Flows.Any(f=>f.IsExport),"no export in control "+s.Scenario);
+    for(int m=0;m<12;m++)
+    {
+        var sum=e.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]);
+        maxResidual=Math.Max(maxResidual,Math.Abs(e.FinalEnergyDemand[m]-sum));
+        Check(Near(e.FinalEnergyDemand[m],sum),"monthly EEB carrier balance "+s.Scenario+"/"+(m+1));
+    }
+    var row=report.States.Single(x=>x.State==H5050ProductionReporting.Label(s.Scenario));
+    Check(row.Eeb is double ee&&Near(ee,e.FinalEnergyKilowattHoursPerSquareMetreYear),"Results/Export EEB identity "+s.Scenario);
+}
+var rows=receipt.States.ToArray();
+var duplicate=receipt with{States=rows.Take(5).Append(rows[0]).ToArray()};
+Check(!duplicate.AllSixPublished&&!duplicate.AllSixSourceClosed,"duplicate state cannot be six-state complete");
+Check(!(receipt with{States=rows.Take(5).ToArray()}).AllSixPublished,"missing state rejected");
+var wrong=rows[0] with{PublishedEnergy=rows[1].PublishedEnergy};
+Check(!wrong.MonthlyResultAdmitted&&!wrong.SourceClosed,"wrong scenario ledger cannot be admitted");
+Check(!(receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}).AllSixPublished,"mismatched energy state rejected");
+var noEnergy=rows[0] with{PublishedEnergy=null};
+Check(!noEnergy.MonthlyResultAdmitted&&!noEnergy.SourceClosed,"missing energy is not zero or published");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}},rows[0].Scenario),"Results/Export rejects wrong state ledger");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=rows.Skip(1).ToArray()}},rows[0].Scenario),"Results/Export cannot fall back to a missing receipt state");
+Hold(()=>MasterM01Acceptance.Run(model,Path.Combine(args[1],"wrong-model-negative")),"ordinary two-zone control is not admitted as M01");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=duplicate},rows[1].Scenario),"Results/Export rejects duplicate unrelated state");
+Hold(()=>H5050ProductionReporting.Select(data with{SixStateProduction=receipt with{States=rows.Take(5).ToArray()}},rows[0].Scenario),"Results/Export rejects incomplete roster even for a present state");
+var badCandidate=rows[0] with{PhysicalCandidate=rows[1].PublishedEnergy};
+Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt with{States=new[]{badCandidate}.Concat(rows.Skip(1)).ToArray()}}),"Results/Export rejects mismatched separate candidate");
+var extra=rows[0] with{Scenario=(H5050ScenarioKind)999};
+Hold(()=>H5050ProductionReporting.Build(data with{SixStateProduction=receipt with{States=rows.Append(extra).ToArray()}}),"Results/Export rejects extraneous scenario");
+
+// R2 acceptance-policy unit controls only; no fixture values are used in a real calculation.
+var r2Services=new[]{H5050EnergyUse.DomesticHotWater,H5050EnergyUse.Humidification,H5050EnergyUse.Lighting,H5050EnergyUse.OperationalElectricity}
+    .Select(u=>new H5050MonthlyEnergyFlow(u,H5050EnergyCarrier.Electricity,
+        new MonthlyValues<EnergyKWh>(Enumerable.Repeat(1.0,12)),"test-only-R2:"+u)).ToArray();
+MasterM01Acceptance.VerifyR2ActualServices(r2Services);
+Check(true,"R2 exact positive independent electric services accepted by ledger policy");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.DomesticHotWater).ToArray()),"R2 missing DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.Humidification).ToArray()),"R2 missing steam rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Select(f=>f.Use==H5050EnergyUse.DomesticHotWater?f with{Carrier=H5050EnergyCarrier.GaseousFossil}:f).ToArray()),"R2 gas DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Append(r2Services[0] with{Use=H5050EnergyUse.SharedHeatingDhwPlant}).ToArray()),"R2 competing combined gas DHW rejected");
+Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H5050EnergyUse.OperationalElectricity).ToArray()),"R2 missing OFFICE electricity rejected");
+
+var comparative=rows[0] with{PublishedEnergy=rows[0].PublishedEnergy! with{IsComplete=false}};
+Check(comparative.MonthlyResultAdmitted&&!comparative.SourceClosed,"comparative energy never source closed");
+// Routing identity controls, synthetic inlet vectors, never production energy.
+var rk=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-a");
+var other=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-b");
+var sk=R.Scope.ForCalculatedState(H5050ScenarioKind.RealSiteClimate,ClimateBasis.Site,"model-a","climate-c");
+var zul=R.Scope.ForCalculatedState(H5050ScenarioKind.AllowableReferenceClimate,ClimateBasis.Reference,"zul-model","climate-a");
+var link=new R.Connection("request","zone","generator",R.Service.SpaceHeating);
+var request=new R.Request(rk,link,new MonthlyValues<EnergyKWh>(Enumerable.Range(1,12).Select(i=>(double)i)),"test-only",true);
+R.Plan Bind(R.Scope scope)=>R.Bind(scope,new[]{"generator"},new[]{link},new[]{request});
+Check(rk.HasCalculatedClimate&&Bind(rk).Groups.Single().ByService[R.Service.SpaceHeating].AnnualSum==78,"same-state request routes exact synthetic inlet");
+Hold(()=>Bind(other),"same scenario but different climate fingerprint rejected");
+Hold(()=>Bind(sk),"RK cannot be reused for SK");
+Hold(()=>Bind(zul),"Actual cannot be reused for Zul");
+Hold(()=>R.Scope.ForCalculatedState(H5050ScenarioKind.RealSiteClimate,ClimateBasis.Reference,"model","climate"),"scenario/climate disagreement rejected");
+Hold(()=>R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model",""),"missing climate fingerprint rejected");
+Check(!new R.Scope(H5050ScenarioKind.RealReferenceClimate,"typed-fixture").HasCalculatedClimate,"legacy fixture scope not live calculated climate");
+File.WriteAllText(Path.Combine(args[1],"control-six-state.json"),JsonSerializer.Serialize(new{Status="ORDINARY_CONTROL_NOT_M01",Checks=checks,MaxEebCarrierResidualKwh=maxResidual,receipt.AllSixPublished,receipt.AllSixSourceClosed,States=receipt.States.Select(s=>new{s.Scenario,s.Status,s.SourceClosed,Energy=s.PublishedEnergy})},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"control-states.csv"),H5050ProductionReporting.StateCsv(report));
+Console.WriteLine($"MASTER CONTROL PASS {checks}/{checks}");
+var m01Directory=Path.Combine(args[1],"m01");
+Directory.CreateDirectory(m01Directory);
+void M01Status(string status,string? reason=null)=>File.WriteAllText(Path.Combine(m01Directory,"execution-status.json"),
+    JsonSerializer.Serialize(new{Status=status,Reason=reason,NativeRhino="NOT_RUN"},new JsonSerializerOptions{WriteIndented=true}));
+#if M01_FACTORY_AVAILABLE
+M01Status("STARTED_ORDINARY_M01");
+try
+{
+    var m01=M01Factory.Create(args[0],m01Directory);
+    MasterM01Acceptance.Run(m01,m01Directory,System.Environment.GetEnvironmentVariable("EPB_REQUIRE_STATUTORY")=="1");
+    M01Status("PASS_MANAGED_ORDINARY_M01_ENGINEERING");
+}
+catch(Exception ex)
+{
+    M01Status("FAIL_M01",ex.ToString());
+    throw;
+}
+#else
+M01Status("NOT_RUN_MODEL_FACTORY_MISSING","Model-owned ordinary M01Factory.cs has not been integrated.");
+Console.WriteLine("M01 NOT RUN: model-owned factory missing.");
+if(args.Length==3)throw new InvalidOperationException("M01 ACCEPTANCE HOLD: model-owned factory missing.");
+#endif
+static EawConstructionAssignment BuildConstruction(BuildingModelSnapshot model, EpbSourceReference source)
+{
+    var layer = new EpbMaterialLayer("L", "massive", 0.20, new EpbMaterialThermalProperty(0.20, null, source), source)
+    { DynamicProperty = new EpbMaterialDynamicProperty(1800, 900, source) };
+    var c = new EpbOpaqueConstruction("C", "fixture wall", new IEpbConstructionLayer[] { layer }, source);
+    var perf = Performance(0.5, source);
+    var external = new EawAssignedOpaqueConstruction(
+        EawConstructionRole.ExternalWall, "EXT", c, perf, Iso52016MassDistributionClass.D,
+        EawLayerAuthoringDirection.ExteriorToInterior, EawSurfaceColourClass.Intermediate, 0.6, "Outdoors", source,
+        ResolvedArealHeatCapacityJoulesPerSquareMetreKelvin: 0.20 * 1800 * 900,
+        HeatCapacitySource: "STAGE_H_FIXTURE");
+    return ConstructionAssignmentMaterializer.Create(model, new[] { external });
+}
+
+static EpbConstructionThermalPerformance Performance(double u, EpbSourceReference source)
+{
+    var d = new EpbDirectionalThermalPerformance(EpbHeatFlowDirection.Horizontal, 0.13, 0.04, 1.0 / u - 0.17, 1.0 / u, u, 0, u);
+    return new EpbConstructionThermalPerformance("EN_ISO_6946", d with { HeatFlowDirection = EpbHeatFlowDirection.Upward }, d, d with { HeatFlowDirection = EpbHeatFlowDirection.Downward }, EpbThermalTransmittanceSourceKind.CalculatedByStandard, source, Array.Empty<string>());
+}
+
+

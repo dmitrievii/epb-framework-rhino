@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
@@ -13,14 +14,45 @@ namespace IVANCALC.Eaw.Orchestration;
 internal static class H505xMonthlyGeneratorRequests
 {
     internal enum Service { SpaceHeating, AirHeating, DomesticHotWater, StaticCooling, AirCooling }
-    internal sealed record Scope(H5050ScenarioKind Scenario, string ModelFingerprint);
+    internal sealed record Scope(H5050ScenarioKind Scenario, string ModelFingerprint)
+    {
+        // Legacy/operator-level scopes remain valid for nonposting fixtures. The
+        // live integration path must bind the actual state-specific climate
+        // fingerprint, not the label RK/SK or an arbitrary fixture token.
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        internal string? ClimateSourceFingerprint { get; private init; }
+
+        internal static Scope ForCalculatedState(H5050ScenarioKind scenario, ClimateBasis climate,
+            string modelFingerprint, string climateSourceFingerprint)
+        {
+            Need(Enum.IsDefined(scenario)&&Enum.IsDefined(climate)&&Text(modelFingerprint)&&Text(climateSourceFingerprint),
+                "calculated state requires model and climate fingerprints");
+            var expected=scenario is H5050ScenarioKind.RealReferenceClimate or
+                H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.AllowableReferenceClimate
+                ? ClimateBasis.Reference : ClimateBasis.Site;
+            Need(climate==expected,"scenario and calculated climate disagree");
+            return new Scope(scenario,modelFingerprint){ClimateSourceFingerprint=climateSourceFingerprint};
+        }
+
+        internal bool HasCalculatedClimate=>Text(ClimateSourceFingerprint);
+    }
     internal sealed record Connection(string RequestId, string OwnerId, string GeneratorId, Service Use);
     internal sealed record Request(Scope State, Connection Link, MonthlyValues<EnergyKWh> GeneratorInlet,
         string SourceReceiptId, bool SourceInputsClosed);
+    /// <summary>One nonnegative Eq74 inlet per zone with exact room and air
+    /// graph paths to the same physical generator. Eq188 is diagnostic only.</summary>
+    internal sealed record CombinedHeatingRequest(Scope State,ZoneId ZoneId,Connection Room,Connection Air,
+        MonthlyValues<EnergyKWh> RequiredHeat,MonthlyValues<EnergyKWh> IndirectAirReference,
+        string RoomSourceReceiptId,string AirSourceReceiptId)
+    {
+        public MonthlyValues<EnergyKWh> SignedRoomBalance=>new(Enumerable.Range(0,12).Select(m=>RequiredHeat[m]-IndirectAirReference[m]));
+    }
     internal sealed record Group(string GeneratorId, IReadOnlyList<Request> Requests,
         IReadOnlyDictionary<Service, MonthlyValues<EnergyKWh>> ByService)
     {
-        public bool SourceInputsClosed => Requests.All(r => r.SourceInputsClosed);
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<CombinedHeatingRequest>? CombinedHeatingRequests {get;init;}
+        public bool SourceInputsClosed => CombinedHeatingRequests is null&&Requests.All(r => r.SourceInputsClosed);
     }
     internal sealed record Plan(Scope State, IReadOnlyList<Group> Groups)
     {
@@ -70,6 +102,40 @@ internal static class H505xMonthlyGeneratorRequests
     }
     internal static Plan BindGraph(Scope state,EawTechnicalSystemModel graph,IReadOnlyCollection<EawTechnicalService> services,IEnumerable<Request> requests)
         =>Bind(state,graph.GeneratorUnits.Select(g=>g.Id),ResolveGraphConnections(graph,services).Select(c=>c.Link),requests);
+
+    // Do not create two numerical service requests from one combined Eq74
+    // quantity. Bind both physical paths but settle their one common inlet.
+    internal static Plan BindCombinedHeatingGraph(Scope state,EawTechnicalSystemModel graph,
+        IEnumerable<CombinedHeatingRequest> requests)
+    {
+        Need(state.HasCalculatedClimate,"combined heating requires calculated climate identity");
+        var expected=ResolveGraphConnections(graph,new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.AirHeating});
+        var rows=requests.ToArray();
+        Need(rows.Length>0&&expected.Count==2*rows.Length&&rows.Select(x=>x.ZoneId).Distinct().Count()==rows.Length,
+            "complete unique paired heating zone roster required");
+        var used=new HashSet<string>(StringComparer.Ordinal);
+        var sourceIds=new HashSet<string>(StringComparer.Ordinal);
+        bool Energy(MonthlyValues<EnergyKWh> v)=>v is not null&&v.ToArray().All(x=>double.IsFinite(x)&&x>=0);
+        foreach(var row in rows)
+        {
+            Need(row.State==state&&row.Room.Use==Service.SpaceHeating&&row.Air.Use==Service.AirHeating&&
+                row.Room.GeneratorId==row.Air.GeneratorId&&
+                expected.Count(x=>x.Link==row.Room&&x.Path.ZoneId==row.ZoneId)==1&&
+                expected.Count(x=>x.Link==row.Air&&x.Path.ZoneId==row.ZoneId)==1&&
+                used.Add(row.Room.RequestId)&&used.Add(row.Air.RequestId)&&
+                Text(row.RoomSourceReceiptId)&&Text(row.AirSourceReceiptId)&&
+                sourceIds.Add(row.RoomSourceReceiptId)&&sourceIds.Add(row.AirSourceReceiptId)&&
+                Energy(row.RequiredHeat)&&Energy(row.IndirectAirReference),
+                "combined heat requires exact same-generator room/air paths and distinct calculated source receipts");
+        }
+        Need(used.SetEquals(expected.Select(x=>x.Link.RequestId)),"missing combined heating path");
+        var groups=rows.GroupBy(x=>x.Room.GeneratorId,StringComparer.Ordinal).OrderBy(x=>x.Key,StringComparer.Ordinal)
+            .Select(x=>new Group(x.Key,Array.Empty<Request>(),
+                new System.Collections.ObjectModel.ReadOnlyDictionary<Service,MonthlyValues<EnergyKWh>>(
+                    new Dictionary<Service,MonthlyValues<EnergyKWh>>()))
+                {CombinedHeatingRequests=Array.AsReadOnly(x.OrderBy(y=>y.ZoneId.Value,StringComparer.Ordinal).ToArray())}).ToArray();
+        return new Plan(state,Array.AsReadOnly(groups));
+    }
 
     internal static Plan Bind(Scope state, IEnumerable<string> physicalGeneratorIds,
         IEnumerable<Connection> expectedConnections, IEnumerable<Request> requests)

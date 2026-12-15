@@ -8,6 +8,20 @@ using IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
+/// <summary>Frozen transport of the existing ordinary common heating network.
+/// No monthly demand, operating hours, pump energy or source-closure flags.
+/// The generator classification and zone definitions are independently bound
+/// to the same installed source by the host.</summary>
+public sealed record H5056CommonMonthlyHeatingSource(string ModelFingerprint,string GeneratorId,
+    string PlantId,string PumpId,double PumpRatedKw,double MainMetres,double RiserMetres,
+    IReadOnlyList<H5056CommonMonthlyHeatingSource.Destination> Destinations,
+    string OperationAuthority,bool YearRoundAvailable,string SourceId)
+{
+    public sealed record Destination(ZoneId ZoneId,string CircuitId,double LocalMetres,
+        double MainFraction,double RiserFraction,double PumpFraction);
+}
+
+
 /// <summary>Rhino-independent request boundary for the complete internal EAW calculation graph.</summary>
 public sealed record EawCalculationRequest
 {
@@ -19,6 +33,9 @@ public sealed record EawCalculationRequest
     /// <summary>Internal explicit local-network evidence. No inference from physical hourly pump usage.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056CanonicalNwgNetwork.ExecutionEvidence? GroupedNwgNetworkEvidence {get;init;}
+    /// <summary>Frozen actual grouped CAV heating source; no independent energy input.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056CommonMonthlyHeatingSource? CommonMonthlyHeatingSource {get;init;}
 
 
     /// <summary>Source-authored common pipe destinations, exchanger rating and district carrier.
@@ -60,7 +77,7 @@ public sealed record EawCalculationRequest
     public H5050InstalledChpSelection? InstalledChpSelection { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050T59ApSelection? InstalledT59ApSelection {get;init;}
-    internal bool ComparisonReferenceVentilation { get; init; }
+    public bool ComparisonReferenceVentilation { get; internal init; }
     // Internal Eq.9 transform for independently evaluated natural-ventilation NWG air-service Ref.
     internal bool ApNaturalReferenceVentilation { get; init; }
     // Internal opt-in, set only by the installed catalog actual-services owner.

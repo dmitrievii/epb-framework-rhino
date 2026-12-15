@@ -354,6 +354,7 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
     public static IReadOnlyList<string> AvailableCalculationModels(EawModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
+        if(AhuSourceRegistry.NativeMonthlyComponentScope(model))return new[]{"MONTHLY"};
         if(model.PhysicalResearchOnly||model.PhysicalEquipmentSnapshot is not null||model.Systems?.StaticEnvironmentalEquipment is not null||model.Systems?.StaticHydronicEquipment is not null||(model.Systems?.PhysicalProfileSources is not null&&!AhuProfileSources.IsOrdinaryAirOnly(model.Systems)))return new[]{PhysicalHourlyCalculationCoordinator.Route};
         var climate=model.ClimateContext;
         var resolved=model.ResolvedEpbModel;
@@ -402,8 +403,14 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
             return;
         }
 
+        var nativeCommonMonthly=AhuSourceRegistry.NativeMonthlyComponentScope(model);
         var comparisonJson=string.Empty;
         var legacyComparison=da.GetData(9,ref comparisonJson) || Params.Input[9].Sources.Count>0;
+        if(nativeCommonMonthly&&legacyComparison)
+        {
+            AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,
+                "Common native MONTHLY source cannot be replaced by an explicit comparison calculation."));return;
+        }
         if((model.InstalledCatalogInputs is not null || model.SharedMonthlyPlan is not null || model.IndependentMonthlyPlantGroups is not null || model.InstalledT59ApSelection is not null) && (legacyComparison || model.HebStudy is not null))
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF9C: competing installed catalog inputs and HEB Study/Settings."));return;
@@ -426,7 +433,12 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF9L requires native MONTHLY; no alternate route or fallback."));return;
         }
-        if((model.Systems?.PassiveAhuCoupling==true || AhuSourceRegistry.Present(model.Systems?.PhysicalProfileSources)) && (requested!="ISO52016" || available.Count!=1 || available[0]!="ISO52016" || Unwrap(EawDataAccess.Object(da,8)) is not null))
+        if(nativeCommonMonthly && (requested!="MONTHLY"||available.Count!=1||available[0]!="MONTHLY"||Unwrap(EawDataAccess.Object(da,8)) is not null))
+        {
+            AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,
+                "Common native MONTHLY source requires explicit MONTHLY; no hourly, research or fallback route."));return;
+        }
+        if(!nativeCommonMonthly&&(model.Systems?.PassiveAhuCoupling==true || AhuSourceRegistry.Present(model.Systems?.PhysicalProfileSources)) && (requested!="ISO52016" || available.Count!=1 || available[0]!="ISO52016" || Unwrap(EawDataAccess.Object(da,8)) is not null))
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,AhuMonthlySources.Explain(model.Systems!)));return;
         }
@@ -452,7 +464,7 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"No calculation model is available. Connect a resolved AT_NORMATIVE or HOURLY_EPW climate. Hourly ISO52016/ISO13790 additionally require an hourly operating profile for every zone."));
             return;
         }
-        if((model.RequiresHourlyTerminals || CoupledPlantHourCoordinator.RequiresSameHourPlant(model)) && requested!="ISO52016")
+        if(!nativeCommonMonthly&&(model.RequiresHourlyTerminals || CoupledPlantHourCoordinator.RequiresSameHourPlant(model)) && requested!="ISO52016")
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF14C5/C6: local terminal overrides or explicit same-hour plant require ISO52016 hourly. No alternate calculation route or fallback."));return;
         }
@@ -539,8 +551,8 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"HF7-HF2B-HF1-HOLD: physical fan coil declared; coupled thermal, moisture and shared chiller execution is not admitted"));
             return;
         }
-        // Active shared AHU ownership was admitted before fallback. That gate requires
-        // requested == ISO52016 and the sole available route ISO52016; the fallback cannot change it.
+        // Active AHU ownership was admitted before fallback. The selected
+        // native MONTHLY or hourly ISO52016 source route cannot be replaced.
         if(requested!="ISO52016" && (adaptiveControls.Length>0 || avfControls.Length>0))
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedAdaptiveExecution(model,$"Adaptive/AVF controls belong to ISO52016 hourly calculation and are not silently applied to {requested}."));

@@ -38,6 +38,10 @@ namespace IVANCALC.Eaw.Orchestration;
 /// </summary>
 internal sealed class H5050ScenarioMaterializer
 {
+    // The common plant owns its actual energy through the native monthly transaction.
+    // Reuse only the existing reference-building and maximum-transmission operators;
+    // never re-enter CalculateState's exclusive-zone technical-system calculation.
+
     public H5050Result Materialize(
         EawCalculationRequest request,
         EawProject effectiveProject,

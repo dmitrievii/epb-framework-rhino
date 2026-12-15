@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """One-command managed qualification. Native Rhino remains a separate gate."""
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
+from campaign_control import AttemptRunner
 ROOT=pathlib.Path(__file__).resolve().parents[2]; V=ROOT/'validation'; C=V/'compact'; BASE=V/'baselines/monthly'; S=V/'suites'; D=os.environ.get('DOTNET','dotnet')
-P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, AHU, source requests and 15 ordinary MONTHLY projects'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); args=P.parse_args()
+P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; excludes full HOURLY'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
 if args.restore_legacy or args.verify_legacy:
  cmd=[sys.executable,C/'restore_legacy.py']+(['--restore',args.restore_legacy] if args.restore_legacy else []);sys.exit(subprocess.run([str(x) for x in cmd]).returncode)
 if args.list:
  cat=json.loads((C/'suite-catalog.json').read_text(encoding='utf-8'));cat['frozenInputs']=len(cat['frozenInputs']);print(json.dumps(cat,indent=2));sys.exit(0)
+if args.managed_build_marker:args.managed_build_marker.unlink(missing_ok=True)
 OUT=ROOT/'runs'/'validation'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ'); OUT.mkdir(parents=True,exist_ok=False)
 summary={'validationFormat':'EPB-SUITES-1','status':'RUNNING','scope':'quick' if args.quick else 'full','nativeRhino':'NOT_RUN','newStatutoryMultiAhuAdmission':False,'stages':{}}
 def save(): (OUT/'SUMMARY.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
@@ -16,7 +18,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','44-case-failure-matrix.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)
@@ -48,53 +50,97 @@ try:
   p=ROOT/row['path'];require(p.is_file() and digest(p.read_bytes())==row['sha256'],'Frozen input mismatch: '+row['path'])
  stage('frozen_inputs',files=len(catalog['frozenInputs']))
  t=run('managed-build',[sys.executable,ROOT/'build/managed.py']); require((R/'IVANCALC.Eaw.Grasshopper.dll').is_file(),'Managed build output missing'); meta=json.loads(t.strip().splitlines()[-1]); require(meta['status']=='PASS' and meta['productVersion']==manifest['productVersion'] and meta['assemblies']>=1 and meta['negative_checks']==3,'Release metadata gate failed'); stage('managed_build',productVersion=meta['productVersion'],assemblies=meta['assemblies'],negativeVersionChecks=meta['negative_checks'])
- route=build(S/'route/RouteChecks.csproj','ordinary-route','RouteChecks.dll'); rr=json.loads(run('ordinary-route',[D,route]));require(rr['status']=='PASS' and rr['checks']==54 and rr['routeCases']==10 and rr['disabledRoutes']==5 and rr['epwFailure'],'Ordinary route test changed');stage('ordinary_route',checks=rr['checks'],routeCases=rr['routeCases'],disabledRoutes=rr['disabledRoutes'],epwFailure=rr['epwFailure'])
- wire=build(ROOT/'tools/clean_b/WireCompatibility/WireCompatibility.csproj','wire-compatibility','WireCompatibility.dll'); w=json.loads(run('wire-compatibility',[D,wire,wire.parent]));require(w['status']=='PASS' and w['properties']==167 and w['checks']==396,'Wire compatibility check changed');stage('wire_compatibility',checks=w['checks'],properties=w['properties'])
- registry=build(ROOT/'tools/clean_d/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj','diagnostic-registry','DiagnosticRegistryChecks.dll'); dr=json.loads(run('diagnostic-registry',[D,registry,ROOT/'audit/clean_d/diagnostic-map.json',ROOT/'audit/clean_d/migration.json']));require(dr['status']=='PASS' and dr['codes']==309 and dr['checks']==2227 and dr['uiChecks']==57,'Diagnostic registry check changed');stage('diagnostic_registry',codes=dr['codes'],checks=dr['checks'],uiKeys=dr['uiChecks'])
- checks=build(S/'ahu/Checks.csproj','ahu-checks','Checks.dll')
+ if args.managed_build_marker:args.managed_build_marker.write_text('PASS_MANAGED_BUILD\n',encoding='utf-8')
+ campaign=AttemptRunner(summary,save)
  fixture=V/'stage_j_two_zone_frozen_network.json'
- t=run('ahu-checks',[D,checks,fixture]);require('SUMMARY 58/58 PASS' in t,'AHU checks count changed');stage('ahu_checks',passed=58)
- syntax=build(S/'native-syntax/Syntax.csproj','native-syntax','Syntax.dll',False)
- files=['Components/Systems/Ahu/AhuWorkspaceDialog','Components/Systems/PhysicalInventoryDialog','Components/Systems/Ahu/ProfileSourcesDialog','Components/Systems/ZoneManagerAndAssignmentComponents','Runtime/Ventilation/Ahu/AhuWorkspace']
- t=run('native-syntax',[D,syntax,*[ROOT/'src/IVANCALC.Eaw.Grasshopper'/(x+'.cs') for x in files]]);require(t.count('PASS native-branch syntax')==5,'Native syntax count changed');stage('native_source_syntax',passed=5)
- replay=build(S/'hourly/Replay.csproj','public','Replay.dll')
- t=run('rebind-probe',[D,replay,fixture,OUT,'--rebind-probe']);require('REBIND PROBE PASS 32/32' in t,'Rebind check count changed');stage('rebind',passed=32,new_since_hf3=12)
- t=run('independent-rebind-probe',[D,replay,fixture,OUT,'--independent-rebind-probe']);require('ALPHA45 INDEPENDENT REBIND PASS 16/16' in t,'Independent source rebind regression');stage('independent_rebind',passed=16,ordinaryCalculateIntegrated=False)
- req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll');t=run('monthly-requests',[D,req]);require('RESULT 35/35 PASS' in t,'Monthly requests count changed');stage('monthly_request_module',passed=35,ordinaryCalculateIntegrated=False);require('GRAPH BINDING 15/15 PASS' in t,'Canonical graph binding regression');stage('monthly_graph_binding',passed=15,ordinaryCalculateIntegrated=False)
- owner=build(S/'ahu-monthly-handoff/Replay.csproj','ahu-monthly-handoff','Replay.dll');ownerout=OUT/'ahu-monthly-handoff';ownerout.mkdir()
- t=run('ahu-monthly-handoff',[D,owner,fixture,ownerout,'--matrix','--fan-coils','--manager-probe','--dhw','--normative-cav','--hf10-dry','--hf10-authoring','--hf10-authoring-run','--hf12-native-only'])
- require('OWNER HANDOFF PASS 20/20' in t and 'HF12 NATIVE ONLY COMPLETE' in t,'Owner handoff regression failed')
- require((ownerout/'native-reference-mixed.json').read_bytes()==(C/'qualification/alpha45/archived-mixed-h5057-receipt.json').read_bytes(),'Mixed H5057 diagnostic baseline changed')
- stage('ahu_monthly_handoff',checks=20,prior_mixed_receipt_byte_exact=True,ordinaryCalculateIntegrated=False,statutoryAdmission=False)
- graphout=OUT/'independent-graph';graphout.mkdir()
- t=run('independent-graph',[D,owner,fixture,graphout,'--matrix','--fan-coils','--manager-probe','--normative-cav','--hf10-dry','--independent-graph-probe'])
- require('INDEPENDENT GRAPH PASS 25/25' in t,'Independent source graph regression');stage('independent_source_graph',checks=25,topologies=3,ordinaryCalculateIntegrated=False,statutoryAdmission=False)
- clean=build(S/'ordinary-monthly/CleanProjectChecks.csproj','ordinary-monthly','CleanProjectChecks.dll');cleanout=OUT/'ordinary-monthly';cleanout.mkdir()
- disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');require(a==b and len(b)==15 and t['Count']==155,'Ordinary MONTHLY comparison failed');stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'])
- ui_proj=ROOT/'tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests.csproj'
- run('equipment-ui-build',[D,'build',ui_proj,'-c','Release','-p:Platform=amd64','-p:UseGrasshopperStubs=true','-p:UseSharedCompilation=false','-m:2'])
- ui_assembly=ui_proj.parent/'bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.REF7F.Tests.dll'
- require(ui_assembly.is_file(),'Equipment UI test assembly missing')
- require('REF14D PROPERTIES 40/40 PASS' in run('equipment-properties',[D,ui_assembly,'--ref14d-properties']),'Equipment property tests changed');stage('equipment_properties',passed=40)
- require('REF14E INTERFACE 28/28 PASS' in run('equipment-interface',[D,ui_assembly,'--ref14e-interface']),'Equipment interface tests changed');stage('equipment_interface',passed=28)
- if not args.quick:
-  E=OUT/'monthly-replay';E.mkdir()
-  for group in ('conventional','local','nwg','guards'):
-   target=E/group;target.mkdir()
-   assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
-   flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
-   t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
-   if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
+ def probe_ordinary_route():
+  route=build(S/'route/RouteChecks.csproj','ordinary-route','RouteChecks.dll'); rr=json.loads(run('ordinary-route',[D,route]));require(rr['status']=='PASS' and rr['checks']==54 and rr['routeCases']==10 and rr['disabledRoutes']==5 and rr['epwFailure'],'Ordinary route test changed');stage('ordinary_route',checks=rr['checks'],routeCases=rr['routeCases'],disabledRoutes=rr['disabledRoutes'],epwFailure=rr['epwFailure'])
+ campaign.execute("ordinary-route",probe_ordinary_route)
+ def probe_wire_compatibility():
+  wire=build(ROOT/'tools/clean_b/WireCompatibility/WireCompatibility.csproj','wire-compatibility','WireCompatibility.dll'); w=json.loads(run('wire-compatibility',[D,wire,wire.parent]));require(w['status']=='PASS' and w['properties']==167 and w['checks']==396,'Wire compatibility check changed');stage('wire_compatibility',checks=w['checks'],properties=w['properties'])
+ campaign.execute("wire-compatibility",probe_wire_compatibility)
+ def probe_diagnostic_registry():
+  registry=build(ROOT/'tools/clean_d/DiagnosticRegistryChecks/DiagnosticRegistryChecks.csproj','diagnostic-registry','DiagnosticRegistryChecks.dll'); dr=json.loads(run('diagnostic-registry',[D,registry,ROOT/'audit/clean_d/diagnostic-map.json',ROOT/'audit/clean_d/migration.json']));require(dr['status']=='PASS' and dr['codes']==309 and dr['checks']==2227 and dr['uiChecks']==57,'Diagnostic registry check changed');stage('diagnostic_registry',codes=dr['codes'],checks=dr['checks'],uiKeys=dr['uiChecks'])
+ campaign.execute("diagnostic-registry",probe_diagnostic_registry)
+ def probe_ahu_checks():
+  checks=build(S/'ahu/Checks.csproj','ahu-checks','Checks.dll')
+  t=run('ahu-checks',[D,checks,fixture]);require('SUMMARY 58/58 PASS' in t,'AHU checks count changed');stage('ahu_checks',passed=58)
+ campaign.execute("ahu-checks",probe_ahu_checks)
+ def probe_native_syntax():
+  syntax=build(S/'native-syntax/Syntax.csproj','native-syntax','Syntax.dll',False)
+  files=['Components/Systems/Ahu/AhuWorkspaceDialog','Components/Systems/PhysicalInventoryDialog','Components/Systems/Ahu/ProfileSourcesDialog','Components/Systems/ZoneManagerAndAssignmentComponents','Runtime/Ventilation/Ahu/AhuWorkspace']
+  t=run('native-syntax',[D,syntax,*[ROOT/'src/IVANCALC.Eaw.Grasshopper'/(x+'.cs') for x in files]]);require(t.count('PASS native-branch syntax')==5,'Native syntax count changed');stage('native_source_syntax',passed=5)
+ campaign.execute("native-syntax",probe_native_syntax)
+ def probe_rebind():
+  global replay,fixture
+  replay=build(S/'hourly/Replay.csproj','public','Replay.dll')
+  t=run('rebind-probe',[D,replay,fixture,OUT,'--rebind-probe']);require('REBIND PROBE PASS 32/32' in t,'Rebind check count changed');stage('rebind',passed=32,new_since_hf3=12)
+ campaign.execute("rebind",probe_rebind)
+ def probe_independent_rebind():
+  t=run('independent-rebind-probe',[D,replay,fixture,OUT,'--independent-rebind-probe']);require('ALPHA45 INDEPENDENT REBIND PASS 16/16' in t,'Independent source rebind regression');stage('independent_rebind',passed=16,ordinaryCalculateIntegrated=False)
+ campaign.execute("independent-rebind",probe_independent_rebind,("rebind",))
+ def probe_monthly_requests():
+  req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll');t=run('monthly-requests',[D,req]);require('RESULT 35/35 PASS' in t,'Monthly requests count changed');stage('monthly_request_module',passed=35,ordinaryCalculateIntegrated=False);require('GRAPH BINDING 15/15 PASS' in t,'Canonical graph binding regression');stage('monthly_graph_binding',passed=15,ordinaryCalculateIntegrated=False)
+ campaign.execute("monthly-requests",probe_monthly_requests)
+ def probe_owner_handoff():
+  global owner
+  owner=build(S/'ahu-monthly-handoff/Replay.csproj','ahu-monthly-handoff','Replay.dll');ownerout=OUT/'ahu-monthly-handoff';ownerout.mkdir()
+  t=run('ahu-monthly-handoff',[D,owner,fixture,ownerout,'--matrix','--fan-coils','--manager-probe','--dhw','--normative-cav','--hf10-dry','--hf10-authoring','--hf10-authoring-run','--hf12-native-only'])
+  require('OWNER HANDOFF PASS 20/20' in t and 'HF12 NATIVE ONLY COMPLETE' in t,'Owner handoff regression failed')
+  require((ownerout/'native-reference-mixed.json').read_bytes()==(C/'qualification/alpha45/archived-mixed-h5057-receipt.json').read_bytes(),'Mixed H5057 diagnostic baseline changed')
+  stage('ahu_monthly_handoff',checks=20,prior_mixed_receipt_byte_exact=True,ordinaryCalculateIntegrated=False,statutoryAdmission=False)
+ campaign.execute("owner-handoff",probe_owner_handoff)
+ def probe_independent_graph():
+  graphout=OUT/'independent-graph';graphout.mkdir()
+  t=run('independent-graph',[D,owner,fixture,graphout,'--matrix','--fan-coils','--manager-probe','--normative-cav','--hf10-dry','--independent-graph-probe'])
+  require('INDEPENDENT GRAPH PASS 25/25' in t,'Independent source graph regression');stage('independent_source_graph',checks=25,topologies=3,ordinaryCalculateIntegrated=False,statutoryAdmission=False)
+ campaign.execute("independent-graph",probe_independent_graph,("owner-handoff",))
+ def probe_ordinary_monthly():
+  clean=build(S/'ordinary-monthly/CleanProjectChecks.csproj','ordinary-monthly','CleanProjectChecks.dll');cleanout=OUT/'ordinary-monthly';cleanout.mkdir()
+  disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');require(a==b and len(b)==15 and t['Count']==155,'Ordinary MONTHLY comparison failed');stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'])
+ campaign.execute("ordinary-monthly",probe_ordinary_monthly)
+ def probe_equipment_build():
+  global ui_assembly
+  ui_proj=ROOT/'tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests.csproj'
+  run('equipment-ui-build',[D,'build',ui_proj,'-c','Release','-p:Platform=amd64','-p:UseGrasshopperStubs=true','-p:UseSharedCompilation=false','-m:2'])
+  ui_assembly=ui_proj.parent/'bin/amd64/Release/net8.0/IVANCALC.Eaw.Grasshopper.REF7F.Tests.dll'
+  require(ui_assembly.is_file(),'Equipment UI test assembly missing')
+ campaign.execute("equipment-build",probe_equipment_build)
+ def probe_equipment_properties():
+  require('REF14D PROPERTIES 40/40 PASS' in run('equipment-properties',[D,ui_assembly,'--ref14d-properties']),'Equipment property tests changed');stage('equipment_properties',passed=40)
+ campaign.execute("equipment-properties",probe_equipment_properties,("equipment-build",))
+ def probe_equipment_interface():
+  require('REF14E INTERFACE 28/28 PASS' in run('equipment-interface',[D,ui_assembly,'--ref14e-interface']),'Equipment interface tests changed');stage('equipment_interface',passed=28)
+ campaign.execute("equipment-interface",probe_equipment_interface,("equipment-build",))
+ E=OUT/'monthly-replay';E.mkdir()
+ def replay_group(group):
+  target=E/group;target.mkdir()
+  assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
+  flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
+  t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
+  if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
+ for group in ('conventional','local','nwg','guards'):
+  campaign.execute('monthly-'+group,lambda group=group:replay_group(group))
+ def compare_monthly():
   run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
-  env=dict(os.environ,REF18E_HF4_HF2_FIXED_EPW='1'); expected=read(C/'hourly-baseline.json'); checks=[]; audits=[]
-  for mode,flag,count in [('baseline',[],92),('variable',['--variable-branches'],95),('three',['--three-owners'],93)]:
-   dest=OUT/('public-'+mode);dest.mkdir();t=run('hourly-'+mode,[D,replay,fixture,dest,'--matrix','--fan-coils','--manager-probe','--warm','--component',*flag],env);require(f'MANAGER PROBE PASS {count}/{count}' in t,'HOURLY check count changed')
-   report=run('hourly-audit-'+mode,[sys.executable,S/'hourly/verify-balances.py',dest,'gas']);audit=json.loads(report);(dest/'independent-audit.json').write_text(json.dumps(audit,indent=2)+'\n');require(audit['status']=='PASS_EXPORTED_PUBLIC_PHYSICAL_BALANCES','Physical audit failed');audits.append(audit)
-   for n,h in expected.items():
-    if not n.startswith('public-'+mode+'/'):continue
-    raw=(OUT/n).read_bytes();exact=digest(raw)==h['sha256'];norm=digest(raw.replace(b'\r\n',b'\n'))==h['normalizedNewlineSha256'];require(exact or norm,'HOURLY reference mismatch: '+n);checks.append({'file':n,'byteExact':exact,'newlineNormalizedExact':norm})
-   stage('hourly_'+mode,passed=count,monthly_vectors=audit['monthly_vectors'],device_receipts=audit['device_receipts'])
-  require(len(checks)==15,'HOURLY comparison roster mismatch');(OUT/'hourly-comparison.json').write_text(json.dumps(checks,indent=2)+'\n');stage('hourly_reference',exports=15,byte_exact=sum(x['byteExact'] for x in checks),newline_normalized_exact=sum(x['newlineNormalizedExact'] for x in checks),monthly_vectors=sum(x['monthly_vectors'] for x in audits),device_receipts=sum(x['device_receipts'] for x in audits))
+  census=read(OUT/'monthly-comparison/44-case-route-census.json')
+  require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
+  stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
+        source_closed_states=census['source_closed_states'],routes=census['routes'],canonical_qualification=census['canonical_qualification'])
+ campaign.execute('monthly-comparison',compare_monthly)
+ if not args.quick:
+  def probe_hourly():
+   env=dict(os.environ,REF18E_HF4_HF2_FIXED_EPW='1'); expected=read(C/'hourly-baseline.json'); checks=[]; audits=[]
+   for mode,flag,count in [('baseline',[],92),('variable',['--variable-branches'],95),('three',['--three-owners'],93)]:
+    dest=OUT/('public-'+mode);dest.mkdir();t=run('hourly-'+mode,[D,replay,fixture,dest,'--matrix','--fan-coils','--manager-probe','--warm','--component',*flag],env);require(f'MANAGER PROBE PASS {count}/{count}' in t,'HOURLY check count changed')
+    report=run('hourly-audit-'+mode,[sys.executable,S/'hourly/verify-balances.py',dest,'gas']);audit=json.loads(report);(dest/'independent-audit.json').write_text(json.dumps(audit,indent=2)+'\n');require(audit['status']=='PASS_EXPORTED_PUBLIC_PHYSICAL_BALANCES','Physical audit failed');audits.append(audit)
+    for n,h in expected.items():
+     if not n.startswith('public-'+mode+'/'):continue
+     raw=(OUT/n).read_bytes();exact=digest(raw)==h['sha256'];norm=digest(raw.replace(b'\r\n',b'\n'))==h['normalizedNewlineSha256'];require(exact or norm,'HOURLY reference mismatch: '+n);checks.append({'file':n,'byteExact':exact,'newlineNormalizedExact':norm})
+    stage('hourly_'+mode,passed=count,monthly_vectors=audit['monthly_vectors'],device_receipts=audit['device_receipts'])
+   require(len(checks)==15,'HOURLY comparison roster mismatch');(OUT/'hourly-comparison.json').write_text(json.dumps(checks,indent=2)+'\n');stage('hourly_reference',exports=15,byte_exact=sum(x['byteExact'] for x in checks),newline_normalized_exact=sum(x['newlineNormalizedExact'] for x in checks),monthly_vectors=sum(x['monthly_vectors'] for x in audits),device_receipts=sum(x['device_receipts'] for x in audits))
+  campaign.execute('hourly',probe_hourly,('rebind',))
+ campaign.require_success()
  summary['status']='PASS_MANAGED';save();evidence();print('PASS_MANAGED:',OUT/'SUMMARY.json',flush=True)
 except Exception as e:
  summary['status']='FAIL';summary['error']=str(e);save();evidence();print('FAIL:',e,'\nSee',OUT,flush=True);sys.exit(1)

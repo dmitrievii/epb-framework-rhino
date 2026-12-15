@@ -357,8 +357,11 @@ public sealed class EpbModelComponent : GH_Component
         if(resolvedTechnicalSystems is {} groupSystems&&AhuSourceRegistry.Present(groupSystems.PhysicalProfileSources))
         {
             _=AhuSourceRegistry.ValidateResolved(groupSystems,buildingModel.Zones.Select(z=>z.ZoneId).ToArray());
-            if(physicalResearch||climateContext?.Mode==EawClimateModeKind.AtNormative)
+            if(physicalResearch)
                 AhuSourceRegistry.RequireExecutionReady(groupSystems.PhysicalProfileSources);
+            else if(climateContext?.Mode==EawClimateModeKind.AtNormative)
+                AhuSourceRegistry.RequireNativeMonthlyComponentInputs(groupSystems,
+                    canonicalH505xNumericalAdapter?.GroupedCanonicalGraph,buildingModel.Zones.Select(z=>z.ZoneId).ToArray());
         }
         if(resolvedTechnicalSystems?.PassiveAhuCoupling==true &&
             (physicalResearch || climateContext?.Mode==EawClimateModeKind.AtNormative || resolvedTechnicalSystems.NativeAirNetworks.Count==0))

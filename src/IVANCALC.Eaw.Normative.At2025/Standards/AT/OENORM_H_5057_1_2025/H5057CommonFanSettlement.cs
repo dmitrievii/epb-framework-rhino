@@ -96,7 +96,71 @@ public static class H5057CommonFanSettlement
         }
         return new(owner.OwnerKey,months){ClosedCavCalendarSource=calendar?.SourceId};
     }
-    internal static H5057RltResult Complete(EawProject project,IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult raw,ClimateBasis basis)
+
+    /// <summary>
+    /// Quantity-specific synchronized CAV settlement: Eq.36–41/52–56 rated fan power
+    /// and typed H5056/H5057 period shares, with an explicit coincident calendar.
+    /// Independently reconcile each branch's original fan receipt with the single
+    /// common physical fan. No H5057 treatment, H5056 or H5050 admission is implied.
+    /// </summary>
+    public static Candidate EvaluateSynchronizedCav(H5057SharedFanOwner owner,EawProject project,
+        IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult result)
+    {
+        Require(owner.CommonCavCalendar is not null&&owner.CommonCavHours is null,
+            "synchronized CAV requires explicit interval rows, not duration alone");
+        Require(definitions.Count>=2&&definitions.All(d=>d.SystemKind==H5057SystemKind.ConstantVolumeProcess&&
+            !string.IsNullOrWhiteSpace(d.SourceId)),"synchronized CAV physical definition required");
+        Require(result.ExecutionProfileId==H5057ExecutionProfiles.ReconciledProduction.ProfileId,
+            "comparative execution profile is not a synchronized CAV source");
+        var candidate=Evaluate(owner,project,definitions,result);
+        var calendar=owner.CommonCavCalendar!;
+        var roster=definitions.OrderBy(d=>d.VentilationId.Value,StringComparer.Ordinal).Select(d=>
+        {
+            var v=project.VentilationDefinitions.Single(x=>x.Id==d.VentilationId);
+            Require(v.Mode==VentilationMode.Mechanical,"fully mechanical CAV branches required");
+            var z=result.Zones.Single(x=>x.VentilationId==d.VentilationId);
+            var p=result.OperatingPeriods.Single(x=>x.ZoneId==z.ZoneId);
+            Require(!string.IsNullOrWhiteSpace(p.SourceNote),"missing typed period provenance");
+            return (Definition:d,Zone:z,Period:p,Calendar:calendar.Branches.Single(b=>b.ZoneId==z.ZoneId.Value));
+        }).ToArray();
+        var ss=Sfp(roster[0].Definition,false);var se=Sfp(roster[0].Definition,true);
+        Require(ss>0&&se>0,"positive declared/resolved supply and extract SFP required");
+        for(int m=0;m<12;m++)
+        {
+            var first=roster[0];var slots=first.Calendar.Months[m].OrderBy(x=>x.StartHour).ToArray();
+            var h=first.Zone.DailyRltRuntimeHours[m]*first.Period.Months[m].UsageDaysHeating!.Value;
+            var c=first.Zone.DailyRltRuntimeHours[m]*first.Period.Months[m].UsageDaysCooling!.Value;
+            var month=candidate.Months[m];
+            Require(month.CommonCavHours.HasValue&&Close(month.CommonCavHours.Value,h+c),
+                "common CAV duration does not equal synchronized branch duration");
+            foreach(var row in roster)
+            {
+                Require(row.Calendar.Months[m].OrderBy(x=>x.StartHour).SequenceEqual(slots),
+                    "noncoincident intervals require a different common fan allocation authority");
+                var rh=row.Zone.DailyRltRuntimeHours[m]*row.Period.Months[m].UsageDaysHeating!.Value;
+                var rc=row.Zone.DailyRltRuntimeHours[m]*row.Period.Months[m].UsageDaysCooling!.Value;
+                Require(Close(rh,h)&&Close(rc,c),"noncoincident heating/cooling period shares");
+                var q=row.Definition.MaximumVolumeFlowCubicMetresPerHour!.Value;
+                var ps=H5057EquationKernel.Eq36To37FanPowerKilowatts(q,ss);
+                var pe=H5057EquationKernel.Eq36To37FanPowerKilowatts(q,se);
+                var original=row.Zone.MonthlyFanReceipts[m];
+                Require(Close(original.SupplyEnergy,ps*(h+c))&&Close(original.ExtractEnergy,pe*(h+c))&&
+                    Close(original.SupplyHeatingEnergy,ps*h)&&Close(original.SupplyCoolingEnergy,ps*c),
+                    "branch rated fan receipt inconsistent with synchronized period: "+row.Zone.ZoneId.Value);
+                var allocation=month.Branches.Single(b=>b.VentilationId==row.Definition.VentilationId.Value);
+                Require(Close(allocation.HeatingKwh,(ps+pe)*h)&&Close(allocation.CoolingKwh,(ps+pe)*c),
+                    "branch common fan allocation inconsistent with rated power");
+            }
+            Require(Close(month.SupplyKwh,H5057EquationKernel.Eq36To37FanPowerKilowatts(owner.DesignFlow,ss)*(h+c))&&
+                Close(month.ExtractKwh,H5057EquationKernel.Eq36To37FanPowerKilowatts(owner.DesignFlow,se)*(h+c)),
+                "single physical owner fan balance");
+        }
+        // The frozen Candidate contract remains explicitly nonposting: the method proves
+        // fan arithmetic and input consistency, not closure of the complete air-side service.
+        return candidate;
+    }
+
+    internal static H5057RltResult Complete(EawProject project,IReadOnlyList<H5057RltDefinition> definitions,H5057RltResult raw,ClimateResult climate,IUsageProfileService profiles,IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult demand)
     {
         var shared=definitions.Where(d=>d.SharedFanOwner is not null).ToArray();
         if(shared.Length==0)return raw;
@@ -105,7 +169,16 @@ public static class H5057CommonFanSettlement
         {
             try{
                 var fan=Evaluate(g.First().SharedFanOwner!,project,g.ToArray(),raw);candidates.Add(fan);
-                try{treatment.Add(H5057CommonAirTreatmentSettlement.Evaluate(fan,g.ToArray(),raw,basis));}
+                try{
+                    var definitionsForOwner=g.ToArray();
+                    var first=definitionsForOwner[0];
+                    if(first.SystemKind==H5057SystemKind.ConstantVolumeProcess&&first.Humidifier is
+                        {Kind:H5057HumidifierKind.Steam,Requirement:H5057HumidityRequirement.WithTolerance,
+                         SteamTechnology:H5057SteamHumidifierTechnology.ElectricElectrodeOrResistance,SourceInputsClosed:true}&&
+                        first.SharedFanOwner!.CommonCavCalendar is not null&&first.UseLoadResolvedKvsCharacteristics&&first.UseCatalogSiteClimateConversion)
+                        treatment.Add(H5057SynchronizedSteamCav.Evaluate(first.SharedFanOwner!,project,definitionsForOwner,raw,demand,climate,profiles));
+                    else treatment.Add(H5057CommonAirTreatmentSettlement.Evaluate(fan,definitionsForOwner,raw,climate.Basis));
+                }
                 catch(InvalidOperationException ex){diagnostics.Add(new("HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD",DiagnosticSeverity.Warning,ex.Message,g.Key));}
                 catch(ArgumentException ex){diagnostics.Add(new("HF2A_HF2_COMMON_TREATMENT_INPUT_HOLD",DiagnosticSeverity.Warning,ex.Message,g.Key));}
             }
