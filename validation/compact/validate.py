@@ -80,7 +80,24 @@ try:
   t=run('independent-rebind-probe',[D,replay,fixture,OUT,'--independent-rebind-probe']);require('ALPHA45 INDEPENDENT REBIND PASS 16/16' in t,'Independent source rebind regression');stage('independent_rebind',passed=16,ordinaryCalculateIntegrated=False)
  campaign.execute("independent-rebind",probe_independent_rebind,("rebind",))
  def probe_monthly_requests():
-  req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll');t=run('monthly-requests',[D,req]);require('RESULT 35/35 PASS' in t,'Monthly requests count changed');stage('monthly_request_module',passed=35,ordinaryCalculateIntegrated=False);require('GRAPH BINDING 15/15 PASS' in t,'Canonical graph binding regression');stage('monthly_graph_binding',passed=15,ordinaryCalculateIntegrated=False)
+  req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll')
+  t=run('monthly-requests',[D,req])
+  # Register independent assertion groups. Adding a group must not change
+  # the historical request/graph qualification counts or hide missing checks.
+  sections=(('RESULT',35,'monthly_request_module'),
+            ('GENERATOR INLETS',10,'monthly_generator_inlets'),
+            ('GRAPH BINDING',15,'monthly_graph_binding'),
+            ('GENERATOR DISPATCH',19,'monthly_generator_dispatch'))
+  lines=t.splitlines();cursor=0
+  for label,count,key in sections:
+   marker=f'{label} {count}/{count} PASS'
+   matches=[i for i,line in enumerate(lines) if line==marker]
+   require(len(matches)==1 and matches[0]>=cursor,f'{label}: missing, duplicate or out-of-order qualification summary')
+   end=matches[0]
+   require(sum(line.startswith('PASS ') for line in lines[cursor:end])==count,f'{label}: assertion count differs from registered checks')
+   cursor=end+1
+   stage(key,passed=count,ordinaryCalculateIntegrated=False)
+  require(not any(line.startswith('PASS ') for line in lines[cursor:]),'Unregistered monthly request assertions after final summary')
  campaign.execute("monthly-requests",probe_monthly_requests)
  def probe_owner_handoff():
   global owner

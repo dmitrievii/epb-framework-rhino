@@ -51,6 +51,8 @@ var revLinks=new[]{new R.Connection("Q1","AHU1","REV",S.AirHeating),new R.Connec
 var revRows=revLinks.Select((l,i)=>new R.Request(state,l,M(i+1),"rev-"+i,true));
 var rev=R.Bind(state,new[]{"REV"},revLinks,revRows);
 Check(rev.Groups.Count==1&&rev.Groups[0].ByService.Count==2,"reversible physical identity keeps hot/cold vectors separate (not dispatch)");
+Console.WriteLine($"RESULT {passed}/{passed} PASS");
+int startInlets=passed;
 // The same arithmetic implementation runs inside shared normative generation
 // and the graph-bound orchestration layer. These are input controls, not fixtures
 // supplying energy to an actual building.
@@ -76,7 +78,7 @@ var joint=EawMonthlyGeneratorInlets.Aggregate(new[]{"H1"},new EawMonthlyGenerato
     new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-a",M(2)),new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-b",M(3))}).Single();
 Check(joint.ByService.Count==1&&joint.For(EawMonthlyGeneratorInlets.CombinedHeating).ToArray().SequenceEqual(M(5).ToArray()),"one joint heating inlet, no inferred partition");
 Reject(()=>joint.For(T.AirHeating),"missing service is not invented as zero");
-Console.WriteLine($"RESULT {passed}/{passed} PASS");
+Console.WriteLine($"GENERATOR INLETS {passed-startInlets}/{passed-startInlets} PASS");
 
 int startGraph=passed;
 const string src="alpha45-typed-topology-fixture";
