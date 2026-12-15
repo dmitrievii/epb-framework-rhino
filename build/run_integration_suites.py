@@ -11,6 +11,12 @@ OUT=ROOT/'runs/integration'/datetime.datetime.now(datetime.timezone.utc).strftim
 result={'status':'NO_NEW_SUITES_IMPLEMENTED','nativeRhino':'NOT_RUN','newStatutoryMultiAhuAdmission':'NOT_ESTABLISHED_BY_RUNNER','suites':{}}
 def need(c,m):
     if not c:raise RuntimeError(m)
+def valid_assembly_name(name):
+    # A DLL is a local file basename, never a path. Avoid nested escaping
+    # of the extension in a regular expression when generating patches.
+    return (isinstance(name,str) and name.endswith('.dll') and
+            re.fullmatch('[A-Za-z0-9_.-]+',name[:-4]) is not None)
+
 def run(argv,log):
     with log.open('wb') as f:r=subprocess.run([str(x) for x in argv],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
     need(r.returncode==0,f'Command failed: {log}')
@@ -25,7 +31,7 @@ def execute(cfg):
         need(owner in OWNERS,'Unregistered suite owner '+owner)
         m=json.loads(cfg.read_text());need(set(m)=={'project','assembly'},'Invalid suite.json: '+str(cfg))
         project=(cfg.parent/m['project']).resolve();need(project.is_relative_to(cfg.parent.resolve()) and project.suffix=='.csproj' and project.is_file(),'Invalid suite project')
-        dll=m['assembly'];need(isinstance(dll,str) and re.fullmatch(r'[A-Za-z0-9_.-]+\\.dll',dll),'Invalid suite assembly')
+        dll=m['assembly'];need(valid_assembly_name(dll),'Invalid suite assembly: '+repr(dll))
         need((REFS/'IVANCALC.Eaw.Grasshopper.dll').is_file(),'Managed build required first')
         dest=OUT/owner;dest.mkdir();b=dest/'build';b.mkdir()
         stage='build'
