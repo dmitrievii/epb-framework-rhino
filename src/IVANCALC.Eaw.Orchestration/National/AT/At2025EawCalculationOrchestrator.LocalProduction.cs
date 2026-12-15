@@ -29,18 +29,31 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(!activateInstalledPlant)throw new InvalidOperationException("REF12F: air services require the outer Calculate boundary.");
             request=air.Bind(request);
         }
-        var batchPhysical=activateInstalledPlant?request.InstalledPhysicalSelection:null;
-        if(request.InstalledPhysicalSelection is {} physical)
+        // Release one physical definition and one assessment context. A legacy
+        // catalogue-only document can still supply context at this boundary.
+        var physical=request.InstalledPhysicalSelection;
+        var assessment=request.InstalledCatalogInputs;
+        bool declaredLocalGas=false;
+        if(physical is not null)
         {
-            if(!activateInstalledPlant)throw new InvalidOperationException("REF12E: physical selection requires the outer Calculate boundary.");
+            if(!activateInstalledPlant)throw new InvalidOperationException("Physical equipment requires the outer Calculate boundary.");
+            physical=physical.Freeze();
+            assessment=physical.ClimateAndAssessment;
             request=H5056InstalledCatalogMigration.BindPhysicalSelection(request,physical);
         }
-        var validatedAuthoredBinding=activateInstalledPlant&&request.InstalledCatalogInputs is null
-            ?H5056InstalledCatalogMigration.BindDeclaredLocalGas(request):null;
-        request=validatedAuthoredBinding??request;
-        if(request.InstalledCatalogInputs is {} catalog)
-            return new(p=>PlanCatalogProduction(request,catalog,batchPhysical,validatedAuthoredBinding is not null,
+        else if(activateInstalledPlant && assessment is null &&
+                H5056InstalledCatalogMigration.BindDeclaredLocalGas(request) is {} local)
+        {
+            declaredLocalGas=true;
+            request=local;
+            assessment=local.InstalledCatalogInputs;
+        }
+        if(assessment is not null)
+        {
+            var definitions=request with{InstalledCatalogInputs=null};
+            return new(p=>PlanHeatingProduction(definitions,assessment,physical,declaredLocalGas,
                 activateInstalledPlant,cancellationToken,p));
+        }
 
         if((request.ComparativeReferencePlant is not null||request.ComparativeAllowablePlant is not null)&&!request.EnableApEquivalentH5050Settlement)
             throw new InvalidOperationException("REF11I independent comparison plants require explicit comparative settlement mode.");
@@ -102,7 +115,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         output.Complete(held);yield break;
     }
 
-    private static IEnumerable<MonthlyKernelWork> PlanCatalogProduction(EawCalculationRequest request,H5056InstalledCatalogInputs input,
+    private static IEnumerable<MonthlyKernelWork> PlanHeatingProduction(EawCalculationRequest request,H5056InstalledCatalogInputs input,
         H5056InstalledPhysicalSelection? batchPhysical,bool validatedAuthored,bool activateInstalledPlant,
         CancellationToken cancellationToken,MonthlyPlan<EawOrchestrationResult> output)
     {
@@ -115,7 +128,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             request.NativeDistrictEnergyCandidates.Count!=0 || request.NativeAhuElectricalPostings.Count!=0 || request.UnifiedVentilationPostings.Count!=0 ||
             request.NativeSharedThermalServicePlansByClimate.Count!=0 || request.NativeUnifiedStorageEvidenceByClimate.Count!=0 || request.NativeUnifiedStorageAtomicBindingsByClimate.Count!=0 || request.NativeUnifiedSharedPlantBindingsByClimate.Count!=0)
             throw new InvalidOperationException("Installed catalog comparison requires exclusive source ownership; competing calculation requests are not suppressed.");
-        var clean=request with {InstalledCatalogInputs=null};
+        var clean=request;
         if(activateInstalledPlant)input=input.ResolveProductionDefault(clean);
         if(input.IncludeActualOnlyServices)
         {

@@ -209,7 +209,8 @@ public static class H5056InstalledCatalogMigration
         var policies=(H5050BatchValidatedProductionAdmission.IsCandidate(frozen,definition)||H5050BatchValidatedProductionAdmission.IsActualPairCandidate(frozen,request,definition)||H5050BatchValidatedProductionAdmission.IsCapacityHeldActualCandidate(frozen,request,definition)||H5050BatchValidatedProductionAdmission.IsApEquivalentLocalCandidate(frozen,request,definition))
             ? request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}
             : request.Policies;
-        return request with {InstalledPhysicalSelection=null,InstalledCatalogInputs=frozen.ClimateAndAssessment,
+        H5056PhysicalOperatorResolution.ValidateBoundRows(definition);
+        return request with {InstalledPhysicalSelection=null,
             HeatingDhwDefinitions=new[]{definition},Policies=policies};
     }
 

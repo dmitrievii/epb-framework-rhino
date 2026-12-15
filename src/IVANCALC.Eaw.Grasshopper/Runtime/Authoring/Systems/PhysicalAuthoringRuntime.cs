@@ -56,7 +56,7 @@ public static class PhysicalAuthoringRuntime
                 }
             }
         }
-        var bound=BindLocalHeatingPayload(model,definition) with {InstalledPhysicalSelection=frozen,InstalledCatalogInputs=frozen.ClimateAndAssessment,
+        var bound=BindLocalHeatingPayload(model,definition) with {InstalledPhysicalSelection=frozen,InstalledCatalogInputs=null,
             ValueFingerprint=EawFingerprint.Of(new {model.ValueFingerprint,PhysicalEquipment=frozen,Definition=definition})};
         var installed=bound.HeatingDhwDefinitions;
         var partitions=bound.RegulatoryPartitions.ToArray();

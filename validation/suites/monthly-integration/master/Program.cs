@@ -408,12 +408,34 @@ var hpFrequency=Activator.CreateInstance(hpFrequencyType,BindingFlags.Instance|B
     new object[]{hpAmplitude,hpAmplitude,hpClimate.ClimateRegionCode,false,hpControlSource,hpControlSource},null)!;
 var hpSolve=hpCalculator.GetMethod("CalculatePhysicalPlant",BindingFlags.Static|BindingFlags.NonPublic)!;
 object SolveHp(H5056PhysicalHeatPumpPlant.Prepared prepared)=>InvokeInternal(hpSolve,null,prepared,hpClassification,hpDefaults,hpClimate,hpDistribution,hpFrequency,H5056GeneratorSinkPolicy.LegacyMonthlyCircuit)!;
+object SolveWithCalendar(int zones,double fraction,double hours)
+{
+    var days=hpCalendar.Select(d=>d*fraction).ToArray();
+    var plant=H5056PhysicalHeatPumpPlant.BindGraph(HpGraph(zones),"HP",
+        HpLoads(zones).Select(r=>r with{HeatingDays=days,DailyHeatingHours=hours}).ToArray(),hpServices);
+    var circuit=hpDistribution with{Months=hpDistribution.Months.Select((m,i)=>m with{
+        HeatingDays=days[i],HeatingPeriodFraction=fraction}).ToArray()};
+    return InvokeInternal(hpSolve,null,plant,hpClassification,hpDefaults,hpClimate,circuit,hpFrequency,H5056GeneratorSinkPolicy.LegacyMonthlyCircuit)!;
+}
 var hpResultOne=SolveHp(hpOne);var hpResultTwo=SolveHp(hpTwo);
 MonthlyValues<EnergyKWh> HpVector(object result,string name)=>(MonthlyValues<EnergyKWh>)result.GetType().GetProperty(name)!.GetValue(result)!;
 foreach(var name in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw","HeatPumpDeliveredHeating"})
     Check(HpVector(hpResultOne,name).ToArray().SequenceEqual(HpVector(hpResultTwo,name).ToArray()),"single compressor exact zone partition parity "+name);
 Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectricityHeating")[m]+HpVector(hpResultTwo,"EnvironmentalYieldHeating")[m],120)&&
     Near(HpVector(hpResultTwo,"FinalEnergyElectricityDhw")[m]+HpVector(hpResultTwo,"EnvironmentalYieldDhw")[m],60)),"shared HP first-law closure for both services");
+var partialSingle=SolveWithCalendar(1,.5,12);
+var partialShared=SolveWithCalendar(2,.5,12);
+foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})
+    Check(HpVector(partialSingle,field).ToArray().SequenceEqual(HpVector(partialShared,field).ToArray()),"partial operating calendar partition parity "+field);
+Check(Enumerable.Range(0,12).All(m=>Near(HpVector(partialShared,"FinalEnergyElectricityHeating")[m]+HpVector(partialShared,"EnvironmentalYieldHeating")[m],120)&&
+    Near(HpVector(partialShared,"FinalEnergyElectricityDhw")[m]+HpVector(partialShared,"EnvironmentalYieldDhw")[m],60)),
+    "partial heating days retain whole-month water and heat balances");
+Hold(()=>SolveWithCalendar(2,.5,.01),"heating runtime cannot consume the DHW-only calendar margin");
+Hold(()=>SolveWithCalendar(2,1.1,12),"overlong heating month rejected");
+Hold(()=>SolveWithCalendar(2,.5,25),"overlong heating day rejected");
+Hold(()=>SolveHp(H5056PhysicalHeatPumpPlant.BindGraph(hpGraphOne,"HP",
+    HpLoads(1).Select(r=>r with{HeatingDays=hpCalendar.Select(d=>d*.5).ToArray()}).ToArray(),hpServices)),
+    "different plant and circuit calendars rejected");
 Check(!(bool)hpResultTwo.GetType().GetProperty("SourceClosed")!.GetValue(hpResultTwo)!,"shared HP numerical control does not grant statutory source closure");
 Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2).Take(1).ToArray(),hpServices),"missing HP inlet zone rejected");
 Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2).Select((r,i)=>i==1?r with{Climate=ClimateBasis.Reference}:r).ToArray(),hpServices),"cross-climate HP inlet rejected");

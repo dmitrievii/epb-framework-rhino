@@ -52,6 +52,33 @@ for group in ('conventional','local','nwg'):
                         discrepancies.append({**key,'status':'REPORT_CSV_ROSTER_DIFFERENCE'})
             except Exception as ex:
                 discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
+physical=[]
+for group in ('conventional','local','nwg'):
+    baseline=a.baseline/group/'direct'
+    folder=a.replay/group/'physical'
+    names={f.name for f in baseline.glob('*.receipt.json')}
+    for name in sorted(names|{f.name for f in folder.glob('*.receipt.json')}):
+        stem=name.removesuffix('.receipt.json')
+        key=dict(group=group,mode='physical',configuration=stem)
+        try:
+            expected=json.loads((baseline/name).read_text())['Receipt']
+            actual=json.loads((folder/name).read_text())
+            receipt=actual['Receipt']
+            if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0:
+                raise ValueError('Missing physical heating definition, legacy input or cache hit')
+            if receipt!=expected:
+                import itertools
+                discrepancies.append({**key,'status':'PHYSICAL_DIFFERENCE',
+                    'first_differences':list(itertools.islice(differences(expected,receipt),24))})
+                continue
+            for suffix in ('.json','-states.csv','-requirements.csv'):
+                if (folder/'reports'/(stem+suffix)).read_bytes()!=(a.replay/group/'reports'/(stem+suffix)).read_bytes():
+                    raise ValueError('Changed report '+suffix)
+            physical.append({**key,**{k:v for k,v in actual.items() if k!='Receipt'},
+                 'states':len(receipt['States']),'historical_family':receipt['Route']})
+        except Exception as ex:
+            discrepancies.append({**key,'status':'PHYSICAL_EXECUTION_ERROR','error':str(ex)})
+(a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\\n')
 (a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
 # Exact oracle below is intentionally unchanged.
@@ -77,11 +104,13 @@ for group in ('conventional','local','nwg'):
                     'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
                     'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
             rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
+if discrepancies or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
+    raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
 assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
 a.output.mkdir(parents=True,exist_ok=True)
 with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
-result={'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
+result={'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
 (a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
 # The existing fixtures are comparative witnesses. Do not equate exact
 # replay with canonical qualification or native host execution.

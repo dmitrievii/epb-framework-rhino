@@ -1134,6 +1134,11 @@ public sealed record EawModel(
     public IVANCALC.Eaw.Orchestration.EawHebStudy? HebStudy {get;init;}
     /// <summary>Source-authored catalog plant input, not a HEB Study or output selector.</summary>
     public IVANCALC.Eaw.Orchestration.H5056InstalledCatalogInputs? InstalledCatalogInputs {get;init;}
+    // Old documents may contain a separate assessment projection. Newly
+    // authored equipment already owns its climate and assessment inputs.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal IVANCALC.Eaw.Orchestration.H5056InstalledCatalogInputs? MonthlyAssessment =>
+        InstalledPhysicalSelection?.ClimateAndAssessment ?? InstalledCatalogInputs;
     /// <summary>Frozen independent physical owner from the Zone Manager typed port.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IVANCALC.Eaw.Orchestration.H5056InstalledPhysicalSelection? InstalledPhysicalSelection {get;init;}

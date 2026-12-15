@@ -18,7 +18,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','44-case-failure-matrix.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)

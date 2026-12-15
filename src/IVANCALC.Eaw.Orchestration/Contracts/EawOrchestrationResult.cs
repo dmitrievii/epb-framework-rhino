@@ -133,6 +133,29 @@ public sealed class EawOrchestrationResult
             throw new InvalidOperationException("REF16A: competing H5050 result owner or failed calculation.");
         if (candidate.Scenarios.Select(x => x.Scenario).Distinct().Count() != candidate.Scenarios.Count)
             throw new InvalidOperationException("REF16A: duplicate H5050 state identity.");
+        // Every provider publishes through this boundary. Check the actual
+        // monthly vectors, including the individual primary energy components.
+        // Partial rosters are admissible, missing states are never synthesized.
+        foreach(var state in candidate.Scenarios)
+        {
+            var area=state.GrossFloorAreaSquareMetres;
+            if(!Enum.IsDefined(state.Scenario)||!double.IsFinite(area)||area<=0||
+               !double.IsFinite(candidate.GrossFloorAreaSquareMetres)||
+               Math.Abs(area-candidate.GrossFloorAreaSquareMetres)>1e-8)
+                throw new InvalidOperationException("Invalid monthly scenario or inconsistent assessment area.");
+            void Verify(string service,double[] vector,double annual)
+            {
+                if(vector.Length!=12||vector.Any(x=>!double.IsFinite(x))||!double.IsFinite(annual)||
+                   Math.Abs(vector.Sum()/area-annual)>1e-8+1e-10*Math.Abs(annual))
+                    throw new InvalidOperationException($"Monthly and annual {service} disagree for {state.Scenario}.");
+            }
+            Verify("HEB",state.HeatingEnergyDemand.ToArray(),state.HeatingDemandKilowattHoursPerSquareMetreYear);
+            Verify("EEB",state.FinalEnergyDemand.ToArray(),state.FinalEnergyKilowattHoursPerSquareMetreYear);
+            Verify("PEB",state.PrimaryEnergyDemand.ToArray(),state.PrimaryEnergyKilowattHoursPerSquareMetreYear);
+            Verify("PEBnr",state.PrimaryEnergyNonRenewable.ToArray(),state.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear);
+            Verify("PEBr",state.PrimaryEnergyRenewable.ToArray(),state.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear);
+            Verify("CO2eq",state.CarbonDioxideEquivalentKilograms.ToArray(),state.CarbonDioxideEquivalentKilogramsPerSquareMetreYear);
+        }
         H5050FinalEnergy = candidate;
     }
 

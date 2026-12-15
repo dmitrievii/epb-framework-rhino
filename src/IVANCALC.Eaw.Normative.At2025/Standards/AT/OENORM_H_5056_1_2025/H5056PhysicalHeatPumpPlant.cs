@@ -65,16 +65,16 @@ public static class H5056PhysicalHeatPumpPlant
             inlets.Select(r=>r.ZoneId).ToHashSet().SetEquals(roster)&&
             inlets.Select(r=>r.SourceId).Distinct(StringComparer.Ordinal).Count()==inlets.Count&&
             inlets.All(r=>!string.IsNullOrWhiteSpace(r.SourceId)&&Positive(r.ReferenceArea)&&Enum.IsDefined(r.Climate)&&
-                Enum.IsDefined(r.Emitter)&&r.Emitter!=H5056EmitterType.NotApplicable&&r.DailyHeatingHours==24&&
+                Enum.IsDefined(r.Emitter)&&r.Emitter!=H5056EmitterType.NotApplicable&&Positive(r.DailyHeatingHours)&&r.DailyHeatingHours<=24&&
                 double.IsFinite(r.IndoorCelsius)&&r.HeatingDays.Count==12),
-            "exact nonempty zone, service, source and full-day calendar roster required");
+            "exact nonempty zone, service, source and operating calendar roster required");
         var first=inlets[0];
         Need(inlets.All(r=>r.Climate==first.Climate&&r.Emitter==first.Emitter&&r.IndoorCelsius==first.IndoorCelsius&&
             r.HeatingDays.SequenceEqual(first.HeatingDays)),
             "different calendars, emitters or sink operating conditions need independently resolved thermal allocation");
         var monthDays=new[]{31,28,31,30,31,30,31,31,30,31,30,31};
-        Need(first.HeatingDays.Select((days,m)=>days==0||days==monthDays[m]).All(x=>x),
-            "partial heating month needs an independent joint calendar");
+        Need(first.HeatingDays.Select((days,m)=>Nonnegative(days)&&days<=monthDays[m]).All(x=>x),
+            "heating days outside the calendar month");
         var area=inlets.Sum(r=>r.ReferenceArea);
         Need(Positive(area),"invalid total reference area");
         var contributions=inlets.SelectMany(r=>new[]{

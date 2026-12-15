@@ -4,6 +4,36 @@ using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Runtime;
 public static class ReportCheck {
+ // Recalculate with an independent cache scope and freshly materialized service
+ // rows. No contextual envelope, saved catalogue mirror or golden output enters Calculate.
+ public static void VerifyPhysical(EawModel model,string id,string output)
+ {
+  var isolation=typeof(EnergyAssessmentWorker).GetMethod("BeginValidationCacheIsolation",
+      System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)
+      ??throw new InvalidOperationException("Cold calculation isolation missing");
+  using var scope=(IDisposable)isolation.Invoke(null,null)!;
+  var physical=model with {InstalledCatalogInputs=null};
+  if(model.InstalledPhysicalSelection is {} owner)
+  {
+   var rows=Array.AsReadOnly(new[]{owner.Materialize()});
+   physical=physical with {HeatingDhwDefinitions=rows,RegulatoryPartitions=Array.AsReadOnly(
+       model.RegulatoryPartitions.Select(p=>p with {HeatingDhwDefinitions=rows}).ToArray())};
+  }
+  var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(physical)).WithInput(1,true).WithInput(2,"MONTHLY");
+  new EawCalculateCompleteComponent().TestSolve(da);
+  var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+  if(data is null || data.WasCacheHit || data.SixStateProduction is not {AllSixPublished:true} receipt)
+      throw new InvalidOperationException("Fresh physical Calculate missing or incomplete for "+id);
+  var root=Path.Combine(output,"physical");
+  Directory.CreateDirectory(root);
+  Check(da,id,root);
+  var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
+  File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
+      Receipt=receipt,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
+      HeatingRows=physical.HeatingDhwDefinitions.Count,AirRows=physical.RltDefinitions.Count,
+      CoolingRows=physical.CoolingDefinitions.Count,PhysicalSelection=physical.InstalledPhysicalSelection is not null,
+      FuelCell=physical.InstalledT59ApSelection is not null},opts));
+ }
  public static void Check(GH_TestDataAccess calculate,string id,string output){
   var result=calculate.Data.GetValueOrDefault(0) as EawResultGoo ?? throw new Exception("Missing Calculate result "+id);
   var data=result.Value.Data??throw new Exception("Missing result data");
