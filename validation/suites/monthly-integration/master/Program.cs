@@ -654,12 +654,12 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
     var actual=H5056IndependentMonthlyPlantGroups.CalculateActualPair(basis);
     foreach(var run in actual)
     {
-        var receipt=run.IndependentMonthlyPlantSettlement!;
-        var energy=receipt.HeatPumpBalances!.Single();
+        var mixedReceipt=run.IndependentMonthlyPlantSettlement!;
+        var energy=mixedReceipt.HeatPumpBalances!.Single();
         Check(run.H5056DhwPreBalance!.Zones.Count==modelZones.Count&&run.H5056HeatingPeriods!.Zones.Count==modelZones.Count&&
-            energy.Boundary.Plant.Zones.SequenceEqual(new[]{hpZone})&&receipt.Groups.Count==1&&energy.TotalElectricity.AnnualSum>0&&
-            Enumerable.Range(0,12).All(m=>Near(receipt.Actual.HeatingEnergyDemand[m],receipt.Groups.Sum(g=>g.Balance.Heb[m])+energy.TotalElectricity[m]+energy.Gas[m]+energy.Biomass[m])&&
-                Near(receipt.Actual.FinalEnergyDemand[m],receipt.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
+            energy.Boundary.Plant.Zones.SequenceEqual(new[]{hpZone})&&mixedReceipt.Groups.Count==1&&energy.TotalElectricity.AnnualSum>0&&
+            Enumerable.Range(0,12).All(m=>Near(mixedReceipt.Actual.HeatingEnergyDemand[m],mixedReceipt.Groups.Sum(g=>g.Balance.Heb[m])+energy.TotalElectricity[m]+energy.Gas[m]+energy.Biomass[m])&&
+                Near(mixedReceipt.Actual.FinalEnergyDemand[m],mixedReceipt.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
             "ordinary mixed boiler and HP physical plant-set carrier closure "+run.Request.ClimateBasis);
     }
 }
