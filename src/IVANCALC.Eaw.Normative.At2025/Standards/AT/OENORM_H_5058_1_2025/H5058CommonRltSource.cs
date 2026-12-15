@@ -40,6 +40,8 @@ public sealed partial class H5058CoolingCalculator
             Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error);
         public bool StatutoryAdmission=>false;
         public RltServiceSplit ServiceEnergy=>SplitRltOnly(Final);
+        // Reconciled demand, not an assertion that the equipment meets comfort.
+        public H5058CoolingAllocationReceipt Coverage=>H5058CoolingAllocationReceipt.VerifyCommonRltOnly(Branches);
     }
 
     private static void CommonNeed(bool ok,string detail)
@@ -274,8 +276,10 @@ public sealed partial class H5058CoolingCalculator
                     CommonNear(l.RltRoomCooling[m],H5058EquationKernel.Eq9To10RltRoomCooling(upstream,l.CoolingDays[m]))&&
                     CommonNear(l.StaticUsefulCooling[m],0)&&
                     CommonNear(l.UnallocatedCorrectedCooling[m],Math.Max(0,l.CorrectedCoolingDemand[m]-l.RltRoomCooling[m]))&&
-                    (reference||verifiedLocalDhw||(l.UnallocatedCorrectedCooling.AnnualSum<=1e-9&&
-                        (l.CoolingDays[m]>1e-12||(l.CorrectedCoolingDemand[m]<=1e-8&&l.RltCoolingAtSite[m]<=1e-8))));
+                    // An absent static system and a normative zero-period month
+                    // cannot create a generator load. In-period deficits are
+                    // retained separately in Coverage and assessed by H5050.
+                    double.IsFinite(l.UnallocatedCorrectedCooling[m]);
             }));
         if(!allocationClosed)
         {
@@ -332,6 +336,7 @@ public sealed partial class H5058CoolingCalculator
         _=SplitRltOnly(final);
         var result=new CommonRltSourceReceipt(machine.Id,pumpSource.Id,rows.AsReadOnly(),generation,aux,pumps,final,runtime,diagnostics.AsReadOnly());
         CommonNeed(result.SourceInputsClosed==requireSourceClosure,"inherited air equation source state differs from common cooling receipt");
+        _=result.Coverage; // verify the actual monthly period and allocation before returning
         return result;
     }
 }

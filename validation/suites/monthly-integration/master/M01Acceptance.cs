@@ -418,6 +418,11 @@ public static class MasterM01Acceptance
                 coolingReceipt.PumpId==request.CoolingDefinitions.Single().IndependentPumps!.Single().Id&&
                 coolingReceipt.Branches.Count==4&&coolingReceipt.Branches.Select(b=>b.ZoneId.Value).ToHashSet().SetEquals(zones),
                 "actual common chiller and once-only physical pump roster");
+            var coverage=coolingReceipt.Coverage;
+            Need(Near(coverage.UnallocatedKilowattHours,coolingReceipt.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling.AnnualSum))&&
+                Near(coverage.ZeroPeriodUnallocatedKilowattHours,coverage.UnallocatedKilowattHours)&&
+                Near(coverage.Months.Sum(x=>x.InPeriodShortfall),0)&&coverage.UnallocatedKilowattHours>0,
+                "M01 Actual cooling: independently verified outside-period demand is not in-period equipment shortfall");
             var split=coolingReceipt.ServiceEnergy;
             for(int month=0;month<12;month++)
                 Need(Near(coolingReceipt.Final.MonthlyCoolingEnergyDemand[month],split.CoolingElectricity[month]+split.VentilationElectricity[month])&&
@@ -437,18 +442,23 @@ public static class MasterM01Acceptance
                     "actual monthly H5050 EEB excludes steam, PEB includes steam "+run.Request.ClimateBasis);
             }
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} H5050 candidate EEB={actual.FinalEnergyDemand.AnnualSum:R}; PEB={actual.PrimaryEnergyDemand.AnnualSum:R}");
-            // Once the engineering ledger has been committed, the live
-            // H5058 entry point must reject a second calculation at the
-            // competing-owner guard. Before posting it must reject the
-            // unresolved RLT-only allocation at the strict Eq1–18 guard
-            // once the applicable native H5056 chain has been reconciled.
-            var expectedHold=run.H5050FinalEnergy is null
-                ?(run.H5056HeatingDhw.NormativelyClosed?"Eq1–18 source, cooling allocation or normative period unresolved":"actual source-closed H5056")
-                :"competing or nonnormative calculated state";
-            bool strictHeld=false;
-            try{_=H5058CommonRltLiveBoundary.Calculate(run);}
-            catch(InvalidOperationException ex) when(ex.Message.Contains(expectedHold)){strictHeld=true;}
-            Need(strictHeld,"strict H5058/H5050 source admission and single-owner guard remain held");
+            // The one live operator now distinguishes period coverage
+            // from source closure. A committed transaction still rejects a
+            // second owner; an uncommitted source must reproduce the result.
+            if(run.H5050FinalEnergy is null)
+            {
+                var replay=H5058CommonRltLiveBoundary.Calculate(run);
+                Need(replay.SourceInputsClosed&&Near(replay.Final.AnnualCoolingEnergyDemandKilowattHours,coolingReceipt.Final.AnnualCoolingEnergyDemandKilowattHours)&&
+                    Near(replay.Coverage.UnallocatedKilowattHours,coverage.UnallocatedKilowattHours),
+                    "ordinary and independently verified local-DHW entry points use identical cooling coverage semantics");
+            }
+            else
+            {
+                bool duplicateRejected=false;
+                try{_=H5058CommonRltLiveBoundary.Calculate(run);}
+                catch(InvalidOperationException ex) when(ex.Message.Contains("competing or nonnormative calculated state")){duplicateRejected=true;}
+                Need(duplicateRejected,"single-owner guard remains held");
+            }
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} common cooling: electricity={split.CoolingElectricity.AnnualSum:R}, cooling-period fans={split.VentilationElectricity.AnnualSum:R}; no H5050 posting");
         }
         // Independently verify the ordinary Results/Export binding before
@@ -483,6 +493,10 @@ public static class MasterM01Acceptance
         }
         foreach(var state in receipt!.States)
         {
+            var allocation=state.PublishedCoolingShortfall??throw new InvalidOperationException("Missing state cooling coverage: "+state.Scenario);
+            Need(allocation.Months.Count==12&&allocation.UnallocatedKilowattHours>0&&
+                Near(allocation.UnallocatedKilowattHours,allocation.ZeroPeriodUnallocatedKilowattHours+allocation.Months.Sum(x=>x.InPeriodShortfall)),
+                "all six independently published cooling coverage receipts preserve period distinction");
             var e=state.PublishedEnergy!;
             var row=engineeringReport.States.Single(x=>x.State==H5050ProductionReporting.Label(state.Scenario));
             Need(row.Eeb is double ee&&Near(ee,e.FinalEnergyKilowattHoursPerSquareMetreYear)&&

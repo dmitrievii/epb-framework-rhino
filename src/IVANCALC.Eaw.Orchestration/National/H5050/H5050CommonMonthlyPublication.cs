@@ -69,6 +69,17 @@ internal static class H5050CommonMonthlyPublication
         var list=new List<H5050SixStateProductionReceipt.ClosureFinding>();
         void Add(H5050ScenarioKind? state,string code,string authority,string detail,bool blocks=true)
             =>list.Add(new(state,code,authority,detail,blocks));
+        void CoolingCoverage(H5050ScenarioKind kind,IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingCalculator.CommonRltSourceReceipt cooling)
+        {
+            var coverage=cooling.Coverage;
+            var outside=coverage.ZeroPeriodUnallocatedKilowattHours;
+            var active=coverage.Months.Sum(x=>x.InPeriodShortfall);
+            Need(Close(outside+active,coverage.UnallocatedKilowattHours),"cooling period coverage partition "+kind);
+            if(outside>1e-8)Add(kind,"COOLING_OUTSIDE_NORMATIVE_PERIOD","H5058 Eq2–10",
+                FormattableString.Invariant($"Corrected useful demand {outside:R} kWh/a outside independently verified Eq4–8 cooling period. Eq9 excludes it from generator duty; retained in coverage receipt, not a comfort claim."),false);
+            if(active>1e-8)Add(kind,"COOLING_IN_PERIOD_SHORTFALL","H5058 Eq2–10",
+                FormattableString.Invariant($"Unserved corrected demand {active:R} kWh/a within the calculated cooling period; complete cooling coverage is not established."));
+        }
         foreach(var run in actualRuns)
         {
             var kind=run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate;
@@ -85,12 +96,7 @@ internal static class H5050CommonMonthlyPublication
                 Add(kind,"ACTUAL_AIR_INPUTS","H5057 native synchronized AHU","Actual air owner or treatment receipt incomplete.");
             if(cooling?.SourceInputsClosed!=true)
                 Add(kind,"ACTUAL_COOLING_INPUTS","H5058 common RLT","Actual common chiller/pump source receipt incomplete.");
-            else
-            {
-                var residual=cooling.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling.AnnualSum);
-                if(residual>1e-8)Add(kind,"RLT_UNALLOCATED_DEMAND","H5058 Eq1–18",
-                    FormattableString.Invariant($"Corrected cooling demand not served by the authored RLT-only topology: {residual:R} kWh/a. The scoped equipment purchase is reconciled; the existing full cooling-coverage admission contract remains unresolved."));
-            }
+            else CoolingCoverage(kind,cooling);
             if(run.CommonMonthlyActualEnergy is null)Add(kind,"ACTUAL_LEDGER","H5050","Actual carrier ledger missing.");
         }
         var mixed=selected.CommonMonthlyMixedReferenceBenchmark;
@@ -129,9 +135,7 @@ internal static class H5050CommonMonthlyPublication
                     if(!air.Cooling.SourceInputsClosed)
                         Add(kind,"REFERENCE_COOLING_INPUTS","OIB RL6 section 8 / H5058","Inherited physical equipment recalculated with independent reference loads; air-characteristic input authority remains open.");
                     else Add(kind,"REFERENCE_COOLING_EQUIPMENT","OIB RL6 section 8 / H5058","Unspecified reference cooling equipment inherits the planned characteristics; the same native common Eq1–64 operator recalculates compressor, pump, rejection and fans from the reference state.",false);
-                    var unmet=air.Cooling.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling.AnnualSum);
-                    if(unmet>1e-8)Add(kind,"REFERENCE_COOLING_COVERAGE","H5058 Eq1–18",
-                        FormattableString.Invariant($"Inherited RLT-only equipment leaves {unmet:R} kWh/a of corrected cooling demand unserved; full cooling coverage authority remains open."));
+                    CoolingCoverage(kind,air.Cooling);
                     if(air.Energy.ReferenceRequirementBoundary is {NormativeLimitAvailable:false})
                         Add(kind,"REFERENCE_REQUIREMENT_BOUNDARY","H5050 reference equipment contract",air.Energy.ReferenceRequirementBoundary.Status);
                 }

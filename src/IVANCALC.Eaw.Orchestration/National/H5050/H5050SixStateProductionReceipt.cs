@@ -118,6 +118,15 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
                         "Independent reference building and equipment calculation incomplete.")}));
             }).ToArray();
+            // Publish the exact per-state useful-demand coverage, including
+            // outside-period demand. Never substitute a different climate's
+            // coverage or infer cooling delivery from the carrier ledger.
+            var coverage=run.CommonMonthlyActualCoolingCoverage?.ToDictionary(kv=>kv.Key,kv=>kv.Value)
+                ??new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingAllocationReceipt>();
+            foreach(var airState in new[]{mixed?.ReferenceAllowable,mixed?.SiteAllowable,mixed?.IndependentReference?.Reference,mixed?.IndependentReference?.Site})
+                if(airState is not null)coverage.Add(airState.Energy.Scenario,airState.Cooling.Coverage);
+            commonStates=commonStates.Select(state=>coverage.TryGetValue(state.Scenario,out var allocation)&&
+                allocation.UnallocatedKilowattHours>1e-8?state with{PublishedCoolingShortfall=allocation}:state).ToArray();
             var findings=run.CommonMonthlyClosureFindings;
             if(findings is not null)
                 commonStates=commonStates.Select(state=>state with{Holds=Array.AsReadOnly(state.Holds.Concat(findings

@@ -128,6 +128,8 @@ public sealed partial class At2025EawCalculationOrchestrator
             var rkCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference);
             var skCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site);
             commonSelected.CommonMonthlyActualPair=Array.AsReadOnly(commonRuns.Select(r=>r.CommonMonthlyActualEnergy!).ToArray());
+            commonSelected.CommonMonthlyActualCoolingCoverage=commonRuns.ToDictionary(r=>r.CommonMonthlyActualEnergy!.Scenario,
+                r=>(r.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("Missing actual cooling receipt")).Coverage);
             // H5050 §7.4.2 / Eq58–67: the reference-ventilation technical
             // calculation retains the physical usage/gain basis, not the
             // §7.2.7 residential analogue used above for the HWB target.
