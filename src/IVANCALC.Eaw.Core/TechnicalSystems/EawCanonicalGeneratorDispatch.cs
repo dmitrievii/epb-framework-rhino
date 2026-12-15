@@ -1,0 +1,123 @@
+using IVANCALC.Eaw.Core.Primitives;
+namespace IVANCALC.Eaw.Core.TechnicalSystems;
+
+/// <summary>Bind the authored physical connection and its existing plant control
+/// policy to dispatch. No synthetic connection, nominal rating or alternate
+/// numerical timebase. A multi-source graph is not in itself a valid allocation.
+/// The national provider must supply interval availability or its prescribed
+/// shares; temperature-bin and joint-service schedules remain provider-owned.</summary>
+public static class EawCanonicalGeneratorDispatch
+{
+    private static void Need(bool condition,string detail)
+    {if(!condition)throw new InvalidOperationException("Canonical generator dispatch: "+detail);}
+    public sealed record Candidate(string GeneratorId,int Priority,double? DeclaredShare,double? NominalKw);
+    public sealed class Binding
+    {
+        internal Binding(EawResolvedTechnicalServicePath path,string? plantId,EawDispatchMode mode,
+            IReadOnlyList<Candidate> candidates,IReadOnlyList<EawDispatchConstraint> constraints,string? policyId)
+        {Path=path;PlantId=plantId;Mode=mode;Candidates=candidates;Constraints=constraints;PolicyId=policyId;}
+        public EawResolvedTechnicalServicePath Path {get;}
+        public string? PlantId {get;}
+        public EawDispatchMode Mode {get;}
+        public IReadOnlyList<Candidate> Candidates {get;}
+        public IReadOnlyList<EawDispatchConstraint> Constraints {get;}
+        public string? PolicyId {get;}
+
+        public string RequireSingleGenerator()
+        {
+            Need(Candidates.Count==1,"provider requires one physically connected generator; dispatch of multiple sources must be explicit");
+            // A single connected source needs no invented priority. Explicit
+            // control constraints cannot be ignored by the existing one-source provider.
+            Need(Constraints.Count==0,"explicit control constraints require a qualified provider");
+            return Candidates[0].GeneratorId;
+        }
+        public void VerifySingleRating(string generatorId,double ratedKw,bool requireGraphRating)
+        {
+            Need(RequireSingleGenerator()==generatorId&&double.IsFinite(ratedKw)&&ratedKw>0,"physical generator identity or provider rating mismatch");
+            var rating=Candidates[0].NominalKw;
+            Need(rating.HasValue?Math.Abs(rating.Value-ratedKw)<=1e-8+1e-10*Math.Abs(ratedKw):!requireGraphRating,
+                "canonical nameplate differs from the numerical provider");
+        }
+        // Only independent energy capacities already resolved for the same
+        // operating interval may be supplied. This is not monthly HP sizing.
+        public EawGeneratorDispatch.Allocation AllocatePriority(double requiredEnergy,IEnumerable<EawGeneratorDispatch.Capacity> available)
+        {
+            Need((Candidates.Count==1||Mode==EawDispatchMode.AlternatePriority)&&Constraints.Count==0,
+                "priority capacity dispatch is not the declared control strategy");
+            var rows=available.ToArray();
+            Need(rows.Length==Candidates.Count&&rows.Select(x=>x.GeneratorId).Distinct(StringComparer.Ordinal).Count()==rows.Length&&
+                rows.Select(x=>x.GeneratorId).ToHashSet(StringComparer.Ordinal).SetEquals(Candidates.Select(x=>x.GeneratorId)),
+                "availability roster differs from connected generators");
+            return EawGeneratorDispatch.AllocatePriority(requiredEnergy,Candidates.Select(c=>rows.Single(r=>r.GeneratorId==c.GeneratorId)));
+        }
+        // Allocation by a prescribed share is accounting, not an assurance of
+        // capacity sufficiency. Nominal capacity fractions must be supplied by
+        // the national equation operator, and agree with authored nameplates.
+        public EawGeneratorDispatch.Allocation AllocatePrescribedShares(double requiredEnergy,IEnumerable<EawGeneratorDispatch.Share> shares)
+        {
+            Need((Mode is EawDispatchMode.ParallelDeclaredShare or EawDispatchMode.ParallelProportionalCapacity)&&Constraints.Count==0,
+                "proportional accounting is not the declared control strategy");
+            var rows=shares.ToArray();
+            Need(rows.Length==Candidates.Count&&rows.Select(x=>x.GeneratorId).Distinct(StringComparer.Ordinal).Count()==rows.Length&&
+                rows.Select(x=>x.GeneratorId).ToHashSet(StringComparer.Ordinal).SetEquals(Candidates.Select(x=>x.GeneratorId)),
+                "share roster differs from connected generators");
+            var capacity=Mode==EawDispatchMode.ParallelProportionalCapacity;
+            Need(!capacity||Candidates.All(c=>c.NominalKw is double k&&k>0),"positive authored nameplates required for capacity-proportional accounting");
+            var sum=capacity?Candidates.Sum(c=>c.NominalKw!.Value):0;
+            Need(!capacity||double.IsFinite(sum)&&sum>0,"invalid total nominal capacity");
+            foreach(var c in Candidates)
+            {
+                double? expected=capacity?c.NominalKw!.Value/sum:c.DeclaredShare;
+                Need(expected.HasValue&&Math.Abs(rows.Single(r=>r.GeneratorId==c.GeneratorId).Fraction-expected.Value)<=1e-12,
+                    "prescribed allocation differs from authored policy");
+            }
+            return EawGeneratorDispatch.AllocateProportional(requiredEnergy,Candidates.Select(c=>rows.Single(r=>r.GeneratorId==c.GeneratorId)));
+        }
+        public IReadOnlyList<string> EligibleTemperatureClass(double temperature,bool secondaryAtEquality)
+        {
+            Need((Mode is EawDispatchMode.BivalentAlternative or EawDispatchMode.BivalentParallel)&&Candidates.Count==2,
+                "two explicitly ordered bivalent generators required");
+            Need(Constraints.Count==1&&Constraints[0].Kind==EawDispatchConstraintKind.BalancePointTemperature&&
+                Constraints[0].Value.HasValue&&Constraints[0].Unit=="degC","explicit bivalence temperature required; other controls need their own operator");
+            Need(Mode!=EawDispatchMode.BivalentParallel||!secondaryAtEquality,"parallel degree-day equality belongs to primary");
+            var cold=EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,Constraints[0].Value!.Value,secondaryAtEquality);
+            return Array.AsReadOnly(Mode==EawDispatchMode.BivalentParallel&&cold?
+                Candidates.Select(c=>c.GeneratorId).ToArray():new[]{Candidates[Mode==EawDispatchMode.BivalentAlternative&&cold?1:0].GeneratorId});
+        }
+    }
+
+    public static Binding Bind(EawTechnicalSystemTopologyResolution topology,EawResolvedTechnicalServicePath path)
+    {
+        Need(topology.IsTopologicallyResolved&&topology.Paths.Contains(path)&&path.IsComplete&&path.GeneratorUnitIds.Count>0,
+            "a resolved service path in the same graph is required");
+        var graph=topology.Model;
+        Need(path.PlantIds.Count<=1,"multiple plant dispatch not inferred");
+        var plant=path.PlantIds.Count==1?graph.Plants.Single(p=>p.Id==path.PlantIds[0]):null;
+        var policy=plant?.DispatchPolicyId is {} policyId?graph.DispatchPolicies.Single(p=>p.Id==policyId):null;
+        var ids=path.GeneratorUnitIds.ToHashSet(StringComparer.Ordinal);
+        Need(ids.Count==path.GeneratorUnitIds.Count&&
+            (plant is null||ids.IsSubsetOf(plant.GeneratorUnitIds)),"duplicate or foreign generator");
+        Need(ids.Count==1||policy is not null,"multi-generator path requires declared dispatch policy");
+        var mode=policy?.Mode??EawDispatchMode.SingleGenerator;
+        Need(ids.Count==1||mode is EawDispatchMode.AlternatePriority or EawDispatchMode.ParallelProportionalCapacity or
+            EawDispatchMode.ParallelDeclaredShare or EawDispatchMode.BivalentAlternative or EawDispatchMode.BivalentParallel,
+            "unsupported multi-generator dispatch policy");
+        var rows=policy?.GeneratorPriorities.Where(r=>ids.Contains(r.GeneratorUnitId)&&r.Services.HasFlag(path.Service)).ToArray()
+            ??Array.Empty<EawGeneratorDispatchPriority>();
+        Need(policy is null||rows.Length==ids.Count&&rows.Select(r=>r.GeneratorUnitId).ToHashSet(StringComparer.Ordinal).SetEquals(ids),
+            "missing or duplicate service-specific control assignment");
+        Need(ids.Count==1||mode is EawDispatchMode.ParallelProportionalCapacity or EawDispatchMode.ParallelDeclaredShare||
+            rows.Select(r=>r.Priority).Distinct().Count()==rows.Length,"ambiguous generator priority");
+        var candidates=path.GeneratorUnitIds.Select(id=>{
+            var unit=graph.GeneratorUnits.Single(g=>g.Id==id);
+            Need(unit.Services.HasFlag(path.Service),"generator lacks connected service");
+            var capacities=unit.Capabilities.Where(c=>c.Services.HasFlag(path.Service)).ToArray();
+            // The numerical provider remains responsible for resolving multiple
+            // operating points. Never sum or choose one of several ratings.
+            double? nominal=capacities.Length==1?capacities[0].NominalOutputKilowatts:null;
+            var row=rows.SingleOrDefault(r=>r.GeneratorUnitId==id);
+            return new Candidate(id,row?.Priority??0,row?.DeclaredShare,nominal);
+        }).OrderBy(c=>c.Priority).ThenBy(c=>c.GeneratorId,StringComparer.Ordinal).ToArray();
+        return new(path,plant?.Id,mode,Array.AsReadOnly(candidates),Array.AsReadOnly(policy?.Constraints.ToArray()??Array.Empty<EawDispatchConstraint>()),policy?.Id);
+    }
+}

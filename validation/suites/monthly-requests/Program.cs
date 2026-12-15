@@ -148,3 +148,48 @@ Check(proportionalDispatch.DeliveredTo("chiller-A")==25&&proportionalDispatch.De
 Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.4),new("chiller-B",0.4)}),"incomplete share roster rejected");
 Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.5),new("chiller-A",0.5)}),"duplicate cooling machine rejected");
 Console.WriteLine($"GENERATOR DISPATCH {passed-startDispatch}/{passed-startDispatch} PASS");
+
+// Explicit physical controller fixture. Two connected generators belong to
+// one plant; a policy never fabricates the missing second connection.
+int startCanonicalDispatch=passed;
+var basePath=resolved.Paths.Single(x=>x.ZoneId.Value=="Z1"&&x.Service==T.SpaceHeating);
+var singleBinding=EawCanonicalGeneratorDispatch.Bind(resolved,basePath);
+Check(singleBinding.RequireSingleGenerator()=="H1"&&singleBinding.PolicyId is null,"single resolved physical path needs no invented controller");
+Check(singleBinding.AllocatePriority(120,new[]{new EawGeneratorDispatch.Capacity("H1",100)}).UnservedEnergy==20,"single graph source dispatch retains shortage");
+Reject(()=>singleBinding.AllocatePriority(120,new[]{new EawGeneratorDispatch.Capacity("H2",100)}),"foreign generator capacity rejected");
+singleBinding.VerifySingleRating("H1",100,true);
+Check(true,"nameplate agrees with numerical provider");
+Reject(()=>singleBinding.VerifySingleRating("H1",101,true),"conflicting provider nameplate rejected");
+var dispatchUnits=gen.Where(g=>g.Id is "H1" or "H2").ToArray();
+var dispatchCircuit=circuits.Single(c=>c.Id=="room1");
+var dispatchEmission=emits.Single(e=>e.Id=="room1:Z1");
+var dispatchConnections=con.Where(c=>c.Id is "LINK:room1" or "LINK:room1:Z1").Append(new EawSystemConnection("LINK:backup","H2:out","room1:in",T.SpaceHeating,src)).ToArray();
+var dispatchPlant=new EawPlant("plant-control","TEST.PLANT",T.SpaceHeating|T.AirHeating,new[]{"H1","H2"},[],new[]{"room1"},"controller",src);
+EawDispatchPolicy Policy(EawDispatchMode mode,double? firstShare=null,double? secondShare=null,IReadOnlyList<EawDispatchConstraint>? constraints=null)
+    =>new("controller",mode,[],new[]{new EawGeneratorDispatchPriority("H1",T.SpaceHeating,1,firstShare),new EawGeneratorDispatchPriority("H2",T.SpaceHeating,2,secondShare)},constraints??Array.Empty<EawDispatchConstraint>(),src);
+var controlGraph=new EawTechnicalSystemModel("1",new[]{dispatchEmission},assignments.Where(a=>a.EmissionId==dispatchEmission.Id).ToArray(),new[]{dispatchCircuit},dispatchUnits,[],new[]{dispatchPlant},dispatchConnections,new[]{Policy(EawDispatchMode.AlternatePriority)},src);
+EawCanonicalGeneratorDispatch.Binding Control(EawTechnicalSystemModel g)
+{
+    var t=EawTechnicalSystemTopologyResolver.Resolve(g);
+    return EawCanonicalGeneratorDispatch.Bind(t,t.Paths.Single());
+}
+var boundPriority=Control(controlGraph);
+var graphAllocation=boundPriority.AllocatePriority(150,new[]{new EawGeneratorDispatch.Capacity("H2",100),new EawGeneratorDispatch.Capacity("H1",100)});
+Check(graphAllocation.DeliveredTo("H1")==100&&graphAllocation.DeliveredTo("H2")==50,"authored priority governs connected generator dispatch");
+Reject(()=>boundPriority.RequireSingleGenerator(),"multiple connected generators cannot enter a single-source numerical operator");
+Reject(()=>boundPriority.AllocatePriority(150,new[]{new EawGeneratorDispatch.Capacity("H1",100)}),"incomplete graph availability roster rejected");
+Reject(()=>Control(controlGraph with{Plants=new[]{dispatchPlant with{DispatchPolicyId=null}},DispatchPolicies=[]}),"multiple connected generators without control policy rejected");
+var declared=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.ParallelDeclaredShare,.25,.75)}});
+Check(declared.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.25),new EawGeneratorDispatch.Share("H2",.75)}).DeliveredTo("H2")==75,"declared proportional policy");
+Reject(()=>declared.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.5),new EawGeneratorDispatch.Share("H2",.5)}),"changed authored shares rejected");
+var proportional=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.ParallelProportionalCapacity)}});
+Check(proportional.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.5),new EawGeneratorDispatch.Share("H2",.5)}).DeliveredTo("H1")==50,"capacity shares agree with graph nameplates");
+Reject(()=>proportional.AllocatePriority(100,new[]{new EawGeneratorDispatch.Capacity("H1",100),new EawGeneratorDispatch.Capacity("H2",100)}),"proportional accounting not priority dispatch");
+var threshold=new[]{new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature,-2,"degC",src)};
+var alternative=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentAlternative,constraints:threshold)}});
+Check(alternative.EligibleTemperatureClass(-3,false).SequenceEqual(new[]{"H2"})&&alternative.EligibleTemperatureClass(-2,false).SequenceEqual(new[]{"H1"})&&alternative.EligibleTemperatureClass(-2,true).SequenceEqual(new[]{"H2"}),"alternative explicit exact-class ownership");
+var parallel=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentParallel,constraints:threshold)}});
+Check(parallel.EligibleTemperatureClass(-3,false).SequenceEqual(new[]{"H1","H2"})&&parallel.EligibleTemperatureClass(0,false).SequenceEqual(new[]{"H1"}),"parallel temperature eligibility without invented load share");
+Reject(()=>parallel.EligibleTemperatureClass(-2,true),"parallel equality cannot create secondary degree-day allocation");
+Reject(()=>Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentAlternative)}}).EligibleTemperatureClass(-3,false),"missing bivalence threshold rejected");
+Console.WriteLine($"CANONICAL DISPATCH {passed-startCanonicalDispatch}/{passed-startCanonicalDispatch} PASS");

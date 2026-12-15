@@ -87,7 +87,8 @@ try:
   sections=(('RESULT',35,'monthly_request_module'),
             ('GENERATOR INLETS',10,'monthly_generator_inlets'),
             ('GRAPH BINDING',15,'monthly_graph_binding'),
-            ('GENERATOR DISPATCH',19,'monthly_generator_dispatch'))
+            ('GENERATOR DISPATCH',19,'monthly_generator_dispatch'),
+            ('CANONICAL DISPATCH',17,'canonical_generator_dispatch'))
   lines=t.splitlines();cursor=0
   for label,count,key in sections:
    marker=f'{label} {count}/{count} PASS'

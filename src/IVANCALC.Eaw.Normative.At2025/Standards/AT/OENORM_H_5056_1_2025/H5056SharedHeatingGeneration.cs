@@ -56,7 +56,17 @@ public static class H5056SharedHeatingGeneration
     /// <summary>Same qualified generator equations for native, source-closed indirect air input.
     /// This method does not establish closure of the upstream physical network or H5050 state.</summary>
     public static Receipt CalculateWithClosedAir(Source s,IReadOnlyList<AirInlet> air)=>CalculateCore(s,air,true);
-    private static Receipt CalculateCore(Source s,IReadOnlyList<AirInlet> air,bool exactAir)
+    /// <summary>Use the exact graph-resolved control owner at the numerical
+    /// generation boundary. The original component equations are unchanged.</summary>
+    public static Receipt CalculateBound(Source s,IReadOnlyList<AirInlet> air,bool exactAir,
+        EawCanonicalGeneratorDispatch.Binding dispatch)
+    {
+        if(dispatch.Path.Service!=EawTechnicalService.SpaceHeating)
+            throw new InvalidOperationException("Shared heating requires the bound room-heating dispatch path.");
+        dispatch.VerifySingleRating(s.GeneratorId,s.Generator.NominalPowerKilowatts??double.NaN,exactAir);
+        return CalculateCore(s,air,exactAir,dispatch);
+    }
+    private static Receipt CalculateCore(Source s,IReadOnlyList<AirInlet> air,bool exactAir,EawCanonicalGeneratorDispatch.Binding? dispatch=null)
     {
         ArgumentNullException.ThrowIfNull(s);ArgumentNullException.ThrowIfNull(air);
         var c=s.Generator??throw new InvalidOperationException("HF2C HF1 missing generator");
@@ -115,8 +125,10 @@ public static class H5056SharedHeatingGeneration
         }
         Require(Enumerable.Range(0,12).All(m=>Near(zh[m]+ah[m],q[m])),"combined generator accounting balance");
         Require(Enumerable.Range(0,12).All(m=>q[m]<=1e-8||days[m]>0),"positive heat outside common calendar");
-        var shortage=M(m=>EawGeneratorDispatch.AllocatePriority(q[m],new[]{
-            new EawGeneratorDispatch.Capacity(s.GeneratorId,nominal*days[m]*s.DailyHeatingHours)}).UnservedEnergy);
+        var shortage=M(m=>{
+            var available=new[]{new EawGeneratorDispatch.Capacity(s.GeneratorId,nominal*days[m]*s.DailyHeatingHours)};
+            return (dispatch is null?EawGeneratorDispatch.AllocatePriority(q[m],available):dispatch.AllocatePriority(q[m],available)).UnservedEnergy;
+        });
         // Never clip or pretend unmet heat was delivered. Above-nameplate loss operator is not admitted.
         Require(shortage.AnnualSum<=1e-8,"common boiler capacity shortfall at declared calendar");
         var row=new H5056HeatingGenerationInput(H5056HeatingGenerationRoute.SeparateBoiler,1,nominal,installation.Modulating,installation.Placement,H5056BoilerFuel.Gas,

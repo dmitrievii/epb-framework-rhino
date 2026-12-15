@@ -51,6 +51,9 @@ public static class H5058CommonRltLiveBoundary
             generator.Capabilities.Single(c=>c.Services.HasFlag(EawTechnicalService.AirCooling)).NominalOutputKilowatts==machine.NominalCoolingCapacityKilowatts,
             "actual canonical chiller nameplate disagrees with H5058");
         var links=H505xMonthlyGeneratorRequests.ResolveGraphConnections(graph,new[]{EawTechnicalService.AirCooling});
+        foreach(var link in links)
+            (link.Dispatch??throw new InvalidOperationException("Missing canonical cooling dispatch."))
+                .VerifySingleRating(machine.Id,machine.NominalCoolingCapacityKilowatts,true);
         var branches=air.Owners.SelectMany(o=>o.Branches.Select(b=>(Owner:o,Branch:b))).ToArray();
         Need(links.Count==branches.Length&&branches.Length==rlt.Zones.Count&&
             branches.Select(x=>x.Branch.ZoneId).Distinct(StringComparer.Ordinal).Count()==branches.Length&&

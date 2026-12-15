@@ -68,7 +68,13 @@ internal static class H505xMonthlyGeneratorRequests
     private static bool Valid(Connection c) => c is not null && Text(c.RequestId) && Text(c.OwnerId)
         && Text(c.GeneratorId) && Enum.IsDefined(c.Use);
 
-    internal sealed record GraphConnection(Connection Link, EawResolvedTechnicalServicePath Path);
+    internal sealed record GraphConnection(Connection Link, EawResolvedTechnicalServicePath Path)
+    {
+        // Ephemeral adapter metadata: retain the existing request receipt wire
+        // contract and bind the actual graph policy rather than copying it.
+        [System.Text.Json.Serialization.JsonIgnore]
+        internal EawCanonicalGeneratorDispatch.Binding? Dispatch {get;init;}
+    }
     /// <summary>Derive requests from resolved physical conditioning paths. Multiple
     /// generators behind one branch require explicit dispatch before binding. Direct DHW
     /// boundaries do not use zone emission paths and require separate source binding.</summary>
@@ -86,7 +92,8 @@ internal static class H505xMonthlyGeneratorRequests
         var paths=topology.Paths.Where(p=>services.Contains(p.Service)).ToArray();
         Need(services.All(s=>paths.Any(p=>p.Service==s)),"missing requested service paths");
         var rows=paths.Select(p=>{
-            Need(p.IsComplete&&p.GeneratorUnitIds.Count==1,"one resolved source per request; multi-generator dispatch allocation required");
+            var dispatch=EawCanonicalGeneratorDispatch.Bind(topology,p);
+            var generatorId=dispatch.RequireSingleGenerator();
             var owner=p.ZoneId.Value;
             if(p.Service is EawTechnicalService.AirHeating or EawTechnicalService.AirCooling)
             {
@@ -95,7 +102,7 @@ internal static class H505xMonthlyGeneratorRequests
                 owner=candidates[0].ScopeReferenceId!;
             }
             var key=Uri.EscapeDataString(p.ZoneId.Value)+":"+p.Service+":"+Uri.EscapeDataString(p.EmissionId);
-            return new GraphConnection(new(key,owner,p.GeneratorUnitIds[0],Map(p.Service)),p);
+            return new GraphConnection(new(key,owner,generatorId,Map(p.Service)),p){Dispatch=dispatch};
         }).OrderBy(x=>x.Link.RequestId,StringComparer.Ordinal).ToArray();
         Need(rows.Select(r=>r.Link.RequestId).Distinct(StringComparer.Ordinal).Count()==rows.Length,"ambiguous graph request identity");
         return Array.AsReadOnly(rows);
