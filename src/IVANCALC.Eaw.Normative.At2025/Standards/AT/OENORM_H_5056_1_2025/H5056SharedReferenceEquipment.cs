@@ -102,6 +102,8 @@ public static class H5056SharedReferenceEquipment
         double ExecutedNominalKw,IReadOnlyList<ReferenceHeatPumpMonthlyCapacity> Months)
     {
         public bool UsesCapacityExtension=>ExecutedNominalKw>DesignCandidateKw;
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public double? PairedRatingFloorKw {get;init;}
         public string Policy=>"Historical Eq43/76/103 comparative design candidate; H5056 section 9/Table43 temperature-class capacity and joint service timebase; independently verified engineering sizing";
     }
     public sealed record HeatPumpEnergy(MonthlyValues<EnergyKWh> RequiredHeating,MonthlyValues<EnergyKWh> RequiredDhw,
@@ -127,7 +129,7 @@ public static class H5056SharedReferenceEquipment
     private static ReferenceHeatPumpSizingEvidence VerifyReferenceHeatPumpSizing(
         double candidate,double minimum,double rating,double room,double hours,double dhwSink,
         IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
-        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals)
+        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals,double? pairedRatingFloor=null)
     {
         bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
         Require(double.IsFinite(candidate)&&candidate>0&&candidate<=400&&double.IsFinite(rating)&&rating>0&&rating<=400&&
@@ -190,40 +192,43 @@ public static class H5056SharedReferenceEquipment
         var reconstructed=bounds.Max(b=>b.RequiredMinimumKw);
         // Same deterministic strict numerical margin as the existing joint
         // interval solver; it is not an equipment safety factor.
-        Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(candidate,reconstructed*(1+1e-8)+1e-9)),
+        Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(Math.Max(candidate,pairedRatingFloor??0),reconstructed*(1+1e-8)+1e-9)),
             "reference HP nominal capacity differs from independently reconstructed engineering policy");
-        return new(candidate,reconstructed,rating,bounds.AsReadOnly());
+        return new(candidate,reconstructed,rating,bounds.AsReadOnly()){PairedRatingFloorKw=pairedRatingFloor};
     }
 
     public static HeatPumpEnergy SettleReferenceHeatPump(EawProject project,ClimateResult climate,H5056HeatingDistributionInput heating,
         H5056DhwLossDiagnostics dhw,double bf,double nominal,double dhwRating,double room,double hours,
         IReadOnlyList<double> usageDays,IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,
         MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> usefulDhw,
-        H5056DhwLossInput? referenceDhwTopology=null,double? dailyDhwWh=null)
+        H5056DhwLossInput? referenceDhwTopology=null,double? dailyDhwWh=null,double? pairedRatingFloor=null)
     {
         Require(heating is {EmitterType:H5056EmitterType.SurfaceHeating,DesignFlowTemperatureCelsius:40,DesignReturnTemperatureCelsius:30}&&
             bf>0&&nominal>0&&dhwRating>0&&dhwRating<=nominal&&dhw.StorageVolumePerSystemLitres>0&&
             dhw.ConditionedStorageLosses.AnnualSum==0&&dhw.SystemUnitCount==1&&usageDays.Count==12,
             "independent combined A/W reference service boundary");
-        var circulation=V(m=>H5056AuxiliaryEnergyCalculator.DhwCirculationEnergy(bf,Days[m],1));
+        // A supplied physical reference topology owns circulation. Preserve
+        // the historical circulating comparison when no topology is supplied.
+        var hasCirculation=referenceDhwTopology?.HasCirculation??true;
+        var circulation=V(m=>hasCirculation?H5056AuxiliaryEnergyCalculator.DhwCirculationEnergy(bf,Days[m],1):0);
         var charging=V(m=>H5056AuxiliaryEnergyCalculator.DhwStorageChargingEnergy(bf,usefulDhw[m],usageDays[m],dhwRating,1));
         bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
         // OIB §8.3 default indirect A/W plant. No externally declared
         // water/brine source circuit and no separate auxiliary allowance
         // in Table58 for the air-to-water reference COP model.
         var storageAndAuxiliary=referenceDhwTopology is {
-                StorageType:H5056DhwStorageType.IndirectHeatPumpPost1994,HasCirculation:true,SystemUnitCount:1,
+                StorageType:H5056DhwStorageType.IndirectHeatPumpPost1994,SystemUnitCount:1,
                 LocalStorageUnitCount:null,StorageHasElectricImmersionHeater:false,StorageHasSolarRegister:false}&&
             dailyDhwWh is double daily&&double.IsFinite(daily)&&daily>=0&&
             Near(dhw.TotalReferenceFloorAreaSquareMetres,bf)&&
             Near(dhwRating,K.Eq43DhwNominalPowerWithStorage(bf,daily))&&
             H5056DhwLossCalculator.VerifyStorageLosses(referenceDhwTopology,dhw,climate.MonthlyOutdoorTemperatureCelsius.ToArray(),room,true)&&
-            Enumerable.Range(0,12).All(m=>Near(circulation[m],K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]))&&
+            Enumerable.Range(0,12).All(m=>Near(circulation[m],hasCirculation?K.Eq226DhwCirculationPumpAuxiliary(bf,Days[m]):0)&&
                 Near(charging[m],K.Eq227DhwStorageChargingPumpAuxiliary(bf,
                     K.Eq228Or230DhwDailyChargingRuntime(usefulDhw[m],usageDays[m],dhwRating),usageDays[m])));
         var requiredDhw=V(m=>K.Eq38RequiredDhwEnergy(usefulDhw[m],dhw.EmissionLosses[m],dhw.DistributionLosses[m],dhw.StorageLosses[m],0,0,circulation[m]));
         var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(project,climate,heatingDays,hours,
-            room,nominal,dhw.StorageMeanTemperatureCelsius,flow,requiredHeating.ToArray(),requiredDhw.ToArray());
+            room,nominal,dhw.StorageMeanTemperatureCelsius,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor);
         var intervals=execution.Intervals;
         var eh=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingDrive));
         var ew=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwDrive));
@@ -239,7 +244,7 @@ public static class H5056SharedReferenceEquipment
             execution.ExecutedRatingKw>=execution.DesignRatingKw&&execution.ExecutedRatingKw>execution.MinimumJointRatingKw,
             "reference joint compressor capacity and rating closure");
         var sizing=VerifyReferenceHeatPumpSizing(execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw,
-            room,hours,dhw.StorageMeanTemperatureCelsius,heatingDays,flow,requiredHeating,requiredDhw,intervals);
+            room,hours,dhw.StorageMeanTemperatureCelsius,heatingDays,flow,requiredHeating,requiredDhw,intervals,pairedRatingFloor);
         return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals,
             execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw)
             {StorageAndAuxiliaryVerified=storageAndAuxiliary,SizingEvidence=sizing};

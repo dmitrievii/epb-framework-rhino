@@ -492,8 +492,10 @@ internal static class H5056HeatPumpGenerationCalculator
     internal static SharedReferenceIntervalResult CalculateSharedReferenceIntervals(
         EawProject project,ClimateResult climate,IReadOnlyList<double> heatingDays,double dailyHeatingHours,
         double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
-        IReadOnlyList<double> heating,IReadOnlyList<double> dhw)
+        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null)
     {
+        if(pairedRatingFloor is double floor&&(!double.IsFinite(floor)||floor<=0))
+            throw new InvalidOperationException("Invalid independently calculated paired reference capacity.");
         ValidateTwelve(heatingDays,nameof(heatingDays));ValidateTwelve(flow,nameof(flow));
         ValidateTwelve(heating,nameof(heating));ValidateTwelve(dhw,nameof(dhw));
         if(!double.IsFinite(nominal)||nominal<=0||!double.IsFinite(dailyHeatingHours)||dailyHeatingHours<=0||dailyHeatingHours>24||
@@ -524,7 +526,7 @@ internal static class H5056HeatPumpGenerationCalculator
             }
         }
         // A strict numerical margin is required by Allocate; do not clip loads.
-        var rating=Math.Max(nominal,minimum*(1+1e-8)+1e-9);
+        var rating=Math.Max(Math.Max(nominal,pairedRatingFloor??0),minimum*(1+1e-8)+1e-9);
         if(!double.IsFinite(rating))throw new InvalidOperationException("Reference joint rating is not finite.");
         var intervals=new List<H5056CrossClassReceipt>();
         for(int m=0;m<12;m++)

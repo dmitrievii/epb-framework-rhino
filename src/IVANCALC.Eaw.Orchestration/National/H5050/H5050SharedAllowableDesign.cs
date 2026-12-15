@@ -92,6 +92,42 @@ public static class H5050SharedAllowableDesign
         catch(ArgumentException ex){return (thermal.Design,null,ex.Message);}
     }
 
+    // Resolve the independent HP technology from physical installed service
+    // ownership; a hybrid explicitly comparing against monovalent reference
+    // is eligible, but a separate mixed-technology allocation is not guessed.
+    internal static bool UsesIndependentHeatPumpReference(H5056IndependentMonthlyPlantGroups groups)
+        =>groups.Groups.Count==0&&groups.HeatPumps is {Count:>0}&&groups.HeatPumps.All(h=>
+            h.Classification is {GeneratorKind:H5056GeneratorKind.HeatPump,Fuel:H5056EnergyCarrier.Electricity}&&
+            (h.Services.EffectiveBackup is null||h.Services.EffectiveBackup.CompareAgainstMonovalentReference));
+
+    internal static (ThermalDesign Thermal,H5050SharedReferenceSettlement.IndependentHeatPumpPair? Reference,
+        H5050SharedReferenceSettlement.IndependentHeatPumpPair? Allowable,string? ReferenceHold,string? AllowableHold)
+        CalculateIndependentHeatPump(EawOrchestrationResult rk,EawOrchestrationResult sk)
+    {
+        var groups=rk.Request.IndependentMonthlyPlantGroups??throw new InvalidOperationException("Missing installed plant set.");
+        Require(UsesIndependentHeatPumpReference(groups),"independent HP reference technology unresolved");
+        var thermal=CalculateThermal(rk,sk);
+        string? referenceHold=null,allowableHold=null;
+        H5050SharedReferenceSettlement.IndependentHeatPumpPair? reference=null,allowable=null;
+        try
+        {
+            // Real transmission and independently resolved reference ventilation.
+            reference=H5050SharedReferenceSettlement.CalculateIndependentHeatPumpPair(rk,sk,
+                rk.MonthlyDemand!,sk.MonthlyDemand!,rk.Transmission!,thermal.Rv,thermal.Sv,thermal.Profiles,true);
+        }
+        catch(InvalidOperationException ex){referenceHold=ex.Message;}
+        catch(ArgumentException ex){referenceHold=ex.Message;}
+        try
+        {
+            // A second independent design on the allowable scaled RK envelope.
+            allowable=H5050SharedReferenceSettlement.CalculateIndependentHeatPumpPair(rk,sk,
+                thermal.Rd,thermal.Sd,thermal.Transmission,thermal.Rv,thermal.Sv,thermal.Profiles,false);
+        }
+        catch(InvalidOperationException ex){allowableHold=ex.Message;}
+        catch(ArgumentException ex){allowableHold=ex.Message;}
+        return (thermal.Design,reference,allowable,referenceHold,allowableHold);
+    }
+
     // Existing B9 combined-rating convention and REF9O/P reference network.
     internal static Receipt CalculateOrdinaryDistrict(EawOrchestrationResult rk,EawOrchestrationResult sk,EawOrchestrationResult? actualRk=null,EawOrchestrationResult? actualSk=null)
     {

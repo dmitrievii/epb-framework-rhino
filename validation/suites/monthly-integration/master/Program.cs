@@ -663,6 +663,48 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
             "ordinary mixed boiler and HP physical plant-set carrier closure "+run.Request.ClimateBasis);
     }
 }
+// Homogeneous HP plant set: same building as the qualified mixed control,
+    // but independent reference equipment must not inherit installed rating,
+    // source family, storage, pipe lengths or physical IDs.
+{
+    var modelZones=lifecycleInput.Project.UseZones;
+    var ids=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a.ZoneId).Distinct().Zip(modelZones,(from,to)=>(From:from,To:to.Id)).ToDictionary(x=>x.From,x=>x.To);
+    var graph=hpGraphTwo with{ZoneEmissionAssignments=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a with{ZoneId=ids[a.ZoneId]}).ToArray()};
+    const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+    var heating=H5056HeatingDistributionCatalog.Resolve(template) with{
+        DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
+        CircuitControlMode=H5056HeatingCircuitControlMode.Constant,
+        DistributionLocation=H5056PipeLocation.Unconditioned,RiserLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var dhw=H5056DhwLossCatalog.Resolve(template) with{
+        StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,StorageHasElectricImmersionHeater=false,StorageHasSolarRegister=false,
+        StorageVolumeLitres=200,GrossFloorAreaPerSystemSquareMetres=null,BranchLengthMetres=0,DistributionLengthMetres=3,RiserLengthMetres=2,
+        CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,DistributionLocation=H5056PipeLocation.Unconditioned,
+        RiserLocation=H5056PipeLocation.Unconditioned,StorageLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var boundary=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(modelZones.Select(z=>new HpNetwork.Share(z.Id,
+        z.ConditionedGrossFloorAreaSquareMetres/modelZones.Sum(x=>x.ConditionedGrossFloorAreaSquareMetres))).ToArray(),null,hpControlSource);
+    var hpGroup=new H5056IndependentMonthlyPlantGroups.HeatPumpGroup(individual.Groups[0].BuildingId,graph,"HP",
+        hpServices with{SourceAuxiliary=new H5056PhysicalSourceAuxiliary(hpControlSource,3,true,1)},hpClassification,
+        new H5056SharedMonthlyBuildingBalance.CommonPhysical(heating,4,2,dhw,boundary,boundary,boundary),
+        H5056AuxiliaryEnergyCatalog.Resolve(template) with{Source=hpControlSource},
+        individual.Groups.SelectMany(g=>g.Emissions).Select(e=>e with{Emission=e.Emission with{EmitterType=H5056EmitterType.SurfaceHeating}}).ToArray(),
+        Enumerable.Repeat(25d,12).ToArray(),hpControlSource);
+    var source=new H5056IndependentMonthlyPlantGroups(Array.Empty<H5056SharedMonthlyPlan>()){HeatPumps=new[]{hpGroup}};
+    var hpSix=H5050IndependentProductionExecution.Calculate(lifecycleInput with{IndependentMonthlyPlantGroups=source});
+    if(hpSix.ReferenceHeatPump is null||hpSix.AllowableHeatPump is null)
+        throw new InvalidOperationException("Independent HP pair unavailable: "+string.Join("; ",hpSix.SixState.States.SelectMany(s=>s.Holds)));
+    Check(hpSix.SixState.AllSixPublished&&!hpSix.SixState.AllSixSourceClosed,
+        "ordinary shared HP six independent comparative states; statutory admission remains separate");
+    foreach(var pair in new[]{hpSix.ReferenceHeatPump,hpSix.AllowableHeatPump})
+    {
+        Check(pair.Reference.Energy.ExecutedRatingKw==pair.Site.Energy.ExecutedRatingKw&&
+            Near(pair.ExecutedRatingKw,Math.Max(pair.DesignCandidateKw,
+                Math.Max(pair.Reference.Energy.MinimumJointRatingKw,pair.Site.Energy.MinimumJointRatingKw)*(1+1e-8)+1e-9))&&
+            pair.Reference.Energy.StorageAndAuxiliaryVerified&&pair.Site.Energy.StorageAndAuxiliaryVerified&&
+            pair.Reference.Energy.CirculationPump.AnnualSum==0&&pair.Site.Energy.CirculationPump.AnnualSum==0&&
+            pair.Reference.Scenario.Ledger.Flows.All(f=>!f.SourceId.StartsWith("HP/")),
+            "paired independent HP rating, noncirculating EFH topology and carrier ownership");
+    }
+}
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);
 foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})
