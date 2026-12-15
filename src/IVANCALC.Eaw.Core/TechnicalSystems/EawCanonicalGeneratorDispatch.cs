@@ -78,7 +78,7 @@ public static class EawCanonicalGeneratorDispatch
             Need((Mode is EawDispatchMode.BivalentAlternative or EawDispatchMode.BivalentParallel)&&Candidates.Count==2,
                 "two explicitly ordered bivalent generators required");
             Need(Constraints.Count==1&&Constraints[0].Kind==EawDispatchConstraintKind.BalancePointTemperature&&
-                Constraints[0].Value.HasValue&&Constraints[0].Unit=="degC","explicit bivalence temperature required; other controls need their own operator");
+                Constraints[0].Value.HasValue&&(Constraints[0].Unit is "degC" or "°C"),"explicit bivalence temperature required; other controls need their own operator");
             Need(Mode!=EawDispatchMode.BivalentParallel||!secondaryAtEquality,"parallel degree-day equality belongs to primary");
             var cold=EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,Constraints[0].Value!.Value,secondaryAtEquality);
             return Array.AsReadOnly(Mode==EawDispatchMode.BivalentParallel&&cold?

@@ -141,6 +141,28 @@ internal static class H5056HeatPumpGenerationCalculator
             sharedHeatingDhwGenerator, referenceSurfaceHeating, crossClassTimebase, largeAreaEmission, heatingBufferVolumeLitres,sinkPolicy,referenceClassesInput,referenceDhwStorageLitres,physicalServices,physicalFloorArea);
     }
 
+    // The local physical HP route and common graph-bound multi-zone inlet use
+    // the same numerical service operator. Once per compressor, not per zone.
+    internal static H5056HeatPumpGenerationCalculation CalculatePhysicalPlant(
+        H5056PhysicalHeatPumpPlant.Prepared plant,H5056GeneratorClassification classification,
+        H5056SystemDefaultSet defaults,ClimateResult climate,H5056HeatingDistributionDiagnostics distribution,
+        H5056HeatPumpTemperatureFrequencyInput? frequency,H5056GeneratorSinkPolicy sinkPolicy)
+    {
+        if(plant.Climate!=climate.Basis||classification.GeneratorKind!=H5056GeneratorKind.HeatPump||
+            classification.HeatPumpSourceSinkFamily!=plant.Services.Family||
+            classification.NominalPowerKilowatts!=plant.NominalKw)
+            throw new InvalidOperationException("Physical monthly HP: climate, classification or nameplate differs from prepared plant.");
+        if(distribution.Months.Count!=12||distribution.Months.Select((m,i)=>m.MonthNumber==i+1).Any(ok=>!ok))
+            throw new InvalidOperationException("Physical monthly HP: complete common circuit receipt required.");
+        return TryCalculateGeneric(classification,defaults,climate,
+            plant.Loads.For(EawTechnicalService.SpaceHeating).ToArray(),
+            plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray(),
+            distribution,frequency,plant.HeatingDays,plant.DailyHeatingHours,plant.IndoorCelsius,
+            plant.NominalKw,plant.Emitter,plant.BufferLitres,true,false,false,sinkPolicy,null,
+            plant.CylinderLitres,plant.Services,plant.ReferenceArea)
+            ??throw new InvalidOperationException("Physical monthly HP: no applicable numerical operator.");
+    }
+
     private static H5056HeatPumpGenerationCalculation CalculateGasAbsorption(
         IReadOnlyList<double> requiredH,
         IReadOnlyList<double> requiredTw, bool diagnosticDirectInput = false, bool diagnosticNetExpenditure = false)

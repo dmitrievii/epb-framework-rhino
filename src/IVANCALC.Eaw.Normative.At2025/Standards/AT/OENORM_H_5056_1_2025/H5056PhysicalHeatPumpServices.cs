@@ -89,9 +89,9 @@ public sealed record H5056PhysicalHeatPumpServices(string SourceId, H5056HeatPum
     public H5056HeatPumpRuntimePolicy RuntimePolicy {get;init;}
     public (double HeatingHours,double DhwHours,double Degree,double Factor) ResolveSharedRuntime(double heatingFullPowerHours,double dhwFullPowerHours,double calendarHours)
     {
-        if(!double.IsFinite(heatingFullPowerHours) || !double.IsFinite(dhwFullPowerHours) || !double.IsFinite(calendarHours) ||
-            heatingFullPowerHours<0 || dhwFullPowerHours<0 || calendarHours<=0 || heatingFullPowerHours+dhwFullPowerHours>calendarHours+1e-9 || !Enum.IsDefined(RuntimePolicy))
+        if(!double.IsFinite(calendarHours)||calendarHours<=0||!Enum.IsDefined(RuntimePolicy))
             throw new InvalidOperationException("REF7N invalid shared compressor interval.");
+        EawGeneratorDispatch.RequireCalendar(calendarHours,1e-9,heatingFullPowerHours,dhwFullPowerHours);
         if(RuntimePolicy==H5056HeatPumpRuntimePolicy.SourceExactNonModulating) return (heatingFullPowerHours,dhwFullPowerHours,1,1);
         var state=H5056HeatPumpRuntimeCalculator.Resolve(heatingFullPowerHours+dhwFullPowerHours,1,calendarHours,RuntimePolicy);
         return (heatingFullPowerHours/state.ModulationDegree,dhwFullPowerHours/state.ModulationDegree,state.ModulationDegree,state.ModulationFactor);

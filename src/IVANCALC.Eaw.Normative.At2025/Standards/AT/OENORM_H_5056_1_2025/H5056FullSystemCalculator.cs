@@ -984,7 +984,18 @@ internal sealed class H5056FullSystemCalculator
                     generationRequiredH, requiredTw, heatingDays, usageDays, dailyHeatingHours,
                     definition.Overrides?.NominalHeatingPowerKilowatts ?? genericGenerator.NominalPowerKilowatts,
                     safetyFactor: genericGenerator.GeneratorKind == H5056GeneratorKind.HeatPump ? 2.0 : 1.25);
-                heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculateGeneric(
+                if(definition.PhysicalHeatPumpServices is not null)
+                {
+                    var inlet=new H5056PhysicalHeatPumpPlant.ZoneInlet(definition.ZoneId,climate.Basis,
+                        new MonthlyValues<EnergyKWh>(generationRequiredH),new MonthlyValues<EnergyKWh>(requiredTw),
+                        heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius,exact.EmitterType,
+                        pre.ReferenceFloorAreaSquareMetres,definition.SourceId);
+                    var plant=H5056PhysicalHeatPumpPlant.BindLocal(definition,inlet,genericHpPower,
+                        heatingStorage?.VolumeLitres??0,dhwDiagnostics?.StorageVolumePerSystemLitres??0);
+                    heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculatePhysicalPlant(plant,genericGenerator,
+                        heatPumpDefaults,climate,distribution.Diagnostics,heatPumpTemperatureFrequency,executionContext.GeneratorSinkPolicy);
+                }
+                else heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculateGeneric(
                     genericGenerator, heatPumpDefaults, climate, generationRequiredH, requiredTw,
                     distribution.Diagnostics, heatPumpTemperatureFrequency, heatingDays, dailyHeatingHours,
                     profile.HeatingSetpointCelsius, genericHpPower,

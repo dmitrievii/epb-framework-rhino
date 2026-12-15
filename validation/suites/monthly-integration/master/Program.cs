@@ -4,6 +4,7 @@ using IVANCALC.BuildingCreator.Core;
 using IVANCALC.Eaw.BuildingIntegration;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Enums;
@@ -325,6 +326,90 @@ Check(!originalIndividual.Groups[0].Balance.Heb.ToArray().SequenceEqual(editedSe
     "single-zone plant pipe edit affects only its physical owner");
 Hold(()=>individual.ValidateTopology(individual.Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)).Skip(1)),
     "single-zone grouping does not permit missing served zone");
+
+// The same physical HP operator that the installed full-system calculation
+// uses is exercised at its plant boundary with one and two connected zones.
+// These are post-loss inlet controls, not replayed historical output vectors.
+const string hpControlSource="Master physical HP plant numerical control";
+var hpCalendar=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
+var hpServices=new H5056PhysicalHeatPumpServices(hpControlSource,H5056HeatPumpIntervalEquations.SourceTemperatureKind.Groundwater);
+var hpBaseClimate=individualPair.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site).Climate!;
+var hpAmplitude=new MonthlyValues<TemperatureDifferenceKelvin>(Enumerable.Repeat(2d,12));
+var hpClimate=new ClimateResult(ClimateBasis.Site,
+    new MonthlyValues<TemperatureCelsius>(Enumerable.Repeat(-5d,12)),
+    hpBaseClimate.MonthlyHorizontalGlobalIrradiationKWhPerSquareMetre,hpAmplitude,hpAmplitude,-12,null,
+    hpBaseClimate.ClimateRegionCode,hpBaseClimate.Location,Array.Empty<SurfaceIrradiationResult>(),hpBaseClimate.Provenance);
+var hpClassification=new H5056GeneratorClassification(H5056GeneratorKind.HeatPump,H5056EnergyCarrier.Electricity,"HEAT_PUMP",null,12)
+    {IndependentProductionGenerator=true,HeatPumpSourceSinkFamily=hpServices.Family,ConstructionYear=2015};
+var hpDefaults=H5056NormativeDefaults.Resolve(H5056HeatingDhwCatalog.Metadata(H5056HeatingDhwPreset.EfhGroundwaterHeatPump)) with{
+    HeatingFlowTemperatureCelsius=35,HeatingReturnTemperatureCelsius=30,DhwMeanTemperatureCelsius=45};
+var hpDistribution=new H5056HeatingDistributionDiagnostics(H5056HeatingDhwPreset.EfhGroundwaterHeatPump,
+    hpCalendar.Select((d,m)=>new H5056HeatingCircuitMonthDiagnostics(m+1,"Constant",d,d,1,true,-5,-12,null,null,35,30,32.5,12.5,20,0,0,H5056HeatingCircuitMonthSourceStatus.SourceExactConstantCircuitEq7)).ToArray(),
+    false,hpControlSource,hpControlSource);
+EawTechnicalSystemModel HpGraph(int count)
+{
+    const EawTechnicalService h=EawTechnicalService.SpaceHeating,w=EawTechnicalService.DomesticHotWater;
+    EawEnergyPort Port(string id,string owner,EawEnergyPortDirection direction,EawTechnicalService service,EawEnergyPortRole role=EawEnergyPortRole.UsefulService)
+        =>new(id,owner,direction,EawEnergyDomain.Thermal,role,service,EawTransferMedium.Water,SourceId:hpControlSource);
+    var hp=new EawGeneratorUnit("HP","HEAT_PUMP",h|w,new[]{
+        Port("HP:H","HP",EawEnergyPortDirection.Output,h),Port("HP:W","HP",EawEnergyPortDirection.Output,w)},
+        new EawGeneratorCapability[]{new(h,"HP:H",12),new(w,"HP:W",12)},hpControlSource);
+    var tank=new EawStorageUnit("HP-TANK","INDIRECT_DHW",w,new[]{
+        Port("HP-TANK:in","HP-TANK",EawEnergyPortDirection.Input,w,EawEnergyPortRole.StorageCharge),
+        Port("HP-TANK:out","HP-TANK",EawEnergyPortDirection.Output,w,EawEnergyPortRole.StorageDischarge)},200,hpControlSource);
+    var circuits=new[]{new EawDistributionCircuit("HP-RH","HYDRONIC",h,EawTransferMedium.Water,
+        new[]{Port("HP-RH:in","HP-RH",EawEnergyPortDirection.Input,h,EawEnergyPortRole.SourceEnergy),Port("HP-RH:out","HP-RH",EawEnergyPortDirection.Output,h)},
+        35,30,EawThermalQualityClass.Unspecified,null,null,hpControlSource),
+        new EawDistributionCircuit("HP-TW","DHW",w,EawTransferMedium.Water,
+        new[]{Port("HP-TW:in","HP-TW",EawEnergyPortDirection.Input,w,EawEnergyPortRole.SourceEnergy),Port("HP-TW:out","HP-TW",EawEnergyPortDirection.Output,w)},
+        45,null,EawThermalQualityClass.Unspecified,null,null,hpControlSource)};
+    var connections=new List<EawSystemConnection>{new("HP-L1","HP:H","HP-RH:in",h,hpControlSource),
+        new("HP-L2","HP:W","HP-TANK:in",w,hpControlSource),new("HP-L3","HP-TANK:out","HP-TW:in",w,hpControlSource)};
+    var emissions=new List<EawEmissionSystem>();var assignments=new List<EawZoneEmissionAssignment>();
+    foreach(var i in Enumerable.Range(1,count))
+    {
+        foreach(var service in new[]{h,w})
+        {
+            var id="HP-Z"+i+"-"+service;
+            emissions.Add(new(id,"TEST.EMISSION",service,EawEmissionSupplyMode.Circuit,
+                new[]{Port(id+":in",id,EawEnergyPortDirection.Input,service)},hpControlSource));
+            assignments.Add(new(new ZoneId("HP-Z"+i),id,service,EawEmissionAllocationMode.FullService,null,null,hpControlSource));
+            connections.Add(new("LINK:"+id,service==h?"HP-RH:out":"HP-TW:out",id+":in",service,hpControlSource));
+        }
+    }
+    var plant=new EawPlant("HP-PLANT","HEAT_PUMP_PLANT",h|w,new[]{"HP"},new[]{"HP-TANK"},new[]{"HP-RH","HP-TW"},null,hpControlSource);
+    return new("1",emissions,assignments,circuits,new[]{hp},new[]{tank},new[]{plant},connections,Array.Empty<EawDispatchPolicy>(),hpControlSource);
+}
+H5056PhysicalHeatPumpPlant.ZoneInlet[] HpLoads(int count)
+    =>Enumerable.Range(1,count).Select(i=>new H5056PhysicalHeatPumpPlant.ZoneInlet(new ZoneId("HP-Z"+i),ClimateBasis.Site,
+        new MonthlyValues<EnergyKWh>(Enumerable.Repeat(120d/count,12)),new MonthlyValues<EnergyKWh>(Enumerable.Repeat(60d/count,12)),
+        hpCalendar,24,20,H5056EmitterType.SurfaceHeating,100d/count,hpControlSource+":"+i)).ToArray();
+var hpGraphOne=HpGraph(1);var hpGraphTwo=HpGraph(2);
+var hpOne=H5056PhysicalHeatPumpPlant.BindGraph(hpGraphOne,"HP",HpLoads(1),hpServices);
+var hpTwo=H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2),hpServices);
+Check(hpTwo.GraphBound&&hpTwo.Zones.Count==2&&hpTwo.NominalKw==12&&hpTwo.CylinderLitres==200&&hpTwo.BufferLitres==0,
+    "one physical HP and cylinder retained across two zone connections");
+Check(hpOne.Loads.For(EawTechnicalService.SpaceHeating).ToArray().SequenceEqual(hpTwo.Loads.For(EawTechnicalService.SpaceHeating).ToArray())&&
+    hpOne.Loads.For(EawTechnicalService.DomesticHotWater).ToArray().SequenceEqual(hpTwo.Loads.For(EawTechnicalService.DomesticHotWater).ToArray()),
+    "zone split preserves separate aggregate heating and DHW inlets");
+var hpAssembly=typeof(H5056PhysicalHeatPumpPlant).Assembly;
+var hpCalculator=hpAssembly.GetType("IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatPumpGenerationCalculator",true)!;
+var hpFrequencyType=hpAssembly.GetType("IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatPumpTemperatureFrequencyInput",true)!;
+var hpFrequency=Activator.CreateInstance(hpFrequencyType,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,
+    new object[]{hpAmplitude,hpAmplitude,hpClimate.ClimateRegionCode,false,hpControlSource,hpControlSource},null)!;
+var hpSolve=hpCalculator.GetMethod("CalculatePhysicalPlant",BindingFlags.Static|BindingFlags.NonPublic)!;
+object SolveHp(H5056PhysicalHeatPumpPlant.Prepared prepared)=>InvokeInternal(hpSolve,null,prepared,hpClassification,hpDefaults,hpClimate,hpDistribution,hpFrequency,H5056GeneratorSinkPolicy.LegacyMonthlyCircuit)!;
+var hpResultOne=SolveHp(hpOne);var hpResultTwo=SolveHp(hpTwo);
+MonthlyValues<EnergyKWh> HpVector(object result,string name)=>(MonthlyValues<EnergyKWh>)result.GetType().GetProperty(name)!.GetValue(result)!;
+foreach(var name in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw","HeatPumpDeliveredHeating"})
+    Check(HpVector(hpResultOne,name).ToArray().SequenceEqual(HpVector(hpResultTwo,name).ToArray()),"single compressor exact zone partition parity "+name);
+Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectricityHeating")[m]+HpVector(hpResultTwo,"EnvironmentalYieldHeating")[m],120)&&
+    Near(HpVector(hpResultTwo,"FinalEnergyElectricityDhw")[m]+HpVector(hpResultTwo,"EnvironmentalYieldDhw")[m],60)),"shared HP first-law closure for both services");
+Check(!(bool)hpResultTwo.GetType().GetProperty("SourceClosed")!.GetValue(hpResultTwo)!,"shared HP numerical control does not grant statutory source closure");
+Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2).Take(1).ToArray(),hpServices),"missing HP inlet zone rejected");
+Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2).Select((r,i)=>i==1?r with{Climate=ClimateBasis.Reference}:r).ToArray(),hpServices),"cross-climate HP inlet rejected");
+Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2).Select((r,i)=>i==1?r with{HeatingDays=hpCalendar.Select((d,m)=>m==0?0:d).ToArray()}:r).ToArray(),hpServices),"different HP zone calendars rejected");
+Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo with{StorageUnits=hpGraphTwo.StorageUnits.Select(t=>t with{VolumeLitres=null}).ToArray()},"HP",HpLoads(2),hpServices),"unresolved physical HP cylinder volume rejected");
 
 // Complete catalog technology census, including the equivalent direct-row representation.
 // Tests independently preserve the historical applicability set; no expected energy is used.
