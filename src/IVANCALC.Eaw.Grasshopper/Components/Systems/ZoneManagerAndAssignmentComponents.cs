@@ -2571,7 +2571,7 @@ public sealed class ZoneManagerComponent : GH_Component
                 // A fully materialized HP plant is already an exclusive physical owner.
                 // Authenticate its roster before detaching the ordinary preset.
                 var plantSet=IndependentPlantAuthoring.Parse(candidate);
-                plantSet.ValidateTopology(_plan.Rows.Select(r=>new ZoneId(r.ZoneId)));
+                plantSet.ValidateTopology(_plan.Rows.Select(r=>new IVANCALC.Eaw.Core.Primitives.ZoneId(r.ZoneId)));
                 if(plantSet.HeatPumps is not {Count:1}||plantSet.Groups.Count!=0||plantSet.ResolveBuildingId()!=_plan.Rows[0].BuildingId)
                     throw new InvalidOperationException("Select one complete physical heat pump plant for this zone.");
             }
