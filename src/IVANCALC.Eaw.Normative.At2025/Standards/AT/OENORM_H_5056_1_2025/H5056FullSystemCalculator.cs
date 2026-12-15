@@ -721,8 +721,8 @@ internal sealed class H5056FullSystemCalculator
                 exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null
                 ? Math.Clamp(heatingDays[i] / new double[] {31,28,31,30,31,30,31,31,30,31,30,31}[i], 0.0, 1.0)
                 : executionContext.ApProcessAirRecoveryCalendarComparison ? (double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays : heatingFractions[i];
-            var qLossFH = Math.Max(0.0, building.HeatTransferHeating[i] * fH);
-            var qGainFH = Math.Max(0.0, baseBuildingGains[i] * fH);
+            var qLossFH = H5056NormativeEquationKernel.HeatingPeriodServiceContribution(building.HeatTransferHeating[i],fH);
+            var qGainFH = H5056NormativeEquationKernel.HeatingPeriodServiceContribution(baseBuildingGains[i],fH);
             // H 5056-1 Eq. (20): storage heat is recoverable only in heated rooms.
             // Keep total storage losses in Eq. (74)/(15); location partitions the gain, not the loss.
             recoverableHeating[i] = H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(

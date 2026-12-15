@@ -66,6 +66,13 @@ try
 }
 catch (InvalidOperationException) { }
 Console.WriteLine("PASS emitter curves and monthly emission losses, including zero days and absent emitter");
+// The signed thermal balance is not a generator load. Apply the existing
+// local heating-only transformation for every physical network and fraction.
+foreach(var signed in new[]{-120d,0d,120d})
+    foreach(var fraction in new[]{0d,.25,1d})
+        if(H5056NormativeEquationKernel.HeatingPeriodServiceContribution(signed,fraction)!=Math.Max(0d,signed*fraction))
+            throw new InvalidOperationException("Heating-only period contribution differs from validated local convention");
+Console.WriteLine("PASS signed thermal boundary uses common heating-only period contribution");
 var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
 int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}

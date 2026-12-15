@@ -18,6 +18,18 @@ public sealed record H5056CombinedGenerationLossAllocation(
 /// </summary>
 public static class H5056NormativeEquationKernel
 {
+    /// <summary>Existing validated H5056 heating-only service boundary: the
+    /// signed B8110 monthly quantity remains unchanged upstream. Only its
+    /// heating-period contribution to Eq19/74 is nonnegative. This is a
+    /// preparation convention shared by local and common physical networks,
+    /// not an additional normative equation or heating-period override.</summary>
+    public static double HeatingPeriodServiceContribution(double signedMonthlyEnergy,double heatingPeriodFraction)
+    {
+        RequireFinite(signedMonthlyEnergy,nameof(signedMonthlyEnergy));
+        RequireFraction(heatingPeriodFraction,nameof(heatingPeriodFraction));
+        return Math.Max(0.0,signedMonthlyEnergy*heatingPeriodFraction);
+    }
+
     public static double Eq8MonthlyUsefulDhw(double dailyDhwWhPerSquareMetre, double grossFloorAreaSquareMetres, double usageDays)
     {
         RequireNonNegative(dailyDhwWhPerSquareMetre, nameof(dailyDhwWhPerSquareMetre));

@@ -118,13 +118,14 @@ public static class H5056SharedMonthlyBuildingBalance
             {
                 var r=p.Months[m];
                 Require(r.MonthNumber==m+1&&r.CalendarDays==Days[m]&&N(d[m])&&d[m]<=Days[m]&&Near(d[m],heatingDays[m])&&N(f[m])&&f[m]<=1&&Near(r.MonthlyMeanOutdoorTemperatureCelsius,outdoor[m])&&double.IsFinite(r.HeatTransferHeatingKilowattHours)&&double.IsFinite(r.BaseHeatGainsHeatingKilowattHours)&&r.NumericalParameterHeating is double a&&P(a),"different or incomplete monthly period / climate; no inferred common runtime");
-                // The old full solver clamps the period-weighted transfer and base gains before utilization.
-                // A signed unweighted month contributes exactly zero when fH is zero.
-                // Preserve the hold for any active signed thermal boundary.
-                Require(f[m]==0||(r.HeatTransferHeatingKilowattHours>=0&&r.BaseHeatGainsHeatingKilowattHours>=0),"signed active monthly thermal boundary unsupported");
+                // Signed B8110 values are legal, including active months.
+                // The common service boundary uses the same nonnegative
+                // period contribution as the qualified local H5056 operator.
+                // Finite inputs, the exact period and the source climate remain required.
             }
             var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(z.Emission.RoomControlType, z.Emission.EmitterType, z.Emission.HeatingCostAccountingType);
-            zones.Add(new(p.ZoneId,V(m=>p.Months[m].HeatTransferHeatingKilowattHours*f[m]),V(m=>p.Months[m].BaseHeatGainsHeatingKilowattHours*f[m]),
+            zones.Add(new(p.ZoneId,V(m=>K.HeatingPeriodServiceContribution(p.Months[m].HeatTransferHeatingKilowattHours,f[m])),
+                V(m=>K.HeatingPeriodServiceContribution(p.Months[m].BaseHeatGainsHeatingKilowattHours,f[m])),
                 Freeze(p.Months.Select(m=>m.NumericalParameterHeating!.Value)),V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,d[m],op.DailyHeatingHours,z.ReferenceArea)),z.HeatingDistribution,z.ConditionedHeatingDistribution,
                 V(m=>K.Eq8MonthlyUsefulDhw(op.DailyDhwWhPerSquareMetre,z.GrossArea,op.UsageDays[m])),z.DhwEmission,z.DhwDistribution,z.RecoverableDhw));
         }
