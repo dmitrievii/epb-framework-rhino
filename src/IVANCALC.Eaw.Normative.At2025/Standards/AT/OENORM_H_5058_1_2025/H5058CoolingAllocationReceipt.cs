@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.Primitives;
 namespace IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 /// <summary>Arithmetic reconciliation only; does not decide the normative cooling period,
@@ -38,7 +39,7 @@ public sealed record H5058CoolingAllocationReceipt(IReadOnlyList<H5058CoolingAll
     /// for every month of every branch before aggregating. Outside-period
     /// demand is not generator duty; active-period shortfall is separately
     /// exposed. No new cooling schedule or fictitious equipment is introduced.</summary>
-    public static H5058CoolingAllocationReceipt VerifyCommonRltOnly(IReadOnlyList<H5058SharedCoolingBranch> branches)
+    public static H5058CoolingCoverageReceipt VerifyCommonRltOnly(IReadOnlyList<H5058SharedCoolingBranch> branches)
     {
         ArgumentNullException.ThrowIfNull(branches);
         if(branches.Count==0||branches.Select(b=>b.ZoneId).Distinct().Count()!=branches.Count)
@@ -60,17 +61,36 @@ public sealed record H5058CoolingAllocationReceipt(IReadOnlyList<H5058CoolingAll
                     !Near(row.Unallocated,expected.Unallocated)||!Near(row.ExcessRlt,expected.ExcessRlt))
                     throw new InvalidOperationException("Common RLT Eq4–10 allocation mismatch: "+b.ZoneId.Value+"/"+(m+1));
             }
-            return receipt;
+            return new H5058ZoneCoolingCoverage(b.ZoneId,receipt);
         }).ToArray();
-        // Keep per-zone outside/in-period distinction: aggregate only after
-        // classifying each row. A building may have different zone calendars.
-        var aggregate=Enumerable.Range(0,12).Select(m=>{
-            var rows=receipts.Select(x=>x.Months[m]).ToArray();
-            if(rows.Any(x=>!Near(x.CoolingDays,rows[0].CoolingDays)))
-                throw new InvalidOperationException("Common RLT aggregate coverage requires coincident cooling days; retain branch-level evidence for differing calendars.");
-            return new H5058CoolingAllocationMonth(m+1,rows.Sum(x=>x.CorrectedDemand),rows.Sum(x=>x.RltRoom),
-                rows.Sum(x=>x.StaticUseful),rows[0].CoolingDays,rows.Sum(x=>x.Unallocated),rows.Sum(x=>x.ExcessRlt));
-        }).ToArray();
-        return new(Array.AsReadOnly(aggregate));
+        return new H5058CoolingCoverageReceipt(Array.AsReadOnly(receipts));
     }
+}
+
+/// <summary>Zone-resolved coverage retains the real operating periods.
+/// There is deliberately no artificial common number of cooling days.</summary>
+public sealed record H5058ZoneCoolingCoverage(ZoneId ZoneId,H5058CoolingAllocationReceipt Allocation);
+public sealed record H5058MonthlyCoolingCoverage(int Month,double CorrectedDemand,double RltRoom,double StaticUseful,
+    double Unallocated,double ExcessRlt,double OutsidePeriodDemand,double InPeriodShortfall);
+
+public sealed class H5058CoolingCoverageReceipt
+{
+    internal H5058CoolingCoverageReceipt(IReadOnlyList<H5058ZoneCoolingCoverage> zones)
+    {
+        if(zones.Count==0||zones.Select(z=>z.ZoneId).Distinct().Count()!=zones.Count||
+            zones.Any(z=>z.Allocation.Months.Count!=12))
+            throw new InvalidOperationException("Invalid cooling coverage zone roster.");
+        Zones=zones;
+        Months=Array.AsReadOnly(Enumerable.Range(0,12).Select(m=>{
+            var rows=zones.Select(z=>z.Allocation.Months[m]).ToArray();
+            return new H5058MonthlyCoolingCoverage(m+1,rows.Sum(x=>x.CorrectedDemand),rows.Sum(x=>x.RltRoom),
+                rows.Sum(x=>x.StaticUseful),rows.Sum(x=>x.Unallocated),rows.Sum(x=>x.ExcessRlt),
+                rows.Sum(x=>x.OutsidePeriodDemand),rows.Sum(x=>x.InPeriodShortfall));
+        }).ToArray());
+    }
+    public IReadOnlyList<H5058ZoneCoolingCoverage> Zones {get;}
+    public IReadOnlyList<H5058MonthlyCoolingCoverage> Months {get;}
+    public double UnallocatedKilowattHours=>Months.Sum(x=>x.Unallocated);
+    public double ZeroPeriodUnallocatedKilowattHours=>Months.Sum(x=>x.OutsidePeriodDemand);
+    public double InPeriodShortfallKilowattHours=>Months.Sum(x=>x.InPeriodShortfall);
 }

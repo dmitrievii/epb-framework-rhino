@@ -41,7 +41,7 @@ public sealed partial class H5058CoolingCalculator
         public bool StatutoryAdmission=>false;
         public RltServiceSplit ServiceEnergy=>SplitRltOnly(Final);
         // Reconciled demand, not an assertion that the equipment meets comfort.
-        public H5058CoolingAllocationReceipt Coverage=>H5058CoolingAllocationReceipt.VerifyCommonRltOnly(Branches);
+        public H5058CoolingCoverageReceipt Coverage=>H5058CoolingAllocationReceipt.VerifyCommonRltOnly(Branches);
     }
 
     private static void CommonNeed(bool ok,string detail)

@@ -83,7 +83,7 @@ public sealed class EawOrchestrationResult
     public H5050ScenarioResult? CommonMonthlyActualEnergy {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyActualPair {get;internal set;}
-    public IReadOnlyDictionary<H5050ScenarioKind,H5058CoolingAllocationReceipt>? CommonMonthlyActualCoolingCoverage {get;internal set;}
+    public IReadOnlyDictionary<H5050ScenarioKind,H5058CoolingCoverageReceipt>? CommonMonthlyActualCoolingCoverage {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ScenarioResult? CommonMonthlyReferenceEnergy {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

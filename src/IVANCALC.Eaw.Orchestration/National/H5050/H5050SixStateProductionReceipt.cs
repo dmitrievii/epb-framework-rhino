@@ -35,6 +35,8 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingAllocationReceipt? PublishedCoolingShortfall {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingCoverageReceipt? PublishedCoolingCoverage {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public H5050ScenarioResult? OverCapacityAccountingCandidate { get; init; }
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public MixedCapacityDiagnostic? MixedCapacity { get; init; }
@@ -56,7 +58,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         var results=new List<ActualEngineeringResult>(2);
         foreach(var state in States.Where(x=>x.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate))
         {
-            if(state.PublishedEnergy is {} published)results.Add(new(state.Scenario,state.PublishedCoolingShortfall is null?ActualAuthority.Published:ActualAuthority.EquipmentOnly,published));
+            if(state.PublishedEnergy is {} published)results.Add(new(state.Scenario,state.PublishedCoolingShortfall is null&&state.PublishedCoolingCoverage is not {InPeriodShortfallKilowattHours:>1e-8}?ActualAuthority.Published:ActualAuthority.EquipmentOnly,published));
             else if(state.ApReporting is {} ap)results.Add(new(state.Scenario,ActualAuthority.ApReporting,ap));
             else if(state.EquipmentOnly is {} equipment)results.Add(new(state.Scenario,ActualAuthority.EquipmentOnly,equipment));
         }
@@ -122,11 +124,11 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
             // outside-period demand. Never substitute a different climate's
             // coverage or infer cooling delivery from the carrier ledger.
             var coverage=run.CommonMonthlyActualCoolingCoverage?.ToDictionary(kv=>kv.Key,kv=>kv.Value)
-                ??new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingAllocationReceipt>();
+                ??new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingCoverageReceipt>();
             foreach(var airState in new[]{mixed?.ReferenceAllowable,mixed?.SiteAllowable,mixed?.IndependentReference?.Reference,mixed?.IndependentReference?.Site})
                 if(airState is not null)coverage.Add(airState.Energy.Scenario,airState.Cooling.Coverage);
             commonStates=commonStates.Select(state=>coverage.TryGetValue(state.Scenario,out var allocation)&&
-                allocation.UnallocatedKilowattHours>1e-8?state with{PublishedCoolingShortfall=allocation}:state).ToArray();
+                state.PublishedEnergy is not null?state with{PublishedCoolingCoverage=allocation}:state).ToArray();
             var findings=run.CommonMonthlyClosureFindings;
             if(findings is not null)
                 commonStates=commonStates.Select(state=>state with{Holds=Array.AsReadOnly(state.Holds.Concat(findings

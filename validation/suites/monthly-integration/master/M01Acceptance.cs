@@ -9,6 +9,8 @@ using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Runtime;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using IVANCALC.Eaw.Core.Primitives;
 
 /// <summary>Strict executable acceptance entry for the actual four-zone M01-F01-R2
 /// EPB Model produced by ordinary authoring. The model work package supplies this
@@ -423,6 +425,26 @@ public static class MasterM01Acceptance
                 Near(coverage.ZeroPeriodUnallocatedKilowattHours,coverage.UnallocatedKilowattHours)&&
                 Near(coverage.Months.Sum(x=>x.InPeriodShortfall),0)&&coverage.UnallocatedKilowattHours>0,
                 "M01 Actual cooling: independently verified outside-period demand is not in-period equipment shortfall");
+            // A common physical generator does not require coincident room
+            // cooling periods. Exercise a synthetic second zone's verified
+            // positive period without changing the installed equipment.
+            var inactiveBranch=coolingReceipt.Branches[0];
+            var activeBranch=coolingReceipt.Branches[1];
+            var activeLedger=activeBranch.Ledger;
+            var zero=MonthlyValues<EnergyKWh>.Zero;
+            var fActive=H5058EquationKernel.CoolingPeriodFractionsFromEq8Inputs(activeLedger.ModifiedCoolingGains.ToArray(),
+                zero.ToArray(),activeLedger.CoolingNumericalParameter.ToArray());
+            var dActive=new double[]{31,28,31,30,31,30,31,31,30,31,30,31}.Select((d,i)=>H5058EquationKernel.Eq4CoolingDays(d,fActive[i]));
+            var changed=activeBranch with{Ledger=activeLedger with{
+                CoolingLosses=zero,CoolingPeriodFraction=new MonthlyValues<DimensionlessFraction>(fActive),
+                CoolingDays=new MonthlyValues<DaysPerMonth>(dActive),RltCoolingAtSite=zero,RltRoomCooling=zero,StaticUsefulCooling=zero,
+                UnallocatedCorrectedCooling=activeLedger.CorrectedCoolingDemand}};
+            var heterogeneous=H5058CoolingAllocationReceipt.VerifyCommonRltOnly(new[]{inactiveBranch,changed});
+            Need(Near(heterogeneous.ZeroPeriodUnallocatedKilowattHours,inactiveBranch.Ledger.UnallocatedCorrectedCooling.AnnualSum)&&
+                Near(heterogeneous.InPeriodShortfallKilowattHours,activeLedger.CorrectedCoolingDemand.AnnualSum)&&
+                heterogeneous.Zones[0].Allocation.Months.All(x=>x.CoolingDays==0)&&
+                heterogeneous.Zones[1].Allocation.Months.All(x=>x.CoolingDays>0),
+                "common coverage must generalize to independent zone periods without summing days");
             var split=coolingReceipt.ServiceEnergy;
             for(int month=0;month<12;month++)
                 Need(Near(coolingReceipt.Final.MonthlyCoolingEnergyDemand[month],split.CoolingElectricity[month]+split.VentilationElectricity[month])&&
@@ -493,8 +515,8 @@ public static class MasterM01Acceptance
         }
         foreach(var state in receipt!.States)
         {
-            var allocation=state.PublishedCoolingShortfall??throw new InvalidOperationException("Missing state cooling coverage: "+state.Scenario);
-            Need(allocation.Months.Count==12&&allocation.UnallocatedKilowattHours>0&&
+            var allocation=state.PublishedCoolingCoverage??throw new InvalidOperationException("Missing state cooling coverage: "+state.Scenario);
+            Need(allocation.Months.Count==12&&allocation.Zones.Count==4&&allocation.UnallocatedKilowattHours>0&&
                 Near(allocation.UnallocatedKilowattHours,allocation.ZeroPeriodUnallocatedKilowattHours+allocation.Months.Sum(x=>x.InPeriodShortfall)),
                 "all six independently published cooling coverage receipts preserve period distinction");
             var e=state.PublishedEnergy!;
