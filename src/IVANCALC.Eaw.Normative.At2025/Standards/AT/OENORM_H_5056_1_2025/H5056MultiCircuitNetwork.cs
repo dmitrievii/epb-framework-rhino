@@ -28,18 +28,22 @@ public static class H5056MultiCircuitNetwork
     {
         public HeatingCircuit Freeze()=>this with{Boundary=Boundary with{Shares=Array.AsReadOnly(Boundary.Shares.ToArray())},PumpHours=Array.AsReadOnly(PumpHours.ToArray())};
     }
+    // The shared boiler follows one explicitly designated control circuit
+    // and its own primary design temperatures, never averaged branch sinks.
+    public sealed record SecondaryControl(string ControlCircuitId,double DesignFlowCelsius,double DesignReturnCelsius,string Source);
     private sealed record Scope(string PlantId,string WaterCircuitId,string StorageId,IReadOnlyDictionary<string,ZoneId[]> HeatingZones);
     private static Scope Resolve(EawTechnicalSystemModel graph,string generatorId,H5056PhysicalHeatPumpServices services,
-        H5056GeneratorClassification classification,B.CommonPhysical physical,IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<ZoneId> zones)
+        H5056GeneratorClassification classification,B.CommonPhysical physical,IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<ZoneId> zones,SecondaryControl? secondary)
     {
         services.Validate(services.Family);
-        Need(services.EffectiveBackup is null,"secondary boiler requires a resolved shared secondary operating boundary");
+        var backup=services.EffectiveBackup;
+        Need((backup is null)==(secondary is null),"secondary boiler requires a resolved shared secondary operating boundary");
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
         Need(topology.IsTopologicallyResolved&&graph.Plants.Count==1,"one complete physical plant required");
         var plant=graph.Plants.Single();
-        Need(plant.GeneratorUnitIds.SequenceEqual(new[]{generatorId})&&graph.GeneratorUnits.Count==1&&
-            graph.GeneratorUnits.Single().Id==generatorId&&graph.GeneratorUnits.Single().TechnologyId.Split('.').Last().ToUpperInvariant() is "HEAT_PUMP" or "HEATPUMP",
-            "one graph-owned electric compressor required");
+        Need(graph.GeneratorUnits.Count==(backup is null?1:2)&&graph.GeneratorUnits.Any(g=>g.Id==generatorId&&
+            g.TechnologyId.Split('.').Last().ToUpperInvariant() is "HEAT_PUMP" or "HEATPUMP"),
+            "one graph-owned electric compressor and only declared backup required");
         Need(classification.IndependentProductionGenerator&&classification.GeneratorKind==H5056GeneratorKind.HeatPump&&
             classification.Fuel==H5056EnergyCarrier.Electricity&&classification.HeatPumpSourceSinkFamily==services.Family&&
             classification.NominalPowerKilowatts is double kw&&Positive(kw),"physical HP classification required");
@@ -48,7 +52,7 @@ public static class H5056MultiCircuitNetwork
             paths.All(p=>p.IsComplete&&p.Service is H or W&&p.CircuitIds.Count==1&&p.PlantIds.SequenceEqual(new[]{plant.Id}))&&
             paths.Where(p=>p.Service==H).Select(p=>p.ZoneId).ToHashSet().SetEquals(roster)&&
             paths.Where(p=>p.Service==W).Select(p=>p.ZoneId).ToHashSet().SetEquals(roster),"exact heating and DHW zone paths required");
-        foreach(var path in paths)EawCanonicalGeneratorDispatch.Bind(topology,path).VerifySingleRating(generatorId,classification.NominalPowerKilowatts!.Value,true);
+        HP.VerifyCircuitDispatch(topology,plant,generatorId,classification.NominalPowerKilowatts!.Value,backup,paths);
         var waterIds=paths.Where(p=>p.Service==W).Select(p=>p.CircuitIds[0]).Distinct().ToArray();
         Need(waterIds.Length==1&&graph.StorageUnits.Count==1&&plant.StorageUnitIds.Count==1&&
             graph.StorageUnits[0].Id==plant.StorageUnitIds[0]&&graph.StorageUnits[0].Services==W&&
@@ -77,14 +81,18 @@ public static class H5056MultiCircuitNetwork
                 "circuit temperatures or explicit pump operation differ from graph");
             Boundary(c.Boundary,hz[c.Id].ToHashSet());
         }
+        if(secondary is not null)Need(heating.Any(c=>c.Id==secondary.ControlCircuitId)&&
+            double.IsFinite(secondary.DesignFlowCelsius)&&double.IsFinite(secondary.DesignReturnCelsius)&&secondary.DesignFlowCelsius>secondary.DesignReturnCelsius&&
+            secondary.DesignFlowCelsius>=heating.Max(c=>c.Distribution.DesignFlowTemperatureCelsius)&&!string.IsNullOrWhiteSpace(secondary.Source)&&backup!.SharedBufferId is null,
+            "explicit secondary control circuit and primary temperatures must cover connected sinks; no implicit buffer");
         Boundary(physical.DhwCircuit,roster);Boundary(physical.DhwStorage,roster);
         return new(plant.Id,waterIds[0],graph.StorageUnits[0].Id,hz);
     }
     public static EawBuildingOwnershipView ResolveDeclaredOwnership(EawTechnicalSystemModel graph,string buildingId,string generatorId,
         H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,B.CommonPhysical physical,
-        IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<ZoneId> zones)
+        IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<ZoneId> zones,SecondaryControl? secondary=null)
     {
-        _=Resolve(graph,generatorId,services,classification,physical,heating,zones);
+        _=Resolve(graph,generatorId,services,classification,physical,heating,zones,secondary);
         var owner=EawBuildingOwnershipProjection.Resolve(EawTechnicalSystemTopologyResolver.Resolve(graph),zones.ToDictionary(z=>z.Value,z=>buildingId,StringComparer.Ordinal));
         Need(!string.IsNullOrWhiteSpace(buildingId)&&!owner.HasOwnershipConflicts&&owner.BuildingEquipment.All(e=>e.BuildingId==buildingId),"building ownership mismatch");
         return owner;
@@ -93,8 +101,8 @@ public static class H5056MultiCircuitNetwork
     {
         internal Prepared(EawTechnicalSystemModel graph,string generatorId,H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,
             B.CommonPhysical physical,H5056AuxiliaryEnergyInput auxiliary,IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<HP.ZoneDefinition> zones,
-            IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,double room,ClimateResult climate,P.NetworkReceipt water)
-        {Graph=graph;GeneratorId=generatorId;Services=services;Classification=classification;Physical=physical;Auxiliary=auxiliary;Heating=heating;Zones=zones;
+            IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,double room,ClimateResult climate,P.NetworkReceipt water,SecondaryControl? secondary)
+        {Secondary=secondary;Graph=graph;GeneratorId=generatorId;Services=services;Classification=classification;Physical=physical;Auxiliary=auxiliary;Heating=heating;Zones=zones;
             UsageDays=usageDays;DailyDhwWh=dailyDhwWh;DailyHours=dailyHours;Room=room;Climate=climate;Water=water;}
         internal EawTechnicalSystemModel Graph {get;}
         internal string GeneratorId {get;}
@@ -110,6 +118,7 @@ public static class H5056MultiCircuitNetwork
         internal double Room {get;}
         internal ClimateResult Climate {get;}
         internal P.NetworkReceipt Water {get;}
+        internal SecondaryControl? Secondary {get;}
         public H5056DhwPreBalanceResult PreBalance=>Water.Transfer;
     }
     public sealed record Result(HP.CircuitDispatch Dispatch,IReadOnlyList<J.ZoneBalance> Zones,IReadOnlyList<S.CommonComponent> Components,
@@ -117,17 +126,17 @@ public static class H5056MultiCircuitNetwork
         MonthlyValues<EnergyKWh> CompressorHeating,MonthlyValues<EnergyKWh> CompressorDhw,
         MonthlyValues<EnergyKWh> SourceDriveHeating,MonthlyValues<EnergyKWh> SourceDriveDhw)
     {
-        public MonthlyValues<EnergyKWh> TotalElectricity=>V(m=>NetworkElectricity[m]+CompressorHeating[m]+CompressorDhw[m]+SourceDriveHeating[m]+SourceDriveDhw[m]);
+        public MonthlyValues<EnergyKWh> TotalElectricity=>V(m=>NetworkElectricity[m]+CompressorHeating[m]+CompressorDhw[m]+SourceDriveHeating[m]+SourceDriveDhw[m]+Dispatch.SecondaryDrive[m]);
         public bool StatutoryAdmission=>false;
     }
     public static Prepared Prepare(EawTechnicalSystemModel graph,string buildingId,string generatorId,H5056PhysicalHeatPumpServices services,
         H5056GeneratorClassification classification,B.CommonPhysical physical,H5056AuxiliaryEnergyInput auxiliary,
         IReadOnlyList<HeatingCircuit> heating,IReadOnlyList<HP.ZoneDefinition> zones,IReadOnlyList<double> usageDays,double dailyDhwWh,
-        double dailyHours,double room,ClimateResult climate)
+        double dailyHours,double room,ClimateResult climate,SecondaryControl? secondary=null)
     {
         var roster=zones.Select(z=>z.Zone.Id).ToArray();
-        var scope=Resolve(graph,generatorId,services,classification,physical,heating,roster);
-        _=ResolveDeclaredOwnership(graph,buildingId,generatorId,services,classification,physical,heating,roster);
+        var scope=Resolve(graph,generatorId,services,classification,physical,heating,roster,secondary);
+        _=ResolveDeclaredOwnership(graph,buildingId,generatorId,services,classification,physical,heating,roster,secondary);
         Need(!auxiliary.HasHeatingStorageChargingPump&&!auxiliary.HasDhwHeatExchangerChargingPump&&!auxiliary.HasFanCoilEmission&&
             auxiliary.HasDhwCirculationPump==physical.DhwNetwork.HasCirculation,"incompatible auxiliary topology");
         B.ComponentBoundary Freeze(B.ComponentBoundary b)=>b with{Shares=Array.AsReadOnly(b.Shares.ToArray())};
@@ -139,11 +148,11 @@ public static class H5056MultiCircuitNetwork
             climate.MonthlyOutdoorTemperatureCelsius.ToArray(),H5056DhwStorageType.IndirectHeatPumpPost1994,
             zones.Where(z=>z.Outlet is not null).ToDictionary(z=>z.Zone.Id,z=>z.Outlet!));
         return new(graph,generatorId,services,classification,physical,auxiliary,declared,Array.AsReadOnly(zones.ToArray()),
-            Array.AsReadOnly(usageDays.ToArray()),dailyDhwWh,dailyHours,room,climate,water);
+            Array.AsReadOnly(usageDays.ToArray()),dailyDhwWh,dailyHours,room,climate,water,secondary);
     }
     public static Result Calculate(Prepared p,H5056HeatingPeriodResult fullPeriod,ClimateResult site,double? qualityFactor=null)
     {
-        var scope=Resolve(p.Graph,p.GeneratorId,p.Services,p.Classification,p.Physical,p.Heating,p.Zones.Select(z=>z.Zone.Id).ToArray());
+        var scope=Resolve(p.Graph,p.GeneratorId,p.Services,p.Classification,p.Physical,p.Heating,p.Zones.Select(z=>z.Zone.Id).ToArray(),p.Secondary);
         Need(fullPeriod.ExecutableHeatingPeriodClosed&&fullPeriod.Zones.Select(z=>z.ZoneId).Distinct().Count()==fullPeriod.Zones.Count,"complete full-building heating period required");
         var outdoor=p.Climate.MonthlyOutdoorTemperatureCelsius.ToArray();
         var periods=p.Zones.ToDictionary(z=>z.Zone.Id,z=>fullPeriod.Zones.Single(x=>x.ZoneId==z.Zone.Id));
@@ -212,7 +221,14 @@ public static class H5056MultiCircuitNetwork
         }
         circuits.Add(new(scope.WaterCircuitId,W,V(m=>balances.Sum(z=>z.DhwInlet[m])),Enumerable.Repeat(dd.StorageMeanTemperatureCelsius,12).ToArray(),
             Days,p.DailyHours,p.Room,p.Heating.All(c=>c.Distribution.EmitterType==H5056EmitterType.SurfaceHeating),p.Physical.DhwCircuit.Source));
-        var dispatch=HP.CalculateMultiCircuit(p.Graph,p.GeneratorId,p.Services,p.Classification,p.Climate,site,circuits,qualityFactor);
+        HP.SecondaryOperatingBoundary? secondary=null;
+        if(p.Secondary is {} control)
+        {
+            var master=circuits.Single(c=>c.CircuitId==control.ControlCircuitId);
+            secondary=new(master.HeatingDays,master.DailyHeatingHours,Enumerable.Repeat(K.Eq2MeanHeatingCircuitTemperature(
+                control.DesignFlowCelsius,control.DesignReturnCelsius),12).ToArray(),bf,p.Room,control.Source);
+        }
+        var dispatch=HP.CalculateMultiCircuit(p.Graph,p.GeneratorId,p.Services,p.Classification,p.Climate,site,circuits,qualityFactor,secondary);
         foreach(var component in components)
         {
             EawMonthlyGeneratorInlets.VerifyCombined(component.NetThermalLoss,component.Allocations.Select(a=>a.NetThermalLoss).ToArray());

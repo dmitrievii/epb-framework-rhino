@@ -830,7 +830,8 @@ internal static class H5056HeatPumpGenerationCalculator
 
     internal static H5056PhysicalHeatPumpPlant.CircuitDispatch CalculateCircuitDispatch(string generatorId,string plantId,
         H5056PhysicalHeatPumpServices services,ClimateResult climate,ClimateResult site,double nominal,double f0,
-        double bufferLitres,double cylinderLitres,IReadOnlyList<H5056PhysicalHeatPumpPlant.CircuitInlet> inlets)
+        double bufferLitres,double cylinderLitres,IReadOnlyList<H5056PhysicalHeatPumpPlant.CircuitInlet> inlets,
+        H5056PhysicalHeatPumpPlant.SecondaryOperatingBoundary? secondary)
     {
         if(site.Basis!=ClimateBasis.Site||site.MonthlyDailyTemperatureAmplitudeKelvin is not {} daily||
             site.MonthlyTemperatureAmplitudeKelvin is not {} monthly||string.IsNullOrWhiteSpace(site.ClimateRegionCode)||
@@ -842,10 +843,15 @@ internal static class H5056HeatPumpGenerationCalculator
         var sourcePower=services.SourceAuxiliary?.ResolvePower(services.SourceKind)
             ??throw new InvalidOperationException("Explicit common source-drive COP boundary required.");
         var intervals=new List<H5056PhysicalHeatPumpPlant.CircuitInterval>();var minima=new List<double>();
+        var backup=services.EffectiveBackup;var preserve=backup?.ParallelRuntimePolicy==H5056ParallelRuntimePolicy.PreserveMonovalentHeatingDuration;
+        var secondaryBins=secondary is null?null:BuildTemperatureBins(climate,frequency,secondary.HeatingDays,true);
+        var secondaryClasses=new List<H5056PhysicalHeatPumpPlant.SecondaryCircuitClass>();
+        var secondaryMonths=new List<H5056BivalentBoilerMonthInput>();
         for(int m=0;m<12;m++)
         {
             var calendar=bins[inlets[0].CircuitId][m].CrossClassHours!;
             var runtime=new List<H5056JointTimebaseDiagnostic.ServiceRuntime>();
+            var primaryFraction=new Dictionary<(string Circuit,int Class),double>();
             double Capacity(H5056PhysicalHeatPumpPlant.CircuitInlet inlet,int key,double rating)
                 =>H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(services.Family,rating,inlet.SinkCelsius[m],services.SourceTemperature(key));
             foreach(var inlet in inlets)
@@ -858,23 +864,57 @@ internal static class H5056HeatPumpGenerationCalculator
                     b.HourCounts.ToDictionary(x=>x.Key,x=>x.Value);
                 var total=weights.Values.Sum();var heat=inlet.RequiredHeat[m];
                 if(heat>0&&total<=0)throw new InvalidOperationException("Positive circuit heat has no temperature class: "+inlet.CircuitId);
-                runtime.Add(new(inlet.CircuitId,heating,weights.Where(x=>heat>0&&x.Value>0)
-                    .ToDictionary(x=>x.Key,x=>heat*x.Value/total/Capacity(inlet,x.Key,1))));
+                var required=new Dictionary<int,double>();
+                foreach(var weight in weights.Where(x=>heat>0&&x.Value>0))
+                {
+                    var q=heat*weight.Value/total;
+                    double secondaryHeat=0;
+                    if(heating&&backup is not null&&backup.OwnsHeatingClass(weight.Key))
+                    {
+                        secondaryHeat=backup.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays?
+                            heat*Math.Max(0,weight.Value-Math.Max(0,inlet.IndoorCelsius-backup.BivalenceCelsius)*b.HeatingDayCounts[weight.Key])/total:q;
+                        secondaryClasses.Add(new(m+1,weight.Key,inlet.CircuitId,secondaryHeat));
+                    }
+                    var primary=q-secondaryHeat;
+                    if(preserve&&heating&&primary<=0)throw new InvalidOperationException("Positive monovalent duration with zero HP heat requires a resolved standby policy.");
+                    var reserved=preserve&&heating?q:primary;
+                    if(reserved>0)
+                    {
+                        required.Add(weight.Key,reserved/Capacity(inlet,weight.Key,1));
+                        primaryFraction.Add((inlet.CircuitId,weight.Key),primary/reserved);
+                    }
+                }
+                runtime.Add(new(inlet.CircuitId,heating,required));
+            }
+            if(backup is not null)
+            {
+                var secondaryRows=secondaryClasses.Where(x=>x.Month==m+1).ToArray();
+                var sb=secondaryBins![m];
+                var availability=sb.HeatingDayCounts.Where(x=>backup.OwnsHeatingClass(x.Key))
+                    .ToDictionary(x=>x.Key,x=>x.Value*secondary!.DailyHeatingHours);
+                foreach(var day in secondaryRows.GroupBy(x=>x.DailyClass))
+                    EawGeneratorDispatch.RequireCalendar(availability.GetValueOrDefault(day.Key),1e-8,day.Sum(x=>x.Heat)/backup.NominalThermalKw);
+                secondaryMonths.Add(new(m+1,calendar.Values.Sum(),secondary!.HeatingDays[m]*secondary.DailyHeatingHours,
+                    availability.Values.Sum(),inlets.Where(x=>x.Service==EawTechnicalService.SpaceHeating).Sum(x=>x.RequiredHeat[m]),
+                    inlets.Where(x=>x.Service==EawTechnicalService.DomesticHotWater).Sum(x=>x.RequiredHeat[m]),
+                    secondaryRows.Sum(x=>x.Heat),secondary.MeanCircuitCelsius[m]));
             }
             var schedule=H5056JointTimebaseDiagnostic.AllocateServices(calendar,runtime,nominal);
             minima.Add(schedule.SharedCalendar.MinimumRatingForUniformPolicy);
             foreach(var cell in schedule.SharedCalendar.Cells)
             {
                 var (h,w,_,modulation)=services.ResolveSharedRuntime(cell.HeatingHours,cell.DhwHours,cell.CalendarHours);
-                var occupancy=(h+w)/cell.CalendarHours;
+                var slices=schedule.Services.Where(x=>x.DailyClass==cell.DailyClass&&x.HourlyClass==cell.HourlyClass&&x.FullPowerHours>0).ToArray();
+                double Hours(H5056JointTimebaseDiagnostic.ServiceCell slice)=>slice.FullPowerHours*(slice.Heating?h/cell.HeatingHours:w/cell.DhwHours);
+                var occupancy=slices.Sum(s=>Hours(s)*primaryFraction[(s.Id,s.Heating?cell.DailyClass:cell.HourlyClass)])/cell.CalendarHours;
                 EawGeneratorDispatch.RequireCalendar(cell.CalendarHours,1e-8,h,w);
-                foreach(var slice in schedule.Services.Where(x=>x.DailyClass==cell.DailyClass&&x.HourlyClass==cell.HourlyClass&&x.FullPowerHours>0))
+                foreach(var slice in slices)
                 {
                     var inlet=inlets.Single(x=>x.CircuitId==slice.Id);
                     var hours=slice.FullPowerHours*(slice.Heating?h/cell.HeatingHours:w/cell.DhwHours);
                     var key=slice.Heating?cell.DailyClass:cell.HourlyClass;
                     var capacity=Capacity(inlet,key,nominal);
-                    var heat=slice.FullPowerHours*capacity;
+                    var heat=slice.FullPowerHours*capacity*primaryFraction[(slice.Id,key)];
                     var (ph,pw)=services.PartLoad(occupancy,inlet.LargeAreaEmission,bufferLitres,cylinderLitres,nominal);
                     var part=slice.Heating?ph:pw;
                     var energy=H5056HeatPumpIntervalEquations.CalculateEnergy(heat,f0,inlet.SinkCelsius[m],services.SourceTemperature(key),part,modulation);
@@ -886,8 +926,9 @@ internal static class H5056HeatPumpGenerationCalculator
             foreach(var inlet in inlets)
             {
                 var rows=intervals.Where(x=>x.Month==m+1&&x.CircuitId==inlet.CircuitId).ToArray();
-                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m],0,1e-8,new[]{rows.Sum(x=>x.DeliveredHeat)});
-                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m],0,1e-8,new[]{rows.Sum(x=>x.CompressorDrive),rows.Sum(x=>x.EnvironmentalHeat)});
+                var secondaryHeat=secondaryClasses.Where(x=>x.Month==m+1&&x.CircuitId==inlet.CircuitId).Sum(x=>x.Heat);
+                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m],0,1e-8,new[]{rows.Sum(x=>x.DeliveredHeat),secondaryHeat});
+                EawGeneratorDispatch.RequireBalance(inlet.RequiredHeat[m]-secondaryHeat,0,1e-8,new[]{rows.Sum(x=>x.CompressorDrive),rows.Sum(x=>x.EnvironmentalHeat)});
                 if(inlet.Service==EawTechnicalService.SpaceHeating)
                     foreach(var day in rows.GroupBy(x=>x.DailyClass))
                     {
@@ -896,8 +937,18 @@ internal static class H5056HeatPumpGenerationCalculator
                     }
             }
         }
+        var boiler=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.Calculate(secondaryMonths,
+            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,secondary!.ReferenceArea,
+            secondary.IndoorCelsius,inlets.Single(x=>x.Service==EawTechnicalService.DomesticHotWater).SinkCelsius[0],
+            backup.SharedBufferId is null?0:bufferLitres,services.SecondaryBoiler);
+        if(boiler is not null)
+            for(int m=0;m<12;m++)EawGeneratorDispatch.RequireBalance(secondaryMonths[m].BoilerUsefulHeatingHeat+boiler[m].HeatingLoss,0,1e-8,
+                new[]{boiler[m].PhysicalGaseousHeating,boiler[m].WoodHeating});
         return new(generatorId,plantId,climate.Basis,nominal,intervals.AsReadOnly(),minima.AsReadOnly(),
-            "H5056 Tables43–45/Eq128 and Eq256; shared class time-sharing engineering witness; separate physical sink temperatures");
+            "H5056 Tables43–45/Eq128 and Eq256; shared class time-sharing engineering witness; separate physical sink temperatures")
+        {SecondaryClasses=backup is null?null:secondaryClasses.AsReadOnly(),SecondaryMonths=boiler,
+            SecondaryGeneratorId=backup?.GeneratorId,SecondaryDrive=backup is null?MonthlyValues<EnergyKWh>.Zero:
+                H5056AuxiliaryEnergyCalculator.PhysicalBackupDrive(backup,boiler!)};
     }
 
     private static IReadOnlyList<HeatPumpTemperatureBins> BuildTemperatureBins(

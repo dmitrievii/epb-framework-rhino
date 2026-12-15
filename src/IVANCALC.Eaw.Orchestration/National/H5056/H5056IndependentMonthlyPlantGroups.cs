@@ -29,6 +29,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         public string? PrimaryHeatingCircuitId {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit>? AdditionalHeatingCircuits {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public H5056MultiCircuitNetwork.SecondaryControl? SecondaryControl {get;init;}
         public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit> ResolveHeatingCircuits()
         {
             if(AdditionalHeatingCircuits is not {Count:>0}||string.IsNullOrWhiteSpace(PrimaryHeatingCircuitId)||Buffer is not null)
@@ -91,7 +93,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     public static EawBuildingOwnershipView ResolveHeatPumpOwnership(HeatPumpGroup h)
         =>h.AdditionalHeatingCircuits is {Count:>0}?
             H5056MultiCircuitNetwork.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
-                h.ResolveHeatingCircuits(),h.Emissions.Select(e=>e.Id).ToArray()):
+                h.ResolveHeatingCircuits(),h.Emissions.Select(e=>e.Id).ToArray(),h.SecondaryControl):
             HP.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
                 h.Emissions.Select(e=>e.Id).ToArray(),h.Buffer);
     public EawBuildingOwnershipView ResolveOwnership()
@@ -176,7 +178,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
             if(h.AdditionalHeatingCircuits is {Count:>0})
                 return new PreparedHeatPump(h,null,H5056MultiCircuitNetwork.Prepare(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,
                     h.Physical,h.Auxiliary,h.ResolveHeatingCircuits(),zones,first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,
-                    first.DailyHeatingHours,first.HeatingSetpointCelsius,climate));
+                    first.DailyHeatingHours,first.HeatingSetpointCelsius,climate,h.SecondaryControl));
             var network=HP.PrepareNetwork(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Physical,h.Auxiliary,zones,
                 first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,first.DailyHeatingHours,
                 first.HeatingSetpointCelsius,climate,h.HeatingPumpHours,h.Buffer);
@@ -245,10 +247,16 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
             flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.NetworkElectricity,h.Dispatch.PlantId+"/network"));
             flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.SourceDriveHeating,id+"/source RH"));
             flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.SourceDriveDhw,id+"/source TW"));
+            if(h.Dispatch.SecondaryGeneratorId is {} backup)
+            {
+                flows.Add(new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,h.Dispatch.SecondaryDrive,backup+"/drive"));
+                if(h.Dispatch.Gas.AnnualSum>0)flows.Add(new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,h.Dispatch.Gas,backup+"/RH"));
+                if(h.Dispatch.Biomass.AnnualSum>0)flows.Add(new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.SolidBiogenic,h.Dispatch.Biomass,backup+"/RH"));
+            }
         }
         var building=groups.Count>0?groups[0].Plan.BuildingId:plants.HeatPumps[0].Source.BuildingId;
         flows.Add(new(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,building+"/HHSB"));
-        var heb=V(m=>results.Sum(g=>g.Balance.Heb[m])+heatPumps.Sum(h=>h.TotalElectricity[m]+h.Gas[m]+h.Biomass[m])+multiCircuits.Sum(h=>h.TotalElectricity[m]));
+        var heb=V(m=>results.Sum(g=>g.Balance.Heb[m])+heatPumps.Sum(h=>h.TotalElectricity[m]+h.Gas[m]+h.Biomass[m])+multiCircuits.Sum(h=>h.TotalElectricity[m]+h.Dispatch.Gas[m]+h.Dispatch.Biomass[m]));
         var scenario=run.Request.ComparisonReferenceVentilation
             ? (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
             : (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);

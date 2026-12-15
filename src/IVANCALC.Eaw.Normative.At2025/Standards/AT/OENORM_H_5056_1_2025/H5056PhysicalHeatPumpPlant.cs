@@ -38,11 +38,21 @@ public static class H5056PhysicalHeatPumpPlant
         double CalendarHours,double FullPowerHours,double ActualHours,double SharedOccupancy,
         double SinkCelsius,double SourceCelsius,double CapacityKw,double PartLoadFactor,
         double DeliveredHeat,double CompressorDrive,double EnvironmentalHeat,double SourceDrive);
+    public sealed record SecondaryOperatingBoundary(IReadOnlyList<double> HeatingDays,double DailyHeatingHours,
+        IReadOnlyList<double> MeanCircuitCelsius,double ReferenceArea,double IndoorCelsius,string Source);
+    public sealed record SecondaryCircuitClass(int Month,int DailyClass,string CircuitId,double Heat);
     public sealed record CircuitDispatch(string GeneratorId,string PlantId,ClimateBasis Climate,double NominalKw,
         IReadOnlyList<CircuitInterval> Intervals,IReadOnlyList<double> MonthlyMinimumRatingKw,string Source)
     {
         public bool StatutoryAdmission=>false;
-        public MonthlyValues<EnergyKWh> Heat(string id)=>new(Enumerable.Range(1,12).Select(m=>Intervals.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.DeliveredHeat)));
+        public IReadOnlyList<SecondaryCircuitClass>? SecondaryClasses {get;init;}
+        public IReadOnlyList<H5056BivalentBoilerMonthReceipt>? SecondaryMonths {get;init;}
+        public string? SecondaryGeneratorId {get;init;}
+        public MonthlyValues<EnergyKWh> SecondaryDrive {get;init;}=MonthlyValues<EnergyKWh>.Zero;
+        public MonthlyValues<EnergyKWh> Gas=>SecondaryMonths is null?MonthlyValues<EnergyKWh>.Zero:new(SecondaryMonths.Select(x=>x.PhysicalGaseousHeating));
+        public MonthlyValues<EnergyKWh> Biomass=>SecondaryMonths is null?MonthlyValues<EnergyKWh>.Zero:new(SecondaryMonths.Select(x=>x.WoodHeating));
+        public MonthlyValues<EnergyKWh> Heat(string id)=>new(Enumerable.Range(1,12).Select(m=>Intervals.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.DeliveredHeat)+
+            (SecondaryClasses?.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.Heat)??0)));
         public MonthlyValues<EnergyKWh> Electricity(string id)=>new(Enumerable.Range(1,12).Select(m=>Intervals.Where(x=>x.Month==m&&x.CircuitId==id).Sum(x=>x.CompressorDrive+x.SourceDrive)));
     }
 
@@ -52,10 +62,11 @@ public static class H5056PhysicalHeatPumpPlant
     /// inferred. The caller supplies its resolved generator-inlet energy.</summary>
     public static CircuitDispatch CalculateMultiCircuit(EawTechnicalSystemModel graph,string generatorId,
         H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,ClimateResult climate,ClimateResult site,
-        IReadOnlyList<CircuitInlet> inlets,double? declaredQualityFactor=null)
+        IReadOnlyList<CircuitInlet> inlets,double? declaredQualityFactor=null,SecondaryOperatingBoundary? secondary=null)
     {
         services.Validate(services.Family);
-        Need(services.EffectiveBackup is null,"multi-circuit hybrid dispatch needs independently resolved secondary eligibility and runtime");
+        var backup=services.EffectiveBackup;
+        Need((backup is null)==(secondary is null),"secondary boiler requires its one resolved common operating boundary");
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
         Need(topology.IsTopologicallyResolved,"complete multi-circuit physical graph required");
         var generator=graph.GeneratorUnits.Single(g=>g.Id==generatorId);
@@ -71,8 +82,7 @@ public static class H5056PhysicalHeatPumpPlant
         var plantId=paths[0].PlantIds.Single();
         Need(paths.All(x=>x.PlantIds.Single()==plantId),"one physical compressor plant required");
         var plant=graph.Plants.Single(x=>x.Id==plantId);
-        Need(plant.GeneratorUnitIds.SequenceEqual(new[]{generatorId}),"one compressor with no undeclared additional generator required");
-        foreach(var path in paths)EawCanonicalGeneratorDispatch.Bind(topology,path).VerifySingleRating(generatorId,rating,true);
+        VerifyCircuitDispatch(topology,plant,generatorId,rating,backup,paths);
         Need(inlets.Count>0&&inlets.Select(x=>x.CircuitId).Distinct(StringComparer.Ordinal).Count()==inlets.Count&&
             inlets.Select(x=>x.CircuitId).ToHashSet().SetEquals(plant.CircuitIds)&&
             paths.SelectMany(x=>x.CircuitIds).ToHashSet().SetEquals(plant.CircuitIds),
@@ -93,12 +103,50 @@ public static class H5056PhysicalHeatPumpPlant
             storage.Length==plant.StorageUnitIds.Count&&storage.All(x=>x.VolumeLitres is double v&&Positive(v))&&
             paths.All(x=>x.StorageUnitIds.ToHashSet().SetEquals(x.Service==W?water.Select(y=>y.Id):buffer.Select(y=>y.Id))),
             "one connected DHW cylinder and optional common heating buffer required");
+        if(secondary is not null)
+        {
+            Need(secondary.HeatingDays.Count==12&&secondary.MeanCircuitCelsius.Count==12&&Positive(secondary.DailyHeatingHours)&&
+                secondary.DailyHeatingHours<=24&&Positive(secondary.ReferenceArea)&&double.IsFinite(secondary.IndoorCelsius)&&TextInput(secondary.Source)&&
+                secondary.HeatingDays.Select((x,m)=>Nonnegative(x)&&x<=new[]{31,28,31,30,31,30,31,31,30,31,30,31}[m]).All(x=>x)&&
+                secondary.MeanCircuitCelsius.All(x=>double.IsFinite(x)&&x>secondary.IndoorCelsius)&&
+                inlets.Where(x=>x.Service==H).All(x=>Enumerable.Range(0,12).All(m=>x.HeatingDays[m]*x.DailyHeatingHours<=secondary.HeatingDays[m]*secondary.DailyHeatingHours+1e-8)),
+                "secondary control calendar must cover all connected heating circuits");
+            Need(backup!.SharedBufferId is null||buffer.Length==1&&buffer[0].Id==backup.SharedBufferId,
+                "secondary boiler buffer connection differs from physical graph");
+        }
         double f0=declaredQualityFactor??H5056HeatPumpTable41.DefaultThermodynamicQualityFactor(services.Family,
             H5056HeatPumpTable41.PeriodFromConstructionYear(classification.ConstructionYear??throw new InvalidOperationException("Missing HP construction year.")));
         Need(Positive(f0)&&f0<=1,"valid thermodynamic quality factor required");
         return H5056HeatPumpGenerationCalculator.CalculateCircuitDispatch(generatorId,plantId,services,climate,site,rating,f0,
-            buffer.SingleOrDefault()?.VolumeLitres??0,water[0].VolumeLitres!.Value,inlets);
+            buffer.SingleOrDefault()?.VolumeLitres??0,water[0].VolumeLitres!.Value,inlets,secondary);
         static bool TextInput(string x)=>!string.IsNullOrWhiteSpace(x);
+    }
+
+    internal static void VerifyCircuitDispatch(EawTechnicalSystemTopologyResolution topology,EawPlant plant,string generatorId,double rating,
+        H5056PhysicalSecondaryBoiler? backup,IEnumerable<EawResolvedTechnicalServicePath> paths)
+    {
+        var ids=backup is null?new[]{generatorId}:new[]{generatorId,backup.GeneratorId};
+        Need(plant.GeneratorUnitIds.Count==ids.Length&&plant.GeneratorUnitIds.ToHashSet().SetEquals(ids),"exact physical generator roster required");
+        foreach(var path in paths)
+        {
+            var control=EawCanonicalGeneratorDispatch.Bind(topology,path);
+            if(backup is null){control.VerifySingleRating(generatorId,rating,true);continue;}
+            if(path.Service==W)
+            {
+                Need(control.Candidates.Count==1&&control.Candidates[0].GeneratorId==generatorId&&
+                    control.Candidates[0].NominalKw is double waterRating&&Near(waterRating,rating)&&
+                    control.Constraints.All(c=>c.Kind==EawDispatchConstraintKind.BalancePointTemperature&&c.Value is double v&&Near(v,backup.BivalenceCelsius)),
+                    "secondary must not own DHW");
+                continue;
+            }
+            var mode=backup.Dispatch==H5056PhysicalBivalentDispatch.Alternative?EawDispatchMode.BivalentAlternative:EawDispatchMode.BivalentParallel;
+            Need(control.Candidates.Select(c=>c.GeneratorId).SequenceEqual(ids)&&control.Mode==mode&&
+                control.Candidates[0].NominalKw is double primary&&Near(primary,rating)&&
+                control.Candidates[1].NominalKw is double second&&Near(second,backup.NominalThermalKw)&&control.Constraints.Count==1&&
+                control.Constraints[0].Kind==EawDispatchConstraintKind.BalancePointTemperature&&
+                control.Constraints[0].Value is double threshold&&Near(threshold,backup.BivalenceCelsius),"secondary graph policy or rating differs from declared dispatch");
+            _=control.EligibleTemperatureClass(backup.BivalenceCelsius,backup.ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+        }
     }
 
     public sealed class Prepared
