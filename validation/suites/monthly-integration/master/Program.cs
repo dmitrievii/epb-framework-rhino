@@ -128,6 +128,16 @@ var rows=receipt.States.ToArray();
 var duplicate=receipt with{States=rows.Take(5).Append(rows[0]).ToArray()};
 Check(!duplicate.AllSixPublished&&!duplicate.AllSixSourceClosed,"duplicate state cannot be six-state complete");
 Check(!(receipt with{States=rows.Take(5).ToArray()}).AllSixPublished,"missing state rejected");
+foreach(var stateRow in rows)
+{
+    var original=stateRow.PublishedEnergy!;
+    Check(H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(original)<=1e-8,"carrier reconciliation "+stateRow.Scenario);
+    var shifted=original.FinalEnergyDemand.ToArray();
+    shifted[0]+=1;
+    shifted[1]-=1;
+    Hold(()=>H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(original with{FinalEnergyDemand=new MonthlyValues<EnergyKWh>(shifted)}),
+        "monthly drift with unchanged annual total rejected "+stateRow.Scenario);
+}
 var wrong=rows[0] with{PublishedEnergy=rows[1].PublishedEnergy};
 Check(!wrong.MonthlyResultAdmitted&&!wrong.SourceClosed,"wrong scenario ledger cannot be admitted");
 Check(!(receipt with{States=new[]{wrong}.Concat(rows.Skip(1)).ToArray()}).AllSixPublished,"mismatched energy state rejected");

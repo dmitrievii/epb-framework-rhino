@@ -64,6 +64,9 @@ for group in ('conventional','local','nwg'):
             expected=json.loads((baseline/name).read_text())['Receipt']
             actual=json.loads((folder/name).read_text())
             receipt=actual['Receipt']
+            balances=actual['CarrierResiduals']
+            if len(balances)!=6 or not all(0<=value<=1e-8 for value in balances.values()):
+                raise ValueError('Missing or inconsistent physical carrier balance')
             if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0:
                 raise ValueError('Missing physical heating definition, legacy input or cache hit')
             if receipt!=expected:
@@ -110,7 +113,8 @@ assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
 a.output.mkdir(parents=True,exist_ok=True)
 with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
-result={'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
+result={'monthly_carrier_checks':sum(12*len(r['CarrierResiduals']) for r in physical),
+        'max_carrier_residual_kwh':max(max(r['CarrierResiduals'].values()) for r in physical),'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
 (a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
 # The existing fixtures are comparative witnesses. Do not equate exact
 # replay with canonical qualification or native host execution.

@@ -122,7 +122,7 @@ public static class H5050ApEquivalentServiceSettlement
         return e;
     }
 
-    internal static void PublishComparativeEnergy(EawOrchestrationResult run,Receipt receipt)
+    internal static MonthlyEnergyBatch PrepareEnergy(Receipt receipt)
     {
         var eligible=receipt.States.Where(x=>x.ComparativeLedgerIndicators is not null).ToArray();
         if(eligible.Any(x=>x.StatutoryAdmission||x.CompleteBuildingSettlement||x.SettledEquipmentIndicators is not null||
@@ -134,8 +134,7 @@ public static class H5050ApEquivalentServiceSettlement
             "REF11T_COMPARATIVE_STATE_HOLD",DiagnosticSeverity.Warning,$"{x.Scenario}: {string.Join("; ",x.Blockers.Concat(x.IndicatorHold is null?Array.Empty<string>():new[]{x.IndicatorHold}))}")).ToList();
         foreach(var x in receipt.States.Where(x=>x.SettledEquipmentIndicators is not null))
             holds.Add(new("REF16B_RLT_UNMET_COOLING",DiagnosticSeverity.Warning,$"{x.Scenario}: installed equipment energy only; unallocated corrected cooling {x.CoolingAllocation!.UnallocatedKilowattHours:R} kWh; no statutory admission."));
-        if(eligible.Length+equipment.Length==0)foreach(var hold in holds)if(!run.Diagnostics.Contains(hold))run.Diagnostics.Add(hold);
-        H5050ComparativeResultPublisher.Publish(run,eligible.Select(x=>x.ComparativeLedgerIndicators!).Concat(equipment).ToArray(),
+        return new(eligible.Select(x=>x.ComparativeLedgerIndicators!).Concat(equipment).ToArray(),
             "REF11T-AP-ComparativeServices-v1",holds);
     }
 

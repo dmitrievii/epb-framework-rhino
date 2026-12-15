@@ -312,7 +312,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         if(installedPlan is not null)
         {
             foreach(var work in installedPlan.Work())yield return work;
-            output.Complete(installedPlan.Read());yield break;
+            output.Complete(SettleLocalServices(installedPlan.Read(),cancellationToken));yield break;
         }
         if(request.CoupledNightCalendar==H5057NightCalendarMode.Disabled)
         {
@@ -364,8 +364,8 @@ public sealed partial class At2025EawCalculationOrchestrator
     }
 
     private static IEnumerable<MonthlyKernelWork> PlanBoundAirServices(EawCalculationRequest request,string? airServiceSource,
-        H5050AllowableHwbDiagnostic.DesignBenchmark? nwgAllowableBenchmark,
-        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<EawOrchestrationResult> output)
+        H5050AllowableHwbDiagnostic.DesignBenchmark? nwgAllowableBenchmark,EawCalculationRequest? automaticAir,
+        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<LocalServices> output)
     {
         MonthlyPlan<EawOrchestrationResult> AirRecipe(EawCalculationRequest r)
             =>new(p=>PlanAirComparison(r,cancellationToken,progress,p));
@@ -379,6 +379,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         var firstPlan=SingleStatePlan(firstInput,selectedKind,provisionalBatch,AirRecipe,AirSource,cancellationToken);
         foreach(var work in firstPlan.Work())yield return work;
         var comparison=firstPlan.Read();
+        MonthlyEnergyBatch? energy=null;
         if(request.EnableApEquivalentH5050Settlement)
         {
             // The existing comparative Ref/Zul operator retains the installed cooling
@@ -425,13 +426,10 @@ public sealed partial class At2025EawCalculationOrchestrator
             var runs=Array.AsReadOnly(evaluated.Select((r,i)=>new H5050ApEquivalentServiceSettlement.PreparedRun(
                 plan.States[i],r.Run,r.Failure)).ToArray());
             var receipt=H5050ApEquivalentServiceSettlement.Complete(plan,comparison,runs,cancellationToken);
-            H5050ApEquivalentServiceSettlement.PublishComparativeEnergy(comparison,receipt);
+            energy=H5050ApEquivalentServiceSettlement.PrepareEnergy(receipt);
             comparison.ApEquivalentH5050Settlement=receipt;
-            if(airServiceSource is not null)
-                comparison.Diagnostics.Add(new Diagnostic("REF12F_PHYSICAL_AIR_SERVICE",DiagnosticSeverity.Warning,
-                    "AP-compatible physical air-service input: "+airServiceSource+"; nonstatutory convention."));
         }
-        output.Complete(comparison);
+        output.Complete(new(comparison,energy,AirSource:energy is null?null:airServiceSource,AutomaticAir:automaticAir));
     }
 
     private static void ValidateNativeCommonMonthlyRequest(EawCalculationRequest request,bool internalReferenceReplay=false)

@@ -120,6 +120,7 @@ public sealed class EawOrchestrationResult
     public H5058CoolingResult? H5058Cooling { get; set; }
     /// <summary>Unified six-state view; no new calculation or admission.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
+    internal IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;set;}
     public H5050SixStateProductionReceipt SixStateProduction => H5050SixStateProductionReceipt.From(this);
     [System.Text.Json.Serialization.JsonInclude]
     public H5050Result? H5050FinalEnergy { get; private set; }

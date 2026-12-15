@@ -291,14 +291,14 @@ public static class H5056InstalledCatalogMigration
     /// <summary>Publish only already settled, independent carrier balances through the common
     /// H5050 result contract. The explicit catalog route remains non-statutory. A blocked
     /// equipment state is absent from energy results, not represented by a zero ledger.</summary>
-    internal static void PublishComparativeEnergy(Execution execution)
+    internal static MonthlyEnergyBatch PrepareEnergy(Execution execution)
     {
         var run=execution.ActualRun;
         if(run.H5050FinalEnergy is not null || run.Exception is not null)
             throw new InvalidOperationException("REF11T: competing H5050 owner or failed actual run.");
         var entries=execution.EnumerateStates();
         var energies=entries.Select(x=>x.Result.ComparativeH5050).OfType<H5050ScenarioResult>().OrderBy(x=>x.Scenario).ToArray();
-        if(energies.Length==0)return; // HEB-only callers retain their original contract.
+        if(energies.Length==0)return new(energies,H5050CatalogComparisonEnergy.ProfileId,Array.Empty<Diagnostic>());
         var diagnostics=new List<Diagnostic>();
         if(entries.Any(x=>x.Result.ComparativeH5050 is null))
             diagnostics.Add(new Diagnostic("REF11T_HEB_ONLY_STATE",DiagnosticSeverity.Warning,
@@ -309,7 +309,7 @@ public static class H5056InstalledCatalogMigration
             diagnostics.Add(new Diagnostic("REF12F_OTHER_ACTUAL_HOLD",DiagnosticSeverity.Warning,actualHold));
         if(execution.AllowableSiteCapacityHold is {} hold)
             diagnostics.Add(new Diagnostic("REF11P_ZUL_SK_CAPACITY_HOLD",DiagnosticSeverity.Warning,hold));
-        H5050ComparativeResultPublisher.Publish(run,energies,H5050CatalogComparisonEnergy.ProfileId,diagnostics,execution.ReferenceRun?.ReferenceComparison);
+        return new(energies,H5050CatalogComparisonEnergy.ProfileId,diagnostics,execution.ReferenceRun?.ReferenceComparison);
     }
     /// <summary>Actual service-only result. Reuses the compatible NWG heating operator and
     /// existing H5057/H5058 operators; no Ref/Zul rows are synthesized.</summary>

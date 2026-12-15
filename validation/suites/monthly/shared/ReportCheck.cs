@@ -24,12 +24,15 @@ public static class ReportCheck {
   var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
   if(data is null || data.WasCacheHit || data.SixStateProduction is not {AllSixPublished:true} receipt)
       throw new InvalidOperationException("Fresh physical Calculate missing or incomplete for "+id);
+  if(receipt.LocalCarrierResiduals is not {Count:6} balances||
+     receipt.States.Any(s=>!balances.TryGetValue(s.Scenario,out var residual)||!double.IsFinite(residual)||residual>1e-8))
+      throw new InvalidOperationException("Missing physical monthly settlement for "+id);
   var root=Path.Combine(output,"physical");
   Directory.CreateDirectory(root);
   Check(da,id,root);
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
-      Receipt=receipt,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
+      Receipt=receipt,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       HeatingRows=physical.HeatingDhwDefinitions.Count,AirRows=physical.RltDefinitions.Count,
       CoolingRows=physical.CoolingDefinitions.Count,PhysicalSelection=physical.InstalledPhysicalSelection is not null,
       FuelCell=physical.InstalledT59ApSelection is not null},opts));

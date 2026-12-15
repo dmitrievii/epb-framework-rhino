@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
@@ -8,10 +9,62 @@ namespace IVANCALC.Eaw.Orchestration;
 
 public sealed partial class At2025EawCalculationOrchestrator
 {
+    // Technology operators supply service ledgers and their physical provenance.
+    // Only the transaction may admit and publish energy or attach admission evidence.
+    private sealed record LocalServices(EawOrchestrationResult Run,MonthlyEnergyBatch? Energy=null,
+        H5056InstalledPhysicalSelection? Owner=null,EawCalculationRequest? Authored=null,
+        bool LocalGas=false,string? AirSource=null,EawCalculationRequest? AutomaticAir=null);
+
+    private static EawOrchestrationResult SettleLocalServices(LocalServices services,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var run=services.Run;
+        if(services.Energy is {} batch)
+        {
+            if(run.LocalCarrierResiduals is not null||run.H5050FinalEnergy is not null||run.Exception is not null)
+                throw new InvalidOperationException("Competing monthly transaction or failed physical preparation.");
+            var states=batch.States.ToArray();
+            var residuals=new Dictionary<H5050ScenarioKind,double>();
+            var roster=new H5050MonthlyStateSchedule.Batch();
+            foreach(var state in states)
+            {
+                roster.Claim(state.Scenario,token);
+                _=H5050MonthlyStateSchedule.ClimateOf(state.Scenario);
+                residuals.Add(state.Scenario,H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(state));
+            }
+            token.ThrowIfCancellationRequested();
+            if(states.Length==0)
+            {
+                foreach(var hold in batch.Holds)if(!run.Diagnostics.Contains(hold))run.Diagnostics.Add(hold);
+            }
+            else
+            {
+                H5050ComparativeResultPublisher.Publish(run,states,batch.Profile,batch.Holds,batch.Reference);
+                run.LocalCarrierResiduals=new System.Collections.ObjectModel.ReadOnlyDictionary<H5050ScenarioKind,double>(residuals);
+            }
+        }
+        if(run.InstalledCatalogExecution is {} execution)
+        {
+            if(services.LocalGas)H5050ValidatedProductionAdmission.AdmitLocalGas(execution);
+            if(services.Owner is {} owner)H5050BatchValidatedProductionAdmission.AdmitProductionActual(owner,services.Authored!,execution);
+        }
+        if(services.AirSource is {} source)
+            run.Diagnostics.Add(new Diagnostic("REF12F_PHYSICAL_AIR_SERVICE",DiagnosticSeverity.Warning,
+                "AP-compatible physical air-service input: "+source+"; nonstatutory convention."));
+        if(services.AutomaticAir is {} physical)
+        {
+            run.Diagnostics.Add(new Diagnostic("REF16B_PREPARED_AIR_COMPARATIVE",DiagnosticSeverity.Warning,
+                "Physical air-service convention selected before calculation. Strict national admission remains withheld; comparative values only."));
+            H5050NwgActualPairAdmission.Admit(physical,run);
+            H5050NwgAnnualRequirementAdmission.Admit(physical,run);
+        }
+        return run;
+    }
+
     // One source-selection boundary for all local monthly providers. The
     // input authorities remain readable for persisted models, but the outer
     // transaction sees one prepared recipe, never a sequence of fallback solvers.
-    private MonthlyPlan<EawOrchestrationResult>? ResolveLocalMonthlyProduction(
+    private MonthlyPlan<LocalServices>? ResolveLocalMonthlyProduction(
         EawCalculationRequest request,bool activateInstalledPlant,CancellationToken cancellationToken,
         IProgress<EawCalculationProgress>? progress)
     {
@@ -60,7 +113,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         if(request.EnableApEquivalentH5050Settlement&&!request.EnableApEquivalentRltCoolingComparison)
             throw new InvalidOperationException("REF11H settlement requires explicit AP comparison mode.");
         if(request.EnableApEquivalentRltCoolingComparison)
-            return new(p=>PlanAirProduction(request,airServiceSource,nwgAllowableBenchmark,null,cancellationToken,progress,p));
+            return new(p=>PlanBoundAirServices(request,airServiceSource,nwgAllowableBenchmark,null,cancellationToken,progress,p));
         if(activateInstalledPlant&&H5056InstalledPlantMigration.TryBind(request,out var installed))
             return new(p=>PlanPhysicalProduction(request,installed!,cancellationToken,progress,p));
         if(activateInstalledPlant&&H5050InstalledAirServiceSelection.CanAutoBind(request))
@@ -70,13 +123,13 @@ public sealed partial class At2025EawCalculationOrchestrator
             var owner=selected.InstalledAirServiceSelection!;
             var bound=owner.Bind(selected);
             var benchmark=owner.ResolveAllowableBenchmark(selected);
-            return new(p=>PlanAirProduction(bound,owner.SourceId,benchmark,autoPhysical,cancellationToken,progress,p));
+            return new(p=>PlanBoundAirServices(bound,owner.SourceId,benchmark,autoPhysical,cancellationToken,progress,p));
         }
         return null;
     }
 
     private static IEnumerable<MonthlyKernelWork> PlanFuelCellProduction(EawCalculationRequest request,H5050T59ApSelection t59,
-        CancellationToken cancellationToken,MonthlyPlan<EawOrchestrationResult> output)
+        CancellationToken cancellationToken,MonthlyPlan<LocalServices> output)
     {
         var inputs=t59.PrepareThermalInputs(request);
         // Fuel-cell preparation owns only the two actual thermal bases;
@@ -96,8 +149,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             settled.InitializeModuleStatuses();
             settled.SetModuleStatus(EawNormativeModule.B8110BuildingDemand,EawModuleExecutionState.Partial,"Historical AP-compatible thermal boundary; independent statutory closure pending.");
             settled.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,"Declared independent physical CHP, backup and DHW ledgers; no statutory claim.");
-            H5050ComparativeResultPublisher.Publish(settled,t59Physical,H5050T59MonthlyCarrierSettlement.ProductionProfileId,new[]{new Diagnostic("T59_PHYSICAL_MONTHLY_SOURCE_OPEN",DiagnosticSeverity.Warning,"All six declared monthly physical ledgers cover demand and conserve energy; thermal convention, reference equipment and carrier factors remain non-statutory.")});
-            output.Complete(settled);yield break;
+            output.Complete(new(settled,new(t59Physical,H5050T59MonthlyCarrierSettlement.ProductionProfileId,new[]{new Diagnostic("T59_PHYSICAL_MONTHLY_SOURCE_OPEN",DiagnosticSeverity.Warning,"All six declared monthly physical ledgers cover demand and conserve energy; thermal convention, reference equipment and carrier factors remain non-statutory.")})));yield break;
         }
         // The T59 operator already evaluated its independent building basis. Do not
         // fall back to the unsupported legacy fuel-cell preset or publish gas-scaffold energy.
@@ -112,12 +164,12 @@ public sealed partial class At2025EawCalculationOrchestrator
         held.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,
             "Incomplete physical state set; H5050 publication withheld.");
         held.Diagnostics.Add(new Diagnostic("REF12H2_T59_AP_COMPATIBILITY_ONLY",DiagnosticSeverity.Warning,receipt.CarrierHold));
-        output.Complete(held);yield break;
+        output.Complete(new(held));yield break;
     }
 
     private static IEnumerable<MonthlyKernelWork> PlanHeatingProduction(EawCalculationRequest request,H5056InstalledCatalogInputs input,
         H5056InstalledPhysicalSelection? batchPhysical,bool validatedAuthored,bool activateInstalledPlant,
-        CancellationToken cancellationToken,MonthlyPlan<EawOrchestrationResult> output)
+        CancellationToken cancellationToken,MonthlyPlan<LocalServices> output)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if(request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null || request.ComparisonReferenceVentilation || request.CatalogActualServicesOnly ||
@@ -134,7 +186,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         {
             var actualOnly=new MonthlyPlan<EawOrchestrationResult>(p=>PlanCatalogActualServices(clean,input,cancellationToken,p));
             foreach(var work in actualOnly.Work())yield return work;
-            output.Complete(actualOnly.Read());yield break;
+            output.Complete(new(actualOnly.Read()));yield break;
         }
         var catalogPlan=new MonthlyPlan<H5056InstalledCatalogMigration.Execution>(p=>PlanCatalogStates(clean,input,cancellationToken,p));
         foreach(var work in catalogPlan.Work())yield return work;
@@ -157,21 +209,13 @@ public sealed partial class At2025EawCalculationOrchestrator
             foreach(var work in mixedPlan.Work())yield return work;
             execution=mixedPlan.Read();
         }
-        // Publish at the outer boundary only, after all independent calculations finish.
-        // Internal comparative operators must not observe another H5050 owner.
-        H5056InstalledCatalogMigration.PublishComparativeEnergy(execution);
+        var energy=H5056InstalledCatalogMigration.PrepareEnergy(execution);
         execution.ActualRun.InstalledCatalogExecution=execution;
-        if(validatedAuthored)
-            H5050ValidatedProductionAdmission.AdmitLocalGas(execution);
-        if(batchPhysical is not null)
-        {
-            H5050BatchValidatedProductionAdmission.AdmitProductionActual(batchPhysical,clean,execution);
-        }
-        output.Complete(execution.ActualRun);yield break;
+        output.Complete(new(execution.ActualRun,energy,batchPhysical,clean,validatedAuthored));yield break;
     }
 
     private IEnumerable<MonthlyKernelWork> PlanPhysicalProduction(EawCalculationRequest request,EawCalculationRequest installed,
-        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<EawOrchestrationResult> output)
+        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<LocalServices> output)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var physicalPlan=new MonthlyPlan<H5056InstalledPlantMigration.SixStateExecution?>(p=>PlanPhysicalSixState(request,cancellationToken,p));
@@ -181,41 +225,22 @@ public sealed partial class At2025EawCalculationOrchestrator
         {
             var run=six.SelectedActualRun;
             var actual=six.Study.States.Single(x=>x.State==EawReferenceCompatibleState.Actual && x.ClimateBasis==request.ClimateBasis);
-            H5050ComparativeResultPublisher.Publish(run,six.Study.States.Select(x=>x.ComparativeH5050!).ToArray(),
+            var energy=new MonthlyEnergyBatch(six.Study.States.Select(x=>x.ComparativeH5050!).ToArray(),
                 "REF9B-InstalledPhysicalSixState-v1",Array.Empty<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>(),six.IndependentReference);
             run.InstalledPhysicalActual=actual;
             run.InstalledPhysicalSixStateExecution=six;
-            output.Complete(run);yield break;
+            output.Complete(new(run,energy));yield break;
         }
         // Existing-building/actual-only scope: do not invent a benchmark or missing states.
         var installedWork=new MonthlyKernelWork(installed,MonthlyKernelScope.NativeFull,progress);
         yield return installedWork;
         var actualRun=installedWork.Read();
-        if(actualRun.Exception is not null){output.Complete(actualRun);yield break;}
+        if(actualRun.Exception is not null){output.Complete(new(actualRun));yield break;}
         var receipt=actualRun.GetReferenceCompatibleResult()??throw new InvalidOperationException("REF11U installed physical actual receipt unavailable.");
-        H5050ComparativeResultPublisher.Publish(actualRun,new[]{receipt.ComparativeH5050??throw new InvalidOperationException("REF11U physical carrier ledger missing.")},
+        var single=new MonthlyEnergyBatch(new[]{receipt.ComparativeH5050??throw new InvalidOperationException("REF11U physical carrier ledger missing.")},
             "REF9-InstalledPhysicalActual-v1",Array.Empty<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>());
         actualRun.InstalledPhysicalActual=receipt;
-        output.Complete(actualRun);yield break;
+        output.Complete(new(actualRun,single));yield break;
     }
 
-    // Explicit and automatically bound air services share the same execution
-    // and publication path. The established automatic admission checks consume
-    // the original authored physical request, not the transformed comparison seed.
-    private static IEnumerable<MonthlyKernelWork> PlanAirProduction(EawCalculationRequest request,string? source,
-        H5050AllowableHwbDiagnostic.DesignBenchmark? benchmark,EawCalculationRequest? autoPhysical,
-        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<EawOrchestrationResult> output)
-    {
-        var plan=new MonthlyPlan<EawOrchestrationResult>(p=>PlanBoundAirServices(request,source,benchmark,cancellationToken,progress,p));
-        foreach(var work in plan.Work())yield return work;
-        var comparison=plan.Read();
-        if(autoPhysical is not null)
-        {
-            comparison.Diagnostics.Add(new Diagnostic("REF16B_PREPARED_AIR_COMPARATIVE",DiagnosticSeverity.Warning,
-                "Physical air-service convention selected before calculation. Strict national admission remains withheld; comparative values only."));
-            H5050NwgActualPairAdmission.Admit(autoPhysical,comparison);
-            H5050NwgAnnualRequirementAdmission.Admit(autoPhysical,comparison);
-        }
-        output.Complete(comparison);
-    }
 }
