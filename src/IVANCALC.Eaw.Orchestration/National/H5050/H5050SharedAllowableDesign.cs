@@ -176,6 +176,31 @@ public static class H5050SharedAllowableDesign
                 "OIB section 8.2.3 / 8.3 separate service plans required");
         }
         var thermal=CalculateThermal(refRk,refSk,commonMixed:true);
+        // Certificate reference HWB is the already executed residential
+        // analogue, not the equipment balance with reference DHW recovery.
+        // Preserve the exact monthly baseline and the independent height
+        // convention used by the retained H5050 reference-demand operator.
+        H5050BuildingDemandStateResult CertificateDemand(H5050ScenarioKind kind)
+        {
+            var baselines=thermal.ReferenceThermal??throw new InvalidOperationException("Missing canonical reference thermal baselines.");
+            var d=baselines[kind];
+            var allowable=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
+            var rkBasis=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.ReferenceVentilationReferenceClimate;
+            var climate=rkBasis?refRk:refSk;
+            var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
+            var view=H5050ScenarioMaterializer.ResolveReferenceDemandView(project,profiles);
+            Require(view.IsNwgResidentialAnalogue&&d.ClimateBasis==(rkBasis?ClimateBasis.Reference:ClimateBasis.Site)&&
+                d.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id))&&
+                d.Zones.Count==project.UseZones.Count&&d.CoolingDemand.ToArray().All(v=>v==0),
+                "reference certificate heating-only baseline identity");
+            var raw=d.AnnualHeatingDemandKilowattHours/area;
+            return new(kind,d.HeatingDemand,d.CoolingDemand,raw,raw*view.ComputedReferenceHeatingDemandHeightFactor,0,null,
+                allowable?thermal.Design.Iteration.TransmissionConductanceWattsPerKelvin:climate.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin,
+                (rkBasis?thermal.Rv:thermal.Sv).TotalConductanceHeating[0],
+                view.ReferenceUsageProfileId,view.ComputedReferenceHeatingDemandHeightFactor,view.AllowableBenchmarkHeightFactor,
+                true,false,H5050ReferenceDemandConventions.NwgReferenceInterpretationId,
+                "H5050 section 7.2.7 building-only residential analogue; same canonical reference thermal baseline; cooling is not evaluated in this heating-only view. Independent physical reference cooling is reported separately.");
+        }
         var gas=Settle(rk,sk,thermal,H5056EnergyCarrier.NaturalGas,true,null,false,commonMixed:true);
         var profile=project.UseZones[0].ResolveUsageProfile(profiles);
         var bf=gas.ReferenceAreaSquareMetres;
@@ -223,8 +248,8 @@ public static class H5050SharedAllowableDesign
         var skHp=Try("Zul/SK/HP",()=>H5050SharedReferenceSettlement.CalculateHeatPumpBenchmark(gas,sk,thermal.Sd,thermal.Transmission,thermal.Sv,profiles,hpDhw,sd,hpCombined));
         var rkMixed=rkHp is not null&&gas.ReferenceEnergy is not null?Try("Zul/RK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(gas.ReferenceEnergy,rkHp)):null;
         var skMixed=skHp is not null&&gas.SiteEnergy is not null?Try("Zul/SK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(gas.SiteEnergy,skHp)):null;
-        var zulR=rkMixed is not null&&rkHp is not null?Try("Zul/RK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,rkMixed,rkHp,profiles)):null;
-        var zulS=skMixed is not null&&skHp is not null?Try("Zul/SK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,skMixed,skHp,profiles)):null;
+        var zulR=rkMixed is not null&&rkHp is not null?Try("Zul/RK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,rkMixed,rkHp,profiles,CertificateDemand(H5050ScenarioKind.AllowableReferenceClimate))):null;
+        var zulS=skMixed is not null&&skHp is not null?Try("Zul/SK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,skMixed,skHp,profiles,CertificateDemand(H5050ScenarioKind.AllowableSiteClimate))):null;
         benchmark=benchmark with{ReferenceHeatPump=rkHp,SiteHeatPump=skHp,
             ReferenceMixedHeating=rkMixed,SiteMixedHeating=skMixed,ReferenceAllowable=zulR,SiteAllowable=zulS};
         // Real-envelope reference has its own conductance, gain state, heating
@@ -253,8 +278,8 @@ public static class H5050SharedAllowableDesign
                 benchmark=benchmark with{ReferenceFan=fanR,SiteFan=fanS};
                 var mixedR=hpR is not null&&realGas.ReferenceEnergy is not null?Try("Ref/RK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.ReferenceEnergy,hpR)):null;
                 var mixedS=hpS is not null&&realGas.SiteEnergy is not null?Try("Ref/SK/Mixed",()=>H5050SharedReferenceSettlement.SelectMixedHeatingServices(realGas.SiteEnergy,hpS)):null;
-                var airR=mixedR is not null&&hpR is not null?Try("Ref/RK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,mixedR,hpR,profiles)):null;
-                var airS=mixedS is not null&&hpS is not null?Try("Ref/SK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,mixedS,hpS,profiles)):null;
+                var airR=mixedR is not null&&hpR is not null?Try("Ref/RK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(rk,mixedR,hpR,profiles,CertificateDemand(H5050ScenarioKind.ReferenceVentilationReferenceClimate))):null;
+                var airS=mixedS is not null&&hpS is not null?Try("Ref/SK/Air",()=>H5050SharedReferenceSettlement.CalculateMixedAllowable(sk,mixedS,hpS,profiles,CertificateDemand(H5050ScenarioKind.ReferenceVentilationSiteClimate))):null;
                 if(hpR is not null&&hpS is not null&&airR is not null&&airS is not null)
                     benchmark=benchmark with{IndependentReference=new(realGas,hpR,hpS,airR,airS)};
             }

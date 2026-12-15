@@ -87,10 +87,12 @@ public static class H5050ProductionReporting
                 foreach(var flow in e.SystemFlowMetrics)resolvedMetrics[flow.Key]=new EawMetricSeriesData(flow.Key,flow.Value.ToArray(),"kWh");
                 if(receipt.Route=="NativeCommonMonthly"&&state.PublishedEnergy is not null&&!state.SourceClosed)
                 {
-                    // These engineering ledgers carry no independent HWB/HTEB/KTEB
-                    // result objects yet. Do not expose mapper default zeros or
-                    // substitute HEB/KEB for missing technology-demand indicators.
+                    // Keep independently executed certificate HWB, but the
+                    // residential analogue is heating-only. Its zero cooling
+                    // is not a physical KB result. Equipment cooling and
+                    // coverage remain visible in SYS.COOLING.*.
                     if(e.BuildingDemandState is null){resolvedMetrics.Remove("HWB");resolvedMetrics.Remove("KB");}
+                    else if(e.BuildingDemandState.IsNwgResidentialAnalogue)resolvedMetrics.Remove("KB");
                     if(e.TechnicalEnergyState is null){resolvedMetrics.Remove("HTEB");resolvedMetrics.Remove("KTEB");
                         resolvedMetrics["BefEB"]=new("BefEB",Enumerable.Range(0,12).Select(m=>e.Ledger.Flows.Where(f=>!f.IsExport&&f.Use==H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m])).ToArray(),"kWh");}
                 }

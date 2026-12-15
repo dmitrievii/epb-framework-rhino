@@ -699,6 +699,19 @@ public static class MasterM01Acceptance
             }
             else
             {
+                var baseline=run.CommonMonthlyReferenceThermal![state.Scenario];
+                Need(e.BuildingDemandState is {IsNwgResidentialAnalogue:true} building&&
+                    building.Scenario==state.Scenario&&building.RawHeatingDemand.ToArray().SequenceEqual(baseline.HeatingDemand.ToArray())&&
+                    Near(building.H5050ReferenceHeatingDemandKilowattHoursPerSquareMetreYear,
+                        building.RawHeatingDemandKilowattHoursPerSquareMetreYear*building.ComputedReferenceHeightFactor)&&
+                    projected.Hwb is double hwb&&Near(hwb,baseline.AnnualHeatingDemandKilowattHours/e.GrossFloorAreaSquareMetres),
+                    "independent certificate HWB must reach the same published Ref/Zul result and report");
+                var coverage=state.PublishedCoolingCoverage??throw new InvalidOperationException("Missing published reference coverage");
+                Need(e.SystemFlowMetrics.TryGetValue("SYS.COOLING.UNALLOCATED_IN_PERIOD",out var unmet)&&
+                    Near(unmet.AnnualSum,coverage.InPeriodShortfallKilowattHours)&&
+                    e.SystemFlowMetrics.TryGetValue("SYS.COOLING.CORRECTED",out var corrected)&&
+                    Enumerable.Range(0,12).All(m=>Near(corrected[m],coverage.Months[m].CorrectedDemand)),
+                    "reference cooling demand and shortfall must reach the published system-flow model");
                 var proof=state.PublishedReferenceHeatPumpSizing??throw new InvalidOperationException("Missing independently reconstructed HP reference sizing");
                 Need(proof.Months.Count==12&&Near(proof.MinimumRequiredKw,proof.Months.Max(m=>m.RequiredMinimumKw)),
                     "exact reference sizing proof belongs to published state");

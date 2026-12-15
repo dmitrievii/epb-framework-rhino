@@ -64,6 +64,7 @@ public static class H5050SharedReferenceSettlement
     {
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public H5058SharedCoolingReceipt? SharedCooling {get;init;}
+        internal MonthlyDemandResult? ExecutedReferenceDemand {get;init;}
     }
     private static readonly double[] Days={31,28,31,30,31,30,31,31,30,31,30,31};
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
@@ -329,6 +330,7 @@ public static class H5050SharedReferenceSettlement
             FuelHeating=gas.HeatingFuel.ToArray(),FuelDhw=gas.DhwFuel.ToArray(),
             AuxiliaryHeating=rhAux.ToArray(),AuxiliaryDhw=V(m=>gas.CirculationPump[m]+gas.StoragePump[m]).ToArray(),
             RequiredHeating=V(m=>conventional.Zones.Sum(z=>z.HeatingInlet[m])).ToArray(),
+            UsefulHeating=(conventional.ExecutedReferenceDemand??throw new InvalidOperationException("Missing conventional reference useful heating.")).HeatingDemand.ToArray(),
             UsefulDhw=conventional.Components.UsefulDhw.ToArray(),RecoverableDhw=conventional.Components.Dhw.RecoverableLosses.ToArray(),
             StorageLitres=conventional.Components.Dhw.StorageVolumePerSystemLitres,
             Heb=gas.Heb.ToArray(),ConditionalHeatingLedger=conventional.Scenario.Ledger,
@@ -587,7 +589,7 @@ public static class H5050SharedReferenceSettlement
     }
 
     internal static MixedAllowableSettlement CalculateMixedAllowable(EawOrchestrationResult actual,
-        MixedHeatingSettlement heating,HeatPumpBenchmark hp,IUsageProfileService profiles)
+        MixedHeatingSettlement heating,HeatPumpBenchmark hp,IUsageProfileService profiles,H5050BuildingDemandStateResult certificate)
     {
         var request=actual.Request;
         var project=hp.ReferenceProject??throw new InvalidOperationException("Missing independently evaluated reference project.");
@@ -650,10 +652,47 @@ public static class H5050SharedReferenceSettlement
         var note=(realReference?"Real-envelope Ref LT/LV and independent mixed RH/TW equipment; actual lighting.":"Independently evaluated Zul envelope and mixed RH/TW reference costs; benchmark lighting.")+
             " OIB section 8 inherited cooling equipment, independently recalculated with reference thermal and air inputs; unsupported raw Eq82–84 characteristic rows and unmet useful cooling retained. Eq82 annual limit separate; whole-state admission open.";
         var serviceBinding=BindMixedRequirement(request,hp,heating);
+        Require(certificate.Scenario==expected&&certificate.IsNwgResidentialAnalogue&&certificate.RawCoolingDemand.ToArray().All(v=>v==0),
+            "certificate demand must be the same independently evaluated heating-only reference state");
+        var conventionalPlant=serviceBinding.IndependentConventionalPlant!;
+        var hpPlant=serviceBinding.IndependentPlant!;
+        MonthlyValues<EnergyKWh> Series(double[]? x,string quantity)
+        {
+            Require(x is {Length:12}&&x.All(v=>double.IsFinite(v)&&v>=0),"missing executed reference "+quantity);
+            return new MonthlyValues<EnergyKWh>(x!);
+        }
+        // Existing selected service streams only: never publish hypothetical
+        // HP heating or hypothetical conventional DHW as physical purchases.
+        // The equipment useful load is not the certificate analogue HWB.
+        var system=new Dictionary<string,MonthlyValues<EnergyKWh>>(StringComparer.Ordinal)
+        {
+            ["SYS.HEATING.USEFUL"]=Series(conventionalPlant.UsefulHeating,"useful RH"),
+            ["SYS.HEATING.GENERATOR_USEFUL"]=Series(conventionalPlant.RequiredHeating,"RH inlet"),
+            ["SYS.HEATING.GENERATOR_FINAL"]=Series(conventionalPlant.FuelHeating,"RH fuel"),
+            ["SYS.HEATING.AUXILIARY"]=Series(conventionalPlant.AuxiliaryHeating,"RH auxiliary"),
+            ["SYS.DHW.USEFUL"]=Series(hpPlant.UsefulDhw,"useful TW"),
+            ["SYS.DHW.GENERATOR_USEFUL"]=Series(hpPlant.RequiredDhw,"TW inlet"),
+            ["SYS.DHW.GENERATOR_FINAL"]=Series(hpPlant.ElectricityDhw,"TW drive"),
+            ["SYS.DHW.AUXILIARY"]=Series(hpPlant.AuxiliaryDhw,"TW auxiliary"),
+            ["SYS.DHW.ENVIRONMENTAL_YIELD"]=Series(hpPlant.EnvironmentalDhw,"TW environment"),
+            ["SYS.COOLING.USEFUL"]=demand.CoolingDemand,
+            ["SYS.COOLING.CORRECTED"]=V(m=>cooling.Coverage.Months[m].CorrectedDemand),
+            ["SYS.COOLING.RLT_ROOM_USEFUL"]=V(m=>cooling.Coverage.Months[m].RltRoom),
+            ["SYS.COOLING.STATIC_USEFUL"]=V(m=>cooling.Coverage.Months[m].StaticUseful),
+            ["SYS.COOLING.UNALLOCATED"]=V(m=>cooling.Coverage.Months[m].Unallocated),
+            ["SYS.COOLING.UNALLOCATED_IN_PERIOD"]=V(m=>cooling.Coverage.Months[m].InPeriodShortfall),
+            ["SYS.COOLING.UNALLOCATED_OUTSIDE_PERIOD"]=V(m=>cooling.Coverage.Months[m].OutsidePeriodDemand),
+            ["SYS.COOLING.EXCESS_RLT"]=V(m=>cooling.Coverage.Months[m].ExcessRlt),
+            ["SYS.COOLING.AIR_TRANSPORT"]=cfan,
+            ["SYS.COOLING.FINAL"]=final.MonthlyCoolingEnergyDemand
+        };
         // Ref has a service calculation, not an annual Zul requirement.
+        // HTEB is not fabricated from the raw analogue HWB: its exact
+        // mixed-reference Eq321 denominator convention remains unqualified.
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
-            final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note)
-            {ReferenceRequirementBoundary=realReference?null:serviceBinding});
+            final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note,certificate)
+            {ReferenceRequirementBoundary=realReference?null:serviceBinding,
+                SystemFlowMetrics=new System.Collections.ObjectModel.ReadOnlyDictionary<string,MonthlyValues<EnergyKWh>>(system)});
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
             Near(hfan[m],steam.Sum(x=>x.HeatingFan[m]))&&
             Near(energy.FinalEnergyDemand[m],heb[m]+final.MonthlyCoolingEnergyDemand[m]+lighting[m]+bsb[m])&&
@@ -697,7 +736,7 @@ public static class H5050SharedReferenceSettlement
                 MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,design.GrossAreaSquareMetres,false,note));
             Require(Enumerable.Range(0,12).All(m=>Near(candidate.FinalEnergyDemand[m],energy.Heb[m])&&
                 Near(candidate.FinalEnergyDemand[m],benchmarkLedger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),"conventional reference gas carrier balance");
-            return new(c,period,energy,candidate,Array.AsReadOnly(balances),note);
+            return new(c,period,energy,candidate,Array.AsReadOnly(balances),note){ExecutedReferenceDemand=demand};
         }
         if(nwg)
         {
