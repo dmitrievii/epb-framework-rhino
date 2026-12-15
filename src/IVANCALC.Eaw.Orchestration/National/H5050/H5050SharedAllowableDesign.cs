@@ -300,7 +300,7 @@ public static class H5050SharedAllowableDesign
             request.ComparisonReferenceVentilation&&sk.Request.ComparisonReferenceVentilation&&ReferenceEquals(project,sk.Request.Project)&&request.Policies==sk.Request.Policies,
             "paired native RK/SK reference ventilation runs from the same project required");
         var nwg=H5050OrdinaryDistrictProduction.IsDefaultNwgDx(request)||commonMixed;
-        Require(project.UseZones.Count>1&&(nwg||project.RegulatoryContext.BuildingCategory is BuildingCategory.SingleFamilyHouse or BuildingCategory.MultiFamilyHouse)&&Supports(project.RegulatoryContext.AssessmentType)&&
+        Require(project.UseZones.Count>0&&(nwg||project.RegulatoryContext.BuildingCategory is BuildingCategory.SingleFamilyHouse or BuildingCategory.MultiFamilyHouse)&&Supports(project.RegulatoryContext.AssessmentType)&&
             rk.Geometry is not null&&rk.Transmission is not null&&sk.Transmission is not null&&rk.Ventilation is not null&&sk.Ventilation is not null,
             "supported residential building design boundary required");
         var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());

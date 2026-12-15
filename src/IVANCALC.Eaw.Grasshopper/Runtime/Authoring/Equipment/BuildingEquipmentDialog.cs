@@ -181,7 +181,9 @@ internal static class BuildingEquipmentDialog
         create.Click+=(_,_)=>{try{
             if(section=="Renewables"){var local=NewLocalPlant(plan);if(local is not null){working=local;reviewing=true;Populate();}return;}
             var choices=new List<(string Name,Func<string?> Create)>{("Conventional heating / DHW plant",()=>NewPlant(plan))};
-            if(plan.Rows.Count>=4)choices.Add(("Independent plant groups",()=>NewIndependent(plan)));
+            if(plan.Rows.Count>=2)choices.Add(("Independent plant groups",()=>NewIndependent(plan)));
+            if(plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2")
+                choices.Add(("Gas or pellet boiler + indirect DHW cylinder",()=>NewShared(plan)));
             if(plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2"){
                 choices.Add(("Air/water heat pump + log boiler — bivalent alternative",()=>NewLocalPlant(plan,LocalPlantDraft.Topology.AirHeatPumpWithLogBoiler)));}
             if(plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2"&&plan.BuildingOwnershipView is {BuildingEquipment.Count:0}){
@@ -274,9 +276,9 @@ internal static class BuildingEquipmentDialog
         var grid=Grid();grid.Columns.Add("zone","Zone");grid.Columns[0].ReadOnly=true;var col=new DataGridViewComboBoxColumn{Name="plant",HeaderText="Connected plant"};
         var labels=groups.Select((g,i)=>$"Plant {i+1:00} · {g.Generator.Fuel}").ToArray();foreach(var label in labels)col.Items.Add(label);grid.Columns.Add(col);
         foreach(var z in plan.Rows){var i=Enumerable.Range(0,groups.Count).Single(j=>groups[j].Emissions.Any(e=>e.Id.Value==z.ZoneId));grid.Rows.Add(z.ZoneName,labels[i]);}
-        var bar=Bar();var accept=Button("Review allocations…");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{accept,cancel});f.Controls.Add(grid);f.Controls.Add(new Label{Dock=DockStyle.Top,Height=55,Text="Reassign complete heating and DHW paths. Equipment ratings stay unchanged. Empty plants are retired only after confirmation; at least two plants of two zones each must remain."});f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
+        var bar=Bar();var accept=Button("Review allocations…");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{accept,cancel});f.Controls.Add(grid);f.Controls.Add(new Label{Dock=DockStyle.Top,Height=55,Text="Reassign complete heating and DHW paths. Equipment ratings stay unchanged. Empty plants are retired only after confirmation; at least two nonempty plants must remain."});f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
         accept.Click+=(_,_)=>{try{if(!grid.EndEdit())return;var assignments=plan.Rows.Select((z,i)=>(z.ZoneId,Plant:Array.IndexOf(labels,Convert.ToString(grid.Rows[i].Cells[1].Value,CultureInfo.InvariantCulture)))).ToDictionary(x=>x.ZoneId,x=>x.Plant,StringComparer.Ordinal);
-            var used=assignments.Values.ToHashSet();if(used.Contains(-1)||used.Count<2||used.Any(i=>assignments.Count(x=>x.Value==i)<2))throw new ArgumentException("At least two remaining plants with at least two zones each are required.");
+            var used=assignments.Values.ToHashSet();if(used.Contains(-1)||used.Count<2)throw new ArgumentException("At least two remaining nonempty independent plants are required.");
             if(used.Count<groups.Count&&MessageBox.Show(f,"Retire all equipment of unassigned plants? This also removes their generators, circuits and cylinders on Apply.","Confirm retirement",MessageBoxButtons.YesNo,MessageBoxIcon.Warning)!=DialogResult.Yes)return;
             var allocations=new Dictionary<int,IndependentPlantAuthoring.LossAllocation>();
             foreach(var i in used.OrderBy(x=>x)){
@@ -303,11 +305,11 @@ internal static class BuildingEquipmentDialog
         void Fill(){list.Items.Clear();ids.Clear();foreach(var z in choices[group.SelectedIndex].Group.Emissions){ids.Add(z.Id.Value);list.Items.Add(plan.Rows.Single(r=>r.ZoneId==z.Id.Value).ZoneName);}}
         group.SelectedIndexChanged+=(_,_)=>Fill();group.SelectedIndex=0;
         var bar=Bar();var ok=Button("Configure new plant");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{ok,cancel});
-        f.Controls.Add(list);f.Controls.Add(group);f.Controls.Add(new Label{Dock=DockStyle.Top,Height=74,Text="Select zones to connect to the new independent plant. At least two zones must remain in each plant. Existing equipment ratings, IDs and zone emitters stay unchanged; explicitly review new loss allocations for the retained plant. No shared or parallel generator dispatch."});f.Controls.Add(bar);f.CancelButton=cancel;
+        f.Controls.Add(list);f.Controls.Add(group);f.Controls.Add(new Label{Dock=DockStyle.Top,Height=74,Text="Select zones to connect to the new independent plant. At least one zone must remain in each plant. Existing equipment ratings, IDs and zone emitters stay unchanged; explicitly review new loss allocations for the retained plant. No shared or parallel generator dispatch."});f.Controls.Add(bar);f.CancelButton=cancel;
         string? result=null;
         ok.Click+=(_,_)=>{try{
             var choice=choices[group.SelectedIndex];var moved=list.CheckedIndices.Cast<int>().Select(i=>ids[i]).ToHashSet(StringComparer.Ordinal);
-            if(moved.Count<2||ids.Count-moved.Count<2)throw new ArgumentException("Each plant requires at least two zones.");
+            if(moved.Count==0||ids.Count-moved.Count==0)throw new ArgumentException("Each plant requires at least one zone.");
             var added=NewShared(plan with{Rows=plan.Rows.Where(r=>moved.Contains(r.ZoneId)).ToArray()});if(added is null)return;
             var retained=plan.Rows.Where(r=>ids.Contains(r.ZoneId)&&!moved.Contains(r.ZoneId)).ToArray();
             using var alloc=Window("Retained plant — review physical loss allocations");
@@ -328,10 +330,10 @@ internal static class BuildingEquipmentDialog
     static string? NewIndependent(EawZoneAssignmentPlan plan)
     {
         using var f=Window("Independent plants — assign each zone to one group");
-        var info=new Label{Dock=DockStyle.Top,Height=54,Text="Each group requires at least two residential zones, one gas or pellet boiler, its own circuits and cylinder. Shared devices and cross-group dispatch are not admitted. Existing independent-plant calculation and reference admission apply."};
+        var info=new Label{Dock=DockStyle.Top,Height=54,Text="Each group requires one or more residential zones, one gas or pellet boiler, its own circuits and cylinder. Shared devices and cross-group dispatch are not admitted. Existing independent-plant calculation and reference admission apply."};
         var grid=Grid();grid.Columns.Add("zone","Zone");grid.Columns[0].ReadOnly=true;
         var group=new DataGridViewComboBoxColumn{Name="group",HeaderText="Plant group"};
-        for(int i=1;i<=plan.Rows.Count/2;i++)group.Items.Add(i.ToString(CultureInfo.InvariantCulture));grid.Columns.Add(group);
+        for(int i=1;i<=plan.Rows.Count;i++)group.Items.Add(i.ToString(CultureInfo.InvariantCulture));grid.Columns.Add(group);
         foreach(var z in plan.Rows)grid.Rows.Add(z.ZoneName+" ("+z.ZoneId+")",null);
         var bar=Bar();var ok=Button("Configure each group");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{ok,cancel});f.Controls.Add(grid);f.Controls.Add(info);f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
         ok.Click+=(_,_)=>{try{
@@ -339,7 +341,7 @@ internal static class BuildingEquipmentDialog
             var selected=plan.Rows.Select((z,i)=>(Zone:z,Group:Convert.ToString(grid.Rows[i].Cells[1].Value,CultureInfo.InvariantCulture))).ToArray();
             if(selected.Any(z=>string.IsNullOrWhiteSpace(z.Group)))throw new ArgumentException("Assign all zones.");
             var groups=selected.GroupBy(z=>z.Group).OrderBy(g=>int.Parse(g.Key!,CultureInfo.InvariantCulture)).ToArray();
-            if(groups.Length<2||groups.Any(g=>g.Count()<2))throw new ArgumentException("At least two independent groups, each with at least two zones, are required.");
+            if(groups.Length<2)throw new ArgumentException("At least two nonempty independent groups are required.");
             var texts=new List<string>();foreach(var g in groups){var text=NewShared(plan with{Rows=g.Select(z=>z.Zone).ToArray()});if(text is null)return;texts.Add(text);}
             result=IndependentPlantAuthoring.Create(plan,texts);f.DialogResult=DialogResult.OK;
         }catch(Exception ex){Error(ex);}};

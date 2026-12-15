@@ -273,6 +273,59 @@ Hold(()=>ValidateBindings(new[]{heatBindings[0] with{ZoneId=new ZoneId("foreign-
 var localBinding=physicalBinding.GetMethod("RequireLocalHeating",BindingFlags.Static|BindingFlags.NonPublic)!;
 Hold(()=>InvokeInternal(localBinding,null,lifecycleInput with{HeatingDhwDefinitions=heatBindings},null),"local operator cannot claim a multi-zone building");
 
+// Generalized plant-set execution: author two single-zone plants using the
+// existing Building editor, not a zone-split thermal model or expected output.
+// Explicit physical values are test inputs, not inferred from a historical target.
+var individualContracts=plan.Rows.Select(row=>{
+    var id=new ZoneId(row.ZoneId);
+    var draft=new SharedPlantDraft(SharedPlantDraft.Boiler.GasCondensing){
+        Source="Master ordinary single-zone stored boiler control",
+        CombinedRating=24,HeatingRating=12,Supply=70,Return=55,
+        HeatingMain=8,HeatingRiser=4,DhwMain=6,DhwRiser=4,
+        Circulation=false,CirculationMain=0,CirculationRiser=0,CylinderVolume=200,
+        HeatingMainLocation=H5056PipeLocation.Unconditioned,HeatingRiserLocation=H5056PipeLocation.Unconditioned,
+        DhwMainLocation=H5056PipeLocation.Unconditioned,DhwRiserLocation=H5056PipeLocation.Unconditioned,
+        CylinderLocation=H5056PipeLocation.Conditioned,
+        HeatingMainInsulation=H5056PipeInsulationRatio.ThreeThirds,HeatingRiserInsulation=H5056PipeInsulationRatio.ThreeThirds,
+        DhwMainInsulation=H5056PipeInsulationRatio.ThreeThirds,DhwRiserInsulation=H5056PipeInsulationRatio.ThreeThirds,
+        CylinderConnectionsInsulated=true};
+    var share=new[]{new H5056SharedMonthlyMaterialization.Share(id,1d)};
+    var unconditioned=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(share,null,"explicit test allocation");
+    var conditioned=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(share,id,"explicit test thermal host");
+    return draft.Build(plan with{Rows=new[]{row}},unconditioned,unconditioned,conditioned);
+}).ToArray();
+var individual=IndependentPlantAuthoring.Parse(IndependentPlantAuthoring.Create(plan,individualContracts));
+Check(individual.Groups.Count==plan.Rows.Count&&individual.Groups.All(g=>g.Emissions.Count==1&&g.Owner.BuildingEquipment.Count==5),
+    "ordinary editor authors a physical plant for each single zone");
+Check(EawFingerprint.Of(IndependentPlantAuthoring.Parse(IndependentPlantAuthoring.Serialize(individual)))==EawFingerprint.Of(individual),
+    "single-zone plants retain physical IDs and values on persistence round trip");
+var individualRequest=lifecycleInput with{IndependentMonthlyPlantGroups=individual};
+var individualPair=H5056IndependentMonthlyPlantGroups.CalculateActualPair(individualRequest);
+Check(individualPair.Count==2&&individualPair.All(r=>r.MonthlyDemand!.Zones.Count==plan.Rows.Count&&
+    r.H5056DhwPreBalance!.Zones.Count==plan.Rows.Count&&r.H5056HeatingPeriods!.Zones.Count==plan.Rows.Count),
+    "single-zone plant groups consume one full-building demand and prebalance in each climate");
+foreach(var calculated in individualPair){
+    var settled=calculated.IndependentMonthlyPlantSettlement!;
+    Check(settled.Groups.Count==individual.Groups.Count&&settled.Groups.All(g=>g.Balance.Boundary.Zones.Count==1)&&
+        settled.Groups.Select(g=>g.Balance.Boundary.GeneratorId).Distinct(StringComparer.Ordinal).Count()==individual.Groups.Count,
+        "once-only physical generator execution for independent single-zone groups "+calculated.Request.ClimateBasis);
+    Check(Enumerable.Range(0,12).All(m=>Near(settled.Actual.HeatingEnergyDemand[m],settled.Groups.Sum(g=>g.Balance.Heb[m]))&&
+        Near(settled.Actual.FinalEnergyDemand[m],settled.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
+        "monthly service and carrier balance for single-zone groups "+calculated.Request.ClimateBasis);
+}
+var editedIndividual=individual with{Groups=individual.Groups.Select((g,i)=>i==0?g with{
+    Physical=g.Physical with{MainLengthMetres=g.Physical.MainLengthMetres+12}}:g).ToArray()};
+var editedRun=new At2025EawCalculationOrchestrator().Calculate(individualRequest with{IndependentMonthlyPlantGroups=editedIndividual});
+if(editedRun.Exception is not null||editedRun.IndependentMonthlyPlantSettlement is null)
+    throw new InvalidOperationException("single-zone physical parameter sensitivity failed",editedRun.Exception);
+var originalIndividual=individualPair.Single(r=>r.Request.ClimateBasis==individualRequest.ClimateBasis).IndependentMonthlyPlantSettlement!;
+var editedSettlement=editedRun.IndependentMonthlyPlantSettlement;
+Check(!originalIndividual.Groups[0].Balance.Heb.ToArray().SequenceEqual(editedSettlement.Groups[0].Balance.Heb.ToArray())&&
+    originalIndividual.Groups.Skip(1).Zip(editedSettlement.Groups.Skip(1)).All(x=>x.First.Balance.Heb.ToArray().SequenceEqual(x.Second.Balance.Heb.ToArray())),
+    "single-zone plant pipe edit affects only its physical owner");
+Hold(()=>individual.ValidateTopology(individual.Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)).Skip(1)),
+    "single-zone grouping does not permit missing served zone");
+
 // Complete catalog technology census, including the equivalent direct-row representation.
 // Tests independently preserve the historical applicability set; no expected energy is used.
 int technologyCount=0,directTechnologyCount=0;

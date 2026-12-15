@@ -48,7 +48,10 @@ public static class H5056SharedMonthlyBuildingBalance
     // Same ownership guard for pre- and post-balance; no independent zone equipment loop.
     public static Topology ResolveTopology(EawBuildingOwnershipView owner,string buildingId,IReadOnlyList<ZoneId> zoneIds)
     {
-        Require(!owner.HasOwnershipConflicts&&Text(buildingId)&&zoneIds.Count>1,"valid multi-zone building ownership required");
+        // One physical plant can serve any nonempty zone roster. Exact
+        // physical membership and service connections, not zone count,
+        // determine whether the common equipment operator is applicable.
+        Require(!owner.HasOwnershipConflicts&&Text(buildingId)&&zoneIds.Count>0,"valid nonempty plant zone ownership required");
         var equipment=owner.BuildingEquipment.Where(e=>e.BuildingId==buildingId).ToArray();
         var both=EawTechnicalService.SpaceHeating|EawTechnicalService.DomesticHotWater;
         // Narrow topology: entire building served by one common plant, no unaccounted other equipment.
@@ -63,6 +66,7 @@ public static class H5056SharedMonthlyBuildingBalance
         var dc=One("DistributionCircuit",EawTechnicalService.DomesticHotWater);var store=One("Storage",EawTechnicalService.DomesticHotWater);
         var ids=zoneIds.Select(z=>z.Value).ToArray();
         Require(ids.All(Text)&&ids.Distinct(StringComparer.Ordinal).Count()==ids.Length&&equipment.All(e=>e.PlantIds.Count==1&&e.PlantIds[0]==plant.Id&&Same(e.ServedZoneIds,ids)),"building component roster mismatch");
+        Require(owner.ZoneEmitters.Count==2*ids.Length&&owner.ZoneEmitters.Select(e=>e.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(ids),"foreign, duplicate or missing zone service paths");
         foreach(var id in ids)
         {
             var paths=owner.ZoneEmitters.Where(e=>e.ZoneId==id).ToArray();

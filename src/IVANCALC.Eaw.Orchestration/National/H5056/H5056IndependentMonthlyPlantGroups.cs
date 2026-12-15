@@ -38,7 +38,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         foreach(var g in groups)
         {
             var roster=g.Emissions.Select(e=>e.Id).ToHashSet();
-            Require(roster.Count>=2&&g.Owner.BuildingEquipment.All(e=>e.BuildingId==g.BuildingId),"each group needs at least two zones and building-owned assets");
+            Require(roster.Count>0&&g.Owner.BuildingEquipment.All(e=>e.BuildingId==g.BuildingId),"each group needs a nonempty served-zone roster and building-owned assets");
             Require(!g.Auxiliary.HasHydronicHeatingDistributionPump||g.HeatingPumpRating is not null,"paired climates require independently rated hydronic heating service");
             Require(!g.CalculateBothActualClimates&&!g.IncludeReferenceVentilation&&g.IncludeAllowableDesign!=true&&!g.UseZoneBasedReferenceTopology&&g.ReferencePipeAllocation is null,"group-level paired/reference generation is not admitted");
             var t=B.ResolveTopology(g.Owner,g.BuildingId,roster.ToArray());

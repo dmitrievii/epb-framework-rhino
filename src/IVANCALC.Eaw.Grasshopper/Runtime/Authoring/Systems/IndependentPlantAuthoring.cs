@@ -47,17 +47,17 @@ public static class IndependentPlantAuthoring
         => string.IsNullOrWhiteSpace(text)?Array.Empty<H5056SharedMonthlyPlan>():IsContract(text)?Parse(text).Groups:
             MonthlyEquipmentAuthoring.IsShared(text)?new[]{MonthlyEquipmentAuthoring.ParseShared(text)}:Array.Empty<H5056SharedMonthlyPlan>();
     public static bool CanSplit(H5056SharedMonthlyPlan group)
-        =>group.Emissions.Count>=4 && group.ReferencePipeAllocation is null && group.HeatingPumpRating is not null;
+        =>group.Emissions.Count>=2 && group.ReferencePipeAllocation is null && group.HeatingPumpRating is not null;
     public static string Split(EawZoneAssignmentPlan plan,string text,int groupIndex,string addedContract,
         H5056SharedMonthlyBuildingBalance.ComponentBoundary heating,H5056SharedMonthlyBuildingBalance.ComponentBoundary dhw,H5056SharedMonthlyBuildingBalance.ComponentBoundary storage)
     {
         var groups=DeclaredGroups(text);
-        if(groupIndex<0||groupIndex>=groups.Count||!CanSplit(groups[groupIndex]))throw new ArgumentException("Select a supported group with at least four zones and no manual reference allocation.");
+        if(groupIndex<0||groupIndex>=groups.Count||!CanSplit(groups[groupIndex]))throw new ArgumentException("Select a supported group with at least two zones and no manual reference allocation.");
         var donor=groups[groupIndex];var added=MonthlyEquipmentAuthoring.ParseShared(addedContract);
         var oldIds=donor.Emissions.Select(e=>e.Id.Value).ToHashSet(StringComparer.Ordinal);
         var newIds=added.Emissions.Select(e=>e.Id.Value).ToHashSet(StringComparer.Ordinal);
         var retained=oldIds.Except(newIds,StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
-        if(newIds.Count<2||retained.Count<2||!newIds.IsSubsetOf(oldIds)||donor.BuildingId!=added.BuildingId)throw new ArgumentException("Both plants must retain at least two disjoint zones of the same original group.");
+        if(newIds.Count==0||retained.Count==0||!newIds.IsSubsetOf(oldIds)||donor.BuildingId!=added.BuildingId)throw new ArgumentException("Both plants must retain nonempty disjoint zone rosters of the same original group.");
         var retainedIds=donor.Owner.ZoneEmitters.Where(e=>retained.Contains(e.ZoneId)).Select(e=>e.ZoneId).Distinct(StringComparer.Ordinal).ToArray();
         var owner=donor.Owner with{ZoneEmitters=donor.Owner.ZoneEmitters.Where(e=>retained.Contains(e.ZoneId)).ToArray(),BuildingEquipment=donor.Owner.BuildingEquipment.Select(e=>e with{ServedZoneIds=retainedIds}).ToArray(),Circuits=donor.Owner.Circuits.Select(c=>c with{ServedZoneIds=retainedIds}).ToArray()};
         var remain=donor with{Owner=owner,Emissions=donor.Emissions.Where(e=>retained.Contains(e.Id.Value)).ToArray(),Physical=donor.Physical with{HeatingCircuit=heating,DhwCircuit=dhw,DhwStorage=storage}};
@@ -81,7 +81,7 @@ public static class IndependentPlantAuthoring
         source.ValidateTopology(plan.Rows.Select(z=>new ZoneId(z.ZoneId)));
         if(assignments.Count!=roster.Count||!roster.SetEquals(assignments.Keys)||assignments.Values.Any(i=>i<0||i>=groups.Count))throw new ArgumentException("Assign every zone to one existing complete plant.");
         var used=assignments.Values.Distinct().ToHashSet();
-        if(used.Count<2||used.Any(i=>assignments.Count(x=>x.Value==i)<2))throw new ArgumentException("At least two remaining plants with at least two zones each are required.");
+        if(used.Count<2)throw new ArgumentException("At least two remaining nonempty independent plants are required.");
         var changed=used.Where(i=>!groups[i].Emissions.Select(e=>e.Id.Value).ToHashSet(StringComparer.Ordinal).SetEquals(assignments.Where(x=>x.Value==i).Select(x=>x.Key))).ToHashSet();
         if(!changed.SetEquals(allocations.Keys))throw new ArgumentException("Explicit loss allocations required for exactly the changed retained plants.");
         if(changed.Count==0&&used.Count==groups.Count)return text;
