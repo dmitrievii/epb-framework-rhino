@@ -27,6 +27,12 @@ public sealed record H5050ReferenceRequirementBoundary(
     string Status)
 {
     public H5050ReferencePlantReceipt? IndependentPlant { get; init; }
+    // A selected conventional RH plant is distinct from the combined HP
+    // benchmark used only for the electric TW expenditure.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050ReferencePlantReceipt? IndependentConventionalPlant {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? CalculatedServiceAllowanceKwh {get;init;}
     public bool NormativeLimitAvailable => false;
     public bool RequiresDirectElectricityExpenditure => Plans.Any(x => x.DirectHeatingExpenditure || x.DirectDhwExpenditure);
 
@@ -60,6 +66,72 @@ public sealed record H5050ReferenceRequirementBoundary(
         return CalculatePairArithmetic(allowableUsefulHeatingKwh, usefulDhwKwh,
             ledger.GenerationFinalEnergyElectricityHeating.AnnualSum, ledger.GenerationFinalEnergyElectricityDhw.AnnualSum,
             ledger.AuxiliaryEnergyHeating.AnnualSum, ledger.AuxiliaryEnergyDhw.AnnualSum);
+    }
+
+    /// <summary>Bind the two independently executed reference plants to their
+    /// selected services. The same combined HP receipt supplies both annual
+    /// service ratios; only the selected TW service enters the mixed ledger.
+    /// No new generator, demand, or nominal rating is inferred here.</summary>
+    public static H5050ReferenceRequirementBoundary BindExecutedMixedServices(
+        IReadOnlyList<H5050ReferenceEquipmentPlan> plans,H5050ReferencePlantReceipt conventional,
+        H5050ReferencePlantReceipt heatPump,H5050EnergyCarrierLedger selectedLedger)
+    {
+        ArgumentNullException.ThrowIfNull(plans);ArgumentNullException.ThrowIfNull(conventional);
+        ArgumentNullException.ThrowIfNull(heatPump);ArgumentNullException.ThrowIfNull(selectedLedger);
+        bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+        void Need(bool condition,string message){if(!condition)throw new InvalidOperationException("H5050 reference service binding: "+message);}
+        double[] Vector(double[]? x,string name)
+        {
+            Need(x is {Length:12}&&x.All(v=>double.IsFinite(v)&&v>=0),"missing or invalid "+name);
+            return x!;
+        }
+        Need(plans.Count>0&&plans.All(p=>!string.IsNullOrWhiteSpace(p.ZoneId)&&
+            p.ReferenceGenerator==H5050ReferenceGenerator.GasCondensing&&p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
+            !p.DirectHeatingExpenditure&&p.DirectDhwExpenditure)&&
+            plans.Select(p=>p.ZoneId).Distinct(StringComparer.Ordinal).Count()==plans.Count,
+            "unique physical zone plans, conventional gas RH and independent direct TW");
+        Need(conventional.ReferenceTechnology=="GasCondensing"&&heatPump.ReferenceTechnology=="AirWaterHeatPump"&&
+            heatPump.ReferenceDirectHeatingApplies==false&&heatPump.ReferenceDirectDhwApplies==true&&
+            heatPump.CombinedRatingKw is >0&&heatPump.CrossClassCells is {Count:>0}&&
+            selectedLedger.Flows.All(f=>!f.IsExport&&(f.Use is H5050EnergyUse.SpaceHeating or H5050EnergyUse.DomesticHotWater or H5050EnergyUse.HeatingAuxiliary)),
+            "independent conventional and combined heat-pump service ownership");
+        var fuel=Vector(conventional.FuelHeating,"conventional RH fuel");
+        var conventionalAux=Vector(conventional.AuxiliaryHeating,"conventional RH auxiliary");
+        var usefulH=Vector(heatPump.UsefulHeating,"combined HP useful RH");
+        var usefulW=Vector(heatPump.UsefulDhw,"combined HP useful TW");
+        var driveH=Vector(heatPump.ElectricityHeating,"combined HP RH electricity");
+        var driveW=Vector(heatPump.ElectricityDhw,"combined HP TW electricity");
+        var auxH=Vector(heatPump.AuxiliaryHeating,"combined HP RH auxiliary");
+        var auxW=Vector(heatPump.AuxiliaryDhw,"combined HP TW auxiliary");
+        var requirementH=Vector(heatPump.RequiredHeating,"combined HP RH inlet");
+        var requirementW=Vector(heatPump.RequiredDhw,"combined HP TW inlet");
+        var envH=Vector(heatPump.EnvironmentalHeating,"combined HP RH environment");
+        var envW=Vector(heatPump.EnvironmentalDhw,"combined HP TW environment");
+        for(int m=0;m<12;m++)
+        {
+            Need(Near(requirementH[m],driveH[m]+envH[m])&&Near(requirementW[m],driveW[m]+envW[m]),"heat-pump energy conservation "+(m+1));
+            double Service(H5050EnergyUse use)=>selectedLedger.Flows.Where(f=>f.Use==use).Sum(f=>f.EnergyKilowattHours[m]);
+            Need(Near(Service(H5050EnergyUse.SpaceHeating),fuel[m])&&Near(Service(H5050EnergyUse.DomesticHotWater),driveW[m])&&
+                Near(Service(H5050EnergyUse.HeatingAuxiliary),conventionalAux[m]+auxW[m])&&
+                selectedLedger.Flows.All(f=>f.Use==H5050EnergyUse.SpaceHeating?f.Carrier==H5050EnergyCarrier.GaseousFossil:
+                    f.Carrier==H5050EnergyCarrier.Electricity),"selected mixed service and carrier balance "+(m+1));
+        }
+        var dhw=H5050ReferenceElectricityExpenditure.Calculate(H5050ReferenceElectricService.DomesticHotWater,
+            usefulW.Sum(),driveW.Sum(),auxW.Sum());
+        Need(heatPump.ReferenceDhwService is {} prior&&Near(prior.UsefulDemandKwh,dhw.UsefulDemandKwh)&&
+            Near(prior.ReferenceFinalEnergyKwh,dhw.ReferenceFinalEnergyKwh)&&Near(prior.ReferenceAuxiliaryKwh,dhw.ReferenceAuxiliaryKwh)&&
+            Near(prior.AllowableElectricityKwh,dhw.AllowableElectricityKwh),"independent TW allowance arithmetic");
+        // When heating is absent the unselected RH ratio is undefined;
+        // never create a zero-denominator allowance merely to fill the pair.
+        H5050ReferenceServicePair? pair=usefulH.Sum()>0?
+            CalculatePairArithmetic(usefulH.Sum(),usefulW.Sum(),driveH.Sum(),driveW.Sum(),auxH.Sum(),auxW.Sum()):null;
+        Need(pair is null||Near(pair.Dhw.AllowableElectricityKwh,dhw.AllowableElectricityKwh),"paired service expenditure");
+        return new(Array.AsReadOnly(plans.ToArray()),pair,"REFERENCE_MIXED_SERVICES_CALCULATED_AUTHORITY_HOLD")
+        {
+            IndependentPlant=heatPump with{ConditionalServicePair=pair},
+            IndependentConventionalPlant=conventional,
+            CalculatedServiceAllowanceKwh=dhw.AllowableElectricityKwh
+        };
     }
 
     // Algebraic kernel tests only; does not create source proof or enter an EEB ledger.

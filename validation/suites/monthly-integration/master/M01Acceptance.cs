@@ -359,11 +359,16 @@ public static class MasterM01Acceptance
                 var bound=state.Energy.ReferenceRequirementBoundary??throw new InvalidOperationException("Missing reference requirement boundary");
                 var plant=bound.IndependentPlant??throw new InvalidOperationException("Missing independently executed reference plant");
                 Need(bound.Plans.Count==4&&bound.Plans.Select(p=>p.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(new[]{"Z1","Z2","Z3","Z4"})&&
-                    bound.Plans.All(p=>p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true})&&
+                    bound.Plans.All(p=>p.ReferenceGenerator==H5050ReferenceGenerator.GasCondensing&&p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true})&&
+                    ReferenceEquals(bound,state.ReferenceServiceBinding)&&
+                    bound.IndependentConventionalPlant is {ReferenceTechnology:"GasCondensing",FuelHeating:{Length:12} gas,AuxiliaryHeating:{Length:12} rhAux}&&
+                    bound.CalculatedServiceAllowanceKwh is double allowance&&Near(allowance,hp.DhwExpenditure.AllowableElectricityKwh)&&
                     plant.ReferenceDhwService is {} service&&Near(service.AllowableElectricityKwh,hp.DhwExpenditure.AllowableElectricityKwh)&&
                     plant.ElectricityDhw is {Length:12} drive&&plant.AuxiliaryDhw is {Length:12} aux&&
-                    Enumerable.Range(0,12).All(m=>Near(drive[m],hp.Energy.DhwDrive[m])&&Near(aux[m],hp.Energy.DhwAuxiliary[m])),
-                    "independent reference plan and calculated monthly DHW receipt must bind to each allowable climate");
+                    Enumerable.Range(0,12).All(m=>Near(drive[m],hp.Energy.DhwDrive[m])&&Near(aux[m],hp.Energy.DhwAuxiliary[m])&&
+                        Near(gas[m],state.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.SpaceHeating).Sum(f=>f.EnergyKilowattHours[m]))&&
+                        Near(rhAux[m]+aux[m],state.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.HeatingAuxiliary).Sum(f=>f.EnergyKilowattHours[m]))),
+                    "independent conventional RH and combined HP TW plans and selected monthly carrier receipts must bind to each allowable climate");
             }
             Need(mixedBenchmark.AnnualReferenceRequirement is {} annual&&
                 Near(annual.HeatingIncludingHeatingFan,zulRk.Energy.HeatingEnergyDemand.AnnualSum/zulRk.Energy.GrossFloorAreaSquareMetres)&&
@@ -448,6 +453,9 @@ public static class MasterM01Acceptance
             foreach(var pair in new[]{(Air:independent.Reference,Hp:independent.ReferenceHp),(Air:independent.Site,Hp:independent.SiteHp)})
             {
                 var e=pair.Air.Energy;
+                Need(pair.Air.ReferenceServiceBinding is {IndependentPlant:{},IndependentConventionalPlant:{},CalculatedServiceAllowanceKwh:{}} binding&&
+                    binding.Plans.All(p=>p.ReferenceGenerator==H5050ReferenceGenerator.GasCondensing)&&
+                    e.ReferenceRequirementBoundary is null,"Ref service receipt must be independent of Zul requirement admission");
                 Need(!e.IsComplete&&pair.Hp.Energy.StorageAndAuxiliaryVerified&&pair.Hp.Zones.Count==4&&pair.Hp.Energy.Intervals.Count>0&&
                     e.Ledger.Flows.Any(f=>f.Use==H5050EnergyUse.DomesticHotWater&&f.Carrier==H5050EnergyCarrier.Electricity&&f.EnergyKilowattHours.AnnualSum>0)&&
                     e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.DomesticHotWater).All(f=>f.Carrier==H5050EnergyCarrier.Electricity),

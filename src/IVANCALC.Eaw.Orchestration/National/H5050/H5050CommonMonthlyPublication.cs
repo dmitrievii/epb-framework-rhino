@@ -250,6 +250,10 @@ internal static class H5050CommonMonthlyPublication
                         Add(kind,"REFERENCE_COOLING_INPUTS","OIB RL6 section 8 / H5058","Inherited physical equipment recalculated with independent reference loads; air-characteristic input authority remains open.");
                     else Add(kind,"REFERENCE_COOLING_EQUIPMENT","OIB RL6 section 8 / H5058","Unspecified reference cooling equipment inherits the planned characteristics; the same native common Eq1–64 operator recalculates compressor, pump, rejection and fans from the reference state.",false);
                     CoolingCoverage(kind,air.Cooling);
+                    if(air.ReferenceServiceBinding is not {IndependentPlant:{},IndependentConventionalPlant:{},CalculatedServiceAllowanceKwh:{}})
+                        Add(kind,"REFERENCE_SERVICE_BINDING","OIB section 8.2.3 / 8.3.1","Independent conventional RH and combined HP TW service receipt missing.");
+                    else Add(kind,"REFERENCE_SERVICES_CALCULATED","OIB section 8.2.3 / 8.3.1",
+                        FormattableString.Invariant($"Independent RH/TW service selection and monthly carriers reconciled; selected TW allowance {air.ReferenceServiceBinding.CalculatedServiceAllowanceKwh:R} kWh/a. Normative rating and full requirement admission separate."),false);
                     if(air.Energy.ReferenceRequirementBoundary is {NormativeLimitAvailable:false})
                         Add(kind,"REFERENCE_REQUIREMENT_BOUNDARY","H5050 reference equipment contract",air.Energy.ReferenceRequirementBoundary.Status);
                 }
@@ -281,7 +285,7 @@ internal static class H5050CommonMonthlyPublication
                     ((f.Scenario is null&&(f.Code is "REFERENCE_EXECUTION" or "REFERENCE_ENVELOPE"))||
                     (f.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&(f.Code is
                         "CONVENTIONAL_REFERENCE" or "HP_REFERENCE" or "HP_RATING_CALCULATION" or "HP_RATING_AUTHORITY" or
-                        "HP_AUXILIARY_AND_STORAGE" or "HEATING_CALENDAR_RESIDUAL" or "REFERENCE_AIR" or
+                        "HP_AUXILIARY_AND_STORAGE" or "HEATING_CALENDAR_RESIDUAL" or "REFERENCE_SERVICE_BINDING" or "REFERENCE_AIR" or
                         "REFERENCE_AIR_CHARACTERISTIC" or "REFERENCE_REQUIREMENT_BOUNDARY")))))
                 Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_AUTHORITY","H5050/OIB","Annual Eq82/84 arithmetic independently verified; reference plant/state authority remains open.");
             else Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_VERIFIED","H5050/OIB","Annual RK independent Eq82/84 input and arithmetic verified with admitted reference boundary.",false);

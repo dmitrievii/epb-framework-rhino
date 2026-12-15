@@ -293,6 +293,8 @@ public static class H5050SharedReferenceSettlement
         string Source)
     {
         public bool StatutoryAdmission=>false;
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public H5050ReferencePlantReceipt? ConventionalReferencePlant {get;init;}
     }
 
     internal static MixedHeatingSettlement SelectMixedHeatingServices(Result conventional,HeatPumpBenchmark hp)
@@ -320,8 +322,21 @@ public static class H5050SharedReferenceSettlement
             ledger.Flows.All(f=>!f.IsExport&&double.IsFinite(f.EnergyKilowattHours[m])&&f.EnergyKilowattHours[m]>=0))&&
             Near(hp.DhwExpenditure.AllowableElectricityKwh,hp.Energy.DhwDrive.AnnualSum+twAux.AnnualSum),
             "mixed reference RH/TW selection or monthly carrier accounting does not close");
+        var conventionalPlant=new H5050ReferencePlantReceipt("INDEPENDENT_CONVENTIONAL_RH_COMPARATIVE",
+            "OIB section 8.2.3 combined conventional benchmark; only RH fuel and RH auxiliaries selected in mixed service ledger.")
+        {
+            ReferenceTechnology="GasCondensing",
+            FuelHeating=gas.HeatingFuel.ToArray(),FuelDhw=gas.DhwFuel.ToArray(),
+            AuxiliaryHeating=rhAux.ToArray(),AuxiliaryDhw=V(m=>gas.CirculationPump[m]+gas.StoragePump[m]).ToArray(),
+            RequiredHeating=V(m=>conventional.Zones.Sum(z=>z.HeatingInlet[m])).ToArray(),
+            UsefulDhw=conventional.Components.UsefulDhw.ToArray(),RecoverableDhw=conventional.Components.Dhw.RecoverableLosses.ToArray(),
+            StorageLitres=conventional.Components.Dhw.StorageVolumePerSystemLitres,
+            Heb=gas.Heb.ToArray(),ConditionalHeatingLedger=conventional.Scenario.Ledger,
+            ReferenceServiceScope="Conventional RH only; hypothetical conventional TW excluded from selected service purchase"
+        };
         return new(scenario,ledger,heb,heb.AnnualSum,
-            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW includes Eq74 air losses/recovery; inactive Eq59 months retain unrestricted Eq74 residual as nonposting evidence; fan, cooling and source admission independent.");
+            "Existing combined-reference RH auxiliary convention; separate OIB section 8.3 A/W TW expenditure. Heating/DHW includes Eq74 air losses/recovery; inactive Eq59 months retain unrestricted Eq74 residual as nonposting evidence; fan, cooling and source admission independent.")
+            {ConventionalReferencePlant=conventionalPlant};
     }
 
     internal static HeatPumpBenchmark CalculateHeatPumpBenchmark(H5050SharedAllowableDesign.Receipt gas,EawOrchestrationResult run,
@@ -372,6 +387,8 @@ public static class H5050SharedReferenceSettlement
         string Source)
     {
         public bool StatutoryAdmission=>false;
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public H5050ReferenceRequirementBoundary? ReferenceServiceBinding {get;init;}
     }
 
     /// <summary>H5050 §7.4.2/§7.5.2 reference fan allocation. Keep real
@@ -521,7 +538,7 @@ public static class H5050SharedReferenceSettlement
         var project=request.Project;
         var category=project.RegulatoryContext.BuildingCategory;
         var roster=project.UseZones.Select(z=>z.Id.Value).ToHashSet(StringComparer.Ordinal);
-        var plans=request.HeatingDhwDefinitions.Select(d=>H5050ReferenceEquipmentPlanner.Resolve(d,category)).ToArray();
+        var plans=request.HeatingDhwDefinitions.Select(d=>H5050ReferenceEquipmentPlanner.ResolveServicePlans(d,category)).ToArray();
         Require(plans.Length==roster.Count&&plans.Select(p=>p.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(roster)&&
             plans.All(p=>p.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
                 p.DirectDhwExpenditure&&!p.DirectHeatingExpenditure)&&
@@ -564,8 +581,9 @@ public static class H5050SharedReferenceSettlement
             ReferenceServiceScope="DHW-only selected allowance; combined HP benchmark not posted as a second physical heating plant",
             ConditionalHeatingLedger=heating.Ledger
         };
-        var boundary=H5050ReferenceRequirementBoundary.Evaluate(plans);
-        return boundary with{IndependentPlant=plant,Status="REFERENCE_MIXED_PLANT_EXECUTED_AUTHORITY_HOLD"};
+        return H5050ReferenceRequirementBoundary.BindExecutedMixedServices(plans,
+            heating.ConventionalReferencePlant??throw new InvalidOperationException("Missing independently executed conventional RH reference plant."),
+            plant,heating.Ledger);
     }
 
     internal static MixedAllowableSettlement CalculateMixedAllowable(EawOrchestrationResult actual,
@@ -631,10 +649,11 @@ public static class H5050SharedReferenceSettlement
         var heb=V(m=>heating.HeatingEnergyDemand[m]+hfan[m]);
         var note=(realReference?"Real-envelope Ref LT/LV and independent mixed RH/TW equipment; actual lighting.":"Independently evaluated Zul envelope and mixed RH/TW reference costs; benchmark lighting.")+
             " OIB section 8 inherited cooling equipment, independently recalculated with reference thermal and air inputs; unsupported raw Eq82–84 characteristic rows and unmet useful cooling retained. Eq82 annual limit separate; whole-state admission open.";
-        var boundary=realReference?null:BindMixedRequirement(request,hp,heating);
+        var serviceBinding=BindMixedRequirement(request,hp,heating);
+        // Ref has a service calculation, not an annual Zul requirement.
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
             final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note)
-            {ReferenceRequirementBoundary=boundary});
+            {ReferenceRequirementBoundary=realReference?null:serviceBinding});
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
             Near(hfan[m],steam.Sum(x=>x.HeatingFan[m]))&&
             Near(energy.FinalEnergyDemand[m],heb[m]+final.MonthlyCoolingEnergyDemand[m]+lighting[m]+bsb[m])&&
@@ -642,7 +661,8 @@ public static class H5050SharedReferenceSettlement
             Near(energy.PrimaryEnergyDemand[m],ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]*H5050ConversionFactorCatalog.Resolve(f.Carrier).PrimaryTotal))&&
             ledger.Flows.All(f=>!f.IsExport&&double.IsFinite(f.EnergyKilowattHours[m])&&f.EnergyKilowattHours[m]>=0)),
             "Zul monthly H5050 service/carrier balance");
-        return new(energy,rlt,cooling,steam,cooling.PumpId,hfan,cfan,note);
+        return new(energy,rlt,cooling,steam,cooling.PumpId,hfan,cfan,note)
+            {ReferenceServiceBinding=serviceBinding};
     }
 
     public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed=false)
