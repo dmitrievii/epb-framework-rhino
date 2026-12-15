@@ -295,9 +295,9 @@ public static class H5050SharedReferenceSettlement
         IUsageProfileService profiles,H5056DhwLossInput hpDhw,H5056DhwLossDiagnostics loss,double rating)
     {
         var project=run.Request.Project;
-        Require(run.Request.CommonMonthlyHeatingSource is not null&&gas.FullReferenceEnergyAvailable&&
+        Require(run.Request.CommonMonthlyHeatingSource is not null&&gas.ResolvedPipeAllocation is not null&&
             hpDhw.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994&&hpDhw.HasCirculation&&rating>0,
-            "independent mixed reference HP benchmark requires complete conventional reference geometry and independent DHW losses");
+            "independent mixed reference HP benchmark requires resolved reference geometry and independent DHW losses");
         var bf=gas.ReferenceAreaSquareMetres;
         double H(H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(bf,1,H5056EmitterType.SurfaceHeating,section,false);
         var dimensions=gas.Dimensions with{HeatingDistributionMetres=H(H5056PipeSection.Distribution),

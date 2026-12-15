@@ -95,6 +95,8 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult>? CommonMonthlyReferenceThermal {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5050SixStateProductionReceipt.ClosureFinding>? CommonMonthlyClosureFindings {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedServiceHandoff.Receipt? SharedServiceHandoff {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H505xSharedRecoveryFeedback.Receipt? SharedRecoveryFeedback {get;internal set;}

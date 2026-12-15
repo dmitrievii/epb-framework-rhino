@@ -128,18 +128,6 @@ public sealed partial class At2025EawCalculationOrchestrator
             var rkCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference);
             var skCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site);
             commonSelected.CommonMonthlyActualPair=Array.AsReadOnly(commonRuns.Select(r=>r.CommonMonthlyActualEnergy!).ToArray());
-            try
-            {
-                commonSelected.CommonMonthlyReferenceThermal=H5050ScenarioMaterializer.PrepareCommonMonthlyReferenceThermal(rkCommon,skCommon);
-            }
-            catch(InvalidOperationException ex)
-            {
-                commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-THERMAL-HOLD",DiagnosticSeverity.Error,ex.Message));
-            }
-            catch(ArgumentException ex)
-            {
-                commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-THERMAL-HOLD",DiagnosticSeverity.Error,ex.Message));
-            }
             // H5050 §7.4.2 / Eq58–67: the reference-ventilation technical
             // calculation retains the physical usage/gain basis, not the
             // §7.2.7 residential analogue used above for the HWB target.
@@ -172,6 +160,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                     commonSelected.CommonMonthlyMixedReferenceBenchmark=H5050SharedAllowableDesign.CalculateCommonMixedHeatingBenchmark(
                         rkCommon,skCommon,refRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference),
                         refRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site));
+                    commonSelected.CommonMonthlyReferenceThermal=commonSelected.CommonMonthlyMixedReferenceBenchmark.ReferenceThermal;
+                    foreach(var failure in commonSelected.CommonMonthlyMixedReferenceBenchmark.ExecutionFailures)
+                        commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-DEPENDENCY-HOLD",DiagnosticSeverity.Error,failure.Boundary+": "+failure.Reason));
                 }
                 catch(InvalidOperationException ex)
                 {
@@ -228,6 +219,17 @@ public sealed partial class At2025EawCalculationOrchestrator
                 {
                     commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-PUBLICATION-HOLD",DiagnosticSeverity.Error,ex.Message));
                 }
+            }
+            // Replace the component's generic transaction hold with all
+            // applicable, independently identified authorities. Do not lose
+            // the individual native module diagnostics or change a closure flag.
+            commonSelected.CommonMonthlyClosureFindings=H5050CommonMonthlyPublication.AssessClosure(commonSelected,commonRuns);
+            if(commonSelected.CommonMonthlyClosureFindings.Any(f=>f.BlocksSourceClosure))
+            {
+                commonSelected.Diagnostics.RemoveAll(d=>d.Code=="EAW-COMMON-MONTHLY-SETTLEMENT-HOLD");
+                foreach(var finding in commonSelected.CommonMonthlyClosureFindings.Where(f=>f.BlocksSourceClosure))
+                    commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-"+finding.Code.Replace('_','-'),
+                        DiagnosticSeverity.Error,(finding.Scenario?.ToString()??"Transaction")+" / "+finding.Authority+": "+finding.Detail));
             }
             output.Complete(commonSelected);yield break;
         }

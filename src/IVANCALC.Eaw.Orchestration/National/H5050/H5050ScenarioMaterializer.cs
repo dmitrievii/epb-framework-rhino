@@ -41,51 +41,6 @@ internal sealed class H5050ScenarioMaterializer
     // The common plant owns its actual energy through the native monthly transaction.
     // Reuse only the existing reference-building and maximum-transmission operators;
     // never re-enter CalculateState's exclusive-zone technical-system calculation.
-    internal static IReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult> PrepareCommonMonthlyReferenceThermal(
-        EawOrchestrationResult rk,EawOrchestrationResult sk)
-    {
-        if(rk.Request.CommonMonthlyHeatingSource is null||sk.Request.CommonMonthlyHeatingSource!=rk.Request.CommonMonthlyHeatingSource||
-            !ReferenceEquals(rk.Request.Project,sk.Request.Project)||rk.Request.Policies!=sk.Request.Policies||
-            rk.Climate?.Basis!=ClimateBasis.Reference||sk.Climate?.Basis!=ClimateBasis.Site||
-            rk.CommonMonthlyActualEnergy?.Scenario!=H5050ScenarioKind.RealReferenceClimate||
-            sk.CommonMonthlyActualEnergy?.Scenario!=H5050ScenarioKind.RealSiteClimate||
-            rk.Geometry is null||rk.Transmission is null||sk.Transmission is null||rk.Ventilation is null||sk.Ventilation is null)
-            throw new InvalidOperationException("Common reference thermal boundary requires independently calculated Actual RK/SK and one authored project.");
-        var request=rk.Request;
-        var project=request.Project with{ExternalBalanceTransfers=ExternalBalanceTransfers.Empty};
-        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
-        var view=ResolveReferenceDemandView(project,profiles);
-        var prepared=EawProjectPreparationService.Prepare(view.CalculationProject);
-        if(!prepared.IsReadyForCalculation)
-            throw new InvalidOperationException("Common reference residential-analogue building is not calculation-ready.");
-        var geometry=Require<BuildingGeometryResult>(new B8110GeometryCalculator().Calculate(prepared),"common reference geometry");
-        var transmission=Require<TransmissionConductanceResult>(new B8110TransmissionConductanceCalculator().Calculate(prepared,geometry,
-            new TransmissionCalculationOptions(TransmissionCalculationPath.SimplifiedTemperatureCorrectionFactors,
-                request.Policies.ThermalBridgeMethod,request.Policies.NegativeLinearBridgePolicy)),"common reference transmission");
-        var rv=H5050ReferenceVentilationCalculator.Resolve(rk.Ventilation,project,profiles,view.CalculationProject.RegulatoryContext.BuildingCategory);
-        var sv=H5050ReferenceVentilationCalculator.Resolve(sk.Ventilation,project,profiles,view.CalculationProject.RegulatoryContext.BuildingCategory);
-        var empty=Array.Empty<ZoneAnnualLightingEnergyInput>();
-        var iteration=SolveMaximumTransmission(request,project,prepared,rk.Geometry,rk.Transmission,rv,rk.Climate,empty,profiles);
-        if(!iteration.Converged)throw new InvalidOperationException("Common reference Eq10: "+iteration.FailureReason);
-        var scaled=ScaleTransmission(transmission,iteration.TransmissionConductanceWattsPerKelvin/transmission.TotalTransmissionConductanceHeatingWattsPerKelvin);
-        var results=new Dictionary<H5050ScenarioKind,MonthlyDemandResult>{
-            [H5050ScenarioKind.ReferenceVentilationReferenceClimate]=EvaluateAllowableDemand(request,prepared,transmission,rv,rk.Climate,empty,profiles),
-            [H5050ScenarioKind.ReferenceVentilationSiteClimate]=EvaluateAllowableDemand(sk.Request,prepared,transmission,sv,sk.Climate,empty,profiles),
-            [H5050ScenarioKind.AllowableReferenceClimate]=EvaluateAllowableDemand(request,prepared,scaled,rv,rk.Climate,empty,profiles),
-            [H5050ScenarioKind.AllowableSiteClimate]=EvaluateAllowableDemand(sk.Request,prepared,scaled,sv,sk.Climate,empty,profiles)
-        };
-        // These are reference-design thermal baselines on the §7.2.7 analogue,
-        // not physical NWG service demands; do not promote them to HEB/EEB.
-        foreach(var pair in results)
-        {
-            var basis=pair.Key is H5050ScenarioKind.ReferenceVentilationSiteClimate or H5050ScenarioKind.AllowableSiteClimate?ClimateBasis.Site:ClimateBasis.Reference;
-            if(pair.Value.ClimateBasis!=basis||pair.Value.Zones.Count!=project.UseZones.Count||
-                !pair.Value.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id))||
-                pair.Value.Zones.Any(z=>z.HeatingDemand.ToArray().Concat(z.CoolingDemand.ToArray()).Any(v=>!double.IsFinite(v)||v<0)))
-                throw new InvalidOperationException("Common reference thermal scenario identity/roster mismatch: "+pair.Key);
-        }
-        return new System.Collections.ObjectModel.ReadOnlyDictionary<H5050ScenarioKind,MonthlyDemandResult>(results);
-    }
 
     public H5050Result Materialize(
         EawCalculationRequest request,

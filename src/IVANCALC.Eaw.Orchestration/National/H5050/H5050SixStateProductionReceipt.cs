@@ -68,8 +68,12 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
     // as a complete six-state assessment, even if each contains an energy ledger.
     private bool ExactScenarioRoster=>States.Count==6&&
         States.Select(x=>x.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>());
+    public sealed record ClosureFinding(H5050ScenarioKind? Scenario,string Code,string Authority,string Detail,bool BlocksSourceClosure);
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ClosureFinding>? CommonClosureFindings {get;init;}
     public bool AllSixPublished=>ExactScenarioRoster&&States.All(x=>x.MonthlyResultAdmitted);
-    public bool AllSixSourceClosed=>ExactScenarioRoster&&States.All(x=>x.SourceClosed);
+    public bool AllSixSourceClosed=>ExactScenarioRoster&&States.All(x=>x.SourceClosed)&&
+        (CommonClosureFindings is null||CommonClosureFindings.All(x=>!x.BlocksSourceClosure));
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
         if(run.CommonMonthlyActualPair is {} commonPair)
@@ -114,7 +118,13 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
                         "Independent reference building and equipment calculation incomplete.")}));
             }).ToArray();
-            var result=new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates));
+            var findings=run.CommonMonthlyClosureFindings;
+            if(findings is not null)
+                commonStates=commonStates.Select(state=>state with{Holds=Array.AsReadOnly(state.Holds.Concat(findings
+                    .Where(f=>f.BlocksSourceClosure&&(f.Scenario is null||f.Scenario==state.Scenario))
+                    .Select(f=>f.Code+" ["+f.Authority+"]: "+f.Detail)).Distinct(StringComparer.Ordinal).ToArray())}).ToArray();
+            var result=new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates))
+                {CommonClosureFindings=findings};
             if(posted is not null&&mixed?.AnnualReferenceRequirement is {} annual)
             {
                 var measure=run.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation?OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding;

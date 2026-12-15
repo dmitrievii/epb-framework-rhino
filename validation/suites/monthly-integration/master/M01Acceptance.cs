@@ -131,6 +131,14 @@ public static class MasterM01Acceptance
             Save(directory,"M01-mixed-reference-benchmark-"+basis,new{run.CommonMonthlyMixedReferenceBenchmark,run.Diagnostics});
             var mixedBenchmark=run.CommonMonthlyMixedReferenceBenchmark??throw new InvalidOperationException(
                 "M01 missing independent mixed reference benchmarks: "+string.Join("; ",run.Diagnostics.Select(d=>d.Code+":"+d.Message)));
+            Need(ReferenceEquals(referenceThermal,mixedBenchmark.ReferenceThermal)&&
+                referenceThermal[H5050ScenarioKind.AllowableReferenceClimate].HeatingDemand.ToArray()
+                    .SequenceEqual(mixedBenchmark.ConventionalHeating.Reference.MonthlyHwbKilowattHours)&&
+                referenceThermal[H5050ScenarioKind.AllowableSiteClimate].HeatingDemand.ToArray()
+                    .SequenceEqual(mixedBenchmark.ConventionalHeating.Site.MonthlyHwbKilowattHours)&&
+                Near(referenceThermal[H5050ScenarioKind.AllowableReferenceClimate].AnnualHeatingDemandKilowattHours/
+                    mixedBenchmark.ConventionalHeating.GrossAreaSquareMetres,mixedBenchmark.ConventionalHeating.Iteration.AchievedAnnualHeatingDemand),
+                "one canonical Eq10 thermal iteration and shared fixed RK LT for reference equipment and reporting");
             Need(!mixedBenchmark.StatutoryAdmission&&mixedBenchmark.HeatPumpDhwTopology.HasCirculation&&
                 mixedBenchmark.ReferenceDhw.SystemUnitCount==1&&mixedBenchmark.SiteDhw.SystemUnitCount==1&&
                 Near(mixedBenchmark.ReferenceDhw.StorageVolumePerSystemLitres,mixedBenchmark.SiteDhw.StorageVolumePerSystemLitres)&&
@@ -445,8 +453,18 @@ public static class MasterM01Acceptance
         }
         File.WriteAllText(Path.Combine(directory,"M01-engineering-states.csv"),H5050ProductionReporting.StateCsv(engineeringReport));
         Console.WriteLine("PASS six independently calculated engineering ledgers committed and Results/Export reconciled; normative admission checked separately");
+        // Compact evidence is deliberately saved before the final assertion;
+        // the runner can omit large raw reference reports without losing any
+        // independent source-admission blocker.
+        var findings=receipt!.CommonClosureFindings??throw new InvalidOperationException("Missing scoped common monthly closure findings");
+        Save(directory,"M01-closure-findings",new{receipt.AllSixPublished,receipt.AllSixSourceClosed,data.IsComplete,Findings=findings,
+            States=receipt.States.Select(s=>new{s.Scenario,s.Status,s.SourceClosed,s.PlantAuthority})});
+        foreach(var f in findings)
+            Console.WriteLine($"{(f.BlocksSourceClosure?"HOLD":"SCOPE")} {f.Scenario?.ToString()??"Transaction"} {f.Code}: {f.Detail}");
+        Need(!receipt.AllSixSourceClosed||findings.All(f=>!f.BlocksSourceClosure),
+            "no source-closed admission with unresolved scoped authority");
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
-            "ordinary Calculate or exact six-state source closure incomplete");
+            "ordinary Calculate or exact six-state source closure incomplete; "+string.Join("; ",findings.Where(f=>f.BlocksSourceClosure).Select(f=>f.Scenario+"/"+f.Code)));
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
         var ledgers=receipt!.States.Select(s=>s.PublishedEnergy!).ToArray();
         double maximumResidual=0;
