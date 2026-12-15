@@ -83,6 +83,10 @@ public sealed class EawOrchestrationResult
     public H5050ScenarioResult? CommonMonthlyActualEnergy {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<H5050ScenarioResult>? CommonMonthlyActualPair {get;internal set;}
+    // Final per-state source assessment after the exact reference fan
+    // classification. Never reconstructed from a comparative receipt.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal IReadOnlyList<H5050ScenarioResult>? CommonMonthlyPublishedActualPair {get;set;}
     public IReadOnlyDictionary<H5050ScenarioKind,H5058CoolingCoverageReceipt>? CommonMonthlyActualCoolingCoverage {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ScenarioResult? CommonMonthlyReferenceEnergy {get;internal set;}

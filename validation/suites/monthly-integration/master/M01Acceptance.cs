@@ -571,10 +571,13 @@ public static class MasterM01Acceptance
                 var corrected=fan.ActualWithReferenceFanClassification;
                 var raw=actualPair.Single(e=>e.Scenario==corrected.Scenario);
                 var published=receipt!.States.Single(s=>s.Scenario==corrected.Scenario).PublishedEnergy!;
-                Need(raw.BuildingDemandState is not null&&raw.TechnicalEnergyState is not null&&
+                Need(raw.BuildingDemandState is {ExternalCoolingDemandKilowattHoursPerCubicMetreYear:not null}&&raw.TechnicalEnergyState is not null&&
                     published.BuildingDemandState==raw.BuildingDemandState&&published.TechnicalEnergyState is not null&&
                     published.SystemFlowMetrics.ContainsKey("SYS.COOLING.UNALLOCATED"),
-                    "actual building and technical indicators survive reference fan reclassification");
+                    "actual building, external cooling and technical indicators survive reference fan reclassification");
+                Need(published.IsComplete&&receipt.States.Single(s=>s.Scenario==corrected.Scenario).SourceClosed&&
+                    ReferenceEquals(raw.Ledger,corrected.Ledger),
+                    "independently verified Actual source closure does not depend on Ref/Zul generator or normative limit admission");
                 for(int month=0;month<12;month++)
                     Need(Near(published.HeatingEnergyDemand[month],corrected.HeatingEnergyDemand[month])&&
                         Near(published.CoolingEnergyDemand[month],corrected.CoolingEnergyDemand[month])&&

@@ -98,12 +98,16 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 allowablePair.Select(e=>e.Scenario).Distinct().Count()!=allowablePair.Length)
                 throw new InvalidOperationException("Invalid independent allowable comparison state identity or premature admission.");
             var posted=run.H5050FinalEnergy;
-            var expected=(posted is null?commonPair:H5050CommonMonthlyPublication.ActualForPublication(commonPair,
-                mixed??throw new InvalidOperationException("Missing reference fan publication owner.")))
-                .Concat(independentRef).Concat(allowablePair).ToArray();
+            var postedActual=posted is null?commonPair:run.CommonMonthlyPublishedActualPair??
+                throw new InvalidOperationException("Missing independently assessed Actual source owners.");
+            if(postedActual.Count!=2||!postedActual.Select(e=>e.Scenario).ToHashSet().SetEquals(commonPair.Select(e=>e.Scenario))||
+                postedActual.Any(e=>!ReferenceEquals(e.Ledger,commonPair.Single(x=>x.Scenario==e.Scenario).Ledger)))
+                throw new InvalidOperationException("Actual publication does not belong to exact physical source owners.");
+            var expected=postedActual.Concat(independentRef).Concat(allowablePair).ToArray();
             if(posted is not null&&(posted.SourceSurfaceClosed||posted.H5050_2NumericallyAccepted||
                 posted.Requirements.Any(x=>x.NormativeLimitAvailable||x.IsCompliant)||expected.Length!=6||
-                posted.Scenarios.Count!=6||posted.Scenarios.Any(e=>e.IsComplete||!expected.Any(x=>ReferenceEquals(x,e)))||
+                posted.Scenarios.Count!=6||posted.Scenarios.Any(e=>!expected.Any(x=>ReferenceEquals(x,e))||
+                    e.IsComplete&&!postedActual.Any(x=>ReferenceEquals(x,e)))||
                 !posted.Scenarios.Select(e=>e.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>())))
                 throw new InvalidOperationException("Common monthly posting differs from independent owning energy ledgers or claims premature admission.");
             var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
@@ -112,7 +116,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 var allowable=allowablePair.SingleOrDefault(e=>e.Scenario==kind);
                 var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
                 var publishedEnergy=posted?.Scenarios.Single(e=>e.Scenario==kind);
-                return new State(kind,publishedEnergy is not null?"COMPARATIVE_ENERGY":actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
+                return new State(kind,publishedEnergy is not null?(publishedEnergy.IsComplete?"SOURCE_CLOSED":"COMPARATIVE_ENERGY"):actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
                     actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?(independentRef.Contains(reference)?"Independent gas RH and A/W TW / real LT and Ref LV":"Installed common equipment / reference-ventilation replay"):
                         allowable is not null?"Independent mixed gas RH and A/W TW benchmark / allowable air comparator":null,
                     publishedEnergy,null,publishedEnergy is null?actual:null,null,publishedEnergy is null?reference??allowable:null,Array.AsReadOnly(new[]{publishedEnergy?.CompletenessNote??(actual is not null?actual.CompletenessNote:

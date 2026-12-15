@@ -205,9 +205,9 @@ public sealed partial class At2025EawCalculationOrchestrator
             {
                 try
                 {
-                    commonSelected.CommitFinalEnergy(H5050CommonMonthlyPublication.Build(commonSelected));
+                    commonSelected.CommitFinalEnergy(H5050CommonMonthlyPublication.Build(commonSelected,commonRuns));
                     commonSelected.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,
-                        "Six independent engineering energy ledgers committed; normative source closure remains held.");
+                        "Six independent energy ledgers committed; each Actual source chain assessed separately from Ref/Zul and annual requirement admission.");
                 }
                 catch(InvalidOperationException ex)
                 {
@@ -1051,7 +1051,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
                 var buildingState=new H5050BuildingDemandStateResult(scenario,demand.HeatingDemand,demand.CoolingDemand,
                     demand.AnnualHeatingDemandKilowattHours/area,demand.AnnualHeatingDemandKilowattHours/area,
-                    demand.AnnualCoolingDemandKilowattHours/area,null,
+                    demand.AnnualCoolingDemandKilowattHours/area,
+                    outcome.ExternalCoolingDemand is {} externalDemand?
+                        externalDemand.AnnualCoolingDemandKilowattHours/project.Building.ConditionedGrossVolumeCubicMetres:null,
                     outcome.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin,
                     outcome.Ventilation!.TotalConductanceHeating[0],null,1,1,false,true,null,
                     "Native independently calculated physical OFFICE building demand; installed-equipment reference replay is not the NWG residential analogue.");

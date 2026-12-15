@@ -1,5 +1,7 @@
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
 namespace IVANCALC.Eaw.Orchestration;
@@ -57,6 +59,103 @@ internal static class H5050CommonMonthlyPublication
             return revised;
         }).ToArray();
         return Array.AsReadOnly(result);
+    }
+
+    /// <summary>Authenticate the actual state using fresh native receipts,
+    /// not the status of hypothetical reference equipment. The same H5050
+    /// calculator consumes the verified physical ledger and reference fan
+    /// classification. The building-wide requirement and Part2 flags are
+    /// independent and must remain false until their own gates close.</summary>
+    private static H5050ScenarioResult QualifyActual(EawOrchestrationResult run,H5050ScenarioResult revised)
+    {
+        var physical=run.CommonMonthlyActualEnergy??throw new InvalidOperationException("Missing physical Actual owner.");
+        var demand=run.MonthlyDemand;
+        var heat=run.H5056HeatingDhw;
+        var air=run.H5057Rlt;
+        var cold=run.CommonMonthlyCoolingGeneration;
+        var light=run.H5059Lighting;
+        var external=run.ExternalCoolingDemand;
+        var project=run.EffectiveProject;
+        var kind=run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate;
+        var ids=project.UseZones.Select(z=>z.Id).ToHashSet();
+        // Keep a candidate open if any applicable source is missing. Do not
+        // discard its valid purchases or infer the missing result as zero.
+        var open=new List<string>();
+        void Verify(bool condition,string authority){if(!condition)open.Add(authority);}
+        Verify(run.Exception is null&&run.Request.CommonMonthlyHeatingSource is not null&&
+            !run.Request.ComparisonReferenceVentilation&&run.Request.MonthlyEnergyNeedOverride is null&&
+            run.Climate?.Basis==run.Request.ClimateBasis&&demand?.ClimateBasis==run.Request.ClimateBasis&&
+            physical.Scenario==kind&&revised.Scenario==kind&&ReferenceEquals(physical.Ledger,revised.Ledger)&&
+            ids.Count==project.UseZones.Count&&ids.Count>0&&
+            demand is not null&&demand.Zones.Count==ids.Count&&demand.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&
+            run.Diagnostics.All(d=>d.Severity!=DiagnosticSeverity.Error||d.Code=="EAW-COMMON-MONTHLY-SETTLEMENT-HOLD"),
+            "B8110 physical model/climate and upstream diagnostics");
+        Verify(run.H5056HeatingPeriods?.ExecutableHeatingPeriodClosed==true&&heat is {NormativelyClosed:true,CompleteHeatingEnergyDemandCalculated:true}&&
+            heat.Zones.Count==ids.Count&&heat.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&
+            heat.Diagnostics.All(d=>d.Severity!=DiagnosticSeverity.Error)&&
+            run.CommonMonthlyHeatingGeneration is {Count:1} boilers&&boilers[0].CapacityCompatible&&
+            boilers[0].GeneratorId==run.Request.CommonMonthlyHeatingSource?.GeneratorId,
+            "H5056 physical heating, local DHW and auxiliary source");
+        Verify(air is {IsCalculated:true,SourceSurfaceClosed:true}&&run.AhuMonthlyHandoff is {SourceClosed:true}&&
+            air.Zones.Count==ids.Count&&air.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),
+            "H5057 synchronized air owner and period");
+        Verify(cold is {SourceInputsClosed:true}&&cold.Branches.Count==ids.Count&&
+            cold.Branches.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids)&&cold.Coverage.InPeriodShortfallKilowattHours<=1e-8,
+            "H5058 physical owner, independently verified cooling period and active-period coverage");
+        Verify(light is not null&&light.Diagnostics.All(d=>d.Severity!=DiagnosticSeverity.Error)&&
+            light.Zones.Count==ids.Count&&light.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(ids),
+            "H5059 complete authored NWG lighting");
+        Verify(run.Request.PhotovoltaicDefinitions.Count==0&&run.Request.ExternalMonthlyConversionFactors.Count==0&&
+            revised.Ledger.PhotovoltaicAllocationSourceClosed&&revised.Ledger.Flows.All(f=>!f.IsExport&&
+            !f.ResidentialCoolingFanOutsideNormativeScope&&!f.UncooledNwgFanOutsideCertificateScope&&
+            (f.Carrier is H5050EnergyCarrier.Electricity or H5050EnergyCarrier.GaseousFossil)),
+            "applicable annual OIB factors and no unsupported renewable/energy-carrier scope");
+        var b=physical.BuildingDemandState;
+        var tech=revised.TechnicalEnergyState;
+        Verify(b is not null&&ReferenceEquals(b,revised.BuildingDemandState)&&demand is not null&&external is not null&&
+            project.Building.ConditionedGrossVolumeCubicMetres>0&&b.ExternalCoolingDemandKilowattHoursPerCubicMetreYear is double kbExt&&
+            Close(kbExt,external.AnnualCoolingDemandKilowattHours/project.Building.ConditionedGrossVolumeCubicMetres)&&
+            Close(b.RawHeatingDemandKilowattHoursPerSquareMetreYear,demand.AnnualHeatingDemandKilowattHours/revised.GrossFloorAreaSquareMetres)&&
+            Close(b.RawCoolingDemandKilowattHoursPerSquareMetreYear,demand.AnnualCoolingDemandKilowattHours/revised.GrossFloorAreaSquareMetres)&&
+            tech is not null,"B8110/H5050 actual building and technical indicators");
+        if(open.Count==0)
+        {
+            var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+            var bsb=new H5050OperationalElectricityCalculator().Calculate(project,profiles);
+            for(int m=0;m<12;m++)
+            {
+                double Service(H5050EnergyUse use)=>revised.Ledger.Flows.Where(f=>f.Use==use).Sum(f=>f.EnergyKilowattHours[m]);
+                Verify(Close(Service(H5050EnergyUse.SpaceHeating),run.CommonMonthlyHeatingGeneration!.Single().GasFuel[m])&&
+                    Close(Service(H5050EnergyUse.DomesticHotWater),heat!.Zones.Sum(z=>z.Ledger.GenerationFinalEnergyElectricityDhw[m]))&&
+                    Close(Service(H5050EnergyUse.HeatingAuxiliary),heat.Zones.Sum(z=>z.Ledger.AuxiliaryEnergyHeating[m]+z.Ledger.AuxiliaryEnergyDhw[m]-z.Ledger.VentilationFanAuxiliaryElectricity[m]))&&
+                    Close(Service(H5050EnergyUse.Ventilation),air!.FanFinalEnergyHeating[m]+air.FanFinalEnergyCooling[m])&&
+                    Close(Service(H5050EnergyUse.Humidification),heat.Zones.Sum(z=>z.Ledger.HumidificationFinalEnergyElectricity[m]))&&
+                    Close(Service(H5050EnergyUse.Cooling),cold!.ServiceEnergy.CoolingElectricity[m])&&
+                    Close(Service(H5050EnergyUse.Lighting),light!.Zones.Sum(z=>z.MonthlyLightingEnergyKilowattHours[m]))&&
+                    Close(Service(H5050EnergyUse.OperationalElectricity),bsb[m])&&
+                    Close(bsb[m],revised.HouseholdOrOperationalElectricity[m])&&
+                    Close(Service(H5050EnergyUse.Lighting),revised.LightingEnergyDemand[m])&&
+                    Close(b!.RawHeatingDemand[m],demand!.HeatingDemand[m])&&Close(b.RawCoolingDemand[m],demand.CoolingDemand[m])&&
+                    Close(tech!.HeatingEnergyDemand[m],revised.HeatingEnergyDemand[m])&&
+                    Close(tech.CoolingEnergyDemand[m],revised.CoolingEnergyDemand[m])&&
+                    Close(tech.HumidificationEnergyDemand[m],Service(H5050EnergyUse.Humidification)),
+                    "month "+(m+1)+" exact physical service/indicator reconciliation");
+            }
+        }
+        if(open.Count>0)return revised with{CompletenessNote="Actual source verification incomplete: "+string.Join("; ",open)};
+        var result=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(kind,revised.Ledger,
+            revised.HeatingEnergyDemand,revised.CoolingEnergyDemand,revised.LightingEnergyDemand,revised.HouseholdOrOperationalElectricity,
+            revised.GrossFloorAreaSquareMetres,true,
+            "Actual physical source chain and independent reference fan classification verified. Ref/Zul, whole-building requirement and Part2 admission separate.",
+            b,tech){SystemFlowMetrics=revised.SystemFlowMetrics});
+        Need(result.IsComplete&&ReferenceEquals(result.Ledger,revised.Ledger)&&Enumerable.Range(0,12).All(m=>
+            Close(result.FinalEnergyDemand[m],revised.FinalEnergyDemand[m])&&
+            Close(result.PrimaryEnergyDemand[m],revised.PrimaryEnergyDemand[m])&&
+            Close(result.PrimaryEnergyRenewable[m],revised.PrimaryEnergyRenewable[m])&&
+            Close(result.PrimaryEnergyNonRenewable[m],revised.PrimaryEnergyNonRenewable[m])&&
+            Close(result.CarbonDioxideEquivalentKilograms[m],revised.CarbonDioxideEquivalentKilograms[m])),
+            "Actual source admission must preserve calculated physical energy");
+        return result;
     }
 
     /// <summary>Gather the scoped authorities for the complete transaction,
@@ -167,7 +266,7 @@ internal static class H5050CommonMonthlyPublication
         return Array.AsReadOnly(list.ToArray());
     }
 
-    internal static H5050Result Build(EawOrchestrationResult run)
+    internal static H5050Result Build(EawOrchestrationResult run,IReadOnlyList<EawOrchestrationResult> actualRuns)
     {
         Need(run.Exception is null&&run.H5050FinalEnergy is null&&run.Request.CommonMonthlyHeatingSource is not null,
             "exclusive native common monthly owner required");
@@ -183,10 +282,15 @@ internal static class H5050CommonMonthlyPublication
             run.CommonMonthlyReferenceThermal is {Count:4},
             "exact independent actual, real-envelope reference and allowable reference calculations required");
         var area=run.Request.Project.Building.ConditionedGrossFloorAreaSquareMetres;
-        var states=ActualForPublication(actual,mixed).Concat(new[]{independent.Reference.Energy,independent.Site.Energy,zulR.Energy,zulS.Energy}).ToArray();
+        Need(actualRuns.Count==2&&actualRuns.Select(r=>r.CommonMonthlyActualEnergy?.Scenario).Distinct().Count()==2&&
+            actualRuns.All(r=>actual.Any(e=>ReferenceEquals(e,r.CommonMonthlyActualEnergy))),"exact native Actual source owners");
+        var admittedActual=ActualForPublication(actual,mixed).Select(e=>QualifyActual(
+            actualRuns.Single(r=>r.CommonMonthlyActualEnergy!.Scenario==e.Scenario),e)).ToArray();
+        var referenceStates=new[]{independent.Reference.Energy,independent.Site.Energy,zulR.Energy,zulS.Energy};
+        var states=admittedActual.Concat(referenceStates).ToArray();
         Need(states.Length==6&&states.Select(e=>e.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>())&&
-            states.All(e=>!e.IsComplete&&Close(e.GrossFloorAreaSquareMetres,area)),
-            "exact six independent state keys, same BGF, no premature normative admission");
+            states.All(e=>Close(e.GrossFloorAreaSquareMetres,area))&&referenceStates.All(e=>!e.IsComplete),
+            "exact six independent state keys, same BGF, no premature reference normative admission");
         foreach(var e in states)
         {
             Need(e.Ledger.Flows.Count>0&&e.Ledger.Flows.All(f=>!f.IsExport&&f.EnergyKilowattHours.ToArray().All(v=>double.IsFinite(v)&&v>=0)),
@@ -204,6 +308,7 @@ internal static class H5050CommonMonthlyPublication
         // Keep the exact independently evaluated reference fan classification
         // of Actual (same physical ledger), Ref and Zul result owners. No
         // installed Ref fallback or six-state source-closed promotion.
+        run.CommonMonthlyPublishedActualPair=Array.AsReadOnly(admittedActual);
         return new H5050Result(run.Request.Project.RegulatoryContext.BuildingCategory,area,
             run.Geometry?.CharacteristicLengthMetres??throw new InvalidOperationException("Missing geometry"),
             Array.AsReadOnly(states),Array.Empty<H5050RequirementResult>(),Array.Empty<Diagnostic>(),false,false)
