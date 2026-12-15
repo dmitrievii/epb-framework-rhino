@@ -47,6 +47,18 @@ internal static class H5050MonthlyStateSchedule
         }
     }
 
+    // An auxiliary independent thermal basis is not a second final energy
+    // state. Check uniqueness by scenario AND purpose, not by scenario alone.
+    internal static void ValidatePreparedWorkRoster(IEnumerable<(H5050ScenarioKind Kind,ClimateBasis? Climate,bool HasFailure,bool IndependentBasis)> roster)
+    {
+        var rows=roster.ToArray();
+        if(rows.Length==0)throw new InvalidOperationException("Empty monthly work roster.");
+        foreach(var purpose in rows.GroupBy(r=>r.IndependentBasis))
+            ValidatePreparedRoster(purpose.Select(r=>(r.Kind,r.Climate,r.HasFailure)));
+        if(rows.Any(r=>r.IndependentBasis&&r.Kind is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)))
+            throw new InvalidOperationException("Independent heating basis requires an allowable state identity.");
+    }
+
     internal static void VerifyPreparedSource(H5050ScenarioKind kind,EawCalculationRequest source,
         EawCalculationRequest? returnedSource,ClimateBasis returnedRequestClimate,ClimateBasis? calculatedClimate,CancellationToken token)
     {

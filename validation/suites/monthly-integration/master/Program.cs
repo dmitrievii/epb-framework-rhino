@@ -245,6 +245,18 @@ Hold(()=>VerifyPrepared(lifecycleInput,null,ClimateBasis.Reference,ClimateBasis.
 Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Site,ClimateBasis.Reference),"common executor rejects changed request climate");
 Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Reference,ClimateBasis.Site),"common executor rejects changed calculated climate");
 
+// A final Zul energy state and its independent heating basis have separate
+// lifecycles; duplicated work within either purpose is still rejected.
+var validateWorkRoster=stateSchedule.GetMethod("ValidatePreparedWorkRoster",BindingFlags.Static|BindingFlags.NonPublic)!;
+void ValidateWorkRoster(params (H5050ScenarioKind Kind,ClimateBasis? Climate,bool HasFailure,bool IndependentBasis)[] roster)
+    =>InvokeInternal(validateWorkRoster,null,(object)roster);
+ValidateWorkRoster((zulRk,ClimateBasis.Reference,false,false),(zulRk,ClimateBasis.Reference,false,true));
+Check(true,"independent Zul thermal basis cannot collide with final energy state");
+Hold(()=>ValidateWorkRoster((zulRk,ClimateBasis.Reference,false,true),(zulRk,ClimateBasis.Reference,false,true)),"duplicate independent thermal basis rejected");
+Hold(()=>ValidateWorkRoster((actualRk,ClimateBasis.Reference,false,true)),"Actual cannot claim independent allowable heating basis");
+Hold(()=>ValidateWorkRoster((zulRk,ClimateBasis.Site,false,true)),"independent basis must retain its climate");
+Hold(()=>ValidateWorkRoster(),"empty work roster rejected");
+
 // Common physical provider binding: use the actual control project's roster,
 // not a manufactured generator identity or numerical target.
 var physicalBinding=typeof(H5056SharedMonthlyPlan).Assembly.GetType("IVANCALC.Eaw.Orchestration.H505xPhysicalInputBinding",true)!;

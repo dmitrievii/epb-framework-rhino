@@ -111,7 +111,7 @@ public sealed partial class At2025EawCalculationOrchestrator
     // sequence). The executor owns state identity, source continuity, cancellation,
     // and capture of explicitly allowed holds. No route can substitute a result
     // from another state. Equipment settlement remains in the physical operator.
-    private sealed record MonthlyStateInput(H5050ScenarioKind Kind,EawCalculationRequest? Input,Exception? PreparationFailure=null);
+    private sealed record MonthlyStateInput(H5050ScenarioKind Kind,EawCalculationRequest? Input,Exception? PreparationFailure=null,bool IndependentBasis=false);
     private sealed record MonthlyStateRun(MonthlyStateInput Plan,EawOrchestrationResult? Run,Exception? Failure);
 
     private static MonthlyPlan<EawOrchestrationResult> KernelPlan(EawCalculationRequest input,MonthlyKernelScope scope,
@@ -139,11 +139,12 @@ public sealed partial class At2025EawCalculationOrchestrator
         MonthlyPlan<IReadOnlyList<MonthlyStateRun>> output)
     {
         token.ThrowIfCancellationRequested();
-        H5050MonthlyStateSchedule.ValidatePreparedRoster(states.Select(s=>(s.Kind,s.Input?.ClimateBasis,s.PreparationFailure is not null)));
+        H5050MonthlyStateSchedule.ValidatePreparedWorkRoster(states.Select(s=>(s.Kind,s.Input?.ClimateBasis,s.PreparationFailure is not null,s.IndependentBasis)));
+        var independentBasisBatch=new H5050MonthlyStateSchedule.Batch();
         var results=new List<MonthlyStateRun>(states.Count);
         foreach(var state in states)
         {
-            batch.Claim(state.Kind,token);
+            (state.IndependentBasis?independentBasisBatch:batch).Claim(state.Kind,token);
             if(state.Input is not {} input)
             {
                 if(!retainHolds)throw new InvalidOperationException("Required monthly state could not be materialized.",state.PreparationFailure);
@@ -454,28 +455,43 @@ public sealed partial class At2025EawCalculationOrchestrator
     {
         cancellationToken.ThrowIfCancellationRequested();
         var requests=study.Prepare(basis); // Validate every independent branch before running any.
+        // The fixed Zul SK design depends on an independently prepared site
+        // building basis. Identify that basis by its declared purpose, not by
+        // the number of already executed results.
+        var planned=requests.Select(request=>{
+            var siteBasis=study.Mode==EawHebStudyMode.SixStateComparison&&request.ActualReferenceMethod is null&&request.ReferenceComparisonMethod is null;
+            var kind=siteBasis?H5050ScenarioKind.AllowableSiteClimate:
+                H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleSettings.FromRequest(request).State!.Value,request.ClimateBasis);
+            return (Request:request,Kind:kind,SiteBasis:siteBasis);
+        }).ToArray();
+        H5050MonthlyStateSchedule.ValidatePreparedRoster(planned.Select(x=>(x.Kind,(ClimateBasis?)x.Request.ClimateBasis,false)));
+        var batch=new H5050MonthlyStateSchedule.Batch();
         var results=new List<EawReferenceCompatibleResult>();
         H5050MaximumReferenceDiagnostic.Receipt? referencePlant=null;
         H5050MaximumReferenceDiagnostic.PeriodReceipt? referencePeriod=null,sitePeriod=null;
-        foreach(var request in requests)
+        foreach(var state in planned)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var request=state.Request;
             bool hp=H5056ActualReferenceMethod.IsPhysicalHeatPump(basis.HeatingDhwDefinitions.Single());
             EawOrchestrationResult run;
-            if(study.Mode==EawHebStudyMode.SixStateComparison && results.Count==5)
+            if(state.SiteBasis)
             {
-                var sitePlan=new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(hp?PhysicalHeatPumpBuildingBasis(request):request,cancellationToken,null,false,p));
+                var seed=hp?PhysicalHeatPumpBuildingBasis(request):request;
+                var sitePlan=SingleStatePlan(seed,state.Kind,batch,
+                    r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,cancellationToken,null,false,p)),
+                    r=>r.Request,cancellationToken);
                 foreach(var work in sitePlan.Work())yield return work;
                 run=sitePlan.Read();
             }
             else
             {
-                var work=new MonthlyKernelWork(request,MonthlyKernelScope.PreparedEquipment);
-                yield return work;
-                run=work.Read();
+                var statePlan=SingleKernelStatePlan(request,state.Kind,batch,MonthlyKernelScope.PreparedEquipment,cancellationToken);
+                foreach(var work in statePlan.Work())yield return work;
+                run=statePlan.Read();
             }
             cancellationToken.ThrowIfCancellationRequested();
-            if(study.Mode==EawHebStudyMode.SixStateComparison && results.Count==5)
+            if(state.SiteBasis)
             {
                 if(run.Exception is not null || run.H5050FinalEnergy is null || referencePlant is null)
                     throw new InvalidOperationException("Six-state fixed reference plant/site building basis unavailable.",run.Exception);
@@ -487,11 +503,13 @@ public sealed partial class At2025EawCalculationOrchestrator
                     throw new InvalidOperationException("Allowable site plant differs from RK design.");
                 var siteReceipt=new EawReferenceCompatibleResult(EawReferenceCompatibleState.Allowable,ClimateBasis.Site,study.MethodSourceId,null,
                     Array.AsReadOnly(site.ComparisonHeatingEnergyDemand),scenario.GrossFloorAreaSquareMetres) {ComparativeH5050=scenario,CalculationRoute=hp?(site.InheritedHeatPumpRatingSource is not null?"Inherited installed thermal rating comparison; fixed RK design evaluated at SK; AP parity unqualified":"Independent air/water reference rating candidate; fixed RK design evaluated at SK; AP parity unqualified"):"Independent boiler reference plant; fixed RK design evaluated at SK; AP parity unqualified"};
+                H5050MonthlyStateSchedule.Batch.Verify(state.Kind,H5050MonthlyStateSchedule.Identity(siteReceipt.State,siteReceipt.ClimateBasis),cancellationToken);
                 results.Add(siteReceipt);
                 onState?.Invoke(siteReceipt,run,site);
                 continue;
             }
             var receipt=run.GetReferenceCompatibleResult()??throw new InvalidOperationException($"HEB study {request.ClimateBasis}: "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))));
+            H5050MonthlyStateSchedule.Batch.Verify(state.Kind,H5050MonthlyStateSchedule.Identity(receipt.State,receipt.ClimateBasis),cancellationToken);
             results.Add(receipt);
             onState?.Invoke(receipt,run,receipt.State==EawReferenceCompatibleState.Allowable?run.ReferenceComparison:null);
             if(receipt.State==EawReferenceCompatibleState.Allowable) { referencePlant=run.ReferenceComparison;referencePeriod=referencePlant?.PhysicalReferenceTimebase; }
