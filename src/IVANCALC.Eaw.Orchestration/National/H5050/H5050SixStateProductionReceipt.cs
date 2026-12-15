@@ -83,6 +83,88 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
     public bool AllSixPublished=>ExactScenarioRoster&&States.All(x=>x.MonthlyResultAdmitted);
     public bool AllSixSourceClosed=>ExactScenarioRoster&&States.All(x=>x.SourceClosed)&&
         (CommonClosureFindings is null||CommonClosureFindings.All(x=>!x.BlocksSourceClosure));
+    // Independent of statutory certification. Null for routes which have not
+    // supplied the underlying physical receipts. Do not change their wire format.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? EngineeringCalculationVerified => CommonClosureFindings is null ? null : VerifyEngineering();
+
+    private bool VerifyEngineering()
+    {
+        if(!AllSixPublished || CommonClosureFindings is not {} findings ||
+           RkRequirement?.EngineeringAllowableEeb is not double annual || !double.IsFinite(annual) || annual<0)
+            return false;
+        static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-10*Math.Abs(b);
+        bool Proof(H5050ScenarioKind kind,string code)=>findings.Any(f=>f.Scenario==kind&&f.Code==code&&!f.BlocksSourceClosure);
+        foreach(var state in States)
+        {
+            var kind=state.Scenario;
+            var e=state.PublishedEnergy!;
+            var area=e.GrossFloorAreaSquareMetres;
+            var coverage=state.PublishedCoolingCoverage;
+            if(!double.IsFinite(area)||area<=0||coverage is null||coverage.Months.Count!=12||
+               e.Ledger.Flows.Count==0||e.Ledger.Flows.Any(f=>f.IsExport||
+                  f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
+               !Near(e.FinalEnergyDemand.AnnualSum/area,e.FinalEnergyKilowattHoursPerSquareMetreYear))
+                return false;
+            for(int m=0;m<12;m++)
+            {
+                var c=coverage.Months[m];
+                if(c.Month!=m+1||!Near(c.CorrectedDemand+c.ExcessRlt,c.RltRoom+c.StaticUseful+c.Unallocated)||
+                   !Near(c.Unallocated,c.InPeriodShortfall+c.OutsidePeriodDemand)||
+                   !Near(e.FinalEnergyDemand[m],e.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m]))||
+                   !Near(e.FinalEnergyDemand[m],e.HeatingEnergyDemand[m]+e.CoolingEnergyDemand[m]+e.LightingEnergyDemand[m]+e.HouseholdOrOperationalElectricity[m]))
+                    return false;
+            }
+            if(kind is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)
+            {
+                if(!state.SourceClosed||!Proof(kind,"REFERENCE_FAN_COMPONENT")||coverage.InPeriodShortfallKilowattHours>1e-8)
+                    return false;
+                continue;
+            }
+            if(state.PublishedReferenceHeatPumpSizing is not {} hp ||
+               hp.Months.Count!=12 || !hp.Months.Select(x=>x.Month).SequenceEqual(Enumerable.Range(1,12)) ||
+               hp.Months.Any(x=>!double.IsFinite(x.JointMinimumKw)||!double.IsFinite(x.HeatingDutyMinimumKw)||
+                   x.JointMinimumKw<0||x.HeatingDutyMinimumKw<0) ||
+               !Near(hp.MinimumRequiredKw,hp.Months.Max(x=>x.RequiredMinimumKw))||
+               !(hp.DesignCandidateKw>0&&hp.ExecutedNominalKw>hp.MinimumRequiredKw&&hp.ExecutedNominalKw<=400)||
+               !Near(hp.ExecutedNominalKw,Math.Max(hp.DesignCandidateKw,hp.MinimumRequiredKw*(1+1e-8)+1e-9))||
+               !Proof(kind,"HP_CAPACITY_CALCULATION")||!Proof(kind,"HP_AUXILIARY_AND_STORAGE")||
+               !Proof(kind,"REFERENCE_AIR_EQUATIONS")||!Proof(kind,"REFERENCE_COOLING_EQUIPMENT")||
+               !Proof(kind,"REFERENCE_SERVICES_CALCULATED")||
+               !e.SystemFlowMetrics.TryGetValue("SYS.COOLING.UNALLOCATED_IN_PERIOD",out var unmet)||
+               !Enumerable.Range(0,12).All(m=>Near(unmet[m],coverage.Months[m].InPeriodShortfall)))
+                return false;
+            if(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
+            {
+                if(e.ReferenceRequirementBoundary is not {IndependentPlant:{} plant,IndependentConventionalPlant:{},CalculatedServiceAllowanceKwh:double allowance}||
+                   plant.CombinedRatingKw is not double rating||!Near(rating,hp.ExecutedNominalKw)||
+                   !e.SystemFlowMetrics.TryGetValue("SYS.DHW.GENERATOR_FINAL",out var drive)||
+                   !e.SystemFlowMetrics.TryGetValue("SYS.DHW.AUXILIARY",out var auxiliary)||
+                   !Near(allowance,drive.AnnualSum+auxiliary.AnnualSum))return false;
+            }
+        }
+        var rk=H5050ScenarioKind.AllowableReferenceClimate;
+        if(!Proof(rk,"ANNUAL_EQ84_VERIFIED"))return false;
+        // Only scoped limits with matching underlying evidence can coexist
+        // with an engineering result. Unknown findings fail closed.
+        foreach(var f in findings.Where(x=>x.BlocksSourceClosure))
+        {
+            if(f.Scenario is not {} kind)return false;
+            var state=States.SingleOrDefault(x=>x.Scenario==kind);
+            if(state is null || kind is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)return false;
+            bool separate=f.Code switch
+            {
+                "HP_RATING_AUTHORITY"=>state.PublishedReferenceHeatPumpSizing is {UsesCapacityExtension:true},
+                "COOLING_IN_PERIOD_SHORTFALL"=>state.PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8},
+                "REFERENCE_REQUIREMENT_BOUNDARY"=>state.PublishedEnergy?.ReferenceRequirementBoundary is {NormativeLimitAvailable:false},
+                "ANNUAL_REQUIREMENT_AUTHORITY"=>kind==rk&&RkRequirement?.NormativeLimitAvailable==false,
+                _=>false
+            };
+            if(!separate)return false;
+        }
+        return true;
+    }
+
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
         if(run.CommonMonthlyActualPair is {} commonPair)

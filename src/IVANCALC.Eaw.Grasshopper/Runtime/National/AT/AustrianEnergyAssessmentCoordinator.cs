@@ -109,7 +109,17 @@ public static class AustrianEnergyAssessmentCoordinator
             return;
         }
         da.SetData(0, new EawResultGoo(execution.Result));
-        da.SetData(1, execution.Status.ToString());
+        var monthly=execution.Result.Data?.SixStateProduction;
+        if(monthly?.EngineeringCalculationVerified==true && !monthly.AllSixSourceClosed &&
+            execution.Result.Data!.Diagnostics.All(d=>!string.Equals(d.Severity,"Error",StringComparison.OrdinalIgnoreCase)))
+        {
+            var unmet=monthly.States.Where(s=>s.PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8})
+                .Select(s=>H5050ProductionReporting.Label(s.Scenario)+" "+s.PublishedCoolingCoverage!.InPeriodShortfallKilowattHours.ToString("0.##")+" kWh");
+            var detail=string.Join(", ",unmet);
+            da.SetData(1,"MONTHLY · six engineering balances verified · statutory approval pending"+
+                (detail.Length==0?"":" · unmet cooling "+detail));
+        }
+        else da.SetData(1, execution.Status.ToString());
         da.SetData(2, new EawDiagnosticsGoo(execution.Diagnostics));
     }
 

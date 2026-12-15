@@ -107,8 +107,19 @@ public sealed record H5050ReferenceRequirementBoundary(
         var requirementW=Vector(heatPump.RequiredDhw,"combined HP TW inlet");
         var envH=Vector(heatPump.EnvironmentalHeating,"combined HP RH environment");
         var envW=Vector(heatPump.EnvironmentalDhw,"combined HP TW environment");
+        var cells=heatPump.CrossClassCells!;
+        Need(cells.All(c=>c.Month is >=1 and <=12 && double.IsFinite(c.CalendarHours) && c.CalendarHours>0 &&
+                c.HeatingHours>=0 && c.DhwHours>=0 && c.HeatingHours+c.DhwHours<=c.CalendarHours+1e-8 &&
+                Near(c.Occupancy,(c.HeatingHours+c.DhwHours)/c.CalendarHours)) &&
+            cells.Select(c=>(c.Month,c.DailyClass,c.HourlyClass)).Distinct().Count()==cells.Count,
+            "unique monthly compressor cells with conserved operating hours");
+        var byMonth=cells.ToLookup(c=>c.Month);
         for(int m=0;m<12;m++)
         {
+            var bin=byMonth[m+1];
+            Need(bin.Any()&&Near(bin.Sum(c=>c.Heat),requirementH[m])&&Near(bin.Sum(c=>c.Dhw),requirementW[m])&&
+                Near(bin.Sum(c=>c.HeatingDrive),driveH[m])&&Near(bin.Sum(c=>c.DhwDrive),driveW[m]),
+                "monthly reference service must originate in the same compressor intervals "+(m+1));
             Need(Near(requirementH[m],driveH[m]+envH[m])&&Near(requirementW[m],driveW[m]+envW[m]),"heat-pump energy conservation "+(m+1));
             double Service(H5050EnergyUse use)=>selectedLedger.Flows.Where(f=>f.Use==use).Sum(f=>f.EnergyKilowattHours[m]);
             Need(Near(Service(H5050EnergyUse.SpaceHeating),fuel[m])&&Near(Service(H5050EnergyUse.DomesticHotWater),driveW[m])&&

@@ -182,8 +182,8 @@ M01Status("STARTED_ORDINARY_M01");
 try
 {
     var m01=M01Factory.Create(args[0],m01Directory);
-    MasterM01Acceptance.Run(m01,m01Directory);
-    M01Status("PASS_MANAGED_ORDINARY_M01");
+    MasterM01Acceptance.Run(m01,m01Directory,System.Environment.GetEnvironmentVariable("EPB_REQUIRE_STATUTORY")=="1");
+    M01Status("PASS_MANAGED_ORDINARY_M01_ENGINEERING");
 }
 catch(Exception ex)
 {

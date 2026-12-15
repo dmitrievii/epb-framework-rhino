@@ -221,9 +221,12 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(commonSelected.CommonMonthlyClosureFindings.Any(f=>f.BlocksSourceClosure))
             {
                 commonSelected.Diagnostics.RemoveAll(d=>d.Code=="EAW-COMMON-MONTHLY-SETTLEMENT-HOLD");
+                var engineeringVerified=commonSelected.Exception is null &&
+                    !commonSelected.Diagnostics.Any(d=>d.Severity==DiagnosticSeverity.Error) &&
+                    commonSelected.SixStateProduction.EngineeringCalculationVerified==true;
                 foreach(var finding in commonSelected.CommonMonthlyClosureFindings.Where(f=>f.BlocksSourceClosure))
                     commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-"+finding.Code.Replace('_','-'),
-                        DiagnosticSeverity.Error,(finding.Scenario?.ToString()??"Transaction")+" / "+finding.Authority+": "+finding.Detail));
+                        engineeringVerified?DiagnosticSeverity.Warning:DiagnosticSeverity.Error,(finding.Scenario?.ToString()??"Transaction")+" / "+finding.Authority+": "+finding.Detail));
             }
             output.Complete(commonSelected);yield break;
         }

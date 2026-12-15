@@ -275,20 +275,25 @@ internal static class H5050CommonMonthlyPublication
                 Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Independent annual requirement missing.");
             else if(!H5050AnnualOfficeRequirement.Verify(selected.Request.Project,selected.Request.CoolingDefinitions,allowableRk.Energy,annual))
                 Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84","H5050 Eq82/84","Annual RK independent source arithmetic or input selection differs.");
-            // Eq84 requires the independent RK RH/TW and heating fan
-            // calculation, the Eq82 technology factor and lighting/BSB.
-            // The monthly hypothetical cooling-delivery deficit is not an
-            // input to Eq82 and cannot invalidate its arithmetic. The full
-            // state and comfort/coverage gates remain unchanged.
-            else if(allowableRk.Energy.ReferenceRequirementBoundary?.NormativeLimitAvailable!=true||
-                list.Any(f=>f.BlocksSourceClosure&&
-                    ((f.Scenario is null&&(f.Code is "REFERENCE_EXECUTION" or "REFERENCE_ENVELOPE"))||
-                    (f.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&(f.Code is
-                        "CONVENTIONAL_REFERENCE" or "HP_REFERENCE" or "HP_RATING_CALCULATION" or "HP_RATING_AUTHORITY" or
-                        "HP_AUXILIARY_AND_STORAGE" or "HEATING_CALENDAR_RESIDUAL" or "REFERENCE_SERVICE_BINDING" or "REFERENCE_AIR" or
-                        "REFERENCE_AIR_CHARACTERISTIC" or "REFERENCE_REQUIREMENT_BOUNDARY")))))
-                Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_AUTHORITY","H5050/OIB","Annual Eq82/84 arithmetic independently verified; reference plant/state authority remains open.");
-            else Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_VERIFIED","H5050/OIB","Annual RK independent Eq82/84 input and arithmetic verified with admitted reference boundary.",false);
+            else
+            {
+                Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_EQ84_VERIFIED","H5050 §8 Eq82/84",
+                    "Reconstructed annual RK heating, fan, cooling limit, lighting and operational electricity from their independent sources.",false);
+                // Eq84 requires the independent RK RH/TW and heating fan
+                // calculation, the Eq82 technology factor and lighting/BSB.
+                // The monthly hypothetical cooling-delivery deficit is not an
+                // input to Eq82 and cannot invalidate its arithmetic. The full
+                // state and comfort/coverage gates remain unchanged.
+                if(allowableRk.Energy.ReferenceRequirementBoundary?.NormativeLimitAvailable!=true||
+                    list.Any(f=>f.BlocksSourceClosure&&
+                        ((f.Scenario is null&&(f.Code is "REFERENCE_EXECUTION" or "REFERENCE_ENVELOPE"))||
+                        (f.Scenario==H5050ScenarioKind.AllowableReferenceClimate&&(f.Code is
+                            "CONVENTIONAL_REFERENCE" or "HP_REFERENCE" or "HP_RATING_CALCULATION" or "HP_RATING_AUTHORITY" or
+                            "HP_AUXILIARY_AND_STORAGE" or "HEATING_CALENDAR_RESIDUAL" or "REFERENCE_SERVICE_BINDING" or "REFERENCE_AIR" or
+                            "REFERENCE_AIR_CHARACTERISTIC" or "REFERENCE_REQUIREMENT_BOUNDARY")))))
+                    Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_AUTHORITY","H5050/OIB","Annual Eq82/84 arithmetic independently verified; reference plant/state authority remains open.");
+                else Add(H5050ScenarioKind.AllowableReferenceClimate,"ANNUAL_REQUIREMENT_VERIFIED","H5050/OIB","Annual RK independent Eq82/84 input and arithmetic verified with admitted reference boundary.",false);
+            }
         }
         // Historical Part-2 qualification is neither implied by synthetic
         // M01 nor an excuse to block unrelated scope by global flags.

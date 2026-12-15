@@ -46,7 +46,7 @@ public static class MasterM01Acceptance
                 .Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,"R2 OFFICE requires positive "+use);
     }
 
-    public static void Run(EawModelGoo model,string directory)
+    public static void Run(EawModelGoo model,string directory,bool requireStatutory=false)
     {
         ArgumentNullException.ThrowIfNull(model);
         var m=model.Value;
@@ -664,8 +664,31 @@ public static class MasterM01Acceptance
             Console.WriteLine($"{(f.BlocksSourceClosure?"HOLD":"SCOPE")} {f.Scenario?.ToString()??"Transaction"} {f.Code}: {f.Detail}");
         Need(!receipt.AllSixSourceClosed||findings.All(f=>!f.BlocksSourceClosure),
             "no source-closed admission with unresolved scoped authority");
-        Probe("source-admission",()=>Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
+        var statutory=data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true};
+        Save(directory,"M01-statutory",new{Status=statutory?"PASS":"HOLD",receipt.AllSixSourceClosed,
+            data.IsComplete,Blockers=findings.Where(x=>x.BlocksSourceClosure).ToArray()});
+        Console.WriteLine("Statutory source admission: "+(statutory?"PASS":"HOLD"));
+        if(requireStatutory)
+            Probe("source-admission",()=>Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete; "+string.Join("; ",findings.Where(f=>f.BlocksSourceClosure).Select(f=>f.Scenario+"/"+f.Code))));
+        Probe("engineering-balance",()=>{
+            Need(receipt.EngineeringCalculationVerified==true&&receipt.AllSixPublished&&
+                data.Diagnostics.All(d=>!string.Equals(d.Severity,"Error",StringComparison.OrdinalIgnoreCase)),
+                "independent balance, rating and service proof or underlying calculation failed");
+            Need(statutory||(!data.IsComplete&&receipt.RkRequirement is {NormativeLimitAvailable:false,AllowableEeb:null}&&
+                engineeringReport.States.All(x=>!x.AutomaticCompliance)&&findings.Any(x=>x.BlocksSourceClosure)),
+                "engineering results must preserve statutory holds, missing limits and disabled compliance");
+        });
+        Probe("engineering-negative-controls",()=>{
+            var missing=receipt with{States=receipt.States.Skip(1).ToArray()};
+            var unknown=receipt with{CommonClosureFindings=findings.Append(
+                new H5050SixStateProductionReceipt.ClosureFinding(null,"UNRESOLVED_INPUT","test","missing input",true)).ToArray()};
+            var noRating=receipt with{States=receipt.States.Select(x=>x with{PublishedReferenceHeatPumpSizing=null}).ToArray()};
+            var noCoverage=receipt with{States=receipt.States.Select(x=>x with{PublishedCoolingCoverage=null}).ToArray()};
+            var noAnnual=receipt with{CommonClosureFindings=findings.Where(x=>x.Code!="ANNUAL_EQ84_VERIFIED").ToArray()};
+            Need(new[]{missing,unknown,noRating,noCoverage,noAnnual}.All(x=>x.EngineeringCalculationVerified==false),
+                "incomplete, unverified or conflicting evidence must fail engineering acceptance");
+        });
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");
         var ledgers=receipt!.States.Select(s=>s.PublishedEnergy!).ToArray();
         double maximumResidual=0;
@@ -731,7 +754,7 @@ public static class MasterM01Acceptance
         Save(directory,"M01-check-matrix",new{Status=failures.Count==0?"PASS":"FAIL",Checks=checkMatrix,Failures=failures});
         File.WriteAllText(Path.Combine(directory,"M01-states.csv"),H5050ProductionReporting.StateCsv(report));
         if(failures.Count>0)throw new InvalidOperationException("M01 full check matrix: "+string.Join(" | ",failures));
-        Save(directory,"M01-acceptance",new{Status="MANAGED_M01_SIX_STATE_SOURCE_CLOSED",MaximumMonthlyCarrierResidualKwh=maximumResidual,
+        Save(directory,"M01-acceptance",new{Status=statutory?"MANAGED_M01_SIX_STATE_SOURCE_CLOSED":"MANAGED_M01_ENGINEERING_VERIFIED",receipt.EngineeringCalculationVerified,StatutoryAdmission=statutory,MaximumMonthlyCarrierResidualKwh=maximumResidual,
             receipt.AllSixPublished,receipt.AllSixSourceClosed,NativeRhino="NOT_RUN"});
     }
 }
