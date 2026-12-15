@@ -189,6 +189,15 @@ public sealed partial class At2025EawCalculationOrchestrator
         IProgress<EawCalculationProgress>? progress=null)
         =>SingleStatePlan(input,kind,batch,r=>KernelPlan(r,scope,progress),r=>r.Request,token);
 
+    // Freeze the authored collection before assigning state identity. A kernel
+    // must not replace the prepared request with a second equivalent snapshot.
+    private static EawCalculationRequest FreezeMonthlyInput(EawCalculationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return request.IndependentMonthlyPlantGroups is {} groups
+            ?request with{IndependentMonthlyPlantGroups=groups.Freeze()}:request;
+    }
+
     // Shared and independent plant-set callers use the same transaction and
     // state lifecycle as local and district execution, rather than calling
     // the outer Calculate method independently for every climate.
@@ -196,7 +205,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         bool includeReference,Func<EawOrchestrationResult,H5050ScenarioKind?> identify,string holdPrefix,
         CancellationToken token,IProgress<EawCalculationProgress>? progress)
         =>ExecuteMonthlyTransaction(new MonthlyPlan<IReadOnlyList<EawOrchestrationResult>>(
-            p=>PlanInstalledStateSequence(basis,includeReference,identify,holdPrefix,token,progress,p)),token);
+            p=>PlanInstalledStateSequence(FreezeMonthlyInput(basis),includeReference,identify,holdPrefix,token,progress,p)),token);
 
     private IEnumerable<MonthlyKernelWork> PlanInstalledStateSequence(EawCalculationRequest basis,
         bool includeReference,Func<EawOrchestrationResult,H5050ScenarioKind?> identify,string holdPrefix,

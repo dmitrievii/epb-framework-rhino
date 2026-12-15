@@ -66,9 +66,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     public static IReadOnlyList<EawOrchestrationResult> CalculateActualPair(EawCalculationRequest request,CancellationToken token=default,IProgress<EawCalculationProgress>? progress=null)
     {
         Require(request.IndependentMonthlyPlantGroups is not null,"group owner required");
-        var frozen=request.IndependentMonthlyPlantGroups!.Freeze();
         return new At2025EawCalculationOrchestrator().ExecuteInstalledStateSequence(
-            request with{IndependentMonthlyPlantGroups=frozen},false,
+            request,false,
             r=>r.IndependentMonthlyPlantSettlement?.Actual.Scenario,"REF14B5-HOLD",token,progress);
     }
     public static H5050SixStateProductionReceipt Report(IEnumerable<Receipt> receipts)

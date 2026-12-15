@@ -51,7 +51,10 @@ public sealed partial class At2025EawCalculationOrchestrator
         EawCalculationRequest request,
         CancellationToken cancellationToken = default,
         IProgress<EawCalculationProgress>? progress = null)
-        => ExecuteMonthlyTransaction(new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(request,cancellationToken,progress,true,p)),cancellationToken);
+    {
+        var source=FreezeMonthlyInput(request);
+        return ExecuteMonthlyTransaction(new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(source,cancellationToken,progress,true,p)),cancellationToken);
+    }
 
     /// <summary>Internal-stage/downstream monthly basis only. Suppresses automatic physical
     /// installed-plant migration, not explicit source-owned requests or any safety gate.
@@ -286,12 +289,12 @@ public sealed partial class At2025EawCalculationOrchestrator
             H5050ComparativeResultPublisher.Publish(selected,energies,"REF18B-HF4-OrdinaryDistrictComparative-v1",holds);
             output.Complete(selected);yield break;
         }
-        if(request.IndependentMonthlyPlantGroups is {} groups)
+        if(request.IndependentMonthlyPlantGroups is not null)
         {
             if(!activateInstalledPlant)throw new InvalidOperationException("REF14B5-HOLD: independent groups require the outer Calculate boundary.");
             if(request.ActualReferenceMethod is not null||request.ReferenceComparisonMethod is not null||request.SiteDesignTemperature is not null||request.ClimateOverride is not null||request.StopAfterBuildingDemandStage!=12)
                 throw new InvalidOperationException("REF14B5-HOLD: complete native monthly climate and exclusive physical authority required.");
-            var groupWork=new MonthlyKernelWork(request with{IndependentMonthlyPlantGroups=groups.Freeze()},MonthlyKernelScope.NativeFull,progress);
+            var groupWork=new MonthlyKernelWork(request,MonthlyKernelScope.NativeFull,progress);
             yield return groupWork;
             output.Complete(groupWork.Read());yield break;
         }
