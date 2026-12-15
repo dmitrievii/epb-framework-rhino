@@ -790,6 +790,16 @@ void CheckIndependentHeatPumpReferencePair()
             DesignReturnTemperatureCelsius=50},3,2,secondBoundary,true,Enumerable.Repeat(25d,12).ToArray())}};
     var multiSet=referenceControlPlantSet with{HeatPumps=new[]{multiGroup}};
     var savedMulti=IndependentPlantAuthoring.Serialize(multiSet);
+    Check(!IndependentPlantAuthoring.CanUseBoilerTopologyEditor(savedMulti),
+        "HP contract is never passed to boiler-only topology UI mutations");
+    var emissionZone=multiGroup.Emissions[0];
+    var nextControl=Enum.GetValues<H5056RoomControlType>().First(c=>c!=H5056RoomControlType.NotApplicable&&c!=emissionZone.Emission.RoomControlType);
+    var editedEmission=IndependentPlantAuthoring.Parse(ZoneServiceAuthoring.Edit(savedMulti,emissionZone.Id.Value,"Control",nextControl.ToString())).HeatPumps!.Single();
+    Check(editedEmission.Emissions.Single(e=>e.Id==emissionZone.Id).Emission.RoomControlType==nextControl&&
+        editedEmission.Emissions.Where(e=>e.Id!=emissionZone.Id).All(e=>e.Emission==multiGroup.Emissions.Single(z=>z.Id==e.Id).Emission)&&
+        editedEmission.Graph.GeneratorUnits.Select(g=>g.Id).SequenceEqual(multiGroup.Graph.GeneratorUnits.Select(g=>g.Id))&&
+        editedEmission.Graph.Circuits.Select(c=>c.Id).SequenceEqual(multiGroup.Graph.Circuits.Select(c=>c.Id)),
+        "ordinary zone emitter edit targets only the physical HP terminal and preserves graph identities");
     var fields=IndependentPlantAuthoring.Fields(savedMulti);
     Check(fields.Any(f=>f.Path=="/heatPumps/0/additionalHeatingCircuits/0/designFlowTemperatureCelsius"&&f.Editable),
         "ordinary building editor exposes distinct HP circuit physical fields");

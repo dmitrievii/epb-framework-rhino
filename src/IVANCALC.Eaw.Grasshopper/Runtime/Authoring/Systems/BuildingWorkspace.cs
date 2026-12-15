@@ -50,6 +50,9 @@ internal static class BuildingWorkspace
     internal sealed record CylinderRow(string Id,string Name,string Generator,string Circuit,double Litres,string Location,int Zones);
     internal static IReadOnlyList<CylinderRow> Cylinders(string saved)
     {
+        // The legacy cylinder transaction can only mutate boiler-only topology. In a mixed
+        // contract retain the per-device field editor rather than hiding or dropping HP storage.
+        if(!IndependentPlantAuthoring.CanUseBoilerTopologyEditor(saved))return Array.Empty<CylinderRow>();
         return IndependentPlantAuthoring.DeclaredGroups(saved).Select((g,i)=>{
             var top=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyBuildingBalance.ResolveTopology(g.Owner,g.BuildingId,g.Emissions.Select(e=>e.Id).ToArray());
             var generator=g.Generator.Fuel==IVANCALC.Eaw.Normative.At2025.H5056_1.H5056BoilerFuel.Gas?"Gas boiler":"Biomass boiler";
@@ -61,13 +64,29 @@ internal static class BuildingWorkspace
     internal static IReadOnlyList<CircuitOperation> Operations(string saved)
     {
         if(string.IsNullOrWhiteSpace(saved))return Array.Empty<CircuitOperation>();
-        var groups=IndependentPlantAuthoring.DeclaredGroups(saved);
+        var independent=IndependentPlantAuthoring.IsContract(saved)?IndependentPlantAuthoring.Parse(saved):null;
+        var groups=independent?.Groups??IndependentPlantAuthoring.DeclaredGroups(saved);
         var rows=new List<CircuitOperation>();
         for(int i=0;i<groups.Count;i++){
             var g=groups[i];var name=g.Generator.Fuel==IVANCALC.Eaw.Normative.At2025.H5056_1.H5056BoilerFuel.Gas?"Gas boiler":"Biomass boiler";
             var power=$"{g.Generator.NominalPowerPerSystemKilowatts:0.##} kW (shared)";
             rows.Add(new($"Heating {i+1:00}",name+$" {i+1:00}","Monovalent",power));
             rows.Add(new($"DHW {i+1:00}",name+$" {i+1:00}","Monovalent / shared with heating",power));
+        }
+        if(independent is not null)
+        {
+            foreach(var hp in independent.HeatPumps??Array.Empty<IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.HeatPumpGroup>())
+            {
+                var owner=IVANCALC.Eaw.Orchestration.H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(hp);
+                var backup=hp.Services.EffectiveBackup;
+                foreach(var circuit in owner.Circuits)
+                {
+                    var connected=hp.Graph.GeneratorUnits.Where(g=>circuit.GeneratorIds.Contains(g.Id)).ToArray();
+                    var rating=string.Join(" / ",connected.Select(g=>g.Id==hp.GeneratorId?$"{hp.Classification.NominalPowerKilowatts:0.##} kW":g.Id==backup?.GeneratorId?$"{backup.NominalThermalKw:0.##} kW":"Declared rating"));
+                    rows.Add(new(circuit.Id,string.Join(" + ",connected.Select(g=>g.TechnologyId+" · "+g.Id)),backup is not null&&circuit.GeneratorIds.Contains(backup.GeneratorId)?backup.Dispatch.ToString():"Shared compressor / service calendar",rating));
+                }
+            }
+            return rows;
         }
         if(rows.Count>0||T59AuthoringRuntime.IsContract(saved))return rows;
         var local=InstalledEquipmentAuthoring.Parse(saved);

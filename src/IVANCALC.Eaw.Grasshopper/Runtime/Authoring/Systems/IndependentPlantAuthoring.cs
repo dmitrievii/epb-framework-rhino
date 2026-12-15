@@ -47,6 +47,8 @@ public static class IndependentPlantAuthoring
     public static IReadOnlyList<H5056SharedMonthlyPlan> DeclaredGroups(string text)
         => string.IsNullOrWhiteSpace(text)?Array.Empty<H5056SharedMonthlyPlan>():IsContract(text)?RequireBoilerEditor(Parse(text)).Groups:
             MonthlyEquipmentAuthoring.IsShared(text)?new[]{MonthlyEquipmentAuthoring.ParseShared(text)}:Array.Empty<H5056SharedMonthlyPlan>();
+    // Read-only UI availability query: never invoke the boiler-only mutation projection to decide whether it is available.
+    public static bool CanUseBoilerTopologyEditor(string text)=>!IsContract(text)||Parse(text).HeatPumps is not {Count:>0};
     // Legacy boiler-only operations cannot remove a graph-owned HP group by
     // reconstructing the saved contract from its boiler list.
     private static H5056IndependentMonthlyPlantGroups RequireBoilerEditor(H5056IndependentMonthlyPlantGroups source)

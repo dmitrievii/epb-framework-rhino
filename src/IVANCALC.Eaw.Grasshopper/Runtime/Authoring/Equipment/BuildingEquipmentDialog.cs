@@ -159,13 +159,13 @@ internal static class BuildingEquipmentDialog
                     if(chooser.ShowDialog(form)!=DialogResult.OK)return;
                     var next=EquipmentEditor.ExchangeConnections(plan,candidate,first,choices[combo.SelectedIndex]);working=next;Populate();tabs.SelectedTab=tabs.TabPages.Cast<TabPage>().FirstOrDefault(t=>t.Text=="Service connections");
                 }catch(Exception ex){Error(ex);}};
-                if(!ordinary&&section=="Distribution"){actions.Controls.AddRange(new Control[]{exchange,note});if(canSave&&IndependentPlantAuthoring.IsContract(working)){
+                if(!ordinary&&section=="Distribution"){actions.Controls.AddRange(new Control[]{exchange,note});if(canSave&&IndependentPlantAuthoring.IsContract(working)&&IndependentPlantAuthoring.CanUseBoilerTopologyEditor(working)){
                     var reassign=Button("Reassign plants…");actions.Controls.Add(reassign);reassign.Click+=(_,_)=>{try{if(!FinishEdits())return;var next=ReassignPlants(plan,PropertyDraft());if(next is null)return;working=next;Populate();}catch(Exception ex){Error(ex);}};
                     }tab.Controls.Add(actions);}else{actions.Dispose();exchange.Dispose();note.Dispose();}tab.Controls.Add(grid);tabs.TabPages.Add(tab);if(!ordinary&&section=="Distribution")Enable();
             }
             
             bool localRenewable=section=="Renewables"&&plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2"&&plan.BuildingOwnershipView is {BuildingEquipment.Count:0};
-            splitPlant.Visible=canSave&&!reviewing&&(section is "Generation" or "Distribution")&&IndependentPlantAuthoring.DeclaredGroups(working).Any(IndependentPlantAuthoring.CanSplit);
+            splitPlant.Visible=canSave&&!reviewing&&(section is "Generation" or "Distribution")&&IndependentPlantAuthoring.CanUseBoilerTopologyEditor(working)&&IndependentPlantAuthoring.DeclaredGroups(working).Any(IndependentPlantAuthoring.CanSplit);
             create.Visible=canCreate&&string.IsNullOrWhiteSpace(working)&&(section=="Generation"||localRenewable);
             create.Text=localRenewable?"Add heat pump / solar plant…":plan.BuildingOwnershipView is {BuildingEquipment.Count:>0} ? "Replace ordinary heating/DHW…" : "Add supported plant…";
             apply.Visible=canSave&&!string.IsNullOrWhiteSpace(working)&&(reviewing||working!=seed||rows.Any(x=>x.field.Editable));ok.Visible=apply.Visible;clear.Visible=canSave&&!string.IsNullOrWhiteSpace(seed)&&section=="Generation";
