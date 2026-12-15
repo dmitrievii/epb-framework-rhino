@@ -304,18 +304,9 @@ internal static class H5056HeatingGenerationCalculator
                     standby = row.IsCombined
                         ? H5056NormativeEquationKernel.Eq109CombinedStandbyHours(usageDays[i], heatingDays[i], runtime)
                         : H5056NormativeEquationKernel.Eq81HeatingStandbyHours(heatingDays[i], dailyHeatingHours, runtime);
-                    double boilerPer;
-                    if (row.Modulating)
-                    {
-                        boilerPer = H5056NormativeEquationKernel.Eq87Or88ModulatingBoilerLoss(nominalPerSystem, available, load,
-                            higherToLowerHeatingValueFactor, eta100, eta30, qbb);
-                    }
-                    else
-                    {
-                        boilerPer = H5056NormativeEquationKernel.Eq77HeatingBoilerOperatingLoss(nominalPerSystem, higherToLowerHeatingValueFactor, eta100, runtime)
-                                    + H5056NormativeEquationKernel.Eq78HeatingBoilerStandbyLoss(nominalPerSystem, qbb, standby);
-                    }
-                    principal = units * boilerPer;
+                    var boiler=H5056PhysicalThermalOperation.BoilerLoss(row.Modulating,nominalPerSystem,available,load,
+                        runtime,standby,higherToLowerHeatingValueFactor,eta100,eta30,qbb);
+                    principal = units * boiler.Total;
                     cycH = units * H5056NormativeEquationKernel.Eq92HeatingCyclingLoss(carrier, overheat, hFeh,
                         heatingDays[i], annualHeatingDays, annualRequiredHPerSystem);
                     cycTw = units * H5056NormativeEquationKernel.Eq52DhwCyclingLoss(carrier, overheat, twFeh, qt / units);

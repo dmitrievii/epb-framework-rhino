@@ -78,6 +78,28 @@ int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+// Analytical full-load CHP + residual backup, independent of validation cases.
+var priorityChp=new H5056ChpPhysicalDispatch.Equipment("CONTROL-CHP","Declared engineering control",5,
+    new H5056ChpEfficiencyPoint(.8,.3,.5),null,1.1,0,.1);
+var priorityBackup=new H5056ChpPhysicalDispatch.BackupEquipment("CONTROL-BOILER","Declared backup control",10,1.1,.95,.98,.01,20,.05);
+var priorityHeat=H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup,false,1,80,10,50);
+Check(Near(priorityHeat.Chp.HeatingKilowattHours,50)&&Near(priorityHeat.BackupHeat,30)&&
+    Near(priorityHeat.BackupRuntimeHours,3)&&Near(priorityHeat.UnservedHeat,0)&&
+    Near(priorityHeat.Chp.FuelHhvKilowattHours,110)&&Near(priorityHeat.Chp.GrossElectricityKilowattHours,30)&&
+    Near(priorityHeat.Chp.AuxiliaryKilowattHours,1)&&Near(priorityHeat.BackupAuxiliary,.15),
+    "canonical CHP-priority generator covers heat, fuel, co-product and auxiliary from physical ratings");
+var priorityShort=H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup,false,1,180,10,50);
+Check(Near(priorityShort.UnservedHeat,30)&&Near(priorityShort.BackupHeat,100)&&Near(priorityShort.HeatBalanceResidual,0),
+    "canonical CHP-priority generator retains capacity shortfall");
+Hold(()=>H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup with{OwnerId=priorityChp.GeneratorId},false,1,80,10,50),
+    "canonical CHP-priority generator rejects competing physical identity");
+var noStandby=H5056PhysicalThermalOperation.BoilerLoss(true,10,10,.3,3,7,1.1,.95,.98,.01);
+Check(noStandby.Standby==0&&Near(noStandby.Total,H5056NormativeEquationKernel.Eq87Or88ModulatingBoilerLoss(10,10,.3,1.1,.95,.98,.01)),
+    "modulating boiler posts principal conversion loss once");
+var fixedBoiler=H5056PhysicalThermalOperation.BoilerLoss(false,10,10,.3,3,7,1.1,.95,0,.01);
+Check(Near(fixedBoiler.Operating,H5056NormativeEquationKernel.Eq77HeatingBoilerOperatingLoss(10,1.1,.95,3))&&
+    Near(fixedBoiler.Standby,H5056NormativeEquationKernel.Eq78HeatingBoilerStandbyLoss(10,.01,7)),
+    "nonmodulating boiler retains separate operating and standby components");
 var n=2;var profile="WG_1_2";
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);var climate=climateDa.Data[0]!;

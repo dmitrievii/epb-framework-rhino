@@ -259,9 +259,8 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
   // AP candidate binary calendar for heating thermal operator; independent equipment-free building calendar used separately as auxiliary hypothesis.
   double baseHwb=ql>0 ? Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(ql,qg,qg/ql,aa).NeedKilowattHours):0;
   double activeDays=hwb>0?days:0, hours=activeDays*24, baseCalendarHours=baseHwb>0?days*24:0;
-  double limit=K.Eq6HeatingLimitTemperature(20,tau,qg,recTW,L,days);
-  double load=K.Eq5HeatingCircuitLoad(limit,outdoor,nat);
-  double mean=K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,1.3,70,20,20),K.Eq3Or4SlidingCircuitTemperature(load,1.3,55,20,20));
+  var circuit=H5056PhysicalThermalOperation.ResolveSlidingCircuit(20,tau,qg,recTW,L,days,outdoor,nat,1.3,70,55,20);
+  double mean=circuit.Mean;
   double emH=K.Eq64MonthlyHeatingEmissionLoss(emitSpecific,activeDays,24,e.NetFloorAreaSquareMetres);
   double pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(mean,20),0,0,0,0,0,0,e.HeatingBranchMetres,qro,fero);
   double distH=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,24);

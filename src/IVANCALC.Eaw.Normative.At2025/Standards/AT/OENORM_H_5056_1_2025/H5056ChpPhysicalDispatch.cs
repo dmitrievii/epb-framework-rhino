@@ -17,6 +17,53 @@ public static class H5056ChpPhysicalDispatch
         public bool StatutoryAdmission=>false;
         public double BalanceResidual=>FuelHhvKilowattHours-HeatingKilowattHours-DhwKilowattHours-RejectedHeatKilowattHours-GrossElectricityKilowattHours-ConversionAndStandbyLossKilowattHours;
     }
+    public sealed record BackupEquipment(string OwnerId,string SourceId,double ThermalRatingKw,
+        double HigherToLowerRatio,double Eta100,double Eta30,double TestStandbyFraction,
+        double AmbientCelsius,double AuxiliaryKw);
+    public sealed record PriorityMonth(int MonthNumber,double RequiredHeat,double HeatingHours,
+        Receipt Chp,double BackupHeat,double BackupGasHhv,double BackupConversionLoss,
+        double BackupRuntimeHours,double BackupAuxiliary,double UnservedHeat,double HeatBalanceResidual);
+
+    /// <summary>Heating-only CHP-first dispatch on an explicitly resolved common calendar.
+    /// Full-load equivalent dispatch, not hourly adequacy. Preserve any capacity shortfall.</summary>
+    public static PriorityMonth DispatchPriorityHeating(Equipment equipment,BackupEquipment? backup,
+        bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius)
+    {
+        ArgumentNullException.ThrowIfNull(equipment);
+        if(monthNumber is <1 or >12||new[]{q,h}.Any(v=>!double.IsFinite(v)||v<0)||!double.IsFinite(meanCircuitCelsius))
+            throw new InvalidOperationException("Physical CHP priority dispatch requires a valid month, heat and calendar.");
+        if(backup is {} declared&&(string.IsNullOrWhiteSpace(declared.OwnerId)||declared.OwnerId==equipment.GeneratorId||
+            string.IsNullOrWhiteSpace(declared.SourceId)||!double.IsFinite(declared.ThermalRatingKw)||declared.ThermalRatingKw<=0||
+            !double.IsFinite(declared.HigherToLowerRatio)||declared.HigherToLowerRatio<1||
+            !double.IsFinite(declared.Eta100)||declared.Eta100<=0||declared.Eta100>declared.HigherToLowerRatio||
+            !double.IsFinite(declared.Eta30)||declared.Eta30<=0||declared.Eta30>declared.HigherToLowerRatio||
+            !double.IsFinite(declared.AmbientCelsius)||new[]{declared.TestStandbyFraction,declared.AuxiliaryKw}.Any(v=>!double.IsFinite(v)||v<0)))
+            throw new InvalidOperationException("Physical CHP priority dispatch requires independent valid backup equipment.");
+        var capacity=new List<EawGeneratorDispatch.Capacity>{new(equipment.GeneratorId,equipment.NominalThermalKilowatts*h)};
+        if(backup is {} secondary)capacity.Add(new(secondary.OwnerId,secondary.ThermalRatingKw*h));
+        var allocation=EawGeneratorDispatch.AllocatePriority(q,capacity);
+        var chpHeat=allocation.DeliveredTo(equipment.GeneratorId);
+        var rt=chpHeat/equipment.NominalThermalKilowatts;
+        var standby=hotStandby?Math.Max(0,h-rt):0;
+        var chp=Calculate(equipment,new(h,rt,0,standby,chpHeat,0,0));
+        double backupHeat=backup is null?0:allocation.DeliveredTo(backup.OwnerId),backupLoss=0,backupRuntime=0,backupAux=0;
+        if(backup is {} b && backupHeat>0 && h>0)
+        {
+            backupRuntime=H5056NormativeEquationKernel.Eq79HeatingBoilerRuntimeHours(backupHeat,b.ThermalRatingKw);
+            EawGeneratorDispatch.RequireCalendar(h,1e-8,backupRuntime);
+            var qbb=H5056NormativeEquationKernel.Eq82Or83StandbyLossFraction(b.TestStandbyFraction,Math.Max(40,meanCircuitCelsius),b.AmbientCelsius);
+            backupLoss=H5056PhysicalThermalOperation.BoilerLoss(true,b.ThermalRatingKw,h,backupHeat/(h*b.ThermalRatingKw),
+                backupRuntime,0,b.HigherToLowerRatio,b.Eta100,b.Eta30,qbb).Total;
+            backupAux=H5056NormativeEquationKernel.Eq243HydronicHeatingPumpAuxiliary(b.AuxiliaryKw,backupRuntime);
+        }
+        var unserved=allocation.UnservedEnergy;
+        EawGeneratorDispatch.RequireBalance(q,unserved,1e-8,new[]{chp.HeatingKilowattHours,backupHeat});
+        var heatResidual=q-chp.HeatingKilowattHours-backupHeat-unserved;
+        if(new[]{q,h,backupHeat,backupLoss,backupRuntime,backupAux,unserved}.Any(x=>!double.IsFinite(x)||x<0)||
+            Math.Abs(heatResidual)>1e-8||Math.Abs(chp.BalanceResidual)>1e-8)
+            throw new InvalidOperationException("Physical CHP priority monthly balance does not close.");
+        return new(monthNumber,q,h,chp,backupHeat,backupHeat+backupLoss,backupLoss,backupRuntime,backupAux,unserved,heatResidual);
+    }
     public static Receipt Calculate(Equipment equipment,Schedule schedule)
     {
         ArgumentNullException.ThrowIfNull(equipment);ArgumentNullException.ThrowIfNull(schedule);

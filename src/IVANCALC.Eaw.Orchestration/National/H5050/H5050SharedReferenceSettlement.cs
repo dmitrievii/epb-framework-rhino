@@ -202,11 +202,12 @@ public static class H5050SharedReferenceSettlement
         var meanByZone=dz.Select(z=>{
             var pr=pre.Single(x=>x.ZoneId==z.ZoneId);var lt=transmission.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalTransmissionConductanceHeatingWattsPerKelvin;var lv=ventilation.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalConductanceHeating;
             return Enumerable.Range(0,12).Select(m=>{
-                var limit=K.Eq6HeatingLimitTemperature(room,z.TimeConstantHeatingHours[m],Math.Max(0,z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m]),pr.RecoverableDhwLossesKilowattHours[m],lt+lv[m],Days[m]);
-                var load=K.Eq5HeatingCircuitLoad(limit,weather[m],climate.NormalOutdoorTemperatureCelsius);var exponent=H5056HeatingDistributionCatalog.EmitterExponent(c.Equipment.Heating.EmitterType);
-                var flow=K.Eq3Or4SlidingCircuitTemperature(load,exponent,c.Equipment.Heating.DesignFlowTemperatureCelsius,room,room);
-                var ret=K.Eq3Or4SlidingCircuitTemperature(load,exponent,c.Equipment.Heating.DesignReturnTemperatureCelsius,room,room);
-                return (Mean:K.Eq2MeanHeatingCircuitTemperature(flow,ret),Flow:flow);
+                var circuit=H5056PhysicalThermalOperation.ResolveSlidingCircuit(room,z.TimeConstantHeatingHours[m],
+                    Math.Max(0,z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m]),pr.RecoverableDhwLossesKilowattHours[m],
+                    lt+lv[m],Days[m],weather[m],climate.NormalOutdoorTemperatureCelsius,
+                    H5056HeatingDistributionCatalog.EmitterExponent(c.Equipment.Heating.EmitterType),
+                    c.Equipment.Heating.DesignFlowTemperatureCelsius,c.Equipment.Heating.DesignReturnTemperatureCelsius,room);
+                return (Mean:circuit.Mean,Flow:circuit.Flow);
             }).ToArray();
         }).ToArray();
         var mean=meanByZone[0].Select(x=>x.Mean).ToArray();

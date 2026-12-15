@@ -1,7 +1,5 @@
-using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
-using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 
 namespace IVANCALC.Eaw.Orchestration;
 
@@ -61,30 +59,13 @@ public sealed record H5050T59ReferenceGeneration(string SourceId,string Controll
     internal static Month DispatchMonth(H5056ChpPhysicalDispatch.Equipment equipment, BackupEquipment? backup,
         bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius)
     {
-        // No output target or arbitrary backup rating: explicit CHP-first
-        // physical capacity dispatch, on the independently resolved calendar.
-        var capacity=new List<EawGeneratorDispatch.Capacity>{new(equipment.GeneratorId,equipment.NominalThermalKilowatts*h)};
-        if(backup is {} secondary)capacity.Add(new(secondary.OwnerId,secondary.ThermalRatingKw*h));
-        var allocation=EawGeneratorDispatch.AllocatePriority(q,capacity);
-        var chpHeat=allocation.DeliveredTo(equipment.GeneratorId);
-        var rt=chpHeat/equipment.NominalThermalKilowatts;
-        var standby=hotStandby?Math.Max(0,h-rt):0;
-        var chp=H5056ChpPhysicalDispatch.Calculate(equipment,new(h,rt,0,standby,chpHeat,0,0));
-        double backupHeat=backup is null?0:allocation.DeliveredTo(backup.OwnerId),backupLoss=0,backupRuntime=0,backupAux=0;
-        if(backup is {} b && backupHeat>0 && h>0)
-        {
-            backupRuntime=K.Eq79HeatingBoilerRuntimeHours(backupHeat,b.ThermalRatingKw);
-            EawGeneratorDispatch.RequireCalendar(h,1e-8,backupRuntime);
-            // Heating-only modulating boiler, enabled for the heating month with residual heat.
-            var qbb=K.Eq82Or83StandbyLossFraction(b.TestStandbyFraction,Math.Max(40,meanCircuitCelsius),b.AmbientCelsius);
-            backupLoss=K.Eq87Or88ModulatingBoilerLoss(b.ThermalRatingKw,h,backupHeat/(h*b.ThermalRatingKw),b.HigherToLowerRatio,b.Eta100,b.Eta30,qbb);
-            backupAux=K.Eq243HydronicHeatingPumpAuxiliary(b.AuxiliaryKw,backupRuntime);
-        }
-        var unserved=allocation.UnservedEnergy;
-        EawGeneratorDispatch.RequireBalance(q,unserved,1e-8,new[]{chp.HeatingKilowattHours,backupHeat});
-        var heatResidual=q-chp.HeatingKilowattHours-backupHeat-unserved;
-        if(new[]{q,h,backupHeat,backupLoss,backupRuntime,backupAux,unserved}.Any(x=>!Nonnegative(x))||Math.Abs(heatResidual)>1e-8||Math.Abs(chp.BalanceResidual)>1e-8)
-            throw new InvalidOperationException("REF12H6: physical reference monthly balance does not close.");
-        return new(monthNumber,q,h,chp,backupHeat,backupHeat+backupLoss,backupLoss,backupRuntime,backupAux,unserved,heatResidual);
+        // Keep the historical serialized declaration/receipt. Numerical dispatch belongs to H5056.
+        var physical=H5056ChpPhysicalDispatch.DispatchPriorityHeating(equipment,
+            backup is null?null:new H5056ChpPhysicalDispatch.BackupEquipment(backup.OwnerId,backup.SourceId,backup.ThermalRatingKw,
+                backup.HigherToLowerRatio,backup.Eta100,backup.Eta30,backup.TestStandbyFraction,backup.AmbientCelsius,backup.AuxiliaryKw),
+            hotStandby,monthNumber,q,h,meanCircuitCelsius);
+        return new(physical.MonthNumber,physical.RequiredHeat,physical.HeatingHours,physical.Chp,physical.BackupHeat,
+            physical.BackupGasHhv,physical.BackupConversionLoss,physical.BackupRuntimeHours,physical.BackupAuxiliary,
+            physical.UnservedHeat,physical.HeatBalanceResidual);
     }
 }

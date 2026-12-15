@@ -52,9 +52,9 @@ public static class H5050T59ReferenceHeating
             var hw=H5050EquationKernel.AllowableMonthlyUsefulHeating(ql,qg+w.Recoverable,a);
             // AP binary calendar convention from REF12C/T59; no fractional/source-closure claim.
             var days=hw>0?(double)p.CalendarDays:0;
-            var limit=K.Eq6HeatingLimitTemperature(20,tau,qg,w.Recoverable,lt+ventilation.TotalConductanceHeating[i],p.CalendarDays);
-            var load=K.Eq5HeatingCircuitLoad(limit,p.MonthlyMeanOutdoorTemperatureCelsius,design);
-            var mean=K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,1.3,plant.HeatingFlowCelsius,20,20),K.Eq3Or4SlidingCircuitTemperature(load,1.3,plant.HeatingReturnCelsius,20,20));
+            var mean=H5056PhysicalThermalOperation.ResolveSlidingCircuit(20,tau,qg,w.Recoverable,
+                lt+ventilation.TotalConductanceHeating[i],p.CalendarDays,p.MonthlyMeanOutdoorTemperatureCelsius,
+                design,1.3,plant.HeatingFlowCelsius,plant.HeatingReturnCelsius,20).Mean;
             var emission=K.Eq64MonthlyHeatingEmissionLoss(specific,days,24,net);
             var pipe=H5056SharedReferenceEquipment.HeatingLoss(rows,gross,mean,p.MonthlyMeanOutdoorTemperatureCelsius,20,days,24);
             var recovered=K.Eq20RecoverableHeatingLosses(emission,pipe.Conditioned,0);
