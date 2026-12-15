@@ -122,16 +122,16 @@ public static class PhysicalGraphExecution
             }
             foreach(var pair in (independent.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>()).Select((group,index)=>(group,index)))
             {
-                var h=pair.group;var owner=H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(h);
+                var heatPumpGroup=pair.group;var owner=H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(heatPumpGroup);
                 var prefix=$"/heatPumps/{pair.index}";
                 foreach(var asset in owner.BuildingEquipment)
                 {
                     var path=asset.Kind switch{
-                        "Generator"=>asset.Id==h.GeneratorId?prefix+"/classification":prefix+"/services",
+                        "Generator"=>asset.Id==heatPumpGroup.GeneratorId?prefix+"/classification":prefix+"/services",
                         "DistributionCircuit"=>prefix+"/physical",
-                        "Storage"=>asset.Id==h.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork",
+                        "Storage"=>asset.Id==heatPumpGroup.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork",
                         _=>prefix+"/graph"};
-                    var technology=asset.Kind=="Generator"?h.Graph.GeneratorUnits.Single(x=>x.Id==asset.Id).TechnologyId:asset.Kind;
+                    var technology=asset.Kind=="Generator"?heatPumpGroup.Graph.GeneratorUnits.Single(x=>x.Id==asset.Id).TechnologyId:asset.Kind;
                     nodes.Add(new(asset.Id,asset.Kind,technology,path,"Declared canonical graph ID"));
                 }
                 foreach(var p in owner.ZoneEmitters)
