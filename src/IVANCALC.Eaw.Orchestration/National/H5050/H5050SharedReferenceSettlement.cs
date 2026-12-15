@@ -339,7 +339,7 @@ public static class H5050SharedReferenceSettlement
             "reference HP cannot receive a positive heating inlet without a heating calendar");
         var energy=E.SettleReferenceHeatPump(project,run.Climate!,rows.Heating,loss,bf,rating,gas.DhwPowerKilowatts,
             p.HeatingSetpointCelsius,p.DailyHeatingHours,p.MonthlyUsageDays.ToArray(),upstream.Period.Zones[0].MonthlyHeatingDays!.ToArray(),
-            upstream.Flow,required,useful);
+            upstream.Flow,required,useful,hpDhw,p.DailyDhwHeatDemandWhPerSquareMetre);
         var expenditure=H5050ReferenceElectricityExpenditure.Calculate(H5050ReferenceElectricService.DomesticHotWater,
             useful.AnnualSum,energy.DhwDrive.AnnualSum,energy.DhwAuxiliary.AnnualSum);
         return new HeatPumpBenchmark(rows.Heating,loss,allocation,upstream.Period,Array.AsReadOnly(upstream.Balances),energy,expenditure)

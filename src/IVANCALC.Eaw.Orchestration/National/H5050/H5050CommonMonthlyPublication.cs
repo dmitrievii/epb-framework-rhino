@@ -214,7 +214,7 @@ internal static class H5050CommonMonthlyPublication
                     if(!Close(hp.Energy.ExecutedRatingKw,hp.Energy.DesignRatingKw))
                         Add(kind,"HP_RATING_AUTHORITY","H5056 Eq103 and joint intervals",
                             FormattableString.Invariant($"Eq103 {hp.Energy.DesignRatingKw:R} kW; minimum {hp.Energy.MinimumJointRatingKw:R} kW; executed {hp.Energy.ExecutedRatingKw:R} kW. Capacity extension is engineering evidence, not normative rating authority."));
-                    Add(kind,"HP_AUXILIARY_AND_STORAGE","H5056/OIB §8.3",hp.Energy.Source);
+                    Add(kind,"HP_AUXILIARY_AND_STORAGE","H5056/OIB §8.3",hp.Energy.Source,!hp.Energy.StorageAndAuxiliaryVerified);
                     var residual=hp.Zones.SelectMany(z=>z.HeatingBalance??Array.Empty<H5050SharedReferenceSettlement.ReferenceHeatingMonth>()).Sum(m=>m.HeatingCalendarExcludedHeat);
                     if(residual>1e-8)Add(kind,"HEATING_CALENDAR_RESIDUAL","H5056 Eq59–63 and Eq74",
                         FormattableString.Invariant($"Unrestricted Eq74 heat outside the generator heating calendar: {residual:R} kWh/a. Kept separately, not silently dispatched."));

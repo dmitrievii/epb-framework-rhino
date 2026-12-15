@@ -286,6 +286,11 @@ public static class MasterM01Acceptance
                 Need(hp.Zones.Count==4&&hp.Energy.Intervals.Count>0&&hp.DhwExpenditure.UsefulDemandKwh>0&&
                     hp.DhwExpenditure.ReferenceFinalEnergyKwh>0&&hp.DhwExpenditure.ReferenceAuxiliaryKwh>0,
                     "independent reference HP four-zone upstream, interval conversion and DHW expenditure");
+                Need(hp.Energy.StorageAndAuxiliaryVerified&&
+                    Near(hp.Dhw.StorageVolumePerSystemLitres,Math.Max(250,2.5*hp.Dhw.TotalReferenceFloorAreaSquareMetres))&&
+                    Near(hp.Dhw.StorageDailyStandbyLossPerSystemKilowattHours,0.4+0.2*Math.Pow(hp.Dhw.StorageVolumePerSystemLitres,0.4))&&
+                    Near(hp.Dhw.StorageMeanTemperatureCelsius,60)&&Near(hp.Dhw.StorageConnectionLossPerSystemWattsPerKelvin,0.66),
+                    "HP reference indirect storage and applicable auxiliary source quantities independently verified");
                 Need(Near(hp.Energy.DesignRatingKw,mixedBenchmark.HeatPumpCombinedRatingKw)&&
                     hp.Energy.ExecutedRatingKw>=hp.Energy.DesignRatingKw&&hp.Energy.ExecutedRatingKw>hp.Energy.MinimumJointRatingKw&&
                     hp.Energy.Intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8),
@@ -405,7 +410,7 @@ public static class MasterM01Acceptance
             foreach(var pair in new[]{(Air:independent.Reference,Hp:independent.ReferenceHp),(Air:independent.Site,Hp:independent.SiteHp)})
             {
                 var e=pair.Air.Energy;
-                Need(!e.IsComplete&&pair.Hp.Zones.Count==4&&pair.Hp.Energy.Intervals.Count>0&&
+                Need(!e.IsComplete&&pair.Hp.Energy.StorageAndAuxiliaryVerified&&pair.Hp.Zones.Count==4&&pair.Hp.Energy.Intervals.Count>0&&
                     e.Ledger.Flows.Any(f=>f.Use==H5050EnergyUse.DomesticHotWater&&f.Carrier==H5050EnergyCarrier.Electricity&&f.EnergyKilowattHours.AnnualSum>0)&&
                     e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.DomesticHotWater).All(f=>f.Carrier==H5050EnergyCarrier.Electricity),
                     "independent Ref mixed equipment settlement, not installed DHW");
