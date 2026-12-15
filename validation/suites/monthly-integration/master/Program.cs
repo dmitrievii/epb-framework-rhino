@@ -507,6 +507,49 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
             62+water.DistributionLosses[m]+water.StorageLosses[m])),
         "coupled generation balances heating and posts the shared water network once");
     Hold(()=>Couple(physicalNetwork with{DhwStorage=Element("OTHER",0)}),"unconnected storage rejected");
+
+    // Add one physical heating buffer upstream of the common circuit. Reuse
+    // the same compressor, zone loads, tank and source drive.
+    const string bufferId="HP-BUFFER";
+    const EawTechnicalService h=EawTechnicalService.SpaceHeating;
+    var bufferNode=new EawStorageUnit(bufferId,"HEATING_BUFFER",h,new[]{
+        new EawEnergyPort(bufferId+":in",bufferId,EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,EawEnergyPortRole.StorageCharge,h,EawTransferMedium.Water,SourceId:hpControlSource),
+        new EawEnergyPort(bufferId+":out",bufferId,EawEnergyPortDirection.Output,EawEnergyDomain.Thermal,EawEnergyPortRole.StorageDischarge,h,EawTransferMedium.Water,SourceId:hpControlSource)},200,hpControlSource);
+    var bufferGraph=hpGraphTwo with{
+        StorageUnits=hpGraphTwo.StorageUnits.Append(bufferNode).ToArray(),
+        Plants=hpGraphTwo.Plants.Select(p=>p with{StorageUnitIds=p.StorageUnitIds.Append(bufferId).ToArray()}).ToArray(),
+        Connections=hpGraphTwo.Connections.Where(c=>c.Id!="HP-L1").Concat(new[]{
+            new EawSystemConnection("HP-B1","HP:H",bufferId+":in",h,hpControlSource),
+            new EawSystemConnection("HP-B2",bufferId+":out","HP-RH:in",h,hpControlSource)}).ToArray()};
+    var bufferInput=new H5056HeatingStorageInput(H5056HeatingStorageAgeClass.From1994,
+        H5056HeatingStorageSizingRoute.ExplicitVolume,H5056HeatingStorageTemperatureRoute.Explicit,
+        H5056PipeLocation.Conditioned,true,false,true,false,true,200,40,false,hpControlSource);
+    var bufferNetwork=physicalNetwork with{Buffer=new HpNetwork.HeatingBuffer(Element(bufferId,0),bufferInput,12)};
+    H5056PhysicalHeatPumpPlant.CoupledPlant WithBuffer(HpNetwork.PhysicalInput network,EawTechnicalSystemModel graph)=>
+        H5056PhysicalHeatPumpPlant.BindCoupled(graph,"HP",ClimateBasis.Site,clock,
+            pumps with{HasHeatingStorageChargingPump=true},network,thermal,
+            hpServices with{SourceAuxiliary=new H5056PhysicalSourceAuxiliary(hpControlSource,3,true,1)});
+    var buffered=WithBuffer(bufferNetwork,bufferGraph);
+    var bufferMoved=WithBuffer(bufferNetwork with{Buffer=bufferNetwork.Buffer! with{Boundary=Element(bufferId,1)}},bufferGraph);
+    var expectedBuffer=H5056HeatingStorageCalculator.Calculate(bufferInput,12,clock.CircuitMeanCelsius,clock.HeatingDays,clock.OutdoorCelsius,clock.ConditionedTemperatureCelsius);
+    var posting=buffered.Services.Components.Single(c=>c.EquipmentId==bufferId);
+    Check(buffered.Plant.BufferLitres==200&&buffered.Services.Components.Count==4&&
+        posting.NetThermalLoss.ToArray().SequenceEqual(expectedBuffer.TotalMonthlyLosses.ToArray())&&posting.AuxiliaryElectricity.AnnualSum>0,
+        "shared buffer reuses local Eq71/72 and posts one charging pump");
+    Check(buffered.Services.Zones[0].RecoverableHeating.AnnualSum>bufferMoved.Services.Zones[0].RecoverableHeating.AnnualSum&&
+        buffered.Services.Zones[1].RecoverableHeating.AnnualSum<bufferMoved.Services.Zones[1].RecoverableHeating.AnnualSum&&
+        buffered.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray().SequenceEqual(coupled.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray()),
+        "buffer heat recovery follows physical host and leaves DHW unchanged");
+    var bufferEnergy=H5056PhysicalHeatPumpPlant.CalculateCoupled(buffered,hpClassification,hpDefaults,hpClimate,hpClimate,hpDistribution);
+    Check(Enumerable.Range(0,12).All(m=>Near(bufferEnergy.CompressorHeating[m]+bufferEnergy.EnvironmentHeating[m],
+        buffered.Services.Zones.Sum(z=>z.HeatingInlet[m]))&&Near(bufferEnergy.NetworkElectricity[m],
+        buffered.Services.Components.Sum(c=>c.AuxiliaryElectricity[m]))),
+        "one compressor and once-only buffer auxiliary close monthly heating balance");
+    Hold(()=>WithBuffer(bufferNetwork,hpGraphTwo),"unconnected heating buffer rejected");
+    Hold(()=>WithBuffer(bufferNetwork with{Buffer=bufferNetwork.Buffer! with{Storage=bufferInput with{ExplicitVolumeLitres=100}}},bufferGraph),
+        "buffer graph nameplate volume must match thermal storage");
+    Hold(()=>WithBuffer(bufferNetwork with{Buffer=bufferNetwork.Buffer! with{ChargingRatingKw=.001}},bufferGraph),
+        "buffer charging capacity cannot exceed available heating calendar");
 }
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);

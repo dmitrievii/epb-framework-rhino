@@ -185,8 +185,9 @@ public static class H5056PhysicalHeatPumpPlant
             auxiliary,drive,Vector(m=>source[m].Heating),Vector(m=>source[m].Water),power,generation.Source);
     }
 
-    /// <summary>One common hydronic circuit and indirect DHW store. All losses
-    /// enter the coupled inlet once. Pump electricity remains a plant posting.</summary>
+    /// <summary>One common hydronic circuit, indirect DHW store and optional
+    /// dedicated heating buffer. All losses enter the coupled inlet once.
+    /// Pump electricity remains a physical component posting.</summary>
     public static CoupledPlant BindCoupled(EawTechnicalSystemModel graph,string generatorId,
         ClimateBasis climate,H5056SharedMonthlyBoiler.Timebase time,H5056AuxiliaryEnergyInput auxiliary,
         Network.PhysicalInput input,IReadOnlyList<ThermalZone> zones,H5056PhysicalHeatPumpServices services)
@@ -206,8 +207,14 @@ public static class H5056PhysicalHeatPumpPlant
         }).ToArray();
         var prepared=BindGraph(graph,generatorId,rows,services);
         var plant=graph.Plants.Single(p=>p.Id==prepared.PlantId);
-        Need(plant.StorageUnitIds.Count==1&&plant.StorageUnitIds.Single()==input.DhwStorage.Id&&
-            Near(prepared.CylinderLitres,time.DhwStorageLitres),"coupled network requires one matching DHW store and no buffer");
+        var expectedStorage=input.Buffer is null?new[]{input.DhwStorage.Id}:new[]{input.DhwStorage.Id,input.Buffer.Boundary.Id};
+        Need(plant.StorageUnitIds.Count==expectedStorage.Length&&plant.StorageUnitIds.ToHashSet(StringComparer.Ordinal).SetEquals(expectedStorage)&&
+            Near(prepared.CylinderLitres,time.DhwStorageLitres)&&
+            Near(prepared.BufferLitres,network.HeatingBufferDiagnostics?.VolumeLitres??0),
+            "coupled network storage identity or volume differs from physical graph");
+        if(services.EffectiveBackup?.SharedBufferChargingKw is double secondaryCharging)
+            Need(input.Buffer?.ChargingRatingKw is double charging&&Near(charging,secondaryCharging),
+                "secondary shared buffer charging rating differs from network");
         var paths=EawTechnicalSystemTopologyResolver.Resolve(graph).Paths.Where(p=>p.GeneratorUnitIds.Contains(generatorId));
         Need(paths.All(p=>p.CircuitIds.Count==1&&p.CircuitIds.Single()==(p.Service==H?input.HeatingCircuit.Id:input.DhwCircuit.Id)),
             "physical distribution and thermal network identities differ");

@@ -170,14 +170,29 @@ internal static class H5056AuxiliaryEnergyCalculator
             d with {Source=d.Source+"; REF7O explicitly declared backup drive; no DHW allocation",SourceClosed=false,HeatingGenerationAuxiliary=Values(m=>m.HeatingBoilerAuxiliaryKilowattHours),HeatingTotalAuxiliary=Values(m=>m.HeatingTotalAuxiliaryKilowattHours),TotalSection13Auxiliary=Values(m=>m.TotalSection13AuxiliaryKilowattHours),Months=months});
     }
 
+    // The local bivalent and graph-network operators use the same Eq245/246
+    // charging pump. The declared thermal rating is not compressor nameplate.
+    internal static MonthlyValues<EnergyKWh> SharedBufferDrive(IReadOnlyList<MonthlyValues<EnergyKWh>> heatingInlets,
+        double rating,double area,IReadOnlyList<double> heatingDays)
+    {
+        if(heatingInlets.Count==0||!double.IsFinite(rating)||rating<=0||
+            !double.IsFinite(area)||area<=0||heatingDays.Count!=12||
+            heatingDays.Any(d=>!double.IsFinite(d)||d<0)||heatingInlets.Any(v=>v.ToArray().Any(q=>!double.IsFinite(q)||q<0)))
+            throw new InvalidOperationException("Invalid shared buffer charging boundary.");
+        return new(Enumerable.Range(0,12).Select(i=>{
+            var runtime=H5056NormativeEquationKernel.Eq246HeatingStorageRuntime(heatingInlets.Sum(v=>v[i]),rating);
+            if(runtime>heatingDays[i]*24+1e-8)throw new InvalidOperationException("REF7P shared buffer charging capacity insufficient.");
+            return H5056NormativeEquationKernel.Eq245HeatingStoragePumpAuxiliary(area,runtime);
+        }));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplySharedPhysicalBuffer(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalSecondaryBoiler secondary,IReadOnlyList<double> requiredH,double area,IReadOnlyList<double> heatingDays)
     {
         if(secondary.SharedBufferChargingKw is not double rating || requiredH.Count!=12 || heatingDays.Count!=12) throw new InvalidOperationException("REF7P missing shared buffer rating/calendar.");
         var d=prior.Diagnostics;
+        var charging=SharedBufferDrive(new[]{new MonthlyValues<EnergyKWh>(requiredH)},rating,area,heatingDays);
         var months=d.Months.Select((m,i)=>{
-            var runtime=H5056NormativeEquationKernel.Eq246HeatingStorageRuntime(requiredH[i],rating);
-            if(runtime>heatingDays[i]*24+1e-8) throw new InvalidOperationException("REF7P shared buffer charging capacity insufficient.");
-            var e=H5056NormativeEquationKernel.Eq245HeatingStoragePumpAuxiliary(area,runtime);
+            var e=charging[i];
             var delta=e-m.HeatingStorageAuxiliaryKilowattHours;
             return m with {HeatingStorageAuxiliaryKilowattHours=e,HeatingTotalAuxiliaryKilowattHours=m.HeatingTotalAuxiliaryKilowattHours+delta,TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours+delta};
         }).ToArray();
