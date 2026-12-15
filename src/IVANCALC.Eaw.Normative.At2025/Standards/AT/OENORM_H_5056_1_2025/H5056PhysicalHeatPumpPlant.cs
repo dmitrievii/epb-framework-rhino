@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Core.Model;
+using Network = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyMaterialization;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 
@@ -34,6 +35,14 @@ public static class H5056PhysicalHeatPumpPlant
             HeatingDays=days;DailyHeatingHours=dailyHours;IndoorCelsius=indoor;Emitter=emitter;
             ReferenceArea=area;NominalKw=nominal;BufferLitres=buffer;CylinderLitres=cylinder;
             Services=services;GraphBound=graphBound;}
+        internal IReadOnlyList<double>? NetworkOutdoor {get;private set;}
+        internal IReadOnlyList<double>? NetworkMean {get;private set;}
+        internal void BindNetworkCalendar(H5056SharedMonthlyBoiler.Timebase time)
+        {
+            Need(NetworkMean is null,"network already bound");
+            NetworkOutdoor=Array.AsReadOnly(time.OutdoorCelsius.ToArray());
+            NetworkMean=Array.AsReadOnly(time.CircuitMeanCelsius.ToArray());
+        }
         public string PlantId {get;}
         public string GeneratorId {get;}
         public IReadOnlyList<ZoneId> Zones {get;}
@@ -69,7 +78,7 @@ public static class H5056PhysicalHeatPumpPlant
                 double.IsFinite(r.IndoorCelsius)&&r.HeatingDays.Count==12),
             "exact nonempty zone, service, source and operating calendar roster required");
         var first=inlets[0];
-        Need(inlets.All(r=>r.Climate==first.Climate&&r.Emitter==first.Emitter&&r.IndoorCelsius==first.IndoorCelsius&&
+        Need(inlets.All(r=>r.DailyHeatingHours==first.DailyHeatingHours&&r.Climate==first.Climate&&r.Emitter==first.Emitter&&r.IndoorCelsius==first.IndoorCelsius&&
             r.HeatingDays.SequenceEqual(first.HeatingDays)),
             "different calendars, emitters or sink operating conditions need independently resolved thermal allocation");
         var monthDays=new[]{31,28,31,30,31,30,31,31,30,31,30,31};
@@ -102,6 +111,43 @@ public static class H5056PhysicalHeatPumpPlant
             "numeric ratings or storage volumes differ from authored physical equipment");
         return Prepare(owner.SystemId,owner.GeneratorId,new[]{definition.ZoneId},new[]{inlet},
             nominal,buffer,cylinder,definition.PhysicalHeatPumpServices!,false);
+    }
+
+    public sealed record ThermalZone(Network.ZoneThermal Thermal,double ReferenceArea,string SourceId);
+    public sealed record CoupledPlant(Prepared Plant,Network.ServiceNetwork Services);
+
+    /// <summary>One common hydronic circuit and indirect DHW store. All losses
+    /// enter the coupled inlet once. Pump electricity remains a plant posting.</summary>
+    public static CoupledPlant BindCoupled(EawTechnicalSystemModel graph,string generatorId,
+        ClimateBasis climate,H5056SharedMonthlyBoiler.Timebase time,H5056AuxiliaryEnergyInput auxiliary,
+        Network.PhysicalInput input,IReadOnlyList<ThermalZone> zones,H5056PhysicalHeatPumpServices services)
+    {
+        Need(auxiliary.SystemUnitCount==1&&!auxiliary.HasOilPump&&auxiliary.BurnerFanType==H5056AuxiliaryBurnerFanType.None&&
+            auxiliary.BiomassFeedType==H5056AuxiliaryBiomassFeedType.None,"unexpected combustion auxiliaries or unit count");
+        Need(input.HeatingPumpRating is null&&input.HeatingPumpHours.Count==12,
+            "explicit pump hours required for shared heat pump");
+        Need(Near(zones.Sum(z=>z.ReferenceArea),time.ReferenceAreaSquareMetres)&&
+            !string.IsNullOrWhiteSpace(time.SourceId),"inconsistent area or missing calendar source");
+        var network=Network.ResolveNetwork(auxiliary,time,input,zones.Select(z=>z.Thermal).ToArray(),
+            null,H5056DhwStorageType.IndirectHeatPumpPost1994);
+        var rows=network.Zones.Select(z=>{
+            var owner=zones.Single(o=>o.Thermal.ZoneId==z.ZoneId);
+            return new ZoneInlet(z.ZoneId,climate,z.HeatingInlet,z.DhwInlet,time.HeatingDays,time.DailyHeatingHours,
+                time.ConditionedTemperatureCelsius,input.HeatingNetwork.EmitterType,owner.ReferenceArea,owner.SourceId);
+        }).ToArray();
+        var prepared=BindGraph(graph,generatorId,rows,services);
+        var plant=graph.Plants.Single(p=>p.Id==prepared.PlantId);
+        Need(plant.StorageUnitIds.Count==1&&plant.StorageUnitIds.Single()==input.DhwStorage.Id&&
+            Near(prepared.CylinderLitres,time.DhwStorageLitres),"coupled network requires one matching DHW store and no buffer");
+        var paths=EawTechnicalSystemTopologyResolver.Resolve(graph).Paths.Where(p=>p.GeneratorUnitIds.Contains(generatorId));
+        Need(paths.All(p=>p.CircuitIds.Count==1&&p.CircuitIds.Single()==(p.Service==H?input.HeatingCircuit.Id:input.DhwCircuit.Id)),
+            "physical distribution and thermal network identities differ");
+        var circuit=graph.Circuits.Single(c=>c.Id==input.HeatingCircuit.Id);
+        Need(circuit.DesignSupplyTemperatureCelsius is double supply&&Near(supply,input.HeatingNetwork.DesignFlowTemperatureCelsius)&&
+            circuit.DesignReturnTemperatureCelsius is double ret&&Near(ret,input.HeatingNetwork.DesignReturnTemperatureCelsius),
+            "thermal network design temperatures differ from graph");
+        prepared.BindNetworkCalendar(time);
+        return new(prepared,network);
     }
 
     /// <summary>Bind the complete graph-defined RH and TW service roster of a

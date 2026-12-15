@@ -154,6 +154,11 @@ internal static class H5056HeatPumpGenerationCalculator
             throw new InvalidOperationException("Physical monthly HP: climate, classification or nameplate differs from prepared plant.");
         if(distribution.Months.Count!=12||distribution.Months.Select((m,i)=>m.MonthNumber==i+1 && double.IsFinite(m.HeatingDays) && Math.Abs(m.HeatingDays-plant.HeatingDays[i])<=1e-8).Any(ok=>!ok))
             throw new InvalidOperationException("Physical monthly HP: complete common circuit receipt required.");
+        if(plant.NetworkMean is {} mean&&plant.NetworkOutdoor is {} outdoor&&
+            !distribution.Months.Select((m,i)=>Math.Abs(mean[i]-m.MeanHeatingCircuitTemperatureCelsius)<=1e-8&&
+                Math.Abs(outdoor[i]-climate.MonthlyOutdoorTemperatureCelsius[i])<=1e-8&&
+                Math.Abs(outdoor[i]-m.MonthlyOutdoorTemperatureCelsius)<=1e-8).All(x=>x))
+            throw new InvalidOperationException("Physical monthly HP: generation and network temperatures disagree.");
         return TryCalculateGeneric(classification,defaults,climate,
             plant.Loads.For(EawTechnicalService.SpaceHeating).ToArray(),
             plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray(),

@@ -411,7 +411,7 @@ public sealed class EawCalculateCompleteComponent : EawTaskContractComponent<Ene
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,
                 "Common native MONTHLY source cannot be replaced by an explicit comparison calculation."));return;
         }
-        if((model.InstalledCatalogInputs is not null || model.SharedMonthlyPlan is not null || model.IndependentMonthlyPlantGroups is not null || model.InstalledT59ApSelection is not null) && (legacyComparison || model.HebStudy is not null))
+        if((model.MonthlyAssessment is not null || model.SharedMonthlyPlan is not null || model.IndependentMonthlyPlantGroups is not null || model.InstalledT59ApSelection is not null) && (legacyComparison || model.HebStudy is not null))
         {
             AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF9C: competing installed catalog inputs and HEB Study/Settings."));return;
         }

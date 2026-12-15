@@ -123,7 +123,9 @@ public static class CanonicalH505xCalculateRuntime
                 && zones is {Count:1} && zones[0].Id == frozen.ZoneId
                 && zones[0].UsageProfileId.Value == frozen.Equipment.UsageProfileId
                 && Equivalent(model.HeatingDhwDefinitions, new[]{frozen.Materialize()})
-                && EawFingerprint.Of(model.InstalledCatalogInputs) == EawFingerprint.Of(frozen.ClimateAndAssessment);
+                && EawFingerprint.Of(source.ClimateAndAssessment) == EawFingerprint.Of(frozen.ClimateAndAssessment)
+                && (model.InstalledCatalogInputs is null ||
+                    EawFingerprint.Of(model.InstalledCatalogInputs) == EawFingerprint.Of(frozen.ClimateAndAssessment));
             PhysicalAuthoringRuntime.RequirePartitionParity(model);
         }
         if(model.InstalledT59ApSelection is {} t59)

@@ -1,3 +1,4 @@
+using HpNetwork = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedMonthlyMaterialization;
 using Grasshopper.Kernel;
 using IVANCALC.Analysis.Contracts;
 using IVANCALC.BuildingCreator.Core;
@@ -417,12 +418,56 @@ object SolveWithCalendar(int zones,double fraction,double hours)
         HeatingDays=days[i],HeatingPeriodFraction=fraction}).ToArray()};
     return InvokeInternal(hpSolve,null,plant,hpClassification,hpDefaults,hpClimate,circuit,hpFrequency,H5056GeneratorSinkPolicy.LegacyMonthlyCircuit)!;
 }
+Hold(()=>H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",
+    HpLoads(2).Select((r,i)=>i==0?r:r with{DailyHeatingHours=12}).ToArray(),hpServices),
+    "different daily heating durations cannot use the first zone calendar");
 var hpResultOne=SolveHp(hpOne);var hpResultTwo=SolveHp(hpTwo);
 MonthlyValues<EnergyKWh> HpVector(object result,string name)=>(MonthlyValues<EnergyKWh>)result.GetType().GetProperty(name)!.GetValue(result)!;
 foreach(var name in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw","HeatPumpDeliveredHeating"})
     Check(HpVector(hpResultOne,name).ToArray().SequenceEqual(HpVector(hpResultTwo,name).ToArray()),"single compressor exact zone partition parity "+name);
 Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectricityHeating")[m]+HpVector(hpResultTwo,"EnvironmentalYieldHeating")[m],120)&&
     Near(HpVector(hpResultTwo,"FinalEnergyElectricityDhw")[m]+HpVector(hpResultTwo,"EnvironmentalYieldDhw")[m],60)),"shared HP first-law closure for both services");
+{
+    const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+    var heatingNetwork=H5056HeatingDistributionCatalog.Resolve(template) with{
+        DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
+        CircuitControlMode=H5056HeatingCircuitControlMode.Constant,Source=hpControlSource};
+    var waterNetwork=H5056DhwLossCatalog.Resolve(template) with{
+        StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,StorageHasElectricImmersionHeater=false,
+        StorageVolumeLitres=200,GrossFloorAreaPerSystemSquareMetres=null,BranchLengthMetres=0,
+        DistributionLengthMetres=3,RiserLengthMetres=2,CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,
+        Source=hpControlSource};
+    var pumps=H5056AuxiliaryEnergyCatalog.Resolve(template) with{Source=hpControlSource};
+    var outdoors=hpClimate.MonthlyOutdoorTemperatureCelsius.ToArray();
+    var water=H5056DhwLossCalculator.Calculate(template,waterNetwork,120,100,hpCalendar,24,outdoors,20);
+    var clock=new H5056SharedMonthlyBoiler.Timebase(hpCalendar,hpCalendar,24,Enumerable.Repeat(32.5,12).ToArray(),
+        outdoors,water.MeanPipeTemperatureCelsius.ToArray(),100,20,20,water.StorageMeanTemperatureCelsius,200,1,hpControlSource);
+    MonthlyValues<EnergyKWh> Flat(double value)=>new(Enumerable.Repeat(value,12));
+    var owners=HpLoads(2);
+    var thermal=owners.Select((r,i)=>new H5056PhysicalHeatPumpPlant.ThermalZone(
+        new HpNetwork.ZoneThermal(r.ZoneId,Flat(150),Flat(10),Enumerable.Repeat(2d,12).ToArray(),
+            Flat(0),Flat(0),Flat(0),Flat(i==0?15:45),Flat(1),Flat(0),Flat(0)),50,r.SourceId)).ToArray();
+    HpNetwork.Component Element(string id,int recipient)=>new(id,new[]{
+        new HpNetwork.Share(owners[0].ZoneId,.25),new HpNetwork.Share(owners[1].ZoneId,.75)},owners[recipient].ZoneId,hpControlSource);
+    var physicalNetwork=new HpNetwork.PhysicalInput(heatingNetwork,4,2,waterNetwork,120,24,Enumerable.Repeat(25d,12).ToArray(),
+        Element("HP-RH",0),Element("HP-TW",1),Element("HP-TANK",0)){LocalDhwOutlets=true};
+    H5056PhysicalHeatPumpPlant.CoupledPlant Couple(HpNetwork.PhysicalInput network)=>
+        H5056PhysicalHeatPumpPlant.BindCoupled(hpGraphTwo,"HP",ClimateBasis.Site,clock,pumps,network,thermal,hpServices);
+    var coupled=Couple(physicalNetwork);
+    var shifted=Couple(physicalNetwork with{DhwStorage=Element("HP-TANK",1)});
+    var generated=SolveHp(coupled.Plant);
+    Check(coupled.Services.Zones[0].HeatingInlet.AnnualSum<shifted.Services.Zones[0].HeatingInlet.AnnualSum&&
+        coupled.Services.Zones[1].HeatingInlet.AnnualSum>shifted.Services.Zones[1].HeatingInlet.AnnualSum&&
+        coupled.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray().SequenceEqual(shifted.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray()),
+        "moving tank recovery changes only the host heat balance, preserving DHW");
+    Check(Enumerable.Range(0,12).All(m=>
+        Near(HpVector(generated,"FinalEnergyElectricityHeating")[m]+HpVector(generated,"EnvironmentalYieldHeating")[m],
+            coupled.Services.Zones.Sum(z=>z.HeatingInlet[m]))&&
+        Near(HpVector(generated,"FinalEnergyElectricityDhw")[m]+HpVector(generated,"EnvironmentalYieldDhw")[m],
+            62+water.DistributionLosses[m]+water.StorageLosses[m])),
+        "coupled generation balances heating and posts the shared water network once");
+    Hold(()=>Couple(physicalNetwork with{DhwStorage=Element("OTHER",0)}),"unconnected storage rejected");
+}
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);
 foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})

@@ -41,13 +41,6 @@ public static class H5056SharedMonthlyMaterialization
     public static Result Calculate(EawBuildingOwnershipView ownership,string buildingId,string plantId,string generatorId,
         ClimateBasis climate,H5056HeatingGenerationInput generator,H5056AuxiliaryEnergyInput aux,B.Timebase t,PhysicalInput input,IReadOnlyList<ZoneThermal> zones)
     {
-        var h=input.HeatingNetwork;var d=input.DhwNetwork;
-        Require(h.SystemUnitCount==1&&!h.SharedTwoPipeDistribution&&(h.EmitterType is H5056EmitterType.RadiatorOrIndividualHeater or H5056EmitterType.SurfaceHeating)&&Location(h.DistributionLocation)&&Location(h.RiserLocation)&&N(input.MainLengthMetres)&&N(input.RiserLengthMetres)&&Text(h.Source),"single separate hydronic network only");
-        Require(d.SystemUnitCount==1&&d.LocalStorageUnitCount is null&&d.GrossFloorAreaPerSystemSquareMetres is null&&d.StorageType==H5056DhwStorageType.IndirectPost1994&&!d.StorageHasElectricImmersionHeater&&!d.StorageHasSolarRegister&&d.DistributionAndRiserApplicable&&Location(d.DistributionLocation)&&Location(d.RiserLocation)&&Location(d.StorageLocation)&&d.BranchLengthMetres==0&&d.StorageVolumeLitres is double litres&&P(litres)&&Near(litres,t.DhwStorageLitres)&&Text(d.Source),"single explicit indirect storage; local branches excluded");
-        Require(new[]{d.DistributionLengthMetres,d.RiserLengthMetres,d.CirculationDistributionLengthMetres,d.CirculationRiserLengthMetres}.All(x=>x.HasValue&&N(x.Value)),"explicit common DHW lengths required");
-        Require(aux.HasDhwCirculationPump==d.HasCirculation&&!aux.HasHeatingStorageChargingPump&&!aux.HasFanCoilEmission&&!aux.HasDhwHeatExchangerChargingPump,"incompatible common pump topology");
-        Require(P(input.GrossFloorAreaSquareMetres)&&P(t.ReferenceAreaSquareMetres)&&input.GrossFloorAreaSquareMetres>=t.ReferenceAreaSquareMetres&&P(input.DhwDailyOperatingHours)&&input.DhwDailyOperatingHours<=24&&P(t.DailyHeatingHours)&&t.DailyHeatingHours<=24&&double.IsFinite(t.ConditionedTemperatureCelsius),"invalid building area or operation boundary");
-        Require(new[]{t.HeatingDays,t.UsageDays,t.CircuitMeanCelsius,t.OutdoorCelsius,t.DhwPipeMeanCelsius}.All(x=>x.Count==12&&x.All(double.IsFinite)),"invalid monthly timebase");
         var ratingInput=input.HeatingPumpRating;
         Require(ratingInput is null ? input.HeatingPumpHours.Count==12 : input.HeatingPumpHours.Count==0&&ratingInput.GeneratorPhysicalId==generatorId&&Text(ratingInput.SourceId)&&P(ratingInput.Kilowatts),"exclusive declared operation or source-rated heating service required");
         double? ratingKw;
@@ -57,7 +50,36 @@ public static class H5056SharedMonthlyMaterialization
             ratingKw=ratingInput.Kilowatts;
         }
         else ratingKw=ratingInput?.Resolve(generator,generator.NominalPowerPerSystemKilowatts,generator.SystemUnitCount,aux.HasHydronicHeatingDistributionPump);
-        for(int m=0;m<12;m++)Require(N(t.HeatingDays[m])&&t.HeatingDays[m]<=Days[m]&&N(t.UsageDays[m])&&t.UsageDays[m]<=Days[m]&&(ratingInput is not null||(N(input.HeatingPumpHours[m])&&input.HeatingPumpHours[m]<=Days[m]*24&&(aux.HasHydronicHeatingDistributionPump||input.HeatingPumpHours[m]==0))),"invalid calendar/pump hours");
+        var network=ResolveNetwork(aux,t,input,zones,ratingKw,H5056DhwStorageType.IndirectPost1994);
+        var loads=network.LocalLoads;
+        var receipts=network.Components;
+        var balances=network.Zones;
+        var result=B.Calculate(ownership,buildingId,plantId,generatorId,climate,generator,aux,t,loads,receipts);
+        foreach(var z in balances){var inlet=result.ZoneInlets.Single(i=>i.ZoneId==z.ZoneId);for(int m=0;m<12;m++)Require(Near(inlet.Heating[m],z.HeatingInlet[m])&&Near(inlet.Dhw[m],z.DhwInlet[m]),"coupled inlet conservation");}
+        return new(result,network.DhwDiagnostics,network.GrossHeatingDistribution,network.ConditionedHeatingDistribution,
+            network.DhwCirculationCredit,balances){ResolvedHeatingPumpHours=network.PumpHours};
+    }
+
+    public sealed record ServiceNetwork(IReadOnlyList<ZoneBalance> Zones,IReadOnlyList<B.ZoneLoad> LocalLoads,
+        IReadOnlyList<B.CommonComponent> Components,H5056DhwLossDiagnostics DhwDiagnostics,
+        MonthlyValues<EnergyKWh> GrossHeatingDistribution,MonthlyValues<EnergyKWh> ConditionedHeatingDistribution,
+        MonthlyValues<EnergyKWh> DhwCirculationCredit,IReadOnlyList<double> PumpHours);
+
+    // Independent of generation. Accounting shares and physical heat destinations
+    // are intentionally separate. The coupled zone inlets already include losses.
+    internal static ServiceNetwork ResolveNetwork(H5056AuxiliaryEnergyInput aux,B.Timebase t,PhysicalInput input,
+        IReadOnlyList<ZoneThermal> zones,double? ratingKw,H5056DhwStorageType storageType)
+    {
+        Require(ratingKw.HasValue?input.HeatingPumpHours.Count==0&&P(ratingKw.Value):
+            input.HeatingPumpHours.Count==12&&input.HeatingPumpRating is null,"unresolved heating pump operation");
+        var h=input.HeatingNetwork;var d=input.DhwNetwork;
+        Require(h.SystemUnitCount==1&&!h.SharedTwoPipeDistribution&&(h.EmitterType is H5056EmitterType.RadiatorOrIndividualHeater or H5056EmitterType.SurfaceHeating)&&Location(h.DistributionLocation)&&Location(h.RiserLocation)&&N(input.MainLengthMetres)&&N(input.RiserLengthMetres)&&Text(h.Source),"single separate hydronic network only");
+        Require(d.SystemUnitCount==1&&d.LocalStorageUnitCount is null&&d.GrossFloorAreaPerSystemSquareMetres is null&&d.StorageType==storageType&&!d.StorageHasElectricImmersionHeater&&!d.StorageHasSolarRegister&&d.DistributionAndRiserApplicable&&Location(d.DistributionLocation)&&Location(d.RiserLocation)&&Location(d.StorageLocation)&&d.BranchLengthMetres==0&&d.StorageVolumeLitres is double litres&&P(litres)&&Near(litres,t.DhwStorageLitres)&&Text(d.Source),"single explicit indirect storage; local branches excluded");
+        Require(new[]{d.DistributionLengthMetres,d.RiserLengthMetres,d.CirculationDistributionLengthMetres,d.CirculationRiserLengthMetres}.All(x=>x.HasValue&&N(x.Value)),"explicit common DHW lengths required");
+        Require(aux.HasDhwCirculationPump==d.HasCirculation&&!aux.HasHeatingStorageChargingPump&&!aux.HasFanCoilEmission&&!aux.HasDhwHeatExchangerChargingPump,"incompatible common pump topology");
+        Require(P(input.GrossFloorAreaSquareMetres)&&P(t.ReferenceAreaSquareMetres)&&input.GrossFloorAreaSquareMetres>=t.ReferenceAreaSquareMetres&&P(input.DhwDailyOperatingHours)&&input.DhwDailyOperatingHours<=24&&P(t.DailyHeatingHours)&&t.DailyHeatingHours<=24&&double.IsFinite(t.ConditionedTemperatureCelsius),"invalid building area or operation boundary");
+        Require(new[]{t.HeatingDays,t.UsageDays,t.CircuitMeanCelsius,t.OutdoorCelsius,t.DhwPipeMeanCelsius}.All(x=>x.Count==12&&x.All(double.IsFinite)),"invalid monthly timebase");
+        for(int m=0;m<12;m++)Require(N(t.HeatingDays[m])&&t.HeatingDays[m]<=Days[m]&&N(t.UsageDays[m])&&t.UsageDays[m]<=Days[m]&&(ratingKw.HasValue||(N(input.HeatingPumpHours[m])&&input.HeatingPumpHours[m]<=Days[m]*24&&(aux.HasHydronicHeatingDistributionPump||input.HeatingPumpHours[m]==0))),"invalid calendar/pump hours");
         var ids=zones.Select(z=>z.ZoneId).ToHashSet();Require(ids.Count>0&&ids.Count==zones.Count,"duplicate or missing thermal zone");
         foreach(var z in zones){Require(z.NumericalParameter.Count==12&&z.NumericalParameter.All(P),"invalid utilization parameter");
             Require(new[]{z.Transfer,z.Gains,z.HeatingEmission,z.LocalHeatingDistribution,z.LocalConditionedHeatingDistribution,z.UsefulDhw,z.DhwEmission,z.LocalDhwDistribution,z.LocalRecoverableDhw}.All(v=>v.ToArray().All(N)),"invalid thermal vector");
@@ -102,8 +124,6 @@ public static class H5056SharedMonthlyMaterialization
         Require(pumpHours.Select((h,m)=>N(h)&&h<=Days[m]*24).All(x=>x),"heating service equivalent duration exceeds calendar");
         var ha=V(m=>H5056HydronicOperatingTime.Declared(hp,pumpHours[m],Days[m]*24).ElectricityKilowattHours);
         var receipts=new[]{Receipt(input.HeatingCircuit,B.Service.Heating,hg,ha),Receipt(input.DhwCircuit,B.Service.Dhw,wn,wa),Receipt(input.DhwStorage,B.Service.Dhw,dd.StorageLosses,sa)};
-        var result=B.Calculate(ownership,buildingId,plantId,generatorId,climate,generator,aux,t,loads,receipts);
-        foreach(var z in balances){var inlet=result.ZoneInlets.Single(i=>i.ZoneId==z.ZoneId);for(int m=0;m<12;m++)Require(Near(inlet.Heating[m],z.HeatingInlet[m])&&Near(inlet.Dhw[m],z.DhwInlet[m]),"coupled inlet conservation");}
-        return new(result,dd,hg,hc,credit,balances.AsReadOnly()){ResolvedHeatingPumpHours=Array.AsReadOnly(pumpHours)};
+        return new(balances.AsReadOnly(),loads.AsReadOnly(),Array.AsReadOnly(receipts),dd,hg,hc,credit,Array.AsReadOnly(pumpHours));
     }
 }

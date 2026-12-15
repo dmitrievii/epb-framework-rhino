@@ -45,3 +45,7 @@ New Zone Manager heating selections own their climate and assessment information
 Physical heat pumps use the existing daily temperature-bin heating fraction and the complete hourly DHW calendar. A shared circuit must supply matching heating days. Compressor duration after modulation and heating-only backup duty must fit the applicable heating-class hours. Partial schedules are engineering results. Different sink curves or different zone calendars still need separately resolved loads and times.
 
 Each direct model receives a further cold Calculate run with no separate InstalledCatalogInputs. Explicit heating rows are rematerialized from the physical declaration. Compare the complete result with the frozen direct receipt and compare both reports and CSV exports. The family label remains historical provenance. A cold parity pass alone cannot establish that the internal technology-specific calculations have been retired.
+
+## Shared service network
+
+ResolveNetwork computes distribution, tank, pumps and zone thermal feedback before generation. The shared boiler consumes its local loads and once-only component postings. BindCoupled supplies the same coupled zone inlets directly to the graph heat pump without adding common losses twice. Pump electricity remains separate. Only a common sink, explicit pump hours and a single indirect HP tank without heating buffer are supported by this binding. This is a numerical integration boundary. Ordinary shared HP scenario scheduling, zone result publication and native host qualification remain open.
