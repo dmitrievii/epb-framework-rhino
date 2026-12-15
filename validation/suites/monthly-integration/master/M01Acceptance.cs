@@ -182,6 +182,24 @@ public static class MasterM01Acceptance
                 "one ordinary transaction calculates both distinct Actual climate candidates");
             });
             Probe(key+"thermal",()=>{
+            // Eq75/76 select by REAL gamma, not the independently recalculated
+            // reference gamma. A reference gamma above two can still have
+            // positive Eq77 heat in a real heating month.
+            var activeReference=H5050B12LGainBoundary.CalculateForReference(9,100,150,140,100,300,2);
+            var expectedEta=(1d-9d)/(1d-27d);
+            Need(activeReference.Branch=="Eq77"&&Near(activeReference.Utilization,expectedEta)&&
+                Near(activeReference.RequiredHeat,100-expectedEta*300)&&activeReference.RequiredHeat>0&&
+                H5050EquationKernel.AllowableMonthlyUsefulHeating(100,300,2)==0,
+                "reference month must not apply the generic HWB gamma>2 gate");
+            var inactiveReference=H5050B12LGainBoundary.CalculateForReference(9,100,250,240,100,50,2);
+            Need(inactiveReference.Branch=="Eq76"&&inactiveReference.RequiredHeat==0,
+                "real gamma above two selects no heating even with low reference gamma");
+            var signedReference=H5050B12LGainBoundary.CalculateForReference(9,-100,50,40,-80,30,2);
+            Need(signedReference.Branch=="Eq75"&&signedReference.RequiredHeat==0&&Near(signedReference.Utilization,-80d/30d),
+                "signed Eq73 and Eq75 reference heat boundary");
+            var signedBase=H5050B12LGainBoundary.CalculateForReference(9,100,10,-10,100,-10,2);
+            Need(signedBase.Branch=="Eq77"&&Near(signedBase.Utilization,1)&&Near(signedBase.RequiredHeat,110),
+                "real base gains and gains including recovery have distinct sign and ratio roles");
             if(referenceThermal is null)throw new InvalidOperationException("Missing independent Ref/Zul thermal baselines");
             if(mixedBenchmark is null)throw new InvalidOperationException("Missing independent mixed reference benchmark");
             Need(referenceThermal.Count==4&&referenceThermal.All(x=>

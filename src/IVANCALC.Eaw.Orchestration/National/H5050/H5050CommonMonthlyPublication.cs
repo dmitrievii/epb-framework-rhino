@@ -177,7 +177,9 @@ internal static class H5050CommonMonthlyPublication
             if(outside>1e-8)Add(kind,"COOLING_OUTSIDE_NORMATIVE_PERIOD","H5058 Eq2–10",
                 FormattableString.Invariant($"Corrected useful demand {outside:R} kWh/a outside independently verified Eq4–8 cooling period. Eq9 excludes it from generator duty; retained in coverage receipt, not a comfort claim."),false);
             if(active>1e-8)Add(kind,"COOLING_IN_PERIOD_SHORTFALL","H5058 Eq2–10",
-                FormattableString.Invariant($"Unserved corrected demand {active:R} kWh/a within the calculated cooling period; complete cooling coverage is not established."));
+                FormattableString.Invariant($"Unserved corrected demand {active:R} kWh/a within the calculated cooling period; complete cooling coverage is not established.")+
+                    " "+string.Join("; ",coverage.Zones.SelectMany(z=>z.Allocation.Months.Where(m=>m.InPeriodShortfall>0).Select(m=>
+                        FormattableString.Invariant($"zone={z.ZoneId.Value}, month={m.Month}, demand={m.CorrectedDemand:R}, RLT={m.RltRoom:R}, static={m.StaticUseful:R}, shortfall={m.InPeriodShortfall:R} kWh")))));
         }
         foreach(var run in actualRuns)
         {
@@ -226,13 +228,16 @@ internal static class H5050CommonMonthlyPublication
                 if(air is null)Add(kind,"REFERENCE_AIR","H5057/H5058","Independent reference air comparison missing.");
                 else
                 {
-                    var count=air.Ventilation.Zones.Sum(z=>z.CoolingCharacteristicReceipts.Count(x=>x is {SourceSupported:false}));
+                    var unsupported=air.Ventilation.Zones.SelectMany(z=>z.CoolingCharacteristicReceipts.Select((x,m)=>(Zone:z.ZoneId.Value,Month:m+1,Row:x)))
+                        .Where(x=>x.Row is {SourceSupported:false}).ToArray();
+                    var count=unsupported.Length;
                     if(!air.Ventilation.IsCalculated||air.Ventilation.Zones.Count==0||
                         air.Ventilation.Zones.Any(z=>!z.SynchronizedTreatmentEquationsVerified)||
                         air.Ventilation.OperatingPeriods.Count!=air.Ventilation.Zones.Count||
                         air.Ventilation.OperatingPeriods.Any(x=>!x.SourceInputsClosed))
                         Add(kind,"REFERENCE_AIR_CHARACTERISTIC","H5057 Eq82–84",
-                            FormattableString.Invariant($"Reference air equation evidence incomplete; {count} unsupported active characteristic evaluations retained. The nonnegative candidate is not normative authority."));
+                            FormattableString.Invariant($"Reference air equation evidence incomplete; {count} unsupported active characteristic evaluations retained. The nonnegative candidate is not normative authority.")+
+                            " "+string.Join("; ",unsupported.Select(x=>FormattableString.Invariant($"zone={x.Zone}, month={x.Month}, outlet={x.Row!.Temperature:R} C, raw={x.Row.RawCharacteristic:R}, flow={x.Row.OperatingFlow:R} m3/h"))));
                     else Add(kind,"REFERENCE_AIR_EQUATIONS","H5057 synchronized CAV",
                         "Fresh reference-envelope period and owner treatment equations verified independently; normative equipment selection remains separate.",false);
                     if(!air.Cooling.SourceInputsClosed)

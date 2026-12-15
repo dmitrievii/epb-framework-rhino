@@ -151,10 +151,24 @@ public static class H5050SharedReferenceSettlement
             var old=run.MonthlyDemand!.Zones.Single(x=>x.ZoneId==z.ZoneId);var oldPre=run.H5056DhwPreBalance!.Zones.Single(x=>x.ZoneId==z.ZoneId);
             var gain=V(m=>old.HeatGainsHeating[m]-oldPre.RecoverableDhwLossesKilowattHours[m]+pre.Single(x=>x.ZoneId==z.ZoneId).RecoverableDhwLossesKilowattHours[m]);
             if(nwg&&!design.UsesRealReferenceTransmission)gain=V(m=>gain[m]-run.InternalGains!.Zones.Single(x=>x.ZoneId==z.ZoneId).LightingGainsHeating[m]+.25*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(x=>x.Id==z.ZoneId).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
-            var gamma=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>z.HeatTransferHeating[m]==0?0:gain[m]/z.HeatTransferHeating[m]));
-            var eta=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>H5050EquationKernel.UtilizationFactor(gamma[m],z.NumericalParameterHeating[m])));
-            var h=V(m=>nwg&&old.GainLossRatioHeating[m]>2?0:H5050EquationKernel.AllowableMonthlyUsefulHeating(z.HeatTransferHeating[m],gain[m],z.NumericalParameterHeating[m]));
-            return z with{HeatGainsHeating=gain,GainLossRatioHeating=gamma,UtilizationFactorHeating=eta,HeatingDemand=h,AnnualHeatingDemandKilowattHours=h.AnnualSum,HeatingBranchByMonth=Enumerable.Range(0,12).Select(m=>h[m]>1e-12?"B9 reference heat balance":"B9 inactive").ToArray()};
+            // The common production reference must use the retained signed
+            // H5050 Eq58–77 real-gamma gate, not the generic building HWB helper.
+            // Applying the >2 cutoff to the *reference* gamma as well creates
+            // false inactive months and changes the H5056 and H5057 calendars.
+            var reference=commonMixed?Enumerable.Range(0,12).Select(m=>
+                H5050B12LGainBoundary.CalculateForReference(m+1,old.HeatTransferHeating[m],old.HeatGainsHeating[m],
+                    old.HeatGainsHeating[m]-oldPre.RecoverableDhwLossesKilowattHours[m],
+                    z.HeatTransferHeating[m],gain[m],z.NumericalParameterHeating[m])).ToArray():null;
+            var gamma=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>reference is not null?
+                reference[m].AllowableGamma:z.HeatTransferHeating[m]==0?0:gain[m]/z.HeatTransferHeating[m]));
+            var eta=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>reference is not null?
+                reference[m].Utilization:H5050EquationKernel.UtilizationFactor(gamma[m],z.NumericalParameterHeating[m])));
+            var h=V(m=>reference is not null?reference[m].RequiredHeat:
+                nwg&&old.GainLossRatioHeating[m]>2?0:H5050EquationKernel.AllowableMonthlyUsefulHeating(z.HeatTransferHeating[m],gain[m],z.NumericalParameterHeating[m]));
+            return z with{HeatGainsHeating=gain,GainLossRatioHeating=gamma,UtilizationFactorHeating=eta,HeatingDemand=h,AnnualHeatingDemandKilowattHours=h.AnnualSum,
+                HeatingBranchByMonth=Enumerable.Range(0,12).Select(m=>reference is not null?
+                    reference[m].Branch+(design.UsesRealReferenceTransmission?" H5050 Ref (Eq65–67 analogous)":" H5050 Zul"):
+                    h[m]>1e-12?"B9 reference heat balance":"B9 inactive").ToArray()};
         }).ToArray();
         var demand=building with{Zones=dz,HeatingDemand=V(m=>dz.Sum(z=>z.HeatingDemand[m])),AnnualHeatingDemandKilowattHours=dz.Sum(z=>z.AnnualHeatingDemandKilowattHours)};
         var preBalance=new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>());
@@ -424,16 +438,19 @@ public static class H5050SharedReferenceSettlement
             var prior=realPre.Zones.Single(x=>x.ZoneId==z.ZoneId);
             var independent=refPre.Zones.Single(x=>x.ZoneId==z.ZoneId);
             var gains=V(m=>real.HeatGainsHeating[m]-prior.RecoverableDhwLossesKilowattHours[m]+independent.RecoverableDhwLossesKilowattHours[m]);
-            var gamma=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>z.HeatTransferHeating[m]==0?0:gains[m]/z.HeatTransferHeating[m]));
-            var eta=new MonthlyValues<DimensionlessFraction>(Enumerable.Range(0,12).Select(m=>H5050EquationKernel.UtilizationFactor(gamma[m],z.NumericalParameterHeating[m])));
-            // Printed Eq65–66 use the real gamma. Do not silently substitute
-            // the reference gamma or the residential-analogue HWB state.
-            var heat=V(m=>real.GainLossRatioHeating[m]>2||
-                (real.GainLossRatioHeating[m]<=0&&real.HeatGainsHeating[m]-prior.RecoverableDhwLossesKilowattHours[m]>0)
-                ?0:H5050EquationKernel.AllowableMonthlyUsefulHeating(z.HeatTransferHeating[m],gains[m],z.NumericalParameterHeating[m]));
+            // Same signed real-gamma operator as the independent reference
+            // generator. Reference TW recovery supplies the numerator of Eq60;
+            // it does not replace the real-gamma month selector.
+            var balance=Enumerable.Range(0,12).Select(m=>H5050B12LGainBoundary.CalculateForReference(m+1,
+                real.HeatTransferHeating[m],real.HeatGainsHeating[m],
+                real.HeatGainsHeating[m]-prior.RecoverableDhwLossesKilowattHours[m],
+                z.HeatTransferHeating[m],gains[m],z.NumericalParameterHeating[m])).ToArray();
+            var gamma=new MonthlyValues<DimensionlessFraction>(balance.Select(m=>m.AllowableGamma));
+            var eta=new MonthlyValues<DimensionlessFraction>(balance.Select(m=>m.Utilization));
+            var heat=V(m=>balance[m].RequiredHeat);
             return z with{HeatGainsHeating=gains,GainLossRatioHeating=gamma,UtilizationFactorHeating=eta,
                 HeatingDemand=heat,AnnualHeatingDemandKilowattHours=heat.AnnualSum,
-                HeatingBranchByMonth=Enumerable.Range(0,12).Select(m=>heat[m]>1e-12?"H5050 Eq67 reference fan heating month":"H5050 Eq65–67 inactive").ToArray()};
+                HeatingBranchByMonth=balance.Select(m=>m.Branch+" H5050 Eq65–67 analogous reference fan").ToArray()};
         }).ToArray();
         var demand=refDemand with{Zones=zones,HeatingDemand=V(m=>zones.Sum(z=>z.HeatingDemand[m])),AnnualHeatingDemandKilowattHours=zones.Sum(z=>z.AnnualHeatingDemandKilowattHours)};
         var period=new H5056HeatingPeriodCalculator().Calculate(project,refPre,demand,climate);
