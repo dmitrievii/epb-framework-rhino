@@ -414,6 +414,26 @@ public static class MasterM01Acceptance
         Need(receipt is {AllSixPublished:true}&&data.Scenarios.Count==6,
             "ordinary Calculate must publish six independently calculated engineering ledgers");
         var engineeringReport=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("Missing ordinary engineering report");
+        // Source-exact fan classification must reach the ordinary published
+        // actual states; passing the calculation-only receipt is insufficient.
+        foreach(var stateRun in componentRuns)
+        {
+            var mixed=stateRun.CommonMonthlyMixedReferenceBenchmark??throw new InvalidOperationException("Missing independent reference fan calculation");
+            var actualPair=stateRun.CommonMonthlyActualPair??throw new InvalidOperationException("Missing physical actual pair");
+            foreach(var fan in new[]{mixed.ReferenceFan!,mixed.SiteFan!})
+            {
+                var corrected=fan.ActualWithReferenceFanClassification;
+                var raw=actualPair.Single(e=>e.Scenario==corrected.Scenario);
+                var published=receipt!.States.Single(s=>s.Scenario==corrected.Scenario).PublishedEnergy!;
+                for(int month=0;month<12;month++)
+                    Need(Near(published.HeatingEnergyDemand[month],corrected.HeatingEnergyDemand[month])&&
+                        Near(published.CoolingEnergyDemand[month],corrected.CoolingEnergyDemand[month])&&
+                        Near(published.FinalEnergyDemand[month],raw.FinalEnergyDemand[month])&&
+                        Near(published.PrimaryEnergyDemand[month],raw.PrimaryEnergyDemand[month])&&
+                        Near(published.CarbonDioxideEquivalentKilograms[month],raw.CarbonDioxideEquivalentKilograms[month]),
+                        "H5050 reference fan classification is used in ordinary Actual publication");
+            }
+        }
         foreach(var state in receipt!.States)
         {
             var e=state.PublishedEnergy!;

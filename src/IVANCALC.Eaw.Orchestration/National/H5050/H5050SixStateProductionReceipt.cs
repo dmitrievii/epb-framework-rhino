@@ -92,7 +92,9 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 allowablePair.Select(e=>e.Scenario).Distinct().Count()!=allowablePair.Length)
                 throw new InvalidOperationException("Invalid independent allowable comparison state identity or premature admission.");
             var posted=run.H5050FinalEnergy;
-            var expected=commonPair.Concat(independentRef).Concat(allowablePair).ToArray();
+            var expected=(posted is null?commonPair:H5050CommonMonthlyPublication.ActualForPublication(commonPair,
+                mixed??throw new InvalidOperationException("Missing reference fan publication owner.")))
+                .Concat(independentRef).Concat(allowablePair).ToArray();
             if(posted is not null&&(posted.SourceSurfaceClosed||posted.H5050_2NumericallyAccepted||
                 posted.Requirements.Any(x=>x.NormativeLimitAvailable||x.IsCompliant)||expected.Length!=6||
                 posted.Scenarios.Count!=6||posted.Scenarios.Any(e=>e.IsComplete||!expected.Any(x=>ReferenceEquals(x,e)))||
@@ -107,10 +109,10 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 return new State(kind,publishedEnergy is not null?"COMPARATIVE_ENERGY":actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
                     actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?(independentRef.Contains(reference)?"Independent gas RH and A/W TW / real LT and Ref LV":"Installed common equipment / reference-ventilation replay"):
                         allowable is not null?"Independent mixed gas RH and A/W TW benchmark / allowable air comparator":null,
-                    publishedEnergy,null,publishedEnergy is null?actual:null,null,publishedEnergy is null?reference??allowable:null,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
+                    publishedEnergy,null,publishedEnergy is null?actual:null,null,publishedEnergy is null?reference??allowable:null,Array.AsReadOnly(new[]{publishedEnergy?.CompletenessNote??(actual is not null?actual.CompletenessNote:
                         reference is not null?reference.CompletenessNote:allowable is not null?allowable.CompletenessNote:
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
-                        "Independent reference building and equipment calculation incomplete."}));
+                        "Independent reference building and equipment calculation incomplete.")}));
             }).ToArray();
             var result=new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates));
             if(posted is not null&&mixed?.AnnualReferenceRequirement is {} annual)
