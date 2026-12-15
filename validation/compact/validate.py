@@ -141,6 +141,10 @@ try:
   campaign.execute('monthly-'+group,lambda group=group:replay_group(group))
  def compare_monthly():
   run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
+  physical=read(OUT/'monthly-comparison/44-case-physical.json')
+  require(len(physical)==44 and len({(r['group'],r['configuration']) for r in physical})==44 and
+          all(r['states']==6 and not r['WasCacheHit'] and not r['CatalogueInput'] for r in physical),
+          'Physical Calculate evidence must contain 44 unique cold six-state results')
   census=read(OUT/'monthly-comparison/44-case-route-census.json')
   require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],

@@ -118,16 +118,22 @@ internal static class H5056AuxiliaryEnergyCalculator
         => bounded ? units * componentPower * Math.Min(1.5 * runtime,24.0 * Math.Max(usageDays,heatingDays))
             : units * H5056NormativeEquationKernel.Eq248Or249HeatingBoilerAuxiliary(componentPower,runtime,modulating);
 
+    internal static (double HoursHeating,double HoursWater,double Heating,double Water) SourceDriveMonth(
+        IReadOnlyList<H5056CrossClassReceipt> cells,int month,double power)
+    {
+        var h=cells.Where(c=>c.Month==month).Sum(c=>c.HeatingHours);
+        var w=cells.Where(c=>c.Month==month).Sum(c=>c.DhwHours);
+        return (h,w,H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(power,h),
+            H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(power,w));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplyPhysicalSourceDrive(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalHeatPumpServices services,IReadOnlyList<H5056CrossClassReceipt> cells)
     {
         var declared=services.SourceAuxiliary ?? throw new InvalidOperationException("REF7L missing explicit COP boundary");
         var p=declared.ResolvePower(services.SourceKind);
         var d=prior.Diagnostics;
         var months=d.Months.Select((m,i)=>{
-            var h=cells.Where(c=>c.Month==i+1).Sum(c=>c.HeatingHours);
-            var w=cells.Where(c=>c.Month==i+1).Sum(c=>c.DhwHours);
-            var eh=H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(p,h);
-            var ew=H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(p,w);
+            var (h,w,eh,ew)=SourceDriveMonth(cells,i+1,p);
             return m with { HeatPumpAuxiliaryKilowattHours=eh, PhysicalHeatPumpDhwSourceAuxiliaryKilowattHours=ew,
                 TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours-m.HeatPumpAuxiliaryKilowattHours+eh+ew,
                 HeatPumpActualRuntimeHours=h,PhysicalHeatPumpDhwRuntimeHours=w,HeatPumpNormPointElectricalPowerKilowatts=declared.NominalElectricalKw,HeatPumpSourcePumpPowerKilowatts=p };
@@ -139,12 +145,22 @@ internal static class H5056AuxiliaryEnergyCalculator
             HeatPumpAuxiliary=Values(m=>m.HeatPumpAuxiliaryKilowattHours),TotalSection13Auxiliary=Values(m=>m.TotalSection13AuxiliaryKilowattHours),Months=months});
     }
 
+    internal static MonthlyValues<EnergyKWh> PhysicalBackupDrive(H5056PhysicalSecondaryBoiler backup,
+        IReadOnlyList<H5056BivalentBoilerMonthReceipt> receipts)
+    {
+        if(receipts.Count!=12||!receipts.Select((r,i)=>r.Month==i+1&&double.IsFinite(r.RuntimeHours)&&
+            r.RuntimeHours>=0&&r.RuntimeHours<=r.AvailableHours+1e-8).All(x=>x))
+            throw new InvalidOperationException("Invalid secondary generation calendar.");
+        return new(receipts.Select(r=>r.RuntimeHours*backup.ExternalDriveKw));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplyPhysicalBackupDrive(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalSecondaryBoiler backup,IReadOnlyList<H5056BivalentBoilerMonthReceipt> receipts)
     {
         var d=prior.Diagnostics;
         if(receipts.Count!=12 || d.HeatingGenerationAuxiliary.AnnualSum!=0 || d.DhwGenerationAuxiliary.AnnualSum!=0) throw new InvalidOperationException("REF7O: competing generator auxiliary ownership.");
+        var drive=PhysicalBackupDrive(backup,receipts);
         var months=d.Months.Select((m,i)=>{
-            var e=receipts[i].RuntimeHours*backup.ExternalDriveKw;
+            var e=drive[i];
             return m with {HeatingBoilerAuxiliaryKilowattHours=e,HeatingTotalAuxiliaryKilowattHours=m.HeatingTotalAuxiliaryKilowattHours+e,
                 TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours+e,
                 PhysicalBackupRuntimeHours=receipts[i].RuntimeHours,PhysicalBackupAvailableHours=receipts[i].AvailableHours};

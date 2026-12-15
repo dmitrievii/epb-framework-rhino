@@ -275,10 +275,15 @@ internal static class H5056HeatPumpGenerationCalculator
             if(backup is not null)
             {
                 var monthCells=crossCells!.Where(c=>c.Month==month+1).ToArray();
-                var available=heatingDays[month]>0?monthCells.Where(c=>backup.OwnsHeatingClass(c.DailyClass)).Sum(c=>c.CalendarHours):0;
+                var calendarHours=monthCells.Sum(c=>c.CalendarHours);
+                var heatingHours=heatingDays[month]*dailyHeatingHours;
+                // The backup can incur standby loss only during eligible heating hours.
+                var available=Math.Abs(heatingHours-calendarHours)<=1e-8
+                    ?monthCells.Where(c=>backup.OwnsHeatingClass(c.DailyClass)).Sum(c=>c.CalendarHours)
+                    :temperatureBins[month].HeatingDayCounts.Where(c=>backup.OwnsHeatingClass(c.Key)).Sum(c=>c.Value*dailyHeatingHours);
                 var secondaryHeat=monthCells.Sum(c=>c.PhysicalSecondaryHeatKwh??0);
                 if(Math.Abs(h-hp.DeliveredHeating-secondaryHeat)>1e-8) throw new InvalidOperationException("REF7O: unserved heating.");
-                backupMonths!.Add(new(month+1,monthCells.Sum(c=>c.CalendarHours),heatingDays[month]*24,available,h,tw,secondaryHeat,distribution.Months[month].MeanHeatingCircuitTemperatureCelsius));
+                backupMonths!.Add(new(month+1,calendarHours,heatingHours,available,h,tw,secondaryHeat,distribution.Months[month].MeanHeatingCircuitTemperatureCelsius));
             }
             if (sharedHeatingDhwGenerator)
             {

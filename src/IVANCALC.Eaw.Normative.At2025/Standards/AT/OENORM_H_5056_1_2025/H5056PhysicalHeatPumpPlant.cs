@@ -114,7 +114,76 @@ public static class H5056PhysicalHeatPumpPlant
     }
 
     public sealed record ThermalZone(Network.ZoneThermal Thermal,double ReferenceArea,string SourceId);
-    public sealed record CoupledPlant(Prepared Plant,Network.ServiceNetwork Services);
+    public sealed class CoupledPlant
+    {
+        internal CoupledPlant(Prepared plant,Network.ServiceNetwork services)
+        { Plant=plant; Services=services; }
+        public Prepared Plant {get;}
+        public Network.ServiceNetwork Services {get;}
+    }
+
+    public sealed record PlantEnergy(CoupledPlant Boundary,MonthlyValues<EnergyKWh> CompressorHeating,
+        MonthlyValues<EnergyKWh> CompressorDhw,MonthlyValues<EnergyKWh> EnvironmentHeating,
+        MonthlyValues<EnergyKWh> EnvironmentDhw,MonthlyValues<EnergyKWh> SecondaryHeat,
+        MonthlyValues<EnergyKWh> Gas,MonthlyValues<EnergyKWh> Biomass,
+        MonthlyValues<EnergyKWh> GenerationLossHeating,MonthlyValues<EnergyKWh> NetworkElectricity,
+        MonthlyValues<EnergyKWh> SecondaryDrive,MonthlyValues<EnergyKWh> SourceDriveHeating,
+        MonthlyValues<EnergyKWh> SourceDriveDhw,MonthlyValues<EnergyKWh> TotalElectricity,string Source)
+    {
+        public bool StatutoryAdmission=>false;
+    }
+
+    /// <summary>Execute the shared compressor once using regional site frequencies.
+    /// Reference runs retain their own monthly outdoor temperatures.</summary>
+    public static PlantEnergy CalculateCoupled(CoupledPlant boundary,H5056GeneratorClassification classification,
+        H5056SystemDefaultSet defaults,ClimateResult climate,ClimateResult site,
+        H5056HeatingDistributionDiagnostics distribution)
+    {
+        if(site.Basis!=ClimateBasis.Site||site.MonthlyDailyTemperatureAmplitudeKelvin is not {} daily||
+            site.MonthlyTemperatureAmplitudeKelvin is not {} monthly||string.IsNullOrWhiteSpace(site.ClimateRegionCode))
+            throw new InvalidOperationException("Physical monthly HP: regional site amplitudes required.");
+        Need(climate.Basis!=ClimateBasis.Site||ReferenceEquals(site,climate)||site.Equals(climate),
+            "competing site climates for temperature bins");
+        var frequency=new H5056HeatPumpTemperatureFrequencyInput(daily,monthly,site.ClimateRegionCode,
+            climate.Basis!=ClimateBasis.Site,H5056HeatPumpGenerationCalculator.InterpretationProfileId,
+            "B 8110-5 site amplitudes / "+site.ClimateRegionCode);
+        var plant=boundary.Plant;
+        Need(Near(defaults.DhwMeanTemperatureCelsius,boundary.Services.DhwDiagnostics.StorageMeanTemperatureCelsius),
+            "DHW generation and storage temperature differ");
+        var generation=H5056HeatPumpGenerationCalculator.CalculatePhysicalPlant(plant,classification,defaults,
+            climate,distribution,frequency,H5056GeneratorSinkPolicy.LegacyMonthlyCircuit);
+        EawMonthlyGeneratorInlets.VerifyCombined(plant.Loads.For(H),generation.HeatPumpDeliveredHeating,
+            generation.AdditionalGeneratorDeliveredHeating);
+        EawMonthlyGeneratorInlets.VerifyCombined(generation.HeatPumpDeliveredHeating,
+            generation.FinalEnergyElectricityHeating,generation.EnvironmentalYieldHeating);
+        EawMonthlyGeneratorInlets.VerifyCombined(plant.Loads.For(W),generation.FinalEnergyElectricityDhw,
+            generation.EnvironmentalYieldDhw);
+        MonthlyValues<EnergyKWh> Vector(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+        var auxiliary=Vector(m=>boundary.Services.Components.Sum(c=>c.AuxiliaryElectricity[m]));
+        foreach(var component in boundary.Services.Components)
+        {
+            EawMonthlyGeneratorInlets.VerifyCombined(component.AuxiliaryElectricity,
+                component.Allocations.Select(a=>a.AuxiliaryElectricity).ToArray());
+            EawMonthlyGeneratorInlets.VerifyCombined(component.NetThermalLoss,
+                component.Allocations.Select(a=>a.NetThermalLoss).ToArray());
+        }
+        var drive=plant.Services.EffectiveBackup is {} backup
+            ?H5056AuxiliaryEnergyCalculator.PhysicalBackupDrive(backup,generation.PhysicalBackupMonths
+                ??throw new InvalidOperationException("Secondary generator runtime missing."))
+            :MonthlyValues<EnergyKWh>.Zero;
+        EawMonthlyGeneratorInlets.VerifyCombined(Vector(m=>generation.AdditionalGeneratorDeliveredHeating[m]+generation.GenerationLossHeating[m]),
+            generation.FinalEnergyGaseousHeating,generation.FinalEnergySolidBiogenicHeating);
+        var sourcePower=plant.Services.SourceAuxiliary?.ResolvePower(plant.Services.SourceKind)
+            ??throw new InvalidOperationException("Explicit heat pump source drive and COP boundary required.");
+        var cells=generation.ReferenceHeatPumpCrossClassCells??throw new InvalidOperationException("Missing compressor runtime.");
+        var source=Enumerable.Range(1,12).Select(m=>H5056AuxiliaryEnergyCalculator.SourceDriveMonth(cells,m,sourcePower)).ToArray();
+        var power=Vector(m=>generation.FinalEnergyElectricityHeating[m]+generation.FinalEnergyElectricityDhw[m]+
+            auxiliary[m]+drive[m]+source[m].Heating+source[m].Water);
+        return new(boundary,generation.FinalEnergyElectricityHeating,generation.FinalEnergyElectricityDhw,
+            generation.EnvironmentalYieldHeating,generation.EnvironmentalYieldDhw,generation.AdditionalGeneratorDeliveredHeating,
+            generation.FinalEnergyGaseousHeating,generation.FinalEnergySolidBiogenicHeating,generation.GenerationLossHeating,
+            auxiliary,drive,Vector(m=>source[m].Heating),Vector(m=>source[m].Water),power,generation.Source);
+    }
 
     /// <summary>One common hydronic circuit and indirect DHW store. All losses
     /// enter the coupled inlet once. Pump electricity remains a plant posting.</summary>

@@ -452,18 +452,27 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
     var physicalNetwork=new HpNetwork.PhysicalInput(heatingNetwork,4,2,waterNetwork,120,24,Enumerable.Repeat(25d,12).ToArray(),
         Element("HP-RH",0),Element("HP-TW",1),Element("HP-TANK",0)){LocalDhwOutlets=true};
     H5056PhysicalHeatPumpPlant.CoupledPlant Couple(HpNetwork.PhysicalInput network)=>
-        H5056PhysicalHeatPumpPlant.BindCoupled(hpGraphTwo,"HP",ClimateBasis.Site,clock,pumps,network,thermal,hpServices);
+        H5056PhysicalHeatPumpPlant.BindCoupled(hpGraphTwo,"HP",ClimateBasis.Site,clock,pumps,network,thermal,
+            hpServices with{SourceAuxiliary=new H5056PhysicalSourceAuxiliary(hpControlSource,3,true,1)});
     var coupled=Couple(physicalNetwork);
     var shifted=Couple(physicalNetwork with{DhwStorage=Element("HP-TANK",1)});
-    var generated=SolveHp(coupled.Plant);
+    var generated=H5056PhysicalHeatPumpPlant.CalculateCoupled(coupled,hpClassification,hpDefaults,hpClimate,hpClimate,hpDistribution);
+    Check(generated.SourceDriveHeating.AnnualSum>0&&generated.SourceDriveDhw.AnnualSum>0&&
+        generated.NetworkElectricity.AnnualSum>0&&Near(generated.TotalElectricity.AnnualSum,
+        generated.CompressorHeating.AnnualSum+generated.CompressorDhw.AnnualSum+generated.NetworkElectricity.AnnualSum+
+        generated.SourceDriveHeating.AnnualSum+generated.SourceDriveDhw.AnnualSum)&&
+        !generated.StatutoryAdmission,"network pumps posted once alongside compressor electricity");
+    Hold(()=>H5056PhysicalHeatPumpPlant.CalculateCoupled(coupled,hpClassification,hpDefaults,hpClimate,hpClimate,
+        hpDistribution with{Months=hpDistribution.Months.Select(m=>m with{MeanHeatingCircuitTemperatureCelsius=30}).ToArray()}),
+        "generation and upstream distribution must share the same thermal boundary");
     Check(coupled.Services.Zones[0].HeatingInlet.AnnualSum<shifted.Services.Zones[0].HeatingInlet.AnnualSum&&
         coupled.Services.Zones[1].HeatingInlet.AnnualSum>shifted.Services.Zones[1].HeatingInlet.AnnualSum&&
         coupled.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray().SequenceEqual(shifted.Plant.Loads.For(EawTechnicalService.DomesticHotWater).ToArray()),
         "moving tank recovery changes only the host heat balance, preserving DHW");
     Check(Enumerable.Range(0,12).All(m=>
-        Near(HpVector(generated,"FinalEnergyElectricityHeating")[m]+HpVector(generated,"EnvironmentalYieldHeating")[m],
+        Near(generated.CompressorHeating[m]+generated.EnvironmentHeating[m],
             coupled.Services.Zones.Sum(z=>z.HeatingInlet[m]))&&
-        Near(HpVector(generated,"FinalEnergyElectricityDhw")[m]+HpVector(generated,"EnvironmentalYieldDhw")[m],
+        Near(generated.CompressorDhw[m]+generated.EnvironmentDhw[m],
             62+water.DistributionLosses[m]+water.StorageLosses[m])),
         "coupled generation balances heating and posts the shared water network once");
     Hold(()=>Couple(physicalNetwork with{DhwStorage=Element("OTHER",0)}),"unconnected storage rejected");

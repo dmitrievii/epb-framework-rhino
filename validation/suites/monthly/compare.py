@@ -78,7 +78,7 @@ for group in ('conventional','local','nwg'):
                  'states':len(receipt['States']),'historical_family':receipt['Route']})
         except Exception as ex:
             discrepancies.append({**key,'status':'PHYSICAL_EXECUTION_ERROR','error':str(ex)})
-(a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\\n')
+(a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\n')
 (a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
 # Exact oracle below is intentionally unchanged.
