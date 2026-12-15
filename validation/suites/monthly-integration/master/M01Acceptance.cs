@@ -272,6 +272,10 @@ public static class MasterM01Acceptance
                     zul.Ventilation.Zones.All(z=>!z.SourceInputsClosed&&z.CoolingCharacteristicReceipts.Where(x=>x is {SourceSupported:false}).All(x=>
                         x!.RawCharacteristic<0&&double.IsFinite(x.RawCharacteristic)&&x.CandidateEnergy==0))&&
                     zul.Ventilation.Zones.Count==4&&zul.Cooling.Branches.Count==4&&zul.Steam.Count==2&&
+                    zul.Cooling.GeneratorId==request.CoolingDefinitions.Single().GeneratorMachines!.Single().Id&&
+                    zul.Cooling.PumpId==zul.PhysicalPumpId&&
+                    zul.Cooling.SourceInputsClosed==zul.Ventilation.Zones.All(z=>z.SynchronizedTreatmentEquationsVerified)&&
+                    !zul.Cooling.StatutoryAdmission&&
                     !string.IsNullOrWhiteSpace(zul.PhysicalPumpId),
                     "independent Zul air owner and comparative ledger");
                 Need(zul.Ventilation.Zones.All(z=>z.SynchronizedTreatmentEquationsVerified==
@@ -280,7 +284,9 @@ public static class MasterM01Acceptance
                 for(int month=0;month<12;month++)
                 {
                     Need(Near(zul.Energy.FinalEnergyDemand[month],zul.Energy.Ledger.Flows.Where(f=>f.Use!=H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[month]))&&
-                        Near(zul.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[month]),zul.HeatingFan[month]+zul.CoolingFan[month]),
+                        Near(zul.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[month]),zul.HeatingFan[month]+zul.CoolingFan[month])&&
+                        Near(zul.Energy.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Cooling).Sum(f=>f.EnergyKilowattHours[month]),zul.Cooling.ServiceEnergy.CoolingElectricity[month])&&
+                        Near(zul.Energy.CoolingEnergyDemand[month],zul.Cooling.Final.MonthlyCoolingEnergyDemand[month]),
                         "Zul monthly service and once-only air transport settlement");
                 }
                 Console.WriteLine($"PASS independent Zul monthly comparison {zul.Energy.Scenario}: EEB={zul.Energy.FinalEnergyDemand.AnnualSum:R}");

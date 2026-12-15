@@ -244,10 +244,13 @@ public sealed partial class H5058CoolingCalculator
 
     private H5058CoolingResult CalculateCore(EawProject project, IReadOnlyList<H5058CoolingDefinition>? definitions,
         MonthlyDemandResult monthlyDemand, H5057RltResult? rlt, H5056HeatingDhwResult? heatingDhw,
-        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null)
+        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null, bool verifiedReferenceRecovery=false)
     {
         ArgumentNullException.ThrowIfNull(project); ArgumentNullException.ThrowIfNull(monthlyDemand);
         H5058ExecutionProfiles.EnsurePermitted(executionProfile, validationOnlyContext);
+        if(verifiedReferenceRecovery&&(diagnosticDhwPreBalance is null||heatingDhw is not null||sharedAllocation is null||
+            boundary is not null||validationOnlyContext||executionProfile!=H5058ExecutionProfileKind.ReconciledProduction))
+            throw new InvalidOperationException("Verified reference DHW recovery belongs only to the common inherited equipment calculation.");
         var profileId = diagnosticDhwPreBalance is null ? H5058ExecutionProfiles.Resolve(executionProfile).ProfileId : "AT2025-H5058-E5D5B-NONPOSTING";
         var diagnostics = new List<Diagnostic>(); var defs = definitions ?? Array.Empty<H5058CoolingDefinition>();
         if(sharedAllocation is null && defs.Any(d=>d.IndependentPumps is not null)) throw new InvalidOperationException("HF2B HF3: independent common circuits require the nonposting shared route.");
@@ -355,7 +358,7 @@ public sealed partial class H5058CoolingCalculator
                 (!hasRlt || (rltZone is not null && rltMedium != H5058RltCoolingMediumKind.None)) &&
                 // A materialized RLT vector is not proof of source closure, including
                 // cooling fan electricity for static cooling with mechanical ventilation.
-                (rltZone is null || rltZone.SourceInputsClosed) &&
+                (rltZone is null || rltZone.SourceInputsClosed || verifiedReferenceRecovery&&rltZone.SynchronizedTreatmentEquationsVerified) &&
                 (!hasStatic || staticSystem != H5058StaticCoolingSystemKind.None) &&
                 (heatingDhw is null || h5056Zone is not null);
             if (unallocated.Sum() > 1e-9)
@@ -393,7 +396,7 @@ public sealed partial class H5058CoolingCalculator
                 new MonthlyValues<DaysPerMonth>(coolingDays),
                 eq1To18InputsClosed,
                 Eq1To18InterpretationProfile,
-                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.");
+                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.");
 
             if(sharedAllocation is not null)
             {

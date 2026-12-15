@@ -126,7 +126,12 @@ internal static class H5050CommonMonthlyPublication
                             FormattableString.Invariant($"Reference air equation evidence incomplete; {count} unsupported active characteristic evaluations retained. The nonnegative candidate is not normative authority."));
                     else Add(kind,"REFERENCE_AIR_EQUATIONS","H5057 synchronized CAV",
                         "Fresh reference-envelope period and owner treatment equations verified independently; normative equipment selection remains separate.",false);
-                    Add(kind,"REFERENCE_COOLING_METHOD","H5058","Installed-air characteristics and cooling generator retained as comparative equipment; independent normative reference treatment not established.");
+                    if(!air.Cooling.SourceInputsClosed)
+                        Add(kind,"REFERENCE_COOLING_INPUTS","OIB RL6 section 8 / H5058","Inherited physical equipment recalculated with independent reference loads; air-characteristic input authority remains open.");
+                    else Add(kind,"REFERENCE_COOLING_EQUIPMENT","OIB RL6 section 8 / H5058","Unspecified reference cooling equipment inherits the planned characteristics; the same native common Eq1–64 operator recalculates compressor, pump, rejection and fans from the reference state.",false);
+                    var unmet=air.Cooling.Branches.Sum(b=>b.Ledger.UnallocatedCorrectedCooling.AnnualSum);
+                    if(unmet>1e-8)Add(kind,"REFERENCE_COOLING_COVERAGE","H5058 Eq1–18",
+                        FormattableString.Invariant($"Inherited RLT-only equipment leaves {unmet:R} kWh/a of corrected cooling demand unserved; full cooling coverage authority remains open."));
                     if(air.Energy.ReferenceRequirementBoundary is {NormativeLimitAvailable:false})
                         Add(kind,"REFERENCE_REQUIREMENT_BOUNDARY","H5050 reference equipment contract",air.Energy.ReferenceRequirementBoundary.Status);
                 }

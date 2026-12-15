@@ -353,7 +353,7 @@ public static class H5050SharedReferenceSettlement
     /// comparator, not asserted to be an independent statutory cooling design.
     /// Eq82 is deliberately absent from the monthly carrier ledger.</summary>
     public sealed record MixedAllowableSettlement(H5050ScenarioResult Energy,H5057RltResult Ventilation,
-        H5058SharedCoolingReceipt Cooling,IReadOnlyList<H5056SharedElectricSteam.Owner> Steam,
+        H5058CoolingCalculator.CommonRltSourceReceipt Cooling,IReadOnlyList<H5056SharedElectricSteam.Owner> Steam,
         string PhysicalPumpId,MonthlyValues<EnergyKWh> HeatingFan,MonthlyValues<EnergyKWh> CoolingFan,
         string Source)
     {
@@ -526,22 +526,18 @@ public static class H5050SharedReferenceSettlement
         var steam=H5056SharedElectricSteam.CalculateOperator(rlt.Zones.Select(z=>new H5056SharedElectricSteam.Branch(
             z,request.RltDefinitions.Single(d=>d.VentilationId==z.VentilationId))).ToArray());
         var cold=request.CoolingDefinitions.Single();
-        var pump=H5058CoolingCalculator.ResolveCommonRltPump(cold);
-        // Existing shared comparative operator expects one aggregate RLT circuit.
-        // Resolve its real owner first; do not add a second circuit or reuse
-        // the Actual cooling vector. The source-open comparative path is explicit.
-        var definition=cold with{RltPumpCircuit=pump.Circuit,IndependentPumps=null};
-        var cooling=new H5058CoolingCalculator().CalculateSharedDiagnostic(project,definition,demand,rlt,pre,rlt.FanFinalEnergyCooling);
-        var final=cooling.Auxiliary?.Final??throw new InvalidOperationException("Zul common cooling calculation held: "+cooling.AuxiliaryHold);
-        var split=H5058CoolingCalculator.SplitRltOnly(final);
-        Require(cooling.Generation.Machines.Count==1&&cooling.Generation.Machines[0].Id==cold.GeneratorMachines!.Single().Id&&
+        var installed=actual.CommonMonthlyCoolingGeneration??throw new InvalidOperationException("Missing verified installed RLT equipment.");
+        // OIB §8 inherits unspecified equipment, not installed energy.
+        // Recompute Eq1–64 through the same owner-aware component operator
+        // used for Actual. Ref/Zul consume their own thermal and air vectors.
+        var cooling=new H5058CoolingCalculator().CalculateCommonRltReferenceEquipment(project,cold,demand,rlt,pre,hp.Dhw,installed);
+        var final=cooling.Final;
+        var split=cooling.ServiceEnergy;
+        Require(cooling.GeneratorId==installed.GeneratorId&&cooling.PumpId==installed.PumpId&&
             cooling.Branches.Count==roster.Count&&cooling.Branches.Select(b=>b.ZoneId).ToHashSet().SetEquals(roster)&&
-            cooling.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error)&&
-            cooling.CapacityChecks.All(x=>x.MinimumShortfallKwh<=1e-8)&&
-            cooling.Branches.All(b=>Enumerable.Range(0,12).All(m=>
-                Near(b.Ledger.StaticUsefulCooling[m],0)&&
-                Near(b.Ledger.UnallocatedCorrectedCooling[m],Math.Max(0,b.Ledger.CorrectedCoolingDemand[m]-b.Ledger.RltRoomCooling[m])))),
-            "Zul physical comparative cooling allocation/capacity incomplete");
+            cooling.SourceInputsClosed==rlt.Zones.All(z=>z.SynchronizedTreatmentEquationsVerified)&&
+            !cooling.StatutoryAdmission&&cooling.Diagnostics.All(x=>x.Severity!=DiagnosticSeverity.Error),
+            "independent inherited reference cooling equipment or equation authority incomplete");
         var hfan=rlt.FanFinalEnergyHeating;var cfan=rlt.FanFinalEnergyCooling;
         var steamEnergy=V(m=>steam.Sum(x=>x.Electricity[m]));
         var lighting=realReference?actual.CommonMonthlyActualEnergy!.LightingEnergyDemand:V(m=>project.UseZones.Sum(z=>{
@@ -554,14 +550,14 @@ public static class H5050SharedReferenceSettlement
             new(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,hfan,"ZUL/H5057 heating-period fans"),
             new(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,cfan,"ZUL/H5057 cooling-period fans"),
             new(H5050EnergyUse.Humidification,H5050EnergyCarrier.Electricity,steamEnergy,"ZUL/H5056 Table62 electric steam"),
-            new(H5050EnergyUse.Cooling,H5050EnergyCarrier.Electricity,split.CoolingElectricity,"ZUL/H5058 comparative common compressor/rejection/pump"),
+            new(H5050EnergyUse.Cooling,H5050EnergyCarrier.Electricity,split.CoolingElectricity,"H5058 OIB section 8 inherited reference common compressor/rejection/pump"),
             new(H5050EnergyUse.Lighting,H5050EnergyCarrier.Electricity,lighting,"ZUL/H5059 benchmark"),
             new(H5050EnergyUse.OperationalElectricity,H5050EnergyCarrier.Electricity,bsb,"ZUL/H5050 BSB")
         }).ToArray();
         var ledger=new H5050MonthlyServiceSettlement(flows).Freeze();
         var heb=V(m=>heating.HeatingEnergyDemand[m]+hfan[m]);
         var note=(realReference?"Real-envelope Ref LT/LV and independent mixed RH/TW equipment; actual lighting.":"Independently evaluated Zul envelope and mixed RH/TW reference costs; benchmark lighting.")+
-            " Fresh installed-air-characteristic comparison (in-domain negative Eq82–84 raw values retained, zero candidate); no statutory cooling sizing or full recovery admission. Eq82 annual limit separate.";
+            " OIB section 8 inherited cooling equipment, independently recalculated with reference thermal and air inputs; unsupported raw Eq82–84 characteristic rows and unmet useful cooling retained. Eq82 annual limit separate; whole-state admission open.";
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(expected,ledger,heb,
             final.MonthlyCoolingEnergyDemand,lighting,bsb,project.Building.ConditionedGrossFloorAreaSquareMetres,false,note));
         Require(Enumerable.Range(0,12).All(m=>Near(split.VentilationElectricity[m],cfan[m])&&
@@ -571,7 +567,7 @@ public static class H5050SharedReferenceSettlement
             Near(energy.PrimaryEnergyDemand[m],ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]*H5050ConversionFactorCatalog.Resolve(f.Carrier).PrimaryTotal))&&
             ledger.Flows.All(f=>!f.IsExport&&double.IsFinite(f.EnergyKilowattHours[m])&&f.EnergyKilowattHours[m]>=0)),
             "Zul monthly H5050 service/carrier balance");
-        return new(energy,rlt,cooling,steam,pump.Id,hfan,cfan,note);
+        return new(energy,rlt,cooling,steam,cooling.PumpId,hfan,cfan,note);
     }
 
     public static Result Calculate(H5050SharedAllowableDesign.Receipt design,EawOrchestrationResult run,MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,IUsageProfileService profiles,Components c,Allocation allocation,bool commonMixed=false)
