@@ -218,7 +218,7 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
  var backupPump=K.Table56HydronicPumpPowerKilowatts(e.BackupPumpAreaSquareMetres,70,55,false);
  var backupFan=K.Table57HeatingBurnerFanPowerKilowatts(e.BackupPowerKilowatts,false,false,true);
  var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
- double emitSpecific=K.Eq65SpecificHeatingEmissionLoss(H5056ExactDefaultCatalog.RoomControlLossWattsPerSquareMetre(em.RoomControlType),H5056ExactDefaultCatalog.EmitterLossWattsPerSquareMetre(em.EmitterType),H5056ExactDefaultCatalog.HeatingCostAccountingLossWattsPerSquareMetre(em.HeatingCostAccountingType));
+ double emitSpecific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType, em.EmitterType, em.HeatingCostAccountingType);
  double qro=H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres);
  double fero=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,H5056PipeInsulationRatio.None,false);
  foreach(var p in months) {

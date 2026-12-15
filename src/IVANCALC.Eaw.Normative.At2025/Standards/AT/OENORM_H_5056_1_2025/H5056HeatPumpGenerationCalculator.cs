@@ -500,8 +500,15 @@ internal static class H5056HeatPumpGenerationCalculator
             _=CalculateCrossClassMonth(heating[m],dhw[m],bins[m],flow[m],dhwSink,room,.36,rating,heatingDays[m],m+1,cells,
                 referenceDailyHeatingHours:dailyHeatingHours);
             foreach(var row in cells.GroupBy(c=>c.DailyClass))
-                if(row.Sum(c=>c.HeatingHours)>bins[m].HeatingDayCounts[row.Key]*dailyHeatingHours+1e-7)
-                    throw new InvalidOperationException("Reference daily-class heating runtime exceeds operating hours.");
+            {
+                // H 5056-1 §9.2.1, Eq. 138–139. Positive runtime must be strictly
+                // below the available interval. A zero-load, zero-day bin is valid.
+                var runtime=row.Sum(c=>c.HeatingHours);
+                var limit=bins[m].HeatingDayCounts[row.Key]*dailyHeatingHours;
+                if(!double.IsFinite(runtime)||!double.IsFinite(limit)||runtime<0||limit<0||
+                    (runtime>0 && runtime>=limit))
+                    throw new InvalidOperationException($"Reference heating runtime outside interval: month {m+1}, class {row.Key}, {runtime:R} h of {limit:R} h.");
+            }
             intervals.AddRange(cells);
         }
         return new(nominal,minimum,rating,intervals.AsReadOnly());

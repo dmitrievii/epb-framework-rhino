@@ -160,7 +160,7 @@ public static class H5056SharedReferenceEquipment
             var columnHeating=cells.GroupBy(c=>c.HourlyClass).ToDictionary(g=>g.Key,g=>g.Sum(c=>c.CalendarHours*rowOccupancy[c.DailyClass]));
             var joint=Math.Max(rowOccupancy.Values.Max(),columns.Max(x=>(columnHeating[x.Key]+waterRuntime[x.Key])/x.Value));
             var duty=heatRuntime.Where(x=>x.Value>0).Select(x=>x.Value/(daysByClass[x.Key]*hours)).DefaultIfEmpty(0).Max();
-            Require(double.IsFinite(joint)&&double.IsFinite(duty)&&rating>joint&&rating>=duty&&
+            Require(double.IsFinite(joint)&&double.IsFinite(duty)&&rating>joint&&rating>duty&&
                 cells.All(c=>Near(c.MinimumUniformRatingKw,joint)),
                 "independent reference HP joint / heating duty capacity bound "+(m+1));
             foreach(var cell in cells)

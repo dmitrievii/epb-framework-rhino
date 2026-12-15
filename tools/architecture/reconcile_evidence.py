@@ -81,6 +81,28 @@ def reconcile(root):
         require(abs(annual - e["FinalEnergyKilowattHoursPerSquareMetreYear"]) <= 1e-8, name)
         results[name] = dict(monthlyKWh=monthly, annualPerM2=annual, maxResidualKWh=max(residuals),
                              sourceClosed=state["SourceClosed"])
+        coverage = state["PublishedCoolingCoverage"]
+        months = coverage["Months"]
+        require(sorted(x["Month"] for x in months) == list(range(1, 13)), name)
+        for row in months:
+            split = row["InPeriodShortfall"] + row["OutsidePeriodDemand"]
+            balance = row["CorrectedDemand"] + row["ExcessRlt"] - row["RltRoom"] - row["StaticUseful"]
+            require(abs(row["Unallocated"] - split) <= 1e-8 and abs(balance - split) <= 1e-8,
+                    (name, row["Month"], "cooling allocation"))
+        active = math.fsum(x["InPeriodShortfall"] for x in months)
+        require(abs(active - coverage["InPeriodShortfallKilowattHours"]) <= 1e-8, name)
+        results[name]["inPeriodShortfallKWh"] = active
+        if name in thermal:
+            sizing = state["PublishedReferenceHeatPumpSizing"]
+            bounds = sizing["Months"]
+            require(sorted(x["Month"] for x in bounds) == list(range(1, 13)), name)
+            for x in bounds:
+                bound = max(x["JointMinimumKw"], x["HeatingDutyMinimumKw"])
+                require(abs(bound - x["RequiredMinimumKw"]) < 1e-8 and
+                        sizing["ExecutedNominalKw"] > bound, (name, x["Month"], "capacity"))
+            peak = max(bounds, key=lambda x: x["RequiredMinimumKw"])
+            require(abs(sizing["MinimumRequiredKw"] - peak["RequiredMinimumKw"]) < 1e-8, name)
+            results[name]["peak"] = peak
     return results
 
 
