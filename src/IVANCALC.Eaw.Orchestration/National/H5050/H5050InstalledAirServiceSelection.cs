@@ -27,7 +27,7 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
     {
         if(NwgAllowableHeatingBenchmark is not null) return NwgAllowableHeatingBenchmark;
         if(AllowablePlant is not null || request.HeatingDhwDefinitions.Count!=1 ||
-            request.HeatingDhwDefinitions[0].Preset!=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwPreset.NwgDistrictHeating60_35)
+            !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(request.HeatingDhwDefinitions[0]))
             return null;
         return request.Project.RegulatoryContext.AssessmentType switch
         {
@@ -54,7 +54,7 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
         if(HasSharedPhysicalAuthority(r) || r.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding ||
             r.Project.UseZones.Count!=1 || r.Project.VentilationDefinitions.Count!=1 ||
             r.HeatingDhwDefinitions.Count!=1 || r.LightingDefinitions.Count!=1 ||
-            r.HeatingDhwDefinitions[0].Preset!=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwPreset.NwgDistrictHeating60_35 ||
+            !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(r.HeatingDhwDefinitions[0]) ||
             r.RltDefinitions.Count+r.CoolingDefinitions.Count==0 ||
             r.InstalledAirServiceSelection is not null || r.InstalledCatalogInputs is not null || r.InstalledPhysicalSelection is not null ||
             r.InstalledChpSelection is not null || r.InstalledT59ApSelection is not null || r.SharedMonthlyPlan is not null ||
@@ -130,7 +130,7 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
             CoolingDefinitions.Any(d=>!d.SourceInputsClosed))
             throw new InvalidOperationException("REF12F: exclusive, independently declared physical air services and AP-compatible source required.");
         if(NwgAllowableHeatingBenchmark is {} benchmark && (!Enum.IsDefined(benchmark) || AllowablePlant is not null ||
-            request.HeatingDhwDefinitions.Single().Preset!=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwPreset.NwgDistrictHeating60_35))
+            !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(request.HeatingDhwDefinitions.Single())))
             throw new InvalidOperationException("REF12H11: explicit existing NWG district heating benchmark and exclusive allowable authority required.");
         var z=request.Project.UseZones.Single();
         if(request.HeatingDhwDefinitions.Single().ZoneId!=z.Id ||

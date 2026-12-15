@@ -4,6 +4,30 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 public static class H5056ResolvedHeatingEquipment
 {
     private static H5056DirectEquipmentRows? Direct(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows?.RequireFamily(d);
+    // Technology and carrier properties are resolved from the same authoritative
+    // physical rows as the numerical equipment data. Catalog metadata supplies
+    // defaults only when the imported definition has no direct-row owner.
+    public static H5056GeneratorKind GeneratorKind(H5056HeatingDhwDefinition d) =>
+        Direct(d)?.GeneratorKind ?? H5056HeatingDhwCatalog.Metadata(d.Preset).GeneratorKind;
+    public static H5056EnergyCarrier Carrier(H5056HeatingDhwDefinition d) =>
+        Direct(d)?.Carrier ?? H5056HeatingDhwCatalog.Metadata(d.Preset).EnergyCarrier;
+    public static H5056SystemFeature Services(H5056HeatingDhwDefinition d) =>
+        Direct(d)?.Services ?? H5056HeatingDhwCatalog.Metadata(d.Preset).Features;
+
+    // Source profile distinguishes the qualified office secondary-exchanger
+    // convention from the residential exchanger, not an arbitrary template ID.
+    // The full service/ownership applicability guards remain with its callers.
+    public static bool IsOfficeSecondaryExchanger(H5056HeatingDhwDefinition d) =>
+        H5056HeatingDhwCatalog.Metadata(d.Preset).IntendedUsageProfileId.Value=="OFFICE" &&
+        GeneratorKind(d)==H5056GeneratorKind.DistrictHeating &&
+        Carrier(d)==H5056EnergyCarrier.DistrictHeat &&
+        TryGeneration(d,out var g) &&
+        g is {Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,HasDhwStorage:false,SystemUnitCount:1};
+
+    public static bool IsHydrogenFuelCell(H5056HeatingDhwDefinition d) =>
+        GeneratorKind(d)==H5056GeneratorKind.FuelCell &&
+        Carrier(d)==H5056EnergyCarrier.Hydrogen;
+
     public static H5056SystemDefaultSet Defaults(H5056HeatingDhwDefinition d, H5056PresetMetadata metadata) =>
         Direct(d)?.Defaults ?? H5056NormativeDefaults.Resolve(metadata);
     public static bool TryGeneration(H5056HeatingDhwDefinition d,out H5056HeatingGenerationInput row)

@@ -182,25 +182,72 @@ RejectComparative(new(){{rows[1].Scenario,comparativeMap[rows[0].Scenario]}},"co
 RejectComparative(new(){{(H5050ScenarioKind)999,comparativeMap[rows[0].Scenario]}},"common publication rejects unknown scenario");
 RejectComparative(new(){{rows[0].Scenario,comparativeMap[rows[0].Scenario] with{IsComplete=true}}},"comparative factory rejects source-closed ledger");
 // Keep execution and admission tests in the existing Master suite; no separate qualification route.
-// Common plant-set owner boundary: synthetic topology controls, not fixture-specific energy.
+// Common plant-set owner boundary: exercise production assembly internals,
+ // not test-linked copies of the implementation.
+object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
+{
+    try{return method.Invoke(target,values);}
+    catch(TargetInvocationException ex) when(ex.InnerException is InvalidOperationException){throw ex.InnerException;}
+}
+var validatePlantRoster=typeof(H5056SharedMonthlyPlan).GetMethod("ValidatePlantRoster",BindingFlags.Static|BindingFlags.NonPublic)!;
+void ValidatePlantRoster(IEnumerable<string> zones,IEnumerable<(string GeneratorId,string PlantId,IReadOnlyList<string> Zones)> groups)
+    =>InvokeInternal(validatePlantRoster,null,zones,groups);
+var stateSchedule=typeof(H5056SharedMonthlyPlan).Assembly.GetType("IVANCALC.Eaw.Orchestration.H5050MonthlyStateSchedule",true)!;
+IReadOnlyList<(ClimateBasis Climate,bool ReferenceVentilation,H5050ScenarioKind Scenario)> InstalledStates(bool includeReference)
+    =>(IReadOnlyList<(ClimateBasis Climate,bool ReferenceVentilation,H5050ScenarioKind Scenario)>)InvokeInternal(stateSchedule.GetMethod("InstalledStates",BindingFlags.Static|BindingFlags.NonPublic)!,null,includeReference)!;
 var groupOne=("gen-1","plant-1",(IReadOnlyList<string>)new[]{"z1","z2"});
 var groupTwo=("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z3","z4"});
 var zoneRoster=new[]{"z1","z2","z3","z4"};
-H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,groupTwo});
-H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{("gen-all","plant-all",(IReadOnlyList<string>)zoneRoster)});
+ValidatePlantRoster(zoneRoster,new[]{groupOne,groupTwo});
+ValidatePlantRoster(zoneRoster,new[]{("gen-all","plant-all",(IReadOnlyList<string>)zoneRoster)});
 Check(true,"same owner boundary accepts one shared or several disjoint plants");
-Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-1","plant-2",groupTwo.Item3)}),"one generator cannot settle twice");
-Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-1",groupTwo.Item3)}),"one plant cannot settle twice");
-Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z2","z4"})}),"overlapping physical zone ownership rejected");
-Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne}),"incomplete physical plant coverage rejected");
-Hold(()=>H5056SharedMonthlyPlan.ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z3","foreign"})}),"foreign zone rejected");
-var installedStates=H5050MonthlyStateSchedule.InstalledStates(true);
+Hold(()=>ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-1","plant-2",groupTwo.Item3)}),"one generator cannot settle twice");
+Hold(()=>ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-1",groupTwo.Item3)}),"one plant cannot settle twice");
+Hold(()=>ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z2","z4"})}),"overlapping physical zone ownership rejected");
+Hold(()=>ValidatePlantRoster(zoneRoster,new[]{groupOne}),"incomplete physical plant coverage rejected");
+Hold(()=>ValidatePlantRoster(zoneRoster,new[]{groupOne,("gen-2","plant-2",(IReadOnlyList<string>)new[]{"z3","foreign"})}),"foreign zone rejected");
+var installedStates=InstalledStates(true);
 Check(installedStates.Select(s=>s.Scenario).SequenceEqual(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.ReferenceVentilationReferenceClimate,H5050ScenarioKind.RealSiteClimate,H5050ScenarioKind.ReferenceVentilationSiteClimate}),"common installed state order and identity");
-Check(H5050MonthlyStateSchedule.InstalledStates(false).Select(s=>s.Scenario).SequenceEqual(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate}),"Actual-only state roster does not invent Ref or Zul");
-var scheduleBatch=new H5050MonthlyStateSchedule.Batch();
-scheduleBatch.Claim(installedStates[0].Scenario,default);
-Hold(()=>scheduleBatch.Claim(installedStates[0].Scenario,default),"duplicate installed state execution rejected");
-Hold(()=>H5050MonthlyStateSchedule.Batch.Verify(installedStates[0].Scenario,installedStates[1].Scenario,default),"cross-state publication rejected");
+Check(InstalledStates(false).Select(s=>s.Scenario).SequenceEqual(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate}),"Actual-only state roster does not invent Ref or Zul");
+var batchType=stateSchedule.GetNestedType("Batch",BindingFlags.NonPublic)!;
+var scheduleBatch=Activator.CreateInstance(batchType,true)!;
+void ClaimState(H5050ScenarioKind kind)=>InvokeInternal(batchType.GetMethod("Claim",BindingFlags.Instance|BindingFlags.NonPublic)!,scheduleBatch,kind,CancellationToken.None);
+void VerifyState(H5050ScenarioKind kind,H5050ScenarioKind actual)=>InvokeInternal(batchType.GetMethod("Verify",BindingFlags.Static|BindingFlags.NonPublic)!,null,kind,actual,CancellationToken.None);
+ClaimState(installedStates[0].Scenario);
+Hold(()=>ClaimState(installedStates[0].Scenario),"duplicate installed state execution rejected");
+Hold(()=>VerifyState(installedStates[0].Scenario,installedStates[1].Scenario),"cross-state publication rejected");
+
+// Complete catalog technology census, including the equivalent direct-row representation.
+// Tests independently preserve the historical applicability set; no expected energy is used.
+int technologyCount=0,directTechnologyCount=0;
+foreach(var meta in H5056HeatingDhwCatalog.All)
+{
+    var definition=new H5056HeatingDhwDefinition(new IVANCALC.Eaw.Core.Primitives.ZoneId("technology-census"),meta.Preset,"technology census");
+    var hp=meta.Preset is H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler;
+    var solar=meta.Preset==H5056HeatingDhwPreset.EfhSolarThermalWoodChip;
+    Check(H5056ActualReferenceMethod.IsElectricalHeatPump(definition)==hp&&H5056ActualReferenceMethod.IsSolarWoodchip(definition)==solar&&
+        H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(definition)==(meta.Preset==H5056HeatingDhwPreset.NwgDistrictHeating60_35)&&
+        H5056ResolvedHeatingEquipment.IsHydrogenFuelCell(definition)==(meta.Preset==H5056HeatingDhwPreset.EfhHydrogenFuelCell),
+        "physical technology compatibility "+meta.Preset);
+    technologyCount++;
+    if(!H5056ActualReferenceMethod.Supports(meta.Preset)||!H5050ReferenceComparisonMethod.Supports(meta.Preset))continue;
+    var e=H5056PhysicalOperatorResolution.DescribeLegacyOperator(meta.Preset);
+    var direct=definition with{DirectEquipmentRows=new H5056DirectEquipmentRows(meta.Preset,e.ThermalAndRenewableParameters,e.Generation,e.Emission,e.Distribution,e.Dhw,e.Auxiliaries,e.HeatingStorage)
+        {GeneratorKind=e.GeneratorKind,Carrier=e.Carrier,Services=e.Services}};
+    Check(H5056ResolvedHeatingEquipment.GeneratorKind(direct)==H5056ResolvedHeatingEquipment.GeneratorKind(definition)&&
+        H5056ResolvedHeatingEquipment.Carrier(direct)==H5056ResolvedHeatingEquipment.Carrier(definition)&&
+        H5056ResolvedHeatingEquipment.Services(direct)==H5056ResolvedHeatingEquipment.Services(definition)&&
+        H5056ActualReferenceMethod.IsRoom(direct)==H5056ActualReferenceMethod.IsRoom(definition)&&
+        H5056ActualReferenceMethod.IsElectricalHeatPump(direct)==H5056ActualReferenceMethod.IsElectricalHeatPump(definition)&&
+        H5056ActualReferenceMethod.IsInfrared(direct)==H5056ActualReferenceMethod.IsInfrared(definition)&&
+        H5056ActualReferenceMethod.IsGasAbsorption(direct)==H5056ActualReferenceMethod.IsGasAbsorption(definition)&&
+        H5056ActualReferenceMethod.IsTertiary(direct)==H5056ActualReferenceMethod.IsTertiary(definition)&&
+        H5056ActualReferenceMethod.IsTwoPipe(direct)==H5056ActualReferenceMethod.IsTwoPipe(definition)&&
+        H5056ActualReferenceMethod.IsSolarWoodchip(direct)==H5056ActualReferenceMethod.IsSolarWoodchip(definition),
+        "same technology from catalog or direct rows "+meta.Preset);
+    directTechnologyCount++;
+}
+Console.WriteLine($"PHYSICAL TECHNOLOGY CENSUS PASS: {technologyCount} registered, {directTechnologyCount} supported direct-row families");
 
 // Routing identity controls, synthetic inlet vectors, never production energy.
 var rk=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-a");

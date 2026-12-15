@@ -15,8 +15,13 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
     public static bool IsTertiary(H5056HeatingDhwPreset preset) => H5056HeatingGenerationCatalog.TryResolve(preset,out var row) && row.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary;
     public static bool IsTwoPipe(H5056HeatingDhwPreset preset) => IsTertiary(preset) && H5056HeatingDhwCatalog.Metadata(preset).Features.HasFlag(H5056SystemFeature.TwoPipe);
     public static bool UsesIndependentBaseCalendar(H5056HeatingDhwPreset preset) => IsGasAbsorption(preset) || IsTertiary(preset);
-    public static bool IsElectricalHeatPump(H5056HeatingDhwPreset preset) => preset is H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler;
-    public static bool IsSolarWoodchip(H5056HeatingDhwPreset preset) => preset==H5056HeatingDhwPreset.EfhSolarThermalWoodChip;
+    public static bool IsElectricalHeatPump(H5056HeatingDhwPreset preset) =>
+        H5056HeatingDhwCatalog.Metadata(preset).GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump;
+    public static bool IsSolarWoodchip(H5056HeatingDhwPreset preset)
+    {
+        var m=H5056HeatingDhwCatalog.Metadata(preset);
+        return m.EnergyCarrier==H5056EnergyCarrier.WoodChips&&m.Features.HasFlag(H5056SystemFeature.SolarThermal);
+    }
     public static bool UsesLocalServiceCalendar(H5056HeatingDhwPreset preset) => IsElectricalHeatPump(preset) || IsSolarWoodchip(preset);
     public static bool Supports(H5056HeatingDhwPreset preset) => IsElectricalHeatPump(preset) || IsSolarWoodchip(preset) || IsRoom(preset) || IsInfrared(preset) || IsGasAbsorption(preset) || IsTertiary(preset) ||
         H5056HeatingGenerationCatalog.TryResolve(preset, out var row) &&
@@ -184,29 +189,31 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
     public static bool IsPhysicalGas(H5056HeatingDhwDefinition d)=>IsPhysicalInstantaneousGas(d)||IsPhysicalStoredGas(d);
     public static bool IsPhysicalBoiler(H5056HeatingDhwDefinition d)=>IsPhysicalInstantaneousGas(d)||IsPhysicalStoredBoiler(d);
     public static bool Supports(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null ? Supports(d.Preset) : IsPhysicalActualPlant(d);
-    // Direct-row actual execution uses declared physical technology. Reference/legacy
-    // definitions have no direct rows and preserve their existing classification.
-    public static bool IsRoom(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove : IsRoom(d.Preset);
+    // Resolve physical characteristics once through the common equipment-row
+    // authority; no separate catalog versus direct numerical classification.
+    public static bool IsRoom(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.TryGeneration(d,out var g)&&g.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove;
     public static bool IsElectricalHeatPump(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null &&
-        (d.DirectEquipmentRows is {} rows ? rows.GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump : IsElectricalHeatPump(d.Preset));
+        H5056ResolvedHeatingEquipment.GeneratorKind(d) is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump;
     public static bool IsInfrared(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null &&
-        (d.DirectEquipmentRows is {} rows ? rows.GeneratorKind==H5056GeneratorKind.DirectElectric : IsInfrared(d.Preset));
-    public static bool IsGasAbsorption(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.GeneratorKind==H5056GeneratorKind.GasHeatPump : IsGasAbsorption(d.Preset);
-    public static bool IsTertiary(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Generation?.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary : IsTertiary(d.Preset);
-    public static bool IsTwoPipe(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? IsTertiary(d) && rows.Services?.HasFlag(H5056SystemFeature.TwoPipe)==true : IsTwoPipe(d.Preset);
-    public static bool IsSolarWoodchip(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Carrier==H5056EnergyCarrier.WoodChips && rows.Services?.HasFlag(H5056SystemFeature.SolarThermal)==true : IsSolarWoodchip(d.Preset);
+        H5056ResolvedHeatingEquipment.GeneratorKind(d)==H5056GeneratorKind.DirectElectric;
+    public static bool IsGasAbsorption(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.GeneratorKind(d)==H5056GeneratorKind.GasHeatPump;
+    public static bool IsTertiary(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.TryGeneration(d,out var g)&&
+        g.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary;
+    public static bool IsTwoPipe(H5056HeatingDhwDefinition d) =>
+        IsTertiary(d)&&H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.TwoPipe);
+    public static bool IsSolarWoodchip(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.Carrier(d)==H5056EnergyCarrier.WoodChips&&
+        H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.SolarThermal);
     public static bool UsesLocalServiceCalendar(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null && (IsElectricalHeatPump(d)||IsSolarWoodchip(d));
     public static bool UsesIndependentBaseCalendar(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null && (IsGasAbsorption(d)||IsTertiary(d));
 
     // REF12H20: installed storage-free secondary-exchanger topology only.
     // Non-independent Zone Manager classification annotates the service template.
     public static bool IsCoupledNwgSecondary(H5056HeatingDhwDefinition d) =>
-        d.Preset == H5056HeatingDhwPreset.NwgDistrictHeating60_35 &&
+        H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(d) &&
         d.DirectEquipmentRows is null && d.AnnexCProjectPlant is null &&
         (d.GeneratorClassification is null || d.GeneratorClassification is
             { GeneratorKind:H5056GeneratorKind.DistrictHeating, Fuel:H5056EnergyCarrier.DistrictHeat,
@@ -281,7 +288,7 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
         if (ClimateClasses is not null && !IsElectricalHeatPump(definition)) throw new InvalidOperationException("Climate class input is inapplicable to this route.");
         if (UsesLocalServiceCalendar(definition))
         {
-            var gw=definition.DirectEquipmentRows is {} rows ? rows.GeneratorKind==H5056GeneratorKind.HeatPump : definition.Preset==H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+            var gw=H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.HeatPump;
             var solar=IsSolarWoodchip(definition);
             var localEquipment=LocalHeatPumpEquipment?.Validate(gw);
             if(localEquipment is not null && (definition.Overrides?.NominalHeatingPowerKilowatts!=localEquipment.NominalHeatPumpKilowatts ||
