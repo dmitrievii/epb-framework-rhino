@@ -891,6 +891,6 @@ public static class H5050SharedReferenceSettlement
             (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate):
             (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.AllowableReferenceClimate:H5050ScenarioKind.AllowableSiteClimate);
         var result=H5050PhysicalBoilerComparisonEnergy.Check(H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(scenario,ledger,energy.Heb,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,household,design.GrossAreaSquareMetres,false,"Shared reference comparative settlement only")),carrier) with{ExecutionProfileId=district?"REF18B-HF4-SharedDistrictReferenceComparison-v1":carrier==H5050EnergyCarrier.SolidBiogenic?"REF9P-SharedPelletReferenceComparison-v1":"REF9O-SharedReferenceComparison-v1"};
-        return new(c,period,energy,result,Array.AsReadOnly(balances),c.Equipment.Heating.Source+"; B9 full active month; "+allocation.Source);
+        return new(c,period,energy,result,Array.AsReadOnly(balances),c.Equipment.Heating.Source+"; B9 full active month; "+allocation.Source){ExecutedReferenceDemand=demand};
     }
 }
