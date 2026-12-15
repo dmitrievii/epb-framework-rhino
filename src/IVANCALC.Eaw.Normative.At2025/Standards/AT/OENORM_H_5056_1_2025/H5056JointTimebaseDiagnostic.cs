@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 // A sufficient scheduling witness, not a normative interpretation of §9.3.
@@ -43,7 +44,7 @@ public static class H5056JointTimebaseDiagnostic
             var h=count*heatingOccupancy[key.Daily]/nominalKw;
             var available=cols[key.Hourly]-columnHeating[key.Hourly]/nominalKw;
             var w=(count-h)*dhwRuntimeAtOneKw.GetValueOrDefault(key.Hourly)/nominalKw/available;
-            if(h+w>count+1e-10)throw new InvalidOperationException("Cell overload.");
+            EawGeneratorDispatch.RequireCalendar(count,1e-10,h,w);
             cells.Add(new(key.Daily,key.Hourly,count,h,w));
         }
         return new(cells,minimum,cells.Max(x=>(x.HeatingHours+x.DhwHours)/x.CalendarHours));

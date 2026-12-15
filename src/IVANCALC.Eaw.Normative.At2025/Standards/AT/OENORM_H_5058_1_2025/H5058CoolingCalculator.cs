@@ -605,6 +605,12 @@ public sealed partial class H5058CoolingCalculator
             fractions = Enumerable.Repeat(1.0 / machineDefinitions.Count, machineDefinitions.Count).ToArray();
         }
 
+        // The normative Eq20 fractions are retained, including the existing
+        // diagnostic fallback when capacity inputs are invalid. This is
+        // proportional energy accounting, NOT a chronological capacity dispatch.
+        var shareRoster=machineDefinitions.Select((machine,i)=>new EawGeneratorDispatch.Share(machine.Id,fractions[i])).ToArray();
+        var annualAllocation=EawGeneratorDispatch.AllocateProportional(annualTotal,shareRoster);
+        var monthlyAllocations=Enumerable.Range(0,12).Select(m=>EawGeneratorDispatch.AllocateProportional(totalUseful[m],shareRoster)).ToArray();
         var machineResults = new List<H5058GeneratorMachineResult>(machineDefinitions.Count);
         var monthlyGeneration = new double[12];
         var selectorsClosed = definition.UseNormativeGenerationDefaults;
@@ -727,12 +733,12 @@ public sealed partial class H5058CoolingCalculator
                 throw new InvalidOperationException(
                     "EN45-6E5R1-H5058_EQ25: district-cooling normative supply factor 1.04 cannot be disabled");
             var fraction = fractions[i];
-            var annualAllocated = H5058EquationKernel.Eq20AllocatedGeneratorUsefulCooling(annualTotal, fraction);
+            var annualAllocated = annualAllocation.DeliveredTo(machine.Id);
             var monthlyAllocated = new double[12];
             var monthlyFinal = new double[12];
             for (var m = 0; m < 12; m++)
             {
-                monthlyAllocated[m] = H5058EquationKernel.Eq20AllocatedGeneratorUsefulCooling(totalUseful[m], fraction);
+                monthlyAllocated[m] = monthlyAllocations[m].DeliveredTo(machine.Id);
                 monthlyFinal[m] = systemKind switch
                 {
                     H5058CoolingSystemKind.AbsorptionActivatedSlab => H5058EquationKernel.Eq23AbsorptionAnnualFinalHeat(monthlyAllocated[m], thermalRatio!.Value, plv),

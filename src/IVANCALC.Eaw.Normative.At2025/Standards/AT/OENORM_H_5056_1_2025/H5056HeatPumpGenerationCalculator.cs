@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.Climate;
@@ -550,7 +551,7 @@ internal static class H5056HeatPumpGenerationCalculator
             var value = degree * pair.Value;
             if (value <= 0.0) continue;
             totalHeatingDegreeDays += value;
-            if (!bivalentAlternative || interval >= bivalenceTemperatureCelsius)
+            if (!bivalentAlternative || !EawGeneratorDispatch.SecondaryOwnsTemperature(interval,bivalenceTemperatureCelsius,false))
                 heatingWeights[interval] = value;
         }
 
@@ -737,8 +738,9 @@ internal static class H5056HeatPumpGenerationCalculator
         var parallel=backup?.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays;
         var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>requiredH*(parallel?Math.Max(0,x.Value-Math.Max(0,indoor-backup.BivalenceCelsius)*bins.HeatingDayCounts[x.Key]):x.Value)/total);
         var secondaryHours=calendar.GroupBy(x=>x.Key.Daily).ToDictionary(g=>g.Key,g=>(double)g.Sum(x=>x.Value));
-        if(backup is not null && secondary.Any(x=>x.Value/backup.NominalThermalKw>secondaryHours[x.Key]+1e-9))
-            throw new InvalidOperationException("REF7O: secondary generator capacity insufficient in an alternative heating class.");
+        if(backup is not null)
+            foreach(var x in secondary)
+                EawGeneratorDispatch.RequireCalendar(secondaryHours[x.Key],1e-9,x.Value/backup.NominalThermalKw);
         var hr=parallel?hgt.Where(x=>x.Value>0 && requiredH>0).ToDictionary(x=>x.Key,x=>(requiredH*x.Value/total-secondary.GetValueOrDefault(x.Key))/Capacity(1,Sink(x.Key),x.Key)):
             hgt.Where(x=>x.Value>0 && requiredH>0 && !secondary.ContainsKey(x.Key)).ToDictionary(x=>x.Key,x=>requiredH*x.Value/total/Capacity(1,Sink(x.Key),x.Key));
         var wr=bins.HourCounts.Where(x=>x.Value>0 && requiredTw>0).ToDictionary(x=>x.Key,x=>requiredTw*x.Value/allHours/Capacity(1,sinkTw,x.Key));
@@ -772,7 +774,11 @@ internal static class H5056HeatPumpGenerationCalculator
             receipts.Add(new H5056CrossClassReceipt(month,c.DailyClass,c.HourlyClass,c.CalendarHours,heatingHours,dhwHours,fc,pl,qh,qw,eh,ew,schedule.MinimumRatingForUniformPolicy)
             { PhysicalSecondaryHeatKwh=secondaryHeat, PhysicalSecondaryGeneratorId=backup?.GeneratorId, PhysicalParallelHeatingLoadFraction=preserveRuntime?heatingLoad:null, PhysicalParallelActualOccupancy=preserveRuntime?(heatingHours+dhwHours)/c.CalendarHours:null, CrossClassNominalRatingKw=nominal, CrossClassHeatingSinkCelsius=qh>0?Sink(c.DailyClass):null, CrossClassDhwSinkCelsius=sinkTw, CrossClassQualityFactor=f0, PhysicalHeatingSourceCelsius=physicalServices is null?null:Source(c.DailyClass), PhysicalDhwSourceCelsius=physicalServices is null?null:Source(c.HourlyClass), PhysicalDhwPartLoad=physicalServices is null?null:plTw,PhysicalModulationDegree=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?degree:null,PhysicalModulationFactor=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?modulationFactor:null });
         }
-        if(Math.Abs(heat+secondary.Values.Sum()-requiredH)>1e-8 || Math.Abs(water-requiredTw)>1e-8)throw new InvalidOperationException("EAW-H5056-B11E: heat allocation does not close");
+        // The established degree-day and compressor scheduling operators
+        // retain their allocation semantics. Verify both delivered services,
+        // never compensate a heat or DHW shortfall with another service.
+        EawGeneratorDispatch.RequireBalance(requiredH,0,1e-8,new[]{heat,secondary.Values.Sum()});
+        EawGeneratorDispatch.RequireBalance(requiredTw,0,1e-8,new[]{water});
         return new(heat,driveH,heat-driveH,driveTw,water-driveTw,runtime);
     }
 

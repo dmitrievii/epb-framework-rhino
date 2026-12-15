@@ -115,7 +115,8 @@ public static class H5056SharedHeatingGeneration
         }
         Require(Enumerable.Range(0,12).All(m=>Near(zh[m]+ah[m],q[m])),"combined generator accounting balance");
         Require(Enumerable.Range(0,12).All(m=>q[m]<=1e-8||days[m]>0),"positive heat outside common calendar");
-        var shortage=M(m=>Math.Max(0,q[m]-nominal*days[m]*s.DailyHeatingHours));
+        var shortage=M(m=>EawGeneratorDispatch.AllocatePriority(q[m],new[]{
+            new EawGeneratorDispatch.Capacity(s.GeneratorId,nominal*days[m]*s.DailyHeatingHours)}).UnservedEnergy);
         // Never clip or pretend unmet heat was delivered. Above-nameplate loss operator is not admitted.
         Require(shortage.AnnualSum<=1e-8,"common boiler capacity shortfall at declared calendar");
         var row=new H5056HeatingGenerationInput(H5056HeatingGenerationRoute.SeparateBoiler,1,nominal,installation.Modulating,installation.Placement,H5056BoilerFuel.Gas,

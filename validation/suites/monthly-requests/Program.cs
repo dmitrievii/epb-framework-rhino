@@ -114,3 +114,35 @@ Reject(()=>R.ResolveGraphConnections(graph with{Circuits=circuits.Select(c=>c.Id
 Reject(()=>R.ResolveGraphConnections(graph with{Connections=con.Where(c=>c.Id!="LINK:ahu1h").ToArray()},serviceRoster),"disconnected source rejected");
 Check(!R.BindGraph(state,graph,serviceRoster,graphRows.Select((x,i)=>i==0?x with{SourceInputsClosed=false}:x)).SourceInputsClosed,"open source status retained on graph-bound plan");
 Console.WriteLine($"GRAPH BINDING {passed-startGraph}/{passed-startGraph} PASS");
+
+int startDispatch=passed;
+// Core dispatch is the exact implementation consumed by T59, shared heating,
+// H5056 temperature-class scheduling and H5058 Eq20 machine allocation.
+var priorityRoster=new EawGeneratorDispatch.Capacity[]{new("primary",60),new("backup",30)};
+var priorityDispatch=EawGeneratorDispatch.AllocatePriority(75,priorityRoster);
+Check(priorityDispatch.DeliveredTo("primary")==60&&priorityDispatch.DeliveredTo("backup")==15&&priorityDispatch.UnservedEnergy==0,"primary before backup");
+var shortageDispatch=EawGeneratorDispatch.AllocatePriority(100,priorityRoster);
+Check(shortageDispatch.DeliveredTo("primary")==60&&shortageDispatch.DeliveredTo("backup")==30&&shortageDispatch.UnservedEnergy==10,"capacity shortfall retained");
+var idleDispatch=EawGeneratorDispatch.AllocatePriority(0,priorityRoster);
+Check(idleDispatch.Deliveries.All(x=>x.Energy==0)&&idleDispatch.UnservedEnergy==0,"zero demand no invented output");
+var isolatedDispatch=EawGeneratorDispatch.AllocatePriority(80,new EawGeneratorDispatch.Capacity[]{new("primary",60)});
+Check(isolatedDispatch.UnservedEnergy==20,"single installed source no implicit backup");
+Check(EawGeneratorDispatch.AllocatePriority(70,priorityRoster.Reverse()).DeliveredTo("backup")==30,"explicit priority order not inferred from technology");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(80,priorityRoster.Append(priorityRoster[0])),"duplicate generator availability");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(80,new EawGeneratorDispatch.Capacity[]{new("primary",-1)}),"negative available capacity");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(double.NaN,priorityRoster),"nonfinite demand");
+Check(EawGeneratorDispatch.SecondaryOwnsTemperature(-3,-2,false)&&!EawGeneratorDispatch.SecondaryOwnsTemperature(-1,-2,true),"cold and warm temperature eligibility");
+Check(!EawGeneratorDispatch.SecondaryOwnsTemperature(-2,-2,false)&&EawGeneratorDispatch.SecondaryOwnsTemperature(-2,-2,true),"one explicitly selected owner at exact bivalence");
+Reject(()=>EawGeneratorDispatch.SecondaryOwnsTemperature(double.NaN,-2,false),"missing temperature authority");
+EawGeneratorDispatch.RequireCalendar(24,1e-9,10,12,2);
+Check(true,"one generator calendar shared by heat, DHW and standby");
+Reject(()=>EawGeneratorDispatch.RequireCalendar(24,1e-9,10,12,3),"shared generator calendar overload");
+Reject(()=>EawGeneratorDispatch.RequireCalendar(24,1e-9,10,-1),"invalid negative runtime");
+EawGeneratorDispatch.RequireBalance(80,5,1e-8,new[]{60d,15d});
+Check(true,"separate delivered and unserved energy conserved");
+Reject(()=>EawGeneratorDispatch.RequireBalance(80,0,1e-8,new[]{60d,15d}),"no silent unmet energy");
+var proportionalDispatch=EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.25),new("chiller-B",0.75)});
+Check(proportionalDispatch.DeliveredTo("chiller-A")==25&&proportionalDispatch.DeliveredTo("chiller-B")==75,"explicit normative capacity shares");
+Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.4),new("chiller-B",0.4)}),"incomplete share roster rejected");
+Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.5),new("chiller-A",0.5)}),"duplicate cooling machine rejected");
+Console.WriteLine($"GENERATOR DISPATCH {passed-startDispatch}/{passed-startDispatch} PASS");

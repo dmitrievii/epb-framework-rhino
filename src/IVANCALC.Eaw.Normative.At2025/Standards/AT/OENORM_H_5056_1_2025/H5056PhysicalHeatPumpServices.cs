@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>Alternative comparison-only Table44 interpretations, not a normative admission.</summary>
@@ -42,7 +43,7 @@ public sealed record H5056PhysicalLogwoodBackup(string GeneratorId, string Syste
             BivalenceCelsius < -35 || BivalenceCelsius > 20 || !double.IsFinite(ExternalDriveKw) || ExternalDriveKw<0 || !Enum.IsDefined(ExactClassOwner))
             throw new InvalidOperationException("REF7O: declared conditioned logwood backup (1995–2012), independent rating, cutoff and auxiliary required.");
     }
-    public bool OwnsHeatingClass(int dailyClass) => dailyClass<BivalenceCelsius || (dailyClass==BivalenceCelsius && ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+    public bool OwnsHeatingClass(int dailyClass) => EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
 }
 
 public enum H5056PhysicalBivalentDispatch { Alternative, ParallelDegreeDays }
@@ -63,7 +64,7 @@ public sealed record H5056PhysicalSecondaryBoiler(string GeneratorId,string Syst
     public double NominalThermalKw=>Selector.NominalPowerKilowatts;
     public H5056EnergyCarrier Carrier=>Selector.FuelClass==H5056Section18FuelClass.Gaseous?H5056EnergyCarrier.NaturalGas:
         Selector.BoilerFamily==H5056Section18BoilerFamily.SolidHandFed?H5056EnergyCarrier.LogWood:H5056EnergyCarrier.Biomass;
-    public bool OwnsHeatingClass(int dailyClass)=>dailyClass<BivalenceCelsius || (Dispatch==H5056PhysicalBivalentDispatch.Alternative && dailyClass==BivalenceCelsius && ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+    public bool OwnsHeatingClass(int dailyClass)=>EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,Dispatch==H5056PhysicalBivalentDispatch.Alternative&&ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
     public void Validate()
     {
         if(Selector is null || string.IsNullOrWhiteSpace(GeneratorId)||string.IsNullOrWhiteSpace(SystemId)||!double.IsFinite(BivalenceCelsius)||BivalenceCelsius < -35||BivalenceCelsius>20||!double.IsFinite(ExternalDriveKw)||ExternalDriveKw<0||!Enum.IsDefined(Dispatch)||!Enum.IsDefined(ExactClassOwner)||Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays && ExactClassOwner!=H5056BivalenceClassOwner.HeatPump||

@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>Physical CHP dispatch receipt from declared operating states. Gross electricity is a
@@ -28,10 +29,10 @@ public static class H5056ChpPhysicalDispatch
         if(equipment.Full.OverallEfficiency>1||equipment.Half?.OverallEfficiency>1)throw new InvalidOperationException("REF7D CHP: LHV efficiency required.");
         if(schedule.HalfHours>0&&equipment.Half is null)throw new InvalidOperationException("REF7D CHP: declared half-load rating missing.");
         double operating=schedule.FullHours+schedule.HalfHours;
-        if(!double.IsFinite(operating)||operating+schedule.HotStandbyHours>schedule.CalendarHours+1e-9)throw new InvalidOperationException("REF7D CHP: runtime exceeds calendar.");
+        EawGeneratorDispatch.RequireCalendar(schedule.CalendarHours,1e-9,operating,schedule.HotStandbyHours);
         double fullHeat=equipment.NominalThermalKilowatts*schedule.FullHours,halfHeat=.5*equipment.NominalThermalKilowatts*schedule.HalfHours;
         double generated=fullHeat+halfHeat,allocated=schedule.HeatingKilowattHours+schedule.DhwKilowattHours+schedule.RejectedHeatKilowattHours;
-        if(!double.IsFinite(generated)||!double.IsFinite(allocated)||Math.Abs(generated-allocated)>1e-9*Math.Max(1,generated))throw new InvalidOperationException("REF7D CHP: explicit heat allocation does not close.");
+        EawGeneratorDispatch.RequireBalance(generated,0,1e-9*Math.Max(1,generated),new[]{allocated});
         if(equipment.NominalThermalKilowatts*equipment.Full.ElectricalEfficiency/equipment.Full.ThermalEfficiency>50+1e-10 ||
             (equipment.Half is {} half && .5*equipment.NominalThermalKilowatts*half.ElectricalEfficiency/half.ThermalEfficiency>50+1e-10))
             throw new InvalidOperationException("REF7D CHP: Section15 electrical output scope exceeded.");

@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 public sealed record H5056BivalentJointCell(int Month,int DailyClass,int HourlyClass,double CalendarHours,
@@ -29,7 +30,7 @@ public static class H5056BivalentJointDiagnostic
         H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass=null)
     {
         if (!Enum.IsDefined(exactClassOwner)) throw new ArgumentOutOfRangeException(nameof(exactClassOwner));
-        bool IsHeatPumpClass(int temperature) => temperature > bivalence || (temperature == bivalence && exactClassOwner == H5056BivalenceClassOwner.HeatPump);
+        bool IsHeatPumpClass(int temperature) => !EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,bivalence,exactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
         if (dailyHeatingHours!=24 || (heatingDays!=0 && Math.Abs(heatingDays*24-calendar.Values.Sum())>1e-8) ||
             !double.IsFinite(requiredH)||requiredH<0||!double.IsFinite(requiredTw)||requiredTw<0 || !double.IsFinite(bufferLitres)||bufferLitres<0)
             throw new InvalidOperationException("EAW-H5056-B11G: positive finite loads and complete heating calendar required.");
@@ -71,8 +72,8 @@ public static class H5056BivalentJointDiagnostic
             var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,f0,sinkTw,c.HourlyClass,pl,mod).DriveEnergyKilowattHours:0;
             result.Add(new(month,c.DailyClass,c.HourlyClass,c.CalendarHours,ph,pw,c.HeatingHours,c.DhwHours,mg,mod,rh,rw,fc,pl,qh,qw,eh,ew));
         }
-        if(Math.Abs(result.Sum(x=>x.HeatingHeat)-requiredH*hpShare)>1e-7 || Math.Abs(result.Sum(x=>x.DhwHeat)-requiredTw)>1e-7)
-            throw new InvalidOperationException("EAW-H5056-B11G: nonconservative service allocation.");
+        EawGeneratorDispatch.RequireBalance(requiredH*hpShare,0,1e-7,result.Select(x=>x.HeatingHeat));
+        EawGeneratorDispatch.RequireBalance(requiredTw,0,1e-7,result.Select(x=>x.DhwHeat));
         return result;
     }
 }
