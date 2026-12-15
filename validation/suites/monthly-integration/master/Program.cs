@@ -217,6 +217,34 @@ ClaimState(installedStates[0].Scenario);
 Hold(()=>ClaimState(installedStates[0].Scenario),"duplicate installed state execution rejected");
 Hold(()=>VerifyState(installedStates[0].Scenario,installedStates[1].Scenario),"cross-state publication rejected");
 
+// Common lifecycle controls for the same production state executor used by
+// catalog equipment, air-service and fuel-cell thermal preparation.
+var validatePrepared=stateSchedule.GetMethod("ValidatePreparedRoster",BindingFlags.Static|BindingFlags.NonPublic)!;
+void ValidatePrepared(params (H5050ScenarioKind Kind,ClimateBasis? Climate,bool HasFailure)[] roster)
+    =>InvokeInternal(validatePrepared,null,(object)roster);
+var actualRk=H5050ScenarioKind.RealReferenceClimate;
+var actualSk=H5050ScenarioKind.RealSiteClimate;
+var zulRk=H5050ScenarioKind.AllowableReferenceClimate;
+ValidatePrepared((actualRk,ClimateBasis.Reference,false),(actualSk,ClimateBasis.Site,false),(zulRk,null,true));
+Check(true,"common state roster accepts independently materialized states and explicit preparation hold");
+Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,false),(actualRk,ClimateBasis.Reference,false)),"common state roster rejects duplicate physical state");
+Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Site,false)),"common state roster rejects wrong input climate");
+Hold(()=>ValidatePrepared((actualSk,null,false)),"common state roster rejects missing input without hold");
+Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state roster rejects input and preparation hold together");
+Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
+var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
+    EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+var verifyPrepared=stateSchedule.GetMethod("VerifyPreparedSource",BindingFlags.Static|BindingFlags.NonPublic)!;
+void VerifyPrepared(EawCalculationRequest expected,EawCalculationRequest? returned,ClimateBasis inputClimate,ClimateBasis? calculatedClimate)
+    =>InvokeInternal(verifyPrepared,null,actualRk,expected,returned,inputClimate,calculatedClimate,CancellationToken.None);
+VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Reference,ClimateBasis.Reference);
+VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Reference,null);
+Check(true,"common executor preserves exact source identity including uncalculated thermal hold");
+Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput with{},ClimateBasis.Reference,ClimateBasis.Reference),"common executor rejects substituted physical request");
+Hold(()=>VerifyPrepared(lifecycleInput,null,ClimateBasis.Reference,ClimateBasis.Reference),"common executor rejects missing source");
+Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Site,ClimateBasis.Reference),"common executor rejects changed request climate");
+Hold(()=>VerifyPrepared(lifecycleInput,lifecycleInput,ClimateBasis.Reference,ClimateBasis.Site),"common executor rejects changed calculated climate");
+
 // Complete catalog technology census, including the equivalent direct-row representation.
 // Tests independently preserve the historical applicability set; no expected energy is used.
 int technologyCount=0,directTechnologyCount=0;

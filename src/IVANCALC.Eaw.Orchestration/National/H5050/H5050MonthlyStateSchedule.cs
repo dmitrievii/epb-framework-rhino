@@ -25,6 +25,38 @@ internal static class H5050MonthlyStateSchedule
         _ => throw new ArgumentOutOfRangeException(nameof(state), "Invalid monthly state/climate combination.")
     };
 
+    internal static ClimateBasis ClimateOf(H5050ScenarioKind kind) => kind switch
+    {
+        H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.AllowableReferenceClimate=>ClimateBasis.Reference,
+        H5050ScenarioKind.RealSiteClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate or H5050ScenarioKind.AllowableSiteClimate=>ClimateBasis.Site,
+        _=>throw new InvalidOperationException("Unknown monthly state identity.")
+    };
+
+    // The complete set of independently prepared inputs is checked before work
+    // starts. A failed materialization is an explicit hold, never a zero input.
+    internal static void ValidatePreparedRoster(IEnumerable<(H5050ScenarioKind Kind,ClimateBasis? Climate,bool HasFailure)> roster)
+    {
+        var rows=roster.ToArray();
+        if(rows.Length==0||rows.Select(r=>r.Kind).Distinct().Count()!=rows.Length)
+            throw new InvalidOperationException("Monthly state plan requires distinct state identities.");
+        foreach(var row in rows)
+        {
+            var climate=ClimateOf(row.Kind);
+            if(row.Climate.HasValue==row.HasFailure||row.Climate is {} declared&&declared!=climate)
+                throw new InvalidOperationException("Monthly state input is missing, conflicting or belongs to a different climate.");
+        }
+    }
+
+    internal static void VerifyPreparedSource(H5050ScenarioKind kind,EawCalculationRequest source,
+        EawCalculationRequest? returnedSource,ClimateBasis returnedRequestClimate,ClimateBasis? calculatedClimate,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var climate=ClimateOf(kind);
+        if(!ReferenceEquals(source,returnedSource)||source.ClimateBasis!=climate||returnedRequestClimate!=climate||
+            calculatedClimate is {} calculated&&calculated!=climate)
+            throw new InvalidOperationException("Monthly state execution changed its physical input or climate identity.");
+    }
+
     internal static IReadOnlyList<ClimateBasis> Climates(ClimateBasis first=ClimateBasis.Reference) =>
         Array.AsReadOnly(new[]{first,Other(first)});
 

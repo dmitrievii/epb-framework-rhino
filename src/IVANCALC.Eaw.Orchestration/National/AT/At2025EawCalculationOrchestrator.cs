@@ -297,15 +297,14 @@ public sealed partial class At2025EawCalculationOrchestrator
         {
             if(!activateInstalledPlant)throw new InvalidOperationException("REF12H2: T59 requires the outer Calculate boundary.");
             var inputs=t59.PrepareThermalInputs(request);
-            var states=new List<EawOrchestrationResult>(inputs.Requests.Count);
-            foreach(var thermalInput in inputs.Requests)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var work=new MonthlyKernelWork(thermalInput,MonthlyKernelScope.HeatingPeriods);
-                yield return work;
-                states.Add(work.Read());
-            }
-            var receipt=t59.Complete(inputs,states.AsReadOnly(),cancellationToken);
+            // Fuel-cell preparation owns only the two actual thermal bases;
+            // independent physical carrier settlement still owns the six energy states.
+            var thermalPlan=StateSequencePlan(inputs.Requests.Select(r=>new MonthlyStateInput(
+                H5050MonthlyStateSchedule.InstalledIdentity(r.ClimateBasis,false),r)).ToArray(),new H5050MonthlyStateSchedule.Batch(),
+                r=>KernelPlan(r,MonthlyKernelScope.HeatingPeriods),r=>r.Request,false,cancellationToken);
+            foreach(var work in thermalPlan.Work())yield return work;
+            var states=thermalPlan.Read().Select(r=>r.Run!).ToArray();
+            var receipt=t59.Complete(inputs,Array.AsReadOnly(states),cancellationToken);
             var thermalBasis=states.SingleOrDefault(basis=>basis.Request.ClimateBasis==request.ClimateBasis&&basis.Exception is null&&basis.Geometry is not null);
             if(H5050T59MonthlyCarrierSettlement.CompletePhysicalStates(receipt) is {} t59Physical && thermalBasis is {} thermal)
             {
@@ -529,7 +528,16 @@ public sealed partial class At2025EawCalculationOrchestrator
         H5050AllowableHwbDiagnostic.DesignBenchmark? nwgAllowableBenchmark,
         CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<EawOrchestrationResult> output)
     {
-        var firstPlan=new MonthlyPlan<EawOrchestrationResult>(p=>PlanAirComparison(request with {EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null},cancellationToken,progress,p));
+        MonthlyPlan<EawOrchestrationResult> AirRecipe(EawCalculationRequest r)
+            =>new(p=>PlanAirComparison(r,cancellationToken,progress,p));
+        EawCalculationRequest? AirSource(EawOrchestrationResult r)=>r.PreparedComparativeAirSourceInput;
+        // The provisional installed-capacity evaluation is not the final
+        // physical state claim. For an SK request the RK design and a fixed
+        // capacity SK re-evaluation are distinct engineering prerequisites.
+        var provisionalBatch=new H5050MonthlyStateSchedule.Batch();
+        var firstInput=request with {EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
+        var selectedKind=H5050MonthlyStateSchedule.InstalledIdentity(request.ClimateBasis,request.ApNaturalReferenceVentilation);
+        var firstPlan=SingleStatePlan(firstInput,selectedKind,provisionalBatch,AirRecipe,AirSource,cancellationToken);
         foreach(var work in firstPlan.Work())yield return work;
         var comparison=firstPlan.Read();
         if(request.EnableApEquivalentH5050Settlement)
@@ -546,7 +554,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var rk=comparison;
                 if(request.ClimateBasis!=ClimateBasis.Reference)
                 {
-                    var rkPlan=new MonthlyPlan<EawOrchestrationResult>(p=>PlanAirComparison(request with {ClimateBasis=ClimateBasis.Reference,EnableApEquivalentH5050Settlement=false},cancellationToken,progress,p));
+                    var rkPlan=SingleStatePlan(request with {ClimateBasis=ClimateBasis.Reference,EnableApEquivalentH5050Settlement=false},
+                        H5050MonthlyStateSchedule.InstalledIdentity(ClimateBasis.Reference,request.ApNaturalReferenceVentilation),
+                        provisionalBatch,AirRecipe,AirSource,cancellationToken);
                     foreach(var work in rkPlan.Work())yield return work;
                     rk=rkPlan.Read();
                 }
@@ -557,7 +567,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                     request=request with {CoolingDefinitions=new[]{fixedCooling}};
                     if(request.ClimateBasis!=ClimateBasis.Reference)
                     {
-                        var fixedPlan=new MonthlyPlan<EawOrchestrationResult>(p=>PlanAirComparison(request with {EnableApEquivalentH5050Settlement=false},cancellationToken,progress,p));
+                        var fixedPlan=SingleStatePlan(request with {EnableApEquivalentH5050Settlement=false},selectedKind,
+                            new H5050MonthlyStateSchedule.Batch(),AirRecipe,AirSource,cancellationToken);
                         foreach(var work in fixedPlan.Work())yield return work;
                         comparison=fixedPlan.Read();
                     }
@@ -566,21 +577,15 @@ public sealed partial class At2025EawCalculationOrchestrator
                 }
             }
             var plan=H5050ApEquivalentServiceSettlement.PrepareInputs(request,airServiceSource is not null,nwgAllowableBenchmark);
-            var runs=new List<H5050ApEquivalentServiceSettlement.PreparedRun>(plan.States.Count);
-            foreach(var planned in plan.States)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                EawOrchestrationResult? result=null; Exception? failure=null;
-                if(planned.Input is {} stateInput)
-                {
-                    var statePlan=new MonthlyPlan<EawOrchestrationResult>(p=>PlanAirComparison(stateInput,cancellationToken,progress,p));
-                    foreach(var work in statePlan.Work())yield return work;
-                    try{result=statePlan.Read();}
-                    catch(Exception e) when(e is ArgumentException or InvalidOperationException){failure=e;}
-                }
-                runs.Add(new(planned,result,failure));
-            }
-            var receipt=H5050ApEquivalentServiceSettlement.Complete(plan,comparison,runs.AsReadOnly(),cancellationToken);
+            var finalBatch=new H5050MonthlyStateSchedule.Batch();
+            finalBatch.Claim(H5050MonthlyStateSchedule.InstalledIdentity(request.ClimateBasis,false),cancellationToken);
+            var prepared=StateSequencePlan(plan.States.Select(r=>new MonthlyStateInput(r.Kind,r.Input,r.Failure)).ToArray(),
+                finalBatch,AirRecipe,AirSource,true,cancellationToken);
+            foreach(var work in prepared.Work())yield return work;
+            var evaluated=prepared.Read();
+            var runs=Array.AsReadOnly(evaluated.Select((r,i)=>new H5050ApEquivalentServiceSettlement.PreparedRun(
+                plan.States[i],r.Run,r.Failure)).ToArray());
+            var receipt=H5050ApEquivalentServiceSettlement.Complete(plan,comparison,runs,cancellationToken);
             H5050ApEquivalentServiceSettlement.PublishComparativeEnergy(comparison,receipt);
             comparison.ApEquivalentH5050Settlement=receipt;
             if(airServiceSource is not null)

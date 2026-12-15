@@ -106,15 +106,96 @@ public sealed partial class At2025EawCalculationOrchestrator
         return run;
     }
 
+    // One state lifecycle, independent of generator technology. The materializer
+    // supplies the physical request and a recipe (one kernel job or a dependent
+    // sequence). The executor owns state identity, source continuity, cancellation,
+    // and capture of explicitly allowed holds. No route can substitute a result
+    // from another state. Equipment settlement remains in the physical operator.
+    private sealed record MonthlyStateInput(H5050ScenarioKind Kind,EawCalculationRequest? Input,Exception? PreparationFailure=null);
+    private sealed record MonthlyStateRun(MonthlyStateInput Plan,EawOrchestrationResult? Run,Exception? Failure);
+
+    private static MonthlyPlan<EawOrchestrationResult> KernelPlan(EawCalculationRequest input,MonthlyKernelScope scope,
+        IProgress<EawCalculationProgress>? progress=null)
+        =>new(p=>PlanKernel(input,scope,progress,p));
+
+    private static IEnumerable<MonthlyKernelWork> PlanKernel(EawCalculationRequest input,MonthlyKernelScope scope,
+        IProgress<EawCalculationProgress>? progress,MonthlyPlan<EawOrchestrationResult> output)
+    {
+        var work=new MonthlyKernelWork(input,scope,progress);
+        yield return work;
+        output.Complete(work.Read());
+    }
+
+    private static MonthlyPlan<IReadOnlyList<MonthlyStateRun>> StateSequencePlan(
+        IReadOnlyList<MonthlyStateInput> states,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,bool retainHolds,CancellationToken token)
+        =>new(p=>PlanStateSequence(states,batch,recipe,sourceOf,retainHolds,token,p));
+
+    private static IEnumerable<MonthlyKernelWork> PlanStateSequence(
+        IReadOnlyList<MonthlyStateInput> states,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,bool retainHolds,CancellationToken token,
+        MonthlyPlan<IReadOnlyList<MonthlyStateRun>> output)
+    {
+        token.ThrowIfCancellationRequested();
+        H5050MonthlyStateSchedule.ValidatePreparedRoster(states.Select(s=>(s.Kind,s.Input?.ClimateBasis,s.PreparationFailure is not null)));
+        var results=new List<MonthlyStateRun>(states.Count);
+        foreach(var state in states)
+        {
+            batch.Claim(state.Kind,token);
+            if(state.Input is not {} input)
+            {
+                if(!retainHolds)throw new InvalidOperationException("Required monthly state could not be materialized.",state.PreparationFailure);
+                results.Add(new(state,null,null));continue;
+            }
+            var plan=recipe(input);
+            foreach(var work in plan.Work())yield return work;
+            try
+            {
+                var run=plan.Read();
+                H5050MonthlyStateSchedule.VerifyPreparedSource(state.Kind,input,sourceOf(run),run.Request.ClimateBasis,run.Climate?.Basis,token);
+                results.Add(new(state,run,null));
+            }
+            catch(Exception e) when(retainHolds&&(e is ArgumentException or InvalidOperationException))
+            {
+                token.ThrowIfCancellationRequested();
+                results.Add(new(state,null,e));
+            }
+        }
+        token.ThrowIfCancellationRequested();
+        output.Complete(results.AsReadOnly());
+    }
+
+    private static MonthlyPlan<EawOrchestrationResult> SingleStatePlan(
+        EawCalculationRequest input,H5050ScenarioKind kind,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,CancellationToken token)
+        =>new(p=>PlanSingleState(input,kind,batch,recipe,sourceOf,token,p));
+
+    private static IEnumerable<MonthlyKernelWork> PlanSingleState(
+        EawCalculationRequest input,H5050ScenarioKind kind,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,CancellationToken token,MonthlyPlan<EawOrchestrationResult> output)
+    {
+        var sequence=StateSequencePlan(new[]{new MonthlyStateInput(kind,input)},batch,recipe,sourceOf,false,token);
+        foreach(var work in sequence.Work())yield return work;
+        output.Complete(sequence.Read().Single().Run!);
+    }
+
+    private static MonthlyPlan<EawOrchestrationResult> SingleKernelStatePlan(EawCalculationRequest input,
+        H5050ScenarioKind kind,H5050MonthlyStateSchedule.Batch batch,MonthlyKernelScope scope,CancellationToken token,
+        IProgress<EawCalculationProgress>? progress=null)
+        =>SingleStatePlan(input,kind,batch,r=>KernelPlan(r,scope,progress),r=>r.Request,token);
+
     private static IEnumerable<MonthlyKernelWork> PlanCatalogState(
         EawCalculationRequest input,EawReferenceCompatibleState state,string label,H5050MonthlyStateSchedule.Batch batch,CancellationToken token,
         MonthlyPlan<(EawOrchestrationResult Run,EawReferenceCompatibleResult Receipt)> output)
     {
         var kind=H5050MonthlyStateSchedule.Identity(state,input.ClimateBasis);
-        batch.Claim(kind,token);
-        var work=new MonthlyKernelWork(input,MonthlyKernelScope.PreparedEquipment);
-        yield return work;
-        var run=work.Read();
+        var plan=SingleKernelStatePlan(input,kind,batch,MonthlyKernelScope.PreparedEquipment,token);
+        foreach(var work in plan.Work())yield return work;
+        var run=plan.Read();
         var receipt=run.GetReferenceCompatibleResult()??throw new InvalidOperationException(label+": "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))),run.Exception);
         H5050MonthlyStateSchedule.Batch.Verify(kind,H5050MonthlyStateSchedule.Identity(receipt.State,receipt.ClimateBasis),token);
         output.Complete((run,receipt));
@@ -165,23 +246,24 @@ public sealed partial class At2025EawCalculationOrchestrator
             execution=execution with {MixedRkAccountingCandidate=accounting};
         }
         if(execution.OtherActualOnly is null || source.SiteTemperatureClasses is null){output.Complete(execution);yield break;}
-        MonthlyKernelWork? basisWork=null;
+        MonthlyPlan<EawOrchestrationResult>? basisPlan=null;
         try
         {
             var installed=request.HeatingDhwDefinitions.Single();
             var seed=new H5056HeatingDhwDefinition(installed.ZoneId,installed.Preset,source.SourceId+"; independent mixed SK basis") {DwellingUnitContext=installed.DwellingUnitContext};
-            basisWork=new MonthlyKernelWork(request with {ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed}},MonthlyKernelScope.IndependentBasis);
+            basisPlan=SingleKernelStatePlan(request with {ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed}},
+                H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
         }
         catch(Exception ex) when(ex is InvalidOperationException or ArgumentException or NotSupportedException)
         {
             token.ThrowIfCancellationRequested();
             execution.ActualRun.Diagnostics.Add(new Diagnostic("REF12H10_MIXED_ZUL_SK_HOLD",DiagnosticSeverity.Warning,ex.Message));
         }
-        if(basisWork is null){output.Complete(execution);yield break;}
-        yield return basisWork;
+        if(basisPlan is null){output.Complete(execution);yield break;}
+        foreach(var work in basisPlan.Work())yield return work;
         try
         {
-            var basis=basisWork.Read();
+            var basis=basisPlan.Read();
             token.ThrowIfCancellationRequested();
             if(basis.Exception is not null || basis.H5050FinalEnergy is null)throw new InvalidOperationException("REF12H10 missing independent SK building basis");
             var site=execution.StateBatch.Evaluate(H5050ScenarioKind.AllowableSiteClimate,token,()=>H5050MaximumReferenceDiagnostic.CalculateMixedSite(basis,receipt,source.SiteTemperatureClasses),r=>r.Scenario.Scenario);
@@ -215,11 +297,12 @@ public sealed partial class At2025EawCalculationOrchestrator
         var actual=new EawReferenceCompatibleSettings(EawReferenceCompatibleState.Actual,request.ClimateBasis,source.SourceId,
             DesignOutdoorTemperatureCelsius:request.ClimateBasis==ClimateBasis.Site?source.SiteDesignOutdoorTemperatureCelsius:null)
             .ApplyTo(request with {CatalogActualServicesOnly=true});
-        var work=new MonthlyKernelWork(actual,MonthlyKernelScope.PreparedEquipment);
-        yield return work;
-        var run=work.Read();
+        var kind=H5050MonthlyStateSchedule.InstalledIdentity(actual.ClimateBasis,false);
+        var plan=SingleKernelStatePlan(actual,kind,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.PreparedEquipment,token);
+        foreach(var work in plan.Work())yield return work;
+        var run=plan.Read();
         token.ThrowIfCancellationRequested();
-        if(run.Exception is not null || run.H5050FinalEnergy is not {Scenarios.Count:1} result || result.Scenarios.Single().IsComplete)
+        if(run.Exception is not null || run.H5050FinalEnergy is not {Scenarios.Count:1} result || result.Scenarios.Single().IsComplete||result.Scenarios.Single().Scenario!=kind)
             throw new InvalidOperationException("REF9S actual services: "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))),run.Exception);
         output.Complete(run);
     }
@@ -268,9 +351,12 @@ public sealed partial class At2025EawCalculationOrchestrator
                 Mode=VentilationMode.Natural,MechanicalVentilatedVolumeFraction=0,MechanicalAirFlowCubicMetresPerHour=null,
                 HeatRecoveryTemperatureEfficiency=null,HeatRecoveryMoistureEfficiency=null,HeatRecoveryDuctCorrectionFactor=1,
                 GroundHeatExchangerEfficiencyHeating=0,GroundHeatExchangerEfficiencyCooling=0,NightVentilationAvailable=false,SummerBypassAvailable=false}).ToArray()};
-            var skWork=new MonthlyKernelWork(request with {Project=siteProject,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{siteSeed},RltDefinitions=Array.Empty<IVANCALC.Eaw.Normative.At2025.H5057_1.H5057RltDefinition>()},MonthlyKernelScope.IndependentBasis);
-            yield return skWork;
-            var skBasis=skWork.Read();
+            // An independently prepared thermal basis has its own lifecycle;
+            // it is not the final Zul SK claim owned by the settlement batch.
+            var skPlan=SingleKernelStatePlan(request with {Project=siteProject,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{siteSeed},RltDefinitions=Array.Empty<IVANCALC.Eaw.Normative.At2025.H5057_1.H5057RltDefinition>()},
+                H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
+            foreach(var work in skPlan.Work())yield return work;
+            var skBasis=skPlan.Read();
             token.ThrowIfCancellationRequested();
             H5050MaximumReferenceDiagnostic.Receipt site;
             try { site=batch.Evaluate(H5050ScenarioKind.AllowableSiteClimate,token,()=>H5050MaximumReferenceDiagnostic.CalculateCatalogSite(skBasis,fixedPlant,source.SiteTemperatureClasses),r=>r.Scenario.Scenario); }
