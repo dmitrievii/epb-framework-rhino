@@ -85,6 +85,15 @@ public static class H5050ProductionReporting
             {
                 var resolvedMetrics=mapped.Metrics.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.OrdinalIgnoreCase);
                 foreach(var flow in e.SystemFlowMetrics)resolvedMetrics[flow.Key]=new EawMetricSeriesData(flow.Key,flow.Value.ToArray(),"kWh");
+                if(receipt.Route=="NativeCommonMonthly"&&state.PublishedEnergy is not null&&!state.SourceClosed)
+                {
+                    // These engineering ledgers carry no independent HWB/HTEB/KTEB
+                    // result objects yet. Do not expose mapper default zeros or
+                    // substitute HEB/KEB for missing technology-demand indicators.
+                    if(e.BuildingDemandState is null){resolvedMetrics.Remove("HWB");resolvedMetrics.Remove("KB");}
+                    if(e.TechnicalEnergyState is null){resolvedMetrics.Remove("HTEB");resolvedMetrics.Remove("KTEB");
+                        resolvedMetrics["BefEB"]=new("BefEB",Enumerable.Range(0,12).Select(m=>e.Ledger.Flows.Where(f=>!f.IsExport&&f.Use==H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m])).ToArray(),"kWh");}
+                }
                 return mapped with {Metrics=WithPostedFlowInputs(resolvedMetrics,e),CompletenessNote=state.Status+"; "+mapped.CompletenessNote,AutomaticCompliance=mapped.AutomaticCompliance && state.SourceClosed};
             }
             // AP and equipment-only ledgers are not a physical building balance.

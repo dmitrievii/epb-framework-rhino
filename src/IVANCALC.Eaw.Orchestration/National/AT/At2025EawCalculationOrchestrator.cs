@@ -211,6 +211,24 @@ public sealed partial class At2025EawCalculationOrchestrator
                         heat,annualLimit.SpecificAnnualLimit,light,bsb,heat+annualLimit.SpecificAnnualLimit+light+bsb,
                         "H5050-1 §8 Eq84 independent annual RK heating benchmark including heating-period fans, lighting, BSB and cooling limit; no monthly or SK Eq82 allocation; comparative only")};
             }
+            // Publish the exact completed engineering calculation transaction
+            // once. Source-open equipment and normative limit holds remain in
+            // diagnostics and IsComplete; no statutory claim follows from posting.
+            if(commonSelected.CommonMonthlyMixedReferenceBenchmark is {IndependentReference:not null,
+                ReferenceAllowable:not null,SiteAllowable:not null,ReferenceFan:not null,SiteFan:not null,
+                AnnualReferenceRequirement:not null}&&commonSelected.CommonMonthlyReferenceThermal is {Count:4})
+            {
+                try
+                {
+                    commonSelected.CommitFinalEnergy(H5050CommonMonthlyPublication.Build(commonSelected));
+                    commonSelected.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,
+                        "Six independent engineering energy ledgers committed; normative source closure remains held.");
+                }
+                catch(InvalidOperationException ex)
+                {
+                    commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-PUBLICATION-HOLD",DiagnosticSeverity.Error,ex.Message));
+                }
+            }
             output.Complete(commonSelected);yield break;
         }
         // REF18D HF3: resolve supported automatic defaults in the ordinary MONTHLY

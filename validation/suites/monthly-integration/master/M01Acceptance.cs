@@ -403,6 +403,23 @@ public static class MasterM01Acceptance
             Need(strictHeld,"strict H5058/H5050 source admission remains held");
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} common cooling: electricity={split.CoolingElectricity.AnnualSum:R}, cooling-period fans={split.VentilationElectricity.AnnualSum:R}; no H5050 posting");
         }
+        // Independently verify the ordinary Results/Export binding before
+        // the unchanged source-closed acceptance gate. Partial publication
+        // cannot be mistaken for successful M01 normative acceptance.
+        Need(receipt is {AllSixPublished:true}&&data.Scenarios.Count==6,
+            "ordinary Calculate must publish six independently calculated engineering ledgers");
+        var engineeringReport=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("Missing ordinary engineering report");
+        foreach(var state in receipt!.States)
+        {
+            var e=state.PublishedEnergy!;
+            var row=engineeringReport.States.Single(x=>x.State==H5050ProductionReporting.Label(state.Scenario));
+            Need(row.Eeb is double ee&&Near(ee,e.FinalEnergyKilowattHoursPerSquareMetreYear)&&
+                row.Keb is double ke&&Near(ke,e.CoolingEnergyDemand.AnnualSum/e.GrossFloorAreaSquareMetres)&&
+                !row.AutomaticCompliance,
+                "ordinary engineering Results/Export projection: "+state.Scenario);
+        }
+        File.WriteAllText(Path.Combine(directory,"M01-engineering-states.csv"),H5050ProductionReporting.StateCsv(engineeringReport));
+        Console.WriteLine("PASS six independently calculated engineering ledgers committed and Results/Export reconciled; normative admission checked separately");
         Need(data.IsComplete&&receipt is {AllSixPublished:true,AllSixSourceClosed:true},
             "ordinary Calculate or exact six-state source closure incomplete");
         var report=H5050ProductionReporting.Build(data)??throw new InvalidOperationException("M01 ACCEPTANCE HOLD: result report missing");

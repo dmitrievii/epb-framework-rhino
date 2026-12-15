@@ -76,8 +76,8 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         {
             if(commonPair.Count!=2||commonPair.Any(e=>e.IsComplete)||
                 !commonPair.Select(e=>e.Scenario).ToHashSet().SetEquals(new[]{H5050ScenarioKind.RealReferenceClimate,H5050ScenarioKind.RealSiteClimate})||
-                run.H5050FinalEnergy is not null)
-                throw new InvalidOperationException("Invalid common monthly Actual candidate pair or premature final posting.");
+                (run.H5050FinalEnergy is {} finalResult&&finalResult.ExecutionProfileId!=H5050CommonMonthlyPublication.ProfileId))
+                throw new InvalidOperationException("Invalid common monthly Actual candidate pair or competing final posting.");
             var referencePair=run.CommonMonthlyReferencePair??Array.Empty<H5050ScenarioResult>();
             if(referencePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))||
                 referencePair.Select(e=>e.Scenario).Distinct().Count()!=referencePair.Count)
@@ -91,20 +91,36 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
             if(allowablePair.Any(e=>e.IsComplete||e.Scenario is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))||
                 allowablePair.Select(e=>e.Scenario).Distinct().Count()!=allowablePair.Length)
                 throw new InvalidOperationException("Invalid independent allowable comparison state identity or premature admission.");
+            var posted=run.H5050FinalEnergy;
+            var expected=commonPair.Concat(independentRef).Concat(allowablePair).ToArray();
+            if(posted is not null&&(posted.SourceSurfaceClosed||posted.H5050_2NumericallyAccepted||
+                posted.Requirements.Any(x=>x.NormativeLimitAvailable||x.IsCompliant)||expected.Length!=6||
+                posted.Scenarios.Count!=6||posted.Scenarios.Any(e=>e.IsComplete||!expected.Any(x=>ReferenceEquals(x,e)))||
+                !posted.Scenarios.Select(e=>e.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>())))
+                throw new InvalidOperationException("Common monthly posting differs from independent owning energy ledgers or claims premature admission.");
             var commonStates=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
                 var actual=commonPair.SingleOrDefault(e=>e.Scenario==kind);
                 var reference=independentRef.SingleOrDefault(e=>e.Scenario==kind)??referencePair.SingleOrDefault(e=>e.Scenario==kind);
                 var allowable=allowablePair.SingleOrDefault(e=>e.Scenario==kind);
                 var thermal=run.CommonMonthlyReferenceThermal?.ContainsKey(kind)==true;
-                return new State(kind,actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
+                var publishedEnergy=posted?.Scenarios.Single(e=>e.Scenario==kind);
+                return new State(kind,publishedEnergy is not null?"COMPARATIVE_ENERGY":actual is not null?"EQUIPMENT_ONLY":reference is not null||allowable is not null?"PHYSICAL_CANDIDATE":thermal?"REFERENCE_THERMAL_BASELINE":"HOLD",
                     actual is not null?run.Request.CommonMonthlyHeatingSource?.GeneratorId:reference is not null?(independentRef.Contains(reference)?"Independent gas RH and A/W TW / real LT and Ref LV":"Installed common equipment / reference-ventilation replay"):
                         allowable is not null?"Independent mixed gas RH and A/W TW benchmark / allowable air comparator":null,
-                    null,null,actual,null,reference??allowable,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
+                    publishedEnergy,null,publishedEnergy is null?actual:null,null,publishedEnergy is null?reference??allowable:null,Array.AsReadOnly(new[]{actual is not null?actual.CompletenessNote:
                         reference is not null?reference.CompletenessNote:allowable is not null?allowable.CompletenessNote:
                         thermal?"Independent reference building-demand baseline calculated; physical service settlement not admitted.":
                         "Independent reference building and equipment calculation incomplete."}));
             }).ToArray();
-            return new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates));
+            var result=new H5050SixStateProductionReceipt("NativeCommonMonthly",Array.AsReadOnly(commonStates));
+            if(posted is not null&&mixed?.AnnualReferenceRequirement is {} annual)
+            {
+                var measure=run.Request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation?OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding;
+                result=result with{RkRequirement=new(measure,OibCompliancePath.Path1DesignReferenceDemand,
+                    mixed.ConventionalHeating.Iteration.TargetAnnualHeatingDemand,null,null,false,annual.Source)
+                    {EngineeringAllowableEeb=annual.AnnualAllowableEeb}};
+            }
+            return result;
         }
         if(run.IndependentMonthlyPlantSettlement is {} groups)return H5056IndependentMonthlyPlantGroups.Report(new[]{groups});
         if(run.OrdinaryDistrictStates is {Count:4} district && run.H5050FinalEnergy is {} final)
