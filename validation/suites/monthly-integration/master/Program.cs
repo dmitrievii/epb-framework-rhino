@@ -155,6 +155,33 @@ Hold(()=>MasterM01Acceptance.VerifyR2ActualServices(r2Services.Where(f=>f.Use!=H
 
 var comparative=rows[0] with{PublishedEnergy=rows[0].PublishedEnergy! with{IsComplete=false}};
 Check(comparative.MonthlyResultAdmitted&&!comparative.SourceClosed,"comparative energy never source closed");
+// Reuse actual calculated ledgers to exercise the common comparative publication boundary.
+var commonReceiptFactory=typeof(H5050SixStateProductionReceipt).GetMethod("FromComparativeStates",BindingFlags.Static|BindingFlags.NonPublic)
+    ??throw new InvalidOperationException("Common comparative receipt factory missing");
+H5050SixStateProductionReceipt MakeComparative(Dictionary<H5050ScenarioKind,H5050ScenarioResult> map)
+    => (H5050SixStateProductionReceipt)commonReceiptFactory.Invoke(null,new object[]{
+        "Master comparative publication control",map,
+        (Func<H5050ScenarioKind,H5050ScenarioResult?,string?>)((kind,e)=>"owner:"+kind),
+        (Func<H5050ScenarioKind,H5050ScenarioResult?,string>)((kind,e)=>e?.CompletenessNote??"explicit HOLD"),
+        "invalid comparative state"})!;
+var comparativeMap=rows.ToDictionary(s=>s.Scenario,s=>s.PublishedEnergy! with{IsComplete=false});
+var emptyComparative=MakeComparative(new());
+Check(emptyComparative.States.Count==6&&!emptyComparative.AllSixPublished&&emptyComparative.States.All(s=>s.PublishedEnergy is null&&s.Holds.Single()=="explicit HOLD"),"common publication preserves missing states");
+var oneComparative=MakeComparative(new(){{rows[0].Scenario,comparativeMap[rows[0].Scenario]}});
+Check(oneComparative.States.Count(s=>s.MonthlyResultAdmitted)==1&&!oneComparative.AllSixPublished,"common publication partial state coverage");
+var allComparative=MakeComparative(comparativeMap);
+Check(allComparative.AllSixPublished&&!allComparative.AllSixSourceClosed,"common comparative publication never establishes statutory admission");
+Check(allComparative.States.All(s=>ReferenceEquals(s.PublishedEnergy,comparativeMap[s.Scenario])&&s.PlantAuthority=="owner:"+s.Scenario),"common publication preserves original ledger and owner identity");
+void RejectComparative(Dictionary<H5050ScenarioKind,H5050ScenarioResult> map,string label)
+{
+    bool rejected=false;
+    try{_ = MakeComparative(map);}catch(TargetInvocationException ex) when(ex.InnerException is InvalidOperationException){rejected=true;}
+    Check(rejected,label);
+}
+RejectComparative(new(){{rows[1].Scenario,comparativeMap[rows[0].Scenario]}},"common publication rejects wrong scenario ledger");
+RejectComparative(new(){{(H5050ScenarioKind)999,comparativeMap[rows[0].Scenario]}},"common publication rejects unknown scenario");
+RejectComparative(new(){{rows[0].Scenario,comparativeMap[rows[0].Scenario] with{IsComplete=true}}},"comparative factory rejects source-closed ledger");
+// Keep execution and admission tests in the existing Master suite; no separate qualification route.
 // Routing identity controls, synthetic inlet vectors, never production energy.
 var rk=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-a");
 var other=R.Scope.ForCalculatedState(H5050ScenarioKind.RealReferenceClimate,ClimateBasis.Reference,"model-a","climate-b");

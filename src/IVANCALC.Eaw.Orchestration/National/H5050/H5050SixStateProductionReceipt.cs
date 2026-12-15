@@ -165,6 +165,36 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         return true;
     }
 
+    // The existing receipt is the common publication authority for installed plant
+    // topologies. No new calculation route and no synthesis of missing states.
+    internal static H5050SixStateProductionReceipt FromComparativeStates(
+        string route,IReadOnlyDictionary<H5050ScenarioKind,H5050ScenarioResult> energies,
+        Func<H5050ScenarioKind,H5050ScenarioResult?,string?> authority,
+        Func<H5050ScenarioKind,H5050ScenarioResult?,string> note,string identityError)
+    {
+        foreach(var pair in energies)
+            if(!Enum.IsDefined(pair.Key)||pair.Value is null||pair.Value.Scenario!=pair.Key||pair.Value.IsComplete)
+                throw new InvalidOperationException(identityError);
+        var states=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
+            energies.TryGetValue(kind,out var e);
+            return new State(kind,e is null?"HOLD":"COMPARATIVE_ENERGY",authority(kind,e),e,
+                null,null,null,null,Array.AsReadOnly(new[]{note(kind,e)}));
+        }).ToArray();
+        return new(route,Array.AsReadOnly(states));
+    }
+
+    internal static H5050ProductionRequirementBinding ComparativeRkRequirement(
+        EawCalculationRequest request,double targetHwb,H5050ScenarioResult? energy,string authority)
+    {
+        if(energy is not null&&(energy.Scenario!=H5050ScenarioKind.AllowableReferenceClimate||energy.IsComplete))
+            throw new InvalidOperationException("Comparative RK requirement must consume its own nonstatutory allowable state.");
+        return new(request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation
+            ? OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding,
+            OibCompliancePath.Path1DesignReferenceDemand,targetHwb,
+            energy?.FinalEnergyKilowattHoursPerSquareMetreYear,energy?.PrimaryEnergyKilowattHoursPerSquareMetreYear,
+            false,authority);
+    }
+
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
         if(run.CommonMonthlyActualPair is {} commonPair)

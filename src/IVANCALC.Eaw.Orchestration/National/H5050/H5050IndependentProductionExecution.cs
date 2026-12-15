@@ -56,22 +56,19 @@ public sealed record H5050IndependentProductionExecution(
             catch(InvalidOperationException ex){zulHold=ex.Message;}
         }
         else zulHold="Paired independent reference ventilation unavailable.";
-        var states=Enum.GetValues<H5050ScenarioKind>().Select(kind=>
-        {
-            var zul=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
-            var r=kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate;
-            energies.TryGetValue(kind,out var e);
-            if(e is not null&&(e.Scenario!=kind||e.IsComplete))throw new InvalidOperationException("REF14B6 invalid state identity/admission.");
-            var authority=zul?(allowable?.Source??(thermal is null?null:"Independent allowable building demand only")):r?"Independent reference ventilation; installed groups retained":"Independent physical groups";
-            var note=e?.CompletenessNote??(zul?zulHold:holds.GetValueOrDefault(kind))??"Independent state not admitted.";
-            return new H5050SixStateProductionReceipt.State(kind,e is null?"HOLD":"COMPARATIVE_ENERGY",authority,e,null,null,null,null,new[]{note});
-        }).ToArray();
-        var report=new H5050SixStateProductionReceipt("IndependentMonthlyGroups",Array.AsReadOnly(states));
+        var report=H5050SixStateProductionReceipt.FromComparativeStates("IndependentMonthlyGroups",energies,
+            (kind,e)=>kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                ?allowable?.Source??(thermal is null?null:"Independent allowable building demand only")
+                :kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate
+                ?"Independent reference ventilation; installed groups retained":"Independent physical groups",
+            (kind,e)=>e?.CompletenessNote??(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                ?zulHold:holds.GetValueOrDefault(kind))??"Independent state not admitted.",
+            "REF14B6 invalid state identity/admission.");
         if(thermal is not null)
         {
             energies.TryGetValue(H5050ScenarioKind.AllowableReferenceClimate,out var e);
-            report=report with{RkRequirement=new(request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation?OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding,
-                OibCompliancePath.Path1DesignReferenceDemand,thermal.Iteration.TargetAnnualHeatingDemand,e?.FinalEnergyKilowattHoursPerSquareMetreYear,e?.PrimaryEnergyKilowattHoursPerSquareMetreYear,false,
+            report=report with{RkRequirement=H5050SixStateProductionReceipt.ComparativeRkRequirement(
+                request,thermal.Iteration.TargetAnnualHeatingDemand,e,
                 "REF14B6 independent comparative RK demand; "+(zulHold??allowable?.Source??"thermal only"))};
         }
         return new(actual,reference.AsReadOnly(),thermal,allowable,report);
