@@ -80,6 +80,13 @@ public static class CanonicalEquipment
                     assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/owner/zoneEmitters","Declared physical ID"));
                     foreach(var plant in e.PlantIds)links.Add(new(e.ZoneId,e.Service.ToString(),plant,"Plant"));
                 }
+            if(source.IndependentMonthlyPlantGroups?.HeatPumps is {} hpGroups)
+                foreach(var h in hpGroups)
+                    foreach(var e in H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(h).ZoneEmitters)
+                    {
+                        assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/heatPumps/graph/zoneEmissionAssignments","Declared canonical graph ID"));
+                        foreach(var plant in e.PlantIds)links.Add(new(e.ZoneId,e.Service.ToString(),plant,"Plant"));
+                    }
         }
         else if(source.BuildingOwnershipView is {} old)
         {

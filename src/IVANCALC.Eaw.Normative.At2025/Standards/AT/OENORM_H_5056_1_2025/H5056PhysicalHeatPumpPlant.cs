@@ -253,6 +253,39 @@ public static class H5056PhysicalHeatPumpPlant
 
     /// <summary>Resolve the graph and common DHW losses before building demand.
     /// The caller posts the returned zone recovery into the full-building B8110 run.</summary>
+    /// <summary>Authenticate saved numerical rows against physical ownership
+    /// before a climate is selected. This same graph is consumed by PrepareNetwork.</summary>
+    public static EawBuildingOwnershipView ResolveDeclaredOwnership(EawTechnicalSystemModel graph,string buildingId,string generatorId,
+        H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,BuildingNetwork.CommonPhysical physical,
+        IReadOnlyList<ZoneId> zones,Network.HeatingBuffer? buffer=null)
+    {
+        var source=ResolveGraph(graph,generatorId,services);
+        Need(!string.IsNullOrWhiteSpace(buildingId)&&zones.Count>0&&zones.Distinct().Count()==zones.Count&&
+            source.Identity.Zones.ToHashSet().SetEquals(zones),"declared zone roster differs from physical graph");
+        Need(classification.IndependentProductionGenerator&&classification.Fuel==H5056EnergyCarrier.Electricity&&
+            classification.GeneratorKind==H5056GeneratorKind.HeatPump&&classification.HeatPumpSourceSinkFamily==services.Family&&
+            classification.NominalPowerKilowatts is double kw&&Near(kw,source.NominalKw),"classification differs from physical generator rating");
+        Need(physical.DhwNetwork.StorageVolumeLitres is double cylinder&&Near(cylinder,source.CylinderLitres)&&
+            source.Identity.HeatingBufferId==buffer?.Boundary.Id&&Near(buffer?.Storage.ExplicitVolumeLitres??0,source.BufferLitres),
+            "storage rows differ from physical graph");
+        var circuit=graph.Circuits.Single(c=>c.Id==source.Identity.HeatingCircuitId);
+        Need(circuit.DesignSupplyTemperatureCelsius is double supply&&Near(supply,physical.HeatingNetwork.DesignFlowTemperatureCelsius)&&
+            circuit.DesignReturnTemperatureCelsius is double ret&&Near(ret,physical.HeatingNetwork.DesignReturnTemperatureCelsius),
+            "circuit rows differ from physical graph");
+        var roster=zones.ToHashSet();
+        foreach(var b in new[]{physical.HeatingCircuit,physical.DhwCircuit,physical.DhwStorage})
+            Need(b.Shares.All(s=>roster.Contains(s.ZoneId))&&(b.HeatRecipient is null||roster.Contains(b.HeatRecipient.Value)),
+                "cross-plant heat allocation requires coupled physical dispatch");
+        if(buffer is not null)Need(buffer.Boundary.Shares.All(s=>roster.Contains(s.ZoneId))&&
+            (buffer.Boundary.HeatRecipient is null||roster.Contains(buffer.Boundary.HeatRecipient.Value)),
+            "cross-plant buffer heat allocation requires coupled physical dispatch");
+        var owner=EawBuildingOwnershipProjection.Resolve(EawTechnicalSystemTopologyResolver.Resolve(graph),
+            zones.ToDictionary(z=>z.Value,z=>buildingId,StringComparer.Ordinal));
+        Need(!owner.HasOwnershipConflicts&&owner.BuildingEquipment.All(e=>e.BuildingId==buildingId),
+            "unresolved building ownership");
+        return owner;
+    }
+
     public static NetworkPreparation PrepareNetwork(EawTechnicalSystemModel graph,string buildingId,string generatorId,
         H5056PhysicalHeatPumpServices services,BuildingNetwork.CommonPhysical physical,H5056AuxiliaryEnergyInput auxiliary,
         IReadOnlyList<ZoneDefinition> zones,IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,

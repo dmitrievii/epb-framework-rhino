@@ -256,7 +256,7 @@ public static class AustrianEnergyAssessmentCoordinator
                 diagnostics.AddRange(prepared.Validation.Diagnostics.Select(x => PrefixPartitionDiagnostic(partition.PartitionId, EawDiagnosticsFactory.FromCore(x))));
                 foreach (var zone in partition.Project.UseZones)
                 {
-                    if (zone.IsHeated && partition.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.Groups.Sum(g=>g.Emissions.Count(x=>x.Id==zone.Id))!=1)
+                    if (zone.IsHeated && partition.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.ServedZones().Count(z=>z==zone.Id)!=1)
                     {
                         if (ExplicitlyNotInstalled(model.Systems, zone.Id.Value, "Heating"))
                             diagnostics.Add(EawDiagnosticsFactory.Info("EAW-GH-CALC-006", $"[{partition.PartitionId}] Zone '{zone.Id.Value}' retains useful heating need while Heating is explicitly NOT_INSTALLED; no H 5056 delivered-system definition is required.", zone.Id.Value));
@@ -278,7 +278,7 @@ public static class AustrianEnergyAssessmentCoordinator
             diagnostics.AddRange(prepared.Validation.Diagnostics.Select(EawDiagnosticsFactory.FromCore));
             foreach (var zone in project.UseZones)
             {
-                if (zone.IsHeated && model.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.Groups.Sum(g=>g.Emissions.Count(x=>x.Id==zone.Id))!=1)
+                if (zone.IsHeated && model.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.ServedZones().Count(z=>z==zone.Id)!=1)
                 {
                     if (ExplicitlyNotInstalled(model.Systems, zone.Id.Value, "Heating"))
                         diagnostics.Add(EawDiagnosticsFactory.Info("EAW-GH-CALC-006", $"Zone '{zone.Id.Value}' retains useful heating need while Heating is explicitly NOT_INSTALLED; no H 5056 delivered-system definition is required.", zone.Id.Value));
@@ -1606,6 +1606,35 @@ public static class EnergyAssessmentWorker
                             scenarios.Add(mapped with{Metrics=metrics,IsComplete=false,AutomaticCompliance=false});
                         }
                         else scenarios.Add(new(kind.ToString(),kind,false,"Independent allowable HWB without equipment gains; energy HOLD.",thermal.GrossAreaSquareMetres,metrics,Array.Empty<EawCarrierLedgerRowData>(),Array.Empty<EawRequirementCheckData>(),false,"REF14B6-IndependentThermalDesign-v1"));
+                    }
+                }
+                // The six-state publication is the sole authority. Reference
+                // ventilation runs retained for evidence must not override a
+                // materialized HP reference or silently fill a held Ref state.
+                if(model.IndependentMonthlyPlantGroups.HeatPumps is {Count:>0}&&model.IndependentMonthlyPlantGroups.Groups.Count==0)
+                {
+                    var independentStates=new[]{execution.ReferenceHeatPump?.Reference,execution.ReferenceHeatPump?.Site,
+                        execution.AllowableHeatPump?.Reference,execution.AllowableHeatPump?.Site}.Where(x=>x is not null).Select(x=>x!).ToArray();
+                    foreach(var state in execution.SixState.States.Where(s=>s.Scenario is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)))
+                    {
+                        var old=scenarios.FirstOrDefault(x=>x.CoreScenario==state.Scenario);
+                        var hpState=independentStates.SingleOrDefault(x=>x.Scenario.Scenario==state.Scenario);
+                        if(hpState is null&&state.PublishedEnergy is not null)continue;
+                        scenarios.RemoveAll(x=>x.CoreScenario==state.Scenario);
+                        if(hpState is not null)
+                        {
+                            var mapped=AustrianEnergyAssessmentCoordinator.ToScenario(hpState.Scenario,Array.Empty<EawRequirementCheckData>(),OibBuildingMeasure.NewBuilding);
+                            var metrics=mapped.Metrics.Where(m=>new[]{"HEB","EEB","PEB","PEBnr","PEBr","CO2eq","OperationalElectricity"}.Contains(m.Key,StringComparer.OrdinalIgnoreCase))
+                                .ToDictionary(m=>m.Key,m=>m.Value,StringComparer.OrdinalIgnoreCase);
+                            metrics["HWB"]=new("HWB",hpState.UsefulHeating.ToArray(),"kWh");
+                            scenarios.Add(mapped with{Metrics=metrics,IsComplete=false,AutomaticCompliance=false});
+                        }
+                        else if(old is not null)
+                        {
+                            var metrics=old.Metrics.Where(m=>m.Key=="HWB").ToDictionary(m=>m.Key,m=>m.Value,StringComparer.OrdinalIgnoreCase);
+                            scenarios.Add(new(state.Scenario.ToString(),state.Scenario,false,"Independent reference equipment HOLD.",request.Project.Building.ConditionedGrossFloorAreaSquareMetres,
+                                metrics,Array.Empty<EawCarrierLedgerRowData>(),Array.Empty<EawRequirementCheckData>(),false,"IndependentReferenceHold"));
+                        }
                     }
                 }
                 foreach(var state in execution.SixState.States.Where(s=>s.Status=="HOLD"))

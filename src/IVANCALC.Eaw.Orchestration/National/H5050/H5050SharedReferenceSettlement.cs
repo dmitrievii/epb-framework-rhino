@@ -282,7 +282,12 @@ public static class H5050SharedReferenceSettlement
     }
 
     public sealed record IndependentHeatPumpState(H5050ScenarioResult Scenario,E.HeatPumpEnergy Energy,
-        H5056HeatingPeriodResult Period,H5056DhwLossDiagnostics Dhw,Allocation Allocation,IReadOnlyList<ZoneBalance> Zones);
+        H5056HeatingPeriodResult Period,H5056DhwLossDiagnostics Dhw,Allocation Allocation,IReadOnlyList<ZoneBalance> Zones)
+    {
+        // Publish the exact independently recalculated useful demand with
+        // the energy state, never the installed-reference ventilation demand.
+        public MonthlyValues<EnergyKWh> UsefulHeating {get;init;}=MonthlyValues<EnergyKWh>.Zero;
+    }
     public sealed record IndependentHeatPumpPair(double HeatingDesignKw,double DhwDesignKw,double DesignCandidateKw,
         double ExecutedRatingKw,H5050SharedAllowableDesign.ReferenceDimensions Dimensions,
         IndependentHeatPumpState Reference,IndependentHeatPumpState Site,string Source)
@@ -372,7 +377,7 @@ public static class H5050SharedReferenceSettlement
                 Near(result.FinalEnergyDemand[m],ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
                 "independent reference HP monthly carrier closure");
             H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(result);
-            return new(result,energy,x.Up.Period,x.Loss,allocation,Array.AsReadOnly(x.Up.Balances));
+            return new(result,energy,x.Up.Period,x.Loss,allocation,Array.AsReadOnly(x.Up.Balances)){UsefulHeating=x.Up.Demand.HeatingDemand};
         }
         return new(heating,dhw,candidate,rating,dims,Publish(rk,r,re),Publish(sk,s,se),source);
     }

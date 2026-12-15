@@ -120,7 +120,30 @@ public static class PhysicalGraphExecution
                 var g=Describe(plan with{IndependentMonthlyPlantGroups=null,SharedMonthlyPlan=pair.group});
                 nodes.AddRange(g.Nodes.Select(n=>n with{PropertyPath=$"/groups/{pair.index}"+n.PropertyPath}));links.AddRange(g.Links);
             }
-            return Finish("Independent physical groups; each serves a disjoint zone roster", "Actual only. Shared devices or cross-group dispatch not admitted.");
+            foreach(var pair in (independent.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>()).Select((group,index)=>(group,index)))
+            {
+                var h=pair.group;var owner=H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(h);
+                var prefix=$"/heatPumps/{pair.index}";
+                foreach(var asset in owner.BuildingEquipment)
+                {
+                    var path=asset.Kind switch{
+                        "Generator"=>asset.Id==h.GeneratorId?prefix+"/classification":prefix+"/services",
+                        "DistributionCircuit"=>prefix+"/physical",
+                        "Storage"=>asset.Id==h.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork",
+                        _=>prefix+"/graph"};
+                    var technology=asset.Kind=="Generator"?h.Graph.GeneratorUnits.Single(x=>x.Id==asset.Id).TechnologyId:asset.Kind;
+                    nodes.Add(new(asset.Id,asset.Kind,technology,path,"Declared canonical graph ID"));
+                }
+                foreach(var p in owner.ZoneEmitters)
+                {
+                    foreach(var id in p.GeneratorIds)links.Add(new(p.ZoneId,p.Service.ToString(),id,"Generator"));
+                    foreach(var id in p.CircuitIds)links.Add(new(p.ZoneId,p.Service.ToString(),id,"Circuit"));
+                    foreach(var id in p.StorageIds)links.Add(new(p.ZoneId,p.Service.ToString(),id,"Storage"));
+                    foreach(var id in p.PlantIds)links.Add(new(p.ZoneId,p.Service.ToString(),id,"Plant"));
+                }
+            }
+            return Finish("Independent physical groups; each serves a disjoint zone roster",
+                independent.HeatPumps is {Count:>0}?"Graph-owned HP and boiler services; independent Ref/Zul subject to reference allocation authority.":"Actual only. Shared devices or cross-group dispatch not admitted.");
         }
         if(plan.SharedMonthlyPlan is {} s)
         {

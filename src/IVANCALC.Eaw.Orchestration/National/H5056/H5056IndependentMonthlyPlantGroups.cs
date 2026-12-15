@@ -61,6 +61,22 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
     public H5056IndependentMonthlyPlantGroups Freeze()=>new(Array.AsReadOnly(Groups.Select(g=>g.Freeze()).ToArray())){
         HeatPumps=HeatPumps is null?null:Array.AsReadOnly(HeatPumps.Select(h=>h.Freeze()).ToArray())};
+    public IReadOnlyList<ZoneId> ServedZones()=>Array.AsReadOnly(Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id))
+        .Concat((HeatPumps??Array.Empty<HeatPumpGroup>()).SelectMany(h=>h.Emissions.Select(e=>e.Id))).ToArray());
+    public string ResolveBuildingId()=>Groups.Select(g=>g.BuildingId).Concat((HeatPumps??Array.Empty<HeatPumpGroup>())
+        .Select(h=>h.BuildingId)).Distinct(StringComparer.Ordinal).Single();
+    public static EawBuildingOwnershipView ResolveHeatPumpOwnership(HeatPumpGroup h)
+        =>HP.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
+            h.Emissions.Select(e=>e.Id).ToArray(),h.Buffer);
+    public EawBuildingOwnershipView ResolveOwnership()
+    {
+        ValidateTopology(ServedZones());
+        var owners=Groups.Select(g=>g.Owner).Concat((HeatPumps??Array.Empty<HeatPumpGroup>()).Select(ResolveHeatPumpOwnership)).ToArray();
+        // Keep the historical schema for boiler-only snapshots.
+        return new(HeatPumps is {Count:>0}?"PhysicalPlantSet-v1":"REF14B5",
+            owners.SelectMany(o=>o.ZoneEmitters).ToArray(),owners.SelectMany(o=>o.BuildingEquipment).ToArray(),
+            owners.SelectMany(o=>o.Circuits).ToArray(),owners.SelectMany(o=>o.Findings).ToArray());
+    }
     public void ValidateTopology(IEnumerable<ZoneId> zoneRoster)
     {
         var groups=Groups;
@@ -70,8 +86,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         Require(buildingIds.Length==1&&!string.IsNullOrWhiteSpace(buildingIds[0]),"one physical building required");
         var zones=zoneRoster.ToArray();
         Require(zones.Length>0&&zones.Distinct().Count()==zones.Length,"unique full-building zone roster required");
-        var assigned=groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)).Concat(heatPumps.SelectMany(h=>h.Emissions.Select(e=>e.Id))).ToArray();
-        Require(assigned.Length==zones.Length&&assigned.Distinct().Count()==assigned.Length&&assigned.ToHashSet().SetEquals(zones),"each heated zone must belong to exactly one complete heating+DHW group");
+        var assigned=ServedZones();
+        Require(assigned.Count==zones.Length&&assigned.Distinct().Count()==assigned.Count&&assigned.ToHashSet().SetEquals(zones),"each heated zone must belong to exactly one complete heating+DHW group");
         Require(groups.All(g=>g.FuelCarrier is H5056EnergyCarrier.NaturalGas or H5056EnergyCarrier.Biomass),"explicit gas/biomass carrier per boiler required");
         var ids=groups.SelectMany(g=>g.Owner.BuildingEquipment.Select(e=>e.Id).Concat(g.Owner.ZoneEmitters.Select(e=>e.EmissionId)))
             .Concat(heatPumps.SelectMany(h=>h.Graph.Plants.Select(p=>p.Id).Concat(h.Graph.GeneratorUnits.Select(g=>g.Id))
@@ -85,6 +101,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
                 h.Graph.Plants[0].CircuitIds.ToHashSet().SetEquals(h.Graph.Circuits.Select(c=>c.Id))&&
                 h.Graph.Plants[0].StorageUnitIds.ToHashSet().SetEquals(h.Graph.StorageUnits.Select(s=>s.Id)),
                 "exact HP graph plant/equipment/zone roster required");
+            _=ResolveHeatPumpOwnership(h);
         }
         foreach(var g in groups)
         {

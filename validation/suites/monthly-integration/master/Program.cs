@@ -690,6 +690,15 @@ void CheckIndependentHeatPumpReferencePair()
         individual.Groups.SelectMany(g=>g.Emissions).Select(e=>e with{Emission=e.Emission with{EmitterType=H5056EmitterType.SurfaceHeating}}).ToArray(),
         Enumerable.Repeat(25d,12).ToArray(),hpControlSource);
     var referenceControlPlantSet=new H5056IndependentMonthlyPlantGroups(Array.Empty<H5056SharedMonthlyPlan>()){HeatPumps=new[]{hpGroup}};
+    var hpOwner=referenceControlPlantSet.ResolveOwnership();
+    Check(hpOwner.BuildingEquipment.Count==5&&hpOwner.ZoneEmitters.Count==4&&
+        hpOwner.BuildingEquipment.Single(e=>e.Id=="HP").ServedZoneIds.ToHashSet().SetEquals(modelZones.Select(z=>z.Id.Value))&&
+        referenceControlPlantSet.ServedZones().ToHashSet().SetEquals(modelZones.Select(z=>z.Id)),
+        "saved physical HP ownership projects exact graph assets and full zone roster");
+    Hold(()=> (referenceControlPlantSet with{HeatPumps=new[]{hpGroup with{Classification=hpClassification with{NominalPowerKilowatts=13}}}}).ValidateTopology(modelZones.Select(z=>z.Id)),
+        "authored numerical nameplate cannot disagree with physical graph before climate calculation");
+    Hold(()=> (referenceControlPlantSet with{HeatPumps=new[]{hpGroup with{Graph=graph with{Connections=graph.Connections.Skip(1).ToArray()}}}}).ValidateTopology(modelZones.Select(z=>z.Id)),
+        "disconnected authored graph rejected before climate calculation");
     var hpSix=H5050IndependentProductionExecution.Calculate(lifecycleInput with{IndependentMonthlyPlantGroups=referenceControlPlantSet});
     if(hpSix.ReferenceHeatPump is null||hpSix.AllowableHeatPump is null)
         throw new InvalidOperationException("Independent HP pair unavailable: "+string.Join("; ",hpSix.SixState.States.SelectMany(s=>s.Holds)));

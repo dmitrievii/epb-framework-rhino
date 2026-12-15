@@ -27,7 +27,7 @@ public static class IndependentPlantAuthoring
         Check(doc.RootElement);
         var source=JsonSerializer.Deserialize<Contract>(text,Options)?.IndependentMonthlyGroups??throw new ArgumentException("Independent plant groups required.");
         foreach(var group in source.Groups)BuildingEquipmentAuthoring.ValidateShared(group);
-        source.ValidateTopology(source.Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)));
+        source.ValidateTopology(source.ServedZones());
         return source.Freeze();
     }
     public static string Serialize(H5056IndependentMonthlyPlantGroups source)
@@ -44,8 +44,15 @@ public static class IndependentPlantAuthoring
     // Split a declared group into two disjoint physical plants. Keep every retained asset ID,
     // preserve zone emitter IDs, and require explicit new loss allocations (never rescale shares).
     public static IReadOnlyList<H5056SharedMonthlyPlan> DeclaredGroups(string text)
-        => string.IsNullOrWhiteSpace(text)?Array.Empty<H5056SharedMonthlyPlan>():IsContract(text)?Parse(text).Groups:
+        => string.IsNullOrWhiteSpace(text)?Array.Empty<H5056SharedMonthlyPlan>():IsContract(text)?RequireBoilerEditor(Parse(text)).Groups:
             MonthlyEquipmentAuthoring.IsShared(text)?new[]{MonthlyEquipmentAuthoring.ParseShared(text)}:Array.Empty<H5056SharedMonthlyPlan>();
+    // Legacy boiler-only operations cannot remove a graph-owned HP group by
+    // reconstructing the saved contract from its boiler list.
+    private static H5056IndependentMonthlyPlantGroups RequireBoilerEditor(H5056IndependentMonthlyPlantGroups source)
+    {
+        if(source.HeatPumps is {Count:>0})throw new InvalidOperationException("This legacy boiler editor cannot change HP plant topology; preserve the complete physical plant-set contract.");
+        return source;
+    }
     public static bool CanSplit(H5056SharedMonthlyPlan group)
         =>group.Emissions.Count>=2 && group.ReferencePipeAllocation is null && group.HeatingPumpRating is not null;
     public static string Split(EawZoneAssignmentPlan plan,string text,int groupIndex,string addedContract,
@@ -76,7 +83,7 @@ public static class IndependentPlantAuthoring
     // Whole service path reassignment; no inferred loss shares or new dispatch model.
     public static string Reassign(EawZoneAssignmentPlan plan,string text,IReadOnlyDictionary<string,int> assignments,IReadOnlyDictionary<int,LossAllocation> allocations)
     {
-        var source=Parse(text);var groups=source.Groups;
+        var source=RequireBoilerEditor(Parse(text));var groups=source.Groups;
         var roster=plan.Rows.Select(z=>z.ZoneId).ToHashSet(StringComparer.Ordinal);
         source.ValidateTopology(plan.Rows.Select(z=>new ZoneId(z.ZoneId)));
         if(assignments.Count!=roster.Count||!roster.SetEquals(assignments.Keys)||assignments.Values.Any(i=>i<0||i>=groups.Count))throw new ArgumentException("Assign every zone to one existing complete plant.");
@@ -120,12 +127,12 @@ public static class IndependentPlantAuthoring
         else next=MonthlyEquipmentAuthoring.SerializeShared(updated);
         _=PhysicalGraphExecution.DescribeSaved(plan,next);return next;
     }
-    public static EawBuildingOwnershipView Owner(H5056IndependentMonthlyPlantGroups source)=>new("REF14B5",source.Groups.SelectMany(g=>g.Owner.ZoneEmitters).ToArray(),source.Groups.SelectMany(g=>g.Owner.BuildingEquipment).ToArray(),source.Groups.SelectMany(g=>g.Owner.Circuits).ToArray(),source.Groups.SelectMany(g=>g.Owner.Findings).ToArray());
+    public static EawBuildingOwnershipView Owner(H5056IndependentMonthlyPlantGroups source)=>source.ResolveOwnership();
     public static EawZoneAssignmentPlan Attach(EawZoneAssignmentPlan plan,H5056IndependentMonthlyPlantGroups source)
     {
         if(plan.IsPlaceholder||plan.HebStudy is not null||plan.InstalledCatalogInputs is not null||plan.InstalledPhysicalSelection is not null||plan.SharedMonthlyPlan is not null||plan.InstalledT59ApSelection is not null||plan.IndependentMonthlyPlantGroups is not null)throw new InvalidOperationException("REF14B5: competing equipment authority.");
         var frozen=source.Freeze();frozen.ValidateTopology(plan.Rows.Select(r=>new ZoneId(r.ZoneId)));
-        if(plan.Rows.Any(r=>r.BuildingId!=frozen.Groups[0].BuildingId))throw new InvalidOperationException("REF14B5: building identity mismatch.");
+        if(plan.Rows.Any(r=>r.BuildingId!=frozen.ResolveBuildingId()))throw new InvalidOperationException("REF14B5: building identity mismatch.");
         var owner=Owner(frozen);
         if(plan.EquipmentAdmissionSnapshot?.HasDraft==true||plan.BuildingOwnershipView is {} o&&(o.BuildingEquipment.Count+o.ZoneEmitters.Count+o.Circuits.Count+o.Findings.Count!=0)&&EawFingerprint.Of(o)!=EawFingerprint.Of(owner))throw new InvalidOperationException("REF14B5: competing equipment graph.");
         return plan with{IndependentMonthlyPlantGroups=frozen,BuildingOwnershipView=owner,ValueFingerprint=EawFingerprint.Of(new{plan.ValueFingerprint,Independent=frozen})};
@@ -133,7 +140,7 @@ public static class IndependentPlantAuthoring
     public static void RequireModel(EawModel model,H5056IndependentMonthlyPlantGroups source)
     {
         if(model.SharedMonthlyPlan is not null||model.InstalledPhysicalSelection is not null||model.InstalledT59ApSelection is not null)throw new InvalidOperationException("REF14B5: competing model owner.");
-        SharedAuthoringRuntime.RequireExclusiveModel(model,source.Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)).ToArray());
+        SharedAuthoringRuntime.RequireExclusiveModel(model,source.ServedZones().ToArray());
         source.ValidateTopology(model.CoreProject!.UseZones.Select(z=>z.Id));
     }
     public static EawModel Bind(EawModel model,EawZoneAssignmentPlan plan)
@@ -142,12 +149,12 @@ public static class IndependentPlantAuthoring
         if(model.IndependentMonthlyPlantGroups is not null)throw new InvalidOperationException("REF14B5: competing independent owner.");
         RequireModel(model,source);var frozen=source.Freeze();return model with{IndependentMonthlyPlantGroups=frozen,ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,Independent=frozen})};
     }
-    public static IReadOnlyList<BuildingEquipmentAuthoring.Field> Fields(string text)=>Parse(text).Groups.SelectMany((g,i)=>BuildingEquipmentAuthoring.Fields(MonthlyEquipmentAuthoring.SerializeShared(g)).Select(f=>f with{Path=$"/groups/{i}"+f.Path,Name=$"Plant {i+1} · "+f.Name})).ToArray();
+    public static IReadOnlyList<BuildingEquipmentAuthoring.Field> Fields(string text)=>RequireBoilerEditor(Parse(text)).Groups.SelectMany((g,i)=>BuildingEquipmentAuthoring.Fields(MonthlyEquipmentAuthoring.SerializeShared(g)).Select(f=>f with{Path=$"/groups/{i}"+f.Path,Name=$"Plant {i+1} · "+f.Name})).ToArray();
     public static string Apply(string text,IReadOnlyDictionary<string,string> edits)
     {
         var fields=Fields(text).ToDictionary(f=>f.Path,StringComparer.Ordinal);
         foreach(var (path,value) in edits)if(!fields.TryGetValue(path,out var f)||(!f.Editable&&f.Value!=value))throw new ArgumentException("Unsupported independent group property: "+path);
-        return Serialize(new(Parse(text).Groups.Select((g,i)=>{
+        return Serialize(new(RequireBoilerEditor(Parse(text)).Groups.Select((g,i)=>{
             var prefix=$"/groups/{i}";var local=edits.Where(kv=>kv.Key.StartsWith(prefix+"/",StringComparison.Ordinal)).ToDictionary(kv=>kv.Key[prefix.Length..],kv=>kv.Value,StringComparer.Ordinal);
             return MonthlyEquipmentAuthoring.ParseShared(BuildingEquipmentAuthoring.Apply(MonthlyEquipmentAuthoring.SerializeShared(g),local));
         }).ToArray()));
