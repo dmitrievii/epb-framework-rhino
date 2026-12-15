@@ -12,13 +12,20 @@ public static class ReportCheck {
       System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)
       ??throw new InvalidOperationException("Cold calculation isolation missing");
   using var scope=(IDisposable)isolation.Invoke(null,null)!;
-  var physical=model with {InstalledCatalogInputs=null};
-  if(model.InstalledPhysicalSelection is {} owner)
+  // The actual EPB Model output is the authority. Never clear a legacy owner
+  // or repair its service definitions inside qualification. This distinguishes
+  // real direct component execution from a test-side materialization.
+  var physical=model;
+  if(physical.InstalledCatalogInputs is not null)
+      throw new InvalidOperationException("Direct EPB Model contains a legacy catalogue input: "+id);
+  if(physical.InstalledPhysicalSelection is {} owner)
   {
-   var rows=Array.AsReadOnly(new[]{owner.Materialize()});
-   physical=physical with {HeatingDhwDefinitions=rows,RegulatoryPartitions=Array.AsReadOnly(
-       model.RegulatoryPartitions.Select(p=>p with {HeatingDhwDefinitions=rows}).ToArray())};
+   var rows=new[]{owner.Materialize()};
+   if(EawFingerprint.Of(physical.HeatingDhwDefinitions)!=EawFingerprint.Of(rows))
+       throw new InvalidOperationException("Direct EPB Model has divergent physical heating rows: "+id);
+   PhysicalAuthoringRuntime.RequirePartitionParity(physical);
   }
+  CanonicalH505xCalculateRuntime.AssertCalculatePayload(physical);
   var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(physical)).WithInput(1,true).WithInput(2,"MONTHLY");
   new EawCalculateCompleteComponent().TestSolve(da);
   var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
@@ -33,6 +40,8 @@ public static class ReportCheck {
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
       Receipt=receipt,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
+      UnmodifiedModelInput=ReferenceEquals(physical,model),
+      CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
       HeatingRows=physical.HeatingDhwDefinitions.Count,AirRows=physical.RltDefinitions.Count,
       CoolingRows=physical.CoolingDefinitions.Count,PhysicalSelection=physical.InstalledPhysicalSelection is not null,
       FuelCell=physical.InstalledT59ApSelection is not null},opts));

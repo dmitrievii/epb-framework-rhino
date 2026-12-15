@@ -67,8 +67,8 @@ for group in ('conventional','local','nwg'):
             balances=actual['CarrierResiduals']
             if len(balances)!=6 or not all(0<=value<=1e-8 for value in balances.values()):
                 raise ValueError('Missing or inconsistent physical carrier balance')
-            if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0:
-                raise ValueError('Missing physical heating definition, legacy input or cache hit')
+            if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0 or actual.get('UnmodifiedModelInput') is not True:
+                raise ValueError('Missing unmodified physical model, physical heating definition, legacy input or cache hit')
             if receipt!=expected:
                 import itertools
                 discrepancies.append({**key,'status':'PHYSICAL_DIFFERENCE',
@@ -120,6 +120,8 @@ result={'monthly_carrier_checks':sum(12*len(r['CarrierResiduals']) for r in phys
 # replay with canonical qualification or native host execution.
 census={'configuration_count':len(route_rows),'published_states':report_states,
     'source_closed_states':closed_states,'routes':dict(routes),
+    'unmodified_model_cases':sum(r.get('UnmodifiedModelInput') is True for r in physical),
+    'canonical_adapter_cases':sum(r.get('CanonicalAdapterPresent') is True for r in physical),
     'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
     'native_rhino':'NOT_RUN','cases':route_rows}
 (a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')

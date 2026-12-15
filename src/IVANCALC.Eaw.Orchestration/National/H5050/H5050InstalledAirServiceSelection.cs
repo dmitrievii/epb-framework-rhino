@@ -33,12 +33,7 @@ public sealed record H5050InstalledAirServiceSelection(string SourceId,
         if(AllowablePlant is not null || request.HeatingDhwDefinitions.Count!=1 ||
             !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(request.HeatingDhwDefinitions[0]))
             return null;
-        return request.Project.RegulatoryContext.AssessmentType switch
-        {
-            AssessmentType.NewBuilding => H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding,
-            AssessmentType.MajorRenovation => H5050AllowableHwbDiagnostic.DesignBenchmark.MajorRenovation,
-            _ => null
-        };
+        return H505xPhysicalInputBinding.ResolveAssessmentBenchmark(request.Project);
     }
 
     /// <summary>Pre-execution comparative selection for the supported physical component scope.

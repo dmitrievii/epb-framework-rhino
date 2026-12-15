@@ -82,7 +82,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(!activateInstalledPlant)throw new InvalidOperationException("Physical equipment requires the outer Calculate boundary.");
             physical=physical.Freeze();
             assessment=physical.ClimateAndAssessment;
-            request=H5056InstalledCatalogMigration.BindPhysicalSelection(request,physical);
+            request=H505xPhysicalInputBinding.MaterializeLocalHeating(request,physical);
         }
         else if(activateInstalledPlant && assessment is null &&
                 H5056InstalledCatalogMigration.BindDeclaredLocalGas(request) is {} local)
