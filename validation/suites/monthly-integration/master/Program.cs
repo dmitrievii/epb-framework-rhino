@@ -666,10 +666,11 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
 // Homogeneous HP plant set: same building as the qualified mixed control,
     // but independent reference equipment must not inherit installed rating,
     // source family, storage, pipe lengths or physical IDs.
+void CheckIndependentHeatPumpReferencePair()
 {
     var modelZones=lifecycleInput.Project.UseZones;
-    var ids=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a.ZoneId).Distinct().Zip(modelZones,(from,to)=>(From:from,To:to.Id)).ToDictionary(x=>x.From,x=>x.To);
-    var graph=hpGraphTwo with{ZoneEmissionAssignments=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a with{ZoneId=ids[a.ZoneId]}).ToArray()};
+    var referenceControlZoneMap=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a.ZoneId).Distinct().Zip(modelZones,(from,to)=>(From:from,To:to.Id)).ToDictionary(x=>x.From,x=>x.To);
+    var graph=hpGraphTwo with{ZoneEmissionAssignments=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a with{ZoneId=referenceControlZoneMap[a.ZoneId]}).ToArray()};
     const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
     var heating=H5056HeatingDistributionCatalog.Resolve(template) with{
         DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
@@ -688,8 +689,8 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
         H5056AuxiliaryEnergyCatalog.Resolve(template) with{Source=hpControlSource},
         individual.Groups.SelectMany(g=>g.Emissions).Select(e=>e with{Emission=e.Emission with{EmitterType=H5056EmitterType.SurfaceHeating}}).ToArray(),
         Enumerable.Repeat(25d,12).ToArray(),hpControlSource);
-    var source=new H5056IndependentMonthlyPlantGroups(Array.Empty<H5056SharedMonthlyPlan>()){HeatPumps=new[]{hpGroup}};
-    var hpSix=H5050IndependentProductionExecution.Calculate(lifecycleInput with{IndependentMonthlyPlantGroups=source});
+    var referenceControlPlantSet=new H5056IndependentMonthlyPlantGroups(Array.Empty<H5056SharedMonthlyPlan>()){HeatPumps=new[]{hpGroup}};
+    var hpSix=H5050IndependentProductionExecution.Calculate(lifecycleInput with{IndependentMonthlyPlantGroups=referenceControlPlantSet});
     if(hpSix.ReferenceHeatPump is null||hpSix.AllowableHeatPump is null)
         throw new InvalidOperationException("Independent HP pair unavailable: "+string.Join("; ",hpSix.SixState.States.SelectMany(s=>s.Holds)));
     Check(hpSix.SixState.AllSixPublished&&!hpSix.SixState.AllSixSourceClosed,
@@ -705,6 +706,7 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
             "paired independent HP rating, noncirculating EFH topology and carrier ownership");
     }
 }
+CheckIndependentHeatPumpReferencePair();
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);
 foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})
