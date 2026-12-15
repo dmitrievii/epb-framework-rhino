@@ -395,12 +395,17 @@ public static class MasterM01Acceptance
                     "actual monthly H5050 EEB excludes steam, PEB includes steam "+run.Request.ClimateBasis);
             }
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} H5050 candidate EEB={actual.FinalEnergyDemand.AnnualSum:R}; PEB={actual.PrimaryEnergyDemand.AnnualSum:R}");
-            // The original final-posting entry point must not accept this
-            // component-only H5056 receipt as an admitted H5050 source.
+            // Once the engineering ledger has been committed, the live
+            // H5058 entry point must reject a second calculation at the
+            // competing-owner guard. Before posting it must reject the
+            // component-only H5056 receipt at the source-closure guard.
+            var expectedHold=run.H5050FinalEnergy is null
+                ?"actual source-closed H5056"
+                :"competing or nonnormative calculated state";
             bool strictHeld=false;
             try{_=H5058CommonRltLiveBoundary.Calculate(run);}
-            catch(InvalidOperationException ex) when(ex.Message.Contains("actual source-closed H5056")){strictHeld=true;}
-            Need(strictHeld,"strict H5058/H5050 source admission remains held");
+            catch(InvalidOperationException ex) when(ex.Message.Contains(expectedHold)){strictHeld=true;}
+            Need(strictHeld,"strict H5058/H5050 source admission and single-owner guard remain held");
             Console.WriteLine($"PASS actual {run.Request.ClimateBasis} common cooling: electricity={split.CoolingElectricity.AnnualSum:R}, cooling-period fans={split.VentilationElectricity.AnnualSum:R}; no H5050 posting");
         }
         // Independently verify the ordinary Results/Export binding before
