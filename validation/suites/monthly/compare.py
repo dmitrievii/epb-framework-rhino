@@ -52,7 +52,7 @@ for group in ('conventional','local','nwg'):
                         discrepancies.append({**key,'status':'REPORT_CSV_ROSTER_DIFFERENCE'})
             except Exception as ex:
                 discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
-(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\\n')
+(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
 # Exact oracle below is intentionally unchanged.
 for group in ('conventional','local','nwg'):

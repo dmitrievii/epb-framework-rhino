@@ -52,10 +52,19 @@ jobs:
         run: python build/check_work_package.py --base "$EPB_PR_BASE" --branch "$EPB_PR_HEAD" --target "$EPB_PR_TARGET"
       - name: Regenerate ephemeral manifests for this exact checkout
         run: python build/package.py --refresh
+      - name: Qualification campaign controller tests
+        run: python validation/compact/test_campaign_control.py
       - name: Managed qualification
-        run: python validation/compact/validate.py "--$EPB_SCOPE"
+        id: managed
+        run: python validation/compact/validate.py "--$EPB_SCOPE" --managed-build-marker "${{ runner.temp }}/epb-managed-build.ok"
       - name: Additional functional integration suites
-        run: python build/run_integration_suites.py
+        if: ${{ !cancelled() && (steps.managed.outcome == 'success' || steps.managed.outcome == 'failure') }}
+        run: |
+          if [ ! -f "${{ runner.temp }}/epb-managed-build.ok" ]; then
+            echo "BLOCKED: managed build did not qualify in this campaign"
+            exit 1
+          fi
+          python build/run_integration_suites.py
       - name: Verify recoverable history (full only)
         if: env.EPB_SCOPE == 'full'
         run: |
