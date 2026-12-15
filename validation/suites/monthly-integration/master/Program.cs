@@ -555,8 +555,12 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
 // manufactured post-loss heat-pump load. Both zones retain their physical IDs.
 {
     var modelZones=lifecycleInput.Project.UseZones;
+    // Zone IDs are opaque physical identities, not numeric suffixes.
+    var graphZones=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a.ZoneId).Distinct().ToArray();
+    Check(graphZones.Length==modelZones.Count,"ordinary HP graph and building zone roster sizes agree");
+    var zoneMap=graphZones.Zip(modelZones,(from,to)=>(From:from,To:to.Id)).ToDictionary(x=>x.From,x=>x.To);
     var graph=hpGraphTwo with{ZoneEmissionAssignments=hpGraphTwo.ZoneEmissionAssignments.Select(a=>a with{
-        ZoneId=modelZones[int.Parse(a.ZoneId.Value.Split('-').Last())-1].Id}).ToArray()};
+        ZoneId=zoneMap[a.ZoneId]}).ToArray()};
     const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
     var heatingNetwork=H5056HeatingDistributionCatalog.Resolve(template) with{
         DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
@@ -587,12 +591,24 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
             usage.HeatingSetpointCelsius,actualClimate,Enumerable.Repeat(25d,12).ToArray());
         var external=new ExternalBalanceTransfers(prepared.PreBalance.Zones.Select(z=>new ZoneExternalBalanceTransfer(
             z.ZoneId,z.RecoverableDhwLossesKilowattHours,MonthlyValues<EnergyKWh>.Zero,z.SourceId)).ToArray());
-        var input=lifecycleInput with{ClimateBasis=actualClimate.Basis,
+        // Stop at the actual B8110 demand boundary. With no legacy heating
+        // definitions the ordinary orchestrator has an empty H5056 prebalance;
+        // asking it for its final period would misclassify DHW recovery as
+        // base gains. Materialize the period with the exact typed HP receipt
+        // whose recovery was supplied to B8110, using the production calculator.
+        var input=lifecycleInput with{ClimateBasis=actualClimate.Basis,StopAfterBuildingDemandStage=11,
             PreBalanceTransfers=lifecycleInput.PreBalanceTransfers with{ExternalBalanceTransfers=external}};
         var thermalRun=new At2025EawCalculationOrchestrator().CalculateMonthlyBasis(input);
-        if(thermalRun.Exception is not null||thermalRun.H5056HeatingPeriods is null)
+        if(thermalRun.Exception is not null||thermalRun.MonthlyDemand is null||thermalRun.Climate is null)
             throw new InvalidOperationException("ordinary B8110 network thermal basis unavailable",thermalRun.Exception);
-        var coupled=H5056PhysicalHeatPumpPlant.BindPeriods(prepared,thermalRun.H5056HeatingPeriods);
+        var periodCalculator=new H5056HeatingPeriodCalculator();
+        var incorrect=periodCalculator.Calculate(thermalRun.EffectiveProject,thermalRun.H5056DhwPreBalance,
+            thermalRun.MonthlyDemand,thermalRun.Climate);
+        Hold(()=>H5056PhysicalHeatPumpPlant.BindPeriods(prepared,incorrect),
+            "empty legacy DHW prebalance cannot authenticate HP heating periods "+actualClimate.Basis);
+        var period=periodCalculator.Calculate(thermalRun.EffectiveProject,prepared.PreBalance,
+            thermalRun.MonthlyDemand,thermalRun.Climate);
+        var coupled=H5056PhysicalHeatPumpPlant.BindPeriods(prepared,period);
         Check(coupled.Plant.Climate==actualClimate.Basis&&coupled.Plant.Zones.ToHashSet().SetEquals(modelZones.Select(z=>z.Id))&&
             coupled.Services.Zones.Count==modelZones.Count&&coupled.Plant.NominalKw==12&&
             coupled.Plant.Loads.For(EawTechnicalService.DomesticHotWater).AnnualSum>prepared.PreBalance.AnnualUsefulDhwHeatDemandKilowattHours,
