@@ -141,7 +141,7 @@ public sealed record EawEnergyPort(
     }
 }
 
-/// <summary>Installed terminal/emission system. Zone ownership is represented by a separate assignment.</summary>
+/// <summary>Installed service terminal/emission system, including domestic hot water draw-off. Zone ownership is represented by a separate assignment; DHW does not imply space conditioning.</summary>
 public sealed record EawEmissionSystem(
     string Id,
     string TechnologyId,
@@ -154,8 +154,8 @@ public sealed record EawEmissionSystem(
     public EawEmissionSystem Validate()
     {
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "emission");
-        if ((Services & (EawTechnicalService.SpaceHeating | EawTechnicalService.SpaceCooling | EawTechnicalService.AirHeating | EawTechnicalService.AirCooling)) == 0)
-            throw new InvalidOperationException($"Emission '{Id}' does not expose a space-conditioning service.");
+        if ((Services & (EawTechnicalService.SpaceHeating | EawTechnicalService.SpaceCooling | EawTechnicalService.AirHeating | EawTechnicalService.AirCooling | EawTechnicalService.DomesticHotWater)) == 0)
+            throw new InvalidOperationException($"Emission '{Id}' does not expose a supported terminal service.");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         return this;
     }
@@ -177,8 +177,8 @@ public sealed record EawZoneEmissionAssignment(
     {
         if (string.IsNullOrWhiteSpace(ZoneId.Value)) throw new ArgumentException("Zone ID is required.", nameof(ZoneId));
         if (string.IsNullOrWhiteSpace(EmissionId)) throw new ArgumentException("Emission ID is required.", nameof(EmissionId));
-        if (Service is not (EawTechnicalService.SpaceHeating or EawTechnicalService.SpaceCooling or EawTechnicalService.AirHeating or EawTechnicalService.AirCooling))
-            throw new InvalidOperationException("Zone emission assignments must bind one heating/cooling service.");
+        if (Service is not (EawTechnicalService.SpaceHeating or EawTechnicalService.SpaceCooling or EawTechnicalService.AirHeating or EawTechnicalService.AirCooling or EawTechnicalService.DomesticHotWater))
+            throw new InvalidOperationException("Zone emission assignments must bind one supported terminal service (space conditioning or DHW).");
         if (LoadFraction.HasValue && (!double.IsFinite(LoadFraction.Value) || LoadFraction.Value < 0.0 || LoadFraction.Value > 1.0))
             throw new ArgumentOutOfRangeException(nameof(LoadFraction));
         if (AllocationMode == EawEmissionAllocationMode.Fraction && !LoadFraction.HasValue)

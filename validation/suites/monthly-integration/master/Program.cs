@@ -385,6 +385,15 @@ H5056PhysicalHeatPumpPlant.ZoneInlet[] HpLoads(int count)
         new MonthlyValues<EnergyKWh>(Enumerable.Repeat(120d/count,12)),new MonthlyValues<EnergyKWh>(Enumerable.Repeat(60d/count,12)),
         hpCalendar,24,20,H5056EmitterType.SurfaceHeating,100d/count,hpControlSource+":"+i)).ToArray();
 var hpGraphOne=HpGraph(1);var hpGraphTwo=HpGraph(2);
+var dhwOnlyGraph=hpGraphOne with{ZoneEmissionAssignments=hpGraphOne.ZoneEmissionAssignments.Where(a=>a.Service==EawTechnicalService.DomesticHotWater).ToArray()};
+var dhwOnlyTopology=EawTechnicalSystemTopologyResolver.Resolve(dhwOnlyGraph);
+var dhwOnlyZone=dhwOnlyGraph.ZoneEmissionAssignments.Single().ZoneId;
+Check(dhwOnlyTopology.IsTopologicallyResolved&&dhwOnlyTopology.Paths.Single().IsComplete&&
+    !dhwOnlyGraph.IsHeated(dhwOnlyZone)&&!dhwOnlyGraph.IsCooled(dhwOnlyZone)&&
+    !dhwOnlyTopology.IsHeated(dhwOnlyZone)&&!dhwOnlyTopology.IsCooled(dhwOnlyZone),
+    "DHW-only terminal is a resolved physical service without space conditioning");
+Hold(()=> (dhwOnlyGraph.ZoneEmissionAssignments.Single() with{Service=EawTechnicalService.DomesticHotWater|EawTechnicalService.SpaceHeating}).Validate(),
+    "combined zone terminal service assignment remains invalid");
 var hpOne=H5056PhysicalHeatPumpPlant.BindGraph(hpGraphOne,"HP",HpLoads(1),hpServices);
 var hpTwo=H5056PhysicalHeatPumpPlant.BindGraph(hpGraphTwo,"HP",HpLoads(2),hpServices);
 Check(hpTwo.GraphBound&&hpTwo.Zones.Count==2&&hpTwo.NominalKw==12&&hpTwo.CylinderLitres==200&&hpTwo.BufferLitres==0,

@@ -112,7 +112,9 @@ public static class H5056PhysicalHeatPumpPlant
         IReadOnlyList<ZoneInlet> inlets,H5056PhysicalHeatPumpServices services)
     {
         var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
-        Need(topology.IsTopologicallyResolved,"complete physical graph required");
+        Need(topology.IsTopologicallyResolved,"complete physical graph required; "+string.Join("; ",
+            topology.StructuralValidation.Findings.Where(f=>f.IsError).Select(f=>f.Code+": "+f.Message)
+            .Concat(topology.Findings.Where(f=>f.Severity!=EawTopologyResolutionSeverity.Information).Select(f=>f.Code+": "+f.Message))));
         var primary=graph.GeneratorUnits.Single(g=>g.Id==generatorId);
         Need(primary.TechnologyId.Split('.').Last().ToUpperInvariant() is "HEAT_PUMP" or "HEATPUMP",
             "explicit heat-pump technology required");
