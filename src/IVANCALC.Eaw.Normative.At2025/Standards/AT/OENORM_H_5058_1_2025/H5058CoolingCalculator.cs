@@ -3,6 +3,7 @@ using IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry;
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
@@ -131,17 +132,23 @@ public sealed partial class H5058CoolingCalculator
         var partial=CalculateCore(project,new[]{d},demand,rlt,null,H5058ExecutionProfileKind.ReconciledProduction,true,dhw,boundary:dxComparison?new H5058DiagnosticBoundary(H5058DiagnosticCoolingPeriod.PositiveDemandCalendar,true,true,true):null,sharedAllocation:rows);
         if(rows.Count!=zoneIds.Length||partial.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error))
             throw new InvalidOperationException("HF2B: incomplete shared cooling allocations.");
-        MonthlyValues<EnergyKWh> Sum(Func<H5058Eq1To18MonthlyLedger,MonthlyValues<EnergyKWh>> selector)=>
-            new(Enumerable.Range(0,12).Select(m=>rows.Sum(r=>selector(r.Ledger)[m])).ToArray());
+        var generatorId=machines[0].Id;
+        var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{generatorId},rows.SelectMany(r=>new[]{
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.AirCooling,"zone:"+Uri.EscapeDataString(r.ZoneId.Value)+":air",r.Ledger.RltGeneratorUsefulCooling),
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.SpaceCooling,"zone:"+Uri.EscapeDataString(r.ZoneId.Value)+":static",r.Ledger.StaticGeneratorUsefulCooling)})).Single();
+        var airCooling=inlet.For(EawTechnicalService.AirCooling);
+        var staticCooling=inlet.For(EawTechnicalService.SpaceCooling);
+        var totalCooling=EawMonthlyGeneratorInlets.VerifyCombined(new MonthlyValues<EnergyKWh>(
+            Enumerable.Range(0,12).Select(m=>rows.Sum(r=>r.Ledger.TotalGeneratorUsefulCooling[m]))),airCooling,staticCooling);
         var diagnostics=partial.Diagnostics.ToList();
-        var generation=BuildEq19To25GenerationLedger(d,Sum(l=>l.RltGeneratorUsefulCooling),Sum(l=>l.StaticGeneratorUsefulCooling),Sum(l=>l.TotalGeneratorUsefulCooling),false,diagnostics,zoneIds[0]);
+        var generation=BuildEq19To25GenerationLedger(d,airCooling,staticCooling,totalCooling,false,diagnostics,zoneIds[0]);
         if(diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)||generation.Machines.Count!=1)
             throw new InvalidOperationException("HF2B: common generation calculation failed: "+string.Join(";",diagnostics.Select(x=>x.Code)));
         var days=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
         var periods=rows.SelectMany(b=>Enumerable.Range(0,12).Select(m=>new H5058SharedPeriodCheck(
             b.ZoneId,m,b.Ledger.CoolingDays[m],b.Ledger.CorrectedCoolingDemand[m],b.Ledger.RltCoolingAtSite[m],
             b.Ledger.UnallocatedCorrectedCooling[m]))).ToArray();
-        var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,Sum(l=>l.TotalGeneratorUsefulCooling)[m],
+        var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,totalCooling[m],
             d.NominalCoolingCapacityKilowatts*24*days[m])).ToArray();
         H5058SharedAuxiliaryReceipt? auxiliary=null;
         H5058IndependentPumpReceipt? independent=null;
@@ -159,7 +166,7 @@ public sealed partial class H5058CoolingCalculator
             if(d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound)
             {
                 var runtime=H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit YearRound candidate for independent circuits");
-                var agg=rows[0].Ledger with{RltGeneratorUsefulCooling=Sum(l=>l.RltGeneratorUsefulCooling),StaticGeneratorUsefulCooling=Sum(l=>l.StaticGeneratorUsefulCooling),TotalGeneratorUsefulCooling=Sum(l=>l.TotalGeneratorUsefulCooling),SourceInputsClosed=false};
+                var agg=rows[0].Ledger with{RltGeneratorUsefulCooling=airCooling,StaticGeneratorUsefulCooling=staticCooling,TotalGeneratorUsefulCooling=totalCooling,SourceInputsClosed=false};
                 var ledgers=sources.OrderBy(s=>s.Id,StringComparer.Ordinal).Select(s=>{
                     var zone=s.ZoneId??zoneIds[0];
                     var area=s.ZoneId.HasValue?project.UseZones.Single(z=>z.Id==zone).ConditionedGrossFloorAreaSquareMetres:project.UseZones.Where(z=>zoneIds.Contains(z.Id)).Sum(z=>z.ConditionedGrossFloorAreaSquareMetres);
@@ -188,8 +195,8 @@ public sealed partial class H5058CoolingCalculator
         {
             // Private carrier for the three aggregate useful-energy vectors consumed by the
             // existing auxiliary methods, not a normative zone or aggregate period receipt.
-            var aggregate=rows[0].Ledger with{RltGeneratorUsefulCooling=Sum(l=>l.RltGeneratorUsefulCooling),
-                StaticGeneratorUsefulCooling=Sum(l=>l.StaticGeneratorUsefulCooling),TotalGeneratorUsefulCooling=Sum(l=>l.TotalGeneratorUsefulCooling),SourceInputsClosed=false};
+            var aggregate=rows[0].Ledger with{RltGeneratorUsefulCooling=airCooling,
+                StaticGeneratorUsefulCooling=staticCooling,TotalGeneratorUsefulCooling=totalCooling,SourceInputsClosed=false};
             var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
             var usage=rows.Select(b=>{
                 var z=project.UseZones.Single(x=>x.Id==b.ZoneId);

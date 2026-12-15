@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
@@ -92,9 +93,26 @@ public static class H5056SharedHeatingGeneration
         var calendar=new[]{31,28,31,30,31,30,31,31,30,31,30,31};
         Require(Positive(s.ReferenceAreaSquareMetres)&&Positive(s.DailyHeatingHours)&&s.DailyHeatingHours<=24&&double.IsFinite(s.RoomCelsius)&&
             new[]{days,circuit,outdoor}.All(v=>v.Length==12&&v.All(double.IsFinite))&&days.Select((v,i)=>v>=0&&v<=calendar[i]).All(v=>v),"invalid explicit common monthly timebase");
-        var ah=M(m=>a.Sum(b=>b.AirHeating.IndirectSupply[m]));
-        var q=combined is null?M(m=>local.Sum(l=>l.PreparedZoneHeat[m])+ah[m]):M(m=>combined.Sum(l=>l.PreparedCombined[m]));
-        var zh=combined is null?M(m=>local.Sum(l=>l.PreparedZoneHeat[m])):M(m=>combined.Sum(l=>l.PreparedCombined[m]-l.IndirectAirReference[m]));
+        var airRows=a.Select(b=>new EawMonthlyGeneratorInlets.Contribution(s.GeneratorId,EawTechnicalService.AirHeating,
+            "air:"+Uri.EscapeDataString(b.ZoneId),b.AirHeating.IndirectSupply));
+        MonthlyValues<EnergyKWh> ah,q,zh;
+        if(combined is null)
+        {
+            var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{s.GeneratorId},local.Select(l=>
+                new EawMonthlyGeneratorInlets.Contribution(s.GeneratorId,EawTechnicalService.SpaceHeating,"room:"+l.SourceId,l.PreparedZoneHeat)).Concat(airRows)).Single();
+            zh=inlet.For(EawTechnicalService.SpaceHeating);ah=inlet.For(EawTechnicalService.AirHeating);
+            q=M(m=>zh[m]+ah[m]);
+        }
+        else
+        {
+            // Eq188 remains a diagnostic projection, never a second posting
+            // against the Eq74 combined generator inlet.
+            var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{s.GeneratorId},combined.Select(l=>
+                new EawMonthlyGeneratorInlets.Contribution(s.GeneratorId,EawMonthlyGeneratorInlets.CombinedHeating,l.SourceId,l.PreparedCombined))).Single();
+            q=inlet.For(EawMonthlyGeneratorInlets.CombinedHeating);
+            ah=M(m=>a.Sum(b=>b.AirHeating.IndirectSupply[m]));
+            zh=M(m=>combined.Sum(l=>l.PreparedCombined[m]-l.IndirectAirReference[m]));
+        }
         Require(Enumerable.Range(0,12).All(m=>Near(zh[m]+ah[m],q[m])),"combined generator accounting balance");
         Require(Enumerable.Range(0,12).All(m=>q[m]<=1e-8||days[m]>0),"positive heat outside common calendar");
         var shortage=M(m=>Math.Max(0,q[m]-nominal*days[m]*s.DailyHeatingHours));

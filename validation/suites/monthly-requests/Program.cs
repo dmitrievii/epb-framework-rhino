@@ -51,6 +51,31 @@ var revLinks=new[]{new R.Connection("Q1","AHU1","REV",S.AirHeating),new R.Connec
 var revRows=revLinks.Select((l,i)=>new R.Request(state,l,M(i+1),"rev-"+i,true));
 var rev=R.Bind(state,new[]{"REV"},revLinks,revRows);
 Check(rev.Groups.Count==1&&rev.Groups[0].ByService.Count==2,"reversible physical identity keeps hot/cold vectors separate (not dispatch)");
+// The same arithmetic implementation runs inside shared normative generation
+// and the graph-bound orchestration layer. These are input controls, not fixtures
+// supplying energy to an actual building.
+var contributions=new[]{
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"zone-a",M(1)),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"zone-b",M(2)),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"common-network",M(3),"common"),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.DomesticHotWater,"dhw",M(4)),
+    new EawMonthlyGeneratorInlets.Contribution("C1",T.AirCooling,"air",M(5)),
+    new EawMonthlyGeneratorInlets.Contribution("C1",T.SpaceCooling,"static",M(6))};
+var aggregate=EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions);
+Check(aggregate.Count==2&&aggregate.Single(g=>g.GeneratorId=="H1").For(T.SpaceHeating).ToArray().SequenceEqual(M(6).ToArray()),"common physical losses added once to local contributions");
+Check(aggregate.Single(g=>g.GeneratorId=="H1").For(T.DomesticHotWater).ToArray().SequenceEqual(M(4).ToArray()),"separate DHW preserved");
+var cold=aggregate.Single(g=>g.GeneratorId=="C1");
+var combinedCold=M(11);
+Check(ReferenceEquals(combinedCold,EawMonthlyGeneratorInlets.VerifyCombined(combinedCold,cold.For(T.AirCooling),cold.For(T.SpaceCooling))),"combined cooling total checked but not reposted");
+Reject(()=>EawMonthlyGeneratorInlets.VerifyCombined(M(12),cold.For(T.AirCooling),cold.For(T.SpaceCooling)),"inconsistent combined cooling receipt");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(contributions[0])),"duplicate physical contribution");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1"},contributions),"foreign generator contribution");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74",M(7)))),"combined heating cannot compete with separate room heat");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(new("C1",EawMonthlyGeneratorInlets.CombinedCooling,"total",M(11)))),"combined cooling cannot be counted twice");
+var joint=EawMonthlyGeneratorInlets.Aggregate(new[]{"H1"},new EawMonthlyGeneratorInlets.Contribution[]{
+    new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-a",M(2)),new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-b",M(3))}).Single();
+Check(joint.ByService.Count==1&&joint.For(EawMonthlyGeneratorInlets.CombinedHeating).ToArray().SequenceEqual(M(5).ToArray()),"one joint heating inlet, no inferred partition");
+Reject(()=>joint.For(T.AirHeating),"missing service is not invented as zero");
 Console.WriteLine($"RESULT {passed}/{passed} PASS");
 
 int startGraph=passed;

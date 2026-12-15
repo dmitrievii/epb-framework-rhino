@@ -173,18 +173,21 @@ internal static class H505xMonthlyGeneratorRequests
         // use distinct receipt row IDs, not the common parent calculation receipt ID.
         Need(rows.Select(r => r.SourceReceiptId).Distinct(StringComparer.Ordinal).Count() == rows.Length,
             "same generator-inlet receipt row supplied twice");
-        var groups = rows.GroupBy(r => r.Link.GeneratorId, StringComparer.Ordinal)
-            .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
-            {
-                var ordered = g.OrderBy(r => r.Link.RequestId, StringComparer.Ordinal).ToArray();
-                // Keep thermal heating and cooling services separate, including on
-                // a physical reversible machine; no summation of heat with cold.
-                var byService = ordered.GroupBy(r => r.Link.Use).OrderBy(s => s.Key)
-                    .ToDictionary(s => s.Key, s => new MonthlyValues<EnergyKWh>(
-                        Enumerable.Range(0, 12).Select(m => s.Sum(r => r.GeneratorInlet[m]))));
-                return new Group(g.Key, Array.AsReadOnly(ordered),
-                    new System.Collections.ObjectModel.ReadOnlyDictionary<Service, MonthlyValues<EnergyKWh>>(byService));
-            }).ToArray();
+        EawTechnicalService PhysicalService(Service service)=>service switch
+        {
+            Service.SpaceHeating=>EawTechnicalService.SpaceHeating,Service.AirHeating=>EawTechnicalService.AirHeating,
+            Service.DomesticHotWater=>EawTechnicalService.DomesticHotWater,Service.StaticCooling=>EawTechnicalService.SpaceCooling,
+            Service.AirCooling=>EawTechnicalService.AirCooling,_=>throw new InvalidOperationException("Unknown generator service.")
+        };
+        var orderedRows=rows.OrderBy(r=>r.Link.RequestId,StringComparer.Ordinal).ToArray();
+        var totals=EawMonthlyGeneratorInlets.Aggregate(generators,orderedRows.Select(r=>new EawMonthlyGeneratorInlets.Contribution(
+            r.Link.GeneratorId,PhysicalService(r.Link.Use),r.SourceReceiptId,r.GeneratorInlet)));
+        var groups=totals.Select(g=>{
+            var ordered=orderedRows.Where(r=>r.Link.GeneratorId==g.GeneratorId).ToArray();
+            var byService=ordered.Select(r=>r.Link.Use).Distinct().OrderBy(x=>x).ToDictionary(x=>x,x=>g.For(PhysicalService(x)));
+            return new Group(g.GeneratorId,Array.AsReadOnly(ordered),
+                new System.Collections.ObjectModel.ReadOnlyDictionary<Service,MonthlyValues<EnergyKWh>>(byService));
+        }).ToArray();
         return new Plan(state, Array.AsReadOnly(groups));
     }
 }
