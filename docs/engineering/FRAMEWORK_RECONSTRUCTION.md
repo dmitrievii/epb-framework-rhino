@@ -23,6 +23,10 @@ Both contexts identified the same two direct Eq. 65 callers at 019b375, the new 
 
 All four files in the prior dialog, equipment validation and host registration patches matched their pre-change Git blobs at f6db544. Restore the verified cellText rename from 7b0a9fd and the shared physical identity, port ownership and Grasshopper parameter registration implementation from 31c06c0. The remaining comparative six-state prototype was excluded because its older execution paths diverge from Master.
 
+The 019b375 static graph reports 71,483 typed edge kinds and 84 duplicate body groups at 290 locations. These counts precede the native and contract fixes. The four equivalent host registration bodies represented the largest group. Two other duplicate groups handled shading mode and residential unit inference. The hourly bridge now reuses the authoring rules for both. The existing dwelling inference remains a profile fallback and does not determine the physical dwelling count when a project declares it.
+
+Weather grouping was duplicated across the ISO 52016 materializer, ISO 52010 and the AT bridge. EpbWeatherCalendar now assigns the source month once by timestamp semantics. End-labelled midnight belongs to the prior interval, including at a leap day or year boundary. This grouping rule does not aggregate calculated hourly results into a normative monthly result.
+
 ## Dependency and ownership review
 
 The prior graph contains 502 core, 76 contracts/services, 277 integration, 1,288 normative, 356 orchestration and 1,562 host type locations. The direction of dependencies is already useful. No direct foundation-to-host edge was reported. Yet the host has 4,297 typed dependencies on normative code and 1,352 on orchestration. These are grouped static references, not call counts. Moving classes without changing who chooses inputs would leave the route split intact.

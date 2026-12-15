@@ -161,7 +161,7 @@ public static class EawIso52016HourlyMaterializer
 
             var outside=samples.Select(x=>x.DryBulbTemperatureC).ToArray();
             var duration=Enumerable.Repeat(3600d,samples.Count).ToArray();
-            var months=samples.Select(x=>AggregationMonth(x.Timestamp,climate.Metadata?.TimestampMeaning)).ToArray();
+            var months=samples.Select(x=>EpbWeatherCalendar.AggregationMonth(x.Timestamp,climate.Metadata?.TimestampMeaning)).ToArray();
             var states=samples.Select(x=>EawHourlyOperatingProfileResolver.MaterializeHour(operating.OperatingProfile,x,climate.Metadata?.TimestampMeaning)).ToArray();
             statesByZone[zone.ZoneId]=states;
 
@@ -776,7 +776,6 @@ public static class EawIso52016HourlyMaterializer
     private static double Hce(EawConstructionAuditRow r)=>Math.Max(0.1,r.ExternalConvectiveHeatTransferCoefficientWattsPerSquareMetreKelvin??20);
     private static double Hre(EawConstructionAuditRow r)=>Math.Max(0,r.ExternalRadiativeHeatTransferCoefficientWattsPerSquareMetreKelvin??4.14);
     private static string OrientationId(double tilt,double azimuth)=>$"T{tilt.ToString("R",CultureInfo.InvariantCulture)}_A{azimuth.ToString("R",CultureInfo.InvariantCulture)}";
-    private static int AggregationMonth(DateTimeOffset timestamp,EpbWeatherTimestampMeaning? meaning)=>meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd?timestamp.AddTicks(-1).Month:timestamp.Month;
 
     private static double ThermalBridgeForZone(EawConstructionAssignment c,string zoneId,int zoneCount,List<string> diagnostics)
     {

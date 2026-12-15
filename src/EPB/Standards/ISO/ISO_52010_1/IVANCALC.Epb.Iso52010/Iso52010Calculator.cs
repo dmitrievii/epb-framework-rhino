@@ -45,7 +45,7 @@ public static class Iso52010Calculator
             .ToArray();
 
         var monthly = hourly
-            .GroupBy(x => AggregationMonth(x.Timestamp, climate.Metadata?.TimestampMeaning))
+            .GroupBy(x => EpbWeatherCalendar.AggregationMonth(x.Timestamp, climate.Metadata?.TimestampMeaning))
             .OrderBy(g => g.Key)
             .Select(g => new Iso52010MonthlyAggregate(
                 g.Key,
@@ -428,13 +428,6 @@ public static class Iso52010Calculator
         return rho;
     }
 
-    private static int AggregationMonth(DateTimeOffset timestamp, EpbWeatherTimestampMeaning? meaning)
-    {
-        // EPW hour 24 is represented by the following midnight. For interval-end semantics it belongs to the source day/month.
-        return meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd
-            ? timestamp.AddTicks(-1).Month
-            : timestamp.Month;
-    }
 
     private static double InferClockHour(DateTimeOffset timestamp, EpbWeatherTimestampMeaning? meaning, List<string> warnings)
     {

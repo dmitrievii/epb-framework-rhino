@@ -26,6 +26,22 @@ using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
 using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
 if(args.Length<2||args.Length>3||(args.Length==3&&args[2]!="--require-m01"))throw new ArgumentException("Expected repository root, output directory and optional --require-m01.");
 Directory.CreateDirectory(args[1]);
+foreach (var stamp in new[] {
+    new DateTimeOffset(2024,3,1,0,0,0,TimeSpan.FromHours(1)),
+    new DateTimeOffset(2025,1,1,0,0,0,TimeSpan.FromHours(1)) })
+{
+    foreach (var meaning in new EpbWeatherTimestampMeaning?[] {
+        EpbWeatherTimestampMeaning.IntervalEnd, EpbWeatherTimestampMeaning.HourNumberEnd,
+        EpbWeatherTimestampMeaning.IntervalStart, EpbWeatherTimestampMeaning.IntervalMidpoint, null })
+    {
+        bool endLabel = meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd;
+        int expectedMonth = endLabel ? stamp.AddDays(-1).Month : stamp.Month;
+        if (EpbWeatherCalendar.AggregationMonth(stamp,meaning)!=expectedMonth ||
+            EpbWeatherCalendar.AggregationMonth(stamp.AddHours(1),meaning)!=stamp.Month)
+            throw new InvalidOperationException($"Weather month boundary mismatch at {stamp:O} for {meaning}");
+    }
+}
+Console.WriteLine("PASS common weather month grouping across year-end and leap day");
 // Table 3 and Tables 22–24 are independent characteristics of the same emitter.
 // Monthly test boundary: 20 days x 10 h/day x 100 m², thermostatic valves and individual billing.
 foreach (var (terminal, curve, expectedKwh) in new[] {

@@ -62,7 +62,7 @@ public static class HourlyAtMonthlyBridgeRuntime
         ArgumentNullException.ThrowIfNull(epw);
         if(epw.Samples.Count<24)throw new InvalidOperationException("EPW monthly aggregation requires an hourly weather series with complete calendar coverage.");
         var durations=DurationsHours(epw.Samples);
-        var month=epw.Samples.Select(s=>AggregationMonth(s.Timestamp,epw.Metadata?.TimestampMeaning)).ToArray();
+        var month=epw.Samples.Select(s=>EpbWeatherCalendar.AggregationMonth(s.Timestamp,epw.Metadata?.TimestampMeaning)).ToArray();
         var missingMonths=Enumerable.Range(1,12).Where(m=>!month.Contains(m)).ToArray();
         if(missingMonths.Length>0)throw new InvalidOperationException($"EPW monthly aggregation requires weather coverage for all 12 calendar months. Missing months: {string.Join(',',missingMonths)}.");
 
@@ -263,7 +263,7 @@ public static class HourlyAtMonthlyBridgeRuntime
         var groups = resolved.UseByZoneId.Values.Select(x => x.Profile?.Group).Where(x => x.HasValue).Select(x => x!.Value).Distinct().OrderBy(x => x).ToArray();
         if (groups.Length == 0)
             throw new InvalidOperationException("Stage-H bridge requires resolved B 8110 use-profile group evidence for every zone.");
-        var inferredDwellings = InferDwellingUnits(resolved.UseByZoneId.Values.Select(x => x.ProfileId));
+        var inferredDwellings = At2025AuthoringRuntime.InferDwellingUnits(resolved.UseByZoneId.Values.Select(x => x.ProfileId));
         var category = groups.Contains(UsageProfileGroup.NonResidential)
             ? BuildingCategory.NonResidentialBuilding
             : inferredDwellings is > 1 ? BuildingCategory.MultiFamilyHouse : BuildingCategory.SingleFamilyHouse;
@@ -500,7 +500,7 @@ public static class HourlyAtMonthlyBridgeRuntime
             if (fixedShading.ReMaterialized)
                 diagnostics.Add(EawDiagnosticsFactory.Info("EAW-FIXED-SHADING-REMATERIALIZED", $"Opening '{opening.OpeningId}': monthly Fs,h/Fs,c were restored from retained parametric fixed-shading geometry ({fixedShading.Source}).", opening.OpeningId));
             var gTot = ov?.ActivatedSolarEnergyTransmittance;
-            var control = ResolveShadingControl(ov?.SolarProtectionControl, gTot);
+            var control = At2025AuthoringRuntime.ResolveShadingControl(ov?.SolarProtectionControl, gTot);
             result.Add(new TransparentEnvelopeElement(
                 new ElementId(opening.OpeningId),
                 new ZoneId(opening.ZoneId),
@@ -518,15 +518,6 @@ public static class HourlyAtMonthlyBridgeRuntime
         return result;
     }
 
-    private static ShadingControlMode ResolveShadingControl(string? control, double? activatedG)
-    {
-        if (!activatedG.HasValue) return ShadingControlMode.None;
-        var key = (control ?? string.Empty).Trim().ToUpperInvariant();
-        if (key is "PRECAUTIONARY_MANUAL" or "NORMATIVEPRECAUTIONARYMANUAL") return ShadingControlMode.NormativePrecautionaryManual;
-        if (key.Contains("AUTO", StringComparison.Ordinal) || key.Contains("IRRADIANCE", StringComparison.Ordinal) || key.Contains("TEMP", StringComparison.Ordinal)) return ShadingControlMode.NormativeAutomatic;
-        if (key.Contains("MANUAL", StringComparison.Ordinal)) return ShadingControlMode.NormativeReactiveManual;
-        return ShadingControlMode.NormativeAutomatic;
-    }
 
     private static (IReadOnlyList<LinearThermalBridge> Linear, IReadOnlyList<PointThermalBridge> Point) BuildThermalBridges(
         EawResolvedEpbModel resolved,
@@ -830,17 +821,7 @@ public static class HourlyAtMonthlyBridgeRuntime
         return result;
     }
 
-    private static int AggregationMonth(DateTimeOffset timestamp, EpbWeatherTimestampMeaning? meaning) =>
-        meaning is EpbWeatherTimestampMeaning.IntervalEnd or EpbWeatherTimestampMeaning.HourNumberEnd ? timestamp.AddTicks(-1).Month : timestamp.Month;
 
-    private static int? InferDwellingUnits(IEnumerable<string> profileIds)
-    {
-        var ids = profileIds.Select(x => (x ?? string.Empty).Trim().ToUpperInvariant()).ToArray();
-        if (ids.Any(x => x == "WG_10_PLUS")) return 10;
-        if (ids.Any(x => x == "WG_3_9")) return 3;
-        if (ids.Any(x => x == "WG_1_2")) return 1;
-        return null;
-    }
 
     private static ValueProvenance Provenance(EvidenceType evidence, string source) => new(evidence, source);
 }
