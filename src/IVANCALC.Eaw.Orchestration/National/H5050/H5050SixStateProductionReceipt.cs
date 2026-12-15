@@ -22,7 +22,12 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         public bool SourceClosed=>MonthlyResultAdmitted&&PublishedEnergy?.IsComplete==true;
         // Admission to ordinary MONTHLY result publication is not statutory certification.
         public bool MonthlyResultAdmitted=>PublishedEnergy is not null&&PublishedEnergy.Scenario==Scenario&&Enum.IsDefined(Scenario);
-        public string MethodologyAdmission=>!MonthlyResultAdmitted?"NOT_PUBLISHED":Holds.Any(x=>x.StartsWith("REF16C_HF1_VVS_CAPACITY_LIMIT:",StringComparison.Ordinal))?"ENGINEERING_VVS_CAPACITY_LIMITED":Status switch
+        public string MethodologyAdmission=>!MonthlyResultAdmitted?"NOT_PUBLISHED":
+            !SourceClosed&&PublishedReferenceHeatPumpSizing is not null&&PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8}?"EQUIPMENT_ENERGY_WITH_SHORTFALL":
+            !SourceClosed&&PublishedReferenceHeatPumpSizing is {UsesCapacityExtension:true}?
+                (Scenario is H5050ScenarioKind.AllowableSiteClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate?
+                    "ENGINEERING_SITE_SIZING_EXTENSION":"ENGINEERING_REFERENCE_SIZING_EXTENSION"):
+            Holds.Any(x=>x.StartsWith("REF16C_HF1_VVS_CAPACITY_LIMIT:",StringComparison.Ordinal))?"ENGINEERING_VVS_CAPACITY_LIMITED":Status switch
         {
             "AP_VALIDATED_METHOD_ACCOUNTING"=>"HISTORICALLY_VALIDATED_ACCOUNTING",
             "SITE_REFERENCE_CAPACITY_SIZED"=>"ENGINEERING_SITE_SIZING_EXTENSION",
@@ -32,6 +37,8 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         };
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public H5050MaximumReferenceDiagnostic.SiteRatingRecovery? PublishedSiteRating {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedReferenceEquipment.ReferenceHeatPumpSizingEvidence? PublishedReferenceHeatPumpSizing {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingAllocationReceipt? PublishedCoolingShortfall {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -133,6 +140,20 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 if(airState is not null)coverage.Add(airState.Energy.Scenario,airState.Cooling.Coverage);
             commonStates=commonStates.Select(state=>coverage.TryGetValue(state.Scenario,out var allocation)&&
                 state.PublishedEnergy is not null?state with{PublishedCoolingCoverage=allocation}:state).ToArray();
+            // Keep the actual independent nominal sizing receipt beside the
+            // cooling coverage, including cases with both conditions. This
+            // restores the historical engineering classification without
+            // claiming source closure or changing a monthly carrier ledger.
+            var hpSizing=new Dictionary<H5050ScenarioKind,IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedReferenceEquipment.ReferenceHeatPumpSizingEvidence>();
+            foreach(var pair in new[]{
+                (Air:mixed?.ReferenceAllowable,Hp:mixed?.ReferenceHeatPump),
+                (Air:mixed?.SiteAllowable,Hp:mixed?.SiteHeatPump),
+                (Air:mixed?.IndependentReference?.Reference,Hp:mixed?.IndependentReference?.ReferenceHp),
+                (Air:mixed?.IndependentReference?.Site,Hp:mixed?.IndependentReference?.SiteHp)})
+                if(pair.Air is not null&&pair.Hp?.Energy.SizingEvidence is {} sizing)
+                    hpSizing.Add(pair.Air.Energy.Scenario,sizing);
+            commonStates=commonStates.Select(state=>state.PublishedEnergy is not null&&hpSizing.TryGetValue(state.Scenario,out var proof)?
+                state with{PublishedReferenceHeatPumpSizing=proof}:state).ToArray();
             var findings=run.CommonMonthlyClosureFindings;
             if(findings is not null)
                 commonStates=commonStates.Select(state=>state with{Holds=Array.AsReadOnly(state.Holds.Concat(findings

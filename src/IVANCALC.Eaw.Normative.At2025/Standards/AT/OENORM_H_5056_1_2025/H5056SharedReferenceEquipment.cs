@@ -91,6 +91,19 @@ public static class H5056SharedReferenceEquipment
         var branch=K.Eq67ConditionedHeatingPipeEquivalentPower(deltaC,0,qm,fm,0,qr,fr,rows.HeatingBranchMetres,qb,fb);
         return new(K.Eq66MonthlyHeatingDistributionLoss(0,main,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(riser,0,heatingDays,dailyHours),K.Eq66MonthlyHeatingDistributionLoss(branch,0,heatingDays,dailyHours));
     }
+    /// <summary>Independent reconstruction of the existing uniform joint-calendar sizing policy.
+    /// This proves numerical feasibility and the selected engineering rating, not a statutory
+    /// sizing prescription or equivalence of a new equipment configuration to the historical oracle.</summary>
+    public sealed record ReferenceHeatPumpMonthlyCapacity(int Month,double JointMinimumKw,double HeatingDutyMinimumKw)
+    {
+        public double RequiredMinimumKw=>Math.Max(JointMinimumKw,HeatingDutyMinimumKw);
+    }
+    public sealed record ReferenceHeatPumpSizingEvidence(double DesignCandidateKw,double MinimumRequiredKw,
+        double ExecutedNominalKw,IReadOnlyList<ReferenceHeatPumpMonthlyCapacity> Months)
+    {
+        public bool UsesCapacityExtension=>ExecutedNominalKw>DesignCandidateKw;
+        public string Policy=>"Historical Eq43/76/103 comparative design candidate; H5056 section 9/Table43 temperature-class capacity and joint service timebase; independently verified engineering sizing";
+    }
     public sealed record HeatPumpEnergy(MonthlyValues<EnergyKWh> RequiredHeating,MonthlyValues<EnergyKWh> RequiredDhw,
         MonthlyValues<EnergyKWh> HeatingDrive,MonthlyValues<EnergyKWh> DhwDrive,
         MonthlyValues<EnergyKWh> HeatingEnvironmentalHeat,MonthlyValues<EnergyKWh> DhwEnvironmentalHeat,
@@ -102,8 +115,84 @@ public static class H5056SharedReferenceEquipment
         // Independently checked reference component quantities; this does not
         // close the rating, mixed-service allocation or whole H5050 state.
         public bool StorageAndAuxiliaryVerified {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public ReferenceHeatPumpSizingEvidence? SizingEvidence {get;internal init;}
         public string Source=>"H5056 Eq38, Eq123–145, Tables43–45, Eq226–228, Eq243; shared nonmodulating A/W joint daily/hourly capacity-sized comparison (Eq103 design retained); "+
             (StorageAndAuxiliaryVerified?"Table12/13 indirectly heated HP storage, Tables14–16 and Eq35/36 verified; Eq43 charging and Eq226–228 use common auxiliary operator; reference A/W COP model has no separate Table58 water/brine pump.":"Storage and applicable auxiliary source evidence incomplete.");
+    }
+
+    /// <summary>Reconstruct the monthly bounds and each cell from the delivered heat,
+    /// native daily/hourly calendar and Table43/44. In particular, never infer a verified
+    /// sizing policy merely from executed rating >= design candidate.</summary>
+    private static ReferenceHeatPumpSizingEvidence VerifyReferenceHeatPumpSizing(
+        double candidate,double minimum,double rating,double room,double hours,double dhwSink,
+        IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
+        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals)
+    {
+        bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
+        Require(double.IsFinite(candidate)&&candidate>0&&candidate<=400&&double.IsFinite(rating)&&rating>0&&rating<=400&&
+            double.IsFinite(minimum)&&minimum>=0&&double.IsFinite(hours)&&hours>0&&hours<=24&&
+            heatingDays.Count==12&&flow.Count==12&&intervals.Count>0&&intervals.All(c=>c.Month>=1&&c.Month<=12),
+            "H5056 section 9.1 reference heat-pump rating or calendar outside calculation domain");
+        double Cap(double nominal,double sink,int source)=>H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(
+            H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sink,source);
+        var bounds=new List<ReferenceHeatPumpMonthlyCapacity>(12);
+        for(int m=0;m<12;m++)
+        {
+            var cells=intervals.Where(c=>c.Month==m+1).ToArray();
+            Require(cells.Length>0&&cells.Select(c=>(c.DailyClass,c.HourlyClass)).Distinct().Count()==cells.Length&&
+                cells.All(c=>double.IsFinite(c.CalendarHours)&&c.CalendarHours>0&&c.CalendarHours==Math.Floor(c.CalendarHours))&&
+                Near(cells.Sum(c=>c.CalendarHours),Days[m]*24)&&
+                double.IsFinite(heatingDays[m])&&heatingDays[m]>=0&&heatingDays[m]<=Days[m]&&
+                double.IsFinite(requiredHeating[m])&&requiredHeating[m]>=0&&double.IsFinite(requiredDhw[m])&&requiredDhw[m]>=0,
+                "reference HP unique complete monthly temperature-class calendar "+(m+1));
+            var rows=cells.GroupBy(c=>c.DailyClass).ToDictionary(g=>g.Key,g=>g.Sum(c=>c.CalendarHours));
+            var columns=cells.GroupBy(c=>c.HourlyClass).ToDictionary(g=>g.Key,g=>g.Sum(c=>c.CalendarHours));
+            var daysByClass=rows.ToDictionary(x=>x.Key,x=>x.Value/24*heatingDays[m]/Days[m]);
+            var weights=daysByClass.ToDictionary(x=>x.Key,x=>Math.Max(0,room-x.Key)*x.Value);
+            var weightSum=weights.Values.Sum();
+            Require(requiredHeating[m]==0||weightSum>0,"reference HP positive heat without heating degree days");
+            var heatByClass=weights.ToDictionary(x=>x.Key,x=>requiredHeating[m]==0?0:requiredHeating[m]*x.Value/weightSum);
+            var waterByClass=columns.ToDictionary(x=>x.Key,x=>requiredDhw[m]*x.Value/(Days[m]*24));
+            var heatRuntime=heatByClass.ToDictionary(x=>x.Key,x=>x.Value==0?0:x.Value/Cap(1,flow[m],x.Key));
+            var waterRuntime=waterByClass.ToDictionary(x=>x.Key,x=>x.Value==0?0:x.Value/Cap(1,dhwSink,x.Key));
+            var rowOccupancy=rows.ToDictionary(x=>x.Key,x=>heatRuntime[x.Key]/x.Value);
+            var columnHeating=cells.GroupBy(c=>c.HourlyClass).ToDictionary(g=>g.Key,g=>g.Sum(c=>c.CalendarHours*rowOccupancy[c.DailyClass]));
+            var joint=Math.Max(rowOccupancy.Values.Max(),columns.Max(x=>(columnHeating[x.Key]+waterRuntime[x.Key])/x.Value));
+            var duty=heatRuntime.Where(x=>x.Value>0).Select(x=>x.Value/(daysByClass[x.Key]*hours)).DefaultIfEmpty(0).Max();
+            Require(double.IsFinite(joint)&&double.IsFinite(duty)&&rating>joint&&rating>=duty&&
+                cells.All(c=>Near(c.MinimumUniformRatingKw,joint)),
+                "independent reference HP joint / heating duty capacity bound "+(m+1));
+            foreach(var cell in cells)
+            {
+                var h=cell.CalendarHours*rowOccupancy[cell.DailyClass]/rating;
+                var available=columns[cell.HourlyClass]-columnHeating[cell.HourlyClass]/rating;
+                Require(available>0,"reference HP shared compressor has no remaining hourly-class time");
+                var w=(cell.CalendarHours-h)*waterRuntime[cell.HourlyClass]/rating/available;
+                var fraction=(h+w)/cell.CalendarHours;
+                Require(h>=0&&w>=0&&fraction>=0&&fraction<=1&&Near(cell.HeatingHours,h)&&Near(cell.DhwHours,w)&&
+                    Near(cell.Occupancy,fraction),"reference HP cell occupancy differs from joint schedule");
+                var part=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fraction,0,rating);
+                var qh=h>0?h*Cap(rating,flow[m],cell.DailyClass):0;
+                var qw=w>0?w*Cap(rating,dhwSink,cell.HourlyClass):0;
+                var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,flow[m],cell.DailyClass,part,1).DriveEnergyKilowattHours:0;
+                var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,cell.HourlyClass,part,1).DriveEnergyKilowattHours:0;
+                Require(Near(cell.PartLoad,part)&&Near(cell.Heat,qh)&&Near(cell.Dhw,qw)&&
+                    Near(cell.HeatingDrive,eh)&&Near(cell.DhwDrive,ew),
+                    "reference HP cell Table43/44 and COP settlement differs");
+            }
+            Require(Near(cells.Sum(c=>c.Heat),requiredHeating[m])&&Near(cells.Sum(c=>c.Dhw),requiredDhw[m])&&
+                cells.GroupBy(c=>c.DailyClass).All(g=>Near(g.Sum(c=>c.Heat),heatByClass[g.Key]))&&
+                cells.GroupBy(c=>c.HourlyClass).All(g=>Near(g.Sum(c=>c.Dhw),waterByClass[g.Key])),
+                "reference HP heat degree-day / DHW hour-class service allocation");
+            bounds.Add(new(m+1,joint,duty));
+        }
+        var reconstructed=bounds.Max(b=>b.RequiredMinimumKw);
+        // Same deterministic strict numerical margin as the existing joint
+        // interval solver; it is not an equipment safety factor.
+        Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(candidate,reconstructed*(1+1e-8)+1e-9)),
+            "reference HP nominal capacity differs from independently reconstructed engineering policy");
+        return new(candidate,reconstructed,rating,bounds.AsReadOnly());
     }
 
     public static HeatPumpEnergy SettleReferenceHeatPump(EawProject project,ClimateResult climate,H5056HeatingDistributionInput heating,
@@ -149,9 +238,11 @@ public static class H5056SharedReferenceEquipment
         Require(intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8)&&
             execution.ExecutedRatingKw>=execution.DesignRatingKw&&execution.ExecutedRatingKw>execution.MinimumJointRatingKw,
             "reference joint compressor capacity and rating closure");
+        var sizing=VerifyReferenceHeatPumpSizing(execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw,
+            room,hours,dhw.StorageMeanTemperatureCelsius,heatingDays,flow,requiredHeating,requiredDhw,intervals);
         return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals,
             execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw)
-            {StorageAndAuxiliaryVerified=storageAndAuxiliary};
+            {StorageAndAuxiliaryVerified=storageAndAuxiliary,SizingEvidence=sizing};
     }
 
     public static Energy Settle(Rows rows,H5056HeatingGenerationInput generator,H5056DhwLossDiagnostics dhw,double bf,double dailyDhwWh,double room,double dailyHours,

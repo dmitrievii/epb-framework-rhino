@@ -313,7 +313,14 @@ public static class MasterM01Acceptance
                     hp.Energy.ExecutedRatingKw>=hp.Energy.DesignRatingKw&&hp.Energy.ExecutedRatingKw>hp.Energy.MinimumJointRatingKw&&
                     hp.Energy.Intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8),
                     "independent HP joint calendar and explicit capacity sizing");
-                Console.WriteLine($"PASS HP Eq103 design={hp.Energy.DesignRatingKw:R}, joint minimum={hp.Energy.MinimumJointRatingKw:R}, executed={hp.Energy.ExecutedRatingKw:R} kW");
+                var sizing=hp.Energy.SizingEvidence??throw new InvalidOperationException("Missing independent reference HP sizing reconstruction");
+                Need(sizing.Months.Select(m=>m.Month).SequenceEqual(Enumerable.Range(1,12))&&
+                    Near(sizing.MinimumRequiredKw,sizing.Months.Max(m=>m.RequiredMinimumKw))&&
+                    Near(sizing.MinimumRequiredKw,hp.Energy.MinimumJointRatingKw)&&
+                    Near(sizing.ExecutedNominalKw,Math.Max(sizing.DesignCandidateKw,sizing.MinimumRequiredKw*(1+1e-8)+1e-9))&&
+                    Near(sizing.ExecutedNominalKw,hp.Energy.ExecutedRatingKw)&&sizing.ExecutedNominalKw<=400,
+                    "independent monthly minimum and exact deterministic reference sizing policy");
+                Console.WriteLine($"PASS HP Eq103 design={hp.Energy.DesignRatingKw:R}, independently reconstructed joint minimum={hp.Energy.MinimumJointRatingKw:R}, executed={hp.Energy.ExecutedRatingKw:R} kW");
                 for(int month=0;month<12;month++)
                     Need((hp.Period.Zones[0].MonthlyHeatingDays![month]>0||
                             hp.Energy.RequiredHeating[month]==0&&hp.Energy.Intervals.Where(i=>i.Month==month+1).All(i=>i.HeatingHours==0))&&
@@ -643,7 +650,8 @@ public static class MasterM01Acceptance
         // independent source-admission blocker.
         var findings=receipt!.CommonClosureFindings??throw new InvalidOperationException("Missing scoped common monthly closure findings");
         Save(directory,"M01-closure-findings",new{receipt.AllSixPublished,receipt.AllSixSourceClosed,data.IsComplete,Findings=findings,
-            States=receipt.States.Select(s=>new{s.Scenario,s.Status,s.SourceClosed,s.PlantAuthority})});
+            States=receipt.States.Select(s=>new{s.Scenario,s.Status,s.SourceClosed,s.PlantAuthority,s.MethodologyAdmission,
+                s.PublishedReferenceHeatPumpSizing,CoolingShortfall=s.PublishedCoolingCoverage?.InPeriodShortfallKilowattHours})});
         foreach(var f in findings)
             Console.WriteLine($"{(f.BlocksSourceClosure?"HOLD":"SCOPE")} {f.Scenario?.ToString()??"Transaction"} {f.Code}: {f.Detail}");
         Need(!receipt.AllSixSourceClosed||findings.All(f=>!f.BlocksSourceClosure),
@@ -679,6 +687,18 @@ public static class MasterM01Acceptance
                 Need(e.Ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours.AnnualSum)>0,
                     "positive actual ventilation fan electricity required");
                 VerifyR2ActualServices(e.Ledger.Flows);
+                Need(state.PublishedReferenceHeatPumpSizing is null,"no reference sizing receipt on Actual");
+            }
+            else
+            {
+                var proof=state.PublishedReferenceHeatPumpSizing??throw new InvalidOperationException("Missing independently reconstructed HP reference sizing");
+                Need(proof.Months.Count==12&&Near(proof.MinimumRequiredKw,proof.Months.Max(m=>m.RequiredMinimumKw)),
+                    "exact reference sizing proof belongs to published state");
+                if(!state.SourceClosed&&state.PublishedCoolingCoverage is {InPeriodShortfallKilowattHours:>1e-8})
+                    Need(state.MethodologyAdmission=="EQUIPMENT_ENERGY_WITH_SHORTFALL","unserved cooling must remain visible alongside sizing");
+                else if(!state.SourceClosed&&proof.UsesCapacityExtension)
+                    Need(state.MethodologyAdmission==(state.Scenario is H5050ScenarioKind.AllowableSiteClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate?
+                        "ENGINEERING_SITE_SIZING_EXTENSION":"ENGINEERING_REFERENCE_SIZING_EXTENSION"),"reference rating extension must remain visible");
             }
             });
         }
