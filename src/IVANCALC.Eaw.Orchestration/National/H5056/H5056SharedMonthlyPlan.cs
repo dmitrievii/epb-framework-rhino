@@ -68,13 +68,8 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
     {
         var plan=request.SharedMonthlyPlan!.Freeze();var project=request.Project;
         var served=groupZones is null?project.UseZones:project.UseZones.Where(z=>groupZones.Contains(z.Id)).ToArray();
-        Require(!string.IsNullOrWhiteSpace(plan.Source)&&request.HeatingDhwDefinitions.Count==0&&request.ActualReferenceMethod is null&&request.ReferenceComparisonMethod is null&&request.MonthlyEnergyNeedOverride is null&&!request.ActivateNativeEn48InNationalCalculate&&request.NativeSolarThermalPostingsByClimate.Count==0&&request.NativeBoilerCandidates.Count==0&&request.NativeHeatPumpCandidates.Count==0&&request.NativeAcceptedHydronicPumpCandidates.Count==0&&request.NativeSharedHeatPumpPlantEvidence.Count==0&&request.NativeEn48HeatingCandidates.Count==0&&request.NativeChpCandidates.Count==0&&request.NativeDistrictEnergyCandidates.Count==0&&request.NativeSharedThermalServicePlansByClimate.Count==0&&request.NativeR13HvacGraph is null&&request.NativeR13HvacSourceYears.Count==0,"competing calculation authority");
-        Require(request.ExternalSystemEnergy==new IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ExternalSystemEnergy()&&request.ExternalMonthlyConversionFactors.Count==0&&!request.UseOibReferenceBoilerCoefficientsInAllowableScenarios&&request.DistrictCoolingConversionApproval is null&&request.NativeFrozenPumps.Count==0&&request.NativePumpHourlySources.Count==0&&request.NativeAcceptedLuminaireCandidates.Count==0&&request.NativeWindElectricalCandidates.Count==0&&request.NativeElectricalBusEvidence.Count==0&&request.NativeHourlyElectricalBusEvidence.Count==0&&request.NativeAhuElectricalPostings.Count==0&&request.NativeHourlyCircuitSourceYears.Count==0&&request.NativeR14DirectGenerationStatus is null&&request.NativeR15SharedStorageDispatchStatus is null,"competing native or external energy authority");
-        Require(request.NativeHourlyPumpThermalRoutings.Count==0&&request.NativeHourlyPumpOperatingPoints.Count==0&&request.NativePumpHydraulicControls.Count==0&&request.NativeCircuitHydraulicControls.Count==0&&request.NativePumpH5050Bindings.Count==0&&request.NativeElectricDeviceBindings.Count==0&&request.NativeUnifiedStorageEvidenceByClimate.Count==0&&request.NativeUnifiedStorageAtomicBindingsByClimate.Count==0&&request.NativeUnifiedSharedPlantBindingsByClimate.Count==0&&request.UnifiedVentilationPostings.Count==0,"competing native pump, storage or ventilation authorities");
+        ValidateCommonScope(request,served.Count,plan.Source);
         Require(plan.Owner.BuildingEquipment.All(e=>e.BuildingId==plan.BuildingId)&&plan.Owner.ZoneEmitters.Select(e=>e.ZoneId).ToHashSet().SetEquals(served.Select(z=>z.Id.Value)),"whole-building owner roster mismatch");
-        Require(project.ExternalBalanceTransfers.ZoneTransfers.All(z=>z.RecoverableDomesticHotWaterLosses.ToArray().All(v=>v==0)&&z.LightingHeatGains.ToArray().All(v=>v==0)),"competing project heat gains");
-        Require(project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding&&project.UseZones.Count>0&&served.Count>0&&project.UseZones.All(z=>z.IsHeated&&!z.IsCooled)&&project.VentilationDefinitions.All(x=>x.Mode==VentilationMode.Natural)&&request.LightingDefinitions.Count==0&&request.RltDefinitions.Count==0&&request.CoolingDefinitions.Count==0&&request.PhotovoltaicDefinitions.Count==0,"residential natural ventilation heating-only scope");
-        Require(request.PreBalanceTransfers.ExternalBalanceTransfers.ZoneTransfers.All(z=>z.RecoverableDomesticHotWaterLosses.ToArray().All(v=>v==0)&&z.LightingHeatGains.ToArray().All(v=>v==0))&&request.PreBalanceTransfers.RltAirChangeTransfers.Count==0&&request.PreBalanceTransfers.LightingInputs.Count==0,"competing external pre-balance gains");
         Require(plan.Emissions.Count==served.Count&&plan.Emissions.Select(z=>z.Id).Distinct().Count()==plan.Emissions.Count&&plan.Emissions.Select(z=>z.Id).ToHashSet().SetEquals(served.Select(z=>z.Id)),"missing or duplicated zone emitters");
         var topology=B.ResolveTopology(plan.Owner,plan.BuildingId,plan.Emissions.Select(z=>z.Id).ToArray());
         Require(plan.HeatingPumpRating is null?plan.HeatingPumpHours.Count==12&&plan.HeatingPumpHours.All(N):plan.HeatingPumpHours.Count==0&&plan.HeatingPumpRating.GeneratorPhysicalId==topology.Generator.Id&&double.IsFinite(plan.HeatingPumpRating.Kilowatts)&&plan.HeatingPumpRating.Kilowatts>0&&plan.HeatingPumpRating.Kilowatts<=plan.Generator.NominalPowerPerSystemKilowatts&&plan.Auxiliary.HasHydronicHeatingDistributionPump&&!string.IsNullOrWhiteSpace(plan.HeatingPumpRating.SourceId),"exclusive common pump operation authority required");
@@ -99,17 +94,37 @@ public sealed record H5056SharedMonthlyPlan(EawBuildingOwnershipView Owner,strin
         return new(plan,pre,operation,topology);
     }
 
+    internal static void ValidateCommonScope(EawCalculationRequest request,int servedCount,string source)
+    {
+        var project=request.Project;
+        Require(!string.IsNullOrWhiteSpace(source)&&request.HeatingDhwDefinitions.Count==0&&request.ActualReferenceMethod is null&&request.ReferenceComparisonMethod is null&&request.MonthlyEnergyNeedOverride is null&&!request.ActivateNativeEn48InNationalCalculate&&request.NativeSolarThermalPostingsByClimate.Count==0&&request.NativeBoilerCandidates.Count==0&&request.NativeHeatPumpCandidates.Count==0&&request.NativeAcceptedHydronicPumpCandidates.Count==0&&request.NativeSharedHeatPumpPlantEvidence.Count==0&&request.NativeEn48HeatingCandidates.Count==0&&request.NativeChpCandidates.Count==0&&request.NativeDistrictEnergyCandidates.Count==0&&request.NativeSharedThermalServicePlansByClimate.Count==0&&request.NativeR13HvacGraph is null&&request.NativeR13HvacSourceYears.Count==0,"competing calculation authority");
+        Require(request.ExternalSystemEnergy==new IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ExternalSystemEnergy()&&request.ExternalMonthlyConversionFactors.Count==0&&!request.UseOibReferenceBoilerCoefficientsInAllowableScenarios&&request.DistrictCoolingConversionApproval is null&&request.NativeFrozenPumps.Count==0&&request.NativePumpHourlySources.Count==0&&request.NativeAcceptedLuminaireCandidates.Count==0&&request.NativeWindElectricalCandidates.Count==0&&request.NativeElectricalBusEvidence.Count==0&&request.NativeHourlyElectricalBusEvidence.Count==0&&request.NativeAhuElectricalPostings.Count==0&&request.NativeHourlyCircuitSourceYears.Count==0&&request.NativeR14DirectGenerationStatus is null&&request.NativeR15SharedStorageDispatchStatus is null,"competing native or external energy authority");
+        Require(request.NativeHourlyPumpThermalRoutings.Count==0&&request.NativeHourlyPumpOperatingPoints.Count==0&&request.NativePumpHydraulicControls.Count==0&&request.NativeCircuitHydraulicControls.Count==0&&request.NativePumpH5050Bindings.Count==0&&request.NativeElectricDeviceBindings.Count==0&&request.NativeUnifiedStorageEvidenceByClimate.Count==0&&request.NativeUnifiedStorageAtomicBindingsByClimate.Count==0&&request.NativeUnifiedSharedPlantBindingsByClimate.Count==0&&request.UnifiedVentilationPostings.Count==0,"competing native pump, storage or ventilation authorities");
+        Require(project.ExternalBalanceTransfers.ZoneTransfers.All(z=>z.RecoverableDomesticHotWaterLosses.ToArray().All(v=>v==0)&&z.LightingHeatGains.ToArray().All(v=>v==0)),"competing project heat gains");
+        Require(project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding&&project.UseZones.Count>0&&servedCount>0&&project.UseZones.All(z=>z.IsHeated&&!z.IsCooled)&&project.VentilationDefinitions.All(x=>x.Mode==VentilationMode.Natural)&&request.LightingDefinitions.Count==0&&request.RltDefinitions.Count==0&&request.CoolingDefinitions.Count==0&&request.PhotovoltaicDefinitions.Count==0,"residential natural ventilation heating-only scope");
+        Require(request.PreBalanceTransfers.ExternalBalanceTransfers.ZoneTransfers.All(z=>z.RecoverableDomesticHotWaterLosses.ToArray().All(v=>v==0)&&z.LightingHeatGains.ToArray().All(v=>v==0))&&request.PreBalanceTransfers.RltAirChangeTransfers.Count==0&&request.PreBalanceTransfers.LightingInputs.Count==0,"competing external pre-balance gains");
+    }
+
     // The physical settlement owner is a set of generator/plant groups, not a
     // separate algorithm for a single shared plant versus independent plants.
     // These are already source-resolved physical owners; no preset or case ID
     // participates in partitioning the building's calculated thermal period.
-    internal static IReadOnlyList<Prepared> PreparePlantSet(EawCalculationRequest request,IUsageProfileService profiles,ClimateResult climate)
+    internal sealed record PreparedSet(IReadOnlyList<Prepared> Boilers,
+        IReadOnlyList<H5056IndependentMonthlyPlantGroups.PreparedHeatPump> HeatPumps)
+    {
+        internal H5056DhwPreBalanceResult PreBalance=>new(
+            Boilers.SelectMany(b=>b.PreBalance.Transfer.Zones).Concat(HeatPumps.SelectMany(h=>h.Network.PreBalance.Zones)).ToArray(),
+            Boilers.SelectMany(b=>b.PreBalance.Transfer.Diagnostics).Concat(HeatPumps.SelectMany(h=>h.Network.PreBalance.Diagnostics)).ToArray());
+    }
+    internal static PreparedSet PreparePlantSet(EawCalculationRequest request,IUsageProfileService profiles,ClimateResult climate)
     {
         Require((request.SharedMonthlyPlan is null)!=(request.IndependentMonthlyPlantGroups is null),"exactly one physical plant-set source required");
         var plants=request.IndependentMonthlyPlantGroups is not null
             ?H5056IndependentMonthlyPlantGroups.Prepare(request,profiles,climate)
-            :Array.AsReadOnly(new[]{Prepare(request,profiles,climate)});
-        ValidatePlantRoster(request.Project.UseZones.Select(z=>z.Id.Value),plants.Select(Describe));
+            :new PreparedSet(Array.AsReadOnly(new[]{Prepare(request,profiles,climate)}),Array.Empty<H5056IndependentMonthlyPlantGroups.PreparedHeatPump>());
+        ValidatePlantRoster(request.Project.UseZones.Select(z=>z.Id.Value),plants.Boilers.Select(Describe)
+            .Concat(plants.HeatPumps.Select(h=>(h.Source.GeneratorId,h.Source.Graph.Plants.Single().Id,
+                (IReadOnlyList<string>)h.Network.PreBalance.Zones.Select(z=>z.ZoneId.Value).ToArray()))));
         return plants;
     }
 

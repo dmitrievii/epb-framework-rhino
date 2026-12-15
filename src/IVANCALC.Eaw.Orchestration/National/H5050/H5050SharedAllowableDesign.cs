@@ -78,7 +78,9 @@ public static class H5050SharedAllowableDesign
         Require(groups is not null&&sk.Request.IndependentMonthlyPlantGroups is not null&&rk.IndependentMonthlyPlantSettlement is not null&&sk.IndependentMonthlyPlantSettlement is not null,
             "independent group reference ventilation receipts required");
         var thermal=CalculateThermal(rk,sk);
-        var carriers=groups!.Groups.Select(g=>g.FuelCarrier!.Value).Distinct().ToArray();
+        if(groups!.HeatPumps is {Count:>0})
+            return (thermal.Design,null,"Independent HP/hybrid reference equipment sizing and allocation not yet qualified; thermal design only.");
+        var carriers=groups.Groups.Select(g=>g.FuelCarrier!.Value).Distinct().ToArray();
         // No validated rule selects one reference fuel or a multi-plant allocation from mixed installed fuels.
         if(carriers.Length!=1)return (thermal.Design,null,"REF14B6: mixed-carrier independent reference plant authority unavailable; thermal target only.");
         if(rk.Request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||rk.Request.Project.RegulatoryContext.AssessmentType!=AssessmentType.NewBuilding)

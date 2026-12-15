@@ -622,6 +622,47 @@ Check(Enumerable.Range(0,12).All(m=>Near(HpVector(hpResultTwo,"FinalEnergyElectr
             "ordinary B8110 period feeds one graph-owned heat pump "+actualClimate.Basis);
     }
 }
+// Production Calculate now executes HP and boilers via the same existing
+// physical plant-set owner, including a real B8110 recovery and period solve.
+{
+    var modelZones=lifecycleInput.Project.UseZones;
+    var hpZone=modelZones[0].Id;
+    var graph=hpGraphOne with{ZoneEmissionAssignments=hpGraphOne.ZoneEmissionAssignments.Select(a=>a with{ZoneId=hpZone}).ToArray()};
+    const H5056HeatingDhwPreset template=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+    var heating=H5056HeatingDistributionCatalog.Resolve(template) with{
+        DesignFlowTemperatureCelsius=35,DesignReturnTemperatureCelsius=30,EmitterType=H5056EmitterType.SurfaceHeating,
+        CircuitControlMode=H5056HeatingCircuitControlMode.Constant,
+        DistributionLocation=H5056PipeLocation.Unconditioned,RiserLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var dhw=H5056DhwLossCatalog.Resolve(template) with{
+        StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,StorageHasElectricImmersionHeater=false,StorageHasSolarRegister=false,
+        StorageVolumeLitres=200,GrossFloorAreaPerSystemSquareMetres=null,BranchLengthMetres=0,DistributionLengthMetres=3,RiserLengthMetres=2,
+        CirculationDistributionLengthMetres=0,CirculationRiserLengthMetres=0,DistributionLocation=H5056PipeLocation.Unconditioned,
+        RiserLocation=H5056PipeLocation.Unconditioned,StorageLocation=H5056PipeLocation.Unconditioned,Source=hpControlSource};
+    var pumps=H5056AuxiliaryEnergyCatalog.Resolve(template) with{Source=hpControlSource};
+    var boundary=new H5056SharedMonthlyBuildingBalance.ComponentBoundary(new[]{new HpNetwork.Share(hpZone,1)},null,hpControlSource);
+    var physical=new H5056SharedMonthlyBuildingBalance.CommonPhysical(heating,4,2,dhw,boundary,boundary,boundary);
+    var replaced=individual.Groups.Single(g=>g.Emissions.Any(e=>e.Id==hpZone));
+    var hpGroup=new H5056IndependentMonthlyPlantGroups.HeatPumpGroup(replaced.BuildingId,graph,"HP",
+        hpServices with{SourceAuxiliary=new H5056PhysicalSourceAuxiliary(hpControlSource,3,true,1)},hpClassification,physical,pumps,
+        replaced.Emissions.Select(e=>e with{Emission=e.Emission with{EmitterType=H5056EmitterType.SurfaceHeating}}).ToArray(),
+        Enumerable.Repeat(25d,12).ToArray(),hpControlSource);
+    var mixed=new H5056IndependentMonthlyPlantGroups(individual.Groups.Where(g=>g!=replaced).ToArray()){HeatPumps=new[]{hpGroup}};
+    mixed.ValidateTopology(modelZones.Select(z=>z.Id));
+    Hold(()=> (mixed with{HeatPumps=new[]{hpGroup,hpGroup}}).ValidateTopology(modelZones.Select(z=>z.Id)),
+        "mixed plant set rejects duplicate zone and generator ownership");
+    var basis=lifecycleInput with{IndependentMonthlyPlantGroups=mixed};
+    var actual=H5056IndependentMonthlyPlantGroups.CalculateActualPair(basis);
+    foreach(var run in actual)
+    {
+        var receipt=run.IndependentMonthlyPlantSettlement!;
+        var energy=receipt.HeatPumpBalances!.Single();
+        Check(run.H5056DhwPreBalance!.Zones.Count==modelZones.Count&&run.H5056HeatingPeriods!.Zones.Count==modelZones.Count&&
+            energy.Boundary.Plant.Zones.SequenceEqual(new[]{hpZone})&&receipt.Groups.Count==1&&energy.TotalElectricity.AnnualSum>0&&
+            Enumerable.Range(0,12).All(m=>Near(receipt.Actual.HeatingEnergyDemand[m],receipt.Groups.Sum(g=>g.Balance.Heb[m])+energy.TotalElectricity[m]+energy.Gas[m]+energy.Biomass[m])&&
+                Near(receipt.Actual.FinalEnergyDemand[m],receipt.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
+            "ordinary mixed boiler and HP physical plant-set carrier closure "+run.Request.ClimateBasis);
+    }
+}
 var partialSingle=SolveWithCalendar(1,.5,12);
 var partialShared=SolveWithCalendar(2,.5,12);
 foreach(var field in new[]{"FinalEnergyElectricityHeating","FinalEnergyElectricityDhw","EnvironmentalYieldHeating","EnvironmentalYieldDhw"})

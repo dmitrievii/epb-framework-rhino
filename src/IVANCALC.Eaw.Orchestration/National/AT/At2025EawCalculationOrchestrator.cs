@@ -543,7 +543,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             EnterStage("H 5056 DHW pre-balance");
             H5056OrdinarySharedDistrictSettlement.Prepared? ordinaryDistrict=null;
             H5056SharedMonthlyPlan.Prepared? sharedMonthly=null;
-            IReadOnlyList<H5056SharedMonthlyPlan.Prepared>? independentGroups=null;
+            H5056SharedMonthlyPlan.PreparedSet? independentGroups=null;
             if(request.CommonMonthlyHeatingSource is not null)
             {
                 // Local point-of-use DHW has its own exclusive generator, not the
@@ -605,11 +605,11 @@ public sealed partial class At2025EawCalculationOrchestrator
                 if(request.IndependentMonthlyPlantGroups is not null)
                 {
                     independentGroups=plants;
-                    outcome.H5056DhwPreBalance=new H5056DhwPreBalanceResult(plants.SelectMany(g=>g.PreBalance.Transfer.Zones).ToArray(),plants.SelectMany(g=>g.PreBalance.Transfer.Diagnostics).ToArray());
+                    outcome.H5056DhwPreBalance=plants.PreBalance;
                 }
                 else
                 {
-                    sharedMonthly=plants.Single();
+                    sharedMonthly=plants.Boilers.Single();
                     outcome.H5056DhwPreBalance=sharedMonthly.PreBalance.Transfer;
                 }
                 var byZone=transfers.ExternalBalanceTransfers.ZoneTransfers.ToDictionary(x=>x.ZoneId,x=>x);
@@ -825,7 +825,12 @@ public sealed partial class At2025EawCalculationOrchestrator
             {
                 EnterStage("H 5056 independent monthly plant group settlement");
                 if(hasErrors||outcome.H5056HeatingPeriods is null)throw new InvalidOperationException("REF14B5-HOLD: complete thermal balance and heating period required.");
-                outcome.IndependentMonthlyPlantSettlement=H5056IndependentMonthlyPlantGroups.Complete(independentGroups,outcome,profiles);
+                var site=independentGroups.HeatPumps.Count==0?null:outcome.Climate!.Basis==ClimateBasis.Site?outcome.Climate:
+                    new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(ClimateBasis.Site,
+                        request.Project.Location.CadastralCommunityNumber,request.Project.Location.ElevationMetres,
+                        request.Project.TransparentElements.Where(x=>x.BoundaryType==BoundaryType.OutdoorAir)
+                            .Select(x=>new SurfaceOrientation(x.Id,x.AzimuthDegrees,x.TiltDegrees)).ToArray()));
+                outcome.IndependentMonthlyPlantSettlement=H5056IndependentMonthlyPlantGroups.Complete(independentGroups,outcome,profiles,site);
                 outcome.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,request.ComparisonReferenceVentilation?"Independent plant groups settled once with reference ventilation; comparative Ref only.":"Independent plant groups settled once; comparative Actual only.");
                 outcome.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,request.ComparisonReferenceVentilation?"Independent comparative Ref carrier ledger; no Zul or statutory posting.":"Mixed carrier comparative Actual; no statutory posting.");
                 return outcome;

@@ -312,6 +312,46 @@ public static class H5056PhysicalHeatPumpPlant
         return coupled;
     }
 
+    /// <summary>Complete one graph-owned installed plant directly from the
+    /// building heating periods. Temperatures come from the already bound
+    /// physical circuit and cylinder, not a separate equipment replay.</summary>
+    public static PlantEnergy CalculatePreparedNetwork(NetworkPreparation prepared,H5056HeatingPeriodResult period,
+        H5056GeneratorClassification classification,ClimateResult site,double? declaredQualityFactor=null)
+    {
+        var coupled=BindPeriods(prepared,period);var plant=coupled.Plant;
+        Need(classification.IndependentProductionGenerator&&classification.Fuel==H5056EnergyCarrier.Electricity&&
+            classification.GeneratorKind==H5056GeneratorKind.HeatPump&&classification.HeatPumpSourceSinkFamily==plant.Services.Family&&
+            classification.NominalPowerKilowatts is double kw&&Near(kw,plant.NominalKw),"installed classification and graph rating differ");
+        double f0=declaredQualityFactor??H5056HeatPumpTable41.DefaultThermodynamicQualityFactor(plant.Services.Family,
+            H5056HeatPumpTable41.PeriodFromConstructionYear(classification.ConstructionYear
+                ??throw new InvalidOperationException("Physical monthly HP: construction year or declared quality factor required.")));
+        Need(Positive(f0)&&f0<=1,"quality factor must be in (0,1]");
+        var h=prepared.Physical.HeatingNetwork;var climate=prepared.Climate;
+        var storage=coupled.Services.DhwDiagnostics.StorageMeanTemperatureCelsius;
+        // The legacy defaults record is a kernel argument container; all
+        // physical generation values consumed by this operator are replaced.
+        const H5056HeatingDhwPreset label=H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+        var defaults=H5056NormativeDefaults.Resolve(H5056HeatingDhwCatalog.Metadata(label)) with{
+            HeatingFlowTemperatureCelsius=h.DesignFlowTemperatureCelsius,HeatingReturnTemperatureCelsius=h.DesignReturnTemperatureCelsius,
+            DhwMeanTemperatureCelsius=storage,HeatPumpThermodynamicQualityFactor=f0,
+            HeatPumpBivalenceTemperatureCelsius=plant.Services.EffectiveBackup?.BivalenceCelsius??0,
+            SourceInputsClosed=false,SourceNote=plant.Services.SourceId+(declaredQualityFactor.HasValue?"; declared f0":"; actual construction-year Table41 f0")};
+        var calendar=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
+        var mean=H5056NormativeEquationKernel.Eq7ConstantMeanHeatingCircuitTemperature(h.DesignFlowTemperatureCelsius,h.DesignReturnTemperatureCelsius);
+        var distribution=new H5056HeatingDistributionDiagnostics(label,Enumerable.Range(0,12).Select(m=>{
+            var outdoor=climate.MonthlyOutdoorTemperatureCelsius[m];
+            var unconditioned=H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(outdoor,plant.IndoorCelsius);
+            return new H5056HeatingCircuitMonthDiagnostics(m+1,"Constant",calendar[m],plant.HeatingDays[m],
+                plant.HeatingDays[m]/calendar[m],plant.Loads.For(H)[m]>0,outdoor,climate.NormalOutdoorTemperatureCelsius,
+                null,null,h.DesignFlowTemperatureCelsius,h.DesignReturnTemperatureCelsius,mean,
+                H5056NormativeEquationKernel.Eq69HeatingTemperatureDifferenceConditioned(mean,plant.IndoorCelsius),
+                H5056NormativeEquationKernel.Eq70HeatingTemperatureDifferenceUnconditioned(mean,unconditioned),
+                coupled.Services.GrossHeatingDistribution[m],coupled.Services.ConditionedHeatingDistribution[m],
+                H5056HeatingCircuitMonthSourceStatus.SourceExactConstantCircuitEq7);
+        }).ToArray(),false,h.Source,"Graph-bound constant common circuit; diagnostic calendar fraction is dHeiz/calendar days, not zone fH.");
+        return CalculateCoupled(coupled,classification,defaults,climate,site,distribution);
+    }
+
     /// <summary>Bind the complete graph-defined RH and TW service roster of a
     /// common HP. All branches must share a resolved heating calendar and
     /// emitter characteristics. Upstream common losses are included once in
