@@ -36,10 +36,24 @@ public static class IndependentPlantAuthoring
         var text=JsonSerializer.Serialize(new Contract(source.Freeze()),Options);
         if(EawFingerprint.Of(Parse(text))!=EawFingerprint.Of(source.Freeze()))throw new InvalidOperationException("Independent group serialization changed physical input.");return text;
     }
-    public static string Create(EawZoneAssignmentPlan plan,IEnumerable<string> sharedContracts)
+    public static string Create(EawZoneAssignmentPlan plan,IEnumerable<string> sharedContracts,bool useServiceOwnedReferenceAllocation=false)
     {
-        var source=new H5056IndependentMonthlyPlantGroups(sharedContracts.Select(MonthlyEquipmentAuthoring.ParseShared).Select(g=>g with{CalculateBothActualClimates=false,IncludeReferenceVentilation=false,IncludeAllowableDesign=false,UseZoneBasedReferenceTopology=false,ReferencePipeAllocation=null}).ToArray());
+        var boilers=new List<H5056SharedMonthlyPlan>();
+        var heatPumps=new List<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>();
+        void AddBoiler(H5056SharedMonthlyPlan g)=>boilers.Add(g with{CalculateBothActualClimates=false,IncludeReferenceVentilation=false,IncludeAllowableDesign=false,UseZoneBasedReferenceTopology=false,ReferencePipeAllocation=null});
+        foreach(var contract in sharedContracts)
+        {
+            if(IsContract(contract))
+            {
+                var group=Parse(contract);foreach(var boiler in group.Groups)AddBoiler(boiler);
+                heatPumps.AddRange(group.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>());
+            }
+            else AddBoiler(MonthlyEquipmentAuthoring.ParseShared(contract));
+        }
+        var source=new H5056IndependentMonthlyPlantGroups(boilers.ToArray()){
+            HeatPumps=heatPumps.Count==0?null:heatPumps.ToArray(),UseServiceOwnedReferenceAllocation=useServiceOwnedReferenceAllocation};
         source.ValidateTopology(plan.Rows.Select(r=>new ZoneId(r.ZoneId)));
+        if(plan.Rows.Any(r=>r.BuildingId!=source.ResolveBuildingId()))throw new ArgumentException("Plant set must belong to the active building.");
         return Serialize(source);
     }
     // Split a declared group into two disjoint physical plants. Keep every retained asset ID,

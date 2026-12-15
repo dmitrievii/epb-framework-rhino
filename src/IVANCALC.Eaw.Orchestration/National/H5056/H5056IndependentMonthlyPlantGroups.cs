@@ -91,6 +91,90 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     private static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException("REF14B5-HOLD: "+message);}
     private static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-7+1e-12*Math.Max(Math.Abs(a),Math.Abs(b));
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
+    /// <summary>Construct the canonical RH/TW topology from declared physical equipment and
+    /// circuit membership. No validation case, preset, temperature averaging or energy allocation
+    /// is used to choose a numerical operator. Existing physical IDs can be supplied by callers.
+    /// The first circuit supplies the primary numerical network fields.</summary>
+    public static HeatPumpGroup MaterializeHeatPump(string buildingId,string plantId,string generatorId,string waterCircuitId,string cylinderId,
+        H5056PhysicalHeatPumpServices services,H5056GeneratorClassification classification,B.CommonPhysical physical,
+        H5056AuxiliaryEnergyInput auxiliary,IReadOnlyList<H5056SharedMonthlyPlan.ZoneEmission> emissions,
+        IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit> heating,string source,J.HeatingBuffer? buffer=null,
+        string? bufferControlCircuitId=null,H5056MultiCircuitNetwork.SecondaryControl? secondary=null,double? declaredQualityFactor=null)
+    {
+        const EawTechnicalService h=EawTechnicalService.SpaceHeating,w=EawTechnicalService.DomesticHotWater;
+        Require(!string.IsNullOrWhiteSpace(source)&&heating.Count>0&&emissions.Count>0,"declared physical plant, source and circuits required");
+        services.Validate(services.Family);
+        Require(services.SourceAuxiliary is not null&&classification.NominalPowerKilowatts is double kw&&double.IsFinite(kw)&&kw>0&&
+            physical.DhwNetwork.StorageVolumeLitres is double litres&&double.IsFinite(litres)&&litres>0,
+            "explicit compressor, source drive and DHW storage ratings required");
+        var roster=emissions.Select(e=>e.Id).ToArray();
+        var membership=heating.SelectMany(c=>c.Boundary.Shares.Select(s=>(Zone:s.ZoneId,Circuit:c.Id))).ToArray();
+        Require(roster.Distinct().Count()==roster.Length&&membership.Length==roster.Length&&
+            membership.Select(m=>m.Zone).ToHashSet().SetEquals(roster),"exact disjoint heating circuit membership required");
+        var backup=services.EffectiveBackup;
+        var ids=new[]{plantId,generatorId,waterCircuitId,cylinderId}.Concat(heating.Select(c=>c.Id))
+            .Concat(buffer is null?Array.Empty<string>():new[]{buffer.Boundary.Id})
+            .Concat(backup is null?Array.Empty<string>():new[]{backup.GeneratorId}).ToArray();
+        Require(ids.All(s=>!string.IsNullOrWhiteSpace(s))&&ids.Distinct(StringComparer.Ordinal).Count()==ids.Length,"unique physical equipment identities required");
+        Require(heating.Count>1||secondary is null&&bufferControlCircuitId is null,"single circuit uses its existing local control boundary");
+        EawEnergyPort Port(string owner,string suffix,EawEnergyPortDirection direction,EawTechnicalService use,EawEnergyPortRole role)
+            =>new(owner+suffix,owner,direction,EawEnergyDomain.Thermal,role,use,EawTransferMedium.Water,SourceId:source);
+        EawEnergyPort Input(string owner,EawTechnicalService use,EawEnergyPortRole role=EawEnergyPortRole.SourceEnergy)
+            =>Port(owner,":in",EawEnergyPortDirection.Input,use,role);
+        EawEnergyPort Output(string owner,EawTechnicalService use,EawEnergyPortRole role=EawEnergyPortRole.UsefulService)
+            =>Port(owner,":out",EawEnergyPortDirection.Output,use,role);
+        var units=new List<EawGeneratorUnit>{new(generatorId,"HEAT_PUMP",h|w,new[]{
+            Port(generatorId,":H",EawEnergyPortDirection.Output,h,EawEnergyPortRole.UsefulService),
+            Port(generatorId,":W",EawEnergyPortDirection.Output,w,EawEnergyPortRole.UsefulService)},
+            new EawGeneratorCapability[]{new(h,generatorId+":H",classification.NominalPowerKilowatts),new(w,generatorId+":W",classification.NominalPowerKilowatts)},source)};
+        var stores=new List<EawStorageUnit>();
+        void Store(string id,string technology,EawTechnicalService use,double? volume)
+            =>stores.Add(new(id,technology,use,new[]{Input(id,use,EawEnergyPortRole.StorageCharge),Output(id,use,EawEnergyPortRole.StorageDischarge)},volume,source));
+        Store(cylinderId,"INDIRECT_DHW",w,physical.DhwNetwork.StorageVolumeLitres);
+        if(buffer is not null)Store(buffer.Boundary.Id,"HEATING_BUFFER",h,buffer.Storage.ExplicitVolumeLitres);
+        var circuits=heating.Select(c=>new EawDistributionCircuit(c.Id,"HYDRONIC",h,EawTransferMedium.Water,
+            new[]{Input(c.Id,h),Output(c.Id,h)},c.Distribution.DesignFlowTemperatureCelsius,c.Distribution.DesignReturnTemperatureCelsius,
+            EawThermalQualityClass.Unspecified,null,null,source)).Append(
+            new EawDistributionCircuit(waterCircuitId,"DHW",w,EawTransferMedium.Water,new[]{Input(waterCircuitId,w),Output(waterCircuitId,w)},
+                null,null,EawThermalQualityClass.Unspecified,null,null,source)).ToArray();
+        var connections=new List<EawSystemConnection>();var policies=new List<EawDispatchPolicy>();
+        void Link(string from,string to,EawTechnicalService use)=>connections.Add(new(plantId+":L"+connections.Count,from,to,use,source));
+        Link(generatorId+":W",cylinderId+":in",w);Link(cylinderId+":out",waterCircuitId+":in",w);
+        if(buffer is not null)Link(generatorId+":H",buffer.Boundary.Id+":in",h);
+        foreach(var c in heating)Link(buffer is null?generatorId+":H":buffer.Boundary.Id+":out",c.Id+":in",h);
+        if(backup is not null)
+        {
+            var id=backup.GeneratorId;
+            var technology=backup.Carrier==H5056EnergyCarrier.NaturalGas?"GAS_BOILER":"BIOMASS_BOILER";
+            units.Add(new(id,technology,h,new[]{Output(id,h)},new EawGeneratorCapability[]{new(h,id+":out",backup.NominalThermalKw)},source));
+            if(buffer is not null)Link(id+":out",buffer.Boundary.Id+":in",h);
+            else foreach(var c in heating)Link(id+":out",c.Id+":in",h);
+            policies.Add(new(plantId+":DISPATCH",backup.Dispatch==H5056PhysicalBivalentDispatch.Alternative?EawDispatchMode.BivalentAlternative:EawDispatchMode.BivalentParallel,
+                Array.Empty<EawDispatchServicePriority>(),new EawGeneratorDispatchPriority[]{new(generatorId,h|w,0),new(id,h,1)},
+                new EawDispatchConstraint[]{new(EawDispatchConstraintKind.BalancePointTemperature,backup.BivalenceCelsius,"degC",source)},source));
+        }
+        var terminals=new List<EawEmissionSystem>();var assignments=new List<EawZoneEmissionAssignment>();
+        foreach(var zone in emissions)
+        foreach(var use in new[]{h,w})
+        {
+            var id=plantId+":ZONE:"+Uri.EscapeDataString(zone.Id.Value)+":"+use;
+            var circuit=use==h?membership.Single(m=>m.Zone==zone.Id).Circuit:waterCircuitId;
+            terminals.Add(new(id,use==h?zone.Emission.EmitterType.ToString():"DHW_OUTLET",use,EawEmissionSupplyMode.Circuit,
+                new[]{Input(id,use,EawEnergyPortRole.UsefulService)},source));
+            assignments.Add(new(zone.Id,id,use,EawEmissionAllocationMode.FullService,null,null,source));
+            Link(circuit+":out",id+":in",use);
+        }
+        var plant=new EawPlant(plantId,"HEAT_PUMP_PLANT",h|w,units.Select(u=>u.Id).ToArray(),stores.Select(s=>s.Id).ToArray(),
+            circuits.Select(c=>c.Id).ToArray(),policies.SingleOrDefault()?.Id,source);
+        var graph=new EawTechnicalSystemModel("1",terminals,assignments,circuits,units,stores,new[]{plant},connections,policies,source);
+        var primary=heating[0];
+        var materialized=new HeatPumpGroup(buildingId,graph,generatorId,services,classification,
+            physical with{HeatingNetwork=primary.Distribution,HeatingCircuit=primary.Boundary,MainLengthMetres=primary.MainLengthMetres,RiserLengthMetres=primary.RiserLengthMetres},
+            auxiliary with{HasHydronicHeatingDistributionPump=primary.HasPump},emissions,primary.PumpHours,source){
+            PrimaryHeatingCircuitId=primary.Id,AdditionalHeatingCircuits=heating.Count>1?heating.Skip(1).ToArray():null,
+            Buffer=buffer,BufferControlCircuitId=bufferControlCircuitId,SecondaryControl=secondary,DeclaredQualityFactor=declaredQualityFactor};
+        var frozen=materialized.Freeze();_=ResolveHeatPumpOwnership(frozen);return frozen;
+    }
     public H5056IndependentMonthlyPlantGroups Freeze()=>new(Array.AsReadOnly(Groups.Select(g=>g.Freeze()).ToArray())){
         HeatPumps=HeatPumps is null?null:Array.AsReadOnly(HeatPumps.Select(h=>h.Freeze()).ToArray()),
         UseServiceOwnedReferenceAllocation=UseServiceOwnedReferenceAllocation};

@@ -182,6 +182,8 @@ internal static class BuildingEquipmentDialog
             if(section=="Renewables"){var local=NewLocalPlant(plan);if(local is not null){working=local;reviewing=true;Populate();}return;}
             var choices=new List<(string Name,Func<string?> Create)>{("Conventional heating / DHW plant",()=>NewPlant(plan))};
             if(plan.Rows.Count>=2)choices.Add(("Independent plant groups",()=>NewIndependent(plan)));
+            if(plan.Rows.Count>0&&plan.Rows.All(z=>z.UseProfileId=="WG_1_2"))
+                choices.Add(("Shared heat pump + indirect DHW cylinder",()=>NewShared(plan,true,true)));
             if(plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2")
                 choices.Add(("Gas or pellet boiler + indirect DHW cylinder",()=>NewShared(plan)));
             if(plan.Rows.Count==1&&plan.Rows[0].UseProfileId=="WG_1_2"){
@@ -330,31 +332,36 @@ internal static class BuildingEquipmentDialog
     static string? NewIndependent(EawZoneAssignmentPlan plan)
     {
         using var f=Window("Independent plants — assign each zone to one group");
-        var info=new Label{Dock=DockStyle.Top,Height=54,Text="Each group requires one or more residential zones, one gas or pellet boiler, its own circuits and cylinder. Shared devices and cross-group dispatch are not admitted. Existing independent-plant calculation and reference admission apply."};
+        var info=new Label{Dock=DockStyle.Top,Height=54,Text="Each group requires one or more residential zones, its own heat source, circuits and cylinder. Shared devices across independent groups are not admitted. Mixed reference allocation is an explicit engineering choice."};
         var grid=Grid();grid.Columns.Add("zone","Zone");grid.Columns[0].ReadOnly=true;
         var group=new DataGridViewComboBoxColumn{Name="group",HeaderText="Plant group"};
         for(int i=1;i<=plan.Rows.Count;i++)group.Items.Add(i.ToString(CultureInfo.InvariantCulture));grid.Columns.Add(group);
         foreach(var z in plan.Rows)grid.Rows.Add(z.ZoneName+" ("+z.ZoneId+")",null);
-        var bar=Bar();var ok=Button("Configure each group");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{ok,cancel});f.Controls.Add(grid);f.Controls.Add(info);f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
+        var bar=Bar();var ok=Button("Configure each group");var cancel=Button("Cancel");var referenceAllocation=new CheckBox{Text="Service-owned engineering reference allocation (nonstatutory)",AutoSize=true};cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{ok,cancel,referenceAllocation});f.Controls.Add(grid);f.Controls.Add(info);f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
         ok.Click+=(_,_)=>{try{
             if(!grid.EndEdit())throw new InvalidOperationException("Finish editing the group assignment.");
             var selected=plan.Rows.Select((z,i)=>(Zone:z,Group:Convert.ToString(grid.Rows[i].Cells[1].Value,CultureInfo.InvariantCulture))).ToArray();
             if(selected.Any(z=>string.IsNullOrWhiteSpace(z.Group)))throw new ArgumentException("Assign all zones.");
             var groups=selected.GroupBy(z=>z.Group).OrderBy(g=>int.Parse(g.Key!,CultureInfo.InvariantCulture)).ToArray();
             if(groups.Length<2)throw new ArgumentException("At least two nonempty independent groups are required.");
-            var texts=new List<string>();foreach(var g in groups){var text=NewShared(plan with{Rows=g.Select(z=>z.Zone).ToArray()});if(text is null)return;texts.Add(text);}
-            result=IndependentPlantAuthoring.Create(plan,texts);f.DialogResult=DialogResult.OK;
+            var texts=new List<string>();foreach(var g in groups){var text=NewShared(plan with{Rows=g.Select(z=>z.Zone).ToArray()},true);if(text is null)return;texts.Add(text);}
+            result=IndependentPlantAuthoring.Create(plan,texts,referenceAllocation.Checked);f.DialogResult=DialogResult.OK;
         }catch(Exception ex){Error(ex);}};
         return f.ShowDialog()==DialogResult.OK?result:null;
     }
-    static string? NewShared(EawZoneAssignmentPlan plan)
+    static string? NewShared(EawZoneAssignmentPlan plan,bool allowHeatPump=false,bool heatPumpOnly=false)
     {
-        using var f=Window("Create shared heating + DHW plant");var top=Bar(DockStyle.Top);var type=new ComboBox{Width=300,DropDownStyle=ComboBoxStyle.DropDownList};type.Items.AddRange(new object[]{"Gas condensing boiler + cylinder","Pellet boiler + cylinder"});type.SelectedIndex=0;top.Controls.Add(type);top.Controls.Add(new Label{Text="Declare lengths, ratings and allocations; zero means absent pipes. Changing technology resets the draft.",AutoSize=true});
-        var draft=new SharedPlantDraft(SharedPlantDraft.Boiler.GasCondensing);var props=new PropertyGrid{Dock=DockStyle.Fill,SelectedObject=draft,HelpVisible=true};type.SelectedIndexChanged+=(_,_)=>{draft=new SharedPlantDraft((SharedPlantDraft.Boiler)type.SelectedIndex);props.SelectedObject=draft;};
+        using var f=Window("Create shared heating + DHW plant");var top=Bar(DockStyle.Top);var type=new ComboBox{Width=300,DropDownStyle=ComboBoxStyle.DropDownList};
+        var choices=new List<(string Name,Func<object> Create)>();
+        if(!heatPumpOnly){choices.Add(("Gas condensing boiler + cylinder",()=>new SharedPlantDraft(SharedPlantDraft.Boiler.GasCondensing)));choices.Add(("Pellet boiler + cylinder",()=>new SharedPlantDraft(SharedPlantDraft.Boiler.PelletLowTemperature)));}
+        if(allowHeatPump&&plan.Rows.All(z=>z.UseProfileId=="WG_1_2"))choices.Add(("Heat pump + cylinder",()=>new SharedHeatPumpDraft()));
+        foreach(var choice in choices)type.Items.Add(choice.Name);type.SelectedIndex=0;top.Controls.Add(type);top.Controls.Add(new Label{Text="Declare lengths, ratings and allocations; zero means absent pipes. Changing technology resets the draft.",AutoSize=true});
+        object draft=choices[0].Create();var props=new PropertyGrid{Dock=DockStyle.Fill,SelectedObject=draft,HelpVisible=true};type.SelectedIndexChanged+=(_,_)=>{draft=choices[type.SelectedIndex].Create();props.SelectedObject=draft;};
+        string Source()=>draft is SharedHeatPumpDraft hpDraft?hpDraft.Source:((SharedPlantDraft)draft).Source;
         var split=new SplitContainer{Dock=DockStyle.Fill,Orientation=Orientation.Vertical,Width=950,SplitterDistance=450};split.Panel1.Controls.Add(props);var allocation=Grid();allocation.Columns.Add("zone","Served zone ID");allocation.Columns[0].ReadOnly=true;allocation.Columns.Add("h","Heating share [0–1]");allocation.Columns.Add("d","DHW share [0–1]");allocation.Columns.Add("s","Storage share [0–1]");foreach(var z in plan.Rows)allocation.Rows.Add(z.ZoneId,"","","");
         var recipients=new FlowLayoutPanel{Dock=DockStyle.Bottom,FlowDirection=FlowDirection.TopDown,AutoSize=true,WrapContents=false,Padding=new Padding(5)};var hosts=new List<ComboBox>();foreach(var label in new[]{"Heating pipe heat recipient","DHW pipe heat recipient","Storage heat recipient"}){var c=new ComboBox{Width=350,DropDownStyle=ComboBoxStyle.DropDownList};c.Items.Add("None (unconditioned)");foreach(var z in plan.Rows)c.Items.Add(z.ZoneId);c.SelectedIndex=0;recipients.Controls.Add(new Label{Text=label,AutoSize=true});recipients.Controls.Add(c);hosts.Add(c);}
         split.Panel2.Controls.Add(allocation);split.Panel2.Controls.Add(recipients);var bar=Bar();var ok=Button("Review plant");var cancel=Button("Cancel");cancel.DialogResult=DialogResult.Cancel;bar.Controls.AddRange(new Control[]{ok,cancel});f.Controls.Add(split);f.Controls.Add(top);f.Controls.Add(bar);f.CancelButton=cancel;string? result=null;
-        ok.Click+=(_,_)=>{try{if(!allocation.EndEdit())throw new InvalidOperationException("Finish editing the shares.");B.ComponentBoundary Boundary(int index)=>new(allocation.Rows.Cast<DataGridViewRow>().Select(r=>new J.Share(new ZoneId((string)r.Cells[0].Value!),Number(r.Cells[index+1].Value,"zone share"))).ToArray(),hosts[index].SelectedIndex==0?null:new ZoneId((string)hosts[index].SelectedItem!),draft.Source);result=draft.Build(plan,Boundary(0),Boundary(1),Boundary(2));f.DialogResult=DialogResult.OK;}catch(Exception ex){Error(ex);}};
+        ok.Click+=(_,_)=>{try{if(!allocation.EndEdit())throw new InvalidOperationException("Finish editing the shares.");B.ComponentBoundary Boundary(int index)=>new(allocation.Rows.Cast<DataGridViewRow>().Select(r=>new J.Share(new ZoneId((string)r.Cells[0].Value!),Number(r.Cells[index+1].Value,"zone share"))).ToArray(),hosts[index].SelectedIndex==0?null:new ZoneId((string)hosts[index].SelectedItem!),Source());result=draft is SharedHeatPumpDraft hpDraft?hpDraft.Build(plan,Boundary(0),Boundary(1),Boundary(2)):((SharedPlantDraft)draft).Build(plan,Boundary(0),Boundary(1),Boundary(2));f.DialogResult=DialogResult.OK;}catch(Exception ex){Error(ex);}};
         return f.ShowDialog()==DialogResult.OK?result:null;
     }
 }

@@ -814,6 +814,23 @@ void CheckIndependentHeatPumpReferencePair()
         editedHp.Graph.StorageUnits.Single().VolumeLitres==220&&editedHp.Physical.DhwNetwork.StorageVolumeLitres==220,
         "HP editor commits synchronized equipment values and canonical graph without losing circuits");
     var multiRuns=H5056IndependentMonthlyPlantGroups.CalculateActualPair(lifecycleInput with{IndependentMonthlyPlantGroups=multiSet});
+    // Author the same physical plant without a handwritten graph or historical case selector.
+    var authoredMulti=H5056IndependentMonthlyPlantGroups.MaterializeHeatPump(multiGroup.BuildingId,"AUTH-PLANT","AUTH-HP","AUTH-TW","AUTH-TANK",
+        multiGroup.Services,multiGroup.Classification,multiGroup.Physical,multiGroup.Auxiliary,multiGroup.Emissions,multiGroup.ResolveHeatingCircuits(),multiGroup.Source);
+    var authoredSet=IndependentPlantAuthoring.Parse(IndependentPlantAuthoring.Serialize(multiSet with{HeatPumps=new[]{authoredMulti}}));
+    Check(authoredSet.ResolveOwnership().ZoneEmitters.Count==4&&authoredMulti.Graph.Circuits.Count==3&&authoredMulti.Graph.GeneratorUnits.Count==1,
+        "physical materializer builds one compressor and exact circuit/terminal roster");
+    var authoredRuns=H5056IndependentMonthlyPlantGroups.CalculateActualPair(lifecycleInput with{IndependentMonthlyPlantGroups=authoredSet});
+    foreach(var authoredRun in authoredRuns)
+    {
+        var previous=multiRuns.Single(r=>r.Request.ClimateBasis==authoredRun.Request.ClimateBasis).IndependentMonthlyPlantSettlement!.Actual;
+        var current=authoredRun.IndependentMonthlyPlantSettlement!.Actual;
+        Check(Enumerable.Range(0,12).All(m=>Near(previous.HeatingEnergyDemand[m],current.HeatingEnergyDemand[m])&&Near(previous.FinalEnergyDemand[m],current.FinalEnergyDemand[m])),
+            "automatic graph materialization preserves full-building monthly H5050 numerical execution "+authoredRun.Request.ClimateBasis);
+    }
+    Hold(()=>H5056IndependentMonthlyPlantGroups.MaterializeHeatPump(multiGroup.BuildingId,"AUTH-PLANT","AUTH-HP","AUTH-TW","AUTH-TANK",
+        multiGroup.Services,multiGroup.Classification,multiGroup.Physical,multiGroup.Auxiliary,multiGroup.Emissions,
+        multiGroup.ResolveHeatingCircuits().Select(c=>c with{Id="DUPLICATE"}).ToArray(),multiGroup.Source),"duplicate circuit identity rejected during authoring");
     foreach(var run in multiRuns)
     {
         var actual=run.IndependentMonthlyPlantSettlement!;

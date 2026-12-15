@@ -2566,7 +2566,16 @@ public sealed class ZoneManagerComponent : GH_Component
         if(!string.IsNullOrWhiteSpace(text) && CanReplaceOrdinaryMonthlyPlant)
         {
             var candidate=CanonicalEquipment.NormalizeLegacy(EquipmentFieldEditor.Apply(text,new Dictionary<string,string>()));
-            if(_plan!.Rows.Count==1)
+            if(_plan!.Rows.Count==1&&IndependentPlantAuthoring.IsContract(candidate))
+            {
+                // A fully materialized HP plant is already an exclusive physical owner.
+                // Authenticate its roster before detaching the ordinary preset.
+                var plantSet=IndependentPlantAuthoring.Parse(candidate);
+                plantSet.ValidateTopology(_plan.Rows.Select(r=>new ZoneId(r.ZoneId)));
+                if(plantSet.HeatPumps is not {Count:1}||plantSet.Groups.Count!=0||plantSet.ResolveBuildingId()!=_plan.Rows[0].BuildingId)
+                    throw new InvalidOperationException("Select one complete physical heat pump plant for this zone.");
+            }
+            else if(_plan.Rows.Count==1)
             {
                 // Reuse the already admitted conventional local contract. Do not migrate
                 // shared, compatibility or renewable inventories through this preset replacement.
