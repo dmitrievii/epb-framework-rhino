@@ -789,6 +789,20 @@ void CheckIndependentHeatPumpReferencePair()
         AdditionalHeatingCircuits=new[]{new H5056MultiCircuitNetwork.HeatingCircuit("HP-RH2",heating with{DesignFlowTemperatureCelsius=55,
             DesignReturnTemperatureCelsius=50},3,2,secondBoundary,true,Enumerable.Repeat(25d,12).ToArray())}};
     var multiSet=referenceControlPlantSet with{HeatPumps=new[]{multiGroup}};
+    var savedMulti=IndependentPlantAuthoring.Serialize(multiSet);
+    var fields=IndependentPlantAuthoring.Fields(savedMulti);
+    Check(fields.Any(f=>f.Path=="/heatPumps/0/additionalHeatingCircuits/0/designFlowTemperatureCelsius"&&f.Editable),
+        "ordinary building editor exposes distinct HP circuit physical fields");
+    var editedMulti=IndependentPlantAuthoring.Parse(IndependentPlantAuthoring.Apply(savedMulti,new Dictionary<string,string>{
+        ["/heatPumps/0/classification/nominalPowerKilowatts"]="13",
+        ["/heatPumps/0/additionalHeatingCircuits/0/designFlowTemperatureCelsius"]="56",
+        ["/heatPumps/0/physical/dhwNetwork/storageVolumeLitres"]="220"}));
+    var editedHp=editedMulti.HeatPumps!.Single();
+    Check(editedHp.Classification.NominalPowerKilowatts==13&&editedHp.Graph.GeneratorUnits.Single().Capabilities.All(c=>c.NominalOutputKilowatts==13)&&
+        editedHp.Graph.Circuits.Single(c=>c.Id=="HP-RH2").DesignSupplyTemperatureCelsius==56&&
+        editedHp.AdditionalHeatingCircuits!.Single().Distribution.DesignFlowTemperatureCelsius==56&&
+        editedHp.Graph.StorageUnits.Single().VolumeLitres==220&&editedHp.Physical.DhwNetwork.StorageVolumeLitres==220,
+        "HP editor commits synchronized equipment values and canonical graph without losing circuits");
     var multiRuns=H5056IndependentMonthlyPlantGroups.CalculateActualPair(lifecycleInput with{IndependentMonthlyPlantGroups=multiSet});
     foreach(var run in multiRuns)
     {
@@ -800,6 +814,33 @@ void CheckIndependentHeatPumpReferencePair()
             Enumerable.Range(0,12).All(m=>Near(actual.Actual.HeatingEnergyDemand[m],balance.TotalElectricity[m])&&
                 Near(actual.Actual.FinalEnergyDemand[m],actual.Actual.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m]))),
             "ordinary multi-temperature HP with cross-circuit conditioned loss recovery and one H5050 settlement "+run.Request.ClimateBasis);
+    }
+    const string sharedBufferId="HP-MULTI-BUFFER";
+    const EawTechnicalService heatingService=EawTechnicalService.SpaceHeating;
+    var sharedBufferNode=new EawStorageUnit(sharedBufferId,"HEATING_BUFFER",heatingService,new[]{
+        new EawEnergyPort(sharedBufferId+":in",sharedBufferId,EawEnergyPortDirection.Input,EawEnergyDomain.Thermal,EawEnergyPortRole.StorageCharge,heatingService,EawTransferMedium.Water,SourceId:hpControlSource),
+        new EawEnergyPort(sharedBufferId+":out",sharedBufferId,EawEnergyPortDirection.Output,EawEnergyDomain.Thermal,EawEnergyPortRole.StorageDischarge,heatingService,EawTransferMedium.Water,SourceId:hpControlSource)},200,hpControlSource);
+    var sharedBufferGraph=twoCircuitGraph with{StorageUnits=twoCircuitGraph.StorageUnits.Append(sharedBufferNode).ToArray(),
+        Plants=twoCircuitGraph.Plants.Select(x=>x with{StorageUnitIds=x.StorageUnitIds.Append(sharedBufferId).ToArray()}).ToArray(),
+        Connections=twoCircuitGraph.Connections.Where(c=>c.Id!="HP-L1"&&c.Id!="HP-L4").Concat(new[]{
+            new EawSystemConnection("MB-IN","HP:H",sharedBufferId+":in",heatingService,hpControlSource),
+            new EawSystemConnection("MB-OUT1",sharedBufferId+":out","HP-RH:in",heatingService,hpControlSource),
+            new EawSystemConnection("MB-OUT2",sharedBufferId+":out","HP-RH2:in",heatingService,hpControlSource)}).ToArray()};
+    var sharedBufferInput=new H5056HeatingStorageInput(H5056HeatingStorageAgeClass.From1994,
+        H5056HeatingStorageSizingRoute.ExplicitVolume,H5056HeatingStorageTemperatureRoute.Explicit,
+        H5056PipeLocation.Conditioned,true,false,true,false,true,200,40,false,hpControlSource);
+    var bufferGroup=multiGroup with{Graph=sharedBufferGraph,BufferControlCircuitId="HP-RH2",Buffer=new HpNetwork.HeatingBuffer(
+        new HpNetwork.Component(sharedBufferId,boundary.Shares,modelZones[1].Id,hpControlSource),sharedBufferInput,12),
+        Auxiliary=multiGroup.Auxiliary with{HasHeatingStorageChargingPump=true}};
+    var bufferSet=multiSet with{HeatPumps=new[]{bufferGroup}};
+    var bufferRuns=H5056IndependentMonthlyPlantGroups.CalculateActualPair(lifecycleInput with{IndependentMonthlyPlantGroups=bufferSet});
+    foreach(var run in bufferRuns)
+    {
+        var balance=run.IndependentMonthlyPlantSettlement!.MultiCircuitBalances!.Single();
+        Check(balance.Components.Count==5&&balance.Components.Single(c=>c.EquipmentId==sharedBufferId).NetThermalLoss.AnnualSum>0&&
+            balance.Dispatch.Intervals.Where(x=>x.Service==heatingService).All(x=>x.SinkCelsius==55)&&
+            Near(balance.TotalElectricity.AnnualSum,run.IndependentMonthlyPlantSettlement.Actual.HeatingEnergyDemand.AnnualSum),
+            "one upstream shared buffer loss and charge boundary; one H5050 settlement "+run.Request.ClimateBasis);
     }
     var hpOwner=referenceControlPlantSet.ResolveOwnership();
     Check(hpOwner.BuildingEquipment.Count==5&&hpOwner.ZoneEmitters.Count==4&&

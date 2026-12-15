@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Globalization;
 using System.Text.Json.Serialization;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.TechnicalSystems;
@@ -149,14 +150,80 @@ public static class IndependentPlantAuthoring
         if(model.IndependentMonthlyPlantGroups is not null)throw new InvalidOperationException("REF14B5: competing independent owner.");
         RequireModel(model,source);var frozen=source.Freeze();return model with{IndependentMonthlyPlantGroups=frozen,ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,Independent=frozen})};
     }
-    public static IReadOnlyList<BuildingEquipmentAuthoring.Field> Fields(string text)=>RequireBoilerEditor(Parse(text)).Groups.SelectMany((g,i)=>BuildingEquipmentAuthoring.Fields(MonthlyEquipmentAuthoring.SerializeShared(g)).Select(f=>f with{Path=$"/groups/{i}"+f.Path,Name=$"Plant {i+1} · "+f.Name})).ToArray();
+    public static IReadOnlyList<BuildingEquipmentAuthoring.Field> Fields(string text)
+    {
+        var source=Parse(text);var fields=source.Groups.SelectMany((g,i)=>BuildingEquipmentAuthoring.Fields(MonthlyEquipmentAuthoring.SerializeShared(g))
+            .Select(f=>f with{Path=$"/groups/{i}"+f.Path,Name=$"Plant {i+1} · "+f.Name})).ToList();
+        foreach(var pair in (source.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>()).Select((h,i)=>(h,i)))
+        {
+            var h=pair.h;var prefix=$"/heatPumps/{pair.i}";
+            void Add(string section,string path,string name,string unit,double value)=>fields.Add(new(section,prefix+path,name,unit,
+                value.ToString("R",CultureInfo.InvariantCulture),true,"Graph-owned physical property"));
+            Add("Generation","/classification/nominalPowerKilowatts","HP nominal rating","kW",h.Classification.NominalPowerKilowatts!.Value);
+            Add("Storage","/physical/dhwNetwork/storageVolumeLitres","DHW cylinder volume","L",h.Physical.DhwNetwork.StorageVolumeLitres!.Value);
+            if(h.Buffer is {} b)Add("Storage","/buffer/storage/explicitVolumeLitres","Heating buffer volume","L",b.Storage.ExplicitVolumeLitres!.Value);
+            void Circuit(string path,string id,H5056HeatingDistributionInput input,double main,double riser)
+            {
+                Add("Distribution",path+"/designFlowTemperatureCelsius",id+" supply","°C",input.DesignFlowTemperatureCelsius);
+                Add("Distribution",path+"/designReturnTemperatureCelsius",id+" return","°C",input.DesignReturnTemperatureCelsius);
+                Add("Distribution",path+"/mainLengthMetres",id+" main length","m",main);
+                Add("Distribution",path+"/riserLengthMetres",id+" riser length","m",riser);
+            }
+            var primary=h.PrimaryHeatingCircuitId??h.Graph.Circuits.Single(c=>c.Services==EawTechnicalService.SpaceHeating).Id;
+            Circuit("/physical/heatingNetwork",primary,h.Physical.HeatingNetwork,h.Physical.MainLengthMetres,h.Physical.RiserLengthMetres);
+            foreach(var c in (h.AdditionalHeatingCircuits??Array.Empty<H5056MultiCircuitNetwork.HeatingCircuit>()).Select((x,i)=>(x,i)))
+                Circuit($"/additionalHeatingCircuits/{c.i}",c.x.Id,c.x.Distribution,c.x.MainLengthMetres,c.x.RiserLengthMetres);
+        }
+        return fields;
+    }
     public static string Apply(string text,IReadOnlyDictionary<string,string> edits)
     {
         var fields=Fields(text).ToDictionary(f=>f.Path,StringComparer.Ordinal);
         foreach(var (path,value) in edits)if(!fields.TryGetValue(path,out var f)||(!f.Editable&&f.Value!=value))throw new ArgumentException("Unsupported independent group property: "+path);
-        return Serialize(new(RequireBoilerEditor(Parse(text)).Groups.Select((g,i)=>{
+        var source=Parse(text);
+        var boilers=source.Groups.Select((g,i)=>{
             var prefix=$"/groups/{i}";var local=edits.Where(kv=>kv.Key.StartsWith(prefix+"/",StringComparison.Ordinal)).ToDictionary(kv=>kv.Key[prefix.Length..],kv=>kv.Value,StringComparer.Ordinal);
-            return MonthlyEquipmentAuthoring.ParseShared(BuildingEquipmentAuthoring.Apply(MonthlyEquipmentAuthoring.SerializeShared(g),local));
-        }).ToArray()));
+            return local.Count==0?g:MonthlyEquipmentAuthoring.ParseShared(BuildingEquipmentAuthoring.Apply(MonthlyEquipmentAuthoring.SerializeShared(g),local));
+        }).ToArray();
+        var heatPumps=source.HeatPumps?.Select((h,i)=>{
+            var prefix=$"/heatPumps/{i}";var local=edits.Where(kv=>kv.Key.StartsWith(prefix+"/",StringComparison.Ordinal)).ToDictionary(kv=>kv.Key[prefix.Length..],kv=>kv.Value,StringComparer.Ordinal);
+            double Read(string path,double prior,bool allowZero=false)
+            {
+                if(!local.TryGetValue(path,out var value))return prior;
+                if(!double.TryParse(value,NumberStyles.Float,CultureInfo.InvariantCulture,out var number)||!double.IsFinite(number)||(allowZero?number<0:number<=0))
+                    throw new ArgumentException("Invalid physical value: "+prefix+path);
+                return number;
+            }
+            var rating=Read("/classification/nominalPowerKilowatts",h.Classification.NominalPowerKilowatts!.Value);
+            var cylinder=Read("/physical/dhwNetwork/storageVolumeLitres",h.Physical.DhwNetwork.StorageVolumeLitres!.Value);
+            var buffer=h.Buffer is {} b?b with{Storage=b.Storage with{ExplicitVolumeLitres=Read("/buffer/storage/explicitVolumeLitres",b.Storage.ExplicitVolumeLitres!.Value)}}:null;
+            var temperatures=new Dictionary<string,(double Supply,double Return)>(StringComparer.Ordinal);
+            H5056HeatingDistributionInput Circuit(string path,string id,H5056HeatingDistributionInput input)
+            {
+                var supply=Read(path+"/designFlowTemperatureCelsius",input.DesignFlowTemperatureCelsius);
+                var ret=Read(path+"/designReturnTemperatureCelsius",input.DesignReturnTemperatureCelsius);
+                if(supply<=ret)throw new ArgumentException("Supply must exceed return: "+id);
+                temperatures.Add(id,(supply,ret));
+                return input with{DesignFlowTemperatureCelsius=supply,DesignReturnTemperatureCelsius=ret};
+            }
+            const string primaryPath="/physical/heatingNetwork";
+            var primary=h.PrimaryHeatingCircuitId??h.Graph.Circuits.Single(c=>c.Services==EawTechnicalService.SpaceHeating).Id;
+            var distribution=Circuit(primaryPath,primary,h.Physical.HeatingNetwork);
+            var additional=h.AdditionalHeatingCircuits?.Select((c,j)=>{
+                var path=$"/additionalHeatingCircuits/{j}";
+                return c with{Distribution=Circuit(path,c.Id,c.Distribution),MainLengthMetres=Read(path+"/mainLengthMetres",c.MainLengthMetres,true),
+                    RiserLengthMetres=Read(path+"/riserLengthMetres",c.RiserLengthMetres,true)};
+            }).ToArray();
+            var graph=h.Graph with{
+                GeneratorUnits=h.Graph.GeneratorUnits.Select(u=>u.Id!=h.GeneratorId?u:u with{Capabilities=u.Capabilities.Select(c=>c with{NominalOutputKilowatts=rating}).ToArray()}).ToArray(),
+                Circuits=h.Graph.Circuits.Select(c=>temperatures.TryGetValue(c.Id,out var temp)?c with{DesignSupplyTemperatureCelsius=temp.Supply,DesignReturnTemperatureCelsius=temp.Return}:c).ToArray(),
+                StorageUnits=h.Graph.StorageUnits.Select(s=>s.Services==EawTechnicalService.DomesticHotWater?s with{VolumeLitres=cylinder}:
+                    s.Id==buffer?.Boundary.Id?s with{VolumeLitres=buffer.Storage.ExplicitVolumeLitres}:s).ToArray()};
+            return h with{Graph=graph,Classification=h.Classification with{NominalPowerKilowatts=rating},Buffer=buffer,AdditionalHeatingCircuits=additional,
+                Physical=h.Physical with{HeatingNetwork=distribution,MainLengthMetres=Read(primaryPath+"/mainLengthMetres",h.Physical.MainLengthMetres,true),
+                    RiserLengthMetres=Read(primaryPath+"/riserLengthMetres",h.Physical.RiserLengthMetres,true),
+                    DhwNetwork=h.Physical.DhwNetwork with{StorageVolumeLitres=cylinder}}};
+        }).ToArray();
+        return Serialize(source with{Groups=boilers,HeatPumps=heatPumps});
     }
 }

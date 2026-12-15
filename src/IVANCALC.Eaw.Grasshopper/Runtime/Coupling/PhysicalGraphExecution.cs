@@ -126,9 +126,12 @@ public static class PhysicalGraphExecution
                 var prefix=$"/heatPumps/{pair.index}";
                 foreach(var asset in owner.BuildingEquipment)
                 {
+                    var additional=(heatPumpGroup.AdditionalHeatingCircuits??Array.Empty<H5056MultiCircuitNetwork.HeatingCircuit>())
+                        .Select((c,i)=>(c,i)).Where(x=>x.c.Id==asset.Id).Select(x=>x.i).DefaultIfEmpty(-1).Single();
                     var path=asset.Kind switch{
                         "Generator"=>asset.Id==heatPumpGroup.GeneratorId?prefix+"/classification":prefix+"/services",
-                        "DistributionCircuit"=>prefix+"/physical",
+                        "DistributionCircuit"=>additional>=0?prefix+"/additionalHeatingCircuits/"+additional:
+                            asset.Services==EawTechnicalService.SpaceHeating?prefix+"/physical/heatingNetwork":prefix+"/physical/dhwNetwork",
                         "Storage"=>asset.Id==heatPumpGroup.Buffer?.Boundary.Id?prefix+"/buffer":prefix+"/physical/dhwNetwork",
                         _=>prefix+"/graph"};
                     var technology=asset.Kind=="Generator"?heatPumpGroup.Graph.GeneratorUnits.Single(x=>x.Id==asset.Id).TechnologyId:asset.Kind;

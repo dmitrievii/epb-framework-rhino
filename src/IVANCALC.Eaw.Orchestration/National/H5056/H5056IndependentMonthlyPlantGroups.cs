@@ -26,6 +26,14 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     {
         public J.HeatingBuffer? Buffer {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? BufferControlCircuitId {get;init;}
+        public H5056MultiCircuitNetwork.BufferControl? ResolveBufferControl()
+        {
+            if(Buffer is null)return null;
+            if(string.IsNullOrWhiteSpace(BufferControlCircuitId))throw new InvalidOperationException("Shared upstream buffer requires its physical charge control circuit.");
+            return new(Buffer,BufferControlCircuitId);
+        }
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string? PrimaryHeatingCircuitId {get;init;}
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit>? AdditionalHeatingCircuits {get;init;}
@@ -33,8 +41,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         public H5056MultiCircuitNetwork.SecondaryControl? SecondaryControl {get;init;}
         public IReadOnlyList<H5056MultiCircuitNetwork.HeatingCircuit> ResolveHeatingCircuits()
         {
-            if(AdditionalHeatingCircuits is not {Count:>0}||string.IsNullOrWhiteSpace(PrimaryHeatingCircuitId)||Buffer is not null)
-                throw new InvalidOperationException("Multi-circuit HP requires an explicit primary circuit and additional circuits; independent buffer operation not yet resolved.");
+            if(AdditionalHeatingCircuits is not {Count:>0}||string.IsNullOrWhiteSpace(PrimaryHeatingCircuitId))
+                throw new InvalidOperationException("Multi-circuit HP requires an explicit primary circuit and additional circuits.");
             return Array.AsReadOnly(new[]{new H5056MultiCircuitNetwork.HeatingCircuit(PrimaryHeatingCircuitId,Physical.HeatingNetwork,Physical.MainLengthMetres,
                 Physical.RiserLengthMetres,Physical.HeatingCircuit,Auxiliary.HasHydronicHeatingDistributionPump,HeatingPumpHours)}
                 .Concat(AdditionalHeatingCircuits).ToArray());
@@ -93,7 +101,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
     public static EawBuildingOwnershipView ResolveHeatPumpOwnership(HeatPumpGroup h)
         =>h.AdditionalHeatingCircuits is {Count:>0}?
             H5056MultiCircuitNetwork.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
-                h.ResolveHeatingCircuits(),h.Emissions.Select(e=>e.Id).ToArray(),h.SecondaryControl):
+                h.ResolveHeatingCircuits(),h.Emissions.Select(e=>e.Id).ToArray(),h.SecondaryControl,h.ResolveBufferControl()):
             HP.ResolveDeclaredOwnership(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,h.Physical,
                 h.Emissions.Select(e=>e.Id).ToArray(),h.Buffer);
     public EawBuildingOwnershipView ResolveOwnership()
@@ -178,7 +186,7 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
             if(h.AdditionalHeatingCircuits is {Count:>0})
                 return new PreparedHeatPump(h,null,H5056MultiCircuitNetwork.Prepare(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Classification,
                     h.Physical,h.Auxiliary,h.ResolveHeatingCircuits(),zones,first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,
-                    first.DailyHeatingHours,first.HeatingSetpointCelsius,climate,h.SecondaryControl));
+                    first.DailyHeatingHours,first.HeatingSetpointCelsius,climate,h.SecondaryControl,h.ResolveBufferControl()));
             var network=HP.PrepareNetwork(h.Graph,h.BuildingId,h.GeneratorId,h.Services,h.Physical,h.Auxiliary,zones,
                 first.MonthlyUsageDays.ToArray(),first.DailyDhwHeatDemandWhPerSquareMetre,first.DailyHeatingHours,
                 first.HeatingSetpointCelsius,climate,h.HeatingPumpHours,h.Buffer);
