@@ -505,10 +505,10 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
             coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input).Medium==EawTransferMedium.Water&&
             coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output).Medium==EawTransferMedium.Air,
             "typed cooling coil closes each air service through one physical machine "+topology);
-        var wrong=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{
+        var incompatibleCoil=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{
             row with {RltCoolingMedium=H5058RltCoolingMediumKind.DirectExpansion}});
-        Check(wrong.Findings.Any(f=>f.Code=="H505X-BOOT-301")&&
-            EawTechnicalSystemTopologyResolver.Resolve(wrong.Model).Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).All(p=>!p.IsComplete),
+        Check(incompatibleCoil.Findings.Any(f=>f.Code=="H505X-BOOT-301")&&
+            EawTechnicalSystemTopologyResolver.Resolve(incompatibleCoil.Model).Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).All(p=>!p.IsComplete),
             "incompatible cooling medium cannot create a fictitious air service "+topology);
     }
     var firstCold=ColdSource(coldOwner);
