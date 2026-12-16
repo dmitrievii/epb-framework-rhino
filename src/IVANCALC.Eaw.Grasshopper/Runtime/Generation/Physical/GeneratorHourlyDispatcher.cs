@@ -1,3 +1,4 @@
+using Dispatch = IVANCALC.Eaw.Core.TechnicalSystems.EawGeneratorDispatch;
 namespace IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
 
 /// <summary>Research/qualification hourly plant dispatcher. NOT the accepted WP-21
@@ -177,8 +178,8 @@ public static class GeneratorHourlyDispatcher
                 if(plant.PrimaryGeneratorId==g.Id)
                 {
                     if(plant.Arrangement==GeneratorArrangement.BivalentAlternative &&
-                        request.OutdoorCelsius<plant.BivalenceOutdoorCelsius ||
-                       plant.PrimaryCutoutOutdoorCelsius is { } cut && request.OutdoorCelsius<cut)return null;
+                        Dispatch.SecondaryOwnsTemperature(request.OutdoorCelsius,plant.BivalenceOutdoorCelsius??throw new InvalidOperationException("Missing bivalence temperature."),false) ||
+                       plant.PrimaryCutoutOutdoorCelsius is { } cut && Dispatch.SecondaryOwnsTemperature(request.OutdoorCelsius,cut,false))return null;
                 }
                 else if(plant.Arrangement==GeneratorArrangement.BivalentAlternative &&
                     request.OutdoorCelsius>=plant.BivalenceOutdoorCelsius ||

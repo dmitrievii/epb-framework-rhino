@@ -8,6 +8,28 @@ namespace IVANCALC.Eaw.Core.TechnicalSystems;
 /// dispatch and must never be treated as evidence of capacity sufficiency.</summary>
 public static class EawGeneratorDispatch
 {
+    /// <summary>Validate the physical priority roster before dispatch. One control
+    /// position per connected machine. Do not silently drop an installed backup.</summary>
+    public static void RequireMachineRoster(IEnumerable<string> installed,IEnumerable<string> priority)
+    {
+        var ids=installed.ToArray();
+        var ordered=priority.ToArray();
+        ValidateIds(ids);
+        ValidateIds(ordered);
+        Need(ids.ToHashSet(StringComparer.Ordinal).SetEquals(ordered),"controller and physical roster differ");
+    }
+
+    /// <summary>One service at one operating interval, all amounts in kWh.
+    /// No time multiplication of energy that has already been integrated.</summary>
+    public readonly record struct ServiceBalance(double DemandKwh,double DeliveredKwh,double UnservedKwh)
+    {
+        public void Verify(double tolerance)
+        {
+            Need(N(DemandKwh)&&N(DeliveredKwh)&&N(UnservedKwh)&&N(tolerance)&&
+                Math.Abs(DemandKwh-DeliveredKwh-UnservedKwh)<=tolerance,"required, delivered and unserved energy do not close");
+        }
+    }
+
     public sealed record Capacity(string GeneratorId,double AvailableEnergy);
     public sealed record Share(string GeneratorId,double Fraction);
     public sealed record Delivery(string GeneratorId,double Energy);
@@ -85,7 +107,7 @@ public static class EawGeneratorDispatch
     {
         ArgumentNullException.ThrowIfNull(deliveries);
         var rows=deliveries.ToArray();
-        Need(N(required)&&N(unserved)&&N(tolerance)&&rows.All(N)&&
-            Math.Abs(required-unserved-rows.Sum())<=tolerance,"required, delivered and unserved energy do not close");
+        Need(rows.All(N),"invalid device delivery");
+        new ServiceBalance(required,rows.Sum(),unserved).Verify(tolerance);
     }
 }

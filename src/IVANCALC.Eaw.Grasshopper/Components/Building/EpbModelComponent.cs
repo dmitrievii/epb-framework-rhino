@@ -320,7 +320,11 @@ public sealed class EpbModelComponent : GH_Component
         if(rawDistrictReceipts.Any(x=>x is not IVANCALC.Eaw.Orchestration.H5050NativeDistrictEnergyCandidate))
             throw new InvalidOperationException("EN45-6E4-RECEIPT_TYPE: only typed District Energy Monthly Receipt candidates are supported");
         var districtReceipts=rawDistrictReceipts.Cast<IVANCALC.Eaw.Orchestration.H5050NativeDistrictEnergyCandidate>().ToArray();
-        var frozenNetworks=resolvedTechnicalSystems?.FrozenDistrictEnergyNetworks ??
+        if(resolvedTechnicalSystems is {} physicalSystems)
+                foreach(var heating in physicalSystems.Heating)
+                    if(!heating.IsPlaceholder&&heating.Data is {} equipment)
+                        CanonicalEquipment.ValidateHeating(equipment);
+            var frozenNetworks=resolvedTechnicalSystems?.FrozenDistrictEnergyNetworks ??
             Array.Empty<IVANCALC.Epb.Core.TechnicalSystems.En15316Part45FrozenDistrictEnergyContract>();
         foreach(var receipt in districtReceipts)
         {

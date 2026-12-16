@@ -1620,6 +1620,17 @@ public sealed record EawNwgIndependentComparisonData(IReadOnlyList<EawNwgIndepen
     public H5050NwgAnnualRequirementReceipt? AnnualRequirementAdmission {get;init;}
 }
 
+public enum EawEnergyBasis { Assessment, HourlyGroup, HourlyDevice, HourlyGenerator }
+
+/// <summary>Read-only carrier energy at one boundary. Device identity is
+/// optional for national ledgers. Provenance is never interpreted as an asset ID.</summary>
+public sealed record EawEnergySeries(EawEnergyBasis Basis,string Method,H5050ScenarioKind? Scenario,
+    string? Owner,string? DeviceId,string Service,string Carrier,bool IsExport,string Source,
+    IReadOnlyList<double> MonthsKwh)
+{
+    public double AnnualKwh=>MonthsKwh.Sum();
+}
+
 public sealed record EawCalculationResultData(
     string Release,
     string ModelFingerprint,
@@ -1635,6 +1646,56 @@ public sealed record EawCalculationResultData(
     IReadOnlyList<EawDiagnosticEntry> Diagnostics,
     string CalculationProfileId)
 {
+    /// <summary>Choose one evidence basis explicitly. Accepted device months
+    /// already exclude initialization. Never add them to national purchases.</summary>
+    public IReadOnlyList<EawEnergySeries> EnergySeries(EawEnergyBasis basis)
+    {
+        var rows=new List<EawEnergySeries>();
+        void Add(H5050ScenarioKind? scenario,string? owner,string? device,string service,string carrier,
+            bool export,string source,IReadOnlyList<double> months)
+        {
+            var values=months.ToArray();
+            if(values.Length!=12||values.Any(x=>!double.IsFinite(x)||x<0))
+                throw new InvalidOperationException("Invalid carrier series for "+service);
+            rows.Add(new(basis,CalculationProfileId,scenario,owner,device,service,carrier,export,source,
+                Array.AsReadOnly(values)));
+        }
+        switch(basis)
+        {
+            case EawEnergyBasis.Assessment when SixStateProduction is {} production:
+                foreach(var state in production.States)
+                {
+                    if(state.PublishedEnergy is not {} energy)continue;
+                    if(energy.Scenario!=state.Scenario)throw new InvalidOperationException("Wrong energy scenario.");
+                    foreach(var flow in energy.Ledger.Flows)
+                        Add(state.Scenario,null,null,flow.Use.ToString(),flow.Carrier.ToString(),flow.IsExport,
+                            flow.SourceId,flow.EnergyKilowattHours.ToArray());
+                }
+                break;
+            case EawEnergyBasis.Assessment:
+                foreach(var state in Scenarios)
+                    foreach(var flow in state.CarrierLedger)
+                        Add(state.CoreScenario,flow.NativeSourceZoneId,null,flow.Use.ToString(),
+                            flow.Carrier.ToString(),flow.IsExport,flow.SourceId,flow.Values);
+                break;
+            case EawEnergyBasis.HourlyGroup when GroupPhysicalDeviceMonths is {PhysicalMonthConserved:true} group:
+                foreach(var d in group.Devices)
+                    Add(null,d.Device.Owner,d.Device.DeviceId,d.Device.Service,d.Device.Carrier,false,d.Device.Source,d.MonthsKwh);
+                break;
+            case EawEnergyBasis.HourlyGenerator when PhysicalGeneratorMonths is {PhysicalMonthConserved:true} generators:
+                foreach(var d in generators.Devices)
+                    Add(null,d.SystemId,d.GeneratorId,"Generation",d.PhysicalCarrier.ToString(),false,
+                        generators.AcceptedHourSha256,d.CarrierInputKwh);
+                break;
+            case EawEnergyBasis.HourlyDevice when PhysicalMonthlyClosure is {PhysicalMonthConserved:true} devices:
+                foreach(var d in devices.Devices)
+                    Add(null,d.ZoneId,d.DeviceId,d.Service,d.Carrier,false,d.Source,d.MonthsKwh);
+                break;
+            default: throw new InvalidOperationException("Missing accepted energy evidence for "+basis);
+        }
+        return rows.AsReadOnly();
+    }
+
     /// <summary>Fingerprint of the frozen EPB Model submitted to Calculate. The ordinary
     /// ModelFingerprint remains the identity of the *execution model* (which may be a
     /// MONTHLY+EPW Stage-H climate bridge); never substitute one for the other.</summary>

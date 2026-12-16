@@ -363,7 +363,7 @@ internal static class EawHourlySystemOwnershipAdapter
     }
 
     private static double? ResolveHeatingRatedPowerKilowatts(EawHeatingSystemData heating) =>
-        heating.Generator.RatedPowerKilowatts ?? heating.Generator.Overrides.NominalHeatingPowerKilowatts;
+        CanonicalEquipment.GeneratorRating(heating.Generator);
 
     private static double? AllocatedPowerWatts(double? totalKilowatts,IEnumerable<string> servedZoneIds,string zoneId,IReadOnlyDictionary<string,ZoneRecord> zoneMap)
     {

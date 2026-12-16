@@ -165,6 +165,30 @@ Check(stopped is {Status:"NotRun",IsComplete:false,SixStateProduction:null},"Run
 var calc=new GH_TestDataAccess().WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");
 new EawCalculateCompleteComponent().TestSolve(calc);
 var data=(calc.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data??throw new InvalidOperationException("ordinary Calculate result missing");
+{
+    var curve=new EawResolvedHourlyHeatingCircuit(20,-10,15,55,40,1.3,25,10,"cross-method operator control");
+    foreach(var outside in new[]{-20d,-10,0,15,25})
+    {
+        var hourly=HourlyHeatingCircuitRuntime.Evaluate(curve,outside,4,.5);
+        var loadRatio=Math.Clamp((15-outside)/25,0,1);
+        Check(Near(hourly.EmitterSupplyTemperatureCelsius,20+35*Math.Pow(loadRatio,1/1.3))&&
+            Near(hourly.EmitterReturnTemperatureCelsius,20+20*Math.Pow(loadRatio,1/1.3))&&
+            Near(hourly.IdealZoneHeatingDemandKilowattHours,2)&&
+            Near(hourly.GeneratorHeatingRequestKilowattHours,2+hourly.NonRecoverableDistributionLossKilowattHours),
+            "common heating curve and half-hour energy "+outside);
+    }
+    Hold(()=>CanonicalEquipment.ResolvePhysicalValue("supply",40,55),"divergent circuit authority rejected");
+    Check(CanonicalEquipment.ResolvePhysicalValue("supply",null,55)==55&&
+        CanonicalEquipment.ResolvePhysicalValue("supply",null,null)==null,"no invented physical default");
+    EawGeneratorDispatch.RequireMachineRoster(new[]{"primary","backup"},new[]{"backup","primary"});
+    Hold(()=>EawGeneratorDispatch.RequireMachineRoster(new[]{"primary","backup"},new[]{"primary","primary"}),
+        "two control positions cannot reference the same physical unit");
+    Hold(()=>EawGeneratorDispatch.RequireMachineRoster(new[]{"primary","backup"},new[]{"primary"}),
+        "uncontrolled secondary owner rejected");
+    Hold(()=>new EawGeneratorDispatch.ServiceBalance(10,9,0).Verify(1e-8),"unserved service cannot be hidden");
+    Hold(()=>new EawGeneratorDispatch.ServiceBalance(10,11,0).Verify(1e-8),"overdelivery cannot cancel another service");
+    Hold(()=>data.EnergySeries(EawEnergyBasis.HourlyGroup),"monthly receipt cannot impersonate accepted hours");
+}
 var receipt=data.SixStateProduction??throw new InvalidOperationException("six-state result missing");
 Check(receipt.AllSixPublished,"ordinary control publishes six independent state keys");
 Check(receipt.States.Select(x=>x.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>()),"exact scenario roster");

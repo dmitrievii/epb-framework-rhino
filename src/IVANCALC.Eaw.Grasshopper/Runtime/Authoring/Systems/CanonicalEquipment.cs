@@ -50,6 +50,41 @@ public static class CanonicalEquipment
         new("EawSolarThermalData.CollectorAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
         new("EawPhotovoltaicData.TotalAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
     });
+    // Single authority for a physical nameplate, never an available operating
+    // point, terminal capacity or meter. Old files may have only the override.
+    public static double? GeneratorRating(EawHeatGeneratorData source) =>
+        ResolvePhysicalValue("generator rated kW",source.RatedPowerKilowatts,source.Overrides.NominalHeatingPowerKilowatts);
+
+    public static double? ResolvePhysicalValue(string field,double? declared,double? projection)
+    {
+        if((declared is double a&&!double.IsFinite(a))||(projection is double b&&!double.IsFinite(b))||
+           (declared.HasValue&&projection.HasValue&&Math.Abs(declared.Value-projection.Value)>1e-8))
+            throw new InvalidOperationException("Conflicting or nonfinite equipment input: "+field);
+        return declared??projection;
+    }
+
+    public static void ValidateHeating(EawHeatingSystemData heating)
+    {
+        var primary=heating.Generator.Primary??heating.Generator;
+        var rating=GeneratorRating(primary);
+        if(heating.ResolvedGenerationPlant is {} plant)
+        {
+            var owner=plant.Generators.Single(g=>g.Id==plant.Control.PrimaryGeneratorId);
+            ResolvePhysicalValue("primary rated kW",rating,owner.RatedThermalPowerKilowatts);
+            if(heating.Generator.Secondary is {} secondary && plant.Control.SecondaryGeneratorId is {} id)
+                ResolvePhysicalValue("secondary rated kW",GeneratorRating(secondary),
+                    plant.Generators.Single(g=>g.Id==id).RatedThermalPowerKilowatts);
+        }
+        if(heating.ResolvedHourlyHeatingCircuit is {} circuit && heating.Emission is {} emission)
+        {
+            ResolvePhysicalValue("emitter supply °C",emission.DesignSupplyTemperatureCelsius,circuit.DesignSupplyTemperatureCelsius);
+            ResolvePhysicalValue("emitter return °C",emission.DesignReturnTemperatureCelsius,circuit.DesignReturnTemperatureCelsius);
+        }
+        if(heating.ResolvedHourlyStorage is {} storage && heating.Storage is {} tank &&
+            !string.IsNullOrWhiteSpace(storage.PhysicalStorageId) && storage.PhysicalStorageId==tank.CoreDefinition?.PhysicalStorageId)
+            ResolvePhysicalValue("tank volume L",tank.VolumeLitres,storage.Physical.VolumeLitres);
+    }
+
     public static Property Lookup(string key)=>Registry.SingleOrDefault(x=>x.Key==key)
         ??throw new KeyNotFoundException("REF15B1 property not classified: "+key);
     public static Contract Resolve(EawZoneAssignmentPlan source)

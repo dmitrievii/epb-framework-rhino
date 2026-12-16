@@ -396,8 +396,15 @@ if(args.Contains("--matrix"))
         var wrongRoute=BuildingEnergyCalculationCoordinator.Execute(publicModel! with{CanonicalHeating=false},null,null,null);
         Check(wrongRoute.Status.ToString()=="Failed","public missing canonical heating fails closed");
         var componentResult=data!;
-        var projection=componentResult.GroupPhysicalDeviceMonths??throw new Exception("missing group physical month projection");
-        Check(projection.AnnualHours==8760&&projection.InitializationHours==744&&projection.AcceptedDeviceHourReceipts==9504*deviceCount&&projection.Devices.Count==deviceCount,"complete accepted device month roster");
+        var sharedSeries=componentResult.EnergySeries(EawEnergyBasis.HourlyGroup);
+var projection=componentResult.GroupPhysicalDeviceMonths??throw new Exception("missing group physical month projection");
+        if(sharedSeries.Count!=projection.Devices.Count||sharedSeries.Where((row,index)=>{
+    var d=projection.Devices[index];
+    return row.DeviceId!=d.Device.DeviceId||row.Owner!=d.Device.Owner||row.Service!=d.Device.Service||
+        row.Carrier!=d.Device.Carrier||row.Scenario is not null||row.IsExport||!row.MonthsKwh.SequenceEqual(d.MonthsKwh);
+}).Any())throw new InvalidOperationException("Accepted device energy series changed.");
+Console.WriteLine("ENERGY_SERIES_MATCH "+sharedSeries.Count);
+Check(projection.AnnualHours==8760&&projection.InitializationHours==744&&projection.AcceptedDeviceHourReceipts==9504*deviceCount&&projection.Devices.Count==deviceCount,"complete accepted device month roster");
         Check(projection.PhysicalMonthConserved&&!projection.NationalPostingAdmitted&&componentResult.ActualPairValidatedProduction is null&&componentResult.SixStateProduction is null,"physical publication without national claims");
         Check(projection.Devices.All(x=>x.MonthsKwh.Count==12&&x.MonthsKwh.All(v=>double.IsFinite(v)&&v>=0)),"12 finite nonnegative accepted months per device");
         Check(projection.Devices.Count(x=>x.H5057Owner is not null)==2*ownerCount&&projection.Devices.Where(x=>x.H5057Owner is not null).All(x=>!x.H5057Owner!.NativeComponentBound&&byAhu[x.H5057Owner.AhuId].ToHashSet().SetEquals(x.H5057Owner.ZoneIds)),"exact H5057 physical fan owners without native component fabrication");

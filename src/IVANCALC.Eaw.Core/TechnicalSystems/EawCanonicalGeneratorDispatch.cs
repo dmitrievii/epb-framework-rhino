@@ -104,8 +104,8 @@ public static class EawCanonicalGeneratorDispatch
             "unsupported multi-generator dispatch policy");
         var rows=policy?.GeneratorPriorities.Where(r=>ids.Contains(r.GeneratorUnitId)&&r.Services.HasFlag(path.Service)).ToArray()
             ??Array.Empty<EawGeneratorDispatchPriority>();
-        Need(policy is null||rows.Length==ids.Count&&rows.Select(r=>r.GeneratorUnitId).ToHashSet(StringComparer.Ordinal).SetEquals(ids),
-            "missing or duplicate service-specific control assignment");
+        if(policy is not null)
+            EawGeneratorDispatch.RequireMachineRoster(path.GeneratorUnitIds,rows.Select(r=>r.GeneratorUnitId));
         Need(ids.Count==1||mode is EawDispatchMode.ParallelProportionalCapacity or EawDispatchMode.ParallelDeclaredShare||
             rows.Select(r=>r.Priority).Distinct().Count()==rows.Length,"ambiguous generator priority");
         var candidates=path.GeneratorUnitIds.Select(id=>{

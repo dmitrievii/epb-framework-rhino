@@ -3,7 +3,7 @@
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 from campaign_control import AttemptRunner
 ROOT=pathlib.Path(__file__).resolve().parents[2]; V=ROOT/'validation'; C=V/'compact'; BASE=V/'baselines/monthly'; S=V/'suites'; D=os.environ.get('DOTNET','dotnet')
-P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; excludes full HOURLY'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
+P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; annual hourly replay added for PRs affecting shared dispatch'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
 if args.restore_legacy or args.verify_legacy:
  cmd=[sys.executable,C/'restore_legacy.py']+(['--restore',args.restore_legacy] if args.restore_legacy else []);sys.exit(subprocess.run([str(x) for x in cmd]).returncode)
 if args.list:
@@ -150,11 +150,19 @@ try:
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
         source_closed_states=census['source_closed_states'],routes=census['routes'],canonical_qualification=census['canonical_qualification'])
  campaign.execute('monthly-comparison',compare_monthly)
- if not args.quick:
+ # Pull requests changing the cross-method dispatch contract exercise the
+ # annual fixture even when the remaining CI checks use the quick scope.
+ base=os.environ.get('EPB_PR_BASE')
+ hourly_sources=('HourlyHeatGenerationDispatcher.cs','HourlyHeatingCircuitRuntime.cs','GeneratorHourlyDispatcher.cs',
+                 'UniversalGenerationRuntime.cs','EawGeneratorDispatch.cs','CanonicalEquipment.cs','HourlySystemOwnershipAdapter.cs',
+                 'EawContractValues.cs','PhysicalDeviceEnergyMonthlyProjector.cs')
+ changed=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=ROOT,text=True).splitlines() if args.quick and base else []
+ if not args.quick or any(n.endswith(hourly_sources) or n.startswith('validation/suites/hourly/') for n in changed):
   def probe_hourly():
    env=dict(os.environ,REF18E_HF4_HF2_FIXED_EPW='1'); expected=read(C/'hourly-baseline.json'); checks=[]; audits=[]
    for mode,flag,count in [('baseline',[],92),('variable',['--variable-branches'],95),('three',['--three-owners'],93)]:
     dest=OUT/('public-'+mode);dest.mkdir();t=run('hourly-'+mode,[D,replay,fixture,dest,'--matrix','--fan-coils','--manager-probe','--warm','--component',*flag],env);require(f'MANAGER PROBE PASS {count}/{count}' in t,'HOURLY check count changed')
+    require('ENERGY_SERIES_MATCH ' in t,'Missing hourly output reconciliation')
     report=run('hourly-audit-'+mode,[sys.executable,S/'hourly/verify-balances.py',dest,'gas']);audit=json.loads(report);(dest/'independent-audit.json').write_text(json.dumps(audit,indent=2)+'\n');require(audit['status']=='PASS_EXPORTED_PUBLIC_PHYSICAL_BALANCES','Physical audit failed');audits.append(audit)
     for n,h in expected.items():
      if not n.startswith('public-'+mode+'/'):continue

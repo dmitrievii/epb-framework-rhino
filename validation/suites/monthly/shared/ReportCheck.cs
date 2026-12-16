@@ -34,12 +34,22 @@ public static class ReportCheck {
   if(receipt.LocalCarrierResiduals is not {Count:6} balances||
      receipt.States.Any(s=>!balances.TryGetValue(s.Scenario,out var residual)||!double.IsFinite(residual)||residual>1e-8))
       throw new InvalidOperationException("Missing physical monthly settlement for "+id);
+  var energyRows=data.EnergySeries(EawEnergyBasis.Assessment);
+  foreach(var state in receipt.States)
+  {
+      var rows=energyRows.Where(r=>r.Scenario==state.Scenario).ToArray();
+      var flows=state.PublishedEnergy!.Ledger.Flows;
+      if(rows.Length!=flows.Count||rows.Where((r,i)=>r.Carrier!=flows[i].Carrier.ToString()||
+         r.Service!=flows[i].Use.ToString()||r.IsExport!=flows[i].IsExport||
+         !r.MonthsKwh.SequenceEqual(flows[i].EnergyKilowattHours.ToArray())).Any())
+         throw new InvalidOperationException("Assessment energy series changed "+id);
+  }
   var root=Path.Combine(output,"physical");
   Directory.CreateDirectory(root);
   Check(da,id,root);
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
-      Receipt=receipt,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
+      Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
       GraphHeatingRows=physical.CanonicalH505xNumericalAdapter?.HeatingDhwDefinitions.Count,
