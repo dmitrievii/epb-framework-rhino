@@ -1029,6 +1029,29 @@ CheckSharedMultiCircuitDispatch();
     var allocated=parallelBinding.AllocateTemperaturePriority(10,-5,false,available);
     Check(allocated.DeliveredTo("HP")==8&&allocated.DeliveredTo("DISPATCH-BACKUP")==2&&allocated.UnservedEnergy==0,
         "parallel bivalence dispatches backup only for residual available energy");
+    var intervalTopology=EawTechnicalSystemTopologyResolver.Resolve(parallelGraph);
+    var heatPaths=intervalTopology.Paths.Where(p=>p.Service==EawTechnicalService.SpaceHeating).ToArray();
+    var intervalRequests=heatPaths.Select((p,i)=>new EawCanonicalGeneratorDispatch.IntervalRequest(
+        "RH-"+i,p,10,-5,false)).ToArray();
+    var commonDispatch=EawCanonicalGeneratorDispatch.AllocatePriorityInterval(intervalTopology,intervalRequests,available);
+    Check(commonDispatch.Services.Count==2&&Near(commonDispatch.Services.Sum(x=>x.Allocation.Deliveries.Sum(y=>y.Energy)),13)&&
+        Near(commonDispatch.Services.Sum(x=>x.Allocation.UnservedEnergy),7)&&commonDispatch.Remaining.All(x=>x.AvailableEnergy==0),
+        "two physical heating branches share one bivalent generator budget");
+    Hold(()=>EawCanonicalGeneratorDispatch.AllocatePriorityInterval(intervalTopology,
+        new[]{intervalRequests[0],intervalRequests[0]},available),"duplicate physical service path cannot spend generator budget twice");
+    Hold(()=>EawCanonicalGeneratorDispatch.AllocatePriorityInterval(intervalTopology,intervalRequests,available.Take(1)),
+        "whole interval requires exact connected generator capacity roster");
+    var sharedBudget=EawGeneratorDispatch.AllocatePriorityServices(available,new[]{
+        new EawGeneratorDispatch.ServiceRequest("DHW",6,new[]{"HP"}),
+        new EawGeneratorDispatch.ServiceRequest("RH",10,new[]{"HP","DISPATCH-BACKUP"})});
+    Check(sharedBudget.Services[0].Allocation.DeliveredTo("HP")==6&&
+        sharedBudget.Services[1].Allocation.DeliveredTo("HP")==2&&
+        sharedBudget.Services[1].Allocation.DeliveredTo("DISPATCH-BACKUP")==5&&
+        sharedBudget.Services[1].Allocation.UnservedEnergy==3,
+        "explicit DHW-first interval cannot reuse compressor availability for heating");
+    Hold(()=>EawGeneratorDispatch.AllocatePriorityServices(available,new[]{
+        new EawGeneratorDispatch.ServiceRequest("RH",10,new[]{"HP","foreign"})}),
+        "unconnected generator cannot serve an interval request");
     Hold(()=>heatBinding.AllocateTemperaturePriority(10,-5,true,available.Take(1)),
         "bivalent interval cannot silently omit the backup");
     Hold(()=>parallelBinding.AllocateTemperaturePriority(10,-5,false,new[]{
