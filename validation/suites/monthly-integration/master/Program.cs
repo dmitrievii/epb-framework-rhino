@@ -106,9 +106,28 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
     var equipment=new H5056PhysicalThermalOperation.LocalHydronicDhwEquipment(120,96,21,24,20,
         1.5,20,0.5,1.2,1.3,70,55,0.5,0,10,0.1,1,0.54,60);
     var first=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment,1,31,5000,1000,3,72,0,-12,220);
+    // Useful tap-water demand is delivered to the consumer, not a zone
+    // heat gain. With fixed operating days, pipe and cylinder properties,
+    // Eq28/34/35 and Eq21 recovery are unchanged when only Eq8 changes.
     var changed=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment with {DailyDhwWhPerSquareMetre=30},1,31,5000,1000,3,72,0,-12,220);
-    Check(first.Load.RequiredHeating>0&&first.Load.HeatingHours==744&&changed.Load.DirectElectricDhw>first.Load.DirectElectricDhw&&
-        changed.Load.RequiredHeating<first.Load.RequiredHeating,"physical local service responds to independently declared DHW demand and heat recovery");
+    var usefulDelta=(30d-21d)*120d*31d/1000d;
+    var electricDelta=usefulDelta+H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(usefulDelta);
+    Check(first.Load.RequiredHeating>0&&first.Load.HeatingHours==744&&
+        Math.Abs(changed.Load.DirectElectricDhw-first.Load.DirectElectricDhw-electricDelta)<1e-8&&
+        changed.Load.RequiredHeating==first.Load.RequiredHeating&&changed.BuildingHeatingNeed==first.BuildingHeatingNeed&&
+        changed.Load.MeanCircuitCelsius==first.Load.MeanCircuitCelsius,
+        "physical local service separates useful DHW demand from fixed recoverable equipment losses");
+    // Perturb actual conditioned storage losses independently of useful draw.
+    // These losses increase the electric DHW purchase and enter the zone
+    // thermal balance exactly once through the recoverable DHW loss term.
+    var storageChanged=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment with {DhwStorageStandbyKwhPerDay=2},1,31,5000,1000,3,72,0,-12,220);
+    var storageDelta=H5056NormativeEquationKernel.Eq35MonthlyDhwStorageLoss(2,0.54,40,31)-
+        H5056NormativeEquationKernel.Eq35MonthlyDhwStorageLoss(1,0.54,40,31);
+    var storageElectricDelta=storageDelta+H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(storageDelta);
+    Check(storageDelta>0&&Math.Abs(storageChanged.Load.DirectElectricDhw-first.Load.DirectElectricDhw-storageElectricDelta)<1e-8&&
+        storageChanged.BuildingHeatingNeed<first.BuildingHeatingNeed&&storageChanged.Load.RequiredHeating<first.Load.RequiredHeating&&
+        storageChanged.Load.MeanCircuitCelsius<first.Load.MeanCircuitCelsius&&storageChanged.Load.HeatingHours==first.Load.HeatingHours,
+        "physical local service couples increased conditioned storage losses to building demand and circuit temperature");
 }
 {
     // Same physical inlet with independently declared calendar, emitter and pipe
