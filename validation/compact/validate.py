@@ -153,7 +153,9 @@ try:
  # Pull requests changing the cross-method dispatch contract exercise the
  # annual fixture even when the remaining CI checks use the quick scope.
  base=os.environ.get('EPB_PR_BASE')
- hourly_sources=('HourlyHeatGenerationDispatcher.cs','HourlyHeatingCircuitRuntime.cs','GeneratorHourlyDispatcher.cs',
+ hourly_sources=('ZoneAssignmentRuntime.cs','HourlyHeatingCircuitResolver.cs','HourlyStorageResolver.cs',
+                 'H5056ResolvedHeatingEquipment.cs','H5056FullSystemCalculator.cs','GeneratorCapacityEnvelopeResolver.cs',
+                 'HourlyHeatGenerationDispatcher.cs','HourlyHeatingCircuitRuntime.cs','GeneratorHourlyDispatcher.cs',
                  'UniversalGenerationRuntime.cs','EawGeneratorDispatch.cs','CanonicalEquipment.cs','HourlySystemOwnershipAdapter.cs',
                  'EawContractValues.cs','PhysicalDeviceEnergyMonthlyProjector.cs')
  changed=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=ROOT,text=True).splitlines() if args.quick and base else []

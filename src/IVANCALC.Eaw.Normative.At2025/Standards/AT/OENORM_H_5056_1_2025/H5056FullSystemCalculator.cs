@@ -1671,11 +1671,12 @@ internal sealed class H5056FullSystemCalculator
             throw new InvalidOperationException(
                 "EAW-H5056-WV-001: Eq. (6) requires the typed zone LT/LV conductance contract; no conductance proxy is permitted for a source-transcribed QH,WV row.");
 
-        row = H5056ResolvedHeatingEquipment.Distribution(definition, row);
-        var units = systemUnitCountOverride ?? row.SystemUnitCount;
-        var mainPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Distribution);
-        var riserPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Riser);
-        var branchPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Branch);
+        var network=H5056ResolvedHeatingEquipment.PrepareCircuit(definition,H5056ResolvedHeatingEquipment.Distribution(definition,row),
+            pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,systemUnitCountOverride);
+        row=network.Design;
+        var mainPipe=network.Main;
+        var riserPipe=network.Riser;
+        var branchPipe=network.Branch;
         var lDistribution = mainPipe.LengthMetres;
         var lRiser = riserPipe.LengthMetres;
         if (diagnosticLocalInstantaneousBoiler) { lDistribution = 0.0; lRiser = 0.0; }
@@ -1693,7 +1694,7 @@ internal sealed class H5056FullSystemCalculator
         var fBranch = branchPipe.EquivalentLengthFactor;
         var flowDesign = row.DesignFlowTemperatureCelsius;
         var returnDesign = row.DesignReturnTemperatureCelsius;
-        var emitterExponent = H5056HeatingDistributionCatalog.EmitterExponent(row.EmitterType);
+        var emitterExponent = network.EmitterExponent;
         var calendarDays = new[] { 31.0, 28.0, 31.0, 30.0, 31.0, 30.0, 31.0, 31.0, 30.0, 31.0, 30.0, 31.0 };
         var total = new double[12];
         var conditioned = new double[12];
@@ -1749,10 +1750,7 @@ internal sealed class H5056FullSystemCalculator
                 row.DistributionLocation == H5056PipeLocation.Conditioned ? lDistribution : 0.0, qDistribution, fDistribution,
                 row.RiserLocation == H5056PipeLocation.Conditioned ? lRiser : 0.0, qRiser, fRiser,
                 lBranch, qBranch, fBranch);
-            var qU = H5056NormativeEquationKernel.Eq68UnconditionedHeatingPipeEquivalentPower(
-                deltaU,
-                row.DistributionLocation == H5056PipeLocation.Unconditioned ? lDistribution : 0.0, qDistribution, fDistribution,
-                row.RiserLocation == H5056PipeLocation.Unconditioned ? lRiser : 0.0, qRiser, fRiser);
+            var qU = network.ExternalPowerWatts(deltaU,lDistribution,lRiser);
             conditioned[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(
                 qBeh, 0.0, heatingDays[i], profile.DailyHeatingHours);
             total[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(

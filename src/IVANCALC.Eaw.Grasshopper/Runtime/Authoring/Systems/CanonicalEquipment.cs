@@ -63,6 +63,43 @@ public static class CanonicalEquipment
         return declared??projection;
     }
 
+    // Apply authoring edits before freezing either method. A new explicit
+    // declaration replaces its old projection, while untouched fields survive.
+    internal static EawHeatingSystemData BindGenerator(EawHeatingSystemData system,EawHeatGeneratorData generator)
+    {
+        var plant=UniversalGenerationRuntime.Resolve(generator);
+        return system with {Generator=generator,ResolvedGenerationPlant=plant};
+    }
+
+    internal static EawHeatingSystemData BindOwner(EawHeatingSystemData system,string id)
+    {
+        if(string.IsNullOrWhiteSpace(id)||system.Generator.Primary is not null||system.Generator.Secondary is not null)
+            throw new InvalidOperationException("An individual physical generator ID is required.");
+        var generator=system.Generator with{PhysicalOwnerId=id};
+        return system.ResolvedGenerationPlant is null?system with{Generator=generator}:BindGenerator(system,generator);
+    }
+
+    // The same declared cylinder feeds both methods. Never convert a
+    // normative default into an hourly tank or replicate a shared tank.
+    internal static EawHeatingSystemData BindStorage(EawHeatingSystemData system,EawPhysicalServiceCustomization edit)
+    {
+        if(system.Storage is not {} tank||system.CoreDefinitions.Count!=1)return system;
+        var row=system.CoreDefinitions[0];
+        var ids=new[]{row.HeatingStorageAuthoring?.PhysicalStorageId,tank.CoreDefinition?.PhysicalStorageId,
+            string.IsNullOrWhiteSpace(edit.HourlyStorageMode)?null:edit.HourlyPhysicalStorageId}
+            .Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.Ordinal).ToArray();
+        if(ids.Length>1)throw new InvalidOperationException("Conflicting heating storage identities.");
+        var declaration=row.HeatingStorageAuthoring??tank.CoreDefinition;
+        if(declaration is null)return system;
+        if(ids.Length==1)declaration=declaration with {PhysicalStorageId=ids[0]!};
+        if(edit.HeatingStorageLitres is double litres)
+            declaration=declaration with{ExplicitVolumeLitres=litres,
+                SizingRoute=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingStorageSizingRoute.ExplicitVolume};
+        declaration.Validate();
+        return system with{Storage=tank with{VolumeLitres=declaration.ExplicitVolumeLitres??tank.VolumeLitres,
+            CoreDefinition=declaration},CoreDefinitions=Array.AsReadOnly(new[]{row with{HeatingStorageAuthoring=declaration}})};
+    }
+
     public static void ValidateHeating(EawHeatingSystemData heating)
     {
         var primary=heating.Generator.Primary??heating.Generator;
@@ -70,10 +107,19 @@ public static class CanonicalEquipment
         if(heating.ResolvedGenerationPlant is {} plant)
         {
             var owner=plant.Generators.Single(g=>g.Id==plant.Control.PrimaryGeneratorId);
+            if(!string.IsNullOrWhiteSpace(primary.PhysicalOwnerId)&&owner.Id!=primary.PhysicalOwnerId)
+                throw new InvalidOperationException("Frozen generator identity differs from its equipment owner.");
             ResolvePhysicalValue("primary rated kW",rating,owner.RatedThermalPowerKilowatts);
             if(heating.Generator.Secondary is {} secondary && plant.Control.SecondaryGeneratorId is {} id)
                 ResolvePhysicalValue("secondary rated kW",GeneratorRating(secondary),
                     plant.Generators.Single(g=>g.Id==id).RatedThermalPowerKilowatts);
+        }
+        if(heating.CoreDefinitions.Count==1&&heating.Generator.Secondary is null&&
+           heating.CoreDefinitions[0].GeneratorClassification is {IndependentProductionGenerator:true,AutomaticNominalPower:false} installed)
+        {
+            var monthly=ResolvePhysicalValue("monthly nameplate kW",installed.NominalPowerKilowatts,
+                heating.CoreDefinitions[0].Overrides?.NominalHeatingPowerKilowatts);
+            ResolvePhysicalValue("monthly and installed generator rating kW",rating,monthly);
         }
         if(heating.ResolvedHourlyHeatingCircuit is {} circuit && heating.Emission is {} emission)
         {

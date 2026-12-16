@@ -303,6 +303,87 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     try{return method.Invoke(target,values);}
     catch(TargetInvocationException ex) when(ex.InnerException is InvalidOperationException){throw ex.InnerException;}
 }
+// Apply one Zone Manager edit to the real authoring transaction. The
+// independent controls use the returned physical rows without rebuilding them.
+{
+    const string inputSource="Master cross-method heating network";
+    const string machineId="HEAT-B01";
+    var tankId=StorageIdentity.GetOrCreate("MASTER-SHARED-INPUT",null);
+    var zoneKey=new ZoneId(ids[0]);
+    const H5056HeatingDhwPreset networkPreset=H5056HeatingDhwPreset.EfhGasCombination70_55;
+    var generatorInput=new EawHeatGeneratorData(H5056GeneratorKind.CombinationBoiler,H5056EnergyCarrier.NaturalGas,
+        6,false,"BOILER",null,null,null,null,null,null,null,networkPreset,new(),false,inputSource){PhysicalOwnerId=machineId};
+    var tankInput=new H5056HeatingStorageAuthoringDefinition(100,H5056PipeLocation.Unconditioned,true,
+        H5056HeatingStorageAgeClass.From1994,H5056HeatingStorageSizingRoute.ExplicitVolume,
+        H5056HeatingStorageTemperatureRoute.Explicit,50,HasElectricImmersionHeater:false,HasSolarRegister:false,
+        SourceId:inputSource){PhysicalStorageId=tankId};
+    var initialDefinition=new H5056HeatingDhwDefinition(zoneKey,networkPreset,inputSource,
+        new H5056SystemOverrides(HeatingFlowTemperatureCelsius:70,HeatingReturnTemperatureCelsius:55)){
+        HeatingStorageAuthoring=tankInput,
+        GeneratorClassification=new H5056GeneratorClassification(generatorInput.GeneratorKind,generatorInput.EnergyCarrier,
+            "BOILER",null,6){IndependentProductionGenerator=true}};
+    var initialHeating=new EawHeatingSystemData(new[]{zoneKey},null,null,
+        new EawHeatingStorageData("BUFFER",100,"Unconditioned",true,tankInput,false,inputSource),
+        generatorInput,null,new[]{initialDefinition},networkPreset,false,inputSource);
+    var editBase=new EawPhysicalServiceCustomization("Heating",null,null,null,inputSource){
+        NominalGeneratorPowerKilowatts=8,GeneratorEfficiency=.9,
+        HeatingDesignSupplyCelsius=55,HeatingDesignReturnCelsius=40,
+        HeatingDistributionLocation=H5056PipeLocation.Unconditioned,HeatingDistributionLengthMetres=6,
+        HeatingRiserLengthMetres=0,HeatingBranchLengthMetres=0,HourlyIndoorDesignTemperatureCelsius=20,
+        HourlyOutdoorDesignTemperatureCelsius=-10,HourlyHeatingLimitTemperatureCelsius=15,
+        HourlyExternalPipeAmbientCelsius=10,HeatingStorageLitres=100,HourlyStorageMode=EawResolvedHourlyStorage.IdealDirectSeries,
+        HourlyStorageDensityKgPerL=1,HourlyStorageHeatCapacityKwhPerKgKelvin=.00116,HourlyStorageStandbyUaWattsPerKelvin=2,
+        HourlyStorageAmbientTemperatureCelsius=10,HourlyStorageMinimumTemperatureCelsius=20,HourlyStorageMaximumTemperatureCelsius=80,
+        HourlyStorageInitialTemperatureCelsius=50,HourlyStorageChargeTargetTemperatureCelsius=60,HourlyStorageChargeSourceTemperatureCelsius=70,
+        HourlyStorageMaximumChargePowerKilowatts=5,HourlyStorageMaximumDischargePowerKilowatts=5};
+    var applyEdit=typeof(ZoneAssignmentRuntime).GetMethod("ApplyHeatingCustomization",BindingFlags.Static|BindingFlags.NonPublic)!;
+    EawHeatingSystemData MaterializeEdit(EawPhysicalServiceCustomization fields)
+    {
+        var originals=new[]{new EawHeatingSystem(inputSource,"master",false){Data=initialHeating}};
+        var resolvedSystems=(IReadOnlyList<EawHeatingSystem>)InvokeInternal(applyEdit,null,originals,fields,building,
+            new List<EawDiagnosticEntry>())!;
+        return resolvedSystems.Single().Data!;
+    }
+    var authored=MaterializeEdit(editBase);
+    var revised=MaterializeEdit(editBase with{NominalGeneratorPowerKilowatts=12,HeatingDistributionLengthMetres=12,HeatingStorageLitres=200});
+    foreach(var item in new[]{authored,revised})
+    {
+        var national=item.CoreDefinitions.Single();
+        var design=H5056ResolvedHeatingEquipment.ResolveCircuit(national,80,100);
+        var resolvedCircuit=item.ResolvedHourlyHeatingCircuit!;
+        var step=HourlyHeatingCircuitRuntime.Evaluate(resolvedCircuit,-10,5,1);
+        var loss=H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(0,design.ExternalPowerWatts(37.5),30,24);
+        Check(Near(design.Design.DesignFlowTemperatureCelsius,55)&&Near(design.Design.DesignReturnTemperatureCelsius,40)&&
+            Near(step.NonRecoverableDistributionLossKilowattHours*720,loss)&&loss>0,
+            "same physical pipe loss at identical operating conditions");
+        var machine=item.ResolvedGenerationPlant!;
+        var dispatch=HourlyGenerationRuntime.Step(machine,new EawHourlyGenerationRequest(1,-10,10,55));
+        var power=national.GeneratorClassification!.NominalPowerKilowatts!.Value;
+        var runtime=H5056NormativeEquationKernel.Eq79Or107GeneratorRuntimeHours(120,power);
+        Check(machine.Control.PrimaryGeneratorId==machineId&&dispatch.ByGenerator.Single().GeneratorId==machineId&&
+            Near(power,machine.Generators.Single().RatedThermalPowerKilowatts!.Value)&&
+            Near(dispatch.UnmetHeatingKilowattHours,Math.Max(0,10-power))&&Near(dispatch.DeliveredHeatKilowattHours,Math.Min(10,power)),
+            "same physical generator owner and rating, independent timebase");
+        var dynamicTank=item.ResolvedHourlyStorage!;
+        Check(H5056ResolvedHeatingEquipment.TryStorage(national,out var storageRow)&&
+            storageRow.ExplicitVolumeLitres==dynamicTank.Physical.VolumeLitres&&item.Storage!.VolumeLitres==dynamicTank.Physical.VolumeLitres&&
+            dynamicTank.PhysicalStorageId==tankId,"one physical tank ID and volume across methods");
+        var tankLoss=H5056HeatingStorageCatalog.DailyTestLossKilowattHoursPerDay(storageRow.AgeClass,storageRow.ExplicitVolumeLitres!.Value);
+        var tankStep=PhysicalStorageRuntime.Step(dynamicTank.Physical,new(50),new(1,0,0,70,30));
+        Check(Near(tankStep.EnergyResidualKilowattHours,0),"dynamic storage energy balance after edit");
+        Console.WriteLine(FormattableString.Invariant($"CROSS_METHOD {machineId} rated_kw={power:R} monthly_runtime_h={runtime:R} hourly_unmet_kwh={dispatch.UnmetHeatingKilowattHours:R} external_loss_kwh={loss:R} tank_l={dynamicTank.Physical.VolumeLitres:R} tank_test_kwh_day={tankLoss:R} tank_end_c={tankStep.EndState.MeanWaterTemperatureCelsius:R}"));
+    }
+    Check(authored.Generator.RatedPowerKilowatts==8&&revised.Generator.RatedPowerKilowatts==12&&
+        Near(revised.ResolvedHourlyHeatingCircuit!.NonRecoverableDistributionUaWattsPerKelvin!.Value,
+            2*authored.ResolvedHourlyHeatingCircuit!.NonRecoverableDistributionUaWattsPerKelvin!.Value)&&
+        revised.Storage!.VolumeLitres==200&&authored.Storage!.VolumeLitres==100,
+        "edit propagation and immutable original equipment");
+    Hold(()=>MaterializeEdit(editBase with{HourlyPhysicalStorageId=StorageIdentity.CreateNew()}),"independent tank IDs cannot be silently merged");
+    Hold(()=>HourlyHeatingCircuitResolver.Resolve(editBase,authored with{CoreDefinitions=new[]{initialDefinition,initialDefinition}},building),
+        "duplicate monthly rows cannot double hourly pipe UA");
+    Hold(()=>CanonicalEquipment.ValidateHeating(revised with{ResolvedGenerationPlant=authored.ResolvedGenerationPlant}),
+        "stale generator snapshot rejected after rating edit");
+}
 var validatePlantRoster=typeof(H5056SharedMonthlyPlan).GetMethod("ValidatePlantRoster",BindingFlags.Static|BindingFlags.NonPublic)!;
 void ValidatePlantRoster(IEnumerable<string> zones,IEnumerable<(string GeneratorId,string PlantId,IReadOnlyList<string> Zones)> groups)
     =>InvokeInternal(validatePlantRoster,null,zones,groups);

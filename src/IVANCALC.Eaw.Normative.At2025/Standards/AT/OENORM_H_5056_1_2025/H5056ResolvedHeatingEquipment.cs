@@ -79,6 +79,34 @@ public static class H5056ResolvedHeatingEquipment
             DesignReturnTemperatureCelsius = definition.Overrides?.HeatingReturnTemperatureCelsius ?? row.DesignReturnTemperatureCelsius
         };
     }
+    /// <summary>One zone's hydronic design. No operating hours, ambient
+    /// assumptions or energy are carried between calculation methods.</summary>
+    public sealed record Circuit(H5056HeatingDistributionInput Design,Pipe Main,Pipe Riser,Pipe Branch)
+    {
+        public double EmitterExponent=>H5056HeatingDistributionCatalog.EmitterExponent(Design.EmitterType);
+        public double ExternalPowerWatts(double differenceKelvin,double? mainLength=null,double? riserLength=null) =>
+            H5056NormativeEquationKernel.Eq68UnconditionedHeatingPipeEquivalentPower(differenceKelvin,
+                Main.Location==H5056PipeLocation.Unconditioned?(mainLength??Main.LengthMetres):0,
+                Main.LinearConductanceWattsPerMetreKelvin,Main.EquivalentLengthFactor,
+                Riser.Location==H5056PipeLocation.Unconditioned?(riserLength??Riser.LengthMetres):0,
+                Riser.LinearConductanceWattsPerMetreKelvin,Riser.EquivalentLengthFactor);
+        public double ExternalUaWattsPerKelvin=>ExternalPowerWatts(1);
+    }
+
+    public static Circuit ResolveCircuit(H5056HeatingDhwDefinition definition,double referenceArea,
+        double grossArea,int? unitsOverride=null)
+    {
+        return PrepareCircuit(definition,Distribution(definition),referenceArea,grossArea,unitsOverride);
+    }
+
+    internal static Circuit PrepareCircuit(H5056HeatingDhwDefinition definition,H5056HeatingDistributionInput row,
+        double referenceArea,double grossArea,int? unitsOverride)
+    {
+        var count=unitsOverride??row.SystemUnitCount;
+        Pipe Section(H5056PipeSection section)=>ResolvePipe(definition,row,referenceArea,grossArea,count,section);
+        return new(row,Section(H5056PipeSection.Distribution),Section(H5056PipeSection.Riser),Section(H5056PipeSection.Branch));
+    }
+
     public sealed record Pipe(double LengthMetres,double DiameterMillimetres,double LinearConductanceWattsPerMetreKelvin,
         double EquivalentLengthFactor,H5056PipeInsulationRatio Insulation,H5056PipeLocation Location,bool ExplicitLength)
     {

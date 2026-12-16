@@ -37,7 +37,8 @@ public static class HourlyHeatingCircuitResolver
         if(!double.IsFinite(totalBgf) || totalBgf<=0)
             throw new InvalidOperationException("REPAIR8-CIRCUIT-003: project BGF must be finite and positive.");
         var defs=system.CoreDefinitions.ToArray();
-        if(defs.Select(d=>d.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()!=zones.Length ||
+        if(system.ZoneIds.Count!=zones.Length || defs.Length!=zones.Length ||
+            defs.Select(d=>d.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()!=zones.Length ||
            defs.Any(d=>!zones.Contains(d.ZoneId.Value,StringComparer.Ordinal)))
             throw new InvalidOperationException("REPAIR8-CIRCUIT-004: H5056 definitions and system ZoneIds do not match.");
         // H5056 monthly calculates each zone on its own BGF/BF and system-unit basis.
@@ -52,7 +53,8 @@ public static class HourlyHeatingCircuitResolver
             if(!double.IsFinite(b)||b<=0)
                 throw new InvalidOperationException("REPAIR8-CIRCUIT-003: invalid source-owned zone BGF.");
             var bfZone=B8110ReferenceGeometryConventions.ReferenceFloorAreaFromGrossFloorArea(b);
-            var r=H5056ResolvedHeatingEquipment.Distribution(def);
+            var network=H5056ResolvedHeatingEquipment.ResolveCircuit(def,bfZone,b);
+            var r=network.Design;
             var emitterClass=r.EmitterType;
             if(circuitReference is not null &&
                (Math.Abs(r.DesignFlowTemperatureCelsius-circuitReference.DesignFlowTemperatureCelsius)>1e-8 ||
@@ -63,11 +65,7 @@ public static class HourlyHeatingCircuitResolver
             emitterReference??=emitterClass;
             if(r.SystemUnitCount<=0)
                 throw new InvalidOperationException("REPAIR8-CIRCUIT-006: invalid H5056 system-unit count.");
-            foreach(var section in new[]{H5056PipeSection.Distribution,H5056PipeSection.Riser})
-            {
-                var pipe=H5056ResolvedHeatingEquipment.ResolvePipe(def,r,bfZone,b,r.SystemUnitCount,section);
-                if(pipe.Location==H5056PipeLocation.Unconditioned) ua+=pipe.UaWattsPerKelvin;
-            }
+            ua+=network.ExternalUaWattsPerKelvin;
             // Branch location cannot be separately declared in the H5056 input row.
             // Do not invent an externally exposed branch-pipe length or temperature.
         }

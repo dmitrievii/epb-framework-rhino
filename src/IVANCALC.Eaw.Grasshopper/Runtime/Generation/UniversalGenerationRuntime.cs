@@ -12,10 +12,14 @@ public static class UniversalGenerationRuntime
         ArgumentNullException.ThrowIfNull(source);
         var bivalent = source.Secondary is not null;
         var primary = source.Primary ?? source;
-        var list = new List<EawUniversalGenerator> { Convert("G1", primary) };
-        if (bivalent) list.Add(Convert("G2", source.Secondary!));
+        // Persisted machine identities outrank local compatibility slots.
+        // A plant identifier never substitutes for either unit in a pair.
+        var primaryId=string.IsNullOrWhiteSpace(primary.PhysicalOwnerId)?"G1":primary.PhysicalOwnerId;
+        var secondaryId=string.IsNullOrWhiteSpace(source.Secondary?.PhysicalOwnerId)?"G2":source.Secondary!.PhysicalOwnerId!;
+        var list = new List<EawUniversalGenerator> { Convert(primaryId, primary) };
+        if (bivalent) list.Add(Convert(secondaryId, source.Secondary!));
         var mode = bivalent ? source.OperatingMode ?? "" : "Single";
-        var control = new EawUniversalGenerationControl(mode, "G1", bivalent ? "G2" : null,
+        var control = new EawUniversalGenerationControl(mode, primaryId, bivalent ? secondaryId : null,
             bivalent ? source.BivalencePointCelsius : null,
             bivalent ? source.HeatPumpCutoutTemperatureCelsius : null); // Never infer a cutout from θbiv.
         var plant = new EawUniversalGenerationPlant(Array.AsReadOnly(list.ToArray()), control,
