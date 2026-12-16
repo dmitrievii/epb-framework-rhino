@@ -105,6 +105,49 @@ public static class EawCanonicalGeneratorDispatch
         }
     }
 
+    public sealed record IntervalRequest(string RequestId,EawResolvedTechnicalServicePath Path,
+        double RequiredEnergy,double? TemperatureCelsius=null,bool SecondaryAtEquality=false);
+
+    /// <summary>Dispatch all supplied paths on one explicitly resolved common
+    /// energy timebase. The caller supplies the qualified service order and
+    /// interval availability; each generator budget is consumed only once.
+    /// Share accounting and technology-specific temperature-bin integration
+    /// are distinct numerical policies and cannot be substituted here.</summary>
+    public static EawGeneratorDispatch.ServiceDispatch AllocatePriorityInterval(
+        EawTechnicalSystemTopologyResolution topology,IReadOnlyList<IntervalRequest> orderedRequests,
+        IEnumerable<EawGeneratorDispatch.Capacity> available)
+    {
+        ArgumentNullException.ThrowIfNull(topology);ArgumentNullException.ThrowIfNull(orderedRequests);
+        ArgumentNullException.ThrowIfNull(available);
+        Need(orderedRequests.Count>0&&orderedRequests.Select(x=>x.Path).Distinct().Count()==orderedRequests.Count,
+            "unique physical service paths required");
+        var bindings=orderedRequests.Select(x=>Bind(topology,x.Path)).ToArray();
+        var capacities=available.ToArray();
+        EawGeneratorDispatch.RequireMachineRoster(bindings.SelectMany(b=>b.Candidates)
+            .Select(c=>c.GeneratorId).Distinct(StringComparer.Ordinal),capacities.Select(c=>c.GeneratorId));
+        var demands=orderedRequests.Select((request,i)=>{
+            var binding=bindings[i];
+            IReadOnlyList<string> eligible;
+            if(binding.Candidates.Count==1)
+            {
+                eligible=new[]{binding.RequireSingleGenerator()};
+            }
+            else if(binding.Mode is EawDispatchMode.BivalentAlternative or EawDispatchMode.BivalentParallel)
+            {
+                Need(request.TemperatureCelsius.HasValue,"bivalent operating class requires explicit temperature");
+                eligible=binding.EligibleTemperatureClass(request.TemperatureCelsius!.Value,request.SecondaryAtEquality);
+            }
+            else
+            {
+                Need(binding.Mode==EawDispatchMode.AlternatePriority&&binding.Constraints.Count==0,
+                    "priority dispatch does not match declared control strategy");
+                eligible=binding.Candidates.Select(c=>c.GeneratorId).ToArray();
+            }
+            return new EawGeneratorDispatch.ServiceRequest(request.RequestId,request.RequiredEnergy,eligible);
+        }).ToArray();
+        return EawGeneratorDispatch.AllocatePriorityServices(capacities,demands);
+    }
+
     /// <summary>Resolve the complete requested physical service roster before
     /// selecting a numerical method. Retain every connected machine and the
     /// declared plant policy, including independent DHW and bivalent paths.</summary>
