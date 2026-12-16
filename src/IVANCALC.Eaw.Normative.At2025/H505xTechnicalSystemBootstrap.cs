@@ -453,8 +453,7 @@ public static class H505xTechnicalSystemBootstrap
                 string.Join(",", definition.ZoneIds.Select(x => x.Value)),
                 definition.SourceId,
                 definition.SourceNote));
-            findings.Add(new("H505X-BOOT-301", H505xBootstrapFindingSeverity.Information,
-                "H 5058 RLT cooling is represented as an air-side circuit. The cooling-coil transfer between chilled-water/refrigerant generation and air remains an explicit future transfer-unit seam; no incompatible-medium edge was fabricated.", definition.SourceId));
+
         }
 
         foreach (var zone in definition.ZoneIds)
@@ -545,13 +544,51 @@ public static class H505xTechnicalSystemBootstrap
                 "Multiple H 5058 generator machines were retained as independent units with dispatch. A common hydraulic/refrigerant merge node is not present in the legacy definition and was not invented.", definition.SourceId));
         }
 
+        // A declared coil is a physical cross-medium transfer device, not
+        // a water-to-air connection. Both interfaces are explicitly typed;
+        // the connection validator still requires identical media per edge.
+        // One machine can serve both static and air-side circuits. A missing
+        // medium or unresolved multi-machine merger remains a visible hold.
+        string? coilId=null;
+        if(rltAirCircuitId is not null)
+        {
+            var coilMedium=definition.RltCoolingMedium switch {
+                H5058RltCoolingMediumKind.ChilledWater6_12 or H5058RltCoolingMediumKind.ChilledWater14_18 or
+                    H5058RltCoolingMediumKind.ChilledWater18_20=>EawTransferMedium.Water,
+                H5058RltCoolingMediumKind.DirectExpansion=>EawTransferMedium.Refrigerant,
+                _=>EawTransferMedium.Unspecified};
+            var machine=generatorIds.Count==1?generators.Single(g=>g.Id==generatorIds[0]):null;
+            var output=machine?.Ports.SingleOrDefault(p=>p.Direction==EawEnergyPortDirection.Output&&p.Services.HasFlag(EawTechnicalService.AirCooling));
+            if(coilMedium!=EawTransferMedium.Unspecified&&output is not null&&output.Medium==coilMedium)
+            {
+                const EawTechnicalService service=EawTechnicalService.AirCooling;
+                coilId=$"{prefix}.TRANSFER.RLT-COIL";
+                var temperatures=definition.RltCoolingMedium switch {
+                    H5058RltCoolingMediumKind.ChilledWater6_12=>(6d,12d),
+                    H5058RltCoolingMediumKind.ChilledWater14_18=>(14d,18d),
+                    H5058RltCoolingMediumKind.ChilledWater18_20=>(18d,20d),
+                    _=>((double?)null,(double?)null)};
+                circuits.Add(new EawDistributionCircuit(coilId,$"AT.H5058.TRANSFER.COIL.{definition.RltCoolingMedium}",
+                    service,EawTransferMedium.Other,new[]{
+                        ThermalPort($"{coilId}.IN",coilId,EawEnergyPortDirection.Input,EawEnergyPortRole.SourceEnergy,service,coilMedium,definition.SourceId),
+                        ThermalPort($"{coilId}.OUT",coilId,EawEnergyPortDirection.Output,EawEnergyPortRole.UsefulService,service,EawTransferMedium.Air,definition.SourceId)},
+                    temperatures.Item1,temperatures.Item2,EawThermalQualityClass.AirSide,
+                    $"AT.H5058.RLT.{definition.RltCoolingMedium}",string.Join(",",definition.ZoneIds.Select(z=>z.Value)),definition.SourceId,
+                    "Explicit cooling-coil medium from H5058. This transfer-node projection does not establish hydraulic sizing, heat-exchanger capacity or energy coverage."));
+                connections.Add(Connection($"{prefix}.CON.GEN-COIL",output.Id,$"{coilId}.IN",service,definition.SourceId));
+                connections.Add(Connection($"{prefix}.CON.COIL-RLT",$"{coilId}.OUT",$"{rltAirCircuitId}.IN",service,definition.SourceId));
+            }
+            else findings.Add(new("H505X-BOOT-301", H505xBootstrapFindingSeverity.Information,
+                "H 5058 RLT cooling is represented as an air-side circuit. The cooling-coil transfer remains unresolved because its source medium or machine merge is not identified; no incompatible-medium edge was fabricated.", definition.SourceId));
+        }
+
         plants.Add(new EawPlant(
             $"{prefix}.PLANT",
             "AT.H5058.PLANT",
             coolingServices,
             generatorIds,
             Array.Empty<string>(),
-            new[] { staticCircuitId, rltAirCircuitId }.Where(x => x is not null).Select(x => x!).ToArray(),
+            new[] { staticCircuitId, rltAirCircuitId, coilId }.Where(x => x is not null).Select(x => x!).ToArray(),
             dispatchId,
             definition.SourceId,
             definition.SourceNote));

@@ -488,6 +488,29 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
             served==coolingGraph.DispatchPolicies.Single().GeneratorPriorities.Single().Services,
             "cooling dispatch matches actual terminal services "+topology);
     }
+    // Resolve physical coil transfer for RLT-only and combined service
+    // without changing the existing chiller's capacity or branch roster.
+    foreach(var topology in new[]{H5058CoolingTopology.RltOnly,H5058CoolingTopology.CombinedRltAndStatic})
+    {
+        var row=new H5058CoolingDefinition(destinations,H5058CoolingSystemKind.WaterCooledCentralCompression,
+            "typed coil control",CoolingTopology:topology,RltCoolingMedium:H5058RltCoolingMediumKind.ChilledWater6_12,
+            NominalCoolingCapacityKilowatts:12);
+        var projection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{row});
+        var graph=projection.Model;
+        var coil=graph.Circuits.Single(c=>c.TechnologyId.StartsWith("AT.H5058.TRANSFER.COIL.",StringComparison.Ordinal));
+        var generator=graph.GeneratorUnits.Single();
+        var paths=EawTechnicalSystemTopologyResolver.Resolve(graph).Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).ToArray();
+        Check(projection.IsValid&&paths.Length==destinations.Length&&
+            paths.All(p=>p.IsComplete&&p.GeneratorUnitIds.SequenceEqual(new[]{generator.Id})&&p.CircuitIds.Contains(coil.Id))&&
+            coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input).Medium==EawTransferMedium.Water&&
+            coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output).Medium==EawTransferMedium.Air,
+            "typed cooling coil closes each air service through one physical machine "+topology);
+        var wrong=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{
+            row with {RltCoolingMedium=H5058RltCoolingMediumKind.DirectExpansion}});
+        Check(wrong.Findings.Any(f=>f.Code=="H505X-BOOT-301")&&
+            EawTechnicalSystemTopologyResolver.Resolve(wrong.Model).Paths.Where(p=>p.Service==EawTechnicalService.AirCooling).All(p=>!p.IsComplete),
+            "incompatible cooling medium cannot create a fictitious air service "+topology);
+    }
     var firstCold=ColdSource(coldOwner);
     var nextCold=ColdSource(CoolingPlant(18));
     Check(firstCold.GeneratorId=="COOL-01"&&firstCold.GeneratorId==nextCold.GeneratorId&&firstCold.NominalKw==12&&
