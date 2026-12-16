@@ -23,6 +23,27 @@ public static class H5057HistoricalValidationRecovery
         var phi=Math.Min(1,(v.HeatRecoveryTemperatureEfficiency??0)+.16*(v.HeatRecoveryMoistureEfficiency??0));
         return new(phi,new(v.Id,new MonthlyValues<AirChangeRatePerHour>(h),new MonthlyValues<AirChangeRatePerHour>(c),"REF11F AP-equivalent thermal hypothesis"));
     }
+    // The historical comparison is an explicit thermal policy, not an
+    // equipment owner. Apply its projection to the original branch roster
+    // once, regardless of the number of branches. Retain the physical
+    // ventilation definitions separately for process-flow calculations.
+    internal static EawCalculationRequest ProjectThermalBranches(EawCalculationRequest request,
+        IReadOnlyList<(VentilationDefinition V,ThermalInput T)> branches)
+    {
+        if(branches.Select(x=>x.V.Id).Distinct().Count()!=branches.Count||
+            !branches.Select(x=>x.V.Id).SequenceEqual(request.Project.VentilationDefinitions.Select(v=>v.Id))||
+            branches.Any(x=>x.V.Mode!=VentilationMode.Mechanical||
+                !ReferenceEquals(x.V,request.Project.VentilationDefinitions.Single(v=>v.Id==x.V.Id))))
+            throw new InvalidOperationException("Historical thermal projection requires the original mechanical branch roster.");
+        if(request.PreBalanceTransfers.RltAirChangeTransfers.Count!=0)
+            throw new InvalidOperationException("Historical thermal projection cannot replace an existing air-change transfer.");
+        return request with {
+            Project=request.Project with {VentilationDefinitions=branches.Select(x=>x.V with {
+                HeatRecoveryTemperatureEfficiency=x.T.EffectiveRecovery,HeatRecoveryDuctCorrectionFactor=1}).ToArray()},
+            PreBalanceTransfers=request.PreBalanceTransfers with {
+                RltAirChangeTransfers=branches.Select(x=>x.T.Transfer).ToArray()}};
+    }
+
     internal static double MonthlyMeanCorrection(double integratedVolume,double nightVolume,double volume,double hygienicAch,double dailyUsage,double usageDays,double calendarDays,double dailyRlt,double indoor,double outdoor,double effectiveRecovery)
     {
         var processMean=(integratedVolume-nightVolume)/(24*calendarDays);
@@ -80,9 +101,7 @@ public static class H5057HistoricalValidationRecovery
             }
             var thermal=project.VentilationDefinitions.Select(v=>(V:v,T:Thermal(v,project.UseZones.Single(z=>z.Id==v.ZoneIds.Single()).ResolveUsageProfile(profiles),days))).ToArray();
             token.ThrowIfCancellationRequested();
-            var run=thermalReplay(request with {StopAfterBuildingDemandStage=11,
-                Project=project with {VentilationDefinitions=thermal.Select(x=>x.V with {HeatRecoveryTemperatureEfficiency=x.T.EffectiveRecovery,HeatRecoveryDuctCorrectionFactor=1}).ToArray()},
-                PreBalanceTransfers=request.PreBalanceTransfers with {RltAirChangeTransfers=thermal.Select(x=>x.T.Transfer).ToArray()}});
+            var run=thermalReplay(ProjectThermalBranches(request with {StopAfterBuildingDemandStage=11},thermal));
             if(run.Exception is not null||run.MonthlyDemand is null||run.Climate is null||run.Ventilation is null||run.H5056DhwPreBalance is not {IsCalculated:true}||run.Diagnostics.Any(d=>d.Severity==DiagnosticSeverity.Error)||run.H5050FinalEnergy is not null||run.GroupedNwgSettlement is not null)
             {findings.Add(run.Exception?.Message??string.Join(";",run.Diagnostics.Where(d=>d.Severity==DiagnosticSeverity.Error).Select(d=>d.Code)));return Result("HISTORICAL_THERMAL_REPLAY_HOLD");}
             var periods=new H5056HeatingPeriodCalculator().Calculate(run.EffectiveProject,run.H5056DhwPreBalance,run.MonthlyDemand,run.Climate);

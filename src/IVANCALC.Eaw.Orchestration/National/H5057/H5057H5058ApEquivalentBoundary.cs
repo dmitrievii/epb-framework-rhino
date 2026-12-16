@@ -63,9 +63,8 @@ public static class H5057H5058ApEquivalentBoundary
         {
             var historical=H5057HistoricalValidationRecovery.Thermal(v,p,days);
             phi=historical.EffectiveRecovery;
-            thermal=thermal with {Project=request.Project with {VentilationDefinitions=new[]{v with {HeatRecoveryTemperatureEfficiency=phi,HeatRecoveryDuctCorrectionFactor=1}}},
-                RltDefinitions=request.RltDefinitions.Select(x=>x with {SourceInputsClosed=false}).ToArray(),
-                PreBalanceTransfers=request.PreBalanceTransfers with {RltAirChangeTransfers=new[]{historical.Transfer}}};
+            thermal=H5057HistoricalValidationRecovery.ProjectThermalBranches(thermal,new[]{(V:v,T:historical)}) with {
+                RltDefinitions=request.RltDefinitions.Select(x=>x with {SourceInputsClosed=false}).ToArray()};
             assumptions.Add("Hygienic usage ACH; night ACH uses monthly usage days; eta_t+0.16 eta_x; duct factor unity: H5057/B8110 source conflict remains.");
         }
         return new ThermalInputs(request,thermal,phi,assumptions.AsReadOnly());
