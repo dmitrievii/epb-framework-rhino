@@ -124,6 +124,15 @@ Check(Near(discharged.Discharge,3)&&Near(discharged.ClosingSoc,.2)&&Near(dischar
 var emptyBus=H5050PhysicalElectricalOperation.Dispatch(5,1,0,null);
 Check(Near(emptyBus.Import,4)&&emptyBus.Charge==0&&emptyBus.Discharge==0&&emptyBus.ClosingSoc==0,
     "storage-free electrical bus shares direct allocation");
+// Unified Eq17-19/Eq74/127 service inlet with independently supplied recovery.
+var coupledHeat=H5056PhysicalThermalOperation.ResolveHeatingService(new(100,50,2,10,15,5,10,5,5,30,20,10,DirectAirSupply:5));
+Check(Near(coupledHeat.Gamma,1)&&Near(coupledHeat.Utilization,2d/3)&&Near(coupledHeat.RequiredHeat,65+10d/3),
+    "canonical combined heating inlet includes static, storage, air and solar service terms once");
+var coupledSurplus=H5056PhysicalThermalOperation.ResolveHeatingService(new(100,0,2,0,0,0,0,0,SolarYield:120));
+Check(coupledSurplus.RequiredHeat==0,"canonical heating service clamps surplus rather than dispatching negative load");
+var coupledZero=H5056PhysicalThermalOperation.ResolveHeatingService(new(0,10,2,0,0,0,0,0));
+Check(double.IsPositiveInfinity(coupledZero.Gamma)&&coupledZero.Utilization==0&&coupledZero.RequiredHeat==0,
+    "canonical heating service preserves existing zero-transfer limit");
 var n=2;var profile="WG_1_2";
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);var climate=climateDa.Data[0]!;

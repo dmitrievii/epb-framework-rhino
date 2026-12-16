@@ -258,9 +258,10 @@ public static class H5050SharedReferenceSettlement
                 Require(transfer>=0&&baseGain>=0,"unsupported signed active reference boundary");
                 var airRecovery=includeAir?(air?.RecoverableLoss[m]??0):0;
                 var airLoss=includeAir?(air?.TotalLoss[m]??0):0;
-                var eta=K.EvaluateSystemGainUtilization(transfer,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,z.NumericalParameterHeating[m]).Eta;
                 var loss=pipes[m].Main*sh.HeatingMain+pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch+(buffer?.TotalMonthlyLosses[m]??0)*sh.HeatingMain;
-                var q=K.Eq74RequiredHeatingEnergy(transfer,emit[m],loss,0,0,0,eta,baseGain,rh[m],pr.RecoverableDhwLossesKilowattHours[m],0,airRecovery,airLoss);
+                var service=H5056PhysicalThermalOperation.ResolveHeatingService(new(transfer,baseGain,z.NumericalParameterHeating[m],
+                    emit[m],loss,0,rh[m],pr.RecoverableDhwLossesKilowattHours[m],AirRecovery:airRecovery,AirLoss:airLoss));
+                var eta=service.Utilization;var q=service.RequiredHeat;
                 var raw=transfer+emit[m]+loss+airLoss-eta*(baseGain+rh[m]+pr.RecoverableDhwLossesKilowattHours[m]+airRecovery);
                 // The native Eq74 kernel uses a nonnegative required heat
                 // boundary. Retain the raw balance (including any surplus)

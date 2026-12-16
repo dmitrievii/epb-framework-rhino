@@ -207,8 +207,9 @@ public static class H5056SharedSlidingHeatingUpstream
                 var recovery=K.Eq20RecoverableHeatingLosses(emission,dist,0);
                 var frac=t.HeatingFraction!.Value;var transfer=Math.Max(0,t.HeatTransferHeatingKilowattHours*frac);
                 var gains=Math.Max(0,t.BaseHeatGainsHeatingKilowattHours*frac);var rd=b.DhwPreBalance.RecoverableDhwLossesKilowattHours[m];
-                var eta=K.EvaluateSystemGainUtilization(transfer,gains,recovery,rd,0,a.RecoverableLoss[m],t.NumericalParameterHeating!.Value).Eta;
-                var total=K.Eq74RequiredHeatingEnergy(transfer,emission,dist,0,0,0,eta,gains,recovery,rd,0,a.RecoverableLoss[m],a.TotalLoss[m]);
+                var balance=H5056PhysicalThermalOperation.ResolveHeatingService(new(transfer,gains,t.NumericalParameterHeating!.Value,
+                    emission,dist,0,recovery,rd,AirRecovery:a.RecoverableLoss[m],AirLoss:a.TotalLoss[m]));
+                var eta=balance.Utilization;var total=balance.RequiredHeat;
                 var ahu=a.IndirectSupply[m];
                 rows[b.Owner.ZoneId.Value].Add(new(m+1,runDays,frac,transfer,gains,t.NumericalParameterHeating.Value,temperature,specific,linear,correction,
                     emission,dist,recovery,a.RecoverableLoss[m],a.TotalLoss[m],eta,total,ahu,total-ahu,runtime,aux));

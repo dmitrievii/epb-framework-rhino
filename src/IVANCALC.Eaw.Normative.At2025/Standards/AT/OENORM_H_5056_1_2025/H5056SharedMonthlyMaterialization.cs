@@ -151,8 +151,12 @@ public static class H5056SharedMonthlyMaterialization
         double Gain(Component c,MonthlyValues<EnergyKWh> q,ZoneId id,int m)=>c.HeatRecipient==id?q[m]:0;
         var balances=new List<ZoneBalance>();var loads=new List<B.ZoneLoad>();
         foreach(var z in zones){var rh=V(m=>K.Eq20RecoverableHeatingLosses(z.HeatingEmission[m],z.LocalConditionedHeatingDistribution[m]+Gain(input.HeatingCircuit,hc,z.ZoneId,m),buffer is null?0:Gain(buffer.Boundary,bc,z.ZoneId,m)));var rw=V(m=>K.Eq21RecoverableDhwLosses(z.LocalRecoverableDhw[m],Gain(input.DhwCircuit,dhwc,z.ZoneId,m),Gain(input.DhwStorage,sc,z.ZoneId,m),0));
-            var eta=Enumerable.Range(0,12).Select(m=>K.EvaluateSystemGainUtilization(z.Transfer[m],z.Gains[m],rh[m],rw[m],0,0,z.NumericalParameter[m]).Eta).ToArray();
-            var qh=V(m=>K.Eq74RequiredHeatingEnergy(z.Transfer[m],z.HeatingEmission[m],z.LocalHeatingDistribution[m]+F(input.HeatingCircuit,z.ZoneId)*hg[m],buffer is null?0:F(buffer.Boundary,z.ZoneId)*bg[m],0,0,eta[m],z.Gains[m],rh[m],rw[m]));
+            var service=Enumerable.Range(0,12).Select(m=>H5056PhysicalThermalOperation.ResolveHeatingService(new(
+                z.Transfer[m],z.Gains[m],z.NumericalParameter[m],z.HeatingEmission[m],
+                z.LocalHeatingDistribution[m]+F(input.HeatingCircuit,z.ZoneId)*hg[m],
+                buffer is null?0:F(buffer.Boundary,z.ZoneId)*bg[m],rh[m],rw[m]))).ToArray();
+            var eta=service.Select(b=>b.Utilization).ToArray();
+            var qh=V(m=>service[m].RequiredHeat);
             var qw=V(m=>K.Eq38RequiredDhwEnergy(z.UsefulDhw[m],z.DhwEmission[m],z.LocalDhwDistribution[m]+F(input.DhwCircuit,z.ZoneId)*dd.DistributionLosses[m],F(input.DhwStorage,z.ZoneId)*dd.StorageLosses[m],0,0,F(input.DhwCircuit,z.ZoneId)*wa[m]));
             var localH=V(m=>qh[m]-F(input.HeatingCircuit,z.ZoneId)*hg[m]-(buffer is null?0:F(buffer.Boundary,z.ZoneId)*bg[m]));var localW=V(m=>qw[m]-F(input.DhwCircuit,z.ZoneId)*wn[m]-F(input.DhwStorage,z.ZoneId)*dd.StorageLosses[m]);
             Require(localH.ToArray().All(x=>x>=-1e-8)&&localW.ToArray().All(x=>x>=-1e-8),"net common allocation exceeds coupled inlet; REF9I nonnegative handoff unsupported");

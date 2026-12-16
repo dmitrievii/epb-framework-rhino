@@ -240,11 +240,13 @@ public static class H5056MultiCircuitNetwork
             var emission=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,days[m],p.DailyHours,z.Zone.ReferenceArea));
             var rh=V(m=>K.Eq20RecoverableHeatingLosses(emission[m],p.Heating.Where(c=>c.Boundary.HeatRecipient==id).Sum(c=>conditioned[c.Id][m]),p.Buffer?.Buffer.Boundary.HeatRecipient==id?bufferConditioned[m]:0));
             var pre=p.PreBalance.Zones.Single(x=>x.ZoneId==id);var rw=pre.RecoverableDhwLossesKilowattHours;
-            var eta=Enumerable.Range(0,12).Select(m=>K.EvaluateSystemGainUtilization(transfer[m],gains[m],rh[m],rw[m],0,0,
-                period.Months[m].NumericalParameterHeating!.Value).Eta).ToArray();
-            var qh=V(m=>K.Eq74RequiredHeatingEnergy(transfer[m],emission[m],p.Heating.Sum(c=>Share(c.Boundary,id)*gross[c.Id][m]),
+            var service=Enumerable.Range(0,12).Select(m=>H5056PhysicalThermalOperation.ResolveHeatingService(new(
+                transfer[m],gains[m],period.Months[m].NumericalParameterHeating!.Value,emission[m],
+                p.Heating.Sum(c=>Share(c.Boundary,id)*gross[c.Id][m]),
                 p.Buffer is null?0:p.Buffer.Buffer.Boundary.Shares.Where(s=>s.ZoneId==id).Sum(s=>s.Fraction)*bufferGross[m],
-                0,0,eta[m],gains[m],rh[m],rw[m]));
+                rh[m],rw[m]))).ToArray();
+            var eta=service.Select(b=>b.Utilization).ToArray();
+            var qh=V(m=>service[m].RequiredHeat);
             var qw=V(m=>K.Eq38RequiredDhwEnergy(pre.UsefulDhwHeatDemandKilowattHours[m],p.Water.LocalEmission[id][m],
                 Share(p.Physical.DhwCircuit,id)*dd.DistributionLosses[m],Share(p.Physical.DhwStorage,id)*dd.StorageLosses[m],
                 0,0,Share(p.Physical.DhwCircuit,id)*circulation[m]));
