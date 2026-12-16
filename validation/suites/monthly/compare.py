@@ -65,6 +65,8 @@ for group in ('conventional','local','nwg'):
             actual=json.loads((folder/name).read_text())
             receipt=actual['Receipt']
             balances=actual['CarrierResiduals']
+            if actual['FinalServiceGraph'].get('Source')!='Calculate' or actual['FinalServiceGraph']['DispatchPathCount']<1:
+                raise ValueError('Missing installed dispatch from live Calculate')
             if len(balances)!=6 or not all(0<=value<=1e-8 for value in balances.values()):
                 raise ValueError('Missing or inconsistent physical carrier balance')
             if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0 or actual.get('UnmodifiedModelInput') is not True:
@@ -152,6 +154,7 @@ census={'configuration_count':len(route_rows),'published_states':report_states,
     'external_fuel_cell_cases':sum(r['FuelCell'] for r in physical),
     'graph_heating_row_count_cases':sum(r.get('GraphHeatingRows')==r['HeatingRows'] and not r['PhysicalSelection'] and not r['FuelCell'] for r in physical),
     'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
+    'runtime_graph_cases':sum(r['FinalServiceGraph']['Source']=='Calculate' for r in physical),
     'bound_dispatch_paths':sum(r['FinalServiceGraph']['DispatchPathCount'] for r in physical),
     'valid_final_graph_projections':sum(r['FinalServiceGraph']['IsValid'] for r in physical),
     'cases_with_shared_heating_dhw_generator':sum(r['FinalServiceGraph']['SharedHeatingDhw'] for r in physical),

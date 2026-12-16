@@ -120,6 +120,24 @@ public static class CanonicalH505xCalculateRuntime
         return bound;
     }
 
+    internal static EawCalculationRequest ReleaseMonthlyServices(EawModel model,EawCalculationRequest request)
+    {
+        AssertCalculatePayload(model);
+        var adapter=model.CanonicalH505xNumericalAdapter;
+        if(adapter is null)return request;
+        var heating=adapter.FinalHeatingDhwDefinitions??adapter.HeatingDhwDefinitions;
+        var air=adapter.FinalRltDefinitions??adapter.RltDefinitions;
+        var cooling=adapter.FinalCoolingDefinitions??adapter.CoolingDefinitions;
+        // Older archive imports predate final heating rows. Only the verified
+        // import boundary may supply their missing local declaration.
+        if(heating.Count==0&&(model.InstalledPhysicalSelection is not null||model.InstalledT59ApSelection is not null))
+            return request;
+        if(!Equivalent(request.HeatingDhwDefinitions,heating)||!Equivalent(request.RltDefinitions,air)||
+           !Equivalent(request.CoolingDefinitions,cooling))
+            throw new InvalidOperationException("Monthly service request diverged from the final EPB Model graph.");
+        return request with {HeatingDhwDefinitions=heating,RltDefinitions=air,CoolingDefinitions=cooling};
+    }
+
     public static void AssertCalculatePayload(EawModel model)
     {
         ArgumentNullException.ThrowIfNull(model);

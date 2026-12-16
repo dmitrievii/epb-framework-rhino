@@ -68,16 +68,19 @@ public static class ReportCheck {
          !r.MonthsKwh.SequenceEqual(flows[i].EnergyKilowattHours.ToArray())).Any())
          throw new InvalidOperationException("Assessment energy series changed "+id);
   }
-  // Inspect the exact final inputs after Calculate. The projection is never
-  // handed back to the solver and cannot repair missing topology in a test.
-  var projection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(
-      finalHeating,physical.RltDefinitions,physical.CoolingDefinitions,plant:physical.InstalledT59ApSelection?.InstalledPlant());
+  // Inspect the network consumed by this cold transaction. No reconstruction.
+  var network=receipt.InstalledServiceGraph??throw new InvalidOperationException("Missing runtime graph: "+id);
+  var projection=network.Projection;
   var graph=projection.Model;
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
   var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
   if(!projection.IsValid||!resolvedGraph.IsCalculationReady)
       throw new InvalidOperationException("Incomplete final service topology: "+id+" "+string.Join(", ",resolvedGraph.Findings));
-  var bindings=resolvedGraph.Paths.Select(p=>EawCanonicalGeneratorDispatch.Bind(resolvedGraph,p)).ToArray();
+  var bindings=network.Dispatch.ToArray();
+  if(bindings.Length==0||bindings.Length!=resolvedGraph.Paths.Count||
+     bindings.Where((b,i)=>b.Path.ZoneId!=resolvedGraph.Paths[i].ZoneId||b.Path.Service!=resolvedGraph.Paths[i].Service||
+        !b.Path.GeneratorUnitIds.SequenceEqual(resolvedGraph.Paths[i].GeneratorUnitIds)).Any())
+      throw new InvalidOperationException("Runtime dispatch and resolved service graph differ: "+id);
   foreach(var machine in machines.Values)
       foreach(var service in new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater,
           EawTechnicalService.SpaceCooling,EawTechnicalService.AirCooling})
@@ -104,7 +107,7 @@ public static class ReportCheck {
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {
-          projection.IsValid,DispatchPathCount=bindings.Length,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
+          Source="Calculate",projection.IsValid,DispatchPathCount=bindings.Length,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
           Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,g.EquipmentMultiplicity,Services=g.Services.ToString(),
               ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),
           StorageGroups=graph.StorageUnits.Where(s=>s.EquipmentMultiplicity.HasValue).Select(s=>new{s.Id,s.EquipmentMultiplicity,s.VolumeLitres}).ToArray(),

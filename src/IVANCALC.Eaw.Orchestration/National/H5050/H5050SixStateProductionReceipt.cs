@@ -19,6 +19,8 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
 {
     // Runtime evidence only. Historical receipts cannot certify a new execution.
     [System.Text.Json.Serialization.JsonIgnore]
+    public MonthlyServiceGraph? InstalledServiceGraph {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;internal init;}
     public sealed record State(H5050ScenarioKind Scenario,string Status,string? PlantAuthority,H5050ScenarioResult? PublishedEnergy,IReadOnlyList<double>? HebOnly,H5050ScenarioResult? EquipmentOnly,H5050ScenarioResult? ApReporting,H5050ScenarioResult? PhysicalCandidate,IReadOnlyList<string> Holds)
     {
@@ -410,7 +412,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
             var status=t59 is not null && energy is not null?"DECLARED_PHYSICAL_ENERGY":recoveredSite is not null?"SITE_REFERENCE_CAPACITY_SIZED":energy is not null && mixedCapacity is not null?"AP_VALIDATED_METHOD_ACCOUNTING":shortfall is not null?"RLT_ENERGY_WITH_UNMET_COOLING":energy is not null?(energy.IsComplete?"SOURCE_CLOSED":"COMPARATIVE_ENERGY"):equipment is not null?"EQUIPMENT_ONLY":candidate is not null?"PHYSICAL_CANDIDATE":ap is not null?"AP_REPORTING_ONLY":heb is not null?"HEB_ONLY":authority is not null&&t59 is not null?"COMPONENTS_ONLY":"HOLD";
             states.Add(new State(kind,status,authority,energy,heb,equipment,ap,candidate,Array.AsReadOnly(holds.Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct().ToArray())) {PublishedSiteRating=recoveredSite,OverCapacityAccountingCandidate=accounting,MixedCapacity=mixedCapacity,ZulSiteCapacityAuthority=siteCapacity,PublishedCoolingShortfall=shortfall});
         }
-        var receipt=new H5050SixStateProductionReceipt(route,states.AsReadOnly()){LocalCarrierResiduals=run.LocalCarrierResiduals};
+        var receipt=new H5050SixStateProductionReceipt(route,states.AsReadOnly()){InstalledServiceGraph=run.InstalledServiceGraph,LocalCarrierResiduals=run.LocalCarrierResiduals};
         // Only a pre-existing, independent RK requirement owner may supply these values.
         var independent=run.H5050FinalEnergy?.Requirements.Where(r=>r.ReferenceRequirementBoundary?.IndependentPlant?.ConditionalHeatingLedger is not null).ToArray();
         if(independent is {Length:1} && published.ContainsKey(H5050ScenarioKind.AllowableReferenceClimate))

@@ -1688,8 +1688,9 @@ public static class EnergyAssessmentWorker
                 var explicitOwner=model.InstalledT59ApSelection is not null || model.MonthlyAssessment is not null;
                 if(!hasIndependentAssets || explicitOwner)
                 {
-                    if(H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))
-                        CanonicalH505xCalculateRuntime.AssertCalculatePayload(model);
+                    if(routedRequest.InstalledPhysicalSelection is not null||routedRequest.InstalledT59ApSelection is not null||
+                       H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))
+                        routedRequest=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,routedRequest);
                     var run=new At2025EawCalculationOrchestrator().Calculate(routedRequest,cancellationToken,progress);
                     cancellationToken.ThrowIfCancellationRequested();
                     return MapProductionResult(model,run,routedRequest,fingerprint);

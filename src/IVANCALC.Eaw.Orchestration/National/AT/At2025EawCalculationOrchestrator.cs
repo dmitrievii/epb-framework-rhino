@@ -302,11 +302,13 @@ public sealed partial class At2025EawCalculationOrchestrator
         }
         // Resolve exactly one numerical recipe from the authored equipment
         // before any local thermal/service job runs. No result-based fallback.
-        var installedPlan=ResolveLocalMonthlyProduction(request,activateInstalledPlant,cancellationToken,progress);
+        var installedPlan=ResolveLocalMonthlyProduction(request,activateInstalledPlant,cancellationToken,progress,out var installedNetwork);
         if(installedPlan is not null)
         {
             foreach(var work in installedPlan.Work())yield return work;
-            output.Complete(SettleLocalServices(installedPlan.Read(),cancellationToken));yield break;
+            var settledLocal=SettleLocalServices(installedPlan.Read(),cancellationToken);
+            settledLocal.InstalledServiceGraph=installedNetwork;
+            output.Complete(settledLocal);yield break;
         }
         if(request.CoupledNightCalendar==H5057NightCalendarMode.Disabled)
         {

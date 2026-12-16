@@ -56,13 +56,17 @@ public sealed partial class At2025EawCalculationOrchestrator
     // transaction sees one prepared recipe, never a sequence of fallback solvers.
     private MonthlyPlan<LocalServices>? ResolveLocalMonthlyProduction(
         EawCalculationRequest request,bool activateInstalledPlant,CancellationToken cancellationToken,
-        IProgress<EawCalculationProgress>? progress)
+        IProgress<EawCalculationProgress>? progress,out MonthlyServiceGraph? network)
     {
+        network=null;
         cancellationToken.ThrowIfCancellationRequested();
         if(request.InstalledT59ApSelection is {} fuelCell)
         {
             if(!activateInstalledPlant)throw new InvalidOperationException("REF12H2: T59 requires the outer Calculate boundary.");
-            return new(p=>PlanFuelCellProduction(request,fuelCell,cancellationToken,p));
+            if(fuelCell.InstalledPlant() is {} plant)
+                request=MonthlyServiceGraph.Bind(request,out network,plant);
+            var installedNetwork=network;
+            return new(p=>PlanFuelCellProduction(request,fuelCell,installedNetwork,cancellationToken,p));
         }
 
         string? airServiceSource=request.InstalledAirServiceSelection?.SourceId;
@@ -84,6 +88,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             physical=physical.Freeze();
             assessment=physical.ClimateAndAssessment;
             request=H505xPhysicalInputBinding.MaterializeLocalHeating(request,physical);
+            request=MonthlyServiceGraph.Bind(request,out network);
         }
         else if(activateInstalledPlant && assessment is null &&
                 H505xPhysicalInputBinding.BindDeclaredLocalGas(request) is {} local)
@@ -109,6 +114,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             return new(p=>PlanPhysicalProduction(request,installed!,cancellationToken,progress,p));
         if(activateInstalledPlant&&H505xPhysicalInputBinding.CanBindOrdinaryAir(request))
         {
+            request=MonthlyServiceGraph.Bind(request,out network);
             var autoPhysical=request with {Policies=request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}};
             const string source="Automatic declared physical air services";
             var bound=H505xPhysicalInputBinding.BindOrdinaryAir(autoPhysical,source,out var benchmark);
@@ -117,7 +123,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         return null;
     }
 
-    private static IEnumerable<MonthlyKernelWork> PlanFuelCellProduction(EawCalculationRequest request,H5050T59ApSelection t59,
+    private static IEnumerable<MonthlyKernelWork> PlanFuelCellProduction(EawCalculationRequest request,H5050T59ApSelection t59,MonthlyServiceGraph? installedNetwork,
         CancellationToken cancellationToken,MonthlyPlan<LocalServices> output)
     {
         var inputs=t59.PrepareThermalInputs(request);
@@ -128,7 +134,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             r=>KernelPlan(r,MonthlyKernelScope.HeatingPeriods),r=>r.Request,false,cancellationToken);
         foreach(var work in thermalPlan.Work())yield return work;
         var states=thermalPlan.Read().Select(r=>r.Run!).ToArray();
-        var receipt=t59.Complete(inputs,Array.AsReadOnly(states),cancellationToken);
+        var receipt=t59.Complete(inputs,Array.AsReadOnly(states),cancellationToken,installedNetwork);
         var thermalBasis=states.SingleOrDefault(basis=>basis.Request.ClimateBasis==request.ClimateBasis&&basis.Exception is null&&basis.Geometry is not null);
         if(H5050T59MonthlyCarrierSettlement.CompletePhysicalStates(receipt) is {} t59Physical && thermalBasis is {} thermal)
         {

@@ -1,3 +1,5 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Normative.At2025;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
@@ -391,4 +393,61 @@ internal static class H505xPhysicalInputBinding
         =>new H5058AnnexACapacityResolver().Resolve(physical,request.CoolingDefinitions,
             state.Transmission!,state.Ventilation!,state.ThermalStorage!,
             LightingForCapacity(request,state.H5059Lighting),profiles);
+}
+
+/// <summary>Installed services for a local monthly transaction. Bind the actual
+/// inventory once, before climate work. Comparison plants own separate graphs.</summary>
+public sealed class MonthlyServiceGraph
+{
+    public H505xTechnicalSystemBootstrapResult Projection {get;}
+    public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
+    private MonthlyServiceGraph(H505xTechnicalSystemBootstrapResult projection)
+    {
+        if(!projection.IsValid)
+            throw new InvalidOperationException("Invalid installed equipment: "+string.Join(", ",projection.Findings.Select(f=>f.Message)));
+        Projection=projection;
+        Dispatch=Resolve(projection.Model);
+    }
+
+    public static IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Resolve(EawTechnicalSystemModel model)
+    {
+        var topology=EawTechnicalSystemTopologyResolver.Resolve(model);
+        if(!topology.IsCalculationReady||topology.Paths.Count==0)
+            throw new InvalidOperationException("Incomplete monthly service network: "+string.Join(", ",topology.Findings));
+        var paths=topology.Paths.Select(p=>EawCanonicalGeneratorDispatch.Bind(topology,p)).ToArray();
+        var machines=model.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
+        foreach(var machine in machines.Values)
+            foreach(var service in new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater,
+                EawTechnicalService.SpaceCooling,EawTechnicalService.AirCooling})
+                if(machine.Services.HasFlag(service)&&!paths.Any(b=>b.Path.Service==service&&b.Candidates.Any(c=>c.GeneratorId==machine.Id)))
+                    throw new InvalidOperationException($"Unserved generator capability {machine.Id} / {service}.");
+        foreach(var priority in model.DispatchPolicies.SelectMany(policy=>policy.GeneratorPriorities))
+            if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit)||(unit.Services & priority.Services)!=priority.Services)
+                throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities.");
+        return Array.AsReadOnly(paths);
+    }
+
+    internal static EawCalculationRequest Bind(EawCalculationRequest request,out MonthlyServiceGraph graph,
+        H505xTechnicalSystemBootstrap.LocalPlant? plant=null)
+    {
+        var heating=H505xPhysicalInputBinding.RequireLocalHeating(request);
+        var air=Array.AsReadOnly(request.RltDefinitions.ToArray());
+        var cooling=Array.AsReadOnly(request.CoolingDefinitions.ToArray());
+        graph=new MonthlyServiceGraph(H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant));
+        var paths=graph.Dispatch;
+        var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();
+        if(heat.Length!=1||heat[0].Path.ZoneId!=heating.ZoneId)
+            throw new InvalidOperationException("Missing or ambiguous local heating service.");
+        var water=paths.Where(b=>b.Path.Service==EawTechnicalService.DomesticHotWater).ToArray();
+        var owner=plant?.DhwGeneratorId??heating.DhwTopology?.GeneratorPhysicalId;
+        if(owner is not null&&(water.Length!=1||water[0].Path.ZoneId!=heating.ZoneId||water[0].RequireSingleGenerator()!=owner))
+            throw new InvalidOperationException("DHW service does not reach its declared generator.");
+        foreach(var row in cooling.Where(d=>d.SystemKind!=H5058CoolingSystemKind.None))
+            foreach(var zone in row.ZoneIds)
+                if(!paths.Any(b=>b.Path.ZoneId==zone&&b.Path.Service is EawTechnicalService.SpaceCooling or EawTechnicalService.AirCooling))
+                    throw new InvalidOperationException("Cooling service has no connected source for "+zone);
+        var rows=request.HeatingDhwDefinitions.ToDictionary(d=>d.ZoneId);
+        return request with {HeatingDhwDefinitions=Array.AsReadOnly(heat.Select(b=>rows[b.Path.ZoneId]).ToArray()),
+            RltDefinitions=air,CoolingDefinitions=cooling};
+    }
 }

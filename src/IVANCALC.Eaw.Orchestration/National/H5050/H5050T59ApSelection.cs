@@ -96,12 +96,13 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
                 Equipment.DhwStorageLitres,InstalledSupply,InstalledReturn,actual.ControllerSourceId):null;
     }
 
-    private static EawCanonicalGeneratorDispatch.Binding BindPlant(EawCalculationRequest source,Graph.LocalPlant plant)
+    private static EawCanonicalGeneratorDispatch.Binding BindPlant(EawCalculationRequest source,Graph.LocalPlant plant,MonthlyServiceGraph? network=null)
     {
-        var projection=Graph.Materialize(source.HeatingDhwDefinitions,plant:plant);
-        var graph=EawTechnicalSystemTopologyResolver.Resolve(projection.Model);
-        var heat=EawCanonicalGeneratorDispatch.Bind(graph,graph.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
-        var water=EawCanonicalGeneratorDispatch.Bind(graph,graph.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
+        if(network is null)
+            _=MonthlyServiceGraph.Bind(source,out network,plant);
+        var projection=network.Projection;
+        var heat=network.Dispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        var water=network.Dispatch.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
         if(!projection.IsValid||heat.Path.CircuitIds.Single()!=plant.CircuitId||water.RequireSingleGenerator()!=plant.DhwGeneratorId||
             water.Candidates.Single().NominalKw!=plant.DhwHeatPumpKw||
             projection.Model.StorageUnits.Single(s=>s.Id==water.Path.StorageUnitIds.Single()).VolumeLitres!=plant.CylinderLitres)
@@ -184,7 +185,7 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
 
     // Equipment calculations consume the two independently prepared states. They cannot
     // invoke Calculate, select a second plant, or publish a seed generator ledger.
-    internal Receipt Complete(ThermalInputs inputs,IReadOnlyList<EawOrchestrationResult> states,CancellationToken token)
+    internal Receipt Complete(ThermalInputs inputs,IReadOnlyList<EawOrchestrationResult> states,CancellationToken token,MonthlyServiceGraph? installedNetwork=null)
     {
         if(!ReferenceEquals(inputs.Owner,this) || states.Count!=inputs.Requests.Count || states.Count!=2)
             throw new InvalidOperationException("REF16A HF3: T59 thermal-state ownership or coverage mismatch.");
@@ -198,7 +199,7 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         var request=inputs.Original;
         var e=Equipment;
         var candidates=inputs.Candidates.ToArray();
-        var actualDispatch=InstalledPlant() is {} installed?BindPlant(request,installed):null;
+        var actualDispatch=InstalledPlant() is {} installed?BindPlant(request,installed,installedNetwork):null;
         var referenceDispatch=candidates.Select(candidate=>{
             if(candidate.PhysicalGeneration is not {} generation||candidate.MonthlyCarrierSelection is not {} carrier)
                 return null;

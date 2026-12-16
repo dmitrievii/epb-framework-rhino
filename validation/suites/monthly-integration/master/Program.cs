@@ -695,8 +695,10 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
     var localPriority=new IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.LocalPlant(
         cell.ZoneId,"CHP-CIR",70,55,prioritySources,"DHW-LOCAL",100,"Physical priority test");
     var priorityGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{cell},plant:localPriority);
-    var priorityTopology=EawTechnicalSystemTopologyResolver.Resolve(priorityGraph.Model);
-    var sourceOrder=EawCanonicalGeneratorDispatch.Bind(priorityTopology,priorityTopology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
+    var localDispatch=MonthlyServiceGraph.Resolve(priorityGraph.Model);
+    Hold(()=>MonthlyServiceGraph.Resolve(priorityGraph.Model with{Connections=Array.Empty<EawSystemConnection>()}),
+        "monthly dispatch rejects disconnected equipment before numerical execution");
+    var sourceOrder=localDispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
     var viaNetwork=H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup,false,1,80,10,50,sourceOrder);
     Check(viaNetwork==priorityHeat&&priorityGraph.IsValid,"canonical heating path reproduces priority energy and gas losses");
     Hold(()=>H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup with{ThermalRatingKw=9},false,1,80,10,50,sourceOrder),
