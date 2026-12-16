@@ -57,9 +57,9 @@ var j2=new J2(frozen,passports,ids.ToDictionary(z=>z,z=>.004),sources,init,annua
 var bridge=new VentilationHourlyCouplingAdapter(networks,demand,ids.ToDictionary(z=>z,z=>(IReadOnlyList<V.Input>)Enumerable.Range(0,annual+init).Select(h=>Exterior(z,h)).ToArray()),ids,init,annual,j2);
 int checks=0;void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.WriteLine("PASS "+s);checks++;}
 
- // Timebase-independent thermal energy boundary: independent hourly charges
- // and their monthly aggregate must reconcile without allocating solar heat
- // to a backup device or mistaking storage discharge for new generation.
+ // Independent cross-timebase qualification must not change the assertion
+ // rosters of the rebind, transaction, manager or other hourly probes.
+ if(args.Contains("--thermal-balance-probe"))
  {
      var first=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(10,new[]{3d,7d},new[]{4d},1);
      var second=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(first,new[]{5d},new[]{6d,2d},2);
@@ -70,6 +70,7 @@ int checks=0;void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.
          !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{16d,-1d},1e-8)&&
          !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.WithinTolerance(double.NaN,1e-8),
          "common storage service partition rejects duplicate, negative and nonfinite energy");
+     Console.WriteLine($"THERMAL BALANCE PROBE PASS {checks}/{checks}");return;
  }
 
 void Hold(Action a,string s){bool failed=false;try{a();}catch(InvalidOperationException){failed=true;}Check(failed,s);}

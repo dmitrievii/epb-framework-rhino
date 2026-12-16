@@ -76,6 +76,11 @@ try:
   replay=build(S/'hourly/Replay.csproj','public','Replay.dll')
   t=run('rebind-probe',[D,replay,fixture,OUT,'--rebind-probe']);require('REBIND PROBE PASS 32/32' in t,'Rebind check count changed');stage('rebind',passed=32,new_since_hf3=12)
  campaign.execute("rebind",probe_rebind)
+ def probe_thermal_balance():
+  t=run('thermal-balance-probe',[D,replay,fixture,OUT,'--thermal-balance-probe'])
+  require('THERMAL BALANCE PROBE PASS 2/2' in t and 'PASS common storage first law: interval and aggregate parity' in t and 'PASS common storage service partition rejects duplicate, negative and nonfinite energy' in t,'Common thermal balance qualification failed')
+  stage('common_thermal_balance',passed=2)
+ campaign.execute("common-thermal-balance",probe_thermal_balance,("rebind",))
  def probe_independent_rebind():
   t=run('independent-rebind-probe',[D,replay,fixture,OUT,'--independent-rebind-probe']);require('ALPHA45 INDEPENDENT REBIND PASS 16/16' in t,'Independent source rebind regression');stage('independent_rebind',passed=16,ordinaryCalculateIntegrated=False)
  campaign.execute("independent-rebind",probe_independent_rebind,("rebind",))
@@ -157,7 +162,7 @@ try:
                  'H5056ResolvedHeatingEquipment.cs','H5056FullSystemCalculator.cs','GeneratorCapacityEnvelopeResolver.cs',
                  'HourlyHeatGenerationDispatcher.cs','HourlyHeatingCircuitRuntime.cs','GeneratorHourlyDispatcher.cs',
                  'UniversalGenerationRuntime.cs','EawGeneratorDispatch.cs','CanonicalEquipment.cs','HourlySystemOwnershipAdapter.cs',
-                 'EawContractValues.cs','PhysicalDeviceEnergyMonthlyProjector.cs')
+                 'EawContractValues.cs','PhysicalDeviceEnergyMonthlyProjector.cs','EawThermalServiceBalance.cs','CoupledStorageResearchHour.cs','UnifiedStorageLedgerRuntime.cs','EawUnifiedStoragePhysicalEvidence.cs','H5056SharedStorageGeneratorConversion.cs')
  changed=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=ROOT,text=True).splitlines() if args.quick and base else []
  if not args.quick or any(n.endswith(hourly_sources) or n.startswith('validation/suites/hourly/') for n in changed):
   def probe_hourly():
