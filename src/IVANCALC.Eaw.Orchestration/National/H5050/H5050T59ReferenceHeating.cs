@@ -55,10 +55,9 @@ public static class H5050T59ReferenceHeating
             var mean=H5056PhysicalThermalOperation.ResolveSlidingCircuit(20,tau,qg,w.Recoverable,
                 lt+ventilation.TotalConductanceHeating[i],p.CalendarDays,p.MonthlyMeanOutdoorTemperatureCelsius,
                 design,1.3,plant.HeatingFlowCelsius,plant.HeatingReturnCelsius,20).Mean;
-            var emission=K.Eq64MonthlyHeatingEmissionLoss(specific,days,24,net);
             var pipe=H5056SharedReferenceEquipment.HeatingLoss(rows,gross,mean,p.MonthlyMeanOutdoorTemperatureCelsius,20,days,24);
-            var recovered=K.Eq20RecoverableHeatingLosses(emission,pipe.Conditioned,0);
-            var required=days>0?K.Eq74RequiredHeatingEnergy(ql,emission,pipe.Total,0,0,0,K.Eq17To18UtilizationFactor(K.Eq19HeatingGainLossRatio(ql,qg,recovered,w.Recoverable,0,0),a),qg,recovered,w.Recoverable):0;
+            var service=H5056PhysicalThermalOperation.ResolveHydronicHeatingService(ql,qg,a,w.Recoverable,days,24,net,specific,pipe.Total,pipe.Conditioned);
+            var emission=service.Emission;var recovered=service.Recovery;var required=service.RequiredHeat;
             if(new[]{hwb,hw,mean,emission,pipe.Total,recovered,required}.Any(x=>!double.IsFinite(x)||x<0))throw new InvalidOperationException("REF12H5 invalid heating balance");
             result.Add(new(p.MonthNumber,ql,qg,a,hwb,hw,days,mean,emission,pipe.Main,pipe.Riser,pipe.Branch,recovered,required,chpRating*days*24));
         }

@@ -202,18 +202,19 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
                     componentResults[i].Add(batch.Evaluate(H5050MonthlyStateSchedule.Identity(state,basis),token,EvaluateCandidate,r=>H5050MonthlyStateSchedule.Identity(state,r.Basis)));
                 }
             }
-            var actual=new ClimateReceipt(basis,Evaluate(e,periods.Months,design,token));
+            var thermal=ResolvePhysicalService(e,periods.Months,design,token);
             if(ActualPhysicalGeneration is {} generation)
             {
                 actualPhysical.Add(batch.Evaluate(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,basis),token,()=>
                 {
-                    var physical=generation.Calculate(actual,periods.Months,token);
+                    var physical=generation.Calculate(basis,thermal.Select(m=>m.Load).ToArray(),token);
                     if(generation.MonthlyCarrierSettlementSource is {} settlementSource)
                         physical=physical with {MonthlyCarrierSettlement=H5050T59MonthlyCarrierSettlement.Calculate(request.Project,physical,e.GrossFloorAreaSquareMetres,settlementSource)};
                     return physical;
                 },r=>H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,r.Basis)));
             }
-            return actual;
+            // Retain the independent historical witness, but never feed it into physical dispatch.
+            return new ClimateReceipt(basis,DescribeHistoricalAccounting(e,thermal,token));
         }
         var receipt=new Receipt(SourceId,ZoneId.Value,e,SiteDesignTemperatureCelsius,H5050MonthlyStateSchedule.EvaluatePair(ClimateBasis.Reference,token,Run),
             "Historical split slot and witness auxiliary power do not establish physical hydrogen consumption or electricity generation; no H5050 posting.",
@@ -231,17 +232,15 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
             receipt=receipt with {ApReportedAccounting=H5050T59ApReportedAccounting.Settle(request.Project,receipt,ApReportedGasAccountingSource)};
         return receipt;
     }
-    private static IReadOnlyList<MonthReceipt> Evaluate(EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
+    private sealed record ThermalMonth(H5056PhysicalThermalOperation.MonthlyServiceLoad Load,
+        double Hwb,double Emission,double Distribution,double BaseCalendarHours);
+
+    private static IReadOnlyList<ThermalMonth> ResolvePhysicalService(EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
     {
         var first=months[0];
         double L=first.HeatTransferHeatingKilowattHours*1000/(first.CalendarDays*24*(20-first.MonthlyMeanOutdoorTemperatureCelsius));
         if(!double.IsFinite(L)||L<=0||!double.IsFinite(design)||design>=20)throw new InvalidOperationException("REF12H2 invalid thermal boundary");
-        var rows=new List<MonthReceipt>(12);
- var full=S.Table68FuelCellFullLoad(e.ChpBasePowerKilowatts*e.ChpShare);
- var boiler=K.Eq325To327BoilerDefaults(e.BackupPowerKilowatts,89,1,84,1,1.8,0);
- var mainPump=K.Table56HydronicPumpPowerKilowatts(e.NetFloorAreaSquareMetres,70,55,false);
- var backupPump=K.Table56HydronicPumpPowerKilowatts(e.BackupPumpAreaSquareMetres,70,55,false);
- var backupFan=K.Table57HeatingBurnerFanPowerKilowatts(e.BackupPowerKilowatts,false,false,true);
+        var rows=new List<ThermalMonth>(12);
  var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
  double emitSpecific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType, em.EmitterType, em.HeatingCostAccountingType);
  double qro=H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres);
@@ -262,12 +261,31 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
   double activeDays=hwb>0?days:0, hours=activeDays*24, baseCalendarHours=baseHwb>0?days*24:0;
   var circuit=H5056PhysicalThermalOperation.ResolveSlidingCircuit(20,tau,qg,recTW,L,days,outdoor,nat,1.3,70,55,20);
   double mean=circuit.Mean;
-  double emH=K.Eq64MonthlyHeatingEmissionLoss(emitSpecific,activeDays,24,e.NetFloorAreaSquareMetres);
   double pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(mean,20),0,0,0,0,0,0,e.HeatingBranchMetres,qro,fero);
   double distH=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,24);
-  double recH=K.Eq20RecoverableHeatingLosses(emH,distH,0);
-  double eta=hours>0?K.Eq17To18UtilizationFactor(K.Eq19HeatingGainLossRatio(ql,qg,recH,recTW,0,0),aa):0;
-  double heat=hours>0?K.Eq74RequiredHeatingEnergy(ql,emH,distH,0,0,0,eta,qg,recH,recTW):0;
+  var service=H5056PhysicalThermalOperation.ResolveHydronicHeatingService(ql,qg,aa,recTW,activeDays,24,
+      e.NetFloorAreaSquareMetres,emitSpecific,distH,distH);
+  rows.Add(new(new(month,hours,service.RequiredHeat,mean,dhwFinal),hwb,service.Emission,distH,baseCalendarHours));
+ }
+ return rows.AsReadOnly();
+ }
+
+ // Nonposting compatibility accounting. This projection has no numerical authority
+ // over CHP dispatch, independent DHW delivery or the H5050 physical carrier ledger.
+ private static IReadOnlyList<MonthReceipt> DescribeHistoricalAccounting(EquipmentInput e,IReadOnlyList<ThermalMonth> thermal,CancellationToken token)
+ {
+ var rows=new List<MonthReceipt>(12);
+ var full=S.Table68FuelCellFullLoad(e.ChpBasePowerKilowatts*e.ChpShare);
+ var boiler=K.Eq325To327BoilerDefaults(e.BackupPowerKilowatts,89,1,84,1,1.8,0);
+ var mainPump=K.Table56HydronicPumpPowerKilowatts(e.NetFloorAreaSquareMetres,70,55,false);
+ var backupPump=K.Table56HydronicPumpPowerKilowatts(e.BackupPumpAreaSquareMetres,70,55,false);
+ var backupFan=K.Table57HeatingBurnerFanPowerKilowatts(e.BackupPowerKilowatts,false,false,true);
+ foreach(var m in thermal)
+ {
+  token.ThrowIfCancellationRequested();
+  int month=m.Load.MonthNumber;
+  double hwb=m.Hwb,emH=m.Emission,distH=m.Distribution,mean=m.Load.MeanCircuitCelsius,
+      heat=m.Load.RequiredHeating,hours=m.Load.HeatingHours,dhwFinal=m.Load.DirectElectricDhw,baseCalendarHours=m.BaseCalendarHours;
   // AP historical slot hypothesis: NOT a physically admitted CHP heat allocation.
   double slot=Math.Min(heat,S.Eq285CombinedLossNonModulating(e.ChpBasePowerKilowatts*e.ChpShare,hours,hours,e.ChpHigherLowerRatio,full.OverallEfficiency,0));
   double back=heat-slot, rt=K.Eq79HeatingBoilerRuntimeHours(back,e.BackupPowerKilowatts);

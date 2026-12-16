@@ -94,6 +94,22 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
 
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
+    // Same physical inlet with independently declared calendar, emitter and pipe
+    // ownership; neither CHP accounting nor a historical route is an input.
+    foreach(var (days,total,conditioned) in new[]{(20d,30d,10d),(15d,40d,40d),(0d,0d,0d)})
+    {
+        var emission=H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(1.5,days,24,100);
+        var recovery=H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(emission,conditioned,0);
+        var eta=H5056NormativeEquationKernel.Eq17To18UtilizationFactor(H5056NormativeEquationKernel.Eq19HeatingGainLossRatio(1000,200,recovery,25,0,0),2);
+        var expected=days>0?H5056NormativeEquationKernel.Eq74RequiredHeatingEnergy(1000,emission,total,0,0,0,eta,200,recovery,25):0;
+        var physical=H5056PhysicalThermalOperation.ResolveHydronicHeatingService(1000,200,2,25,days,24,100,1.5,total,conditioned);
+        Check(physical.Emission==emission&&physical.Recovery==recovery&&physical.RequiredHeat==expected,
+            "canonical hydronic service inlet preserves Eq64/20/74 for "+days+" days");
+    }
+    Hold(()=>H5056PhysicalThermalOperation.ResolveHydronicHeatingService(1000,200,2,25,20,24,100,1.5,10,20),
+        "canonical hydronic service rejects recovery exceeding physical distribution loss");
+}
+{
     var flow=Enumerable.Range(1,12).Select(m=>100d*m).ToArray();
     var hours=Enumerable.Repeat(8d,12).ToArray();
     var days=Enumerable.Repeat(20d,12).ToArray();

@@ -42,6 +42,29 @@ public static class H5056PhysicalThermalOperation
         return new(gain.Gamma,gain.Eta,heat);
     }
 
+    /// <summary>Generator-independent hydronic service balance. The thermal owner
+    /// declares its active days and physical pipe loss/recovery. The result is a
+    /// generator inlet, not purchased carrier energy or a source admission.</summary>
+    public readonly record struct HydronicHeatingBalance(double Emission,double Recovery,double RequiredHeat);
+    public static HydronicHeatingBalance ResolveHydronicHeatingService(double transfer,double baseGains,
+        double numericalParameter,double dhwRecovery,double activeDays,double dailyHours,
+        double referenceArea,double emissionSpecific,double distributionLoss,double conditionedDistributionLoss)
+    {
+        if(new[]{activeDays,dailyHours,distributionLoss,conditionedDistributionLoss}.Any(v=>!double.IsFinite(v)||v<0)||
+           conditionedDistributionLoss>distributionLoss)
+            throw new InvalidOperationException("Invalid hydronic operating period or conditioned pipe loss.");
+        var emission=H5056NormativeEquationKernel.Eq64MonthlyHeatingEmissionLoss(emissionSpecific,activeDays,dailyHours,referenceArea);
+        var recovery=H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(emission,conditionedDistributionLoss,0);
+        var required=activeDays*dailyHours>0
+            ?ResolveHeatingService(new(transfer,baseGains,numericalParameter,emission,distributionLoss,0,recovery,dhwRecovery)).RequiredHeat:0;
+        return new(emission,recovery,required);
+    }
+
+    /// <summary>Physical generator inlet and independent direct-electric DHW service;
+    /// no historical accounting subtotal, fuel assumption or auxiliary witness.</summary>
+    public readonly record struct MonthlyServiceLoad(int MonthNumber,double HeatingHours,
+        double RequiredHeating,double MeanCircuitCelsius,double DirectElectricDhw);
+
     public readonly record struct SlidingCircuit(double HeatingLimitCelsius,double LoadFactor,double Flow,double Return,double Mean);
     /// <summary>Eq.2–6. Caller supplies the exact gain/recovery, design point and emitter
     /// exponent; different circuits are not averaged.</summary>
