@@ -10,6 +10,38 @@ using IVANCALC.Eaw.Normative.At2025.H5057_1;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>
+/// One state-specific physical heating/service execution boundary. Reuse the
+/// exact resolved inputs for baseline and additional generation-only heat.
+/// The caller still owns the thermal method, independent equipment sizing
+/// and carrier admission. Comparative nonposting RLT is posted externally.
+/// </summary>
+public sealed class H5056MonthlyServiceNetwork(
+    EawProject project,IReadOnlyList<H5056HeatingDhwDefinition> definitions,
+    H5056DhwPreBalanceResult preBalance,MonthlyDemandResult demand,ClimateResult climate,
+    IUsageProfileService profiles,H5056HeatingPeriodResult? periods,
+    TransmissionConductanceResult? transmission,VentilationConductanceResult? ventilation,
+    H5056ExecutionContext? executionContext,H5057RltResult? rlt,
+    IReadOnlyList<H5057RltDefinition>? rltDefinitions,bool postRltAuxiliary,
+    IReadOnlyDictionary<ZoneId,H5056En15316Part43NativePosting.Posting>? renewablePostings=null,
+    IReadOnlyDictionary<ZoneId,H5056En48NativeGenerationSource>? en48GenerationSources=null)
+{
+    public H5056HeatingDhwResult Calculate(
+        IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additionalGenerationHeat=null,
+        Func<H5056HeatingDhwResult,H5056HeatingDhwResult>? closeThermalRecovery=null)
+    {
+        if(additionalGenerationHeat is {Count:>0}&&en48GenerationSources is {Count:>0})
+            throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
+        var result=new H5056HeatingDhwCalculator().CompleteSystemCalculation(
+            project,definitions,preBalance,demand,climate,profiles,periods,transmission,ventilation,
+            executionContext:executionContext,rlt:rlt,rltDefinitions:rltDefinitions,
+            annexBAdditionalGenerationHeat:additionalGenerationHeat,renewablePostings:renewablePostings,
+            en48GenerationSources:en48GenerationSources);
+        if(closeThermalRecovery is not null)result=closeThermalRecovery(result);
+        return postRltAuxiliary?H5056RltCoupling.Apply(result,rlt,rltDefinitions):result;
+    }
+}
+
+/// <summary>
 /// H 5056-1:2025 facade. Alpha.5 executes the registered source branches using typed H 5056-1
 /// defaults/overrides. Published H 5056-2 expected values are never inserted into production code;
 /// numerical validation remains an independent acceptance layer.
