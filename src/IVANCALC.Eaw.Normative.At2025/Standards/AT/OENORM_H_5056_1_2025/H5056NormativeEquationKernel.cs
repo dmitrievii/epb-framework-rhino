@@ -415,9 +415,8 @@ public static class H5056NormativeEquationKernel
         RequireNonNegative(storageTemperatureDifferenceKelvin, nameof(storageTemperatureDifferenceKelvin));
         RequireNonNegative(calendarDays, nameof(calendarDays));
         RequirePositive(testTemperatureDifferenceKelvin, nameof(testTemperatureDifferenceKelvin));
-        return (dailyStandbyLossKilowattHoursPerDay / (24.0 * testTemperatureDifferenceKelvin)
-                + connectionLossWattsPerKelvin / 1000.0)
-               * storageTemperatureDifferenceKelvin * calendarDays * 24.0;
+        return StorageStandingLoss(dailyStandbyLossKilowattHoursPerDay,connectionLossWattsPerKelvin,
+            storageTemperatureDifferenceKelvin,calendarDays,testTemperatureDifferenceKelvin);
     }
 
     public static double Eq36DhwStorageTemperatureDifference(double meanStorageTemperatureCelsius, double roomTemperatureCelsius)
@@ -1268,9 +1267,14 @@ public static class H5056NormativeEquationKernel
         RequireNonNegative(storageTemperatureDifferenceKelvin, nameof(storageTemperatureDifferenceKelvin));
         RequireNonNegative(heatingDays, nameof(heatingDays));
         RequirePositive(referenceTemperatureDifferenceKelvin, nameof(referenceTemperatureDifferenceKelvin));
-        return (testLossKilowattHoursPerDay / (24.0 * referenceTemperatureDifferenceKelvin) + connectionLossWattsPerKelvin / 1000.0)
-               * storageTemperatureDifferenceKelvin * heatingDays * 24.0;
+        return StorageStandingLoss(testLossKilowattHoursPerDay,connectionLossWattsPerKelvin,
+            storageTemperatureDifferenceKelvin,heatingDays,referenceTemperatureDifferenceKelvin);
     }
+
+    // Common physical conductance/loss equation for DHW Eq.35 and heating Eq.71.
+    // The public wrappers retain the different service calendars and temperature-domain checks.
+    private static double StorageStandingLoss(double testLoss,double connections,double delta,double days,double referenceDelta)
+        =>(testLoss/(24.0*referenceDelta)+connections/1000.0)*delta*days*24.0;
 
     /// <summary>Compatibility wrapper for older non-typed storage routes; Eq. (71) with no connection term.</summary>
     public static double HeatingStorageLoss(double testLossKilowattHoursPerDay, double meanStorageTemperatureCelsius, double roomTemperatureCelsius, double heatingDays, double referenceTemperatureDifferenceKelvin = 45.0) =>

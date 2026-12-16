@@ -100,6 +100,30 @@ var fixedBoiler=H5056PhysicalThermalOperation.BoilerLoss(false,10,10,.3,3,7,1.1,
 Check(Near(fixedBoiler.Operating,H5056NormativeEquationKernel.Eq77HeatingBoilerOperatingLoss(10,1.1,.95,3))&&
     Near(fixedBoiler.Standby,H5056NormativeEquationKernel.Eq78HeatingBoilerStandbyLoss(10,.01,7)),
     "nonmodulating boiler retains separate operating and standby components");
+// Common thermal storage loss: 45 K test delta, 2 kWh/day, 1 W/K connections.
+var tankHeating=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.Heating,2,1,65,20,10,true);
+var tankDhw=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.DomesticHotWater,2,1,65,20,30,false);
+Check(Near(tankHeating.Total,30.8)&&Near(tankHeating.Conditioned,30.8)&&tankHeating.Unconditioned==0&&
+    Near(tankDhw.Total,92.4)&&Near(tankDhw.Unconditioned,92.4)&&tankDhw.Conditioned==0,
+    "common storage physical loss preserves service calendar and thermal recipient");
+Check(H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.DomesticHotWater,2,1,15,20,30,true).Total==0,
+    "DHW retains nonnegative temperature difference convention");
+var combinedElectric=H5050OnSiteElectricitySemantics.AllocateMonth(6,4,5);
+Check(Near(combinedElectric.DirectUseKilowattHours,6)&&Near(combinedElectric.ExportKilowattHours,3)&&
+    !combinedElectric.ComponentExportAttributionSourceClosed,
+    "mixed CHP/PV electricity closes aggregate balance without invented technology export attribution");
+var storageControl=new H5050PhysicalElectricalOperation.Storage(10,4,3,.8,.75);
+var charged=H5050PhysicalElectricalOperation.Dispatch(2,8,1,storageControl);
+Check(Near(charged.Direct,2)&&Near(charged.Charge,4)&&Near(charged.ClosingSoc,4.2)&&
+    Near(charged.Loss,.8)&&Near(charged.Export,2)&&charged.Import==0&&charged.Discharge==0,
+    "chronological common electrical operator surplus-only charging with conversion loss");
+var discharged=H5050PhysicalElectricalOperation.Dispatch(5,1,charged.ClosingSoc,storageControl);
+Check(Near(discharged.Discharge,3)&&Near(discharged.ClosingSoc,.2)&&Near(discharged.Loss,1)&&
+    Near(discharged.Import,1)&&discharged.Export==0&&discharged.Charge==0,
+    "common electrical operator bounded discharge and closing SOC");
+var emptyBus=H5050PhysicalElectricalOperation.Dispatch(5,1,0,null);
+Check(Near(emptyBus.Import,4)&&emptyBus.Charge==0&&emptyBus.Discharge==0&&emptyBus.ClosingSoc==0,
+    "storage-free electrical bus shares direct allocation");
 var n=2;var profile="WG_1_2";
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);var climate=climateDa.Data[0]!;

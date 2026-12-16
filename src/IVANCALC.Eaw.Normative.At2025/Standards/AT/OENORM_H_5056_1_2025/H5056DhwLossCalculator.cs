@@ -167,9 +167,9 @@ public static class H5056DhwLossCalculator
             var conditioned=row.StorageLocation==H5056PipeLocation.Conditioned;
             var ambient=conditioned?room:H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(outdoor[m],room);
             var expected=row.StorageType==H5056DhwStorageType.None?0:
-                loss.StorageUnitCount*H5056NormativeEquationKernel.Eq35MonthlyDhwStorageLoss(
+                loss.StorageUnitCount*H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.DomesticHotWater,
                     loss.StorageDailyStandbyLossPerSystemKilowattHours,loss.StorageConnectionLossPerSystemWattsPerKelvin,
-                    H5056NormativeEquationKernel.Eq36DhwStorageTemperatureDifference(loss.StorageMeanTemperatureCelsius,ambient),CalendarDays[m]);
+                    loss.StorageMeanTemperatureCelsius,ambient,CalendarDays[m],conditioned).Total;
             if(!Near(loss.StorageLosses[m],expected)||!Near(loss.ConditionedStorageLosses[m],conditioned?expected:0)||
                 !Near(loss.UnconditionedStorageLosses[m],conditioned?0:expected)||
                 !Near(loss.RecoverableLosses[m],H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(
@@ -278,12 +278,11 @@ public static class H5056DhwLossCalculator
             if (row.StorageType != H5056DhwStorageType.None)
             {
                 var room = row.StorageLocation == H5056PipeLocation.Conditioned ? conditionedRoomTemperatureCelsius : unconditionedRoom;
-                var deltaStorage = H5056NormativeEquationKernel.Eq36DhwStorageTemperatureDifference(storageMean, room);
-                var perSystem = H5056NormativeEquationKernel.Eq35MonthlyDhwStorageLoss(
-                    storageDaily, storageConnections, deltaStorage, CalendarDays[month]);
-                storage[month] = perSystem * storageUnits;
-                if (row.StorageLocation == H5056PipeLocation.Conditioned) conditionedStorage[month] = storage[month];
-                else unconditionedStorage[month] = storage[month];
+                var loss=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.DomesticHotWater,
+                    storageDaily,storageConnections,storageMean,room,CalendarDays[month],row.StorageLocation==H5056PipeLocation.Conditioned);
+                storage[month]=loss.Total*storageUnits;
+                conditionedStorage[month]=loss.Conditioned*storageUnits;
+                unconditionedStorage[month]=loss.Unconditioned*storageUnits;
             }
 
             recoverable[month] = H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(

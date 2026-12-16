@@ -17,8 +17,9 @@ public static class H5050OnSiteElectricitySemantics
         RequireNonNegative(photovoltaicGrossGenerationKilowattHours, nameof(photovoltaicGrossGenerationKilowattHours));
         var produced = chpGrossGenerationKilowattHours + photovoltaicGrossGenerationKilowattHours; // Eq.(316)
         if (!double.IsFinite(produced)) throw new ArgumentOutOfRangeException(nameof(chpGrossGenerationKilowattHours), "Combined production must be finite.");
-        var exported = Math.Max(0.0, produced - buildingElectricityDemandKilowattHours);              // Eq.(312)/(313)
-        var direct = Math.Min(produced, buildingElectricityDemandKilowattHours);                      // Eq.(311), cancellation-safe
+        var balance=H5050PhysicalElectricalOperation.Split(buildingElectricityDemandKilowattHours,produced);
+        var exported=balance.Surplus; // Eq.(312)/(313)
+        var direct=balance.Direct; // Eq.(311)
         var componentClosed = exported == 0.0 || buildingElectricityDemandKilowattHours == 0.0 ||
             chpGrossGenerationKilowattHours == 0.0 || photovoltaicGrossGenerationKilowattHours == 0.0;
         double? chpExport = !componentClosed ? null : buildingElectricityDemandKilowattHours == 0.0
