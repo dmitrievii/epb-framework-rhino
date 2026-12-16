@@ -773,6 +773,26 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
             alternateWater.Candidates.Single().GeneratorId==compressorId&&alternateWater.Path.StorageUnitIds.Count==1,
             "alternative heating temperature classes and compressor-only DHW "+balanceC);
     }
+    foreach(var cylinderCount in new[]{2,5})
+    {
+        var localTanks=waterRow with {StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,
+            StorageLocation=H5056PipeLocation.Unconditioned,StorageVolumeLitres=80,
+            SourceTranscribed=false,ProjectDeclaredAndValidated=false,LocalStorageUnitCount=cylinderCount,
+            DistributionAndRiserApplicable=false};
+        var absorptionSource=new H5056HeatingDhwDefinition(cell.ZoneId,H5056HeatingDhwPreset.MfhGasHeatPump,
+            "central absorption",new H5056SystemOverrides(NominalHeatingPowerKilowatts:110)){
+                DhwTopology=new H5056DhwPhysicalTopology(localTanks,H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                    "central-absorption","central heating and local cylinders")};
+        var absorptionGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{absorptionSource});
+        var absorptionTopology=EawTechnicalSystemTopologyResolver.Resolve(absorptionGraph.Model);
+        var commonMachine=absorptionGraph.Model.GeneratorUnits.Single();
+        var tankGroup=absorptionGraph.Model.StorageUnits.Single();
+        Check(absorptionTopology.IsCalculationReady&&absorptionTopology.Paths.Count==2&&
+            absorptionTopology.Paths.All(p=>EawCanonicalGeneratorDispatch.Bind(absorptionTopology,p).RequireSingleGenerator()==commonMachine.Id)&&
+            commonMachine.EquipmentMultiplicity is null&&commonMachine.Capabilities.Single().NominalOutputKilowatts==110&&
+            tankGroup.EquipmentMultiplicity==cylinderCount&&tankGroup.VolumeLitres==80*cylinderCount,
+            "local cylinders do not multiply central absorption plant rating "+cylinderCount);
+    }
     var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
     var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
     Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&

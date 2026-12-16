@@ -387,8 +387,17 @@ public static class H505xTechnicalSystemBootstrap
         // cylinders. A joint H/TW store likewise requires explicit charging
         // ownership. Preserve those inputs and report the missing topology.
         var count=generator.EquipmentMultiplicity??1;
-        if(loss.SystemUnitCount!=count || (loss.LocalStorageUnitCount??count)!=count ||
-            (count>1&&declaredTanks.Length!=0) ||
+        // H5056DhwLossCalculator sizes local cylinders per storage unit. The
+        // common generator still has exactly one nameplate and one inlet.
+        var cylinders=loss.LocalStorageUnitCount??count;
+        var heatPumpStore=loss.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994 &&
+            H5056ResolvedHeatingEquipment.GeneratorKind(definition) is
+                H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump or H5056GeneratorKind.GasHeatPump;
+        var centralCharging=!independent&&heatPumpStore&&count==1&&cylinders>0&&
+            loss is {DistributionAndRiserApplicable:false,SourceTranscribed:false,ProjectDeclaredAndValidated:false}&&
+            definition.DhwTopology?.GeneratorConnection==H5056DhwGeneratorConnection.SharedHeatingGenerator;
+        if(loss.SystemUnitCount!=count || (cylinders!=count&&!centralCharging) ||
+            (cylinders>1&&declaredTanks.Length!=0) ||
             loss.StorageType==H5056DhwStorageType.MultipleSmallElectric ||
             declaredTanks.Length>1 || declaredTanks.Any(s=>s.Services!=service))
         { Hold("multiple or shared storage units require distinct physical service ownership");return; }
@@ -396,7 +405,7 @@ public static class H505xTechnicalSystemBootstrap
         if(!storageRequired && declaredTanks.Length!=0)
         { Hold("storage descriptor conflicts with the declared instantaneous water network");return; }
         if(storageRequired && !independent && loss.StorageType!=H5056DhwStorageType.IndirectPost1994 &&
-            !(generator.TechnologyId=="HEAT_PUMP"&&loss.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994))
+            !heatPumpStore)
         { Hold("storage type requires an independent charging model");return; }
         if(storageRequired && independent && loss.StorageType is not (H5056DhwStorageType.DirectElectricPost1994 or
             H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPre1989))
@@ -408,22 +417,21 @@ public static class H505xTechnicalSystemBootstrap
         { Hold("the storage descriptor and DHW network specify different cylinder volumes");return; }
 
         ConnectWater(definition,source,generator,prefix,emissions,assignments,circuits,storages,connections,storageIds,circuitIds,
-            loss.StorageType,loss.StorageVolumeLitres,declaredTanks.SingleOrDefault());
+            loss.StorageType,loss.StorageVolumeLitres,declaredTanks.SingleOrDefault(),cylinders);
     }
 
     private static void ConnectWater(H5056HeatingDhwDefinition definition,string source,EawGeneratorUnit generator,string prefix,
         ICollection<EawEmissionSystem> emissions,ICollection<EawZoneEmissionAssignment> assignments,
         ICollection<EawDistributionCircuit> circuits,ICollection<EawStorageUnit> storages,
         ICollection<EawSystemConnection> connections,List<string> storageIds,List<string> circuitIds,
-        H5056DhwStorageType storageType,double? volume,EawStorageUnit? tank)
+        H5056DhwStorageType storageType,double? volume,EawStorageUnit? tank,int count=1)
     {
         const EawTechnicalService service=EawTechnicalService.DomesticHotWater;
         const EawTransferMedium medium=EawTransferMedium.Water;
-        var count=generator.EquipmentMultiplicity??1;
         var upstream=generator.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output&&p.Services.HasFlag(service)).Id;
         if(storageType!=H5056DhwStorageType.None)
         {
-            // The loss row explicitly declares one cylinder.
+            // The loss row owns per-cylinder volume and equipment count.
             // If it has no separate instance ID, use a deterministic projection
             // key, not a new persisted equipment identity or guessed volume.
             if(tank is null)
@@ -433,7 +441,7 @@ public static class H505xTechnicalSystemBootstrap
                     ThermalPort($"{id}.CHARGE",id,EawEnergyPortDirection.Input,EawEnergyPortRole.StorageCharge,service,medium,source),
                     ThermalPort($"{id}.DISCHARGE",id,EawEnergyPortDirection.Output,EawEnergyPortRole.StorageDischarge,service,medium,source)},
                     volume*count,source,count==1?"Single integrated DHW cylinder":"Homogeneous cylinder group, aggregate declared volume")
-                    {EquipmentMultiplicity=generator.EquipmentMultiplicity};
+                    {EquipmentMultiplicity=count>1?count:null};
                 storages.Add(tank);storageIds.Add(id);
             }
             var charge=tank.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input&&p.Services.HasFlag(service));
