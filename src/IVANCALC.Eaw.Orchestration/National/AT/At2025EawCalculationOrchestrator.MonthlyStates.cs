@@ -230,6 +230,23 @@ public sealed partial class At2025EawCalculationOrchestrator
         output.Complete(Array.AsReadOnly(runs.Select(r=>r.Run!).ToArray()));
     }
 
+    // Independently calculated reference-ventilation bases use the same
+    // transaction as the installed Actual pair. Retain each state-specific
+    // failure without recursively invoking public Calculate or retrying it.
+    internal IReadOnlyList<(H5050ScenarioKind Kind,EawOrchestrationResult? Run,Exception? Failure)>
+        ExecuteIndependentReferenceBases(EawCalculationRequest basis,CancellationToken token,
+            IProgress<EawCalculationProgress>? progress)
+    {
+        var frozen=FreezeMonthlyInput(basis);
+        var states=H5050MonthlyStateSchedule.InstalledStates(true).Where(x=>x.ReferenceVentilation)
+            .Select(x=>new MonthlyStateInput(x.Scenario,H5050MonthlyStateSchedule.MaterializeInstalled(frozen,x.Scenario))).ToArray();
+        var plan=StateSequencePlan(states,new H5050MonthlyStateSchedule.Batch(),
+            r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,token,progress,true,p)),
+            run=>run.Request,true,token);
+        var executed=ExecuteMonthlyTransaction(plan,token);
+        return Array.AsReadOnly(executed.Select(x=>(x.Plan.Kind,x.Run,x.Failure)).ToArray());
+    }
+
     // One prepared state sequence for native common, district and independent
     // building owners. The receipt selector authenticates the executed state's
     // identity; it is not allowed to choose a different solver or retry a state.
