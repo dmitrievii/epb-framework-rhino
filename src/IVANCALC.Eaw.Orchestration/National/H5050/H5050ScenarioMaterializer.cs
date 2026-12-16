@@ -151,13 +151,7 @@ internal sealed class H5050ScenarioMaterializer
         var stateBatch=new H5050MonthlyStateSchedule.Batch();
         H5050ScenarioInput ExecuteState(H5050ScenarioKind kind,ClimateResult climate,Func<H5050ScenarioInput> calculate)
         {
-            // The documented non-certifying Stage-H bridge uses one explicit
-            // EPW climate for both labels. Preserve that input by identity,
-            // without treating the override as an independent RK/SK climate.
-            if(request.ClimateOverride is {} overrideClimate
-                ? !ReferenceEquals(climate,overrideClimate)
-                : H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
-                throw new InvalidOperationException("Native monthly state climate does not match the prepared scenario.");
+            ValidateNativeClimate(kind,climate,request.ClimateOverride);
             return stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario);
         }
         foreach (var climateBasis in H5050MonthlyStateSchedule.Climates())
@@ -456,6 +450,18 @@ internal sealed class H5050ScenarioMaterializer
             first.Geometry!.CharacteristicLengthMetres,inputs,factorResolver:ResolveConversionFactorResolver(first.Request));
         return result with {SourceSurfaceClosed=false,H5050_2NumericallyAccepted=false,Diagnostics=diagnostics.ToArray(),
             ExecutionProfileId="REF8E_ANNEXC_ACTUAL_RK_SK_PROVISIONAL"};
+    }
+
+    internal static void ValidateNativeClimate(H5050ScenarioKind kind,ClimateResult climate,ClimateResult? overrideClimate)
+    {
+        ArgumentNullException.ThrowIfNull(climate);
+        // The documented non-certifying Stage-H bridge uses one explicit
+        // EPW climate for both labels. Preserve that input by identity,
+        // without treating the override as an independent RK/SK climate.
+        if(overrideClimate is not null
+            ? !ReferenceEquals(climate,overrideClimate)
+            : H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
+            throw new InvalidOperationException("Native monthly state climate does not match the prepared scenario.");
     }
 
     private static H5050ScenarioInput CalculateState(
