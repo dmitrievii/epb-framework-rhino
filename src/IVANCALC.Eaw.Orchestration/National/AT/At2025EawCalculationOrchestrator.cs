@@ -1131,7 +1131,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                         result=H5056AnnexCProjectIntegration.Close(outcome,profiles,actualReferenceContext!,result,cancellationToken);
                     if(actualReferenceContext?.DiagnosticContinuousTwoPipe==true)
                         result=H5056ActualReferenceIntegration.CloseTwoPipe(outcome,profiles,actualReferenceContext,result,cancellationToken);
-                    return result;
+                    return (result,outcome.H5057Rlt);
                 });
                 H5056En48Activation.VerifyH5056(h5056,nativeSources);
                 if(actualReferenceContext is not null && outcome.AnnexCProjectClosure is null)

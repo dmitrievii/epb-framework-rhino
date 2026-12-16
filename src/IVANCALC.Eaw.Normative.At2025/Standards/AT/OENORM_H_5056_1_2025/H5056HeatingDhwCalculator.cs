@@ -27,7 +27,7 @@ public sealed class H5056MonthlyServiceNetwork(
 {
     public H5056HeatingDhwResult Calculate(
         IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additionalGenerationHeat=null,
-        Func<H5056HeatingDhwResult,H5056HeatingDhwResult>? closeThermalRecovery=null)
+        Func<H5056HeatingDhwResult,(H5056HeatingDhwResult Heating,H5057RltResult? FinalRlt)>? closeThermalRecovery=null)
     {
         if(additionalGenerationHeat is {Count:>0}&&en48GenerationSources is {Count:>0})
             throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
@@ -36,8 +36,12 @@ public sealed class H5056MonthlyServiceNetwork(
             executionContext:executionContext,rlt:rlt,rltDefinitions:rltDefinitions,
             annexBAdditionalGenerationHeat:additionalGenerationHeat,renewablePostings:renewablePostings,
             en48GenerationSources:en48GenerationSources);
-        if(closeThermalRecovery is not null)result=closeThermalRecovery(result);
-        return postRltAuxiliary?H5056RltCoupling.Apply(result,rlt,rltDefinitions):result;
+        // Thermal recovery may resolve a new operating calendar and RLT receipt.
+        // Auxiliary settlement belongs to the converged state, never the seed.
+        var finalRlt=rlt;
+        if(closeThermalRecovery is not null)
+            (result,finalRlt)=closeThermalRecovery(result);
+        return postRltAuxiliary?H5056RltCoupling.Apply(result,finalRlt,rltDefinitions):result;
     }
 }
 
