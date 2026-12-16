@@ -337,7 +337,7 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
  Check(!ReferenceEquals(independentSiteControl,lifecycleInput)&&independentSiteControl.ClimateBasis==ClimateBasis.Site&&
      independentSiteControl.HeatingDhwDefinitions.Count==1&&!ReferenceEquals(independentSiteControl.HeatingDhwDefinitions[0],installedSeedControl)&&
      independentSiteControl.HeatingDhwDefinitions[0].SourceId=="independent site control"&&
-     independentSiteControl.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)&&independentSiteControl.RltDefinitions.Count==0,
+     independentSiteControl.Project.VentilationDefinitions.All(v=>v.Mode==IVANCALC.Eaw.Core.Model.VentilationMode.Natural)&&independentSiteControl.RltDefinitions.Count==0,
      "independent Zul site basis uses reference-family equipment and no installed mechanical ventilation owner");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
