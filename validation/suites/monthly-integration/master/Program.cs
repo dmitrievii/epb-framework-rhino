@@ -323,11 +323,15 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableReferenceClimate),"installed 
 Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physical materializer cannot substitute Zul SK");
  // Same six-state identity across installed heating and air conventions.
  var installedAirMaterializer=stateSchedule.GetMethod("MaterializeInstalledAir",BindingFlags.Static|BindingFlags.NonPublic)!;
+ var airReferenceFlag=typeof(EawCalculationRequest).GetProperty("ApNaturalReferenceVentilation",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic)
+     ??throw new InvalidOperationException("Internal air reference ventilation flag missing.");
+ var installedAirSourceControl=lifecycleInput with {EnableApEquivalentH5050Settlement=true};
+ airReferenceFlag.SetValue(installedAirSourceControl,true);
  EawCalculationRequest InstalledAirInput(H5050ScenarioKind kind)=> (EawCalculationRequest)InvokeInternal(installedAirMaterializer,null,
-     lifecycleInput with {ApNaturalReferenceVentilation=true,EnableApEquivalentH5050Settlement=true},kind)!;
+     installedAirSourceControl,kind)!;
  var airMaterializedInputs=installedStates.Select(s=>InstalledAirInput(s.Scenario)).ToArray();
  Check(airMaterializedInputs.Zip(installedStates).All(x=>x.First.ClimateBasis==x.Second.Climate&&
-     x.First.ApNaturalReferenceVentilation==x.Second.ReferenceVentilation&&!x.First.EnableApEquivalentH5050Settlement&&
+     (bool)airReferenceFlag.GetValue(x.First)! == x.Second.ReferenceVentilation&&!x.First.EnableApEquivalentH5050Settlement&&
      ReferenceEquals(x.First.Project,lifecycleInput.Project)&&ReferenceEquals(x.First.RltDefinitions,lifecycleInput.RltDefinitions)&&
      ReferenceEquals(x.First.CoolingDefinitions,lifecycleInput.CoolingDefinitions)&&
      x.First.ComparativeReferencePlant is null&&x.First.ComparativeAllowablePlant is null),
