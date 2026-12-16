@@ -317,7 +317,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         try
         {
             var installed=request.HeatingDhwDefinitions.Single();
-            var seed=new H5056HeatingDhwDefinition(installed.ZoneId,installed.Preset,source.SourceId+"; independent mixed SK basis") {DwellingUnitContext=installed.DwellingUnitContext};
+            var seed=H505xPhysicalInputBinding.IndependentHeatingSeed(installed,installed.Preset,source.SourceId+"; independent mixed SK basis",false);
             basisPlan=SingleKernelStatePlan(request with {ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed}},
                 H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
         }

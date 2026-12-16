@@ -116,12 +116,32 @@ with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.Di
 result={'monthly_carrier_checks':sum(12*len(r['CarrierResiduals']) for r in physical),
         'max_carrier_residual_kwh':max(max(r['CarrierResiduals'].values()) for r in physical),'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':0}
 (a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+# Distinguish typed external owners from graph-authored service rows.
+# The adapter can validate an external owner even when it does not own its
+# numerical inputs. Neither presence nor row counts prove numerical dispatch.
+physical_by_key={(r['group'],r['configuration']):r for r in physical}
+for row in route_rows:
+    witness=physical_by_key[(row['group'],row['configuration'])]
+    row['input_ownership']={
+        'adapter_present':witness.get('CanonicalAdapterPresent',False),
+        'binding_status':witness.get('GraphBindingStatus'),
+        'graph_heating_rows':witness.get('GraphHeatingRows'),
+        'graph_air_rows':witness.get('GraphAirRows'),
+        'graph_cooling_rows':witness.get('GraphCoolingRows'),
+        'final_heating_rows':witness['HeatingRows'],
+        'final_air_rows':witness['AirRows'],
+        'final_cooling_rows':witness['CoolingRows'],
+        'external_physical_heating':witness['PhysicalSelection'],
+        'external_fuel_cell':witness['FuelCell']}
 # The existing fixtures are comparative witnesses. Do not equate exact
 # replay with canonical qualification or native host execution.
 census={'configuration_count':len(route_rows),'published_states':report_states,
     'source_closed_states':closed_states,'routes':dict(routes),
     'unmodified_model_cases':sum(r.get('UnmodifiedModelInput') is True for r in physical),
     'canonical_adapter_cases':sum(r.get('CanonicalAdapterPresent') is True for r in physical),
+    'external_physical_heating_cases':sum(r['PhysicalSelection'] for r in physical),
+    'external_fuel_cell_cases':sum(r['FuelCell'] for r in physical),
+    'graph_heating_row_count_cases':sum(r.get('GraphHeatingRows')==r['HeatingRows'] and not r['PhysicalSelection'] and not r['FuelCell'] for r in physical),
     'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
     'native_rhino':'NOT_RUN','cases':route_rows}
 (a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')

@@ -42,6 +42,10 @@ public static class ReportCheck {
       Receipt=receipt,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
+      GraphHeatingRows=physical.CanonicalH505xNumericalAdapter?.HeatingDhwDefinitions.Count,
+      GraphAirRows=physical.CanonicalH505xNumericalAdapter?.RltDefinitions.Count,
+      GraphCoolingRows=physical.CanonicalH505xNumericalAdapter?.CoolingDefinitions.Count,
+      GraphBindingStatus=physical.CanonicalH505xNumericalAdapter?.NumericalBindingStatus,
       HeatingRows=physical.HeatingDhwDefinitions.Count,AirRows=physical.RltDefinitions.Count,
       CoolingRows=physical.CoolingDefinitions.Count,PhysicalSelection=physical.InstalledPhysicalSelection is not null,
       FuelCell=physical.InstalledT59ApSelection is not null},opts));

@@ -89,11 +89,27 @@ internal static class H5050MonthlyStateSchedule
     internal static EawCalculationRequest MaterializeInstalled(EawCalculationRequest source,H5050ScenarioKind kind)
     {
         ArgumentNullException.ThrowIfNull(source);
+        var (climate,reference)=InstalledBoundary(kind);
+        return source with{ClimateBasis=climate,ComparisonReferenceVentilation=reference};
+    }
+
+    // The historical air convention has its own explicit thermal reference flag.
+    // It uses the same installed scenario identity but never changes the
+    // unrelated H5056 comparison-method flag or claims a Zul equipment state.
+    internal static EawCalculationRequest MaterializeInstalledAir(EawCalculationRequest source,H5050ScenarioKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var (climate,reference)=InstalledBoundary(kind);
+        return source with {ClimateBasis=climate,ApNaturalReferenceVentilation=reference,
+            EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
+    }
+
+    private static (ClimateBasis Climate,bool ReferenceVentilation) InstalledBoundary(H5050ScenarioKind kind)
+    {
         var climate=ClimateOf(kind);
         if(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
             throw new InvalidOperationException("Independent allowable plant cannot be materialized from installed state.");
-        var reference=kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate;
-        return source with{ClimateBasis=climate,ComparisonReferenceVentilation=reference};
+        return (climate,kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate);
     }
 
     /// <summary>One calculation transaction owns each independent state. An

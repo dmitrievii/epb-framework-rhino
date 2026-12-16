@@ -172,8 +172,8 @@ public static class H5050ApEquivalentServiceSettlement
             catch(Exception e) when(e is ArgumentException or InvalidOperationException){states.Add(new(kind,heatingBasis,null,e));}
         }
         var second=H5050MonthlyStateSchedule.Other(request.ClimateBasis);
-        Add(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,second),false,()=>request with {
-            ClimateBasis=second,EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null});
+        var otherActual=H5050MonthlyStateSchedule.InstalledIdentity(second,false);
+        Add(otherActual,false,()=>H5050MonthlyStateSchedule.MaterializeInstalledAir(request,otherActual));
         void AddPlant(H5050ComparativePlantDefinition? plant,EawReferenceCompatibleState state)
         {
             if(plant is null)return;
@@ -185,15 +185,17 @@ public static class H5050ApEquivalentServiceSettlement
             request.RltDefinitions.Count==1 && request.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Mechanical)))
         {
             foreach(var basis in H5050MonthlyStateSchedule.Climates())
-                Add(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.ReferenceVentilation,basis),false,()=>request with {
-                    ClimateBasis=basis,ApNaturalReferenceVentilation=true,EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null});
+            {
+                var kind=H5050MonthlyStateSchedule.InstalledIdentity(basis,true);
+                Add(kind,false,()=>H5050MonthlyStateSchedule.MaterializeInstalledAir(request,kind));
+            }
         }
         AddPlant(allowable,EawReferenceCompatibleState.Allowable);
         var coolingLimit=nwgAllowableBenchmark is not null?ResolveCoolingLimit(request):null;
         if(coolingLimit is not null)
         {
             foreach(var basis in H5050MonthlyStateSchedule.Climates())
-                Add(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis),true,()=>PrepareIndependentHeatingSeed(request,basis));
+                Add(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis),true,()=>H505xPhysicalInputBinding.MaterializeIndependentOfficeHeatingBasis(request,basis));
         }
         return new(request,typedAirServices,nwgAllowableBenchmark,coolingLimit,states.AsReadOnly());
     }
@@ -205,27 +207,6 @@ public static class H5050ApEquivalentServiceSettlement
     internal static NwgAnnualCoolingLimit? ResolveCoolingLimit(EawCalculationRequest request)
         =>H5050AnnualOfficeRequirement.ResolveCoolingLimit(request.Project,request.CoolingDefinitions);
 
-
-    private static EawCalculationRequest PrepareIndependentHeatingSeed(EawCalculationRequest request,ClimateBasis basis)
-    {
-        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
-        var zone=request.Project.UseZones.Single();
-        var profile=zone.ResolveUsageProfile(profiles);
-        var natural=request.Project.VentilationDefinitions.Single() with {
-            Mode=VentilationMode.Natural,HygienicAirChangeRatePerHour=profile.HygienicAirChangePerHour,
-            MechanicalAirFlowCubicMetresPerHour=null,MechanicalVentilatedVolumeFraction=0,
-            HeatRecoveryTemperatureEfficiency=null,HeatRecoveryMoistureEfficiency=null,HeatRecoveryDuctCorrectionFactor=1,
-            GroundHeatExchangerEfficiencyHeating=0,GroundHeatExchangerEfficiencyCooling=0,
-            NightVentilationAvailable=false,SummerBypassAvailable=false};
-        var independentProject=request.Project with {VentilationDefinitions=new[]{natural},
-            UseZones=new[]{zone with {IsCooled=false}},ExternalBalanceTransfers=ExternalBalanceTransfers.Empty};
-        var seed=request with {Project=independentProject,ClimateBasis=ClimateBasis.Reference,
-            PreBalanceTransfers=EawPreBalanceTransfers.FromCurrentProjectContracts(independentProject,null,null),
-            RltDefinitions=Array.Empty<H5057RltDefinition>(),CoolingDefinitions=Array.Empty<H5058CoolingDefinition>(),
-            ApNaturalReferenceVentilation=false,EnableApEquivalentH5050Settlement=false,
-            ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
-        return seed with {ClimateBasis=basis};
-    }
 
     // Settlement consumes exact prepared state records. It no longer controls a building
     // solver callback or starts an alternate six-state calculation.

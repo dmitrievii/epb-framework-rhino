@@ -361,6 +361,8 @@ public sealed partial class At2025EawCalculationOrchestrator
         H5050AllowableHwbDiagnostic.DesignBenchmark? nwgAllowableBenchmark,EawCalculationRequest? automaticAir,
         CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,MonthlyPlan<LocalServices> output)
     {
+        if(request.EnableApEquivalentH5050Settlement&&request.ApNaturalReferenceVentilation)
+            throw new InvalidOperationException("Full monthly air settlement requires the installed Actual thermal source, not a reference-ventilation input.");
         MonthlyPlan<EawOrchestrationResult> AirRecipe(EawCalculationRequest r)
             =>new(p=>PlanAirComparison(r,cancellationToken,progress,p));
         EawCalculationRequest? AirSource(EawOrchestrationResult r)=>r.PreparedComparativeAirSourceInput;
@@ -368,8 +370,8 @@ public sealed partial class At2025EawCalculationOrchestrator
         // physical state claim. For an SK request the RK design and a fixed
         // capacity SK re-evaluation are distinct engineering prerequisites.
         var provisionalBatch=new H5050MonthlyStateSchedule.Batch();
-        var firstInput=request with {EnableApEquivalentH5050Settlement=false,ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
         var selectedKind=H5050MonthlyStateSchedule.InstalledIdentity(request.ClimateBasis,request.ApNaturalReferenceVentilation);
+        var firstInput=H5050MonthlyStateSchedule.MaterializeInstalledAir(request,selectedKind);
         var firstPlan=SingleStatePlan(firstInput,selectedKind,provisionalBatch,AirRecipe,AirSource,cancellationToken);
         foreach(var work in firstPlan.Work())yield return work;
         var comparison=firstPlan.Read();
@@ -388,8 +390,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var rk=comparison;
                 if(request.ClimateBasis!=ClimateBasis.Reference)
                 {
-                    var rkPlan=SingleStatePlan(request with {ClimateBasis=ClimateBasis.Reference,EnableApEquivalentH5050Settlement=false},
-                        H5050MonthlyStateSchedule.InstalledIdentity(ClimateBasis.Reference,request.ApNaturalReferenceVentilation),
+                    var rkKind=H5050MonthlyStateSchedule.InstalledIdentity(ClimateBasis.Reference,request.ApNaturalReferenceVentilation);
+                    var rkPlan=SingleStatePlan(H5050MonthlyStateSchedule.MaterializeInstalledAir(request,rkKind),
+                        rkKind,
                         provisionalBatch,AirRecipe,AirSource,cancellationToken);
                     foreach(var work in rkPlan.Work())yield return work;
                     rk=rkPlan.Read();
@@ -401,7 +404,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                     request=request with {CoolingDefinitions=new[]{fixedCooling}};
                     if(request.ClimateBasis!=ClimateBasis.Reference)
                     {
-                        var fixedPlan=SingleStatePlan(request with {EnableApEquivalentH5050Settlement=false},selectedKind,
+                        var fixedPlan=SingleStatePlan(H5050MonthlyStateSchedule.MaterializeInstalledAir(request,selectedKind),selectedKind,
                             new H5050MonthlyStateSchedule.Batch(),AirRecipe,AirSource,cancellationToken);
                         foreach(var work in fixedPlan.Work())yield return work;
                         comparison=fixedPlan.Read();

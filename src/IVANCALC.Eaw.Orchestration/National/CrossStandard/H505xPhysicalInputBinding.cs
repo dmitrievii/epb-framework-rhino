@@ -1,6 +1,8 @@
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.Climate;
+using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
@@ -106,11 +108,40 @@ internal static class H505xPhysicalInputBinding
     {
         var seed=IndependentHeatingSeed(installed,H5050ReferenceComparisonMethod.Seed(installed.Preset),
             sourceId,retainOfficeDistribution);
-        var project=request.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)?request.Project:request.Project with {VentilationDefinitions=request.Project.VentilationDefinitions.Select(v=>v with {
-            Mode=VentilationMode.Natural,MechanicalVentilatedVolumeFraction=0,MechanicalAirFlowCubicMetresPerHour=null,
+        var project=NaturalVentilationProject(request.Project,true,null);
+        return request with {Project=project,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed},RltDefinitions=Array.Empty<H5057RltDefinition>()};
+    }
+
+    // One conversion of the physical ventilation boundary. Local reference-family
+    // designs retain an already natural project verbatim; the office heating-only
+    // basis additionally requires the independently resolved hygienic usage rate.
+    internal static EawProject NaturalVentilationProject(EawProject project,bool retainAlreadyNatural,double? hygienicRate)
+    {
+        if(retainAlreadyNatural&&hygienicRate is null&&project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural))
+            return project;
+        return project with {VentilationDefinitions=project.VentilationDefinitions.Select(v=>v with {
+            Mode=VentilationMode.Natural,HygienicAirChangeRatePerHour=hygienicRate??v.HygienicAirChangeRatePerHour,
+            MechanicalVentilatedVolumeFraction=0,MechanicalAirFlowCubicMetresPerHour=null,
             HeatRecoveryTemperatureEfficiency=null,HeatRecoveryMoistureEfficiency=null,HeatRecoveryDuctCorrectionFactor=1,
             GroundHeatExchangerEfficiencyHeating=0,GroundHeatExchangerEfficiencyCooling=0,NightVentilationAvailable=false,SummerBypassAvailable=false}).ToArray()};
-        return request with {Project=project,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed},RltDefinitions=Array.Empty<H5057RltDefinition>()};
+    }
+
+    /// <summary>Independent office heating-only thermal boundary. This is not a
+    /// final Zul equipment state; the established independent sizing operator
+    /// consumes the basis. Installed process-air and cooling owners are excluded.</summary>
+    internal static EawCalculationRequest MaterializeIndependentOfficeHeatingBasis(EawCalculationRequest request,ClimateBasis basis)
+    {
+        var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+        var zone=request.Project.UseZones.Single();
+        var profile=zone.ResolveUsageProfile(profiles);
+        _=request.Project.VentilationDefinitions.Single(); // retain admitted local office scope
+        var independentProject=NaturalVentilationProject(request.Project,false,profile.HygienicAirChangePerHour) with {
+            UseZones=new[]{zone with {IsCooled=false}},ExternalBalanceTransfers=ExternalBalanceTransfers.Empty};
+        return request with {Project=independentProject,ClimateBasis=basis,
+            PreBalanceTransfers=EawPreBalanceTransfers.FromCurrentProjectContracts(independentProject,null,null),
+            RltDefinitions=Array.Empty<H5057RltDefinition>(),CoolingDefinitions=Array.Empty<H5058CoolingDefinition>(),
+            ApNaturalReferenceVentilation=false,EnableApEquivalentH5050Settlement=false,
+            ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
     }
 
     internal static EawCalculationRequest? BindDeclaredLocalGas(EawCalculationRequest request)

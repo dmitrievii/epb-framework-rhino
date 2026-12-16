@@ -142,8 +142,9 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         else
             // A historical witness without a declared owner cannot create an equipment ID.
             heating=new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhGasCombination70_55,"REF12H2 thermal scaffold only");
-        var requests=H5050MonthlyStateSchedule.Climates().Select(basis=>request with {
-            InstalledT59ApSelection=null,ClimateBasis=basis,HeatingDhwDefinitions=new[]{heating}}).ToArray();
+        var requests=H5050MonthlyStateSchedule.InstalledStates(false).Select(state=>
+            H5050MonthlyStateSchedule.MaterializeInstalled(request with {
+                InstalledT59ApSelection=null,HeatingDhwDefinitions=new[]{heating}},state.Scenario)).ToArray();
         return new ThermalInputs(this,request,Array.AsReadOnly(candidates),Array.AsReadOnly(requests));
     }
 

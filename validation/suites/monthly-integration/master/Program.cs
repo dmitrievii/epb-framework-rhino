@@ -321,6 +321,19 @@ Check(materializedInputs.Length==4&&materializedInputs.Zip(installedStates).All(
     "common installed materializer preserves physical authority and creates independent climate/ventilation requests");
 Hold(()=>InstalledInput(H5050ScenarioKind.AllowableReferenceClimate),"installed physical materializer cannot substitute Zul RK");
 Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physical materializer cannot substitute Zul SK");
+ // Same six-state identity across installed heating and air conventions.
+ var installedAirMaterializer=stateSchedule.GetMethod("MaterializeInstalledAir",BindingFlags.Static|BindingFlags.NonPublic)!;
+ EawCalculationRequest InstalledAirInput(H5050ScenarioKind kind)=> (EawCalculationRequest)InvokeInternal(installedAirMaterializer,null,
+     lifecycleInput with {ApNaturalReferenceVentilation=true,EnableApEquivalentH5050Settlement=true},kind)!;
+ var airMaterializedInputs=installedStates.Select(s=>InstalledAirInput(s.Scenario)).ToArray();
+ Check(airMaterializedInputs.Zip(installedStates).All(x=>x.First.ClimateBasis==x.Second.Climate&&
+     x.First.ApNaturalReferenceVentilation==x.Second.ReferenceVentilation&&!x.First.EnableApEquivalentH5050Settlement&&
+     ReferenceEquals(x.First.Project,lifecycleInput.Project)&&ReferenceEquals(x.First.RltDefinitions,lifecycleInput.RltDefinitions)&&
+     ReferenceEquals(x.First.CoolingDefinitions,lifecycleInput.CoolingDefinitions)&&
+     x.First.ComparativeReferencePlant is null&&x.First.ComparativeAllowablePlant is null),
+     "common installed air materializer owns climate/reference identity without changing physical services");
+ Hold(()=>InstalledAirInput(H5050ScenarioKind.AllowableReferenceClimate),"installed air cannot materialize independent Zul RK");
+ Hold(()=>InstalledAirInput(H5050ScenarioKind.AllowableSiteClimate),"installed air cannot materialize independent Zul SK");
  // The common independent-family boundary must create a new definition,
  // rather than relabel an installed plant for the allowable state.
  var independentInputBinding=typeof(At2025EawCalculationOrchestrator).Assembly.GetType("IVANCALC.Eaw.Orchestration.H505xPhysicalInputBinding")!;
@@ -339,6 +352,14 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
      independentSiteControl.HeatingDhwDefinitions[0].SourceId=="independent site control"&&
      independentSiteControl.Project.VentilationDefinitions.All(v=>v.Mode==IVANCALC.Eaw.Core.Model.VentilationMode.Natural)&&independentSiteControl.RltDefinitions.Count==0,
      "independent Zul site basis uses reference-family equipment and no installed mechanical ventilation owner");
+ var naturalBoundaryMethod=independentInputBinding.GetMethod("NaturalVentilationProject",BindingFlags.Static|BindingFlags.NonPublic)!;
+ var naturalBoundaryControl=(EawProject)InvokeInternal(naturalBoundaryMethod,null,lifecycleInput.Project,false,0.42)!;
+ Check(naturalBoundaryControl.VentilationDefinitions.Count==lifecycleInput.Project.VentilationDefinitions.Count&&
+     naturalBoundaryControl.VentilationDefinitions.All(v=>v.Mode==IVANCALC.Eaw.Core.Model.VentilationMode.Natural&&
+     v.HygienicAirChangeRatePerHour==0.42&&v.MechanicalAirFlowCubicMetresPerHour is null&&v.MechanicalVentilatedVolumeFraction==0&&
+     v.HeatRecoveryTemperatureEfficiency is null&&v.HeatRecoveryMoistureEfficiency is null&&!v.NightVentilationAvailable&&!v.SummerBypassAvailable)&&
+     naturalBoundaryControl.VentilationDefinitions.Select(v=>v.Id).SequenceEqual(lifecycleInput.Project.VentilationDefinitions.Select(v=>v.Id)),
+     "common natural ventilation boundary preserves identities and resets mechanical process while applying independent hygiene");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
 var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;
