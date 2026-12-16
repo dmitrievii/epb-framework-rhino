@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.Model;
@@ -54,7 +55,28 @@ public static class H5056AnnexD
 
     public static Resolution ResolveInstalledUnits(H5056HeatingDhwDefinition definition,BuildingDefinition building,
         double wholeBuildingGrossFloorAreaSquareMetres)
-        => ResolveUnits(InstalledMultiplicity(definition),building,definition.DwellingUnitContext,wholeBuildingGrossFloorAreaSquareMetres);
+    {
+        var count=InstalledMultiplicity(definition);
+        if(count>1&&definition.DirectEquipmentRows is not null)
+        {
+            // Group ownership must agree on both service paths before scaling
+            // the mean-unit result. Never multiply one generator by path count.
+            var network=H505xTechnicalSystemBootstrap.Materialize(new[]{definition});
+            var topology=EawTechnicalSystemTopologyResolver.Resolve(network.Model);
+            var heating=EawCanonicalGeneratorDispatch.Bind(topology,topology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
+            var water=EawCanonicalGeneratorDispatch.Bind(topology,topology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
+            var heatId=heating.RequireSingleGenerator();
+            var waterId=water.RequireSingleGenerator();
+            var owners=new[]{heatId,waterId}.Distinct().ToArray();
+            if(!network.IsValid||owners.Length!=network.Model.GeneratorUnits.Count||
+               H5056ActualReferenceMethod.IsRoom(definition)!=(heatId!=waterId)||
+               network.Model.GeneratorUnits.Any(g=>!owners.Contains(g.Id)||g.EquipmentMultiplicity!=count)||
+               network.Model.StorageUnits.Any(s=>s.Services.HasFlag(EawTechnicalService.DomesticHotWater)&&s.EquipmentMultiplicity!=count))
+                throw new InvalidOperationException("Annex D physical ownership or equipment count differs between services.");
+            count=network.Model.GeneratorUnits.Single(g=>g.Id==heatId).EquipmentMultiplicity!.Value;
+        }
+        return ResolveUnits(count,building,definition.DwellingUnitContext,wholeBuildingGrossFloorAreaSquareMetres);
+    }
 
     // Equipment inventory is integral. Annex D actual or virtual dwelling
     // weighting is applied separately, once per mean-unit calculation.

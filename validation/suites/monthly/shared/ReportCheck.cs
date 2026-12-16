@@ -66,6 +66,14 @@ public static class ReportCheck {
   var graph=projection.Model;
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
   var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
+  if(!projection.IsValid||!resolvedGraph.IsCalculationReady)
+      throw new InvalidOperationException("Incomplete final service topology: "+id);
+  var bindings=resolvedGraph.Paths.Select(p=>EawCanonicalGeneratorDispatch.Bind(resolvedGraph,p)).ToArray();
+  foreach(var machine in machines.Values)
+      foreach(var service in new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater,
+          EawTechnicalService.SpaceCooling,EawTechnicalService.AirCooling})
+          if(machine.Services.HasFlag(service)&&!bindings.Any(b=>b.Path.Service==service&&b.Candidates.Any(c=>c.GeneratorId==machine.Id)))
+              throw new InvalidOperationException($"Unserved generator capability {machine.Id} / {service}: {id}");
   foreach(var path in resolvedGraph.Paths.Where(p=>p.Service==EawTechnicalService.DomesticHotWater&&p.IsComplete))
   {
       if(path.GeneratorUnitIds.Count==0||path.GeneratorUnitIds.Any(g=>!machines[g].Services.HasFlag(EawTechnicalService.DomesticHotWater)))
@@ -87,7 +95,7 @@ public static class ReportCheck {
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {
-          projection.IsValid,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
+          projection.IsValid,DispatchPathCount=bindings.Length,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
           Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,g.EquipmentMultiplicity,Services=g.Services.ToString(),
               ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),
           StorageGroups=graph.StorageUnits.Where(s=>s.EquipmentMultiplicity.HasValue).Select(s=>new{s.Id,s.EquipmentMultiplicity,s.VolumeLitres}).ToArray(),

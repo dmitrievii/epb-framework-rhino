@@ -117,7 +117,7 @@ public static class H505xTechnicalSystemBootstrap
         var effectiveGeneratorKind = definition.GeneratorClassification?.GeneratorKind ?? H5056ResolvedHeatingEquipment.GeneratorKind(definition);
         var effectiveEnergyCarrier = definition.GeneratorClassification?.Fuel ?? H5056ResolvedHeatingEquipment.Carrier(definition);
         var isDirectElectric = effectiveGeneratorKind == H5056GeneratorKind.DirectElectric;
-        var generation = definition.GeneratorClassification is null &&
+        var generation = (definition.GeneratorClassification is null || H5056ActualReferenceMethod.IsCoupledNwgSecondary(definition)) &&
             H5056ResolvedHeatingEquipment.TryGeneration(definition,out var row) ? row : null;
         var room = effectiveGeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove ||
             generation?.UsesDedicatedRoomHeaterEq94LossRoute == true;
@@ -239,10 +239,16 @@ public static class H505xTechnicalSystemBootstrap
         }
         // A matched Annex D group has one service identity per technology,
         // not one fictitious cylinder or a list of invented individual IDs.
-        if(room && separateWater && generation is {SystemUnitCount:>1} &&
-           network is {SystemUnitCount:>1,LocalStorageUnitCount:null,HasCirculation:false} &&
+        var sharedWater = network is not null && !separateWater && !bivalent &&
+            (generation is {IsCombined:true} && generation.HasDhwStorage==(network.StorageType!=H5056DhwStorageType.None) ||
+             definition.GeneratorClassification is null && effectiveGeneratorKind==H5056GeneratorKind.GasHeatPump && network.StorageType==H5056DhwStorageType.IndirectPost1994 ||
+             dhw?.GeneratorConnection==H5056DhwGeneratorConnection.SharedHeatingGenerator &&
+                definition.NativeGeneratorIdentity?.ServesDhw!=false && (generation is null || generation.IsCombined));
+        var groupedLocal=room && separateWater && network is {HasCirculation:false,
+            StorageType:H5056DhwStorageType.DirectElectricPre1989 or H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994};
+        if((groupedLocal||sharedWater) && generation is {SystemUnitCount:>1} &&
+           network is {SystemUnitCount:>1,LocalStorageUnitCount:null} &&
            network.SystemUnitCount==generation.SystemUnitCount &&
-           network.StorageType is (H5056DhwStorageType.DirectElectricPre1989 or H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994) &&
            definition.StorageTopology.All(s=>s.ServiceRole==H5056StorageServiceRole.SpaceHeating) &&
            H5056AnnexD.InstalledMultiplicity(definition)==generation.SystemUnitCount)
         {
@@ -320,8 +326,8 @@ public static class H505xTechnicalSystemBootstrap
         }
 
         // A combined generator has one physical identity and two service paths.
-        // Only a declared single system can own a single cylinder. A multi-unit
-        // or multi-source plant needs explicit allocation and charging authority.
+        // Grouped storage follows the matched inventory count, without changing
+        // the equation-specific mean-unit basis or inferring hydraulic merges.
         var circuitIds=circuitId is null?new List<string>():new List<string>{circuitId};
         if(plant is not null)
         {
@@ -341,9 +347,8 @@ public static class H505xTechnicalSystemBootstrap
             AddDhwService(definition,network,dhw?.SourceId??network.Source,water,true,prefix,emissions,assignments,circuits,
                 storages,connections,storageIds,circuitIds,findings);
         }
-        else if(network is not null && generation is {IsCombined:true,SystemUnitCount:1} &&
+        else if(network is not null && sharedWater &&
             units.Count==1 && units[0].Services.HasFlag(EawTechnicalService.DomesticHotWater) &&
-            generation.HasDhwStorage==(network.StorageType!=H5056DhwStorageType.None) &&
             !network.StorageHasSolarRegister && !network.StorageHasElectricImmersionHeater &&
             units[0].Ports.Any(p=>p.Direction==EawEnergyPortDirection.Output && p.Medium==EawTransferMedium.Water))
         {
@@ -383,7 +388,7 @@ public static class H505xTechnicalSystemBootstrap
         // ownership. Preserve those inputs and report the missing topology.
         var count=generator.EquipmentMultiplicity??1;
         if(loss.SystemUnitCount!=count || (loss.LocalStorageUnitCount??count)!=count ||
-            (count>1&&(!independent||declaredTanks.Length!=0)) ||
+            (count>1&&declaredTanks.Length!=0) ||
             loss.StorageType==H5056DhwStorageType.MultipleSmallElectric ||
             declaredTanks.Length>1 || declaredTanks.Any(s=>s.Services!=service))
         { Hold("multiple or shared storage units require distinct physical service ownership");return; }
