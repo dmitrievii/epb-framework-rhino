@@ -715,6 +715,20 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
     Check(heldWater.Findings.Any(f=>f.Code=="H505X-BOOT-105")&&
         !heldWater.Model.ZoneEmissionAssignments.Any(a=>a.Service==EawTechnicalService.DomesticHotWater),
         "unidentified independent cylinder fleet is held rather than projected as one physical tank");
+    foreach(var combinedFamily in new[]{H5056HeatingDhwPreset.EfhGasCombination70_55,
+        H5056HeatingDhwPreset.EfhPelletLowTemperature70_55,H5056HeatingDhwPreset.EfhDistrictHeating70_55})
+    {
+        var combinedDefinition=new H5056HeatingDhwDefinition(cell.ZoneId,combinedFamily,"shared service test");
+        var sharedProjection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{combinedDefinition});
+        var sharedTopology=EawTechnicalSystemTopologyResolver.Resolve(sharedProjection.Model);
+        var sharedOwnerIds=sharedTopology.Paths.Select(path=>EawCanonicalGeneratorDispatch.Bind(sharedTopology,path).RequireSingleGenerator()).ToArray();
+        Check(sharedProjection.IsValid&&sharedOwnerIds.Length==2&&sharedOwnerIds.Distinct().Count()==1&&
+            sharedProjection.Model.GeneratorUnits.Single().Id==sharedOwnerIds[0]&&
+            sharedTopology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating).StorageUnitIds.Count==0&&
+            sharedTopology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater).StorageUnitIds.Count==
+                (H5056ResolvedHeatingEquipment.Generation(combinedDefinition).HasDhwStorage?1:0),
+            "one shared source with independent space and water paths "+combinedFamily);
+    }
     var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
     var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
     Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&
@@ -1580,7 +1594,7 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
     Check(directGraph.DispatchPolicies.SelectMany(p=>p.GeneratorPriorities).All(p=>
         p.Services==directGraph.GeneratorUnits.Single(g=>g.Id==p.GeneratorUnitId).Services),
         "each generator receives only its physical services "+meta.Preset);
-    if(e.GeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove)
+    if(e.GeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove || e.Generation?.UsesDedicatedRoomHeaterEq94LossRoute==true)
     {
         var roomSource=directGraph.GeneratorUnits.Single(g=>g.Services==EawTechnicalService.SpaceHeating);
         Check(directGraph.Connections.Single(c=>c.Services==EawTechnicalService.SpaceHeating).FromPortId==

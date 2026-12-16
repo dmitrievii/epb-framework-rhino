@@ -71,9 +71,9 @@ public static class ReportCheck {
       if(path.GeneratorUnitIds.Count==0||path.GeneratorUnitIds.Any(g=>!machines[g].Services.HasFlag(EawTechnicalService.DomesticHotWater)))
           throw new InvalidOperationException("DHW service has invalid generator ownership: "+id);
       var declaration=finalHeating.SingleOrDefault(h=>h.ZoneId==path.ZoneId)?.DhwTopology;
-      if(declaration?.GeneratorConnection==IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwGeneratorConnection.IndependentDirectElectric&&
+      if(declaration is not null&&
           !path.GeneratorUnitIds.SequenceEqual(new[]{declaration.GeneratorPhysicalId}))
-          throw new InvalidOperationException("Independent electric DHW path changed its declared owner: "+id);
+          throw new InvalidOperationException("DHW path changed its declared owner: "+id);
   }
   foreach(var priority in graph.DispatchPolicies.SelectMany(policy=>policy.GeneratorPriorities))
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
@@ -94,6 +94,9 @@ public static class ReportCheck {
           CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count,
           ServicePaths=resolvedGraph.Paths.Select(p=>new{Zone=p.ZoneId.Value,Service=p.Service.ToString(),
               p.IsComplete,p.GeneratorUnitIds,p.StorageUnitIds,p.CircuitIds}).ToArray(),
+          SharedHeatingDhw=resolvedGraph.Paths.Any(w=>w.IsComplete&&w.Service==EawTechnicalService.DomesticHotWater&&
+              resolvedGraph.Paths.Any(h=>h.IsComplete&&h.ZoneId==w.ZoneId&&h.Service==EawTechnicalService.SpaceHeating&&
+                  h.GeneratorUnitIds.Intersect(w.GeneratorUnitIds).Any())),
           CompleteDhwPaths=resolvedGraph.Paths.Count(p=>p.Service==EawTechnicalService.DomesticHotWater&&p.IsComplete)},
       CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
       GraphHeatingRows=physical.CanonicalH505xNumericalAdapter?.HeatingDhwDefinitions.Count,
