@@ -232,47 +232,39 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
             receipt=receipt with {ApReportedAccounting=H5050T59ApReportedAccounting.Settle(request.Project,receipt,ApReportedGasAccountingSource)};
         return receipt;
     }
-    private sealed record ThermalMonth(H5056PhysicalThermalOperation.MonthlyServiceLoad Load,
-        double Hwb,double Emission,double Distribution,double BaseCalendarHours);
-
-    private static IReadOnlyList<ThermalMonth> ResolvePhysicalService(EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
+    private static IReadOnlyList<H5056PhysicalThermalOperation.LocalHydronicMonth> ResolvePhysicalService(
+        EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
     {
         var first=months[0];
         double L=first.HeatTransferHeatingKilowattHours*1000/(first.CalendarDays*24*(20-first.MonthlyMeanOutdoorTemperatureCelsius));
         if(!double.IsFinite(L)||L<=0||!double.IsFinite(design)||design>=20)throw new InvalidOperationException("REF12H2 invalid thermal boundary");
-        var rows=new List<ThermalMonth>(12);
- var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
- double emitSpecific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType, em.EmitterType, em.HeatingCostAccountingType);
- double qro=H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres);
- double fero=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,H5056PipeInsulationRatio.None,false);
- foreach(var p in months) {
-  token.ThrowIfCancellationRequested();
-  int month=p.MonthNumber; double days=p.CalendarDays, ql=p.HeatTransferHeatingKilowattHours, qg=p.BaseHeatGainsHeatingKilowattHours, aa=p.NumericalParameterHeating??throw new InvalidOperationException("Missing numerical thermal parameter"), tau=p.TimeConstantHeatingHours, outdoor=p.MonthlyMeanOutdoorTemperatureCelsius, nat=design;
-  double useful=K.Eq8MonthlyUsefulDhw(21,e.GrossFloorAreaSquareMetres,days);
-  double emTW=K.Eq28MonthlyDhwEmissionLoss(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(H5056DhwFittingType.TwoHandle),0,e.NetFloorAreaSquareMetres,days,24);
-  double distTW=K.Eq34MonthlyDhwBranchTemperatureChangeLoss(e.DhwBranchMetres,H5056DhwLossCatalog.BranchTemperatureChangeLossWattsPerMetre(H5056DhwBranchMaterial.SteelOrUnknown),days,24);
-  double storeTW=K.Eq35MonthlyDhwStorageLoss(H5056DhwLossCatalog.StorageDailyStandbyLossKilowattHours(H5056DhwStorageType.DirectElectricPost1994,e.DhwStorageLitres,e.NetFloorAreaSquareMetres),.48+.06,K.Eq36DhwStorageTemperatureDifference(e.DhwStorageTemperatureCelsius,20),days);
-  double recTW=K.Eq21RecoverableDhwLosses(emTW,distTW,storeTW,0);
-  double dhw=K.Eq38RequiredDhwEnergy(useful,emTW,distTW,storeTW,0,0);
-  double dhwFinal=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emTW+distTW+storeTW+K.Eq54DirectElectricDhwGenerationLoss(dhw),0,0,0,0);
-  double hwb=ql>0 ? Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(ql,qg+recTW,(qg+recTW)/ql,aa).NeedKilowattHours):0;
-  // AP candidate binary calendar for heating thermal operator; independent equipment-free building calendar used separately as auxiliary hypothesis.
-  double baseHwb=ql>0 ? Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(ql,qg,qg/ql,aa).NeedKilowattHours):0;
-  double activeDays=hwb>0?days:0, hours=activeDays*24, baseCalendarHours=baseHwb>0?days*24:0;
-  var circuit=H5056PhysicalThermalOperation.ResolveSlidingCircuit(20,tau,qg,recTW,L,days,outdoor,nat,1.3,70,55,20);
-  double mean=circuit.Mean;
-  double pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(mean,20),0,0,0,0,0,0,e.HeatingBranchMetres,qro,fero);
-  double distH=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,24);
-  var service=H5056PhysicalThermalOperation.ResolveHydronicHeatingService(ql,qg,aa,recTW,activeDays,24,
-      e.NetFloorAreaSquareMetres,emitSpecific,distH,distH);
-  rows.Add(new(new(month,hours,service.RequiredHeat,mean,dhwFinal),hwb,service.Emission,distH,baseCalendarHours));
- }
- return rows.AsReadOnly();
- }
+        // Preserve the explicitly recovered legacy equipment convention at
+        // materialization only. The physical operator is independent of T59.
+        var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
+        var equipment=new H5056PhysicalThermalOperation.LocalHydronicDhwEquipment(
+            e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,21,24,20,
+            H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType,em.EmitterType,em.HeatingCostAccountingType),
+            e.HeatingBranchMetres,H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres),
+            H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,H5056PipeInsulationRatio.None,false),
+            1.3,70,55,H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(H5056DhwFittingType.TwoHandle),0,
+            e.DhwBranchMetres,H5056DhwLossCatalog.BranchTemperatureChangeLossWattsPerMetre(H5056DhwBranchMaterial.SteelOrUnknown),
+            H5056DhwLossCatalog.StorageDailyStandbyLossKilowattHours(H5056DhwStorageType.DirectElectricPost1994,e.DhwStorageLitres,e.NetFloorAreaSquareMetres),
+            .48+.06,e.DhwStorageTemperatureCelsius);
+        var rows=new List<H5056PhysicalThermalOperation.LocalHydronicMonth>(12);
+        foreach(var p in months)
+        {
+            token.ThrowIfCancellationRequested();
+            rows.Add(H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment,p.MonthNumber,p.CalendarDays,
+                p.HeatTransferHeatingKilowattHours,p.BaseHeatGainsHeatingKilowattHours,
+                p.NumericalParameterHeating??throw new InvalidOperationException("Missing numerical thermal parameter"),
+                p.TimeConstantHeatingHours,p.MonthlyMeanOutdoorTemperatureCelsius,design,L));
+        }
+        return rows.AsReadOnly();
+    }
 
  // Nonposting compatibility accounting. This projection has no numerical authority
  // over CHP dispatch, independent DHW delivery or the H5050 physical carrier ledger.
- private static IReadOnlyList<MonthReceipt> DescribeHistoricalAccounting(EquipmentInput e,IReadOnlyList<ThermalMonth> thermal,CancellationToken token)
+ private static IReadOnlyList<MonthReceipt> DescribeHistoricalAccounting(EquipmentInput e,IReadOnlyList<H5056PhysicalThermalOperation.LocalHydronicMonth> thermal,CancellationToken token)
  {
  var rows=new List<MonthReceipt>(12);
  var full=S.Table68FuelCellFullLoad(e.ChpBasePowerKilowatts*e.ChpShare);
@@ -284,8 +276,8 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
  {
   token.ThrowIfCancellationRequested();
   int month=m.Load.MonthNumber;
-  double hwb=m.Hwb,emH=m.Emission,distH=m.Distribution,mean=m.Load.MeanCircuitCelsius,
-      heat=m.Load.RequiredHeating,hours=m.Load.HeatingHours,dhwFinal=m.Load.DirectElectricDhw,baseCalendarHours=m.BaseCalendarHours;
+  double hwb=m.BuildingHeatingNeed,emH=m.Emission,distH=m.Distribution,mean=m.Load.MeanCircuitCelsius,
+      heat=m.Load.RequiredHeating,hours=m.Load.HeatingHours,dhwFinal=m.Load.DirectElectricDhw,baseCalendarHours=m.EquipmentFreeHeatingHours;
   // AP historical slot hypothesis: NOT a physically admitted CHP heat allocation.
   double slot=Math.Min(heat,S.Eq285CombinedLossNonModulating(e.ChpBasePowerKilowatts*e.ChpShare,hours,hours,e.ChpHigherLowerRatio,full.OverallEfficiency,0));
   double back=heat-slot, rt=K.Eq79HeatingBoilerRuntimeHours(back,e.BackupPowerKilowatts);

@@ -1,3 +1,6 @@
+using IVANCALC.Epb.Iso52016;
+using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
+
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>Reusable physical operating points. Calendar, rating, temperature, coefficients
@@ -64,6 +67,57 @@ public static class H5056PhysicalThermalOperation
     /// no historical accounting subtotal, fuel assumption or auxiliary witness.</summary>
     public readonly record struct MonthlyServiceLoad(int MonthNumber,double HeatingHours,
         double RequiredHeating,double MeanCircuitCelsius,double DirectElectricDhw);
+
+    /// <summary>One direct-resistance DHW conversion boundary, including the
+    /// normative auxiliary heat credit but excluding separately billed auxiliaries.</summary>
+    public readonly record struct DirectElectricDhwBalance(double Inlet,double GenerationLoss,double Electricity);
+    public static DirectElectricDhwBalance ResolveDirectElectricDhw(double useful,double emission,double distribution,
+        double storage,double distributionAuxiliary=0,double exchangerAuxiliary=0)
+    {
+        var inlet=K.Eq38RequiredDhwEnergy(useful,emission,distribution,storage,0,0,distributionAuxiliary,exchangerAuxiliary);
+        var loss=K.Eq54DirectElectricDhwGenerationLoss(inlet);
+        var electricity=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emission+distribution+storage+loss,0,0,distributionAuxiliary,exchangerAuxiliary);
+        return new(inlet,loss,electricity);
+    }
+
+    /// <summary>Physical local conditioned branch and independent DHW equipment.
+    /// All coefficients and operating conventions are explicitly supplied by
+    /// the materializer, not selected by generator technology or case identity.</summary>
+    public sealed record LocalHydronicDhwEquipment(double GrossArea,double ReferenceArea,
+        double DailyDhwWhPerSquareMetre,double DailyHours,double RoomCelsius,
+        double HeatingEmissionSpecific,double HeatingBranchLength,double HeatingBranchConductance,double HeatingBranchEquivalentFactor,
+        double EmitterExponent,double FlowCelsius,double ReturnCelsius,
+        double DhwFittingSpecific,double DhwAccountingSpecific,double DhwBranchLength,double DhwBranchSpecific,
+        double DhwStorageStandbyKwhPerDay,double DhwStorageConnectionWK,double DhwStorageCelsius);
+    public readonly record struct LocalHydronicMonth(MonthlyServiceLoad Load,double BuildingHeatingNeed,
+        double Emission,double Distribution,double EquipmentFreeHeatingHours);
+    /// <summary>Explicit full-day binary heating calendar, not a fractional
+    /// normative period replacement. The caller must establish applicability.
+    /// No CHP, AP accounting, carrier selection or fixture inputs are used.</summary>
+    public static LocalHydronicMonth ResolveLocalHydronicDhwMonth(LocalHydronicDhwEquipment e,int month,
+        double days,double transfer,double baseGains,double numericalParameter,double timeConstant,
+        double outdoor,double design,double conductance)
+    {
+        var useful=K.Eq8MonthlyUsefulDhw(e.DailyDhwWhPerSquareMetre,e.GrossArea,days);
+        var emTW=K.Eq28MonthlyDhwEmissionLoss(e.DhwFittingSpecific,e.DhwAccountingSpecific,e.ReferenceArea,days,e.DailyHours);
+        var distTW=K.Eq34MonthlyDhwBranchTemperatureChangeLoss(e.DhwBranchLength,e.DhwBranchSpecific,days,e.DailyHours);
+        var storeTW=K.Eq35MonthlyDhwStorageLoss(e.DhwStorageStandbyKwhPerDay,e.DhwStorageConnectionWK,
+            K.Eq36DhwStorageTemperatureDifference(e.DhwStorageCelsius,e.RoomCelsius),days);
+        var recTW=K.Eq21RecoverableDhwLosses(emTW,distTW,storeTW,0);
+        var water=ResolveDirectElectricDhw(useful,emTW,distTW,storeTW);
+        var hwb=transfer>0?Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(transfer,baseGains+recTW,(baseGains+recTW)/transfer,numericalParameter).NeedKilowattHours):0;
+        var baseHwb=transfer>0?Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(transfer,baseGains,baseGains/transfer,numericalParameter).NeedKilowattHours):0;
+        var activeDays=hwb>0?days:0;
+        var circuit=ResolveSlidingCircuit(e.RoomCelsius,timeConstant,baseGains,recTW,conductance,days,outdoor,design,
+            e.EmitterExponent,e.FlowCelsius,e.ReturnCelsius,e.RoomCelsius);
+        var pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(circuit.Mean,e.RoomCelsius),
+            0,0,0,0,0,0,e.HeatingBranchLength,e.HeatingBranchConductance,e.HeatingBranchEquivalentFactor);
+        var distribution=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,e.DailyHours);
+        var service=ResolveHydronicHeatingService(transfer,baseGains,numericalParameter,recTW,activeDays,e.DailyHours,
+            e.ReferenceArea,e.HeatingEmissionSpecific,distribution,distribution);
+        return new(new(month,activeDays*e.DailyHours,service.RequiredHeat,circuit.Mean,water.Electricity),
+            hwb,service.Emission,distribution,baseHwb>0?days*e.DailyHours:0);
+    }
 
     public readonly record struct SlidingCircuit(double HeatingLimitCelsius,double LoadFactor,double Flow,double Return,double Mean);
     /// <summary>Eq.2–6. Caller supplies the exact gain/recovery, design point and emitter

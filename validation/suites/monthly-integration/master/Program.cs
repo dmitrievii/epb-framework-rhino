@@ -94,6 +94,23 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
 
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
+    foreach(var (useful,emission,distribution,storage) in new[]{(100d,3d,7d,12d),(40d,1d,0d,0d),(0d,0d,0d,0d)})
+    {
+        var inlet=H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(useful,emission,distribution,storage,0,0);
+        var generation=H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(inlet);
+        var expected=H5056NormativeEquationKernel.Eq16MonthlyDhwHeatingEnergyDemand(useful,emission+distribution+storage+generation,0,0,0,0);
+        var water=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(useful,emission,distribution,storage);
+        Check(water.Inlet==inlet&&water.GenerationLoss==generation&&water.Electricity==expected,
+            "shared direct electric DHW Eq38/54/16 parity including zero service");
+    }
+    var equipment=new H5056PhysicalThermalOperation.LocalHydronicDhwEquipment(120,96,21,24,20,
+        1.5,20,0.5,1.2,1.3,70,55,0.5,0,10,0.1,1,0.54,60);
+    var first=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment,1,31,5000,1000,3,72,0,-12,220);
+    var changed=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment with {DailyDhwWhPerSquareMetre=30},1,31,5000,1000,3,72,0,-12,220);
+    Check(first.Load.RequiredHeating>0&&first.Load.HeatingHours==744&&changed.Load.DirectElectricDhw>first.Load.DirectElectricDhw&&
+        changed.Load.RequiredHeating<first.Load.RequiredHeating,"physical local service responds to independently declared DHW demand and heat recovery");
+}
+{
     // Same physical inlet with independently declared calendar, emitter and pipe
     // ownership; neither CHP accounting nor a historical route is an input.
     foreach(var (days,total,conditioned) in new[]{(20d,30d,10d),(15d,40d,40d),(0d,0d,0d)})
