@@ -27,17 +27,52 @@ public static class H5056SharedReferenceEquipment
     }
     private static MonthlyValues<EnergyKWh> V(Func<int,double> f)=>new(Enumerable.Range(0,12).Select(f));
     private static void Require(bool ok,string s){if(!ok)throw new InvalidOperationException("REF9O-HOLD: "+s);}
+    // One physical reference network, projected either into numerical rows or
+    // into the editable local H5056 definition. Dimensions and operation
+    // policy remain independently resolved by the corresponding assessment.
+    public static H5056HeatingDistributionInput MaterializeHeatingNetwork(double flow,double ret,
+        H5056EmitterType emitter,string source)
+        =>new(flow,ret,H5056HeatingCircuitControlMode.Sliding,emitter,
+            H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            H5056PipeInsulationRatio.OneThird,true,1,false,false,source);
+
+    public static H5056HeatingDistributionAuthoringDefinition MaterializeHeatingAuthoring(double flow,double ret,string source)
+    {
+        var row=MaterializeHeatingNetwork(flow,ret,H5056EmitterType.RadiatorOrIndividualHeater,source);
+        // Keep the existing local circuit-control inheritance: this projection
+        // does not change the local reference method's runtime policy.
+        return new(row.DistributionLocation,row.RiserLocation,row.DistributionInsulation,row.RiserInsulation,
+            row.BranchInsulation,row.DistributionFittingsInsulated,row.RiserFittingsInsulated,row.BranchFittingsInsulated,
+            SharedTwoPipeDistribution:row.SharedTwoPipeDistribution,SourceId:source,
+            DesignFlowTemperatureCelsius:row.DesignFlowTemperatureCelsius,DesignReturnTemperatureCelsius:row.DesignReturnTemperatureCelsius);
+    }
+
+    public static H5056DhwLossInput MaterializeStoredDhw(bool efh,bool circulation,
+        H5056DhwAccountingType accounting,H5056DhwUsageCategory usage,string source)
+        =>new(H5056DhwFittingType.TwoHandle,accounting,
+            H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
+            circulation,H5056DhwBranchMaterial.Plastic,usage,H5056DhwStorageType.IndirectPost1994,
+            false,false,true,H5056PipeLocation.Unconditioned,1,null,efh,false,source);
+
+    // Explicit reference policy may retain the existing category-specific
+    // accounting, usage and dimension convention, not its actual heat source.
+    public static H5056DhwLossInput MaterializeLocalStoredDhw(H5056DhwLossInput basis,bool efh,bool circulation,string source)
+        =>MaterializeStoredDhw(efh,circulation,basis.AccountingType,basis.UsageCategory,source) with {
+            DistributionLengthMetres=basis.DistributionLengthMetres,RiserLengthMetres=basis.RiserLengthMetres,
+            BranchLengthMetres=basis.BranchLengthMetres,CirculationDistributionLengthMetres=basis.CirculationDistributionLengthMetres,
+            CirculationRiserLengthMetres=basis.CirculationRiserLengthMetres,StorageVolumeLitres=basis.StorageVolumeLitres,
+            LocalStorageUnitCount=basis.LocalStorageUnitCount};
+
     public static Rows Materialize(bool efh,double bf,double flow,double ret,double hm,double hr,double hb,double wm,double wr,double wb,double wc,double wcr,double litres,bool pellet=false)
     {
         Require(new[]{bf,flow,ret,litres,hm,hr,hb,wm,wr,wb,wc,wcr}.All(x=>double.IsFinite(x)&&x>=0)&&bf>0&&flow>ret&&ret>0&&litres>0&&hb>0&&wb>0&&(!efh||wc+wcr==0),"invalid reference dimensions");
         var source=pellet?"REF9P: REF7/B9 pellet reference equipment; comparative only":Source;
         // B9 reference projection: individual accounting from the physical reference rows;
         // fixed reference control, insulation, location and category circulation. No Actual rows.
-        var h=new H5056HeatingDistributionInput(flow,ret,H5056HeatingCircuitControlMode.Sliding,H5056EmitterType.RadiatorOrIndividualHeater,
-            H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,H5056PipeInsulationRatio.OneThird,true,1,false,false,source);
-        var w=new H5056DhwLossInput(H5056DhwFittingType.TwoHandle,H5056DhwAccountingType.Individual,H5056PipeLocation.Unconditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,
-            H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,true,!efh,H5056DhwBranchMaterial.Plastic,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,
-            H5056DhwStorageType.IndirectPost1994,false,false,true,H5056PipeLocation.Unconditioned,1,null,efh,false,source)
+        var h=MaterializeHeatingNetwork(flow,ret,H5056EmitterType.RadiatorOrIndividualHeater,source);
+        var w=MaterializeStoredDhw(efh,!efh,H5056DhwAccountingType.Individual,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,source) with
             {DistributionLengthMetres=wm,RiserLengthMetres=wr,BranchLengthMetres=wb,CirculationDistributionLengthMetres=wc,CirculationRiserLengthMetres=wcr,StorageVolumeLitres=litres};
         // Existing reference family auxiliary row (Table19), with B9 category circulation and charging overrides.
         var aux=H5056AuxiliaryEnergyCatalog.Resolve(pellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) with
