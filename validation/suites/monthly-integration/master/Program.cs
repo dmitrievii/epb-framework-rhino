@@ -94,6 +94,28 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
 
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
+    var flow=Enumerable.Range(1,12).Select(m=>100d*m).ToArray();
+    var hours=Enumerable.Repeat(8d,12).ToArray();
+    var days=Enumerable.Repeat(20d,12).ToArray();
+    var evaporative=new H5056HumidificationTable61Row(.2,.35,"independent Table 61 control");
+    var energy=H5056HumidificationEnergy.Evaporative(300,flow,hours,days,evaporative);
+    var expected=Enumerable.Range(0,12).Select(m=>H5056NormativeEquationKernel.Eq258EvaporativeHumidifierPumpEnergy(
+        300,flow[m]/300,.2,hours[m],days[m],.35)).ToArray();
+    Check(energy.ToArray().SequenceEqual(expected),"common H5056 humidification evaluates twelve physical operating months");
+    var full=H5056HumidificationEnergy.Evaporative(300,Enumerable.Repeat(1200d,12).ToArray(),hours,days,evaporative);
+    Check(full.ToArray().All(v=>v==energy[11]),"declared full-flow humidification policy uses the same physical operator");
+    var steam=new H5056HumidificationTable62Row(1.16,H5056HumidificationFinalEnergyCarrier.Electricity,"independent Table 62 control");
+    var useful=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>(double)m));
+    Check(H5056HumidificationEnergy.Steam(useful,steam).ToArray().SequenceEqual(
+        Enumerable.Range(0,12).Select(m=>H5056NormativeEquationKernel.SteamHumidificationFinalEnergy(useful[m],1.16))),
+        "common H5056 steam service preserves the declared carrier conversion");
+    Hold(()=>H5056HumidificationEnergy.Evaporative(300,new double[11],hours,days,evaporative),
+        "common humidification rejects incomplete physical operating calendar");
+    Hold(()=>H5056HumidificationEnergy.Evaporative(300,new[]{-1d}.Concat(flow.Skip(1)).ToArray(),hours,days,evaporative),
+        "common humidification rejects negative airflow");
+}
+
+{
     // A non-absorption cooling result must not trigger a phantom second
     // heating pass. The common coupled executor owns the decision.
     var noAbsorption=new H5058CoolingResult(Array.Empty<H5058ZoneResult>(),

@@ -3,6 +3,7 @@ using Grasshopper.Kernel;
 using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Runtime;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 public static class ReportCheck {
  // Recalculate with an independent cache scope and freshly materialized service
  // rows. No contextual envelope, saved catalogue mirror or golden output enters Calculate.
@@ -66,8 +67,14 @@ public static class ReportCheck {
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
   var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
   foreach(var path in resolvedGraph.Paths.Where(p=>p.Service==EawTechnicalService.DomesticHotWater&&p.IsComplete))
-      if(path.GeneratorUnitIds.Count!=1||!machines[path.GeneratorUnitIds.Single()].Services.HasFlag(EawTechnicalService.DomesticHotWater))
+  {
+      if(path.GeneratorUnitIds.Count==0||path.GeneratorUnitIds.Any(g=>!machines[g].Services.HasFlag(EawTechnicalService.DomesticHotWater)))
           throw new InvalidOperationException("DHW service has invalid generator ownership: "+id);
+      var declaration=finalHeating.SingleOrDefault(h=>h.ZoneId==path.ZoneId)?.DhwTopology;
+      if(declaration?.GeneratorConnection==IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwGeneratorConnection.IndependentDirectElectric&&
+          !path.GeneratorUnitIds.SequenceEqual(new[]{declaration.GeneratorPhysicalId}))
+          throw new InvalidOperationException("Independent electric DHW path changed its declared owner: "+id);
+  }
   foreach(var priority in graph.DispatchPolicies.SelectMany(policy=>policy.GeneratorPriorities))
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)

@@ -666,7 +666,7 @@ public static class H5050ApEquivalentServiceSettlement
         else if(h.Kind==H5057HumidifierKind.Steam)
         {
             var row=H5056HumidificationCatalog.ResolveTable62(h.SteamTechnology!.Value);
-            humid=new(Enumerable.Range(0,12).Select(m=>H5056NormativeEquationKernel.SteamHumidificationFinalEnergy(rz.UsefulHumidification[m],row.EndEnergyFactor)));
+            humid=H5056HumidificationEnergy.Steam(rz.UsefulHumidification,row);
             H5050EnergyCarrier? carrier=row.Carrier switch {
                 H5056HumidificationFinalEnergyCarrier.Electricity=>H5050EnergyCarrier.Electricity,
                 H5056HumidificationFinalEnergyCarrier.GaseousFossil=>H5050EnergyCarrier.GaseousFossil,
@@ -679,7 +679,11 @@ public static class H5050ApEquivalentServiceSettlement
             if(rz.EffectiveAirVolumeCubicMetres<=0 || rz.HeatingOperatingVolumeFlowCubicMetresPerHour.Count!=12 || rz.DailyRltRuntimeHours.Count!=12 || rz.MonthlyUsageDays.Count!=12)
                 throw new InvalidOperationException("REF11H Eq.258 requires monthly flow and runtime and positive effective volume.");
             var row=H5056HumidificationCatalog.ResolveTable61(h.EvaporativeType!.Value,h.EvaporativeControl!.Value,h.HumiditySetpointGramsPerKilogram!.Value);
-            humid=new(Enumerable.Range(0,12).Select(m=>H5056NormativeEquationKernel.Eq258EvaporativeHumidifierPumpEnergy(rz.EffectiveAirVolumeCubicMetres,(fullProcessFlow??rz.HeatingOperatingVolumeFlowCubicMetresPerHour[m])/rz.EffectiveAirVolumeCubicMetres,row.ElectricalSpecificPowerWattsPerCubicMetrePerHour,rz.DailyRltRuntimeHours[m],rz.MonthlyUsageDays[m],row.HumidificationFactor)));
+            // The historical full-process calendar is an explicit input policy,
+            // not a separate humidifier equation or an inferred extra purchase.
+            var flow=fullProcessFlow.HasValue?Enumerable.Repeat(fullProcessFlow.Value,12).ToArray():rz.HeatingOperatingVolumeFlowCubicMetresPerHour;
+            humid=H5056HumidificationEnergy.Evaporative(rz.EffectiveAirVolumeCubicMetres,
+                flow,rz.DailyRltRuntimeHours,rz.MonthlyUsageDays,row);
             Add(H5050EnergyUse.Humidification,H5050EnergyCarrier.Electricity,humid,"REF11H comparative Eq.258/260 / "+row.Source);
         }
         return humid;
