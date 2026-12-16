@@ -34,21 +34,20 @@ public sealed record H5050IndependentProductionExecution(
         var reference=new List<EawOrchestrationResult>();
         var holds=new Dictionary<H5050ScenarioKind,string>();
         var energies=actual.Select(r=>r.IndependentMonthlyPlantSettlement!.Actual).ToDictionary(e=>e.Scenario);
-        var referenceBatch=new H5050MonthlyStateSchedule.Batch();
-        foreach(var climate in H5050MonthlyStateSchedule.Climates())
+        var referenceBases=new At2025EawCalculationOrchestrator().ExecuteIndependentReferenceBases(basis,token,progress);
+        foreach(var evaluated in referenceBases)
         {
-            var kind=H5050MonthlyStateSchedule.InstalledIdentity(climate,true);
-            referenceBatch.Claim(kind,token);
-            try
+            token.ThrowIfCancellationRequested();
+            var kind=evaluated.Kind;
+            var run=evaluated.Run;
+            var energy=run?.IndependentMonthlyPlantSettlement?.Actual;
+            if(evaluated.Failure is not null||run is null||run.Exception is not null||energy is null||energy.Scenario!=kind||energy.IsComplete)
             {
-                var run=new At2025EawCalculationOrchestrator().Calculate(basis with{ClimateBasis=climate,ComparisonReferenceVentilation=true},token,progress);
-                var energy=run.IndependentMonthlyPlantSettlement?.Actual;
-                if(run.Exception is not null||energy is null||energy.Scenario!=kind||energy.IsComplete)
-                    throw new InvalidOperationException(run.Exception?.Message??"Incomplete independent reference-ventilation settlement.");
-                H5050MonthlyStateSchedule.Batch.Verify(kind,energy.Scenario,token);
-                energies.Add(kind,energy);reference.Add(run);
+                holds.Add(kind,evaluated.Failure?.Message??run?.Exception?.Message??"Incomplete independent reference-ventilation settlement.");
+                continue;
             }
-            catch(InvalidOperationException ex){holds.Add(kind,ex.Message);}
+            H5050MonthlyStateSchedule.Batch.Verify(kind,energy.Scenario,token);
+            energies.Add(kind,energy);reference.Add(run);
         }
         token.ThrowIfCancellationRequested();
         H5050SharedAllowableDesign.ThermalDesign? thermal=null;
