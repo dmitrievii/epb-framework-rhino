@@ -134,6 +134,37 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
         "common Annex B physical executor rejects negative incremental generation loss");
 }
 
+// Reference equipment is constructed by one physical materializer, whether
+// a local definition or a common building plant consumes the numerical row.
+{
+    const string referenceSource="independent reference materialization control";
+    foreach(var temperatures in new[]{(55d,45d),(60d,35d),(40d,30d)})
+    {
+        var network=H5056SharedReferenceEquipment.MaterializeHeatingNetwork(temperatures.Item1,temperatures.Item2,
+            H5056EmitterType.RadiatorOrIndividualHeater,referenceSource);
+        var authored=H5056SharedReferenceEquipment.MaterializeHeatingAuthoring(temperatures.Item1,temperatures.Item2,referenceSource);
+        var prior=new H5056HeatingDistributionAuthoringDefinition(H5056PipeLocation.Unconditioned,H5056PipeLocation.Conditioned,
+            H5056PipeInsulationRatio.EqualDiameterPre2025,H5056PipeInsulationRatio.EqualDiameterPre2025,H5056PipeInsulationRatio.OneThird,
+            true,true,true,SharedTwoPipeDistribution:false,SourceId:referenceSource,DesignFlowTemperatureCelsius:temperatures.Item1,
+            DesignReturnTemperatureCelsius:temperatures.Item2);
+        Check(authored==prior&&authored.Apply(network)==(network with{Source=network.Source+"; "+referenceSource}),
+            "reference network authoring and numerical rows agree "+temperatures);
+    }
+    foreach(var preset in H5056DhwLossCatalog.RegisteredPresets)
+    {
+        var dhw=H5056DhwLossCatalog.Resolve(preset);
+        var expected=dhw with {FittingType=H5056DhwFittingType.TwoHandle,DistributionLocation=H5056PipeLocation.Unconditioned,
+            RiserLocation=H5056PipeLocation.Conditioned,DistributionInsulation=H5056PipeInsulationRatio.EqualDiameterPre2025,
+            RiserInsulation=H5056PipeInsulationRatio.EqualDiameterPre2025,DistributionFittingsInsulated=true,RiserFittingsInsulated=true,
+            HasCirculation=dhw.HasCirculation,BranchMaterial=H5056DhwBranchMaterial.Plastic,StorageType=H5056DhwStorageType.IndirectPost1994,
+            StorageHasElectricImmersionHeater=false,StorageHasSolarRegister=false,StorageConnectionsInsulated=true,
+            StorageLocation=H5056PipeLocation.Unconditioned,SystemUnitCount=1,GrossFloorAreaPerSystemSquareMetres=null,
+            DistributionAndRiserApplicable=true,SourceTranscribed=false,ProjectDeclaredAndValidated=false,Source=referenceSource};
+        Check(H5056SharedReferenceEquipment.MaterializeLocalStoredDhw(dhw,dhw.SingleFamilyHouse,dhw.HasCirculation,referenceSource)==expected,
+            "reference DHW physical projection retains qualified typed characteristics "+preset);
+    }
+}
+
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
 // Analytical full-load CHP + residual backup, independent of validation cases.
 var priorityChp=new H5056ChpPhysicalDispatch.Equipment("CONTROL-CHP","Declared engineering control",5,
