@@ -73,6 +73,25 @@ public static class EawCanonicalGeneratorDispatch
             }
             return EawGeneratorDispatch.AllocateProportional(requiredEnergy,Candidates.Select(c=>rows.Single(r=>r.GeneratorId==c.GeneratorId)));
         }
+        /// <summary>Dispatch a resolved bivalent operating class using explicit
+        /// available energy in the same interval. Ineligible generators remain
+        /// in the returned roster with zero delivery; no nameplate is treated
+        /// as interval availability. Technology-specific runtime, temperature
+        /// and performance calculations precede this boundary.</summary>
+        public EawGeneratorDispatch.Allocation AllocateTemperaturePriority(double requiredEnergy,
+            double temperature,bool secondaryAtEquality,IEnumerable<EawGeneratorDispatch.Capacity> available)
+        {
+            ArgumentNullException.ThrowIfNull(available);
+            var eligible=EligibleTemperatureClass(temperature,secondaryAtEquality).ToHashSet(StringComparer.Ordinal);
+            var capacities=available.ToArray();
+            EawGeneratorDispatch.RequireMachineRoster(Candidates.Select(c=>c.GeneratorId),capacities.Select(c=>c.GeneratorId));
+            Need(capacities.All(c=>double.IsFinite(c.AvailableEnergy)&&c.AvailableEnergy>=0),
+                "invalid resolved operating-class availability");
+            return EawGeneratorDispatch.AllocatePriority(requiredEnergy,Candidates.Select(c=>
+                new EawGeneratorDispatch.Capacity(c.GeneratorId,eligible.Contains(c.GeneratorId)?
+                    capacities.Single(a=>a.GeneratorId==c.GeneratorId).AvailableEnergy:0)));
+        }
+
         public IReadOnlyList<string> EligibleTemperatureClass(double temperature,bool secondaryAtEquality)
         {
             Need((Mode is EawDispatchMode.BivalentAlternative or EawDispatchMode.BivalentParallel)&&Candidates.Count==2,
@@ -84,6 +103,23 @@ public static class EawCanonicalGeneratorDispatch
             return Array.AsReadOnly(Mode==EawDispatchMode.BivalentParallel&&cold?
                 Candidates.Select(c=>c.GeneratorId).ToArray():new[]{Candidates[Mode==EawDispatchMode.BivalentAlternative&&cold?1:0].GeneratorId});
         }
+    }
+
+    /// <summary>Resolve the complete requested physical service roster before
+    /// selecting a numerical method. Retain every connected machine and the
+    /// declared plant policy, including independent DHW and bivalent paths.</summary>
+    public static IReadOnlyList<Binding> BindServices(EawTechnicalSystemTopologyResolution topology,
+        IReadOnlyCollection<EawTechnicalService> services)
+    {
+        ArgumentNullException.ThrowIfNull(topology);ArgumentNullException.ThrowIfNull(services);
+        Need(topology.IsTopologicallyResolved,"complete canonical service graph required");
+        Need(services.Count>0&&services.Distinct().Count()==services.Count&&services.All(s=>
+            s is EawTechnicalService.SpaceHeating or EawTechnicalService.AirHeating or
+            EawTechnicalService.DomesticHotWater or EawTechnicalService.SpaceCooling or EawTechnicalService.AirCooling),
+            "explicit distinct physical service roster required");
+        var paths=topology.Paths.Where(p=>services.Contains(p.Service)).ToArray();
+        Need(services.All(s=>paths.Any(p=>p.Service==s)),"missing requested service paths");
+        return Array.AsReadOnly(paths.Select(p=>Bind(topology,p)).ToArray());
     }
 
     public static Binding Bind(EawTechnicalSystemTopologyResolution topology,EawResolvedTechnicalServicePath path)

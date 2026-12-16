@@ -75,9 +75,10 @@ internal static class H505xMonthlyGeneratorRequests
         [System.Text.Json.Serialization.JsonIgnore]
         internal EawCanonicalGeneratorDispatch.Binding? Dispatch {get;init;}
     }
-    /// <summary>Derive requests from resolved physical conditioning paths. Multiple
-    /// generators behind one branch require explicit dispatch before binding. Direct DHW
-    /// boundaries do not use zone emission paths and require separate source binding.</summary>
+    /// <summary>Adapt resolved service paths to the existing single-machine
+    /// request receipt. Multi-machine paths are available through the common
+    /// EawCanonicalGeneratorDispatch.BindServices boundary, but must be
+    /// explicitly allocated before producing this single-owner receipt.</summary>
     internal static IReadOnlyList<GraphConnection> ResolveGraphConnections(EawTechnicalSystemModel graph,
         IReadOnlyCollection<EawTechnicalService> services)
     {
@@ -86,18 +87,19 @@ internal static class H505xMonthlyGeneratorRequests
         Service Map(EawTechnicalService s)=>s switch {
             EawTechnicalService.SpaceHeating=>Service.SpaceHeating,EawTechnicalService.AirHeating=>Service.AirHeating,
             EawTechnicalService.SpaceCooling=>Service.StaticCooling,EawTechnicalService.AirCooling=>Service.AirCooling,
+            EawTechnicalService.DomesticHotWater=>Service.DomesticHotWater,
             _=>throw new InvalidOperationException("Unsupported monthly emission-path service: "+s)};
         Need(services.Count>0&&services.Distinct().Count()==services.Count,"explicit distinct service roster required");
         foreach(var service in services)_=Map(service);
-        var paths=topology.Paths.Where(p=>services.Contains(p.Service)).ToArray();
-        Need(services.All(s=>paths.Any(p=>p.Service==s)),"missing requested service paths");
-        var rows=paths.Select(p=>{
-            var dispatch=EawCanonicalGeneratorDispatch.Bind(topology,p);
+        var bindings=EawCanonicalGeneratorDispatch.BindServices(topology,services);
+        var rows=bindings.Select(dispatch=>{
+            var p=dispatch.Path;
             var generatorId=dispatch.RequireSingleGenerator();
             var owner=p.ZoneId.Value;
             if(p.Service is EawTechnicalService.AirHeating or EawTechnicalService.AirCooling)
             {
-                var candidates=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId)).ToArray();
+                var candidates=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId)&&
+                    c.Ports.Select(port=>port.Medium).Distinct().Count()==1).ToArray();
                 Need(candidates.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
                 owner=candidates[0].ScopeReferenceId!;
             }

@@ -916,6 +916,37 @@ void CheckSharedMultiCircuitDispatch()
     }
 }
 CheckSharedMultiCircuitDispatch();
+{
+    var backupDispatch=new H5056PhysicalSecondaryBoiler("DISPATCH-BACKUP","DISPATCH-BACKUP",new(H5056Section18FuelClass.Gaseous,
+        H5056Section18BoilerFamily.Condensing,2015,12),-2,.03,H5056BivalenceClassOwner.AdditionalGenerator,true,H5056PhysicalBivalentDispatch.Alternative);
+    var hybridGraph=HpGraph(2,true,55,backupDispatch);
+    var hybridTopology=EawTechnicalSystemTopologyResolver.Resolve(hybridGraph);
+    var serviceBindings=EawCanonicalGeneratorDispatch.BindServices(hybridTopology,
+        new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater});
+    var heatBinding=serviceBindings.First(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+    var waterBindings=serviceBindings.Where(b=>b.Path.Service==EawTechnicalService.DomesticHotWater).ToArray();
+    Check(serviceBindings.Count==4&&heatBinding.Candidates.Select(c=>c.GeneratorId).SequenceEqual(new[]{"HP","DISPATCH-BACKUP"})&&
+        waterBindings.All(b=>b.Candidates.Count==1&&b.Candidates[0].GeneratorId=="HP"),
+        "common service roster retains bivalent heating and primary-only DHW ownership");
+    var available=new[]{new EawGeneratorDispatch.Capacity("HP",8),new EawGeneratorDispatch.Capacity("DISPATCH-BACKUP",5)};
+    var below=heatBinding.AllocateTemperaturePriority(10,-5,true,available);
+    var above=heatBinding.AllocateTemperaturePriority(10,5,true,available);
+    Check(below.DeliveredTo("HP")==0&&below.DeliveredTo("DISPATCH-BACKUP")==5&&below.UnservedEnergy==5&&
+        above.DeliveredTo("HP")==8&&above.DeliveredTo("DISPATCH-BACKUP")==0&&above.UnservedEnergy==2,
+        "alternative bivalence keeps inactive machine and exposes unmet load");
+    var parallelGraph=HpGraph(2,true,55,backupDispatch with{
+        Dispatch=H5056PhysicalBivalentDispatch.ParallelDegreeDays,ExactClassOwner=H5056BivalenceClassOwner.HeatPump});
+    var parallelBinding=EawCanonicalGeneratorDispatch.BindServices(EawTechnicalSystemTopologyResolver.Resolve(parallelGraph),
+        new[]{EawTechnicalService.SpaceHeating}).First();
+    var allocated=parallelBinding.AllocateTemperaturePriority(10,-5,false,available);
+    Check(allocated.DeliveredTo("HP")==8&&allocated.DeliveredTo("DISPATCH-BACKUP")==2&&allocated.UnservedEnergy==0,
+        "parallel bivalence dispatches backup only for residual available energy");
+    Hold(()=>heatBinding.AllocateTemperaturePriority(10,-5,true,available.Take(1)),
+        "bivalent interval cannot silently omit the backup");
+    Hold(()=>parallelBinding.AllocateTemperaturePriority(10,-5,false,new[]{
+        available[0],available[1] with {AvailableEnergy=-1}}),
+        "bivalent interval rejects invalid availability");
+}
 var dhwOnlyGraph=hpGraphOne with{ZoneEmissionAssignments=hpGraphOne.ZoneEmissionAssignments.Where(a=>a.Service==EawTechnicalService.DomesticHotWater).ToArray()};
 var dhwOnlyTopology=EawTechnicalSystemTopologyResolver.Resolve(dhwOnlyGraph);
 var dhwOnlyZone=dhwOnlyGraph.ZoneEmissionAssignments.Single().ZoneId;

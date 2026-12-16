@@ -549,34 +549,7 @@ public static class H5056PhysicalHeatPumpPlant
         var waterRating=primary.Capabilities.Where(c=>c.Services.HasFlag(W)).Single().NominalOutputKilowatts;
         Need(nominal.HasValue&&waterRating.HasValue&&Positive(nominal.Value)&&Near(nominal.Value,waterRating.Value),
             "one common declared compressor rating for heating and DHW required");
-        foreach(var path in heating)
-        {
-            var control=EawCanonicalGeneratorDispatch.Bind(topology,path);
-            Need(control.Candidates.Select(c=>c.GeneratorId).SequenceEqual(ids)&&
-                control.Candidates[0].NominalKw is double primaryRating&&Near(primaryRating,nominal!.Value),
-                "heating path generator/priority/rating mismatch");
-            if(backup is null)control.VerifySingleRating(generatorId,nominal!.Value,true);
-            else
-            {
-                var mode=backup.Dispatch==H5056PhysicalBivalentDispatch.Alternative?
-                    EawDispatchMode.BivalentAlternative:EawDispatchMode.BivalentParallel;
-                Need(control.Mode==mode&&control.Candidates[1].NominalKw is double secondaryRating&&
-                    Near(secondaryRating,backup.NominalThermalKw)&&control.Constraints.Count==1&&
-                    control.Constraints[0].Kind==EawDispatchConstraintKind.BalancePointTemperature&&
-                    control.Constraints[0].Value is double threshold&&Near(threshold,backup.BivalenceCelsius),
-                    "bivalent controller differs from numerical secondary declaration");
-                _=control.EligibleTemperatureClass(backup.BivalenceCelsius,backup.ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
-            }
-        }
-        foreach(var path in dhw)
-        {
-            var control=EawCanonicalGeneratorDispatch.Bind(topology,path);
-            Need(control.Candidates.Count==1&&control.Candidates[0].GeneratorId==generatorId&&
-                control.Candidates[0].NominalKw is double rating&&Near(rating,nominal!.Value),
-                "DHW must be owned by the primary compressor, not the heating-only backup");
-            Need(control.Constraints.All(c=>backup is not null&&c.Kind==EawDispatchConstraintKind.BalancePointTemperature),
-                "unsupported DHW control constraint");
-        }
+        VerifyCircuitDispatch(topology,plant,generatorId,nominal!.Value,backup,paths);
         // A single plant inlet uses one common sink curve, not averaged
         // supply temperatures or an inferred merge of dissimilar circuits.
         var heatingCircuits=heating.SelectMany(p=>p.CircuitIds).Distinct().ToArray();
