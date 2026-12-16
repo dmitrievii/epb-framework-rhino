@@ -247,8 +247,14 @@ public sealed record EawGeneratorUnit(
     string SourceId,
     string SourceNote = "")
 {
+    /// <summary>Homogeneous group represented by this node. Null for individual devices.
+    /// This count is never a virtual dwelling weight or an interval capacity multiplier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? EquipmentMultiplicity {get;init;}
+
     public EawGeneratorUnit Validate()
     {
+        if(EquipmentMultiplicity is <=1)throw new InvalidOperationException("A grouped equipment node requires more than one unit.");
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "generator");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         foreach (var capability in Capabilities) capability.Validate();
@@ -270,8 +276,14 @@ public sealed record EawStorageUnit(
     string SourceId,
     string SourceNote = "")
 {
+    /// <summary>Homogeneous group represented by this node. Null for individual devices.
+    /// This count is never a virtual dwelling weight or an interval capacity multiplier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? EquipmentMultiplicity {get;init;}
+
     public EawStorageUnit Validate()
     {
+        if(EquipmentMultiplicity is <=1)throw new InvalidOperationException("A grouped equipment node requires more than one unit.");
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "storage");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         if (VolumeLitres.HasValue && (!double.IsFinite(VolumeLitres.Value) || VolumeLitres.Value <= 0.0))

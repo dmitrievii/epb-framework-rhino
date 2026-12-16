@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
@@ -42,7 +43,7 @@ public sealed record H5050T59ReferenceGeneration(string SourceId,string Controll
         // Validate source/efficiency domains even for zero heating months.
         _=H5056ChpPhysicalDispatch.Calculate(Chp,new(0,0,0,0,0,0,0));
     }
-    internal Receipt Calculate(H5050T59ReferencePlantCandidate plant,H5050T59ReferenceHeating.Receipt heating,CancellationToken token)
+    internal Receipt Calculate(H5050T59ReferencePlantCandidate plant,H5050T59ReferenceHeating.Receipt heating,CancellationToken token,EawCanonicalGeneratorDispatch.Binding? binding=null)
     {
         Validate(plant);
         var rows=new List<Month>(12);
@@ -51,19 +52,19 @@ public sealed record H5050T59ReferenceGeneration(string SourceId,string Controll
             token.ThrowIfCancellationRequested();
             var h=m.HeatingDays*24;
             var q=m.RequiredHeating;
-            rows.Add(DispatchMonth(Chp,Backup,ChpHotStandbyDuringHeating,m.MonthNumber,q,h,m.MeanCircuitCelsius));
+            rows.Add(DispatchMonth(Chp,Backup,ChpHotStandbyDuringHeating,m.MonthNumber,q,h,m.MeanCircuitCelsius,binding));
         }
         return new(plant.StateAuthority,SourceId,ControllerSourceId,ChpCarrier,rows.AsReadOnly());
     }
     // Shared exact REF12H6 allocation: independently declared equipment, no AP output targets.
     internal static Month DispatchMonth(H5056ChpPhysicalDispatch.Equipment equipment, BackupEquipment? backup,
-        bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius)
+        bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius,EawCanonicalGeneratorDispatch.Binding? binding=null)
     {
         // Keep the historical serialized declaration/receipt. Numerical dispatch belongs to H5056.
         var physical=H5056ChpPhysicalDispatch.DispatchPriorityHeating(equipment,
             backup is null?null:new H5056ChpPhysicalDispatch.BackupEquipment(backup.OwnerId,backup.SourceId,backup.ThermalRatingKw,
                 backup.HigherToLowerRatio,backup.Eta100,backup.Eta30,backup.TestStandbyFraction,backup.AmbientCelsius,backup.AuxiliaryKw),
-            hotStandby,monthNumber,q,h,meanCircuitCelsius);
+            hotStandby,monthNumber,q,h,meanCircuitCelsius,binding);
         return new(physical.MonthNumber,physical.RequiredHeat,physical.HeatingHours,physical.Chp,physical.BackupHeat,
             physical.BackupGasHhv,physical.BackupConversionLoss,physical.BackupRuntimeHours,physical.BackupAuxiliary,
             physical.UnservedHeat,physical.HeatBalanceResidual);

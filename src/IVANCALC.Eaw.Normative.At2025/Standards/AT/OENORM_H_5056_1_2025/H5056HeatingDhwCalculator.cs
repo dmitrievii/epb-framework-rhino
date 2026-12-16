@@ -146,7 +146,7 @@ public sealed class H5056HeatingDhwCalculator
             var referenceArea = ResolveZoneReferenceArea(project, zone);
             try
             {
-                var annex = H5056AnnexD.ResolveUnitCount(definition.Preset, project.Building, definition.DwellingUnitContext, zone.ConditionedGrossFloorAreaSquareMetres);
+                var annex = H5056AnnexD.ResolveInstalledUnits(definition, project.Building, zone.ConditionedGrossFloorAreaSquareMetres);
                 results.Add(CalculateZonePreBalanceCore(zone, profile, referenceArea, definition, annex.Applies ? annex.UnitCount : null, executionContext,thermalNetwork));
             }
             catch (InvalidOperationException ex)
@@ -426,7 +426,7 @@ public sealed class H5056HeatingDhwCalculator
                 MonthlyValues<EnergyKWh>? annexBZoneHeat = null;
                 if (annexBAdditionalGenerationHeat is not null)
                     annexBAdditionalGenerationHeat.TryGetValue(pre.ZoneId, out annexBZoneHeat);
-                var annexDResolution = H5056AnnexD.ResolveUnitCount(pre.Preset, project.Building, definition.DwellingUnitContext, pre.GrossFloorAreaSquareMetres);
+                var annexDResolution = H5056AnnexD.ResolveInstalledUnits(definition, project.Building, pre.GrossFloorAreaSquareMetres);
                 var annexDUnits = annexDResolution.UnitCount;
                 H5056En15316Part43NativePosting.Posting? renewablePosting = null;
                 renewablePostings?.TryGetValue(pre.ZoneId, out renewablePosting);

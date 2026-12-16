@@ -50,12 +50,32 @@ public static class H5056AnnexD
         BuildingDefinition building,
         H5056DwellingUnitContext? context,
         double wholeBuildingGrossFloorAreaSquareMetres)
+        => ResolveUnits(ResolveEquipmentMultiplicity(preset),building,context,wholeBuildingGrossFloorAreaSquareMetres);
+
+    public static Resolution ResolveInstalledUnits(H5056HeatingDhwDefinition definition,BuildingDefinition building,
+        double wholeBuildingGrossFloorAreaSquareMetres)
+        => ResolveUnits(InstalledMultiplicity(definition),building,definition.DwellingUnitContext,wholeBuildingGrossFloorAreaSquareMetres);
+
+    // Equipment inventory is integral. Annex D actual or virtual dwelling
+    // weighting is applied separately, once per mean-unit calculation.
+    public static int InstalledMultiplicity(H5056HeatingDhwDefinition definition)
+    {
+        if(definition.DirectEquipmentRows is not {} rows)return ResolveEquipmentMultiplicity(definition.Preset);
+        rows.RequireFamily(definition);
+        var counts=new[]{rows.Generation?.SystemUnitCount,rows.Distribution?.SystemUnitCount,
+            rows.Dhw?.SystemUnitCount,rows.Auxiliaries?.SystemUnitCount}.OfType<int>().Distinct().ToArray();
+        if(counts.Length>1||counts.Any(count=>count<=0))
+            throw new InvalidOperationException("Inconsistent installed H5056 equipment multiplicities.");
+        return counts.Length==0?1:counts[0];
+    }
+
+    private static Resolution ResolveUnits(int equipmentMultiplicity,BuildingDefinition building,
+        H5056DwellingUnitContext? context,double wholeBuildingGrossFloorAreaSquareMetres)
     {
         ArgumentNullException.ThrowIfNull(building);
         if (!double.IsFinite(wholeBuildingGrossFloorAreaSquareMetres) || wholeBuildingGrossFloorAreaSquareMetres <= 0.0)
             throw new ArgumentOutOfRangeException(nameof(wholeBuildingGrossFloorAreaSquareMetres));
 
-        var equipmentMultiplicity = ResolveEquipmentMultiplicity(preset);
         var applies = equipmentMultiplicity > 1;
         if (!applies) return new(false, 1.0, "Annex D not applicable to centralized/single-unit topology", equipmentMultiplicity);
 

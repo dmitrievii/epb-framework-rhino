@@ -28,6 +28,10 @@ public static class H5056ChpPhysicalDispatch
     /// Full-load equivalent dispatch, not hourly adequacy. Preserve any capacity shortfall.</summary>
     public static PriorityMonth DispatchPriorityHeating(Equipment equipment,BackupEquipment? backup,
         bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius)
+        =>DispatchPriorityHeating(equipment,backup,hotStandby,monthNumber,q,h,meanCircuitCelsius,null);
+
+    public static PriorityMonth DispatchPriorityHeating(Equipment equipment,BackupEquipment? backup,
+        bool hotStandby,int monthNumber,double q,double h,double meanCircuitCelsius,EawCanonicalGeneratorDispatch.Binding? binding)
     {
         ArgumentNullException.ThrowIfNull(equipment);
         if(monthNumber is <1 or >12||new[]{q,h}.Any(v=>!double.IsFinite(v)||v<0)||!double.IsFinite(meanCircuitCelsius))
@@ -41,9 +45,15 @@ public static class H5056ChpPhysicalDispatch
             throw new InvalidOperationException("Physical CHP priority dispatch requires independent valid backup equipment.");
         var capacity=new List<EawGeneratorDispatch.Capacity>{new(equipment.GeneratorId,equipment.NominalThermalKilowatts*h)};
         if(backup is {} secondary)capacity.Add(new(secondary.OwnerId,secondary.ThermalRatingKw*h));
-        var allocation=EawGeneratorDispatch.AllocatePriorityServices(capacity,new[]{
-            new EawGeneratorDispatch.ServiceRequest("RH",q,capacity.Select(c=>c.GeneratorId).ToArray())
-        }).Services.Single().Allocation;
+        if(binding is not null)
+        {
+            if(binding.Path.Service!=EawTechnicalService.SpaceHeating||
+               !binding.Candidates.Select(c=>c.GeneratorId).SequenceEqual(capacity.Select(c=>c.GeneratorId))||
+               binding.Candidates[0].NominalKw!=equipment.NominalThermalKilowatts||
+               (backup is not null&&binding.Candidates[1].NominalKw!=backup.ThermalRatingKw))
+                throw new InvalidOperationException("CHP physical owners, order or nameplates disagree with the heating path.");
+        }
+        var allocation=binding is null?EawGeneratorDispatch.AllocatePriority(q,capacity):binding.AllocatePriority(q,capacity);
         var chpHeat=allocation.DeliveredTo(equipment.GeneratorId);
         var rt=chpHeat/equipment.NominalThermalKilowatts;
         var standby=hotStandby?Math.Max(0,h-rt):0;

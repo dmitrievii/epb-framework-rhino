@@ -689,6 +689,20 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
     var waterRow=H5056DhwLossCatalog.InstantaneousResidentialNetwork();
     var cell=new H5056HeatingDhwDefinition(lifecycleInput.Project.UseZones.First().Id,
         H5056HeatingDhwPreset.EfhHydrogenFuelCell,"thermal ownership test");
+    var prioritySources=new IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.HeatSource[]{
+        new(priorityChp.GeneratorId,"CHP",H5056EnergyCarrier.Hydrogen,priorityChp.NominalThermalKilowatts,priorityChp.SourceId),
+        new(priorityBackup.OwnerId,"BOILER",H5056EnergyCarrier.NaturalGas,priorityBackup.ThermalRatingKw,priorityBackup.SourceId)};
+    var localPriority=new IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.LocalPlant(
+        cell.ZoneId,"CHP-CIR",70,55,prioritySources,"DHW-LOCAL",100,"Physical priority test");
+    var priorityGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{cell},plant:localPriority);
+    var priorityTopology=EawTechnicalSystemTopologyResolver.Resolve(priorityGraph.Model);
+    var sourceOrder=EawCanonicalGeneratorDispatch.Bind(priorityTopology,priorityTopology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
+    var viaNetwork=H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup,false,1,80,10,50,sourceOrder);
+    Check(viaNetwork==priorityHeat&&priorityGraph.IsValid,"canonical heating path reproduces priority energy and gas losses");
+    Hold(()=>H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup with{ThermalRatingKw=9},false,1,80,10,50,sourceOrder),
+        "stale graph and backup nameplate rejected");
+    Hold(()=>IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{cell},plant:localPriority with{DhwGeneratorId=priorityBackup.OwnerId}),
+        "separate DHW and gas backup cannot share a device ID");
     var ownedCell=cell with {DhwTopology=new H5056DhwPhysicalTopology(waterRow,
         H5056DhwGeneratorConnection.IndependentDirectElectric,"DHW-TEST-1",waterRow.Source)};
     var separateGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{ownedCell}).Model;
@@ -711,6 +725,21 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         "independent electric cylinder connects its declared storage to DHW without a space-heating owner");
     var multiple=storedCell with {DhwTopology=storedCell.DhwTopology! with {
         LossInput=storedCell.DhwTopology!.LossInput with {SystemUnitCount=2}}};
+    foreach(var unitFamily in new[]{H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler,H5056HeatingDhwPreset.MfhGasRoomHeaterWithElectricBoiler})
+    {
+        var repeated=new H5056HeatingDhwDefinition(cell.ZoneId,unitFamily,"repeated dwelling services")
+            {DwellingUnitContext=new H5056DwellingUnitContext(12)};
+        var physicalCount=H5056ResolvedHeatingEquipment.Generation(repeated).SystemUnitCount;
+        var unitResolution=H5056AnnexD.ResolveInstalledUnits(repeated,lifecycleInput.Project.Building,1500);
+        var groupProjection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{repeated});
+        var groupTopology=EawTechnicalSystemTopologyResolver.Resolve(groupProjection.Model);
+        Check(physicalCount>1&&unitResolution.UnitCount==12&&unitResolution.EquipmentMultiplicity==physicalCount&&
+            groupProjection.Model.GeneratorUnits.Count==2&&groupProjection.Model.GeneratorUnits.All(g=>g.EquipmentMultiplicity==physicalCount)&&
+            groupProjection.Model.StorageUnits.Single().EquipmentMultiplicity==physicalCount&&
+            groupTopology.Paths.Count==2&&groupTopology.Paths.All(p=>p.IsComplete)&&
+            groupTopology.Paths.SelectMany(p=>p.GeneratorUnitIds).Distinct().Count()==2,
+            "repeated heating and DHW groups independent of Annex D weight "+unitFamily);
+    }
     var heldWater=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{multiple});
     Check(heldWater.Findings.Any(f=>f.Code=="H505X-BOOT-105")&&
         !heldWater.Model.ZoneEmissionAssignments.Any(a=>a.Service==EawTechnicalService.DomesticHotWater),

@@ -250,3 +250,9 @@ The graph uses the resolved H5056 generation route for local room heating and co
 ## Alternative heating and indirect heat pump DHW
 
 The resolved H5056 alternative system connects two mutually exclusive sources to the space heating service. Only the compressor supplies useful DHW through its indirect cylinder. The monthly calculation binds both paths and uses the graph controller for daily heating class eligibility in both the joint and separate time bases. The heating degree day equations, qualified temperature-class equality convention, boiler loss accounting and statutory holds are unchanged. Service connections do not imply simultaneous hydraulic mixing. Master checks both sides of two edited balance points, exact equality and the separate water owner.
+
+## Homogeneous equipment groups and physical heating priority
+
+Annex D resolves installed generation, distribution, DHW and auxiliary multiplicity from finalized rows where available. Matched local room heating and independent cylinder groups carry their integral equipment multiplicity. Physical group IDs do not identify each member. The separate mean dwelling calculation still uses its actual or virtual weight. Inconsistent rows or unassigned tank groups cannot authorize a grouped service.
+
+The common hydronic circuit and water path builders accept ordered heat sources plus a separate electric or heat pump cylinder. The declared fuel-cell Actual equipment and independently declared comparison plants with distribution owners bind their own sources to the graph before climate dispatch. Monthly CHP and backup allocation uses the connected order and checks both ratings. Thermal conventions, conversion equations and reporting evidence remain separate. The audit projects the installed declaration without altering Calculate inputs. Connection coverage alone is not graph-only numerical or statutory qualification.

@@ -62,7 +62,7 @@ public static class ReportCheck {
   // Inspect the exact final inputs after Calculate. The projection is never
   // handed back to the solver and cannot repair missing topology in a test.
   var projection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(
-      finalHeating,physical.RltDefinitions,physical.CoolingDefinitions);
+      finalHeating,physical.RltDefinitions,physical.CoolingDefinitions,plant:physical.InstalledT59ApSelection?.InstalledPlant());
   var graph=projection.Model;
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
   var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
@@ -88,8 +88,9 @@ public static class ReportCheck {
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {
           projection.IsValid,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
-          Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,Services=g.Services.ToString(),
+          Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,g.EquipmentMultiplicity,Services=g.Services.ToString(),
               ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),
+          StorageGroups=graph.StorageUnits.Where(s=>s.EquipmentMultiplicity.HasValue).Select(s=>new{s.Id,s.EquipmentMultiplicity,s.VolumeLitres}).ToArray(),
           Storage=graph.StorageUnits.Select(s=>s.Id).ToArray(),
           CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count,
           ServicePaths=resolvedGraph.Paths.Select(p=>new{Zone=p.ZoneId.Value,Service=p.Service.ToString(),

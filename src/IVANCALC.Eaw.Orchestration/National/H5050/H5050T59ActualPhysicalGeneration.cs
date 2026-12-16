@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
@@ -52,7 +53,7 @@ public sealed record H5050T59ActualPhysicalGeneration(string SourceId,string Con
             throw new InvalidOperationException("REF12H38: explicit independent monthly settlement authority required.");
         _=H5056ChpPhysicalDispatch.Calculate(Chp,new(0,0,0,0,0,0,0));
     }
-    internal ClimateReceipt Calculate(ClimateBasis basis,IReadOnlyList<H5056PhysicalThermalOperation.MonthlyServiceLoad> loads,CancellationToken token)
+    internal ClimateReceipt Calculate(ClimateBasis basis,IReadOnlyList<H5056PhysicalThermalOperation.MonthlyServiceLoad> loads,CancellationToken token,EawCanonicalGeneratorDispatch.Binding binding)
     {
         if(loads.Count!=12||!loads.Select(m=>m.MonthNumber).SequenceEqual(Enumerable.Range(1,12)))
             throw new InvalidOperationException("Twelve ordered physical service loads required.");
@@ -60,7 +61,7 @@ public sealed record H5050T59ActualPhysicalGeneration(string SourceId,string Con
         foreach(var m in loads)
         {
             token.ThrowIfCancellationRequested();
-            var heat=H5050T59ReferenceGeneration.DispatchMonth(Chp,Backup,ChpHotStandbyDuringHeating,m.MonthNumber,m.RequiredHeating,m.HeatingHours,m.MeanCircuitCelsius);
+            var heat=H5050T59ReferenceGeneration.DispatchMonth(Chp,Backup,ChpHotStandbyDuringHeating,m.MonthNumber,m.RequiredHeating,m.HeatingHours,m.MeanCircuitCelsius,binding);
             rows.Add(new(heat,m.DirectElectricDhw,K.Eq243HydronicHeatingPumpAuxiliary(DistributionPumpKilowatts,m.HeatingHours)));
         }
         return new(basis,this,rows.AsReadOnly());
