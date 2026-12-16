@@ -65,6 +65,25 @@ public sealed record H5056PhysicalSecondaryBoiler(string GeneratorId,string Syst
     public H5056EnergyCarrier Carrier=>Selector.FuelClass==H5056Section18FuelClass.Gaseous?H5056EnergyCarrier.NaturalGas:
         Selector.BoilerFamily==H5056Section18BoilerFamily.SolidHandFed?H5056EnergyCarrier.LogWood:H5056EnergyCarrier.Biomass;
     public bool OwnsHeatingClass(int dailyClass)=>EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,Dispatch==H5056PhysicalBivalentDispatch.Alternative&&ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+
+    /// <summary>H5056-1 §9.4.2 Eq.152–159 secondary degree-day contribution on
+    /// the already resolved Eq.127 heating basis. Single and multi-circuit
+    /// execution consume this same allocation before calendar and carrier
+    /// conversion. This does not establish capacity or statutory admission.</summary>
+    public double AllocateHeatingClass(int dailyClass,double requiredHeating,double classWeight,
+        double totalWeight,double heatingClassDays,double indoorCelsius)
+    {
+        if(!double.IsFinite(requiredHeating)||requiredHeating<0||
+           !double.IsFinite(classWeight)||classWeight<0||
+           !double.IsFinite(totalWeight)||totalWeight<0||classWeight>totalWeight||
+           !double.IsFinite(heatingClassDays)||heatingClassDays<0||!double.IsFinite(indoorCelsius)||
+           requiredHeating>0&&totalWeight<=0)
+            throw new InvalidOperationException("Invalid bivalent degree-day heating allocation basis.");
+        if(requiredHeating==0||classWeight==0||!OwnsHeatingClass(dailyClass))return 0;
+        return requiredHeating*(Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays?
+            Math.Max(0,classWeight-Math.Max(0,indoorCelsius-BivalenceCelsius)*heatingClassDays):classWeight)/totalWeight;
+    }
+
     public void Validate()
     {
         if(Selector is null || string.IsNullOrWhiteSpace(GeneratorId)||string.IsNullOrWhiteSpace(SystemId)||!double.IsFinite(BivalenceCelsius)||BivalenceCelsius < -35||BivalenceCelsius>20||!double.IsFinite(ExternalDriveKw)||ExternalDriveKw<0||!Enum.IsDefined(Dispatch)||!Enum.IsDefined(ExactClassOwner)||Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays && ExactClassOwner!=H5056BivalenceClassOwner.HeatPump||
