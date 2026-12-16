@@ -9,6 +9,15 @@ public static class ReportCheck {
  // rows. No contextual envelope, saved catalogue mirror or golden output enters Calculate.
  public static void VerifyPhysical(EawModel model,string id,string output)
  {
+  try { VerifyCold(model,id,output); }
+  catch(Exception failure)
+  {
+      Console.WriteLine($"Physical check failed {id}: {failure}");
+      throw;
+  }
+ }
+ private static void VerifyCold(EawModel model,string id,string output)
+ {
   var isolation=typeof(EnergyAssessmentWorker).GetMethod("BeginValidationCacheIsolation",
       System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)
       ??throw new InvalidOperationException("Cold calculation isolation missing");
@@ -67,7 +76,7 @@ public static class ReportCheck {
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
   var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
   if(!projection.IsValid||!resolvedGraph.IsCalculationReady)
-      throw new InvalidOperationException("Incomplete final service topology: "+id);
+      throw new InvalidOperationException("Incomplete final service topology: "+id+" "+string.Join(", ",resolvedGraph.Findings));
   var bindings=resolvedGraph.Paths.Select(p=>EawCanonicalGeneratorDispatch.Bind(resolvedGraph,p)).ToArray();
   foreach(var machine in machines.Values)
       foreach(var service in new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater,

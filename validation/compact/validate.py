@@ -141,11 +141,21 @@ try:
   assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
   flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
   t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
+  for line in t.splitlines():
+   if 'Physical check failed' in line or 'Exception:' in line or 'FAIL ' in line:print('Replay detail',group,line[:600],flush=True)
   if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
  for group in ('conventional','local','nwg','guards'):
   campaign.execute('monthly-'+group,lambda group=group:replay_group(group))
  def compare_monthly():
-  run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
+  try:
+   run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison'])
+  except Exception:
+   print('Comparison detail', (OUT/'monthly-compare.log').read_text(errors='replace')[-1800:],flush=True)
+   matrix=OUT/'monthly-comparison/44-case-failure-matrix.json'
+   if matrix.exists():
+    for item in read(matrix)['findings'][:16]:print('Comparison finding',str(item)[:500],flush=True)
+   raise
+  m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
   physical=read(OUT/'monthly-comparison/44-case-physical.json')
   require(len(physical)==44 and len({(r['group'],r['configuration']) for r in physical})==44 and
           all(r['states']==6 and not r['WasCacheHit'] and not r['CatalogueInput'] for r in physical),
@@ -153,6 +163,9 @@ try:
   census=read(OUT/'monthly-comparison/44-case-route-census.json')
   require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
+        dispatch_paths=census['bound_dispatch_paths'],valid_graphs=census['valid_final_graph_projections'],
+        complete_dhw=census['cases_with_complete_dhw_service_paths'],shared_dhw=census['cases_with_shared_heating_dhw_generator'],
+        unconnected=census['cases_with_unconnected_generator_outputs'],
         source_closed_states=census['source_closed_states'],routes=census['routes'],canonical_qualification=census['canonical_qualification'])
  campaign.execute('monthly-comparison',compare_monthly)
  # Pull requests changing the cross-method dispatch contract exercise the
