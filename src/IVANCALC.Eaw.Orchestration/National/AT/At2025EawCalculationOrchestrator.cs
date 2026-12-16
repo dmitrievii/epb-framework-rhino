@@ -47,6 +47,22 @@ public sealed partial class At2025EawCalculationOrchestrator
         return request with {ReferenceComparisonMethod=null,ActualReferenceMethod=null,HeatingDhwDefinitions=new[]{new H5056HeatingDhwDefinition(d.ZoneId,H5056HeatingDhwPreset.EfhGroundwaterHeatPump,"REF7L reference building basis only")}};
     }
 
+    /// <summary>Execute the released local service graph in the ordinary national
+    /// monthly transaction. A source hold is returned to the caller as such.
+    /// No comparative calculation can supply a missing state.</summary>
+    public EawOrchestrationResult CalculateNationalMonthly(EawCalculationRequest source,
+        IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.LocalPlant? plant=null,
+        H5056LocalHeatPumpEquipment? heatPump=null,CancellationToken cancellationToken=default,
+        IProgress<EawCalculationProgress>? progress=null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        cancellationToken.ThrowIfCancellationRequested();
+        MonthlyServiceGraph.RequireNationalInput(source);
+        var bound=MonthlyServiceGraph.Bind(source,out var graph,plant,heatPump);
+        if(heatPump is not null)_=graph.HeatPumpInputs(heatPump);
+        return Calculate(bound with {NationalServices=graph},cancellationToken,progress);
+    }
+
     public EawOrchestrationResult Calculate(
         EawCalculationRequest request,
         CancellationToken cancellationToken = default,
@@ -111,6 +127,20 @@ public sealed partial class At2025EawCalculationOrchestrator
         CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,bool activateInstalledPlant,MonthlyPlan<EawOrchestrationResult> output)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if(request.NationalServices is {} graph)
+        {
+            MonthlyServiceGraph.RequireNationalInput(request);
+            _=graph.RequireHeating(request);
+            var job=new MonthlyKernelWork(request,MonthlyKernelScope.NativeFull,progress);
+            yield return job;
+            var national=job.Read();
+            if(national.InstalledCatalogExecution is not null||national.ApEquivalentH5050Settlement is not null||
+               national.InstalledT59ApCompatibility is not null||national.InstalledPhysicalActual is not null||
+               national.ReferenceComparison is not null)
+                throw new InvalidOperationException("Comparison energy reached the national service graph.");
+            national.InstalledServiceGraph=graph;
+            output.Complete(national);yield break;
+        }
         if(request.CommonMonthlyHeatingSource is not null)
         {
             ValidateNativeCommonMonthlyRequest(request);

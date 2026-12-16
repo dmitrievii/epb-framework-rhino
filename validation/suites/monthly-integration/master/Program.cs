@@ -679,6 +679,11 @@ var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBas
 var sameRkDesign=typeof(At2025EawCalculationOrchestrator).GetMethod("RequireSameReferenceDesign",BindingFlags.Static|BindingFlags.NonPublic)!;
 void VerifyDesignInput(EawCalculationRequest second)=>InvokeInternal(sameRkDesign,null,lifecycleInput,second);
 VerifyDesignInput(lifecycleInput with {});
+Hold(()=>new At2025EawCalculationOrchestrator().CalculateNationalMonthly(lifecycleInput with {
+    InstalledCatalogInputs=new H5056InstalledCatalogInputs("competing owner",H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding)}),
+    "national graph rejects catalogue comparison owners");
+Hold(()=>new At2025EawCalculationOrchestrator().CalculateNationalMonthly(lifecycleInput with {EnableApEquivalentH5050Settlement=true}),
+    "national graph rejects comparative air settlement");
 Check(true,"independent equivalent RK inputs share one design");
 Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site}),"site request cannot replace RK design");
 // The same physical DHW network must produce the same thermal gains before

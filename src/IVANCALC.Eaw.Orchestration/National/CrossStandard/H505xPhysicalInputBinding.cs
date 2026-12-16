@@ -399,10 +399,17 @@ internal static class H505xPhysicalInputBinding
 /// inventory once, before climate work. Comparison plants own separate graphs.</summary>
 public sealed class MonthlyServiceGraph
 {
+    private readonly H5056HeatingDhwDefinition installedHeating;
+    private readonly IReadOnlyList<H5057RltDefinition> installedAir;
+    private readonly IReadOnlyList<H5058CoolingDefinition> installedCooling;
     public H505xTechnicalSystemBootstrapResult Projection {get;}
     public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
-    private MonthlyServiceGraph(H505xTechnicalSystemBootstrapResult projection)
+    private MonthlyServiceGraph(H505xTechnicalSystemBootstrapResult projection,
+        H5056HeatingDhwDefinition heating,IReadOnlyList<H5057RltDefinition> air,IReadOnlyList<H5058CoolingDefinition> cooling)
     {
+        installedHeating=heating;
+        installedAir=air;
+        installedCooling=cooling;
         if(!projection.IsValid)
             throw new InvalidOperationException("Invalid installed equipment: "+string.Join(", ",projection.Findings.Select(f=>f.Message)));
         Projection=projection;
@@ -425,6 +432,29 @@ public sealed class MonthlyServiceGraph
             if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit)||(unit.Services & priority.Services)!=priority.Services)
                 throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities.");
         return Array.AsReadOnly(paths);
+    }
+
+    internal H5056HeatingDhwDefinition RequireHeating(EawCalculationRequest source)
+    {
+        if(source.HeatingDhwDefinitions.Count!=1||!ReferenceEquals(source.HeatingDhwDefinitions[0],installedHeating)||
+            !ReferenceEquals(source.RltDefinitions,installedAir)||!ReferenceEquals(source.CoolingDefinitions,installedCooling))
+            throw new InvalidOperationException("The released monthly service definitions changed after graph binding.");
+        return installedHeating;
+    }
+
+    internal static void RequireNationalInput(EawCalculationRequest source)
+    {
+        if(source.InstalledPhysicalSelection is not null||source.InstalledCatalogInputs is not null||
+           source.InstalledAirServiceSelection is not null||source.InstalledT59ApSelection is not null||
+           source.InstalledChpSelection is not null||source.ActualReferenceMethod is not null||
+           source.ReferenceComparisonMethod is not null||source.ComparisonReferenceVentilation||source.CatalogActualServicesOnly||
+           source.EnableApEquivalentH5050Settlement||source.EnableApEquivalentRltCoolingComparison||
+           source.ComparativeAllowablePlant is not null||source.ComparativeReferencePlant is not null||
+           source.CommonMonthlyHeatingSource is not null||source.GroupedNwgNetworkEvidence is not null||
+           source.SharedMonthlyPlan is not null||source.IndependentMonthlyPlantGroups is not null||
+           source.OrdinaryDistrictEvidence is not null||source.ThermalDhwNetwork is not null||
+           source.StopAfterBuildingDemandStage!=12||source.CoupledNightCalendar!=H5057NightCalendarMode.Disabled)
+            throw new InvalidOperationException("National local monthly execution requires exclusive physical service inputs.");
     }
 
     internal H5056LocalHeatPumpEquipment HeatPumpInputs(H5056LocalHeatPumpEquipment declared)
@@ -458,7 +488,7 @@ public sealed class MonthlyServiceGraph
             throw new InvalidOperationException("Competing local heating plants.");
         graph=new MonthlyServiceGraph(heatPump is null
             ?H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant)
-            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling));
+            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling),heating,air,cooling);
         var paths=graph.Dispatch;
         var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();
         if(heat.Length!=1||heat[0].Path.ZoneId!=heating.ZoneId)

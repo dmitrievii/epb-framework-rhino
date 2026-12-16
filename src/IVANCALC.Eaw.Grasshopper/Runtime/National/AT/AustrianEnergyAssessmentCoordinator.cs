@@ -1853,6 +1853,34 @@ public static class EnergyAssessmentWorker
         return new(run.Exception is null ? native with {SixStateProduction=run.SixStateProduction}:native);
     }
 
+    /// <summary>Run national H5050 from the final EPB Model. Imported selections
+    /// provide declarations only. The national transaction has no comparison owner.</summary>
+    public static EawOrchestrationResult CalculateNationalMonthly(EawModel model,
+        CancellationToken cancellationToken=default,IProgress<EawCalculationProgress>? progress=null)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        cancellationToken.ThrowIfCancellationRequested();
+        if(model.CoreProject is null||model.AuthoringRoute!="AT_NORMATIVE"||model.IsPlaceholder||
+           !model.IsAuthoringReady||model.PhysicalResearchOnly||model.RegulatoryPartitions.Count>1||
+           model.HebStudy is not null||model.CanonicalH505xNumericalAdapter is null||
+           model.InstalledCatalogInputs is not null||model.Systems?.PassiveAhuCoupling==true)
+            throw new InvalidOperationException("National monthly execution requires a finalized Austrian model and physical equipment rows.");
+        if(model.InstalledT59ApSelection is not null)T59AuthoringRuntime.RequireModel(model);
+        var request=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,PrepareNativeRequest(model));
+        var assessment=model.InstalledPhysicalSelection?.Freeze().ClimateAndAssessment;
+        if(assessment?.ElectricityMonthlyFactors is {} factors)
+        {
+            if(request.ExternalMonthlyConversionFactors.Count!=0)
+                throw new InvalidOperationException("Competing monthly conversion factor owners.");
+            request=request with {ExternalMonthlyConversionFactors=new[]{factors}};
+        }
+        var plant=model.InstalledT59ApSelection?.InstalledPlant();
+        if(model.InstalledT59ApSelection is not null&&plant is null)
+            throw new InvalidOperationException("Missing physical fuel cell or DHW owner.");
+        return new At2025EawCalculationOrchestrator().CalculateNationalMonthly(request,plant,
+            assessment?.LocalHeatPumpEquipment,cancellationToken,progress);
+    }
+
     /// <summary>Single source-materialization path shared with the explicit comparison input.</summary>
     internal static EawCalculationRequest PrepareNativeRequest(EawModel model)
     {

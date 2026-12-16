@@ -106,11 +106,50 @@ public static class ReportCheck {
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
+  // This is a separate run on the identical EPB Model. The frozen receipt
+  // is consulted only after the national solver returns.
+  var national=EnergyAssessmentWorker.CalculateNationalMonthly(physical);
+  var native=national.SixStateProduction;
+  if(native.Route!="Native"||native.InstalledServiceGraph is not {} nativeGraph||
+     national.Request.InstalledPhysicalSelection is not null||national.Request.InstalledCatalogInputs is not null||
+     national.Request.InstalledT59ApSelection is not null||national.Request.InstalledAirServiceSelection is not null||
+     national.Request.ActualReferenceMethod is not null||national.Request.ReferenceComparisonMethod is not null||
+     national.Request.EnableApEquivalentH5050Settlement||national.Request.EnableApEquivalentRltCoolingComparison||
+     EawFingerprint.Of(nativeGraph.Projection.Model)!=EawFingerprint.Of(graph))
+      throw new InvalidOperationException("Unexpected numerical owner or changed national service graph: "+id);
+  if(national.Exception is not null && national.Exception is not InvalidOperationException &&
+     national.Exception is not NotSupportedException && national.Exception is not ArgumentException)
+      throw new InvalidOperationException("Unexpected national calculation failure: "+id,national.Exception);
+  var failures=national.Diagnostics.Where(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)
+      .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
+  var nationalStates=native.States.Select(state=>{
+      var result=state.PublishedEnergy;
+      var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
+      double? residual=null;
+      if(result is not null)
+      {
+          if(native.LocalCarrierResiduals is not {} checks||!checks.TryGetValue(state.Scenario,out var value)||
+             !double.IsFinite(value)||value<0||value>1e-8||ReferenceEquals(result,expected))
+              throw new InvalidOperationException("National carrier ownership or balance failed: "+id);
+          residual=value;
+      }
+      return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,
+          Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
+          Annual=result is null?null:new[]{result.HeatingDemandKilowattHoursPerSquareMetreYear,result.FinalEnergyKilowattHoursPerSquareMetreYear,
+              result.PrimaryEnergyKilowattHoursPerSquareMetreYear,result.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear,
+              result.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear,result.CarbonDioxideEquivalentKilogramsPerSquareMetreYear},
+          Baseline=new[]{expected.HeatingDemandKilowattHoursPerSquareMetreYear,expected.FinalEnergyKilowattHoursPerSquareMetreYear,
+              expected.PrimaryEnergyKilowattHoursPerSquareMetreYear,expected.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear,
+              expected.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear,expected.CarbonDioxideEquivalentKilogramsPerSquareMetreYear}};
+  }).ToArray();
   var root=Path.Combine(output,"physical");
   Directory.CreateDirectory(root);
   Check(da,id,root);
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
+      National=new {native.Route,national.Stage,Failure=national.Exception?.GetBaseException().Message,Errors=failures,
+          States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
+          SourceSurfaceClosed=national.H5050FinalEnergy?.SourceSurfaceClosed},
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {

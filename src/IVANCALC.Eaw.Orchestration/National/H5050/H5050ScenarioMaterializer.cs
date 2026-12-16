@@ -607,7 +607,10 @@ internal sealed class H5050ScenarioMaterializer
         }
         // Materialize the state-specific heating equipment once. The coupled
         // absorption replay must consume these exact same physical definitions.
-        var h5050HeatingDefinitions = request.HeatingDhwDefinitions
+        var releasedHeating=request.NationalServices is {} localServices
+            ? (IReadOnlyList<H5056HeatingDhwDefinition>)new[]{localServices.RequireHeating(request)}
+            : request.HeatingDhwDefinitions;
+        var h5050HeatingDefinitions = releasedHeating
              .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = true,
                 ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
                 ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
@@ -1014,7 +1017,7 @@ internal sealed class H5050ScenarioMaterializer
         var hasBatterySourceGap = h5056?.Zones.Any(x => x.Ledger.ElectricalStoragePresent && !x.Ledger.ElectricalStorageParametersSourceClosed) ?? false;
         var hasMonthlyFactorSourceGap = request.ExternalMonthlyConversionFactors.Count == 0 && request.HeatingDhwDefinitions.Any(x =>
             x.Preset == H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion);
-        sourceClosed &= !hasMonthlyFactorSourceGap;
+        sourceClosed &= !hasMonthlyFactorSourceGap && !hasBatterySourceGap && !groundwaterSourceOpen;
         var classifiedDependencyNote = string.Join(" ", new[]
         {
             hasBatterySourceGap
@@ -1037,6 +1040,7 @@ internal sealed class H5050ScenarioMaterializer
             if (allowableHeatingEquipmentOpen) openGates.Add("OIB_REFERENCE_EQUIPMENT_ADMISSION_HOLD");
             if (referenceCoefficientDiagnostic) openGates.Add("OIB_REFERENCE_COEFFICIENTS_ONLY_FULL_EQUIPMENT_AND_GAIN_STATE_HOLD");
             if (hasMonthlyFactorSourceGap) openGates.Add("MONTHLY_CONVERSION_FACTORS");
+            if (hasBatterySourceGap) openGates.Add("ELECTRICAL_STORAGE_PARAMETERS");
             if (!h5056Closed)
             {
                 openGates.Add("H5056_SYSTEM");
@@ -1373,10 +1377,10 @@ internal sealed class H5050ScenarioMaterializer
             return new("TECHNOLOGY_HOLD","REF6G requires source-identified Table20 absorption subtype, not generic gas HP.");
         if (mixedPelletAge.HasValue && (!efh || actual.Preset!=H5056HeatingDhwPreset.EfhWorstCase || technology!=H5050ReferenceGenerator.Pellet || actual.GeneratorClassification is not null))
             return new("TECHNOLOGY_HOLD","REF6G mixed pellet witness restricted to Table4 biomass stove.");
-        if(!surface && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056AuxiliaryEnergyCatalog.TryResolve(actual.Preset,out _)))
+        if(!surface && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
-        if(actualDhw is null && !H5056DhwLossCatalog.TryResolve(actual.Preset,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
+        if(actualDhw is null && !H5056ResolvedHeatingEquipment.TryDhw(actual,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
         bool circulation=plan.DirectElectricBenchmark?.Circulation ?? actualDhw.HasCirculation;
         if(hp && circulation && !mfhHp) return new("TECHNOLOGY_HOLD","REF6D isolated joint-timebase scope excludes circulating DHW.");
         var district=technology==H5050ReferenceGenerator.DistrictExchanger;

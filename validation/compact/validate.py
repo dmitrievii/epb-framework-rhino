@@ -18,7 +18,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-national.json','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)
@@ -162,6 +162,12 @@ try:
           'Physical Calculate evidence must contain 44 unique cold six-state results')
   census=read(OUT/'monthly-comparison/44-case-route-census.json')
   require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
+  national=read(OUT/'monthly-comparison/44-case-national.json')
+  require(national['summary']==census['national'] and len(national['cases'])==44 and
+          national['summary']['requested']==264,'National monthly execution evidence incomplete')
+  summary['nationalMonthly']=national['summary']
+  save()
+  print('NATIONAL MONTHLY',national['summary'],flush=True)
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
         dispatch_paths=census['bound_dispatch_paths'],valid_graphs=census['valid_final_graph_projections'],
         complete_dhw=census['cases_with_complete_dhw_service_paths'],shared_dhw=census['cases_with_shared_heating_dhw_generator'],

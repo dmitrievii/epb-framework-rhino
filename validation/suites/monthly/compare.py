@@ -53,6 +53,24 @@ for group in ('conventional','local','nwg'):
             except Exception as ex:
                 discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
 physical=[]
+national=[]
+def check_national(actual, expected, group, stem):
+    run=actual['National']
+    states=run['States']
+    if run['Route']!='Native' or len(states)!=6 or {s['Scenario'] for s in states}!={s['Scenario'] for s in expected['States']}:
+        raise ValueError('Missing national state identities or comparison provider entered national execution')
+    import math
+    for s in states:
+        if s['Published']:
+            if not (0<=s['Residual']<=1e-8) or len(s['Annual'])!=6 or not all(map(math.isfinite,s['Annual'])):
+                raise ValueError('Invalid national carrier balance or annual indicator')
+            s['Delta']=[a-b for a,b in zip(s['Annual'],s['Baseline'],strict=True)]
+            s['EnergyParity']=all(abs(d)<=0.01 for d in s['Delta'][:5])
+        elif s['SourceClosed'] or s['Annual'] is not None or s['Residual'] is not None:
+            raise ValueError('Unpublished national state claims results')
+    if run['AllSixPublished']!=all(s['Published'] for s in states) or run['AllSixSourceClosed']!=all(s['SourceClosed'] for s in states):
+        raise ValueError('National aggregate differs from state roster')
+    national.append(dict(group=group,configuration=stem,**run))
 for group in ('conventional','local','nwg'):
     baseline=a.baseline/group/'direct'
     folder=a.replay/group/'physical'
@@ -64,6 +82,7 @@ for group in ('conventional','local','nwg'):
             expected=json.loads((baseline/name).read_text())['Receipt']
             actual=json.loads((folder/name).read_text())
             receipt=actual['Receipt']
+            check_national(actual,expected,group,stem)
             balances=actual['CarrierResiduals']
             if actual['FinalServiceGraph'].get('Source')!='Calculate' or actual['FinalServiceGraph']['DispatchPathCount']<1:
                 raise ValueError('Missing installed dispatch from live Calculate')
@@ -87,6 +106,16 @@ for group in ('conventional','local','nwg'):
                  'states':len(receipt['States']),'historical_family':receipt['Route']})
         except Exception as ex:
             discrepancies.append({**key,'status':'PHYSICAL_EXECUTION_ERROR','error':str(ex)})
+national_states=[s for r in national for s in r['States']]
+national_summary=dict(models=len(national),requested=len(national_states),
+    published=sum(s['Published'] for s in national_states),
+    source_closed=sum(s['SourceClosed'] for s in national_states),
+    energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
+    fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
+national_summary['qualified']=national_summary['fully_closed_models']==44 and national_summary['energy_parity']==264
+(a.output/'44-case-national.json').write_text(json.dumps(dict(summary=national_summary,
+    indicators=['HEB','EEB','PEB','PEBnr','PEBr','CO2eq'],cases=national),indent=2,allow_nan=False)+'\n')
+print('National monthly execution',national_summary)
 (a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\n')
 (a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
@@ -113,7 +142,7 @@ for group in ('conventional','local','nwg'):
                     'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
                     'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
             rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
-if discrepancies or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
+if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
     raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
 assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
@@ -144,7 +173,7 @@ for row in route_rows:
         'external_fuel_cell':witness['FuelCell']}
 # The existing fixtures are comparative witnesses. Do not equate exact
 # replay with canonical qualification or native host execution.
-census={'configuration_count':len(route_rows),'published_states':report_states,
+census={'national':national_summary,'configuration_count':len(route_rows),'published_states':report_states,
     'source_closed_states':closed_states,'routes':dict(routes),
     'unmodified_model_cases':sum(r.get('UnmodifiedModelInput') is True for r in physical),
     'canonical_adapter_cases':sum(r.get('CanonicalAdapterPresent') is True for r in physical),
