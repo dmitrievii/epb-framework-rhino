@@ -1103,6 +1103,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 if(zone.ConstructionMassClass!=ConstructionMassClass.Light || lc<=0 || annual>10*(1+3/lc)) throw new InvalidOperationException("REF7B: Table38 first band/light construction required.");
                 actualReferenceContext=(actualReferenceContext with {DiagnosticInfraredCorrectionFactor=0.93}).Validate();
             }
+            H5056MonthlyServiceNetwork? heatingNetwork = null;
             if (!hasErrors && outcome.H5056DhwPreBalance is { Zones.Count: > 0 })
             {
                 EnterStage("H 5056 Heating & DHW systems");
@@ -1118,17 +1119,20 @@ public sealed partial class At2025EawCalculationOrchestrator
                     request.ActivateNativeEn48InNationalCalculate,
                     request.NativeEn48HeatingCandidates,nativeScenario,nationalDefinitions,
                     outcome.H5056DhwPreBalance,request,physicalStorage);
-                var h5056 = new H5056HeatingDhwCalculator().CompleteSystemCalculation(
+                heatingNetwork = new H5056MonthlyServiceNetwork(
                     project, nationalDefinitions, outcome.H5056DhwPreBalance, outcome.MonthlyDemand!, H5056ActualReferenceIntegration.HeatingClimate(outcome.Climate!,request.ActualReferenceMethod), profiles,
                     outcome.H5056HeatingPeriods, outcome.Transmission, outcome.Ventilation,
-                    rlt: outcome.H5057Rlt, rltDefinitions: request.RltDefinitions,
+                    actualReferenceContext,outcome.H5057Rlt,request.RltDefinitions,postRltAuxiliary:true,
                     renewablePostings: request.ResolveNativeSolarThermalPostings(request.ClimateBasis),
-                    en48GenerationSources:nativeSources, executionContext:actualReferenceContext);
-                if(nationalDefinitions.Any(d=>d.AnnexCProjectPlant is not null))
-                    h5056=H5056AnnexCProjectIntegration.Close(outcome,profiles,actualReferenceContext!,h5056,cancellationToken);
-                if(actualReferenceContext?.DiagnosticContinuousTwoPipe==true)
-                    h5056=H5056ActualReferenceIntegration.CloseTwoPipe(outcome,profiles,actualReferenceContext,h5056,cancellationToken);
-                h5056 = H5056RltCoupling.Apply(h5056, outcome.H5057Rlt, request.RltDefinitions);
+                    en48GenerationSources:nativeSources);
+                var h5056 = heatingNetwork.Calculate(closeThermalRecovery: result =>
+                {
+                    if(nationalDefinitions.Any(d=>d.AnnexCProjectPlant is not null))
+                        result=H5056AnnexCProjectIntegration.Close(outcome,profiles,actualReferenceContext!,result,cancellationToken);
+                    if(actualReferenceContext?.DiagnosticContinuousTwoPipe==true)
+                        result=H5056ActualReferenceIntegration.CloseTwoPipe(outcome,profiles,actualReferenceContext,result,cancellationToken);
+                    return result;
+                });
                 H5056En48Activation.VerifyH5056(h5056,nativeSources);
                 if(actualReferenceContext is not null && outcome.AnnexCProjectClosure is null)
                     h5056=h5056 with {Zones=h5056.Zones.Select(z=>z with {ExecutionProfileId=H5056ActualReferenceMethod.ProfileId,
@@ -1193,15 +1197,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                         request.NativeEn48HeatingCandidates.Any(c => c.Scenario == (request.ClimateBasis == ClimateBasis.Site
                             ? H5050ScenarioKind.RealSiteClimate : H5050ScenarioKind.RealReferenceClimate)))
                         throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
-                    if (outcome.H5056HeatingDhw is not {} baseline || outcome.H5056DhwPreBalance is not { Zones.Count: > 0 } pre)
+                    if (outcome.H5056HeatingDhw is not {} baseline || heatingNetwork is null)
                         throw new InvalidOperationException("EAW-H5056-ANNEXB-001: absorption feedback requires a baseline H5056 calculation.");
-                    var annexBRerun = new H5056HeatingDhwCalculator().CompleteSystemCalculation(
-                        project, request.HeatingDhwDefinitions, pre, outcome.MonthlyDemand!, H5056ActualReferenceIntegration.HeatingClimate(outcome.Climate!,request.ActualReferenceMethod), profiles,
-                        outcome.H5056HeatingPeriods, outcome.Transmission, outcome.Ventilation,
-                        rlt: outcome.H5057Rlt, rltDefinitions: request.RltDefinitions,
-                        annexBAdditionalGenerationHeat: annexBAdditional, executionContext:request.CatalogActualServicesOnly?actualReferenceContext:null,
-                        renewablePostings: request.ResolveNativeSolarThermalPostings(request.ClimateBasis));
-                    annexBRerun = H5056RltCoupling.Apply(annexBRerun, outcome.H5057Rlt, request.RltDefinitions);
+                    var annexBRerun = heatingNetwork.Calculate(annexBAdditional);
                     if(request.CatalogActualServicesOnly && (annexBRerun.Zones.Count!=1 || annexBRerun.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)))
                         throw new InvalidOperationException("REF9T: same-context Annex B second pass failed: "+string.Join("; ",annexBRerun.Diagnostics.Select(x=>x.Message)));
                     return (baseline,annexBRerun);
