@@ -146,14 +146,21 @@ internal sealed class H5050ScenarioMaterializer
         var allowableTransmission = ScaleTransmission(realTransmission, allowableScale);
 
         var inputs = new List<H5050ScenarioInput>(6);
-        foreach (var climateBasis in new[] { ClimateBasis.Reference, ClimateBasis.Site })
+        var stateBatch=new H5050MonthlyStateSchedule.Batch();
+        H5050ScenarioInput ExecuteState(H5050ScenarioKind kind,ClimateResult climate,Func<H5050ScenarioInput> calculate)
+        {
+            if(H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
+                throw new InvalidOperationException("Native monthly state climate does not match the prepared scenario.");
+            return stateBatch.Evaluate(kind,CancellationToken.None,calculate,result=>result.Scenario);
+        }
+        foreach (var climateBasis in H5050MonthlyStateSchedule.Climates())
         {
             var climate = climateBasis == ClimateBasis.Reference ? referenceClimate : ResolveClimate(request, effectiveProject, ClimateBasis.Site, repository);
-            var realKind = climateBasis == ClimateBasis.Reference ? H5050ScenarioKind.RealReferenceClimate : H5050ScenarioKind.RealSiteClimate;
-            var refKind = climateBasis == ClimateBasis.Reference ? H5050ScenarioKind.ReferenceVentilationReferenceClimate : H5050ScenarioKind.ReferenceVentilationSiteClimate;
-            var allowableKind = climateBasis == ClimateBasis.Reference ? H5050ScenarioKind.AllowableReferenceClimate : H5050ScenarioKind.AllowableSiteClimate;
+            var realKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,climateBasis);
+            var refKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.ReferenceVentilation,climateBasis);
+            var allowableKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,climateBasis);
 
-            inputs.Add(CalculateState(
+            inputs.Add(ExecuteState(realKind,climate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, realTransmission, realVentilationSeed,
                 climate, lightingInputs, lighting, h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, realKind,
                 H5050ReferenceDemandConventions.CreateReferenceDemandView(effectiveProject) with
@@ -165,14 +172,14 @@ internal sealed class H5050ScenarioMaterializer
                     ComputedReferenceHeatingDemandHeightFactor = 1.0,
                     AllowableBenchmarkHeightFactor = 1.0,
                     SourceNote = "Real state: no residential-analogue transform."
-                }));
+                })));
 
-            inputs.Add(CalculateState(
+            inputs.Add(ExecuteState(refKind,climate,()=>CalculateState(
                 request, effectiveProject, referencePrepared, referenceGeometry, referenceTransmission,
                 referenceVentilationForReferenceDemand, climate, referenceLightingInputs, lighting,
-                h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, refKind, referenceDemandView));
+                h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, refKind, referenceDemandView)));
 
-            inputs.Add(CalculateState(
+            inputs.Add(ExecuteState(allowableKind,climate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
                 referenceVentilationForAllowableState, climate, lightingInputs, lighting,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, allowableKind,
@@ -189,7 +196,7 @@ internal sealed class H5050ScenarioMaterializer
                             effectiveProject.Building.ConditionedGrossVolumeCubicMetres)
                         : 1.0,
                     SourceNote = "Allowable LT state: gain-state source conflict remains explicit; only the building-specific allowable benchmark height factor is resolved."
-                }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null));
+                }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null)));
         }
 
         // Stage J.3 executes at the ORIGINAL H5050 materialization boundary, before
@@ -676,7 +683,7 @@ internal sealed class H5050ScenarioMaterializer
                 " zone(s); distinct physical tank ownership and climate closure checked. " +
                 "No secondary solar posting. Legacy carrier rows remain authoritative unless the opt-in Stage6C8 source-exact atomic H5056/H5050 transaction subsequently succeeds."));
         var weights = project.UseZones.Count == 0 ? new double[12] : project.UseZones[0].ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray();
-        var ledger = H5050EnergyFlowFactory.Build(project, h5056, lighting, external, weights, diagnostics);
+        var ledger = H5050MonthlyServiceSettlement.FromNative(project, h5056, lighting, external, weights, diagnostics);
         // Stage 6C.8: source-exact atomic H5056/H5050 physical storage rebase.
         // The entire candidate is built and independently replayed BEFORE either
         // result is assigned; no partially posted carrier rows or plant losses.
