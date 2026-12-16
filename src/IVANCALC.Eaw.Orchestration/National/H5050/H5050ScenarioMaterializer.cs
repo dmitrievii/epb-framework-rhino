@@ -667,6 +667,10 @@ internal sealed class H5050ScenarioMaterializer
             annexBRerun = H5056RltCoupling.Apply(annexBRerun, h5057, request.RltDefinitions);
             return (baseline,annexBRerun);
         });
+        // ExecuteCoupled returns null exactly when no positive absorption
+        // provision exists. Preserve that original scope gate for all later
+        // storage and generator atomic carrier posting transactions.
+        bool absorptionFeedbackRequired = annexB is not null;
         if (annexB is not null) h5058 = annexB.Cooling;
         var external = request.ExternalSystemEnergy;
         if (project.RegulatoryContext.BuildingCategory == BuildingCategory.NonResidentialBuilding && external.HouseholdOrOperationalElectricity is null)
@@ -753,7 +757,7 @@ internal sealed class H5050ScenarioMaterializer
         if(unifiedShared is {Count:>0})
         {
             if(unifiedAtomic is {Count:>0} || activeUnifiedStorage is null || h5056 is null ||
-                unifiedShared.Count!=1 || activeUnifiedStorage.Count!=1 || annexBAdditional.Count>0 ||
+                unifiedShared.Count!=1 || activeUnifiedStorage.Count!=1 || absorptionFeedbackRequired ||
                 request.NativeSolarThermalPostingsByClimate.Count>0)
                 throw new InvalidOperationException("EN15316-5-6C9-SCOPE: concurrent or incomplete source posting; no second solar or boiler dispatch");
             var owned=unifiedShared.Single();
@@ -780,7 +784,7 @@ internal sealed class H5050ScenarioMaterializer
         if(unifiedAtomic is { Count: >0 })
         {
             if(activeUnifiedStorage is null || h5056 is null || unifiedAtomic.Count!=1 ||
-                activeUnifiedStorage.Count!=1 || annexBAdditional.Count>0)
+                activeUnifiedStorage.Count!=1 || absorptionFeedbackRequired)
                 throw new InvalidOperationException("EN15316-5-6C8-ATOMIC-SCOPE: physical plant, H5056 and source candidates cannot be independently posted twice");
             var binding=unifiedAtomic.Single();
             if(binding.Value.Scenario!=kind)
@@ -820,7 +824,7 @@ internal sealed class H5050ScenarioMaterializer
         {
             try
             {
-                if (annexBAdditional.Count > 0)
+                if (absorptionFeedbackRequired)
                     throw new InvalidOperationException("EN4-6B5-117: absorption cooling feedback requires coupled H5056 rebasing");
                 if (request.NativeBoilerCandidates.Any(c => c.Scenario == kind))
                     throw new InvalidOperationException("EN4-6B5-118: concurrent boiler source posting requires unified atomic ownership");
