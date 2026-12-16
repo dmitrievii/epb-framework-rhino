@@ -552,6 +552,23 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         separateGraph.DispatchPolicies.Single().GeneratorPriorities.All(x=>
             x.Services==separateGraph.GeneratorUnits.Single(g=>g.Id==x.GeneratorUnitId).Services),
         "independent electric water heater retains its owner and service");
+    var waterPath=EawTechnicalSystemTopologyResolver.Resolve(separateGraph).Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater);
+    Check(waterPath.IsComplete&&waterPath.GeneratorUnitIds.SequenceEqual(new[]{"DHW-TEST-1"})&&
+        waterPath.StorageUnitIds.Count==0&&waterPath.CircuitIds.Count==1,
+        "instantaneous DHW has a complete independent water service path");
+    var storedCell=ownedCell with {DhwTopology=ownedCell.DhwTopology! with {
+        LossInput=waterRow with {StorageType=H5056DhwStorageType.DirectElectricPost1994,StorageVolumeLitres=100}}};
+    var storedGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{storedCell});
+    var storedPath=EawTechnicalSystemTopologyResolver.Resolve(storedGraph.Model).Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater);
+    Check(storedGraph.IsValid&&storedPath.IsComplete&&storedPath.GeneratorUnitIds.SequenceEqual(new[]{"DHW-TEST-1"})&&
+        storedPath.StorageUnitIds.Count==1&&storedGraph.Model.StorageUnits.Single().VolumeLitres==100,
+        "independent electric cylinder connects its declared storage to DHW without a space-heating owner");
+    var multiple=storedCell with {DhwTopology=storedCell.DhwTopology! with {
+        LossInput=storedCell.DhwTopology!.LossInput with {SystemUnitCount=2}}};
+    var heldWater=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{multiple});
+    Check(heldWater.Findings.Any(f=>f.Code=="H505X-BOOT-105")&&
+        !heldWater.Model.ZoneEmissionAssignments.Any(a=>a.Service==EawTechnicalService.DomesticHotWater),
+        "unidentified independent cylinder fleet is held rather than projected as one physical tank");
     var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
     var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
     Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&

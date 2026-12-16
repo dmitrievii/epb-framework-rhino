@@ -191,7 +191,8 @@ public static class H505xTechnicalSystemBootstrap
             if (units.Any(g => g.Id == waterId))
                 throw new InvalidOperationException("Independent electric DHW cannot reuse a heating generator ID.");
             AddGenerator(waterId, "DIRECT_ELECTRIC_DHW", EawEnergyDomain.Electrical, "ELECTRICITY",
-                EawTechnicalService.DomesticHotWater, dhw?.SourceId ?? source, units);
+                EawTechnicalService.DomesticHotWater, dhw?.SourceId ?? source, units,
+                declaredOutputMedium:EawTransferMedium.Water);
         }
         foreach (var unit in units) generators.Add(unit);
         var generatorIds = units.Select(g => g.Id).ToArray();
@@ -253,19 +254,102 @@ public static class H505xTechnicalSystemBootstrap
                 $"H 5056 multi-generator configuration '{definition.Preset}' was materialized with separate generator units and dispatch, but no synthetic hydraulic/electrical merge node was invented.", source));
         }
 
+        // A declared independent electric DHW source is a water service, not
+        // a direct-local space heater. Materialize its source-owned draw-off
+        // network and (where identified) its tank, without inventing a common
+        // hydraulic merge or splitting a multi-unit inventory into fake IDs.
+        var circuitIds=circuitId is null?new List<string>():new List<string>{circuitId};
+        if(dhw is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric})
+        {
+            var water=units.Single(g=>g.Id==dhw.GeneratorPhysicalId);
+            AddIndependentDhwService(definition,dhw,water,prefix,emissions,assignments,circuits,
+                storages,connections,storageIds,circuitIds,findings);
+        }
+
         plants.Add(new EawPlant(
             $"{prefix}.PLANT",
             "AT.H5056.PLANT",
             serviceFlags,
             generatorIds,
             storageIds,
-            circuitId is null ? Array.Empty<string>() : new[] { circuitId },
+            circuitIds.ToArray(),
             dispatchId,
             source,
             $"Bootstrapped from one zone-scoped H 5056 definition ({definition.Preset}). Shared-building plant identity is not inferable from this legacy contract."));
 
         findings.Add(new("H505X-BOOT-104", H505xBootstrapFindingSeverity.Information,
             $"Zone-scoped H 5056 definition '{definition.Preset}' was not automatically merged with other zones into a shared plant; future authoring must provide explicit plant identity.", source));
+    }
+
+    private static void AddIndependentDhwService(
+        H5056HeatingDhwDefinition definition,H5056DhwPhysicalTopology dhw,EawGeneratorUnit generator,string prefix,
+        ICollection<EawEmissionSystem> emissions,ICollection<EawZoneEmissionAssignment> assignments,
+        ICollection<EawDistributionCircuit> circuits,ICollection<EawStorageUnit> storages,
+        ICollection<EawSystemConnection> connections,List<string> storageIds,List<string> circuitIds,
+        ICollection<H505xBootstrapFinding> findings)
+    {
+        const EawTechnicalService service=EawTechnicalService.DomesticHotWater;
+        const EawTransferMedium medium=EawTransferMedium.Water;
+        var loss=dhw.LossInput;
+        var declaredTanks=storages.Where(s=>storageIds.Contains(s.Id)&&s.Services.HasFlag(service)).ToArray();
+        void Hold(string reason)=>findings.Add(new("H505X-BOOT-105",H505xBootstrapFindingSeverity.Warning,
+            $"Independent DHW source '{generator.Id}': {reason}; no artificial physical connection.",dhw.SourceId));
+
+        // One persisted generator ID does not identify a fleet of independent
+        // cylinders. A joint H/TW store likewise requires explicit charging
+        // ownership. Preserve those inputs and report the missing topology.
+        if(loss.SystemUnitCount!=1 || (loss.LocalStorageUnitCount??1)!=1 ||
+            loss.StorageType==H5056DhwStorageType.MultipleSmallElectric ||
+            declaredTanks.Length>1 || declaredTanks.Any(s=>s.Services!=service))
+        { Hold("multiple or shared storage units require distinct physical service ownership");return; }
+        var storageRequired=loss.StorageType!=H5056DhwStorageType.None;
+        if(!storageRequired && declaredTanks.Length!=0)
+        { Hold("storage descriptor conflicts with the declared instantaneous water network");return; }
+        if(storageRequired && loss.StorageType is not (H5056DhwStorageType.DirectElectricPost1994 or
+            H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPre1989))
+        { Hold("storage type is not an independently electrically heated cylinder");return; }
+        if(storageRequired && loss.StorageVolumeLitres is <=0)
+        { Hold("declared cylinder volume is not positive");return; }
+        if(declaredTanks.SingleOrDefault()?.VolumeLitres is double storedVolume &&
+            loss.StorageVolumeLitres is double networkVolume && storedVolume!=networkVolume)
+        { Hold("the storage descriptor and DHW network specify different cylinder volumes");return; }
+
+        var source=dhw.SourceId;
+        var upstream=generator.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output&&p.Services.HasFlag(service)).Id;
+        if(storageRequired)
+        {
+            // The loss row explicitly declares one integrated electric tank.
+            // If it has no separate instance ID, use a deterministic projection
+            // key, not a new persisted equipment identity or guessed volume.
+            var tank=declaredTanks.SingleOrDefault();
+            if(tank is null)
+            {
+                var id=$"{prefix}.STO.DHW";
+                tank=new EawStorageUnit(id,$"AT.H5056.STORAGE.{loss.StorageType}",service,new[]{
+                    ThermalPort($"{id}.CHARGE",id,EawEnergyPortDirection.Input,EawEnergyPortRole.StorageCharge,service,medium,source),
+                    ThermalPort($"{id}.DISCHARGE",id,EawEnergyPortDirection.Output,EawEnergyPortRole.StorageDischarge,service,medium,source)},
+                    loss.StorageVolumeLitres,source,"Single integrated cylinder declared by DHW topology; derived projection key when no tank instance ID exists.");
+                storages.Add(tank);storageIds.Add(id);
+            }
+            var charge=tank.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input&&p.Services.HasFlag(service));
+            var discharge=tank.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output&&p.Services.HasFlag(service));
+            connections.Add(Connection($"{prefix}.CON.DHW-CHARGE",upstream,charge.Id,service,source));
+            upstream=discharge.Id;
+        }
+
+        var circuit=$"{prefix}.CIR.DHW";
+        circuits.Add(new EawDistributionCircuit(circuit,"AT.H5056.DISTRIBUTION.DHW",service,medium,new[]{
+            ThermalPort($"{circuit}.IN",circuit,EawEnergyPortDirection.Input,EawEnergyPortRole.SourceEnergy,service,medium,source),
+            ThermalPort($"{circuit}.OUT",circuit,EawEnergyPortDirection.Output,EawEnergyPortRole.UsefulService,service,medium,source)},
+            null,null,EawThermalQualityClass.DomesticHotWater,null,definition.ZoneId.Value,source,
+            "Declared DHW service network; pipe lengths, losses and circulation remain owned by the typed DHW loss inputs."));
+        circuitIds.Add(circuit);
+        var terminal=$"{prefix}.EM.DHW";
+        emissions.Add(new EawEmissionSystem(terminal,"AT.H5056.EMISSION.DHW_DRAW_OFF",service,EawEmissionSupplyMode.Circuit,
+            new[]{ThermalPort($"{terminal}.IN",terminal,EawEnergyPortDirection.Input,EawEnergyPortRole.UsefulService,service,medium,source)},source));
+        assignments.Add(new EawZoneEmissionAssignment(definition.ZoneId,terminal,service,EawEmissionAllocationMode.FullService,1,null,source));
+        connections.Add(Connection($"{prefix}.CON.DHW-SOURCE",upstream,$"{circuit}.IN",service,source));
+        connections.Add(Connection($"{prefix}.CON.DHW-DRAW", $"{circuit}.OUT",$"{terminal}.IN",service,source));
     }
 
     private static void AddH5057(

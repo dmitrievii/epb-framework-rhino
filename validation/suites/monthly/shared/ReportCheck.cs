@@ -64,6 +64,10 @@ public static class ReportCheck {
       finalHeating,physical.RltDefinitions,physical.CoolingDefinitions);
   var graph=projection.Model;
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
+  var resolvedGraph=EawTechnicalSystemTopologyResolver.Resolve(graph);
+  foreach(var path in resolvedGraph.Paths.Where(p=>p.Service==EawTechnicalService.DomesticHotWater&&p.IsComplete))
+      if(path.GeneratorUnitIds.Count!=1||!machines[path.GeneratorUnitIds.Single()].Services.HasFlag(EawTechnicalService.DomesticHotWater))
+          throw new InvalidOperationException("DHW service has invalid generator ownership: "+id);
   foreach(var priority in graph.DispatchPolicies.SelectMany(policy=>policy.GeneratorPriorities))
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
@@ -80,7 +84,10 @@ public static class ReportCheck {
           Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,Services=g.Services.ToString(),
               ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),
           Storage=graph.StorageUnits.Select(s=>s.Id).ToArray(),
-          CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count},
+          CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count,
+          ServicePaths=resolvedGraph.Paths.Select(p=>new{Zone=p.ZoneId.Value,Service=p.Service.ToString(),
+              p.IsComplete,p.GeneratorUnitIds,p.StorageUnitIds,p.CircuitIds}).ToArray(),
+          CompleteDhwPaths=resolvedGraph.Paths.Count(p=>p.Service==EawTechnicalService.DomesticHotWater&&p.IsComplete)},
       CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
       GraphHeatingRows=physical.CanonicalH505xNumericalAdapter?.HeatingDhwDefinitions.Count,
       GraphAirRows=physical.CanonicalH505xNumericalAdapter?.RltDefinitions.Count,

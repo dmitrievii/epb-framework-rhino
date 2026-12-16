@@ -153,6 +153,7 @@ census={'configuration_count':len(route_rows),'published_states':report_states,
     'graph_heating_row_count_cases':sum(r.get('GraphHeatingRows')==r['HeatingRows'] and not r['PhysicalSelection'] and not r['FuelCell'] for r in physical),
     'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
     'valid_final_graph_projections':sum(r['FinalServiceGraph']['IsValid'] for r in physical),
+    'cases_with_complete_dhw_service_paths':sum(r['FinalServiceGraph']['CompleteDhwPaths']>0 for r in physical),
     'cases_with_unconnected_generator_outputs':sum(any(g['ConnectedOutputs']==0 for g in r['FinalServiceGraph']['Generators']) for r in physical),
     'native_rhino':'NOT_RUN','cases':route_rows}
 (a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')
