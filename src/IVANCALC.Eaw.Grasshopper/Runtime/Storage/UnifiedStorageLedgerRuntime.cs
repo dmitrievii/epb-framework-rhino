@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using IVANCALC.Epb.Core.TechnicalSystems;
+using Balance = IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance;
 using N = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056SharedStorageGeneratorConversion;
 using O = IVANCALC.Eaw.Orchestration;
 using Tank = IVANCALC.Eaw.Grasshopper.Runtime.En15316Part5StorageRuntime;
@@ -171,8 +172,9 @@ public static partial class UnifiedStorageLedgerRuntime
                     "CARRIER-MISSING","Non-solar accepted heat requires a carrier and source evidence; no inferred efficiency");
             var start=global::IVANCALC.Eaw.Grasshopper.Runtime.Storage.En15316ThermalStorageModel.StoredEnergy(plan.Storage,state);
             Check(step.PhysicalStorageId==plan.Storage.PhysicalStorageId&&
-                Near(start+step.Sources.Sum(x=>x.AcceptedKwh)-step.Demands.Sum(x=>x.DeliveredKwh)-
-                    step.StandbyLossKwh,global::IVANCALC.Eaw.Grasshopper.Runtime.Storage.En15316ThermalStorageModel.StoredEnergy(plan.Storage,step.EndState)),
+                Near(Balance.BeforeFinalInventory(start,new[]{step.Sources.Sum(x=>x.AcceptedKwh)},
+                    new[]{step.Demands.Sum(x=>x.DeliveredKwh)},step.StandbyLossKwh),
+                    global::IVANCALC.Eaw.Grasshopper.Runtime.Storage.En15316ThermalStorageModel.StoredEnergy(plan.Storage,step.EndState)),
                 "CLOSURE","Hourly thermal first law violated");
             Check(Near(step.EnergyResidualKwh,0),"FIRST-LAW","Storage residual is not zero");
             hours.Add(new(i,new DateTime(plan.Year,1,1).AddHours(i).Month-1,start,step,
@@ -194,7 +196,7 @@ public static partial class UnifiedStorageLedgerRuntime
             var accepted=sources.Sum(x=>x.AcceptedKwh);
             var delivered=demands.Sum(x=>x.DeliveredKwh);
             var losses=range.Sum(x=>x.Storage.StandbyLossKwh);
-            var residual=start+accepted-delivered-losses-end;
+            var residual=Balance.StorageResidual(start,new[]{accepted},new[]{delivered},losses,end);
             Check(Near(residual,0),"MONTH-CLOSURE","Monthly physical tank energy fails first-law balance");
             months.Add(new(m-1,plan.Storage.PhysicalStorageId,start,end,
                 sources.Where(x=>x.Type==Tank.SourceType.Solar).Sum(x=>x.AcceptedKwh),

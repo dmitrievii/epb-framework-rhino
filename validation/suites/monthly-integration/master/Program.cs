@@ -76,6 +76,22 @@ Console.WriteLine("PASS signed thermal boundary uses common heating-only period 
 var source=new EpbSourceReference("MASTER-F01-CONTROL","1",EvidenceStatus:EpbSourceEvidenceStatus.ValidationFixture,Note:"Ordinary residential control, not M01.");
 int checks=0;
 void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(label);checks++;Console.WriteLine("PASS "+label);}
+
+ // Timebase-independent thermal energy boundary: independent hourly charges
+ // and their monthly aggregate must reconcile without allocating solar heat
+ // to a backup device or mistaking storage discharge for new generation.
+ {
+     var first=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(10,new[]{3d,7d},new[]{4d},1);
+     var second=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(first,new[]{5d},new[]{6d,2d},2);
+     var residual=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.StorageResidual(10,new[]{3d,7d,5d},new[]{4d,6d,2d},3,second);
+     Check(second==10&&residual==0,"common storage first law: interval and aggregate parity");
+     Check(IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{12d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{15d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{16d,-1d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.WithinTolerance(double.NaN,1e-8),
+         "common storage service partition rejects duplicate, negative and nonfinite energy");
+ }
+
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
 // Analytical full-load CHP + residual backup, independent of validation cases.

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 
 namespace IVANCALC.Eaw.Orchestration;
 
@@ -127,9 +128,10 @@ public sealed record EawUnifiedStoragePhysicalEvidence(
             if(new[]{m.UnmetHeatingKwh,m.UnmetDhwKwh,m.RecoverableStorageLossKwh}.Any(x=>!double.IsFinite(x)||x<0) ||
                 m.RecoverableStorageLossKwh>m.StorageLossKwh+1e-8*Math.Max(1,m.StorageLossKwh))
                 throw new InvalidOperationException("EN15316-5-REF7S-SERVICE-BOUNDARY: invalid unmet load or recoverable tank loss");
-            var residual=m.InitialStorageKwh+m.SolarAcceptedKwh+m.NonSolarAcceptedKwh-
-                m.HeatingDeliveredKwh-m.DhwDeliveredKwh-m.StorageLossKwh-m.FinalStorageKwh;
-            if(Math.Abs(residual)>1e-8*Math.Max(1,Math.Abs(m.InitialStorageKwh)+m.SolarAcceptedKwh+m.NonSolarAcceptedKwh))
+            var residual=EawThermalServiceBalance.StorageResidual(m.InitialStorageKwh,
+                new[]{m.SolarAcceptedKwh,m.NonSolarAcceptedKwh},new[]{m.HeatingDeliveredKwh,m.DhwDeliveredKwh},
+                m.StorageLossKwh,m.FinalStorageKwh);
+            if(!EawThermalServiceBalance.WithinTolerance(residual,1e-8*Math.Max(1,Math.Abs(m.InitialStorageKwh)+m.SolarAcceptedKwh+m.NonSolarAcceptedKwh)))
                 throw new InvalidOperationException("EN15316-5-6C7-CLOSURE: monthly tank energy not conserved");
             if(i>0 && Math.Abs(m.InitialStorageKwh-Months[i-1].FinalStorageKwh)>1e-8*Math.Max(1,Math.Abs(m.InitialStorageKwh)))
                 throw new InvalidOperationException("EN15316-5-6C7-CONTINUITY: storage month boundary discontinuous");

@@ -56,6 +56,22 @@ V.Input Exterior(string zone,int step)=>new(zone,"SITE",step,1.2,Prior((step-ini
 var j2=new J2(frozen,passports,ids.ToDictionary(z=>z,z=>.004),sources,init,annual);
 var bridge=new VentilationHourlyCouplingAdapter(networks,demand,ids.ToDictionary(z=>z,z=>(IReadOnlyList<V.Input>)Enumerable.Range(0,annual+init).Select(h=>Exterior(z,h)).ToArray()),ids,init,annual,j2);
 int checks=0;void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.WriteLine("PASS "+s);checks++;}
+
+ // Timebase-independent thermal energy boundary: independent hourly charges
+ // and their monthly aggregate must reconcile without allocating solar heat
+ // to a backup device or mistaking storage discharge for new generation.
+ {
+     var first=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(10,new[]{3d,7d},new[]{4d},1);
+     var second=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(first,new[]{5d},new[]{6d,2d},2);
+     var residual=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.StorageResidual(10,new[]{3d,7d,5d},new[]{4d,6d,2d},3,second);
+     Check(second==10&&residual==0,"common storage first law: interval and aggregate parity");
+     Check(IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{12d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{15d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{16d,-1d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.WithinTolerance(double.NaN,1e-8),
+         "common storage service partition rejects duplicate, negative and nonfinite energy");
+ }
+
 void Hold(Action a,string s){bool failed=false;try{a();}catch(InvalidOperationException){failed=true;}Check(failed,s);}
 // Opt-in ledger projection: the identical accepted purchases retain their hash and count.
 if(args.Contains("--transaction-probe")){
