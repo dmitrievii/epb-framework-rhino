@@ -66,11 +66,12 @@ public sealed partial class At2025EawCalculationOrchestrator
         }
 
         string? airServiceSource=request.InstalledAirServiceSelection?.SourceId;
-        var nwgAllowableBenchmark=request.InstalledAirServiceSelection?.ResolveAllowableBenchmark(request);
+        var nwgAllowableBenchmark=request.InstalledAirServiceSelection is {} importedAir
+            ?H505xPhysicalInputBinding.ResolveAirBenchmark(request,importedAir.NwgAllowableHeatingBenchmark,importedAir.AllowablePlant):null;
         if(request.InstalledAirServiceSelection is {} air)
         {
             if(!activateInstalledPlant)throw new InvalidOperationException("REF12F: air services require the outer Calculate boundary.");
-            request=air.Bind(request);
+            request=H505xPhysicalInputBinding.ImportAirServices(request,air);
         }
         // Release one physical definition and one assessment context. A legacy
         // catalogue-only document can still supply context at this boundary.
@@ -106,11 +107,11 @@ public sealed partial class At2025EawCalculationOrchestrator
             return new(p=>PlanBoundAirServices(request,airServiceSource,nwgAllowableBenchmark,null,cancellationToken,progress,p));
         if(activateInstalledPlant&&H5056InstalledPlantMigration.TryBind(request,out var installed))
             return new(p=>PlanPhysicalProduction(request,installed!,cancellationToken,progress,p));
-        if(activateInstalledPlant&&H5050InstalledAirServiceSelection.CanAutoBind(request))
+        if(activateInstalledPlant&&H505xPhysicalInputBinding.CanBindOrdinaryAir(request))
         {
             var autoPhysical=request with {Policies=request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}};
             const string source="Automatic declared physical air services";
-            var bound=H5050InstalledAirServiceSelection.BindAuthored(autoPhysical,source,out var benchmark);
+            var bound=H505xPhysicalInputBinding.BindOrdinaryAir(autoPhysical,source,out var benchmark);
             return new(p=>PlanBoundAirServices(bound,source,benchmark,autoPhysical,cancellationToken,progress,p));
         }
         return null;
