@@ -1678,6 +1678,15 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         new H5056InstalledCatalogInputs("physical equipment audit",H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding));
     var boundDefinition=declaration.Materialize();
     declaration.RequireBoundDefinition(boundDefinition);
+    // Exact released parameters can enter the ordinary kernel; the ordinary
+    // equipment, calendar and source-closure gates still apply independently.
+    var productionRows=boundDefinition.DirectEquipmentRows!;
+    productionRows.RequireProductionSourceRows(boundDefinition);
+    Check(true,"materialized direct rows preserve released source parameters "+meta.Preset);
+    Hold(()=> (productionRows with {Defaults=productionRows.Defaults with {SourceNote="forged source"}}).RequireProductionSourceRows(boundDefinition),
+        "national direct rows reject altered provenance "+meta.Preset);
+    Hold(()=> (productionRows with {Carrier=null}).RequireProductionSourceRows(boundDefinition),
+        "national direct rows reject absent carrier authority "+meta.Preset);
     Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {DirectEquipmentRows=null}),"missing physical rows "+meta.Preset);
     Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {SourceId="other owner"}),"foreign physical declaration "+meta.Preset);
     Check(H5056ResolvedHeatingEquipment.GeneratorKind(direct)==H5056ResolvedHeatingEquipment.GeneratorKind(definition)&&

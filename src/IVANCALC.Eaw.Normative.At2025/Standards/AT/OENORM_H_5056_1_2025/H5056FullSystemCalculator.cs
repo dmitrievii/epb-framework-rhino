@@ -115,8 +115,8 @@ internal sealed class H5056FullSystemCalculator
             (systemUnitCountOverride.HasValue && systemUnitCountOverride.Value != 1) || renewablePosting is not null ||
             en48Source is not null || annexBAdditionalGenerationHeat is not null))
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-009: actual rating requires the isolated actual single stored boiler route.");
-        if(definition.DirectEquipmentRows is not null && !executionContext.ValidationOnlyContext)
-            throw new InvalidOperationException("REF9E: direct equipment rows require the existing nonstatutory execution contract.");
+        if(definition.DirectEquipmentRows is {} directRows && !executionContext.ValidationOnlyContext)
+            directRows.RequireProductionSourceRows(definition);
         executionContext.RequireB8DDefinition(definition, annexDDwellingUnitCount);
         executionContext.RequireB9Definition(definition, annexDDwellingUnitCount);
         executionContext.RequireB11GDefinition(definition, annexDDwellingUnitCount);

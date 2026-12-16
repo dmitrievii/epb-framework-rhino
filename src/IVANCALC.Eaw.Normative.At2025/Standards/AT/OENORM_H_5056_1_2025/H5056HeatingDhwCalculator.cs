@@ -194,8 +194,8 @@ public sealed class H5056HeatingDhwCalculator
             if(!executionContext.ValidationOnlyContext || executionContext.SourceNote!=H5056AnnexCProjectPlant.ProfileId || annexDUnitCount.HasValue)
                 throw new InvalidOperationException("REF8D: project prebalance is a seed for the guarded coupled route only.");
         }
-        if(definition.DirectEquipmentRows is not null && !executionContext.ValidationOnlyContext)
-            throw new InvalidOperationException("REF9E: direct equipment rows require the existing nonstatutory execution contract.");
+        if(definition.DirectEquipmentRows is {} directRows && !executionContext.ValidationOnlyContext)
+            directRows.RequireProductionSourceRows(definition);
         executionContext.RequireB8DDefinition(definition, annexDUnitCount);
         executionContext.RequireB9Definition(definition, annexDUnitCount);
         executionContext.RequireB11GDefinition(definition, annexDUnitCount);
