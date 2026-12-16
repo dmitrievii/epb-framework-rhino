@@ -1687,6 +1687,30 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         "national direct rows reject altered provenance "+meta.Preset);
     Hold(()=> (productionRows with {Carrier=null}).RequireProductionSourceRows(boundDefinition),
         "national direct rows reject absent carrier authority "+meta.Preset);
+    if(e.Dhw is {HasCirculation:false,StorageType:H5056DhwStorageType.DirectElectricPre1989 or H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994})
+    {
+        var water=boundDefinition with {DhwTopology=new H5056DhwPhysicalTopology(
+            productionRows.Dhw!,H5056DhwGeneratorConnection.IndependentDirectElectric,"independent-water-test","separate electric storage")};
+        var expectedCarrier=e.GeneratorKind==H5056GeneratorKind.DirectElectric && e.Carrier==H5056EnergyCarrier.Electricity
+            ? H5056EnergyCarrier.Electricity
+            : e.GeneratorKind==H5056GeneratorKind.RoomHeater && e.Generation?.Fuel==H5056BoilerFuel.Gas
+                ? H5056EnergyCarrier.NaturalGas : (H5056EnergyCarrier?)null;
+        Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water)==expectedCarrier,
+            "direct service carrier authority "+meta.Preset);
+        Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water with {DhwTopology=null}) is null,
+            "missing water owner does not admit split "+meta.Preset);
+        Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water with {
+            DhwTopology=water.DhwTopology! with {GeneratorConnection=H5056DhwGeneratorConnection.SharedHeatingGenerator}}) is null,
+            "shared water owner cannot enter independent dispatch "+meta.Preset);
+        if(expectedCarrier.HasValue)
+        {
+            var graph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{water});
+            var paths=EawTechnicalSystemTopologyResolver.Resolve(graph.Model).Paths;
+            Check(graph.IsValid&&paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater).GeneratorUnitIds.SequenceEqual(new[]{"independent-water-test"})&&
+                !paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating).GeneratorUnitIds.Contains("independent-water-test"),
+                "independent electric water path and separate heat owner "+meta.Preset);
+        }
+    }
     Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {DirectEquipmentRows=null}),"missing physical rows "+meta.Preset);
     Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {SourceId="other owner"}),"foreign physical declaration "+meta.Preset);
     Check(H5056ResolvedHeatingEquipment.GeneratorKind(direct)==H5056ResolvedHeatingEquipment.GeneratorKind(definition)&&

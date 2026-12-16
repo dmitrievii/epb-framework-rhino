@@ -1021,7 +1021,20 @@ internal sealed class H5056FullSystemCalculator
                     executionContext, exact.EmitterType, heatingStorage?.VolumeLitres,definition);
             }
         }
+        // Physical service execution, not a validation-context exception.
+        // The separate owner is resolved before any carrier posting; unsupported
+        // technologies and ambiguous fuel authority retain the existing HOLD.
+        var independentDhwCarrier = !executionContext.ValidationOnlyContext &&
+            en48Source is null && genericGenerator is null && renewablePosting is null &&
+            annexBAdditionalGenerationHeat is null && heatPumpGeneration is null
+            ? H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(definition) : null;
+        if (independentDhwCarrier.HasValue &&
+            ((independentDhwCarrier==H5056EnergyCarrier.Electricity && exactGeneration is not null) ||
+             (independentDhwCarrier!=H5056EnergyCarrier.Electricity &&
+              (exactGeneration is null || exactGenerationRow?.Route!=H5056HeatingGenerationRoute.RoomHeaterOrStove))))
+            throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-002: physical heating and water operators disagree.");
         if (en48Source is null && definition.DhwTopology?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric &&
+            !independentDhwCarrier.HasValue &&
             genericGenerator?.GeneratorKind != H5056GeneratorKind.HeatPump &&
             definition.Preset != H5056HeatingDhwPreset.EfhGroundwaterHeatPump &&
             // B12C: the catalog direct-electric branch independently evaluates Eq.95 and Eq.54.
@@ -1176,9 +1189,14 @@ internal sealed class H5056FullSystemCalculator
             }
             else if (exactGeneration is null && heatPumpGeneration is null)
             {
-                var branch = genericGenerator?.GeneratorKind == H5056GeneratorKind.DirectElectric
-                    ? H5056GenerationBranch.Zero
-                    : CalculateGeneration(metadata, defaults, generationRequiredH[i], requiredTw[i], climate.MonthlyOutdoorTemperatureCelsius[i]);
+                var branch = independentDhwCarrier==H5056EnergyCarrier.Electricity
+                    ? new H5056GenerationBranch(
+                        H5056NormativeEquationKernel.Eq95DirectElectricGenerationLoss(generationRequiredH[i]),
+                        H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(requiredTw[i]),
+                        0,0,0,0,0)
+                    : genericGenerator?.GeneratorKind == H5056GeneratorKind.DirectElectric
+                        ? H5056GenerationBranch.Zero
+                        : CalculateGeneration(metadata, defaults, generationRequiredH[i], requiredTw[i], climate.MonthlyOutdoorTemperatureCelsius[i]);
                 genH[i] = branch.GenerationLossHeating;
                 genTw[i] = branch.GenerationLossDhw;
                 envH[i] = branch.EnvironmentalYieldHeating;
@@ -1194,6 +1212,13 @@ internal sealed class H5056FullSystemCalculator
             {
                 auxH[i] = Math.Max(0.0, requiredH[i] * defaults.AuxiliaryFractionHeating);
                 auxTw[i] = Math.Max(0.0, requiredTw[i] * defaults.AuxiliaryFractionDhw);
+            }
+
+            if(independentDhwCarrier.HasValue)
+            {
+                var waterLoss=H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(requiredTw[i]);
+                if(!double.IsFinite(genTw[i]) || Math.Abs(genTw[i]-waterLoss)>1e-8*Math.Max(1,Math.Abs(waterLoss)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater loss differs from independent Eq.54.");
             }
 
             if (renewablePosting is not null)
@@ -1274,6 +1299,15 @@ internal sealed class H5056FullSystemCalculator
                 case H5056EnergyCarrier.WoodChips: en48Source.FuelInput.ToArray().CopyTo(finalSolidBiogenicH,0); break;
                 default: throw new InvalidOperationException("EN48-6F4R2-UNSUPPORTED_FUEL");
             }
+        }
+        else if (independentDhwCarrier is {} heatingCarrier)
+        {
+            // Eq.14 adds auxiliaries separately. Each generator owns exactly
+            // its own Eq.15/16 service; never post DHW to the heating fuel.
+            CopyGenericCarrier(heatingCarrier,qhebHeating,new double[12],
+                finalElectricityH,finalElectricityTw,finalGaseousH,finalGaseousTw,
+                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw);
+            qhebDhw.CopyTo(finalElectricityTw,0);
         }
         else if (genericGenerator is not null && exactGeneration is not null)
         {

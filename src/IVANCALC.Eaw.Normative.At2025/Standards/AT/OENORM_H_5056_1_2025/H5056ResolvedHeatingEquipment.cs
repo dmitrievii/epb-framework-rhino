@@ -24,6 +24,38 @@ public static class H5056ResolvedHeatingEquipment
         TryGeneration(d,out var g) &&
         g is {Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,HasDhwStorage:false,SystemUnitCount:1};
 
+    /// <summary>Resolve the separate Eq.54 electric water heater and the
+    /// space-heating carrier from physical equipment. The caller must still
+    /// execute the ordinary loss, period and source-closure contracts.
+    /// No mixed/ambiguous solid fuel is silently assigned to an energy carrier.</summary>
+    public static H5056EnergyCarrier? IndependentElectricDhwHeatingCarrier(H5056HeatingDhwDefinition d)
+    {
+        if(d.DirectEquipmentRows is not {} rows ||
+           d.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} water ||
+           string.IsNullOrWhiteSpace(water.GeneratorPhysicalId) ||
+           water.LossInput is not {HasCirculation:false,
+               StorageType:H5056DhwStorageType.DirectElectricPre1989 or H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994} ||
+           !Services(d).HasFlag(H5056SystemFeature.DomesticHotWater) ||
+           !Services(d).HasFlag(H5056SystemFeature.SpaceHeating))
+            return null;
+        rows.RequireProductionSourceRows(d);
+        water.Validate();
+        if(d.NativeGeneratorIdentity is {} heating &&
+           (heating.GeneratorId==water.GeneratorPhysicalId || heating.ServesDhw || !heating.ServesHeating))
+            return null;
+        if(rows.GeneratorKind==H5056GeneratorKind.DirectElectric &&
+           rows.Carrier==H5056EnergyCarrier.Electricity && rows.Generation is null)
+            return H5056EnergyCarrier.Electricity;
+        if(rows.Generation is {Route:H5056HeatingGenerationRoute.RoomHeaterOrStove,Fuel:H5056BoilerFuel.Gas} &&
+           rows.GeneratorKind==H5056GeneratorKind.RoomHeater)
+            return H5056EnergyCarrier.NaturalGas;
+        if(rows.Generation is {Route:H5056HeatingGenerationRoute.RoomHeaterOrStove,Fuel:H5056BoilerFuel.Solid} &&
+           rows.GeneratorKind==H5056GeneratorKind.IndividualStove &&
+           d.NativeGeneratorIdentity?.Carrier is H5056EnergyCarrier.LogWood or H5056EnergyCarrier.Biomass or H5056EnergyCarrier.WoodChips)
+            return d.NativeGeneratorIdentity.Carrier;
+        return null;
+    }
+
     public static bool IsHydrogenFuelCell(H5056HeatingDhwDefinition d) =>
         GeneratorKind(d)==H5056GeneratorKind.FuelCell &&
         Carrier(d)==H5056EnergyCarrier.Hydrogen;
