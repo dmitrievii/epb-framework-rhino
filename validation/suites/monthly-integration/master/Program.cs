@@ -937,6 +937,25 @@ CheckSharedMultiCircuitDispatch();
 {
     var backupDispatch=new H5056PhysicalSecondaryBoiler("DISPATCH-BACKUP","DISPATCH-BACKUP",new(H5056Section18FuelClass.Gaseous,
         H5056Section18BoilerFamily.Condensing,2015,12),-2,.03,H5056BivalenceClassOwner.AdditionalGenerator,true,H5056PhysicalBivalentDispatch.Alternative);
+    // Shared normative bivalent allocation: 25 degree-days at -5 C,
+    // a 22 K capped primary contribution, one day, 100 total degree-days.
+    Check(Near(backupDispatch.AllocateHeatingClass(-5,400,25,100,1,20),100)&&
+        Near(backupDispatch.AllocateHeatingClass(-2,400,22,100,1,20),88)&&
+        backupDispatch.AllocateHeatingClass(5,400,15,100,1,20)==0,
+        "shared alternative degree-day allocation and exact secondary equality");
+    var primaryEquality=backupDispatch with{ExactClassOwner=H5056BivalenceClassOwner.HeatPump};
+    Check(primaryEquality.AllocateHeatingClass(-2,400,22,100,1,20)==0,
+        "shared alternative degree-day allocation preserves primary equality");
+    var parallelAllocation=primaryEquality with{Dispatch=H5056PhysicalBivalentDispatch.ParallelDegreeDays};
+    Check(Near(parallelAllocation.AllocateHeatingClass(-5,400,25,100,1,20),12)&&
+        parallelAllocation.AllocateHeatingClass(-2,400,22,100,1,20)==0&&
+        Near(parallelAllocation.AllocateHeatingClass(-5,200,25,100,1,20)+
+            parallelAllocation.AllocateHeatingClass(-5,200,25,100,1,20),12),
+        "shared parallel degree-day excess and identical circuit partition invariance");
+    Check(parallelAllocation.AllocateHeatingClass(-5,0,0,0,0,20)==0,
+        "shared degree-day allocation retains zero-demand calendar");
+    Hold(()=>parallelAllocation.AllocateHeatingClass(-5,400,25,0,1,20),
+        "positive heating cannot be allocated without a resolved degree-day basis");
     var hybridGraph=HpGraph(2,true,55,backupDispatch);
     var hybridTopology=EawTechnicalSystemTopologyResolver.Resolve(hybridGraph);
     var serviceBindings=EawCanonicalGeneratorDispatch.BindServices(hybridTopology,
