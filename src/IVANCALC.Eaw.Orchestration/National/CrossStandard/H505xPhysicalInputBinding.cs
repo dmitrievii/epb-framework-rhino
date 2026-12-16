@@ -86,4 +86,123 @@ internal static class H505xPhysicalInputBinding
             throw new InvalidOperationException("Local monthly equipment requires the matching single physical zone and heating definition.");
         return request.HeatingDhwDefinitions[0];
     }
+
+    /// <summary>One independent reference-family boundary. Preserve only the
+    /// declared dwelling context and explicitly required distribution geometry.
+    /// No installed generator classification, physical rating, renewable or
+    /// storage authority is copied into the independent plant definition.</summary>
+    internal static H5056HeatingDhwDefinition IndependentHeatingSeed(H5056HeatingDhwDefinition installed,
+        H5056HeatingDhwPreset referenceFamily,string sourceId,bool retainOfficeDistribution)
+        => new(installed.ZoneId,referenceFamily,sourceId) {
+            DwellingUnitContext=installed.DwellingUnitContext,
+            DhwTopology=retainOfficeDistribution?installed.DhwTopology:null,
+            HeatingDistributionAuthoring=retainOfficeDistribution?installed.HeatingDistributionAuthoring:null };
+
+    /// <summary>Independent site building basis for fixed reference equipment.
+    /// The established office comparison retains its required pipe inputs;
+    /// installed ventilation equipment and RLT electrical services do not own Zul.</summary>
+    internal static EawCalculationRequest MaterializeIndependentSiteBasis(EawCalculationRequest request,
+        H5056HeatingDhwDefinition installed,string sourceId,bool retainOfficeDistribution)
+    {
+        var seed=IndependentHeatingSeed(installed,H5050ReferenceComparisonMethod.Seed(installed.Preset),
+            sourceId,retainOfficeDistribution);
+        var project=request.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)?request.Project:request.Project with {VentilationDefinitions=request.Project.VentilationDefinitions.Select(v=>v with {
+            Mode=VentilationMode.Natural,MechanicalVentilatedVolumeFraction=0,MechanicalAirFlowCubicMetresPerHour=null,
+            HeatRecoveryTemperatureEfficiency=null,HeatRecoveryMoistureEfficiency=null,HeatRecoveryDuctCorrectionFactor=1,
+            GroundHeatExchangerEfficiencyHeating=0,GroundHeatExchangerEfficiencyCooling=0,NightVentilationAvailable=false,SummerBypassAvailable=false}).ToArray()};
+        return request with {Project=project,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed},RltDefinitions=Array.Empty<H5057RltDefinition>()};
+    }
+
+    internal static EawCalculationRequest? BindDeclaredLocalGas(EawCalculationRequest request)
+    {
+        if(request.StopAfterBuildingDemandStage!=12 || request.InstalledCatalogInputs is not null || request.ActualReferenceMethod is not null ||
+            request.ReferenceComparisonMethod is not null || request.ComparisonReferenceVentilation ||
+            request.CatalogActualServicesOnly || request.EnableApEquivalentRltCoolingComparison ||
+            request.EnableApEquivalentH5050Settlement || request.ComparativeReferencePlant is not null ||
+            request.ComparativeAllowablePlant is not null || request.SharedMonthlyPlan is not null ||
+            request.ClimateOverride is not null || request.UseOibReferenceBoilerCoefficientsInAllowableScenarios ||
+            request.CoupledNightCalendar!=H5057NightCalendarMode.Disabled || request.Project.UseZones.Count!=1 ||
+            request.HeatingDhwDefinitions.Count!=1 || request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse ||
+            request.Project.UseZones.Any(z=>z.IsCooled) || request.Project.VentilationDefinitions.Count==0 ||
+            request.Project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural) || request.RltDefinitions.Count!=0 ||
+            request.CoolingDefinitions.Count!=0 || request.PhotovoltaicDefinitions.Count!=0 || request.LightingDefinitions.Count!=0 ||
+            request.NativeSolarThermalPostingsByClimate.Count!=0 || request.ExternalSystemEnergy!=new H5050ExternalSystemEnergy() ||
+            request.ExternalMonthlyConversionFactors.Count!=0 || request.DistrictCoolingConversionApproval is not null ||
+            request.NativeR14DirectGenerationStatus is not null || request.NativeR15SharedStorageDispatchStatus is not null)
+            return null;
+        var d=request.HeatingDhwDefinitions.Single();
+        if(d.Preset!=H5056HeatingDhwPreset.EfhGasCombination70_55 || d.ZoneId!=request.Project.UseZones.Single().Id ||
+            d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.AnnexCProjectPlant is not null ||
+            d.PhysicalHeatPumpServices is not null || string.IsNullOrWhiteSpace(d.SourceId) || !H5056ActualReferenceMethod.IsDeclaredLocalInstantaneousGas(d))
+            return null;
+        var benchmark=H505xPhysicalInputBinding.ResolveAssessmentBenchmark(request.Project);
+        if(benchmark is null)return null;
+        // Validate the existing operator and every competing ownership guard before dispatch.
+        var method=new H5056ActualReferenceMethod("Declared local gas: "+d.SourceId);
+        var clean=request with {SiteDesignTemperature=null};
+        var probe=clean with {ActualReferenceMethod=method};
+        EawReferenceCompatibleRequestGuard.Validate(probe);
+        H5056ActualReferenceIntegration.Resolve(probe);
+        if(!H5050CatalogComparisonEnergy.SupportsReferenceVentilation(clean))return null;
+        double? nat=null;
+        var source=method.SourceId;
+        if(request.SiteDesignTemperature is {} design)
+        {
+            design.Validate();
+            if(request.Project.Location.CadastralCommunityNumber!=design.CadastralCommunityNumber ||
+                Math.Abs(request.Project.Location.ElevationMetres-design.ElevationMetres)>1e-8)
+                throw new InvalidOperationException("REF12B: declared site NAT belongs to a different project location.");
+            nat=design.Celsius;
+            source+="; declared site NAT: "+design.SourceId;
+        }
+        return clean with {InstalledCatalogInputs=new H5056InstalledCatalogInputs(source,benchmark.Value,nat)
+            {IncludeComparativeEnergy=true,IncludeAllClimateStates=true}};
+    }
+
+    internal sealed record ClimateInputs(EawCalculationRequest Actual,EawCalculationRequest Allowable,
+        EawCalculationRequest? ReferenceVentilation,H5056HeatingDhwDefinition Installed);
+
+    internal static ClimateInputs PrepareClimateInputs(EawCalculationRequest request,H5056InstalledCatalogInputs source)
+    {
+        if(request.Project.UseZones.Count!=1 || request.HeatingDhwDefinitions.Count!=1 || request.ActualReferenceMethod is not null ||
+            request.ReferenceComparisonMethod is not null || request.ComparisonReferenceVentilation || request.ClimateOverride is not null ||
+            request.SiteDesignTemperature is not null || request.CoolingDefinitions.Count!=0 || request.PhotovoltaicDefinitions.Count!=0 ||
+            request.NativeSolarThermalPostingsByClimate.Count!=0 || request.ExternalSystemEnergy!=new IVANCALC.Eaw.Normative.At2025.H5050_1.H5050ExternalSystemEnergy() ||
+            request.ExternalMonthlyConversionFactors.Count!=0 || request.DistrictCoolingConversionApproval is not null)
+            throw new InvalidOperationException("REF9C: one source-owned catalog heating/DHW plant; competing calculation owners are not supported.");
+        var d=H505xPhysicalInputBinding.RequireLocalHeating(request);
+        if(d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.AnnexCProjectPlant is not null || d.PhysicalHeatPumpServices is not null ||
+            !H5056ActualReferenceMethod.Supports(d.Preset) || !H5050ReferenceComparisonMethod.Supports(d.Preset))
+            throw new InvalidOperationException("REF9C: unsupported catalog-backed plant; independent physical generator contracts must use their own route.");
+        if(source.DeclaredReferenceHeatPumpRating is not null && !H5050ReferenceComparisonMethod.IsHeatPumpReference(d.Preset))
+            throw new InvalidOperationException("REF11N: declared reference HP rating requires an HP reference topology.");
+        if(source.DeclaredElectricalStorage is not null && (!H5050CatalogComparisonEnergy.IsPv(d)||!H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.ElectricalStorage)))
+            throw new InvalidOperationException("REF11Q: declared storage requires installed PV/storage topology; no implicit change of equipment owner.");
+        H5056PhysicalOperatorResolution.ValidateBoundRows(d);
+        if(source.IncludeComparativeEnergy && !H5050CatalogComparisonEnergy.Supports(request))
+            throw new InvalidOperationException("REF9Q: comparative carrier settlement requires an admitted residential compatible service topology without competing systems.");
+        if(source.IncludeReferenceVentilation && !H5050CatalogComparisonEnergy.SupportsReferenceVentilation(request))
+            throw new InvalidOperationException("REF9R: reference ventilation is not admitted for this service topology.");
+        var hp=H5056ActualReferenceMethod.IsElectricalHeatPump(d);
+        var needsRk=hp||H5050ReferenceComparisonMethod.NeedsClimateClasses(d);
+        if(needsRk!=(source.ReferenceTemperatureClasses is not null) || hp!=(source.LocalHeatPumpEquipment is not null) ||
+            (hp && request.ClimateBasis==ClimateBasis.Site && source.SiteTemperatureClasses is null) || (!hp && !H5050ReferenceComparisonMethod.IsHeatPumpReference(d.Preset) && !H5056ActualReferenceMethod.IsRoom(d) && source.SiteTemperatureClasses is not null))
+            throw new InvalidOperationException("REF9C: missing or inapplicable source climate/rating inputs.");
+        if(source.ElectricityMonthlyFactors is not null && !H5050CatalogComparisonEnergy.IsPv(d))
+            throw new InvalidOperationException("REF9S: external monthly factor input currently covers direct-electric PV only.");
+        var actualClasses=hp?(request.ClimateBasis==ClimateBasis.Reference?source.ReferenceTemperatureClasses:source.SiteTemperatureClasses):null;
+        var actual=new EawReferenceCompatibleSettings(EawReferenceCompatibleState.Actual,request.ClimateBasis,source.SourceId,
+            DesignOutdoorTemperatureCelsius:request.ClimateBasis==ClimateBasis.Site?source.SiteDesignOutdoorTemperatureCelsius:null,
+            ClimateClasses:actualClasses,LocalHeatPumpEquipment:source.LocalHeatPumpEquipment).ApplyTo(source.ElectricityMonthlyFactors is {} f ? request with {ExternalMonthlyConversionFactors=new[]{f}} : request);
+        // Construct a reference-family seed, not a second actual installation. The existing
+        // allowable operator replaces the installed equipment. Only unit context and the
+        // office-specific physical pipe inputs already required by that operator are retained.
+        var officeDistrict=request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
+            H5056ResolvedHeatingEquipment.TryGeneration(d,out var row) && row.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary;
+        var seed=IndependentHeatingSeed(d,d.Preset,source.SourceId+"; independent reference-family seed",officeDistrict);
+        var allowable=new EawReferenceCompatibleSettings(EawReferenceCompatibleState.Allowable,ClimateBasis.Reference,source.SourceId,
+            source.DesignBenchmark,ClimateClasses:H5050ReferenceComparisonMethod.NeedsClimateClasses(d)?source.ReferenceTemperatureClasses:null){DeclaredReferenceHeatPumpRating=source.DeclaredReferenceHeatPumpRating}
+            .ApplyTo(request with {HeatingDhwDefinitions=new[]{seed},RltDefinitions=Array.Empty<IVANCALC.Eaw.Normative.At2025.H5057_1.H5057RltDefinition>()});
+        return new(actual,allowable,source.IncludeReferenceVentilation?H5050MonthlyStateSchedule.MaterializeInstalled(actual,H5050MonthlyStateSchedule.InstalledIdentity(actual.ClimateBasis,true)):null,d);
+    }
 }

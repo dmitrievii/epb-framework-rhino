@@ -409,18 +409,10 @@ public sealed partial class At2025EawCalculationOrchestrator
                 throw new InvalidOperationException("REF9R independently executed fixed RK reference missing");
             var installed=request.HeatingDhwDefinitions.Single();
             var office=request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding;
-            var siteSeed=new H5056HeatingDhwDefinition(installed.ZoneId,H5050ReferenceComparisonMethod.Seed(installed.Preset),source.SourceId+"; independent reference-family SK basis") {
-                DwellingUnitContext=installed.DwellingUnitContext,
-                DhwTopology=office?installed.DhwTopology:null,
-                HeatingDistributionAuthoring=office?installed.HeatingDistributionAuthoring:null};
-            // Zul's independent equipment seed does not own the installed LE fan.
-            var siteProject=request.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)?request.Project:request.Project with {VentilationDefinitions=request.Project.VentilationDefinitions.Select(v=>v with {
-                Mode=VentilationMode.Natural,MechanicalVentilatedVolumeFraction=0,MechanicalAirFlowCubicMetresPerHour=null,
-                HeatRecoveryTemperatureEfficiency=null,HeatRecoveryMoistureEfficiency=null,HeatRecoveryDuctCorrectionFactor=1,
-                GroundHeatExchangerEfficiencyHeating=0,GroundHeatExchangerEfficiencyCooling=0,NightVentilationAvailable=false,SummerBypassAvailable=false}).ToArray()};
-            // An independently prepared thermal basis has its own lifecycle;
-            // it is not the final Zul SK claim owned by the settlement batch.
-            var skPlan=SingleKernelStatePlan(request with {Project=siteProject,ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{siteSeed},RltDefinitions=Array.Empty<IVANCALC.Eaw.Normative.At2025.H5057_1.H5057RltDefinition>()},
+            var independentSite=H505xPhysicalInputBinding.MaterializeIndependentSiteBasis(request,installed,
+                source.SourceId+"; independent reference-family SK basis",office);
+            // The independently prepared thermal basis is not the final Zul SK claim.
+            var skPlan=SingleKernelStatePlan(independentSite,
                 H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
             foreach(var work in skPlan.Work())yield return work;
             var skBasis=skPlan.Read();
@@ -453,7 +445,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         H5050MonthlyStateSchedule.Batch batch,Execution? priorRkDesign,MonthlyPlan<Execution> output)
     {
         token.ThrowIfCancellationRequested();
-        var prepared=H5056InstalledCatalogMigration.PrepareClimateInputs(request,source);
+        var prepared=H505xPhysicalInputBinding.PrepareClimateInputs(request,source);
         var actual=prepared.Actual;
         var allowable=prepared.Allowable;
         var d=prepared.Installed;

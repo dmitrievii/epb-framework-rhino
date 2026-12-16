@@ -85,7 +85,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             request=H505xPhysicalInputBinding.MaterializeLocalHeating(request,physical);
         }
         else if(activateInstalledPlant && assessment is null &&
-                H5056InstalledCatalogMigration.BindDeclaredLocalGas(request) is {} local)
+                H505xPhysicalInputBinding.BindDeclaredLocalGas(request) is {} local)
         {
             declaredLocalGas=true;
             request=local;

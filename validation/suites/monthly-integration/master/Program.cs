@@ -321,6 +321,24 @@ Check(materializedInputs.Length==4&&materializedInputs.Zip(installedStates).All(
     "common installed materializer preserves physical authority and creates independent climate/ventilation requests");
 Hold(()=>InstalledInput(H5050ScenarioKind.AllowableReferenceClimate),"installed physical materializer cannot substitute Zul RK");
 Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physical materializer cannot substitute Zul SK");
+ // The common independent-family boundary must create a new definition,
+ // rather than relabel an installed plant for the allowable state.
+ var independentInputBinding=typeof(At2025EawCalculationOrchestrator).Assembly.GetType("IVANCALC.Eaw.Orchestration.H505xPhysicalInputBinding")!;
+ var independentSeedMethod=independentInputBinding.GetMethod("IndependentHeatingSeed",BindingFlags.Static|BindingFlags.NonPublic)!;
+ var independentSiteMethod=independentInputBinding.GetMethod("MaterializeIndependentSiteBasis",BindingFlags.Static|BindingFlags.NonPublic)!;
+ var installedSeedControl=new H5056HeatingDhwDefinition(lifecycleInput.Project.UseZones[0].Id,H5056HeatingDhwPreset.EfhGasCombination70_55,"installed control");
+ var independentSeedControl=(H5056HeatingDhwDefinition)InvokeInternal(independentSeedMethod,null,installedSeedControl,installedSeedControl.Preset,"independent control",false)!;
+ Check(!ReferenceEquals(independentSeedControl,installedSeedControl)&&independentSeedControl.ZoneId==installedSeedControl.ZoneId&&
+     independentSeedControl.SourceId=="independent control"&&independentSeedControl.GeneratorClassification is null&&
+     independentSeedControl.NativeGeneratorIdentity is null&&independentSeedControl.PhysicalHeatPumpServices is null&&
+     independentSeedControl.DhwTopology is null&&independentSeedControl.HeatingDistributionAuthoring is null,
+     "independent reference family uses a new plant seed without installed generator authority");
+ var independentSiteControl=(EawCalculationRequest)InvokeInternal(independentSiteMethod,null,lifecycleInput,installedSeedControl,"independent site control",false)!;
+ Check(!ReferenceEquals(independentSiteControl,lifecycleInput)&&independentSiteControl.ClimateBasis==ClimateBasis.Site&&
+     independentSiteControl.HeatingDhwDefinitions.Count==1&&!ReferenceEquals(independentSiteControl.HeatingDhwDefinitions[0],installedSeedControl)&&
+     independentSiteControl.HeatingDhwDefinitions[0].SourceId=="independent site control"&&
+     independentSiteControl.Project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)&&independentSiteControl.RltDefinitions.Count==0,
+     "independent Zul site basis uses reference-family equipment and no installed mechanical ventilation owner");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
 var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;

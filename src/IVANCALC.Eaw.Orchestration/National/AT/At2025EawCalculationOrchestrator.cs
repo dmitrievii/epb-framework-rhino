@@ -99,7 +99,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null)
             throw new InvalidOperationException("REF16A HF1: independent monthly basis must not re-enter installed equipment selection.");
         // Do not silently skip an owner that the legacy outer call would have selected.
-        if(H5056InstalledCatalogMigration.BindDeclaredLocalGas(request) is not null ||
+        if(H505xPhysicalInputBinding.BindDeclaredLocalGas(request) is not null ||
            H5056InstalledPlantMigration.TryBind(request,out _) || H5050InstalledAirServiceSelection.CanAutoBind(request))
             throw new InvalidOperationException("REF16A HF1: independent seed contains an automatically selectable installed plant; materialize its independent basis first.");
         return CalculateCore(request,cancellationToken,progress,materializeAnnexCNationalPair);
