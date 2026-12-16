@@ -818,6 +818,26 @@ const string hpControlSource="Master physical HP plant numerical control";
 var hpCalendar=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
 var hpServices=new H5056PhysicalHeatPumpServices(hpControlSource,H5056HeatPumpIntervalEquations.SourceTemperatureKind.Groundwater);
 var hpBaseClimate=individualPair.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site).Climate!;
+
+{
+    // Use independently calculated physical climates, not synthetic labels.
+    var nativeClimateCheck=typeof(H5056SharedMonthlyPlan).Assembly.GetType(
+        "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!
+        .GetMethod("ValidateNativeClimate",BindingFlags.Static|BindingFlags.NonPublic)!;
+    var rkClimate=individualPair.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference).Climate!;
+    var skClimate=hpBaseClimate;
+    InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealReferenceClimate,rkClimate,null);
+    InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealSiteClimate,skClimate,null);
+    Check(true,"native six-state execution accepts its independently calculated RK and SK climates");
+    Hold(()=>InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealReferenceClimate,skClimate,null),
+        "native six-state execution rejects a substituted climate");
+    InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealReferenceClimate,skClimate,skClimate);
+    InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealSiteClimate,skClimate,skClimate);
+    Check(true,"explicit non-certifying bridge retains the same physical climate for both labels");
+    Hold(()=>InvokeInternal(nativeClimateCheck,null,H5050ScenarioKind.RealReferenceClimate,rkClimate,skClimate),
+        "bridge cannot substitute another climate for the declared override");
+}
+
 var hpAmplitude=new MonthlyValues<TemperatureDifferenceKelvin>(Enumerable.Repeat(2d,12));
 var hpClimate=new ClimateResult(ClimateBasis.Site,
     new MonthlyValues<TemperatureCelsius>(Enumerable.Repeat(-5d,12)),
