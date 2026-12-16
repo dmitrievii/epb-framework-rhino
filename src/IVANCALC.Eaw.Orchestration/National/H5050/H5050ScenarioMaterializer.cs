@@ -51,8 +51,10 @@ internal sealed class H5050ScenarioMaterializer
         H5057RltResult? h5057Pre,
         IUsageProfileService profiles,
         At2025ClimateDataRepository repository,
-        IReadOnlyList<H5058CoolingDefinition>? resolvedCoolingDefinitions = null)
+        IReadOnlyList<H5058CoolingDefinition>? resolvedCoolingDefinitions = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(effectiveProject);
         ArgumentNullException.ThrowIfNull(geometry);
@@ -151,7 +153,7 @@ internal sealed class H5050ScenarioMaterializer
         {
             if(H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
                 throw new InvalidOperationException("Native monthly state climate does not match the prepared scenario.");
-            return stateBatch.Evaluate(kind,CancellationToken.None,calculate,result=>result.Scenario);
+            return stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario);
         }
         foreach (var climateBasis in H5050MonthlyStateSchedule.Climates())
         {
