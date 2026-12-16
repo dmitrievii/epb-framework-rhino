@@ -69,6 +69,46 @@ public static class EawGeneratorDispatch
         return new(demand,rows.AsReadOnly(),left);
     }
 
+    public sealed record ServiceRequest(string RequestId,double RequiredEnergy,IReadOnlyList<string> EligibleInPriorityOrder);
+    public sealed record ServiceDelivery(string RequestId,Allocation Allocation);
+    public sealed record ServiceDispatch(IReadOnlyList<ServiceDelivery> Services,IReadOnlyList<Capacity> Remaining);
+
+    /// <summary>Allocate a resolved common operating interval in explicit service
+    /// order. Each physical machine has one energy budget across every connected
+    /// branch. Eligibility and order are provided by the physical controller;
+    /// never derive monthly availability from installed nameplate alone.</summary>
+    public static ServiceDispatch AllocatePriorityServices(IEnumerable<Capacity> available,
+        IEnumerable<ServiceRequest> orderedRequests)
+    {
+        ArgumentNullException.ThrowIfNull(available);
+        ArgumentNullException.ThrowIfNull(orderedRequests);
+        var machines=available.ToArray();
+        ValidateIds(machines.Select(x=>x.GeneratorId));
+        Need(machines.All(x=>N(x.AvailableEnergy)),"invalid shared interval availability");
+        var requests=orderedRequests.ToArray();
+        ValidateIds(requests.Select(x=>x.RequestId));
+        var remaining=machines.ToDictionary(x=>x.GeneratorId,x=>x.AvailableEnergy,StringComparer.Ordinal);
+        var output=new List<ServiceDelivery>();
+        foreach(var request in requests)
+        {
+            Need(N(request.RequiredEnergy)&&request.EligibleInPriorityOrder is not null,"invalid service request");
+            var eligible=request.EligibleInPriorityOrder.ToArray();
+            Need(eligible.All(remaining.ContainsKey)&&eligible.Distinct(StringComparer.Ordinal).Count()==eligible.Length,
+                "duplicate or unconnected eligible generator");
+            var allocation=eligible.Length==0
+                ?new Allocation(request.RequiredEnergy,Array.Empty<Delivery>(),request.RequiredEnergy)
+                :AllocatePriority(request.RequiredEnergy,eligible.Select(id=>new Capacity(id,remaining[id])));
+            foreach(var delivery in allocation.Deliveries)
+                remaining[delivery.GeneratorId]=Math.Max(0,remaining[delivery.GeneratorId]-delivery.Energy);
+            RequireBalance(request.RequiredEnergy,allocation.UnservedEnergy,1e-8,allocation.Deliveries.Select(d=>d.Energy));
+            output.Add(new(request.RequestId,allocation));
+        }
+        foreach(var machine in machines)
+            RequireBalance(machine.AvailableEnergy,remaining[machine.GeneratorId],1e-8+1e-12*machine.AvailableEnergy,
+                output.SelectMany(x=>x.Allocation.Deliveries).Where(x=>x.GeneratorId==machine.GeneratorId).Select(x=>x.Energy));
+        return new(output.AsReadOnly(),Array.AsReadOnly(machines.Select(x=>new Capacity(x.GeneratorId,remaining[x.GeneratorId])).ToArray()));
+    }
+
     /// <summary>Use shares established independently by the applicable method.
     /// Do not clip allocations to nameplate, redistribute shortfall, or certify
     /// an operating calendar. For H5058 Eq20 the normative layer supplies the
