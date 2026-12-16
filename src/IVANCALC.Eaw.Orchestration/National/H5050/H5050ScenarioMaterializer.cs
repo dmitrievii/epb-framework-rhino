@@ -151,7 +151,12 @@ internal sealed class H5050ScenarioMaterializer
         var stateBatch=new H5050MonthlyStateSchedule.Batch();
         H5050ScenarioInput ExecuteState(H5050ScenarioKind kind,ClimateResult climate,Func<H5050ScenarioInput> calculate)
         {
-            if(H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
+            // The documented non-certifying Stage-H bridge uses one explicit
+            // EPW climate for both labels. Preserve that input by identity,
+            // without treating the override as an independent RK/SK climate.
+            if(request.ClimateOverride is {} overrideClimate
+                ? !ReferenceEquals(climate,overrideClimate)
+                : H5050MonthlyStateSchedule.ClimateOf(kind)!=climate.Basis)
                 throw new InvalidOperationException("Native monthly state climate does not match the prepared scenario.");
             return stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario);
         }
