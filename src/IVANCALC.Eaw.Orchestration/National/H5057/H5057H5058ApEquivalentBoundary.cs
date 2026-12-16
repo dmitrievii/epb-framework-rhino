@@ -24,19 +24,11 @@ public static class H5057H5058ApEquivalentBoundary
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public IReadOnlyList<H5058CoolingDefinition>? ResolvedAutoCooling {get;init;} }
 
-    // Benchmark annual energy does not determine installed lighting power. Preserve the
-    // explicit physical rating solely for the Annex A sizing input, without modifying
-    // the H5059 energy result, or deriving a rating from annual energy.
+    // Compatibility API; physical cooling sizing no longer depends on the
+    // comparative air provider.
     internal static H5059LightingResult? LightingForCapacity(EawCalculationRequest request,H5059LightingResult? lighting)
-    {
-        if(lighting is null || !lighting.IsCalculated || !request.CoolingDefinitions.Any(d=>d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.AnnexAAuto))return lighting;
-        return lighting with {Zones=lighting.Zones.Select(z=>{
-            var d=request.LightingDefinitions.Where(x=>x.H5059.ZoneId==z.ZoneId).Select(x=>x.H5059).ToArray();
-            if(d.Length!=1 || d[0].Method!=H5059LightingMethod.Benchmark || d[0].SpecificConnectedLightingPowerWattsPerSquareMetre is not double p || !double.IsFinite(p) || p<=0 ||
-                z.Segments.Count!=1 || z.Segments[0].Method!=d[0].Method || z.Segments[0].AreaFraction!=d[0].AreaFraction || z.Segments[0].SourceId!=d[0].SourceId)return z;
-            return z with {Segments=new[]{z.Segments[0] with {SpecificConnectedLightingPowerWattsPerSquareMetre=p}}};
-        }).ToArray()};
-    }
+        =>H505xPhysicalInputBinding.LightingForCapacity(request,lighting);
+
     // Physical input transformation only. The equipment operator cannot execute a building solver.
     internal sealed record ThermalInputs(EawCalculationRequest Original, EawCalculationRequest Thermal,
         double? EffectiveRecovery, IReadOnlyList<string> Assumptions);
@@ -154,7 +146,7 @@ public static class H5057H5058ApEquivalentBoundary
             token.ThrowIfCancellationRequested();
             if(request.CoolingDefinitions.Count>0 && r.H5056DhwPreBalance is not null)
             {
-                var capacity=new H5058AnnexACapacityResolver().Resolve(physical,request.CoolingDefinitions,r.Transmission!,r.Ventilation!,r.ThermalStorage!,LightingForCapacity(request,r.H5059Lighting),profiles);
+                var capacity=H505xPhysicalInputBinding.ResolveCoolingCapacity(physical,request,r,profiles);
                 if(!capacity.IsResolved)throw new InvalidOperationException("Cooling capacity source open: "+string.Join("; ",capacity.Diagnostics.Where(d=>d.Severity==DiagnosticSeverity.Error).Select(d=>d.Code+": "+d.Message)));
                 var defs=capacity.ResolvedDefinitions;
                 var dx=defs.Count==1 && defs[0].StaticCoolingSystem==H5058StaticCoolingSystemKind.DirectExpansion && defs[0].CoolingTopology==H5058CoolingTopology.StaticOrDecentralOnly;

@@ -6,6 +6,7 @@ using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using IVANCALC.Eaw.Normative.At2025.H5059_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
@@ -369,4 +370,26 @@ internal static class H505xPhysicalInputBinding
         _=H505xPhysicalInputBinding.RequireLocalHeating(bound);
         return bound;
     }
+
+    // Benchmark annual energy does not determine installed lighting power. Preserve the
+    // explicit physical rating solely for the Annex A sizing input, without modifying
+    // the H5059 energy result, or deriving a rating from annual energy.
+    internal static H5059LightingResult? LightingForCapacity(EawCalculationRequest request,H5059LightingResult? lighting)
+    {
+        if(lighting is null || !lighting.IsCalculated || !request.CoolingDefinitions.Any(d=>d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.AnnexAAuto))return lighting;
+        return lighting with {Zones=lighting.Zones.Select(z=>{
+            var d=request.LightingDefinitions.Where(x=>x.H5059.ZoneId==z.ZoneId).Select(x=>x.H5059).ToArray();
+            if(d.Length!=1 || d[0].Method!=H5059LightingMethod.Benchmark || d[0].SpecificConnectedLightingPowerWattsPerSquareMetre is not double p || !double.IsFinite(p) || p<=0 ||
+                z.Segments.Count!=1 || z.Segments[0].Method!=d[0].Method || z.Segments[0].AreaFraction!=d[0].AreaFraction || z.Segments[0].SourceId!=d[0].SourceId)return z;
+            return z with {Segments=new[]{z.Segments[0] with {SpecificConnectedLightingPowerWattsPerSquareMetre=p}}};
+        }).ToArray()};
+    }
+
+    // Annex A consumes one resolved physical state and its original connected
+    // equipment ratings, independent of the selected monthly method.
+    internal static H5058CoolingCapacityResolutionResult ResolveCoolingCapacity(EawProject physical,
+        EawCalculationRequest request,EawOrchestrationResult state,IUsageProfileService profiles)
+        =>new H5058AnnexACapacityResolver().Resolve(physical,request.CoolingDefinitions,
+            state.Transmission!,state.Ventilation!,state.ThermalStorage!,
+            LightingForCapacity(request,state.H5059Lighting),profiles);
 }

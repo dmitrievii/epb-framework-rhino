@@ -571,13 +571,15 @@ public static class H5050ApEquivalentServiceSettlement
                         if(hd.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator} ||
                             !StringComparer.Ordinal.Equals(cd.AnnexBSharedHeatGeneratorId,hd.DhwTopology.GeneratorPhysicalId))
                             throw new InvalidOperationException("H5056 Annex B shared heat generator identity does not match the physical heating owner.");
-                        var extra=H5056AnnexBAbsorptionFeedbackCalculator.BuildAdditionalGenerationHeat(cooling);
-                        if(extra.Count>0)
+                        var annexB=H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(cooling,extra=>
                         {
                             var rerun=RunHeating(extra);
                             if(rerun.Zones.Count!=1 || rerun.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error))
                                 throw new InvalidOperationException("H5056 Annex B comparative second pass failed.");
-                            var annexB=H5056AnnexBAbsorptionFeedbackCalculator.Apply(baseline,rerun,cooling);
+                            return (baseline,rerun);
+                        });
+                        if(annexB is not null)
+                        {
                             if(annexB.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)) throw new InvalidOperationException("H5056 Annex B comparative incremental loss did not close.");
                             cooling=annexB.Cooling;annexBFeedback=annexB.Feedback;
                         }

@@ -85,6 +85,23 @@ public static class H5056AnnexBAbsorptionFeedbackCalculator
         return result;
     }
 
+    /// <summary>Execute the coupled physical heat provision once, from the
+    /// resolved cooling demand. The caller supplies the baseline and a replay
+    /// of its own heating method with the same physical generator, thermal
+    /// state, calendar and source inputs. The returned object contains only
+    /// the increment assigned to cooling, not a second heating ledger.</summary>
+    public static H5056AnnexBApplication? ExecuteCoupled(
+        H5058CoolingResult cooling,
+        Func<IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>,
+            (H5056HeatingDhwResult Baseline,H5056HeatingDhwResult WithAdditional)> replay)
+    {
+        ArgumentNullException.ThrowIfNull(replay);
+        var additional=BuildAdditionalGenerationHeat(cooling);
+        if(additional.Count==0)return null;
+        var (baseline,withAdditional)=replay(additional);
+        return Apply(baseline,withAdditional,cooling);
+    }
+
     public static H5056AnnexBApplication Apply(
         H5056HeatingDhwResult baseline,
         H5056HeatingDhwResult withAdditionalGenerationHeat,

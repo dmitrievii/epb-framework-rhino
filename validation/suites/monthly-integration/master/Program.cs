@@ -93,6 +93,25 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
  }
 
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
+{
+    // A non-absorption cooling result must not trigger a phantom second
+    // heating pass. The common coupled executor owns the decision.
+    var noAbsorption=new H5058CoolingResult(Array.Empty<H5058ZoneResult>(),
+        Array.Empty<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>(),true,false);
+    var replayCalls=0;
+    var feedback=H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(noAbsorption,extra=>
+    {
+        replayCalls++;
+        throw new InvalidOperationException("unexpected heating replay");
+    });
+    Check(feedback is null&&replayCalls==0,"common Annex B physical executor skips absent absorption demand");
+    var balance=H5056AnnexBAbsorptionFeedbackCalculator.ComputeMonthlyFeedback(100,10,14);
+    Check(balance.HeatProvisionKilowattHours==105&&balance.IncrementalGenerationLossKilowattHours==4&&balance.AdjustedAbsorptionHeatKilowattHours==109,
+        "common Annex B physical executor preserves provision and incremental loss");
+    Hold(()=>H5056AnnexBAbsorptionFeedbackCalculator.ComputeMonthlyFeedback(100,10,9),
+        "common Annex B physical executor rejects negative incremental generation loss");
+}
+
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
 // Analytical full-load CHP + residual backup, independent of validation cases.
 var priorityChp=new H5056ChpPhysicalDispatch.Equipment("CONTROL-CHP","Declared engineering control",5,
