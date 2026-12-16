@@ -41,7 +41,9 @@ public static class H5056ChpPhysicalDispatch
             throw new InvalidOperationException("Physical CHP priority dispatch requires independent valid backup equipment.");
         var capacity=new List<EawGeneratorDispatch.Capacity>{new(equipment.GeneratorId,equipment.NominalThermalKilowatts*h)};
         if(backup is {} secondary)capacity.Add(new(secondary.OwnerId,secondary.ThermalRatingKw*h));
-        var allocation=EawGeneratorDispatch.AllocatePriority(q,capacity);
+        var allocation=EawGeneratorDispatch.AllocatePriorityServices(capacity,new[]{
+            new EawGeneratorDispatch.ServiceRequest("RH",q,capacity.Select(c=>c.GeneratorId).ToArray())
+        }).Services.Single().Allocation;
         var chpHeat=allocation.DeliveredTo(equipment.GeneratorId);
         var rt=chpHeat/equipment.NominalThermalKilowatts;
         var standby=hotStandby?Math.Max(0,h-rt):0;
