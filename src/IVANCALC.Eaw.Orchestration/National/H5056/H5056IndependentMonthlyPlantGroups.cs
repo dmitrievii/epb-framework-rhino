@@ -352,7 +352,8 @@ public sealed record H5056IndependentMonthlyPlantGroups(IReadOnlyList<H5056Share
         var scenario=run.Request.ComparisonReferenceVentilation
             ? (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate)
             : (run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);
-        var s=new H5050ScenarioCalculator().Calculate(new(scenario,new H5050EnergyCarrierLedger(flows),heb,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,household,run.EffectiveProject.Building.ConditionedGrossFloorAreaSquareMetres,false,run.Request.ComparisonReferenceVentilation?"Independent residential plant groups; reference ventilation; installed plants retained.":"Independent residential plant groups; comparative Actual only.")) with{ExecutionProfileId="REF14B5-IndependentMonthlyGroups-v1"};
+        var ledger=new H5050MonthlyServiceSettlement(flows).Freeze();
+        var s=H5050MonthlyServiceSettlement.Calculate(new(scenario,ledger,heb,MonthlyValues<EnergyKWh>.Zero,MonthlyValues<EnergyKWh>.Zero,household,run.EffectiveProject.Building.ConditionedGrossFloorAreaSquareMetres,false,run.Request.ComparisonReferenceVentilation?"Independent residential plant groups; reference ventilation; installed plants retained.":"Independent residential plant groups; comparative Actual only.")) with{ExecutionProfileId="REF14B5-IndependentMonthlyGroups-v1"};
         Require(!s.IsComplete,"statutory admission prohibited");
         for(int m=0;m<12;m++)
         {
