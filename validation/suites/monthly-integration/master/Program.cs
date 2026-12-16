@@ -456,6 +456,16 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     AhuOnlyCoolingBinding.Source ColdSource(EawCoolingSystemData cold)=>AhuOnlyCoolingBinding.Resolve(airSystems with{
         Cooling=new[]{new EawCoolingSystem("AHU cooling","COOL-01",false){Data=cold}}})!;
     var coldOwner=CoolingPlant(12);
+    foreach(var topology in new[]{H5058CoolingTopology.StaticOrDecentralOnly,H5058CoolingTopology.RltOnly,H5058CoolingTopology.CombinedRltAndStatic})
+    {
+        var coolingRow=new H5058CoolingDefinition(destinations,H5058CoolingSystemKind.WaterCooledCentralCompression,
+            "cooling ownership",CoolingTopology:topology,NominalCoolingCapacityKilowatts:12);
+        var coolingGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{coolingRow}).Model;
+        var served=coolingGraph.ZoneEmissionAssignments.Aggregate(EawTechnicalService.None,(mask,x)=>mask|x.Service);
+        Check(served==coolingGraph.GeneratorUnits.Single().Services&&served==coolingGraph.Plants.Single().Services&&
+            served==coolingGraph.DispatchPolicies.Single().GeneratorPriorities.Single().Services,
+            "cooling dispatch matches actual terminal services "+topology);
+    }
     var firstCold=ColdSource(coldOwner);
     var nextCold=ColdSource(CoolingPlant(18));
     Check(firstCold.GeneratorId=="COOL-01"&&firstCold.GeneratorId==nextCold.GeneratorId&&firstCold.NominalKw==12&&
@@ -525,7 +535,6 @@ void VerifyDesignInput(EawCalculationRequest second)=>InvokeInternal(sameRkDesig
 VerifyDesignInput(lifecycleInput with {});
 Check(true,"independent equivalent RK inputs share one design");
 Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site}),"site request cannot replace RK design");
-Hold(()=>VerifyDesignInput(InstalledInput(H5050ScenarioKind.ReferenceVentilationReferenceClimate)),"changed ventilation boundary invalidates design reuse");
 // The same physical DHW network must produce the same thermal gains before
 // and after its electrical owner is declared. No surrogate boiler is needed.
 {
@@ -536,6 +545,13 @@ Hold(()=>VerifyDesignInput(InstalledInput(H5050ScenarioKind.ReferenceVentilation
         H5056HeatingDhwPreset.EfhHydrogenFuelCell,"thermal ownership test");
     var ownedCell=cell with {DhwTopology=new H5056DhwPhysicalTopology(waterRow,
         H5056DhwGeneratorConnection.IndependentDirectElectric,"DHW-TEST-1",waterRow.Source)};
+    var separateGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{ownedCell}).Model;
+    var waterMachine=separateGraph.GeneratorUnits.Single(x=>x.Id=="DHW-TEST-1");
+    Check(waterMachine.Services==EawTechnicalService.DomesticHotWater&&
+        separateGraph.GeneratorUnits.Single(x=>x.Id!=waterMachine.Id).Services==EawTechnicalService.SpaceHeating&&
+        separateGraph.DispatchPolicies.Single().GeneratorPriorities.All(x=>
+            x.Services==separateGraph.GeneratorUnits.Single(g=>g.Id==x.GeneratorUnitId).Services),
+        "independent electric water heater retains its owner and service");
     var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
     var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
     Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&
@@ -549,6 +565,7 @@ Hold(()=>VerifyDesignInput(InstalledInput(H5050ScenarioKind.ReferenceVentilation
 var materializeInstalled=stateSchedule.GetMethod("MaterializeInstalled",BindingFlags.Static|BindingFlags.NonPublic)!;
 EawCalculationRequest InstalledInput(H5050ScenarioKind kind)
     =>(EawCalculationRequest)InvokeInternal(materializeInstalled,null,lifecycleInput,kind)!;
+Hold(()=>VerifyDesignInput(InstalledInput(H5050ScenarioKind.ReferenceVentilationReferenceClimate)),"changed ventilation boundary invalidates design reuse");
 var materializedInputs=installedStates.Select(state=>InstalledInput(state.Scenario)).ToArray();
 Check(materializedInputs.Length==4&&materializedInputs.Zip(installedStates).All(x=>
     x.First.ClimateBasis==x.Second.Climate&&x.First.ComparisonReferenceVentilation==x.Second.ReferenceVentilation&&
@@ -1304,6 +1321,16 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         directGraph.Emissions.Select(e=>(e.Id,e.TechnologyId,e.Services)).SequenceEqual(catalogGraph.Emissions.Select(e=>(e.Id,e.TechnologyId,e.Services)))&&
         directGraph.Circuits.Select(c=>(c.Id,c.TechnologyId,c.Services)).SequenceEqual(catalogGraph.Circuits.Select(c=>(c.Id,c.TechnologyId,c.Services))),
         "canonical graph topology parity "+meta.Preset);
+    Check(directGraph.DispatchPolicies.SelectMany(p=>p.GeneratorPriorities).All(p=>
+        p.Services==directGraph.GeneratorUnits.Single(g=>g.Id==p.GeneratorUnitId).Services),
+        "each generator receives only its physical services "+meta.Preset);
+    if(e.GeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove)
+    {
+        var roomSource=directGraph.GeneratorUnits.Single(g=>g.Services==EawTechnicalService.SpaceHeating);
+        Check(directGraph.Connections.Single(c=>c.Services==EawTechnicalService.SpaceHeating).FromPortId==
+            roomSource.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output).Id,
+            "independent water heater does not interrupt room heating "+meta.Preset);
+    }
     directTechnologyCount++;
 }
 Console.WriteLine($"PHYSICAL TECHNOLOGY CENSUS PASS: {technologyCount} registered, {directTechnologyCount} supported direct-row families");

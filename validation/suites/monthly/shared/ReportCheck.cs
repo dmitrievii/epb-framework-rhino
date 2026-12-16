@@ -58,6 +58,16 @@ public static class ReportCheck {
          !r.MonthsKwh.SequenceEqual(flows[i].EnergyKilowattHours.ToArray())).Any())
          throw new InvalidOperationException("Assessment energy series changed "+id);
   }
+  // Inspect the exact final inputs after Calculate. The projection is never
+  // handed back to the solver and cannot repair missing topology in a test.
+  var projection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(
+      finalHeating,physical.RltDefinitions,physical.CoolingDefinitions);
+  var graph=projection.Model;
+  var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
+  foreach(var priority in graph.DispatchPolicies.SelectMany(policy=>policy.GeneratorPriorities))
+      if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
+          (unit.Services & priority.Services)!=priority.Services)
+          throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
   var root=Path.Combine(output,"physical");
   Directory.CreateDirectory(root);
   Check(da,id,root);
@@ -65,6 +75,12 @@ public static class ReportCheck {
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
+      FinalServiceGraph=new {
+          projection.IsValid,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
+          Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,Services=g.Services.ToString(),
+              ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),
+          Storage=graph.StorageUnits.Select(s=>s.Id).ToArray(),
+          CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count},
       CanonicalAdapterPresent=physical.CanonicalH505xNumericalAdapter is not null,
       GraphHeatingRows=physical.CanonicalH505xNumericalAdapter?.HeatingDhwDefinitions.Count,
       GraphAirRows=physical.CanonicalH505xNumericalAdapter?.RltDefinitions.Count,

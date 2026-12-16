@@ -146,64 +146,71 @@ public static class H505xTechnicalSystemBootstrap
                 $"H 5056 preset '{definition.Preset}' has a circuit-fed emission but no source-transcribed distribution row was available; no circuit was invented.", source));
         }
 
-        var generatorIds = new List<string>();
         var storageIds = new List<string>();
         var dispatchId = $"{prefix}.DSP";
-        var serviceFlags = EawTechnicalService.SpaceHeating | (H5056ResolvedHeatingEquipment.Services(definition).HasFlag(H5056SystemFeature.DomesticHotWater) ? EawTechnicalService.DomesticHotWater : EawTechnicalService.None);
+        var units = new List<EawGeneratorUnit>();
+        var dhw = definition.DhwTopology?.Validate();
+        var room = effectiveGeneratorKind is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove;
+        var bivalent = effectiveGeneratorKind == H5056GeneratorKind.BivalentHeatPump;
+        var separateWater = dhw?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric || (dhw is null && room);
+        var heatingServices = EawTechnicalService.SpaceHeating;
+        if (!separateWater && (dhw is not null || H5056ResolvedHeatingEquipment.Services(definition).HasFlag(H5056SystemFeature.DomesticHotWater)))
+            heatingServices |= EawTechnicalService.DomesticHotWater;
 
-        if (H5056ResolvedHeatingEquipment.GeneratorKind(definition) == H5056GeneratorKind.BivalentHeatPump)
+        var heatingId = definition.NativeGeneratorIdentity?.GeneratorId;
+        if (!bivalent && dhw?.GeneratorConnection == H5056DhwGeneratorConnection.SharedHeatingGenerator)
         {
-            var hp = AddGenerator($"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", serviceFlags, source, generators);
-            var boiler = AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", serviceFlags, source, generators);
-            generatorIds.Add(hp.Id);
-            generatorIds.Add(boiler.Id);
-            dispatches.Add(new EawDispatchPolicy(
-                dispatchId,
-                EawDispatchMode.BivalentAlternative,
-                new[] { new EawDispatchServicePriority(EawTechnicalService.DomesticHotWater, 1), new EawDispatchServicePriority(EawTechnicalService.SpaceHeating, 2) },
-                new[] { new EawGeneratorDispatchPriority(hp.Id, serviceFlags, 1), new EawGeneratorDispatchPriority(boiler.Id, serviceFlags, 2) },
-                definition.Overrides?.HeatPumpBivalenceTemperatureCelsius is { } theta
-                    ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 authored bivalence temperature") }
-                    : Array.Empty<EawDispatchConstraint>(),
-                source,
-                "H 5056 bivalent-alternative physical configuration"));
+            if (!string.IsNullOrWhiteSpace(heatingId) && heatingId != dhw.GeneratorPhysicalId)
+                throw new InvalidOperationException("Shared heating and DHW generator identities disagree.");
+            heatingId = dhw.GeneratorPhysicalId;
         }
-        else if (H5056ResolvedHeatingEquipment.GeneratorKind(definition) is H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove)
+        if (string.IsNullOrWhiteSpace(heatingId)) heatingId = room ? $"{prefix}.GEN.H" : $"{prefix}.GEN.1";
+
+        if (bivalent)
         {
-            var localTech = H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.IndividualStove ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER";
-            var localCarrier = H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.IndividualStove ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS";
-            var local = AddGenerator($"{prefix}.GEN.H", localTech, EawEnergyDomain.Fuel, localCarrier, EawTechnicalService.SpaceHeating, source, generators);
-            var dhw = AddGenerator($"{prefix}.GEN.DHW", "DIRECT_ELECTRIC_DHW", EawEnergyDomain.Electrical, "ELECTRICITY", EawTechnicalService.DomesticHotWater, source, generators);
-            generatorIds.Add(local.Id);
-            generatorIds.Add(dhw.Id);
-            dispatches.Add(SingleOrIndependentDispatch(dispatchId, generatorIds, serviceFlags, source));
+            AddGenerator($"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", heatingServices, source, units);
+            AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", heatingServices, source, units);
+        }
+        else if (room)
+        {
+            var stove = effectiveGeneratorKind == H5056GeneratorKind.IndividualStove;
+            AddGenerator(heatingId, stove ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER", EawEnergyDomain.Fuel,
+                stove ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS", heatingServices, source, units);
         }
         else
         {
             var carrier = Carrier(effectiveEnergyCarrier);
-            var generator = AddGenerator(
-                $"{prefix}.GEN.1",
-                effectiveGeneratorKind.ToString().ToUpperInvariant(),
-                carrier.Domain,
-                carrier.CarrierId,
-                serviceFlags,
-                source,
-                generators,
+            AddGenerator(heatingId, effectiveGeneratorKind.ToString().ToUpperInvariant(),
+                carrier.Domain, carrier.CarrierId, heatingServices, source, units,
                 definition.GeneratorClassification?.NominalPowerKilowatts ?? definition.Overrides?.NominalHeatingPowerKilowatts,
                 emissionMode == EawEmissionSupplyMode.DirectLocal ? EawTransferMedium.DirectLocal : EawTransferMedium.Water);
-            generatorIds.Add(generator.Id);
-            dispatches.Add(new EawDispatchPolicy(
-                dispatchId,
-                EawDispatchMode.SingleGenerator,
-                Array.Empty<EawDispatchServicePriority>(),
-                new[] { new EawGeneratorDispatchPriority(generator.Id, serviceFlags, 1) },
-                Array.Empty<EawDispatchConstraint>(),
-                source));
         }
+        if (separateWater)
+        {
+            var waterId = dhw?.GeneratorPhysicalId ?? $"{prefix}.GEN.DHW";
+            if (units.Any(g => g.Id == waterId))
+                throw new InvalidOperationException("Independent electric DHW cannot reuse a heating generator ID.");
+            AddGenerator(waterId, "DIRECT_ELECTRIC_DHW", EawEnergyDomain.Electrical, "ELECTRICITY",
+                EawTechnicalService.DomesticHotWater, dhw?.SourceId ?? source, units);
+        }
+        foreach (var unit in units) generators.Add(unit);
+        var generatorIds = units.Select(g => g.Id).ToArray();
+        var serviceFlags = units.Aggregate(EawTechnicalService.None, (services, unit) => services | unit.Services);
+        var dispatchMode = bivalent ? EawDispatchMode.BivalentAlternative :
+            units.Count == 1 ? EawDispatchMode.SingleGenerator : EawDispatchMode.AlternatePriority;
+        dispatches.Add(new EawDispatchPolicy(dispatchId, dispatchMode,
+            bivalent && heatingServices.HasFlag(EawTechnicalService.DomesticHotWater)
+                ? new[] { new EawDispatchServicePriority(EawTechnicalService.DomesticHotWater, 1), new EawDispatchServicePriority(EawTechnicalService.SpaceHeating, 2) }
+                : Array.Empty<EawDispatchServicePriority>(),
+            units.Select((unit, index) => new EawGeneratorDispatchPriority(unit.Id, unit.Services, index + 1)).ToArray(),
+            bivalent && definition.Overrides?.HeatPumpBivalenceTemperatureCelsius is { } theta
+                ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 authored bivalence temperature") }
+                : Array.Empty<EawDispatchConstraint>(),
+            source, bivalent ? "H 5056 bivalent-alternative physical configuration" : ""));
 
         foreach (var descriptor in definition.StorageTopology)
         {
-            var sid = $"{prefix}.STO.{storageIds.Count + 1}";
+            var sid = string.IsNullOrWhiteSpace(descriptor.PhysicalStorageId) ? $"{prefix}.STO.{storageIds.Count + 1}" : descriptor.PhysicalStorageId;
             var services = descriptor.ServiceRole switch
             {
                 H5056StorageServiceRole.SpaceHeating => EawTechnicalService.SpaceHeating,
@@ -229,16 +236,17 @@ public static class H505xTechnicalSystemBootstrap
                 $"H 5056 storage topology for zone '{definition.ZoneId}' is retained as independent storage node(s); charge/discharge connection routing is deferred until the source route identifies the exact hydraulic connection.", source));
 
         // Connect heating generator output only where the physical service path is unambiguous.
-        if (generatorIds.Count == 1)
+        var heatSources = units.Where(g => g.Services.HasFlag(EawTechnicalService.SpaceHeating)).ToArray();
+        if (heatSources.Length == 1)
         {
-            var generator = generators.Single(x => x.Id == generatorIds[0]);
+            var generator = heatSources[0];
             var genOut = generator.Ports.First(x => x.Direction == EawEnergyPortDirection.Output && (x.Services & EawTechnicalService.SpaceHeating) != 0);
             if (circuitInputPort is not null)
                 connections.Add(Connection($"{prefix}.CON.GEN-CIR", genOut.Id, circuitInputPort, EawTechnicalService.SpaceHeating, source));
             else if (emissionMode == EawEmissionSupplyMode.DirectLocal)
                 connections.Add(Connection($"{prefix}.CON.GEN-EM", genOut.Id, emissionInputPort, EawTechnicalService.SpaceHeating, source));
         }
-        else if (generatorIds.Count > 1)
+        else if (heatSources.Length > 1)
         {
             // In a multi-generator plant the dispatch is known but exact connection/merging node is not encoded by H5056HeatingDhwDefinition.
             findings.Add(new("H505X-BOOT-103", H505xBootstrapFindingSeverity.Warning,
@@ -408,6 +416,8 @@ public static class H505xTechnicalSystemBootstrap
         }
 
         var generatorIds = new List<string>();
+        var coolingServices = (hasStatic ? EawTechnicalService.SpaceCooling : EawTechnicalService.None)
+                            | (hasRlt ? EawTechnicalService.AirCooling : EawTechnicalService.None);
         var machines = definition.GeneratorMachines?.Count > 0
             ? definition.GeneratorMachines
             : new[] { new H5058GeneratorMachineDefinition("1", definition.NominalCoolingCapacityKilowatts > 0 ? definition.NominalCoolingCapacityKilowatts : 0.0, definition.SystemKind, definition.Refrigerant, definition.CompressorKind, definition.CoolingWaterTemperatures, definition.ChilledWaterTemperatures, definition.RoomUnitKind, definition.PartLoadControlKind, definition.CoolingWaterOperation, definition.BuildingUse, definition.RltHeatRecoveryPresent, definition.AbsorptionHeatingMediumInletTemperature, definition.GenerationEnergyEfficiencyRatio, definition.AbsorptionThermalCoefficientOfPerformance, definition.UseNormativeGenerationDefaults) };
@@ -418,7 +428,7 @@ public static class H505xTechnicalSystemBootstrap
             var input = GeneratorInput(kind);
             var id = $"{prefix}.GEN.{Safe(machine.Id)}";
             var outputMedium = kind == H5058CoolingSystemKind.AirCooledRoomCompression ? EawTransferMedium.Refrigerant : EawTransferMedium.Water;
-            var generator = AddGenerator(id, $"COOLING.{kind}", input.Domain, input.CarrierId, EawTechnicalService.SpaceCooling | (hasRlt ? EawTechnicalService.AirCooling : EawTechnicalService.None), definition.SourceId, generators, machine.NominalCoolingCapacityKilowatts, outputMedium);
+            var generator = AddGenerator(id, $"COOLING.{kind}", input.Domain, input.CarrierId, coolingServices, definition.SourceId, generators, machine.NominalCoolingCapacityKilowatts, outputMedium);
             generatorIds.Add(generator.Id);
         }
 
@@ -428,7 +438,7 @@ public static class H505xTechnicalSystemBootstrap
             dispatchId,
             dispatchMode,
             Array.Empty<EawDispatchServicePriority>(),
-            generatorIds.Select((id, i) => new EawGeneratorDispatchPriority(id, EawTechnicalService.SpaceCooling | EawTechnicalService.AirCooling, i + 1)).ToArray(),
+            generatorIds.Select((id, i) => new EawGeneratorDispatchPriority(id, coolingServices, i + 1)).ToArray(),
             Array.Empty<EawDispatchConstraint>(),
             definition.SourceId,
             generatorIds.Count > 1 ? "H 5058 Eq.(20) machine topology retained; detailed monthly dispatch remains H5058 adapter policy." : "Single H 5058 generator machine."));
@@ -454,7 +464,7 @@ public static class H505xTechnicalSystemBootstrap
         plants.Add(new EawPlant(
             $"{prefix}.PLANT",
             "AT.H5058.PLANT",
-            EawTechnicalService.SpaceCooling | (hasRlt ? EawTechnicalService.AirCooling : EawTechnicalService.None),
+            coolingServices,
             generatorIds,
             Array.Empty<string>(),
             new[] { staticCircuitId, rltAirCircuitId }.Where(x => x is not null).Select(x => x!).ToArray(),
@@ -495,12 +505,6 @@ public static class H505xTechnicalSystemBootstrap
         generators.Add(generator);
         return generator;
     }
-
-    private static EawDispatchPolicy SingleOrIndependentDispatch(string id, IReadOnlyList<string> generatorIds, EawTechnicalService services, string source) =>
-        new(id, EawDispatchMode.AlternatePriority, Array.Empty<EawDispatchServicePriority>(),
-            generatorIds.Select((x, i) => new EawGeneratorDispatchPriority(x, services, i + 1)).ToArray(),
-            Array.Empty<EawDispatchConstraint>(), source,
-            "Legacy H 5056 contains service-specific local/DHW generators; priority values identify deterministic ownership only and are not an invented simultaneous-load algorithm.");
 
     private static EawEnergyPort ThermalPort(string id, string owner, EawEnergyPortDirection direction, EawEnergyPortRole role, EawTechnicalService services, EawTransferMedium medium, string source) =>
         new(id, owner, direction, EawEnergyDomain.Thermal, role, services, medium, "THERMAL", EawThermalQualityClass.Unspecified, source);

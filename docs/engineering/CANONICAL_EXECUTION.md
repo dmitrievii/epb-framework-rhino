@@ -187,3 +187,10 @@ Prepare both climates before executing mandatory equipment work. Validate equali
 When a final H5056 row exists, validate its physical characteristics, provenance, overrides and zone against the saved declaration. Use this same row for calculations. Materialize a missing row only for direct declaration callers. Both primary and secondary generator IDs and ratings must agree with the frozen plant. Hourly design temperature and emitter exponent come from the same resolved circuit as monthly distribution. No extension of statutory coverage.
 
 The thermal fuel-cell preparation no longer substitutes a combination boiler when the DHW generator is unknown. A thermal-only network supplies prebalance losses with the original generator identity, and cannot displace a declared service. No electrical or gas settlement follows from this network alone.
+
+## Generator service ownership in the equipment graph
+
+Dispatch priorities now carry the actual unit services. An independent electric DHW generator retains its own ID and cannot supply space heating. A single heating source remains connected even when another device supplies hot water. Explicit local equipment and storage IDs take precedence over generated zone IDs. Multiple heating sources still require a declared hydraulic merge. No shared-building connections are inferred.
+
+The 44-case census inspects the final service graph after each cold component run. It records unit IDs, connected outputs, storage, circuits and findings. An unconnected output flags a review item, not an instruction to synthesize a hydraulic connection. The projection is independent of the runtime route and provides no statutory admission.
+Cooling machine, dispatch and plant services follow the same declared static, air-side or combined terminal topology.
