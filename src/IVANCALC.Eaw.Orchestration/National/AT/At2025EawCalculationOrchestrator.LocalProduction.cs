@@ -220,9 +220,10 @@ public sealed partial class At2025EawCalculationOrchestrator
             output.Complete(new(run,energy));yield break;
         }
         // Existing-building/actual-only scope: do not invent a benchmark or missing states.
-        var installedWork=new MonthlyKernelWork(installed,MonthlyKernelScope.NativeFull,progress);
-        yield return installedWork;
-        var actualRun=installedWork.Read();
+        var installedPlan=SingleKernelStatePlan(installed,H5050MonthlyStateSchedule.InstalledIdentity(installed.ClimateBasis,false),
+            new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.NativeFull,cancellationToken,progress);
+        foreach(var work in installedPlan.Work())yield return work;
+        var actualRun=installedPlan.Read();
         if(actualRun.Exception is not null){output.Complete(new(actualRun));yield break;}
         var receipt=actualRun.GetReferenceCompatibleResult()??throw new InvalidOperationException("REF11U installed physical actual receipt unavailable.");
         var single=new MonthlyEnergyBatch(new[]{receipt.ComparativeH5050??throw new InvalidOperationException("REF11U physical carrier ledger missing.")},

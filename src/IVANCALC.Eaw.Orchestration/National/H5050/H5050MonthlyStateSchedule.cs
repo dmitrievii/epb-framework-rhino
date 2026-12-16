@@ -69,6 +69,16 @@ internal static class H5050MonthlyStateSchedule
             throw new InvalidOperationException("Monthly state execution changed its physical input or climate identity.");
     }
 
+    // Authenticate the state identity of the prepared equipment receipt at
+    // the common executor boundary, before admitting any subsequent work.
+    internal static void RequireReferenceCompatibleReceipt(H5050ScenarioKind expected,EawReferenceCompatibleResult receipt,CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        Batch.Verify(expected,Identity(receipt.State,receipt.ClimateBasis),token);
+        if(receipt.ComparativeH5050 is {} energy)
+            Batch.Verify(expected,energy.Scenario,token);
+    }
+
     internal static IReadOnlyList<ClimateBasis> Climates(ClimateBasis first=ClimateBasis.Reference) =>
         Array.AsReadOnly(new[]{first,Other(first)});
 

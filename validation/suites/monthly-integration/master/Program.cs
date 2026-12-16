@@ -388,6 +388,15 @@ var validatePlantRoster=typeof(H5056SharedMonthlyPlan).GetMethod("ValidatePlantR
 void ValidatePlantRoster(IEnumerable<string> zones,IEnumerable<(string GeneratorId,string PlantId,IReadOnlyList<string> Zones)> groups)
     =>InvokeInternal(validatePlantRoster,null,zones,groups);
 var stateSchedule=typeof(H5056SharedMonthlyPlan).Assembly.GetType("IVANCALC.Eaw.Orchestration.H5050MonthlyStateSchedule",true)!;
+var verifyPreparedReceipt=stateSchedule.GetMethod("RequireReferenceCompatibleReceipt",BindingFlags.Static|BindingFlags.NonPublic)!;
+var preparedReceiptControl=new EawReferenceCompatibleResult(EawReferenceCompatibleState.Actual,ClimateBasis.Reference,
+    "common prepared state control",null,Array.AsReadOnly(new double[12]),100);
+InvokeInternal(verifyPreparedReceipt,null,H5050ScenarioKind.RealReferenceClimate,preparedReceiptControl,CancellationToken.None);
+Check(true,"common prepared receipt accepts independently materialized matching state");
+Hold(()=>InvokeInternal(verifyPreparedReceipt,null,H5050ScenarioKind.RealSiteClimate,preparedReceiptControl,CancellationToken.None),
+    "common prepared receipt rejects a different climate");
+Hold(()=>InvokeInternal(verifyPreparedReceipt,null,H5050ScenarioKind.AllowableReferenceClimate,preparedReceiptControl,CancellationToken.None),
+    "common prepared receipt rejects substitution of Actual for Zul");
 IReadOnlyList<(ClimateBasis Climate,bool ReferenceVentilation,H5050ScenarioKind Scenario)> InstalledStates(bool includeReference)
     =>(IReadOnlyList<(ClimateBasis Climate,bool ReferenceVentilation,H5050ScenarioKind Scenario)>)InvokeInternal(stateSchedule.GetMethod("InstalledStates",BindingFlags.Static|BindingFlags.NonPublic)!,null,includeReference)!;
 var groupOne=("gen-1","plant-1",(IReadOnlyList<string>)new[]{"z1","z2"});

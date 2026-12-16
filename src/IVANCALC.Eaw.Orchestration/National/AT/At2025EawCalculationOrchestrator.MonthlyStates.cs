@@ -255,22 +255,60 @@ public sealed partial class At2025EawCalculationOrchestrator
         IProgress<EawCalculationProgress>? progress)
         =>InstalledPhysicalStatePlan(basis,states,batch,r=>KernelPlan(r,MonthlyKernelScope.NativeFull,progress),identify,retainIncomplete,token);
 
-    private static IEnumerable<MonthlyKernelWork> PlanCatalogState(
-        EawCalculationRequest input,EawReferenceCompatibleState state,string label,H5050MonthlyStateSchedule.Batch batch,CancellationToken token,
-        MonthlyPlan<(EawOrchestrationResult Run,EawReferenceCompatibleResult Receipt)> output)
+    // Prepared equipment is executed as a declared physical-state roster,
+    // regardless of the source contract (installed assessment or HEB study).
+    // Only the numerical recipe and receipt validation remain method-specific.
+    private sealed record PreparedEquipmentInput(EawCalculationRequest Input,H5050ScenarioKind Kind,string Label);
+    private sealed record PreparedEquipmentRun(EawOrchestrationResult Run,EawReferenceCompatibleResult Receipt);
+
+    private static MonthlyPlan<IReadOnlyList<PreparedEquipmentRun>> PreparedEquipmentSequencePlan(
+        IReadOnlyList<PreparedEquipmentInput> inputs,H5050MonthlyStateSchedule.Batch batch,CancellationToken token)
+        =>new(p=>PlanPreparedEquipmentSequence(inputs,batch,token,p));
+
+    private static IEnumerable<MonthlyKernelWork> PlanPreparedEquipmentSequence(
+        IReadOnlyList<PreparedEquipmentInput> inputs,H5050MonthlyStateSchedule.Batch batch,CancellationToken token,
+        MonthlyPlan<IReadOnlyList<PreparedEquipmentRun>> output)
     {
-        var kind=H5050MonthlyStateSchedule.Identity(state,input.ClimateBasis);
-        var plan=SingleKernelStatePlan(input,kind,batch,MonthlyKernelScope.PreparedEquipment,token);
+        var receipts=new List<PreparedEquipmentRun>(inputs.Count);
+        var roster=inputs.Select(x=>new MonthlyStateInput(x.Kind,x.Input)).ToArray();
+        // Validate the receipt before the next physical state is allowed to
+        // run. A failed state is not a substitute for an independent design.
+        bool Verify(MonthlyStateRun state)
+        {
+            var run=state.Run??throw new InvalidOperationException("Prepared physical state missing.");
+            var label=inputs[receipts.Count].Label;
+            var receipt=run.GetReferenceCompatibleResult()??throw new InvalidOperationException(
+                label+": "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))),run.Exception);
+            H5050MonthlyStateSchedule.RequireReferenceCompatibleReceipt(state.Plan.Kind,receipt,token);
+            receipts.Add(new(run,receipt));
+            return false;
+        }
+        var plan=StateSequencePlan(roster,batch,r=>KernelPlan(r,MonthlyKernelScope.PreparedEquipment),
+            r=>r.Request,false,token,Verify);
         foreach(var work in plan.Work())yield return work;
-        var run=plan.Read();
-        var receipt=run.GetReferenceCompatibleResult()??throw new InvalidOperationException(label+": "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))),run.Exception);
-        H5050MonthlyStateSchedule.Batch.Verify(kind,H5050MonthlyStateSchedule.Identity(receipt.State,receipt.ClimateBasis),token);
-        output.Complete((run,receipt));
+        _=plan.Read();
+        if(receipts.Count!=inputs.Count)throw new InvalidOperationException("Prepared physical state roster incomplete.");
+        output.Complete(receipts.AsReadOnly());
     }
 
-    private static MonthlyPlan<(EawOrchestrationResult Run,EawReferenceCompatibleResult Receipt)> CatalogStatePlan(
-        EawCalculationRequest input,EawReferenceCompatibleState state,string label,H5050MonthlyStateSchedule.Batch batch,CancellationToken token)
-        => new(p=>PlanCatalogState(input,state,label,batch,token,p));
+    // A site thermal basis is auxiliary work, never a final Zul state. The
+    // final independent plant conversion claims its scenario only after the
+    // basis is complete. Both existing comparison methods use this boundary.
+    private static MonthlyPlan<EawOrchestrationResult> IndependentSiteBasisPlan(
+        EawCalculationRequest input,Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        CancellationToken token)
+        =>new(p=>PlanIndependentSiteBasis(input,recipe,token,p));
+
+    private static IEnumerable<MonthlyKernelWork> PlanIndependentSiteBasis(
+        EawCalculationRequest input,Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        CancellationToken token,MonthlyPlan<EawOrchestrationResult> output)
+    {
+        var sequence=StateSequencePlan(new[]{new MonthlyStateInput(H5050ScenarioKind.AllowableSiteClimate,input,IndependentBasis:true)},
+            new H5050MonthlyStateSchedule.Batch(),recipe,r=>r.Request,false,token);
+        foreach(var work in sequence.Work())yield return work;
+        output.Complete(sequence.Read().Single().Run!);
+    }
+
     private static IEnumerable<MonthlyKernelWork> PlanIndependentActualPair(EawCalculationRequest request,H5056InstalledCatalogInputs source,
         Execution primary,CancellationToken token,MonthlyPlan<Execution> output)
     {
@@ -318,8 +356,8 @@ public sealed partial class At2025EawCalculationOrchestrator
         {
             var installed=request.HeatingDhwDefinitions.Single();
             var seed=H505xPhysicalInputBinding.IndependentHeatingSeed(installed,installed.Preset,source.SourceId+"; independent mixed SK basis",false);
-            basisPlan=SingleKernelStatePlan(request with {ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed}},
-                H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
+            basisPlan=IndependentSiteBasisPlan(request with {ClimateBasis=ClimateBasis.Site,HeatingDhwDefinitions=new[]{seed}},
+                r=>KernelPlan(r,MonthlyKernelScope.IndependentBasis),token);
         }
         catch(Exception ex) when(ex is InvalidOperationException or ArgumentException or NotSupportedException)
         {
@@ -412,8 +450,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             var independentSite=H505xPhysicalInputBinding.MaterializeIndependentSiteBasis(request,installed,
                 source.SourceId+"; independent reference-family SK basis",office);
             // The independently prepared thermal basis is not the final Zul SK claim.
-            var skPlan=SingleKernelStatePlan(independentSite,
-                H5050ScenarioKind.AllowableSiteClimate,new H5050MonthlyStateSchedule.Batch(),MonthlyKernelScope.IndependentBasis,token);
+            var skPlan=IndependentSiteBasisPlan(independentSite,r=>KernelPlan(r,MonthlyKernelScope.IndependentBasis),token);
             foreach(var work in skPlan.Work())yield return work;
             var skBasis=skPlan.Read();
             token.ThrowIfCancellationRequested();
@@ -449,9 +486,17 @@ public sealed partial class At2025EawCalculationOrchestrator
         var actual=prepared.Actual;
         var allowable=prepared.Allowable;
         var d=prepared.Installed;
-        var actualPlan=CatalogStatePlan(actual,EawReferenceCompatibleState.Actual,"REF9C actual",batch,token);
-        foreach(var work in actualPlan.Work())yield return work;
-        var (run,a)=actualPlan.Read();
+        // Execute Actual and the independent Zul RK design in one common
+        // prepared-equipment roster. A second climate may retain the existing
+        // RK design only after exact input parity below.
+        var roster=new List<PreparedEquipmentInput>{
+            new(actual,H5050MonthlyStateSchedule.InstalledIdentity(actual.ClimateBasis,false),"REF9C actual")};
+        if(priorRkDesign is null)
+            roster.Add(new(allowable,H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,allowable.ClimateBasis),"REF9C allowable"));
+        var preparedPlan=PreparedEquipmentSequencePlan(roster,batch,token);
+        foreach(var work in preparedPlan.Work())yield return work;
+        var executed=preparedPlan.Read();
+        var run=executed[0].Run;var a=executed[0].Receipt;
         // The prior result may be reused only for the exact same independent
         // materialized RK request. Compare newly created value objects and all
         // runtime-only authorities, rather than a case key or numerical outcome.
@@ -459,9 +504,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         EawReferenceCompatibleResult z;
         if(priorRkDesign is null)
         {
-            var zulPlan=CatalogStatePlan(allowable,EawReferenceCompatibleState.Allowable,"REF9C allowable",batch,token);
-            foreach(var work in zulPlan.Work())yield return work;
-            (referenceRun,z)=zulPlan.Read();
+            referenceRun=executed[1].Run;z=executed[1].Receipt;
         }
         else
         {
@@ -487,11 +530,14 @@ public sealed partial class At2025EawCalculationOrchestrator
         EawReferenceCompatibleResult? rv=null; EawOrchestrationResult? refRun=null; string? refHold=null;
         if(source.IncludeReferenceVentilation)
         {
-            var refPlan=CatalogStatePlan(prepared.ReferenceVentilation!,EawReferenceCompatibleState.ReferenceVentilation,"REF9R independent reference ventilation",batch,token);
+            var refInput=prepared.ReferenceVentilation!;
+            var refPlan=PreparedEquipmentSequencePlan(new[]{new PreparedEquipmentInput(refInput,
+                H5050MonthlyStateSchedule.InstalledIdentity(refInput.ClimateBasis,true),"REF9R independent reference ventilation")},batch,token);
             foreach(var work in refPlan.Work())yield return work;
             try
             {
-            (refRun,rv)=refPlan.Read();
+            var executedRef=refPlan.Read().Single();
+            refRun=executedRef.Run;rv=executedRef.Receipt;
             if(rv.State!=EawReferenceCompatibleState.ReferenceVentilation || rv.ClimateBasis!=a.ClimateBasis || rv.StatutoryAdmission || rv.GrossFloorAreaSquareMetres!=a.GrossFloorAreaSquareMetres)
                 throw new InvalidOperationException("REF9R reference ventilation receipt mismatch");
             rv=rv with {ComparativeH5050=H5050CatalogComparisonEnergy.Actual(refRun)};
@@ -533,27 +579,31 @@ public sealed partial class At2025EawCalculationOrchestrator
             var request=state.Request;
             bool hp=H5056ActualReferenceMethod.IsPhysicalHeatPump(basis.HeatingDhwDefinitions.Single());
             EawOrchestrationResult run;
+            EawReferenceCompatibleResult? executedReceipt=null;
             if(state.SiteBasis)
             {
                 var seed=hp?PhysicalHeatPumpBuildingBasis(request):request;
-                var sitePlan=SingleStatePlan(seed,state.Kind,batch,
-                    r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,cancellationToken,null,false,p)),
-                    r=>r.Request,cancellationToken);
+                var sitePlan=IndependentSiteBasisPlan(seed,
+                    r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,cancellationToken,null,false,p)),cancellationToken);
                 foreach(var work in sitePlan.Work())yield return work;
                 run=sitePlan.Read();
             }
             else
             {
-                var statePlan=SingleKernelStatePlan(request,state.Kind,batch,MonthlyKernelScope.PreparedEquipment,cancellationToken);
+                var statePlan=PreparedEquipmentSequencePlan(new[]{new PreparedEquipmentInput(request,state.Kind,
+                    $"HEB study {request.ClimateBasis}")},batch,cancellationToken);
                 foreach(var work in statePlan.Work())yield return work;
-                run=statePlan.Read();
+                var executedState=statePlan.Read().Single();
+                run=executedState.Run;executedReceipt=executedState.Receipt;
             }
             cancellationToken.ThrowIfCancellationRequested();
             if(state.SiteBasis)
             {
                 if(run.Exception is not null || run.H5050FinalEnergy is null || referencePlant is null)
                     throw new InvalidOperationException("Six-state fixed reference plant/site building basis unavailable.",run.Exception);
-                var site=hp?H5050MaximumReferenceDiagnostic.CalculatePhysicalHeatPump(run,study.Benchmark!.Value,referencePlant):H5050MaximumReferenceDiagnostic.CalculatePhysicalBoilerSite(run,referencePlant);
+                var site=batch.Evaluate(state.Kind,cancellationToken,
+                    ()=>hp?H5050MaximumReferenceDiagnostic.CalculatePhysicalHeatPump(run,study.Benchmark!.Value,referencePlant):
+                        H5050MaximumReferenceDiagnostic.CalculatePhysicalBoilerSite(run,referencePlant),r=>r.Scenario.Scenario);
                 sitePeriod=site.PhysicalReferenceTimebase;
                 if(sitePeriod is null || referencePeriod is null || sitePeriod.ClimateBasis!=ClimateBasis.Site || referencePeriod.ClimateBasis!=ClimateBasis.Reference || sitePeriod.RetainPrintedHeatingFraction!=referencePeriod.RetainPrintedHeatingFraction) throw new InvalidOperationException("Inconsistent reference timebase policy");
                 var scenario=H5050PhysicalBoilerComparisonEnergy.Check(site.Scenario,H5050PhysicalBoilerComparisonEnergy.Carrier(request.HeatingDhwDefinitions.Single()));
@@ -566,8 +616,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 onState?.Invoke(siteReceipt,run,site);
                 continue;
             }
-            var receipt=run.GetReferenceCompatibleResult()??throw new InvalidOperationException($"HEB study {request.ClimateBasis}: "+(run.Exception?.Message??string.Join("; ",run.Diagnostics.Select(x=>x.Message))));
-            H5050MonthlyStateSchedule.Batch.Verify(state.Kind,H5050MonthlyStateSchedule.Identity(receipt.State,receipt.ClimateBasis),cancellationToken);
+            var receipt=executedReceipt??throw new InvalidOperationException("Prepared physical equipment receipt missing.");
             results.Add(receipt);
             onState?.Invoke(receipt,run,receipt.State==EawReferenceCompatibleState.Allowable?run.ReferenceComparison:null);
             if(receipt.State==EawReferenceCompatibleState.Allowable) { referencePlant=run.ReferenceComparison;referencePeriod=referencePlant?.PhysicalReferenceTimebase; }
