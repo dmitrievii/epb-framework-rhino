@@ -729,6 +729,21 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
                 (H5056ResolvedHeatingEquipment.Generation(combinedDefinition).HasDhwStorage?1:0),
             "one shared source with independent space and water paths "+combinedFamily);
     }
+    foreach(var balanceC in new[]{-5d,2d})
+    {
+        var alternatePlant=new H5056HeatingDhwDefinition(cell.ZoneId,H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler,
+            "alternative service test",new H5056SystemOverrides(HeatPumpBivalenceTemperatureCelsius:balanceC));
+        var alternateGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{alternatePlant});
+        var alternateTopology=EawTechnicalSystemTopologyResolver.Resolve(alternateGraph.Model);
+        var alternateHeat=EawCanonicalGeneratorDispatch.Bind(alternateTopology,alternateTopology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
+        var alternateWater=EawCanonicalGeneratorDispatch.Bind(alternateTopology,alternateTopology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
+        var compressorId=alternateGraph.Model.GeneratorUnits.Single(g=>g.TechnologyId=="HEAT_PUMP").Id;
+        Check(alternateHeat.EligibleTemperatureClass(balanceC-1,false).Single()==alternateGraph.Model.GeneratorUnits.Single(g=>g.TechnologyId=="LOG_WOOD_BOILER").Id&&
+            alternateHeat.EligibleTemperatureClass(balanceC,false).Single()==compressorId&&
+            alternateHeat.EligibleTemperatureClass(balanceC+1,false).Single()==compressorId&&
+            alternateWater.Candidates.Single().GeneratorId==compressorId&&alternateWater.Path.StorageUnitIds.Count==1,
+            "alternative heating temperature classes and compressor-only DHW "+balanceC);
+    }
     var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
     var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
     Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&

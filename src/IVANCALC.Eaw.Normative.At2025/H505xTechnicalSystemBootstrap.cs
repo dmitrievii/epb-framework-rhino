@@ -169,10 +169,18 @@ public static class H505xTechnicalSystemBootstrap
         }
         if (string.IsNullOrWhiteSpace(heatingId)) heatingId = room ? $"{prefix}.GEN.H" : $"{prefix}.GEN.1";
 
+        var network=dhw?.LossInput ?? (H5056ResolvedHeatingEquipment.TryDhw(definition,out var waterRow)?waterRow:null);
+        // Alternative sources share the heating inlet. The indirect HP cylinder
+        // is supplied by the compressor even below the balance point.
+        var hpWater=bivalent && !separateWater && heatingServices.HasFlag(EawTechnicalService.DomesticHotWater)
+            && network is {StorageType:H5056DhwStorageType.IndirectHeatPumpPost1994,StorageHasSolarRegister:false,StorageHasElectricImmersionHeater:false};
+        double? balancePoint=definition.Overrides?.HeatPumpBivalenceTemperatureCelsius;
         if (bivalent)
         {
-            AddGenerator($"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", heatingServices, source, units);
-            AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", heatingServices, source, units);
+            balancePoint??=H5056ResolvedHeatingEquipment.Defaults(definition,metadata).HeatPumpBivalenceTemperatureCelsius;
+            if(!double.IsFinite(balancePoint.Value))throw new InvalidOperationException("Nonfinite bivalence temperature.");
+            AddGenerator(hpWater&&dhw is not null?dhw.GeneratorPhysicalId:$"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", heatingServices, source, units);
+            AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", hpWater?EawTechnicalService.SpaceHeating:heatingServices, source, units);
         }
         else if (room)
         {
@@ -207,8 +215,8 @@ public static class H505xTechnicalSystemBootstrap
                 ? new[] { new EawDispatchServicePriority(EawTechnicalService.DomesticHotWater, 1), new EawDispatchServicePriority(EawTechnicalService.SpaceHeating, 2) }
                 : Array.Empty<EawDispatchServicePriority>(),
             units.Select((unit, index) => new EawGeneratorDispatchPriority(unit.Id, unit.Services, index + 1)).ToArray(),
-            bivalent && definition.Overrides?.HeatPumpBivalenceTemperatureCelsius is { } theta
-                ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 authored bivalence temperature") }
+            bivalent && balancePoint is { } theta
+                ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 resolved bivalence temperature") }
                 : Array.Empty<EawDispatchConstraint>(),
             source, bivalent ? "H 5056 bivalent-alternative physical configuration" : ""));
 
@@ -250,6 +258,16 @@ public static class H505xTechnicalSystemBootstrap
             else if (emissionMode == EawEmissionSupplyMode.DirectLocal)
                 connections.Add(Connection($"{prefix}.CON.GEN-EM", genOut.Id, emissionInputPort, EawTechnicalService.SpaceHeating, source));
         }
+        else if (bivalent && circuitInputPort is not null && heatSources.Length==2 &&
+                 heatSources.All(g=>g.Ports.Any(p=>p.Direction==EawEnergyPortDirection.Output&&p.Medium==EawTransferMedium.Water)))
+        {
+            // These are mutually exclusive service edges, not a simultaneous hydraulic merge.
+            foreach(var unit in heatSources)
+            {
+                var port=unit.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output&&p.Services.HasFlag(EawTechnicalService.SpaceHeating));
+                connections.Add(Connection($"{unit.Id}.ALT-HEAT",port.Id,circuitInputPort,EawTechnicalService.SpaceHeating,source));
+            }
+        }
         else if (heatSources.Length > 1)
         {
             // In a multi-generator plant the dispatch is known but exact connection/merging node is not encoded by H5056HeatingDhwDefinition.
@@ -261,8 +279,13 @@ public static class H505xTechnicalSystemBootstrap
         // Only a declared single system can own a single cylinder. A multi-unit
         // or multi-source plant needs explicit allocation and charging authority.
         var circuitIds=circuitId is null?new List<string>():new List<string>{circuitId};
-        var network=dhw?.LossInput ?? (H5056ResolvedHeatingEquipment.TryDhw(definition,out var waterRow)?waterRow:null);
-        if(network is not null && separateWater)
+        if(network is not null && hpWater)
+        {
+            var compressor=units.Single(g=>g.Services.HasFlag(EawTechnicalService.DomesticHotWater));
+            AddDhwService(definition,network,dhw?.SourceId??network.Source,compressor,false,prefix,emissions,assignments,circuits,
+                storages,connections,storageIds,circuitIds,findings);
+        }
+        else if(network is not null && separateWater)
         {
             var water=units.Single(g=>g.Services==EawTechnicalService.DomesticHotWater);
             AddDhwService(definition,network,dhw?.SourceId??network.Source,water,true,prefix,emissions,assignments,circuits,
@@ -316,7 +339,8 @@ public static class H505xTechnicalSystemBootstrap
         var storageRequired=loss.StorageType!=H5056DhwStorageType.None;
         if(!storageRequired && declaredTanks.Length!=0)
         { Hold("storage descriptor conflicts with the declared instantaneous water network");return; }
-        if(storageRequired && !independent && loss.StorageType!=H5056DhwStorageType.IndirectPost1994)
+        if(storageRequired && !independent && loss.StorageType!=H5056DhwStorageType.IndirectPost1994 &&
+            !(generator.TechnologyId=="HEAT_PUMP"&&loss.StorageType==H5056DhwStorageType.IndirectHeatPumpPost1994))
         { Hold("storage type requires an independent charging model");return; }
         if(storageRequired && independent && loss.StorageType is not (H5056DhwStorageType.DirectElectricPost1994 or
             H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPre1989))

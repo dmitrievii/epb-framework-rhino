@@ -1018,7 +1018,7 @@ internal sealed class H5056FullSystemCalculator
                     annexDDwellingUnitCount is > 0.0
                         ? definition.Overrides?.NominalHeatingPowerKilowatts / annexDDwellingUnitCount.Value
                         : definition.Overrides?.NominalHeatingPowerKilowatts,
-                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres);
+                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres,definition);
             }
         }
         if (en48Source is null && definition.DhwTopology?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric &&

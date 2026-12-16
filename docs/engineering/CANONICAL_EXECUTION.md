@@ -246,3 +246,7 @@ This is a numerical dispatch primitive with a live CHP caller and graph-based mu
 ## Shared heating and domestic hot water paths
 
 The graph uses the resolved H5056 generation route for local room heating and combined production. A single combined source feeds separate heating and water networks. Only the DHW path traverses the indirect cylinder when the generator and water loss rows agree. The independent electric and combined water services use the same network builder. Multiple unidentified tanks, joint stores and missing charging authority still cannot supply a resolved path. The graph census reports shared generator paths separately from mere generator connectivity. It does not certify numerical provider retirement or statutory coverage.
+
+## Alternative heating and indirect heat pump DHW
+
+The resolved H5056 alternative system connects two mutually exclusive sources to the space heating service. Only the compressor supplies useful DHW through its indirect cylinder. The monthly calculation binds both paths and uses the graph controller for daily heating class eligibility in both the joint and separate time bases. The heating degree day equations, qualified temperature-class equality convention, boiler loss accounting and statutory holds are unchanged. Service connections do not imply simultaneous hydraulic mixing. Master checks both sides of two edited balance points, exact equality and the separate water owner.

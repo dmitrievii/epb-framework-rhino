@@ -27,10 +27,17 @@ public static class H5056BivalentJointDiagnostic
         IReadOnlyDictionary<(int Daily,int Hourly),int> calendar,IReadOnlyDictionary<int,double> heatingDayCounts,
         IReadOnlyDictionary<int,double> hourCounts,double requiredH,double requiredTw,double sinkH,double sinkTw,
         double indoor,double f0,double nominal,double bufferLitres,double bivalence,double heatingDays,double dailyHeatingHours,
-        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass=null)
+        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass=null) =>
+        CalculateClasses(month,calendar,heatingDayCounts,hourCounts,requiredH,requiredTw,sinkH,sinkTw,indoor,f0,nominal,bufferLitres,bivalence,heatingDays,dailyHeatingHours,exactClassOwner,heatingSinkByClass,null);
+
+    internal static IReadOnlyList<H5056BivalentJointCell> CalculateClasses(int month,
+        IReadOnlyDictionary<(int Daily,int Hourly),int> calendar,IReadOnlyDictionary<int,double> heatingDayCounts,
+        IReadOnlyDictionary<int,double> hourCounts,double requiredH,double requiredTw,double sinkH,double sinkTw,
+        double indoor,double f0,double nominal,double bufferLitres,double bivalence,double heatingDays,double dailyHeatingHours,
+        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass,Func<int,bool>? primaryOwns)
     {
         if (!Enum.IsDefined(exactClassOwner)) throw new ArgumentOutOfRangeException(nameof(exactClassOwner));
-        bool IsHeatPumpClass(int temperature) => !EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,bivalence,exactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+        bool IsHeatPumpClass(int temperature) => primaryOwns?.Invoke(temperature) ?? !EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,bivalence,exactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
         if (dailyHeatingHours!=24 || (heatingDays!=0 && Math.Abs(heatingDays*24-calendar.Values.Sum())>1e-8) ||
             !double.IsFinite(requiredH)||requiredH<0||!double.IsFinite(requiredTw)||requiredTw<0 || !double.IsFinite(bufferLitres)||bufferLitres<0)
             throw new InvalidOperationException("EAW-H5056-B11G: positive finite loads and complete heating calendar required.");
