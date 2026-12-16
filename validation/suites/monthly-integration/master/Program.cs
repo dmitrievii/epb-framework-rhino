@@ -509,6 +509,12 @@ Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state 
 Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
 var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
     EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+var sameRkDesign=typeof(At2025EawCalculationOrchestrator).GetMethod("RequireSameReferenceDesign",BindingFlags.Static|BindingFlags.NonPublic)!;
+void VerifyDesignInput(EawCalculationRequest second)=>InvokeInternal(sameRkDesign,null,lifecycleInput,second);
+VerifyDesignInput(lifecycleInput with {});
+Check(true,"independent equivalent RK inputs share one design");
+Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site}),"site request cannot replace RK design");
+Hold(()=>VerifyDesignInput(lifecycleInput with {ComparisonReferenceVentilation=true}),"changed ventilation boundary invalidates design reuse");
 // Installed physical state materialization is independent of equipment family.
 var materializeInstalled=stateSchedule.GetMethod("MaterializeInstalled",BindingFlags.Static|BindingFlags.NonPublic)!;
 EawCalculationRequest InstalledInput(H5050ScenarioKind kind)

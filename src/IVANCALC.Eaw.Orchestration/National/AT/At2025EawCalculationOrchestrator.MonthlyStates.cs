@@ -314,11 +314,11 @@ public sealed partial class At2025EawCalculationOrchestrator
     {
         token.ThrowIfCancellationRequested();
         // The second climate consumes the same independently materialized RK design.
-        var next=new MonthlyPlan<Execution>(p=>PlanCatalogClimate(request with {ClimateBasis=H5050MonthlyStateSchedule.Other(request.ClimateBasis)},source.Freeze(),token,primary.StateBatch,primary,p));
+        var next=new MonthlyPlan<IReadOnlyList<Execution>>(p=>PlanHeatingStates(request with {ClimateBasis=H5050MonthlyStateSchedule.Other(request.ClimateBasis)},source.Freeze(),token,primary.StateBatch,primary,p));
         foreach(var work in next.Work())yield return work;
         try
         {
-            var other=next.Read();
+            var other=next.Read().Single();
             var paired=primary with {OtherActualOnly=other};
             _=paired.EnumerateStates();
             output.Complete(paired);
@@ -426,19 +426,9 @@ public sealed partial class At2025EawCalculationOrchestrator
         if(source.IncludeAllClimateStates)
         {
             if(H5056ActualReferenceMethod.IsRoom(request.HeatingDhwDefinitions.Single()) || !H5050CatalogComparisonEnergy.SupportsReferenceVentilation(request)) throw new InvalidOperationException("REF9R six-state catalog topology not admitted");
-            var single=source with {IncludeAllClimateStates=false};
-            // Evaluate both climates in one schedule, carrying only the identical,
-            // already materialized Zul RK state (never its actual or Ref results).
-            Execution? rkDesign=null;
-            var pair=new List<Execution>(2);
-            foreach(var basis in H5050MonthlyStateSchedule.Climates(request.ClimateBasis))
-            {
-                var next=new MonthlyPlan<Execution>(p=>PlanCatalogClimate(request with {ClimateBasis=basis},single,token,batch,rkDesign,p));
-                foreach(var work in next.Work())yield return work;
-                var result=next.Read();
-                rkDesign??=result;
-                pair.Add(result);
-            }
+            var all=new MonthlyPlan<IReadOnlyList<Execution>>(p=>PlanHeatingStates(request,source,token,batch,null,p));
+            foreach(var work in all.Work())yield return work;
+            var pair=all.Read();
             var primary=pair[0];
             var other=pair[1];
             var rk=request.ClimateBasis==ClimateBasis.Reference?primary:other;
@@ -473,82 +463,107 @@ public sealed partial class At2025EawCalculationOrchestrator
                 {ComparativeH5050=H5050CatalogComparisonEnergy.AllowableSite(skBasis,site,installed),CalculationRoute=site.SiteRating?.Authority??"Independent catalog RK design evaluated at SK; comparative only"};
             output.Complete(primary with {OtherClimate=other,AllowableSite=receipt,SiteReferenceReceipt=site});yield break;
         }
-        var singlePlan=new MonthlyPlan<Execution>(p=>PlanCatalogClimate(request,source,token,batch,null,p));
+        var singlePlan=new MonthlyPlan<IReadOnlyList<Execution>>(p=>PlanHeatingStates(request,source,token,batch,null,p));
         foreach(var work in singlePlan.Work())yield return work;
-        output.Complete(singlePlan.Read());
+        output.Complete(singlePlan.Read().Single());
     }
 
-    private static IEnumerable<MonthlyKernelWork> PlanCatalogClimate(EawCalculationRequest request,H5056InstalledCatalogInputs source,CancellationToken token,
-        H5050MonthlyStateSchedule.Batch batch,Execution? priorRkDesign,MonthlyPlan<Execution> output)
+    // One fixed reference design is shared only after exact parity of the
+    // independently prepared project, equipment, settings and runtime inputs.
+    private static void RequireSameReferenceDesign(EawCalculationRequest previous,EawCalculationRequest allowable)
+    {
+        if(previous.ClimateBasis!=ClimateBasis.Reference ||
+            !ReferenceEquals(previous.Project,allowable.Project) ||
+            System.Text.Json.JsonSerializer.Serialize(previous.HeatingDhwDefinitions)!=System.Text.Json.JsonSerializer.Serialize(allowable.HeatingDhwDefinitions) ||
+            System.Text.Json.JsonSerializer.Serialize(previous.ReferenceComparisonMethod)!=System.Text.Json.JsonSerializer.Serialize(allowable.ReferenceComparisonMethod) ||
+            previous.RltDefinitions.Count!=0 || allowable.RltDefinitions.Count!=0 ||
+            previous!=(allowable with {HeatingDhwDefinitions=previous.HeatingDhwDefinitions,ReferenceComparisonMethod=previous.ReferenceComparisonMethod,RltDefinitions=previous.RltDefinitions}))
+            throw new InvalidOperationException("REF16A HF1: RK design request changed between climate states.");
+    }
+
+    private static IEnumerable<MonthlyKernelWork> PlanHeatingStates(EawCalculationRequest request,H5056InstalledCatalogInputs source,
+        CancellationToken token,H5050MonthlyStateSchedule.Batch batch,Execution? prior,
+        MonthlyPlan<IReadOnlyList<Execution>> output)
     {
         token.ThrowIfCancellationRequested();
-        var prepared=H505xPhysicalInputBinding.PrepareClimateInputs(request,source);
-        var actual=prepared.Actual;
-        var allowable=prepared.Allowable;
-        var d=prepared.Installed;
-        // Execute Actual and the independent Zul RK design in one common
-        // prepared-equipment roster. A second climate may retain the existing
-        // RK design only after exact input parity below.
-        var roster=new List<PreparedEquipmentInput>{
-            new(actual,H5050MonthlyStateSchedule.InstalledIdentity(actual.ClimateBasis,false),"REF9C actual")};
-        if(priorRkDesign is null)
-            roster.Add(new(allowable,H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,allowable.ClimateBasis),"REF9C allowable"));
-        var preparedPlan=PreparedEquipmentSequencePlan(roster,batch,token);
-        foreach(var work in preparedPlan.Work())yield return work;
-        var executed=preparedPlan.Read();
-        var run=executed[0].Run;var a=executed[0].Receipt;
-        // The prior result may be reused only for the exact same independent
-        // materialized RK request. Compare newly created value objects and all
-        // runtime-only authorities, rather than a case key or numerical outcome.
-        EawOrchestrationResult referenceRun;
-        EawReferenceCompatibleResult z;
-        if(priorRkDesign is null)
+        var scope=source with {IncludeAllClimateStates=false};
+        IReadOnlyList<ClimateBasis> climates=source.IncludeAllClimateStates
+            ?H5050MonthlyStateSchedule.Climates(request.ClimateBasis):new[]{request.ClimateBasis};
+        var inputs=climates.Select(climate=>H505xPhysicalInputBinding.PrepareClimateInputs(
+            request with {ClimateBasis=climate},scope)).ToArray();
+        var design=inputs[0].Allowable;
+        if(prior is not null)
         {
-            referenceRun=executed[1].Run;z=executed[1].Receipt;
+            if(prior.ReferenceRun is not {Exception:null} previous)
+                throw new InvalidOperationException("REF16A HF1: missing independent RK design.");
+            RequireSameReferenceDesign(previous.Request,design);
         }
-        else
+        foreach(var other in inputs.Skip(1))RequireSameReferenceDesign(design,other.Allowable);
+
+        static PreparedEquipmentInput ReferenceInput(H505xPhysicalInputBinding.ClimateInputs x)
+            =>new(x.ReferenceVentilation!,H5050MonthlyStateSchedule.InstalledIdentity(x.Actual.ClimateBasis,true),
+                "REF9R independent reference ventilation");
+        var roster=new List<PreparedEquipmentInput>();
+        foreach(var input in inputs)
         {
-            referenceRun=priorRkDesign.ReferenceRun??throw new InvalidOperationException("REF16A HF1: missing independent RK design.");
-            var previous=referenceRun.Request;
-            if(previous.ClimateBasis!=ClimateBasis.Reference || referenceRun.Exception is not null ||
-                !ReferenceEquals(previous.Project,allowable.Project) ||
-                System.Text.Json.JsonSerializer.Serialize(previous.HeatingDhwDefinitions)!=System.Text.Json.JsonSerializer.Serialize(allowable.HeatingDhwDefinitions) ||
-                System.Text.Json.JsonSerializer.Serialize(previous.ReferenceComparisonMethod)!=System.Text.Json.JsonSerializer.Serialize(allowable.ReferenceComparisonMethod) ||
-                previous.RltDefinitions.Count!=0 || allowable.RltDefinitions.Count!=0 ||
-                previous!=(allowable with {HeatingDhwDefinitions=previous.HeatingDhwDefinitions,ReferenceComparisonMethod=previous.ReferenceComparisonMethod,RltDefinitions=previous.RltDefinitions}))
-                throw new InvalidOperationException("REF16A HF1: RK design request changed between climate states.");
-            z=priorRkDesign.Allowable;
+            roster.Add(new(input.Actual,H5050MonthlyStateSchedule.InstalledIdentity(input.Actual.ClimateBasis,false),"REF9C actual"));
+            if(roster.Count==1&&prior is null)
+                roster.Add(new(design,H5050ScenarioKind.AllowableReferenceClimate,"REF9C allowable"));
+            if(source.IncludeReferenceVentilation&&!H5056ActualReferenceMethod.IsRoom(input.Installed))
+                roster.Add(ReferenceInput(input));
         }
-        token.ThrowIfCancellationRequested();
-        if(a.State!=EawReferenceCompatibleState.Actual || z.State!=EawReferenceCompatibleState.Allowable || a.StatutoryAdmission || z.StatutoryAdmission || a.GrossFloorAreaSquareMetres!=z.GrossFloorAreaSquareMetres)
-            throw new InvalidOperationException("REF9C state receipt identity mismatch.");
-        if(source.IncludeComparativeEnergy)
+        var plan=PreparedEquipmentSequencePlan(roster,batch,token);
+        foreach(var work in plan.Work())yield return work;
+        var byKind=plan.Read().ToDictionary(x=>H5050MonthlyStateSchedule.Identity(x.Receipt.State,x.Receipt.ClimateBasis));
+        var referenceRun=prior?.ReferenceRun??byKind[H5050ScenarioKind.AllowableReferenceClimate].Run;
+        var z=prior?.Allowable??byKind[H5050ScenarioKind.AllowableReferenceClimate].Receipt;
+        if(prior is null&&source.IncludeComparativeEnergy)
+            z=z with {ComparativeH5050=H5050CatalogComparisonEnergy.Allowable(referenceRun,z,inputs[0].Installed)};
+        var results=new List<Execution>();
+        foreach(var prepared in inputs)
         {
-            a=a with {ComparativeH5050=H5050CatalogComparisonEnergy.Actual(run)};
-            if(priorRkDesign is null)z=z with {ComparativeH5050=H5050CatalogComparisonEnergy.Allowable(referenceRun,z,d)};
-        }
-        EawReferenceCompatibleResult? rv=null; EawOrchestrationResult? refRun=null; string? refHold=null;
-        if(source.IncludeReferenceVentilation)
-        {
-            var refInput=prepared.ReferenceVentilation!;
-            var refPlan=PreparedEquipmentSequencePlan(new[]{new PreparedEquipmentInput(refInput,
-                H5050MonthlyStateSchedule.InstalledIdentity(refInput.ClimateBasis,true),"REF9R independent reference ventilation")},batch,token);
-            foreach(var work in refPlan.Work())yield return work;
-            try
+            token.ThrowIfCancellationRequested();
+            var d=prepared.Installed;
+            var actual=byKind[H5050MonthlyStateSchedule.InstalledIdentity(prepared.Actual.ClimateBasis,false)];
+            var run=actual.Run;
+            var a=actual.Receipt;
+            if(a.State!=EawReferenceCompatibleState.Actual || z.State!=EawReferenceCompatibleState.Allowable || a.StatutoryAdmission || z.StatutoryAdmission || a.GrossFloorAreaSquareMetres!=z.GrossFloorAreaSquareMetres)
+                throw new InvalidOperationException("REF9C state receipt identity mismatch.");
+            if(source.IncludeComparativeEnergy)
+                a=a with {ComparativeH5050=H5050CatalogComparisonEnergy.Actual(run)};
+            EawReferenceCompatibleResult? rv=null; EawOrchestrationResult? refRun=null; string? refHold=null;
+            if(source.IncludeReferenceVentilation)
             {
-            var executedRef=refPlan.Read().Single();
-            refRun=executedRef.Run;rv=executedRef.Receipt;
-            if(rv.State!=EawReferenceCompatibleState.ReferenceVentilation || rv.ClimateBasis!=a.ClimateBasis || rv.StatutoryAdmission || rv.GrossFloorAreaSquareMetres!=a.GrossFloorAreaSquareMetres)
-                throw new InvalidOperationException("REF9R reference ventilation receipt mismatch");
-            rv=rv with {ComparativeH5050=H5050CatalogComparisonEnergy.Actual(refRun)};
+                PreparedEquipmentRun? optional=null;
+                if(H5056ActualReferenceMethod.IsRoom(d))
+                {
+                    // A room reference may be held without losing a valid Actual.
+                    var separate=PreparedEquipmentSequencePlan(new[]{ReferenceInput(prepared)},batch,token);
+                    foreach(var work in separate.Work())yield return work;
+                    try { optional=separate.Read().Single(); }
+                    catch(Exception e) when(e is ArgumentException or InvalidOperationException or NotSupportedException)
+                    {token.ThrowIfCancellationRequested();refHold=e.Message;}
+                }
+                try
+                {
+                    if(refHold is null)
+                    {
+                        var executedRef=optional??byKind[ReferenceInput(prepared).Kind];
+                        refRun=executedRef.Run;rv=executedRef.Receipt;
+                        if(rv.State!=EawReferenceCompatibleState.ReferenceVentilation || rv.ClimateBasis!=a.ClimateBasis || rv.StatutoryAdmission || rv.GrossFloorAreaSquareMetres!=a.GrossFloorAreaSquareMetres)
+                            throw new InvalidOperationException("REF9R reference ventilation receipt mismatch");
+                        rv=rv with {ComparativeH5050=H5050CatalogComparisonEnergy.Actual(refRun)};
+                    }
+                }
+                catch(Exception e) when(H5056ActualReferenceMethod.IsRoom(d) && (e is ArgumentException or InvalidOperationException or NotSupportedException))
+                {token.ThrowIfCancellationRequested();rv=null;refRun=null;refHold=e.Message;}
             }
-            catch(Exception e) when(H5056ActualReferenceMethod.IsRoom(d) && (e is ArgumentException or InvalidOperationException or NotSupportedException))
-            {token.ThrowIfCancellationRequested();rv=null;refRun=null;refHold=e.Message;}
+            if(source.DeclaredElectricalStorage is not null && (a.ComparativeH5050?.PhotovoltaicAllocation is not {ElectricalStoragePresent:true,BatteryDispatchSourceClosed:false} ||
+                rv is not null && rv.ComparativeH5050?.PhotovoltaicAllocation is not {ElectricalStoragePresent:true,BatteryDispatchSourceClosed:false}))
+                throw new InvalidOperationException("REF11Q: declared battery must retain source-open dispatch status in installed states.");
+            results.Add(new(run,a,z){StateBatch=batch,ReferenceVentilation=rv,ReferenceVentilationRun=refRun,ReferenceVentilationHold=refHold,ReferenceRun=referenceRun,DeclaredElectricalStorage=source.DeclaredElectricalStorage});
         }
-        if(source.DeclaredElectricalStorage is not null && (a.ComparativeH5050?.PhotovoltaicAllocation is not {ElectricalStoragePresent:true,BatteryDispatchSourceClosed:false} ||
-            rv is not null && rv.ComparativeH5050?.PhotovoltaicAllocation is not {ElectricalStoragePresent:true,BatteryDispatchSourceClosed:false}))
-            throw new InvalidOperationException("REF11Q: declared battery must retain source-open dispatch status in installed states.");
-        output.Complete(new(run,a,z){StateBatch=batch,ReferenceVentilation=rv,ReferenceVentilationRun=refRun,ReferenceVentilationHold=refHold,ReferenceRun=referenceRun,DeclaredElectricalStorage=source.DeclaredElectricalStorage});
+        output.Complete(results.AsReadOnly());
     }
     internal EawHebStudyResult ExecuteHebStudy(EawHebStudy study,EawCalculationRequest basis,
         Action<EawReferenceCompatibleResult,EawOrchestrationResult,H5050MaximumReferenceDiagnostic.Receipt?>? onState,CancellationToken cancellationToken)
