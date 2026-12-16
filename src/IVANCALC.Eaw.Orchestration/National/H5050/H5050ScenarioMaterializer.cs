@@ -585,17 +585,19 @@ internal sealed class H5050ScenarioMaterializer
                     throw new InvalidOperationException("EN15316-5-6C7-DOUBLE-POST: mixed tank useful delivery must not be entered a second time as solar-only H5056 heat");
             }
         }
+        // Materialize the state-specific heating equipment once. The coupled
+        // absorption replay must consume these exact same physical definitions.
+        var h5050HeatingDefinitions = request.HeatingDhwDefinitions
+             .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = true,
+                ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
+                ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
+                UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&
+                    (kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
+                    H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(x.Preset) })
+            .ToArray();
         H5056HeatingDhwResult? h5056 = null;
         if (h5056Pre is { Zones.Count: > 0 })
         {
-            var h5050HeatingDefinitions = request.HeatingDhwDefinitions
-                 .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = true,
-                    ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
-                    ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
-                    UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&
-                        (kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
-                        H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(x.Preset) })
-                .ToArray();
             var nativeEn48 = H5056En48Activation.Resolve(
                 request.ActivateNativeEn48InNationalCalculate,
                 request.NativeEn48HeatingCandidates, kind,
@@ -629,31 +631,23 @@ internal sealed class H5050ScenarioMaterializer
         }
 
         var h5058 = new H5058CoolingCalculator().Calculate(project, coolingDefinitions, demand, h5057, h5056);
-        var annexBAdditional = H5056AnnexBAbsorptionFeedbackCalculator.BuildAdditionalGenerationHeat(h5058);
-        if (annexBAdditional.Count > 0 && request.ActivateNativeEn48InNationalCalculate &&
-            request.NativeEn48HeatingCandidates.Any(c=>c.Scenario==kind))
-            throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
-        if (annexBAdditional.Count > 0 && (h5056 is null || h5056Pre is not { Zones.Count: > 0 }))
-            throw new InvalidOperationException("EAW-H5056-ANNEXB-001: absorption feedback requires a baseline H5056 calculation.");
-        if (annexBAdditional.Count > 0 && h5056 is not null && h5056Pre is { Zones.Count: > 0 })
+        var annexB = H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(h5058,annexBAdditional =>
         {
-            var h5050HeatingDefinitions = request.HeatingDhwDefinitions
-                 .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = true,
-                    ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
-                    ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
-                    UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&
-                        (kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
-                        H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(x.Preset) })
-                .ToArray();
+            if (request.ActivateNativeEn48InNationalCalculate &&
+                request.NativeEn48HeatingCandidates.Any(c=>c.Scenario==kind))
+                throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
+            if (h5056 is not {} baseline || h5056Pre is not { Zones.Count: > 0 } pre)
+                throw new InvalidOperationException("EAW-H5056-ANNEXB-001: absorption feedback requires a baseline H5056 calculation.");
             var annexBRerun = new H5056HeatingDhwCalculator().CompleteSystemCalculation(
-                project, h5050HeatingDefinitions, h5056Pre, demand, climate, profiles,
+                project, h5050HeatingDefinitions, pre, demand, climate, profiles,
                 h5056Periods, transmission, ventilation,
                 rlt: h5057, rltDefinitions: request.RltDefinitions,
                 annexBAdditionalGenerationHeat: annexBAdditional,
                 renewablePostings: activeSolarPostings);
             annexBRerun = H5056RltCoupling.Apply(annexBRerun, h5057, request.RltDefinitions);
-            h5058 = H5056AnnexBAbsorptionFeedbackCalculator.Apply(h5056, annexBRerun, h5058).Cooling;
-        }
+            return (baseline,annexBRerun);
+        });
+        if (annexB is not null) h5058 = annexB.Cooling;
         var external = request.ExternalSystemEnergy;
         if (project.RegulatoryContext.BuildingCategory == BuildingCategory.NonResidentialBuilding && external.HouseholdOrOperationalElectricity is null)
         {
