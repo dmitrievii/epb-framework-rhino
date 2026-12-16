@@ -81,6 +81,13 @@ public static class ReportCheck {
      bindings.Where((b,i)=>b.Path.ZoneId!=resolvedGraph.Paths[i].ZoneId||b.Path.Service!=resolvedGraph.Paths[i].Service||
         !b.Path.GeneratorUnitIds.SequenceEqual(resolvedGraph.Paths[i].GeneratorUnitIds)).Any())
       throw new InvalidOperationException("Runtime dispatch and resolved service graph differ: "+id);
+  if(physical.InstalledPhysicalSelection?.ClimateAndAssessment.LocalHeatPumpEquipment is {} hp)
+  {
+      var sources=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating).Candidates;
+      if(sources.Count!=(hp.BackupBoilerKilowatts>0?2:1)||sources[0].NominalKw!=hp.NominalHeatPumpKilowatts||
+         (sources.Count==2&&sources[1].NominalKw!=hp.BackupBoilerKilowatts))
+          throw new InvalidOperationException("Live graph heat pump dispatch rating changed: "+id);
+  }
   foreach(var machine in machines.Values)
       foreach(var service in new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater,
           EawTechnicalService.SpaceCooling,EawTechnicalService.AirCooling})
@@ -113,6 +120,8 @@ public static class ReportCheck {
           StorageGroups=graph.StorageUnits.Where(s=>s.EquipmentMultiplicity.HasValue).Select(s=>new{s.Id,s.EquipmentMultiplicity,s.VolumeLitres}).ToArray(),
           Storage=graph.StorageUnits.Select(s=>s.Id).ToArray(),
           CircuitCount=graph.Circuits.Count,ConnectionCount=graph.Connections.Count,
+          Dispatch=bindings.Select(b=>new{Zone=b.Path.ZoneId.Value,Service=b.Path.Service.ToString(),
+              Mode=b.Mode.ToString(),b.Candidates}).ToArray(),
           ServicePaths=resolvedGraph.Paths.Select(p=>new{Zone=p.ZoneId.Value,Service=p.Service.ToString(),
               p.IsComplete,p.GeneratorUnitIds,p.StorageUnitIds,p.CircuitIds}).ToArray(),
           SharedHeatingDhw=resolvedGraph.Paths.Any(w=>w.IsComplete&&w.Service==EawTechnicalService.DomesticHotWater&&

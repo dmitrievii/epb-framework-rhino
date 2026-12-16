@@ -766,6 +766,17 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
             "alternative service test",new H5056SystemOverrides(HeatPumpBivalenceTemperatureCelsius:balanceC));
         var alternateGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{alternatePlant});
         var alternateTopology=EawTechnicalSystemTopologyResolver.Resolve(alternateGraph.Model);
+        var ratedPlant=alternatePlant with {Overrides=new H5056SystemOverrides(
+            HeatPumpBivalenceTemperatureCelsius:balanceC,NominalHeatingPowerKilowatts:7.25)};
+        var plate=new H5056LocalHeatPumpEquipment("declared variable ratings",7.25,200,180,11.5,0.12);
+        var ratedProjection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeHeatPump(ratedPlant,plate);
+        var ratedPaths=MonthlyServiceGraph.Resolve(ratedProjection.Model);
+        var ratedHeat=ratedPaths.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        Check(ratedHeat.Candidates.Count==2&&ratedHeat.Candidates[0].NominalKw==7.25&&ratedHeat.Candidates[1].NominalKw==11.5&&
+            ratedPaths.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater).Candidates.Single().NominalKw==7.25,
+            "compressor and log boiler have independent service ratings "+balanceC);
+        Hold(()=>IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeHeatPump(
+            ratedPlant,plate with {NominalHeatPumpKilowatts=7.5}),"reject competing compressor ratings "+balanceC);
         var alternateHeat=EawCanonicalGeneratorDispatch.Bind(alternateTopology,alternateTopology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
         var alternateWater=EawCanonicalGeneratorDispatch.Bind(alternateTopology,alternateTopology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
         var compressorId=alternateGraph.Model.GeneratorUnits.Single(g=>g.TechnologyId=="HEAT_PUMP").Id;

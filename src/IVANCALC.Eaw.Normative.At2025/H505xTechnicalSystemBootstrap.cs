@@ -42,6 +42,24 @@ public static class H505xTechnicalSystemBootstrap
         IEnumerable<H5057RltDefinition>? rlt = null,
         IEnumerable<H5058CoolingDefinition>? cooling = null,
         string sourceId = "AT2025-H505X-BOOTSTRAP", LocalPlant? plant=null)
+        => Build(heatingDhw,rlt,cooling,sourceId,plant,null);
+
+    public static H505xTechnicalSystemBootstrapResult MaterializeHeatPump(
+        H5056HeatingDhwDefinition heating,H5056LocalHeatPumpEquipment equipment,
+        IEnumerable<H5057RltDefinition>? rlt=null,IEnumerable<H5058CoolingDefinition>? cooling=null)
+    {
+        var kind=H5056ResolvedHeatingEquipment.GeneratorKind(heating);
+        if(kind is not (H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump)||
+           heating.Overrides?.NominalHeatingPowerKilowatts!=equipment.NominalHeatPumpKilowatts||
+           heating.GeneratorClassification is not null)
+            throw new InvalidOperationException("Local heat pump rating or source differs from the installed machine.");
+        equipment.Validate(kind==H5056GeneratorKind.HeatPump);
+        return Build(new[]{heating},rlt,cooling,"AT2025-H505X-BOOTSTRAP",null,equipment);
+    }
+
+    private static H505xTechnicalSystemBootstrapResult Build(
+        IEnumerable<H5056HeatingDhwDefinition>? heatingDhw,IEnumerable<H5057RltDefinition>? rlt,
+        IEnumerable<H5058CoolingDefinition>? cooling,string sourceId,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment)
     {
         var emissions = new List<EawEmissionSystem>();
         var assignments = new List<EawZoneEmissionAssignment>();
@@ -72,7 +90,7 @@ public static class H505xTechnicalSystemBootstrap
                 throw new InvalidOperationException("Invalid or competing physical plant declarations.");
         }
         foreach (var definition in heating)
-            AddH5056(definition, emissions, assignments, circuits, generators, storages, plants, connections, dispatches, findings,plant);
+            AddH5056(definition, emissions, assignments, circuits, generators, storages, plants, connections, dispatches, findings,plant,equipment);
         foreach (var definition in rlt ?? Array.Empty<H5057RltDefinition>())
             AddH5057(definition, circuits, findings);
         foreach (var definition in cooling ?? Array.Empty<H5058CoolingDefinition>())
@@ -103,7 +121,7 @@ public static class H505xTechnicalSystemBootstrap
         ICollection<EawPlant> plants,
         ICollection<EawSystemConnection> connections,
         ICollection<EawDispatchPolicy> dispatches,
-        ICollection<H505xBootstrapFinding> findings,LocalPlant? plant)
+        ICollection<H505xBootstrapFinding> findings,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment)
     {
         var zoneKey = Safe(definition.ZoneId.Value);
         var prefix = $"AT.H5056.{zoneKey}";
@@ -211,8 +229,8 @@ public static class H505xTechnicalSystemBootstrap
         {
             balancePoint??=H5056ResolvedHeatingEquipment.Defaults(definition,metadata).HeatPumpBivalenceTemperatureCelsius;
             if(!double.IsFinite(balancePoint.Value))throw new InvalidOperationException("Nonfinite bivalence temperature.");
-            AddGenerator(hpWater&&dhw is not null?dhw.GeneratorPhysicalId:$"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", heatingServices, source, units);
-            AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", hpWater?EawTechnicalService.SpaceHeating:heatingServices, source, units);
+            AddGenerator(hpWater&&dhw is not null?dhw.GeneratorPhysicalId:$"{prefix}.GEN.HP", "HEAT_PUMP", EawEnergyDomain.Electrical, "ELECTRICITY", heatingServices, source, units,definition.Overrides?.NominalHeatingPowerKilowatts);
+            AddGenerator($"{prefix}.GEN.LOGWOOD", "LOG_WOOD_BOILER", EawEnergyDomain.Fuel, "LOG_WOOD", hpWater?EawTechnicalService.SpaceHeating:heatingServices, source, units,equipment?.BackupBoilerKilowatts);
         }
         else if (room)
         {

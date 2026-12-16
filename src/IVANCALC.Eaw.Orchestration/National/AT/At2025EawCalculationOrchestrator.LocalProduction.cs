@@ -88,7 +88,9 @@ public sealed partial class At2025EawCalculationOrchestrator
             physical=physical.Freeze();
             assessment=physical.ClimateAndAssessment;
             request=H505xPhysicalInputBinding.MaterializeLocalHeating(request,physical);
-            request=MonthlyServiceGraph.Bind(request,out network);
+            request=MonthlyServiceGraph.Bind(request,out network,heatPump:assessment.LocalHeatPumpEquipment);
+            if(assessment.LocalHeatPumpEquipment is {} equipment)
+                assessment=assessment with {LocalHeatPumpEquipment=network.HeatPumpInputs(equipment)};
         }
         else if(activateInstalledPlant && assessment is null &&
                 H505xPhysicalInputBinding.BindDeclaredLocalGas(request) is {} local)

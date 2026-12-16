@@ -260,3 +260,11 @@ The common hydronic circuit and water path builders accept ordered heat sources 
 ## Connected service coverage and Annex D execution
 
 Matched combined boiler and tertiary district equipment groups use the same inventory contract as repeated room and water devices. Shared hydronic water service is resolved for the installed gas absorption unit and declared storage-free office exchanger. Direct multi-unit Annex D prebalance and generation bind both service paths and obtain the physical multiplicity from the connected equipment. The actual or virtual dwelling weight remains a separate input. Qualification checks each declared heating, DHW, air and static cooling generator capability against resolved dispatch paths after Calculate. This check is stricter than counting connected outputs and does not prove that every operator runs exclusively on the graph.
+
+## Runtime graph evidence for direct monthly calculation
+
+The ordinary local path releases the final adapter rows after checking them against the request and EPB Model. It binds the installed service network before climate work. The runtime six-state receipt exposes this network in memory only. Cold replay requires the live dispatch and checks its paths and generator ratings. Deserializing a receipt cannot provide this evidence.
+
+The installed CHP calculation consumes the same dispatch. Its comparison plants bind separately. Local pump and backup ratings come from connected machine capabilities. The bivalent DHW volume belongs to the compressor's connected store. The fan and heating buffer retain their declared inputs. A conflicting machine rating or missing path blocks execution.
+
+The installed network covers the local equipment input. It does not certify independent reference or allowable plant execution. Legacy comparison conventions, climate data and service operators remain dependencies. Report equivalence and regulatory source closure are separate checks.

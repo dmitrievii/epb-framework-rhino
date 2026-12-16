@@ -427,13 +427,39 @@ public sealed class MonthlyServiceGraph
         return Array.AsReadOnly(paths);
     }
 
+    internal H5056LocalHeatPumpEquipment HeatPumpInputs(H5056LocalHeatPumpEquipment declared)
+    {
+        var heat=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        var bivalent=heat.Mode==EawDispatchMode.BivalentAlternative;
+        if(heat.Candidates.Count!=(bivalent?2:1)||heat.Candidates[0].NominalKw is not double compressor)
+            throw new InvalidOperationException("Missing compressor rating or ambiguous heat pump dispatch.");
+        var resolved=declared with {NominalHeatPumpKilowatts=compressor};
+        if(bivalent)
+        {
+            var water=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
+            var tank=Projection.Model.StorageUnits.Single(s=>s.Id==water.Path.StorageUnitIds.Single());
+            if(heat.Candidates[1].NominalKw is not double backup||water.Candidates.Count!=1||
+               water.Candidates[0].GeneratorId!=heat.Candidates[0].GeneratorId||
+               tank.VolumeLitres is not double litres||tank.EquipmentMultiplicity is >1)
+                throw new InvalidOperationException("Bivalent backup or compressor cylinder is missing or ambiguous.");
+            resolved=resolved with {BackupBoilerKilowatts=backup,DhwStorageLitres=litres};
+        }
+        if(resolved!=declared)
+            throw new InvalidOperationException("Connected heat pump, backup or cylinder differs from the declared installation.");
+        return resolved.Validate(!bivalent);
+    }
+
     internal static EawCalculationRequest Bind(EawCalculationRequest request,out MonthlyServiceGraph graph,
-        H505xTechnicalSystemBootstrap.LocalPlant? plant=null)
+        H505xTechnicalSystemBootstrap.LocalPlant? plant=null,H5056LocalHeatPumpEquipment? heatPump=null)
     {
         var heating=H505xPhysicalInputBinding.RequireLocalHeating(request);
         var air=Array.AsReadOnly(request.RltDefinitions.ToArray());
         var cooling=Array.AsReadOnly(request.CoolingDefinitions.ToArray());
-        graph=new MonthlyServiceGraph(H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant));
+        if(plant is not null&&heatPump is not null)
+            throw new InvalidOperationException("Competing local heating plants.");
+        graph=new MonthlyServiceGraph(heatPump is null
+            ?H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant)
+            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling));
         var paths=graph.Dispatch;
         var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();
         if(heat.Length!=1||heat[0].Path.ZoneId!=heating.ZoneId)
