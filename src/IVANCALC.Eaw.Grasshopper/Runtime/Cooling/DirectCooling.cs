@@ -57,21 +57,22 @@ public static class DirectCooling
             if(d.DxIndoorFanWatts is double fan && (d.DxCompressorEer is null||!double.IsFinite(fan)||fan<0||fan>=d.Generator.RatedCapacityKilowatts*1000))throw Hold("invalid indoor fan rating");
             if(d.DxCompressorEer is double declared) d=ProjectDeclaredCompressor(d,declared);
             var c=d.CoreDefinition;var g=d.Generator;
+            var installedKw=CanonicalEquipment.CoolingNameplate(d);
             if(!d.SourceInputsClosed || !g.SourceInputsClosed || !c.SourceInputsClosed || c.DistributionEfficiency!=1 || c.EmissionEfficiency!=1 || c.AuxiliaryFraction!=0 || g.RejectionSystemId is not null || g.Machine.UseNormativeDefaults || g.Machine.SystemKind!=g.SystemKind || g.Machine.NominalCoolingCapacityKilowatts!=g.RatedCapacityKilowatts || g.Machine.DeclaredEnergyEfficiencyRatio!=g.DeclaredEerOrCop || d.ZoneIds.Count!=1 || !d.ZoneIds.ToHashSet().SetEquals(c.ZoneIds) || d.Distribution is not null || d.Storage is not null || d.RltLink is not null || d.FrozenEn15316Part2Emission is not null ||
                c.SystemKind!=H5058CoolingSystemKind.AirCooledRoomCompression || g.SystemKind!=c.SystemKind || c.StaticCoolingSystem!=H5058StaticCoolingSystemKind.DirectExpansion || c.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
                c.FinalEnergyCarrier!=H5050EnergyCarrier.Electricity || g.FinalEnergyCarrier!=c.FinalEnergyCarrier || c.UseNormativeGenerationDefaults || c.GeneratorMachines is {Count:>0} || c.CapacityResolutionMode!=H5058CoolingCapacityResolutionMode.Declared ||
                c.StaticPumpCircuit is not null || c.RltPumpCircuit is not null || c.StaticCoolingPumpEnergyRatio!=0 || c.RltCoolingPumpEnergyRatio!=0 || c.RltCoolingMedium!=H5058RltCoolingMediumKind.None || c.AnnexBSharedHeatGeneratorId is not null ||
                c.HeatRejectionKind!=H5058HeatRejectionKind.None || c.RoomFanKind!=H5058RoomFanKind.None || c.CoolingOperatingTimeKind!=H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled ||
-               !double.IsFinite(g.RatedCapacityKilowatts) || g.RatedCapacityKilowatts<=0 || g.RatedCapacityKilowatts!=c.NominalCoolingCapacityKilowatts || g.DeclaredEerOrCop is not double eer || !double.IsFinite(eer) || eer<=0 || eer!=c.GenerationEnergyEfficiencyRatio)
+               g.DeclaredEerOrCop is not double eer || !double.IsFinite(eer) || eer<=0 || eer!=c.GenerationEnergyEfficiencyRatio)
                 throw Hold("only independently owned single-zone direct expansion with matching declared capacity/EER and no additional physical equipment is admitted");
             var zone=d.ZoneIds[0].Value;
             if(string.IsNullOrWhiteSpace(zone)||string.IsNullOrWhiteSpace(g.Machine.Id))throw Hold("missing source identity");
             // Legacy machine IDs (e.g. PRESET) are local aliases, not globally unique hardware serials.
             var id="REF15B4:DX:"+Uri.EscapeDataString(zone)+":"+Uri.EscapeDataString(g.Machine.Id);
             var source="MODEL:REF15B4:DECLARED_CONSTANT_DX_COMPRESSOR";
-            var p=new PhysicalGenerationPlant(new[]{new PhysicalGenerator(id,GeneratorTechnology.Chiller,GeneratorService.Cooling,null,new GeneratorPerformance(GeneratorPerformanceMethod.Constant,g.RatedCapacityKilowatts,eer,null,GeneratorEnergyBoundary.CompressorOnly,source))},GeneratorArrangement.Independent,GeneratorDispatchStrategy.CapacityBased,source);
+            var p=new PhysicalGenerationPlant(new[]{new PhysicalGenerator(id,GeneratorTechnology.Chiller,GeneratorService.Cooling,null,new GeneratorPerformance(GeneratorPerformanceMethod.Constant,installedKw,eer,null,GeneratorEnergyBoundary.CompressorOnly,source))},GeneratorArrangement.Independent,GeneratorDispatchStrategy.CapacityBased,source);
             GenerationPlantValidator.Validate(p);
-            if(!units.TryAdd(zone,new(zone,id,g.RatedCapacityKilowatts,eer,p){IndoorFanWatts=d.DxIndoorFanWatts}))throw Hold("duplicate cooling owner");
+            if(!units.TryAdd(zone,new(zone,id,installedKw,eer,p){IndoorFanWatts=d.DxIndoorFanWatts}))throw Hold("duplicate cooling owner");
         }
         if(units.Values.Any(u=>u.SharedGeneratorCapacityKw.HasValue))
         {

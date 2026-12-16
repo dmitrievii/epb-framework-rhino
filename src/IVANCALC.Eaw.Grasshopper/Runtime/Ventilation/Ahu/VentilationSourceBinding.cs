@@ -38,6 +38,27 @@ public static class VentilationSourceBinding
         return result;
     }
 
+    // The same declared physical design flow is expressed in m³/h by
+    // H5057 and in m³/s by the hourly zone solver. Keep independently
+    // declared branches. Do not divide their common owner a second time.
+    public static IReadOnlyDictionary<string,double> SharedDesignFlows(EawBuildingSystems systems)
+    {
+        var result=new Dictionary<string,double>(StringComparer.Ordinal);
+        var ventilation=systems.Ventilation.Where(x=>!x.IsPlaceholder&&x.CoreVentilation is not null)
+            .Select(x=>x.CoreVentilation!).ToArray();
+        foreach(var unit in systems.Rlt)
+        {
+            if(unit.IsPlaceholder||unit.Data is not {CanonicalSharedProcessProjection:true} data)continue;
+            foreach(var branch in Bind(data,ventilation))
+            {
+                var id=branch.Ventilation.ZoneIds.Single().Value;
+                if(!result.TryAdd(id,branch.DesignFlow!.Value/3600.0))
+                    throw Hold("multiple physical air owners for "+id);
+            }
+        }
+        return new System.Collections.ObjectModel.ReadOnlyDictionary<string,double>(result);
+    }
+
     // The RLT source may cover several independently authored ventilation branches.
     // Never replicate its total maximum in every H5057 row. Only the linear LE
     // branch can use explicitly declared branch flows for settlement. Shared process

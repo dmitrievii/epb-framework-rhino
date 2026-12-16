@@ -368,9 +368,17 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
         Check(H5056ResolvedHeatingEquipment.TryStorage(national,out var storageRow)&&
             storageRow.ExplicitVolumeLitres==dynamicTank.Physical.VolumeLitres&&item.Storage!.VolumeLitres==dynamicTank.Physical.VolumeLitres&&
             dynamicTank.PhysicalStorageId==tankId,"one physical tank ID and volume across methods");
-        var tankLoss=H5056HeatingStorageCatalog.DailyTestLossKilowattHoursPerDay(storageRow.AgeClass,storageRow.ExplicitVolumeLitres!.Value);
+        var monthlyStore=H5056HeatingStorageCalculator.Calculate(storageRow,power,Enumerable.Repeat(47.5,12).ToArray(),
+            Enumerable.Repeat(20d,12).ToArray(),Enumerable.Repeat(0d,12).ToArray(),20);
+        var tankLoss=monthlyStore.DailyTestLossKilowattHoursPerDay;
+        Check(monthlyStore.VolumeLitres==dynamicTank.Physical.VolumeLitres&&
+            monthlyStore.TotalMonthlyLosses.ToArray().All(v=>double.IsFinite(v)&&v>0)&&
+            Near(tankLoss,.5+.25*Math.Pow(dynamicTank.Physical.VolumeLitres,.4)),
+            "all twelve monthly standing losses use the edited buffer volume");
         var tankStep=PhysicalStorageRuntime.Step(dynamicTank.Physical,new(50),new(1,0,0,70,30));
-        Check(Near(tankStep.EnergyResidualKilowattHours,0),"dynamic storage energy balance after edit");
+        Check(Near(tankStep.EnergyResidualKilowattHours,0)&&
+            Near(tankStep.EndState.MeanWaterTemperatureCelsius,10+40*Math.Exp(-.002/(dynamicTank.Physical.VolumeLitres*.00116))),
+            "dynamic storage energy balance and passive temperature after edit");
         Console.WriteLine(FormattableString.Invariant($"CROSS_METHOD {machineId} rated_kw={power:R} monthly_runtime_h={runtime:R} hourly_unmet_kwh={dispatch.UnmetHeatingKilowattHours:R} external_loss_kwh={loss:R} tank_l={dynamicTank.Physical.VolumeLitres:R} tank_test_kwh_day={tankLoss:R} tank_end_c={tankStep.EndState.MeanWaterTemperatureCelsius:R}"));
     }
     Check(authored.Generator.RatedPowerKilowatts==8&&revised.Generator.RatedPowerKilowatts==12&&
@@ -383,6 +391,50 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
         "duplicate monthly rows cannot double hourly pipe UA");
     Hold(()=>CanonicalEquipment.ValidateHeating(revised with{ResolvedGenerationPlant=authored.ResolvedGenerationPlant}),
         "stale generator snapshot rejected after rating edit");
+}
+// Physical branch ownership must survive a method switch. An unequal
+// split cannot be inferred from these two equal-area, equal-volume rooms.
+{
+    var destinations=ids.Select(key=>new ZoneId(key)).ToArray();
+    var branchesInput=destinations.Select((z,i)=>new EawVentilation("branch",z.Value,false){
+        CoreVentilation=new VentilationDefinition(new VentilationId("VENT-"+z.Value),new[]{z},
+            IVANCALC.Eaw.Core.Model.VentilationMode.Mechanical,.5,i==0?250d:220d,null,null,1,0,0,false,false,default,null,1)
+    }).ToArray();
+    var airData=new EawRltSystemData(destinations,"CAV",IVANCALC.Eaw.Normative.At2025.H5057_1.H5057SystemKind.ConstantVolumeProcess,IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ConditioningKind.None,
+        470,IVANCALC.Eaw.Normative.At2025.H5057_1.H5057HeatRecoveryKind.None,null,null,null,null,null,null,null,true,null,false,"Master AHU"){
+        CanonicalSharedProcessProjection=true,PhysicalAhuOwnerId="AHU-1"};
+    var unitInput=new EawRltSystem("Air","AHU-1",false){Data=airData};
+    var airSystems=new EawBuildingSystems("Physical","Physical",false){Ventilation=branchesInput,Rlt=new[]{unitInput}};
+    var nationalAir=VentilationSourceBinding.Bind(airData,branchesInput.Select(x=>x.CoreVentilation!).ToArray());
+    var physicalAir=VentilationSourceBinding.SharedDesignFlows(airSystems);
+    Check(physicalAir.Count==2&&Near(physicalAir[ids[0]]*3600,250)&&Near(physicalAir[ids[1]]*3600,220)&&
+        Near(nationalAir.Sum(x=>x.DesignFlow!.Value),physicalAir.Values.Sum()*3600),"shared AHU keeps both physical branch flows across units");
+    Hold(()=>VentilationSourceBinding.SharedDesignFlows(airSystems with{Rlt=new[]{unitInput,unitInput}}),
+        "two AHUs cannot own the same branch");
+    Hold(()=>VentilationSourceBinding.SharedDesignFlows(airSystems with{Rlt=new[]{unitInput with{Data=airData with{DesignAirFlowCubicMetresPerHour=480}}}}),
+        "branch total cannot diverge from the common AHU");
+    EawCoolingSystemData CoolingPlant(double rating)
+    {
+        const H5058CoolingSystemKind technology=H5058CoolingSystemKind.WaterCooledCentralCompression;
+        var machine=new H5058GeneratorMachineDefinition("COOL-01",rating,technology);
+        var national=new H5058CoolingDefinition(destinations,technology,"Master cooling",CoolingTopology:H5058CoolingTopology.RltOnly,
+            NominalCoolingCapacityKilowatts:rating,GeneratorMachines:new[]{machine});
+        return new EawCoolingSystemData(destinations,"None",null,null,
+            new(technology,national.FinalEnergyCarrier,rating,null,null,machine,false,"Master chiller"),
+            null,national,false,"AHU only"){RltOnlyCompressorEer=3};
+    }
+    AhuOnlyCoolingBinding.Source ColdSource(EawCoolingSystemData cold)=>AhuOnlyCoolingBinding.Resolve(airSystems with{
+        Cooling=new[]{new EawCoolingSystem("AHU cooling","COOL-01",false){Data=cold}}})!;
+    var coldOwner=CoolingPlant(12);
+    var firstCold=ColdSource(coldOwner);
+    var nextCold=ColdSource(CoolingPlant(18));
+    Check(firstCold.GeneratorId=="COOL-01"&&firstCold.GeneratorId==nextCold.GeneratorId&&firstCold.NominalKw==12&&
+        nextCold.NominalKw==18&&firstCold.ServedZones.Count==2&&firstCold.Eer==3,"one AHU cooling rating shared by both branches");
+    Hold(()=>ColdSource(coldOwner with{CoreDefinition=coldOwner.CoreDefinition with{GeneratorMachines=new[]{
+        coldOwner.Generator.Machine with{Id="FOREIGN"}}}}),"foreign monthly chiller rejected despite equal kW");
+    Hold(()=>ColdSource(coldOwner with{Generator=coldOwner.Generator with{RatedCapacityKilowatts=18}}),
+        "stale monthly cooling capacity rejected");
+    Console.WriteLine(FormattableString.Invariant($"NETWORK AHU-1 total_m3h={physicalAir.Values.Sum()*3600:R} {firstCold.GeneratorId} kw={firstCold.NominalKw:R}/{nextCold.NominalKw:R}"));
 }
 var validatePlantRoster=typeof(H5056SharedMonthlyPlan).GetMethod("ValidatePlantRoster",BindingFlags.Static|BindingFlags.NonPublic)!;
 void ValidatePlantRoster(IEnumerable<string> zones,IEnumerable<(string GeneratorId,string PlantId,IReadOnlyList<string> Zones)> groups)

@@ -131,6 +131,28 @@ public static class CanonicalEquipment
             ResolvePhysicalValue("tank volume L",tank.VolumeLitres,storage.Physical.VolumeLitres);
     }
 
+    // Only the installed rating and service roster are common to these
+    // projections. Whole-unit EER and hourly compressor EER are distinct.
+    public static double CoolingNameplate(EawCoolingSystemData system)
+    {
+        var g=system.Generator;
+        var monthly=system.CoreDefinition;
+        var kw=g.RatedCapacityKilowatts;
+        var zones=system.ZoneIds.ToHashSet();
+        if(zones.Count==0||zones.Count!=system.ZoneIds.Count||zones.Count!=monthly.ZoneIds.Count||
+            !zones.SetEquals(monthly.ZoneIds)||!double.IsFinite(kw)||kw<=0||
+            g.SystemKind!=monthly.SystemKind||g.FinalEnergyCarrier!=monthly.FinalEnergyCarrier||
+            string.IsNullOrWhiteSpace(g.Machine.Id)||kw!=g.Machine.NominalCoolingCapacityKilowatts||
+            kw!=monthly.NominalCoolingCapacityKilowatts||
+            (g.Machine.SystemKind.HasValue&&g.Machine.SystemKind!=g.SystemKind))
+            throw new InvalidOperationException("Cooling nameplate, service roster or carrier does not match the physical owner.");
+        if(monthly.GeneratorMachines is {Count:>0} machines&&
+            (machines.Count!=1||machines[0].Id!=g.Machine.Id||machines[0].NominalCoolingCapacityKilowatts!=kw||
+             (machines[0].SystemKind.HasValue&&machines[0].SystemKind!=g.SystemKind)))
+            throw new InvalidOperationException("Single-machine cooling execution requires the matching monthly machine.");
+        return kw;
+    }
+
     public static Property Lookup(string key)=>Registry.SingleOrDefault(x=>x.Key==key)
         ??throw new KeyNotFoundException("REF15B1 property not classified: "+key);
     public static Contract Resolve(EawZoneAssignmentPlan source)
