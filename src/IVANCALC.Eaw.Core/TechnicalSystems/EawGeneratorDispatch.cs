@@ -91,8 +91,8 @@ public static class EawGeneratorDispatch
         var output=new List<ServiceDelivery>();
         foreach(var request in requests)
         {
-            Need(N(request.RequiredEnergy)&&request.EligibleInPriorityOrder is not null,"invalid service request");
-            var eligible=request.EligibleInPriorityOrder.ToArray();
+            Need(N(request.RequiredEnergy),"invalid service request energy");
+            var eligible=(request.EligibleInPriorityOrder??throw new InvalidOperationException("Generator dispatch: missing eligible generator roster")).ToArray();
             Need(eligible.All(remaining.ContainsKey)&&eligible.Distinct(StringComparer.Ordinal).Count()==eligible.Length,
                 "duplicate or unconnected eligible generator");
             var allocation=eligible.Length==0
