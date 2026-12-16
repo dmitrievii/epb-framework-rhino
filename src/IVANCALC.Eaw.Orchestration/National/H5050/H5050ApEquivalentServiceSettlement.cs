@@ -607,19 +607,11 @@ public static class H5050ApEquivalentServiceSettlement
             }
             if(cooling is {} c)
             {
-                if(c.Zones.Count!=1 || c.Zones.Single().Eq61To64 is not {} final || c.ResidentialFanOnly.Count!=0)
-                    throw new InvalidOperationException("REF11H requires explicit NWG cooling component ledger, never aggregate fallback.");
+                if(c.Zones.Count!=1)throw new InvalidOperationException("REF11H local comparative receipt requires one zone.");
                 qkeb=c.TotalFinalEnergy;
-                if(Enumerable.Range(0,12).Any(m=>Math.Abs(final.MonthlyAirTransportCoolingElectricity[m]-coolingFan[m])>1e-8))
-                    throw new InvalidOperationException("REF11H cooling fan ownership mismatch H5057/H5058.");
-                var transferred=new H5058CoolingCalculator().ToH5050Transfer(c);
-                var carrierRows=transferred.CarrierResolvedFlows??Array.Empty<H5050MonthlyEnergyFlow>();
-                if(Enumerable.Range(0,12).Any(m=>Math.Abs(carrierRows.Sum(x=>x.EnergyKilowattHours[m])-qkeb[m])>1e-8))
-                    throw new InvalidOperationException("REF11H H5058 carrier settlement does not equal QKEB.");
-                postings.PostRange(carrierRows.Select(x=>x with {SourceId="REF11H comparative: "+x.SourceId}));
+                coolingAllocation=postings.PostPhysicalCooling(c,coolingFan,"REF11H comparative: ").Single();
                 if(request.CoolingDefinitions.Any(d=>d.AnnexBSharedHeatGeneratorId is not null) && annexBFeedback is null)
                     blockers.Add("Shared absorption heat generation must be settled once with H5056 Annex B; standalone cooling rows are not building imports.");
-                coolingAllocation=H5058CoolingAllocationReceipt.Create(c.Zones.Single());
                 if(coolingAllocation.UnallocatedKilowattHours>1e-8)
                     blockers.Add("H5058 unallocated useful cooling remains visible; no complete cooling coverage claim.");
             }
@@ -746,15 +738,9 @@ public static class H5050ApEquivalentServiceSettlement
             if(evidence.Cooling is not {} cooling)blockers.Add(evidence.CoolingHold??"Independent cooling ledger absent.");
             else
             {
-                if(cooling.Zones.Single().Eq61To64 is not {} final || cooling.ResidentialFanOnly.Count!=0 ||
-                    Enumerable.Range(0,12).Any(m=>Math.Abs(final.MonthlyAirTransportCoolingElectricity[m]-cfan[m])>1e-8))
-                    throw new InvalidOperationException("REF12H12 exclusive cooling fan ownership mismatch.");
+                if(cooling.Zones.Count!=1)throw new InvalidOperationException("REF12H12 local allowable receipt requires one zone.");
                 keb=cooling.TotalFinalEnergy;
-                var carrierRows=new H5058CoolingCalculator().ToH5050Transfer(cooling).CarrierResolvedFlows??Array.Empty<H5050MonthlyEnergyFlow>();
-                if(Enumerable.Range(0,12).Any(m=>Math.Abs(carrierRows.Sum(f=>f.EnergyKilowattHours[m])-keb[m])>1e-8))
-                    throw new InvalidOperationException("REF12H12 cooling carrier mismatch.");
-                postings.PostRange(carrierRows.Select(f=>f with {SourceId="REF12H12 Zul physical comparison: "+f.SourceId}));
-                allocation=H5058CoolingAllocationReceipt.Create(cooling.Zones.Single());
+                allocation=postings.PostPhysicalCooling(cooling,cfan,"REF12H12 Zul physical comparison: ").Single();
                 if(allocation.UnallocatedKilowattHours>1e-8)blockers.Add("Independent Zul cooling has unallocated useful demand.");
             }
         }

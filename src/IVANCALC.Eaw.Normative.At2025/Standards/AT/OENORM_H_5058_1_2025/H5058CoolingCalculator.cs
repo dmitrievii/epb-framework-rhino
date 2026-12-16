@@ -112,7 +112,7 @@ public sealed partial class H5058CoolingCalculator
         H5056DhwPreBalanceResult? dhw, MonthlyValues<EnergyKWh>? commonCoolingFan, bool dxComparison=false)
     {
         var zoneIds=demand.Zones.Select(z=>z.ZoneId).ToArray();
-        if(zoneIds.Length<2||zoneIds.Distinct().Count()!=zoneIds.Length||
+        if(zoneIds.Length==0||zoneIds.Distinct().Count()!=zoneIds.Length||
             definition.ZoneIds.Count!=zoneIds.Length||!definition.ZoneIds.ToHashSet().SetEquals(zoneIds)||
             (!dxComparison&&(rlt is null||rlt.Zones.Count!=zoneIds.Length||!rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
             (dhw is not null&&(!dhw.IsCalculated||dhw.Zones.Count!=zoneIds.Length||!dhw.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||

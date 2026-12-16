@@ -79,6 +79,35 @@ Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff w
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0] with {Branches=[owners[0].Branches[0] with {UsefulCooling=null},owners[0].Branches[1]]},owners[1]]},dhw),"missing cooling vector rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[Definition("CHILLER",ids,3,0.01)],demand,rlt,handoff,dhw),"capacity shortfall rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def with {StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14}],demand,rlt,handoff,dhw),"invented static system rejected");
+// One generator owner may serve one or several branches in the same model.
+var unequalOwners=handoff with {Owners=[owners[0] with {CoolingGeneratorId="ONE",Branches=[owners[0].Branches[0]]},
+    owners[1] with {CoolingGeneratorId="THREE",Branches=[owners[0].Branches[1],..owners[1].Branches]}]};
+var unequal=H5058MonthlyOwnerCooling.Calculate(project,[Definition("ONE",ids[..1]),Definition("THREE",ids[1..])],demand,rlt,unequalOwners,dhw);
+Check(unequal.Count==2&&unequal["ONE"].Branches.Count==1&&unequal["THREE"].Branches.Count==3&&
+    Near(unequal.Values.Sum(x=>x.Generation.MonthlyGenerationFinalEnergy.AnnualSum),shared.Generation.MonthlyGenerationFinalEnergy.AnnualSum),
+    "same owner execution supports one and three branches without artificial minimum zone count");
+Check(Near(unequal["ONE"].Auxiliary!.Final.MonthlyAirTransportCoolingElectricity[0],4)&&
+    Near(unequal["THREE"].Auxiliary!.Final.MonthlyAirTransportCoolingElectricity[0],12),
+    "unequal owner fan allocation remains physical");
+// Combined hydronic RLT/static demand: preserve both inlets and execute one compressor.
+var mixedOwners=handoff with {Owners=owners.Select(owner=>owner with {Branches=owner.Branches.Select(branch=>
+    branch with{UsefulCooling=V<EnergyKWh>(40)}).ToArray()}).ToArray()};
+var mixedDef=def with {CoolingTopology=H5058CoolingTopology.CombinedRltAndStatic,
+    StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14,
+    StaticPumpCircuit=new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ContinuousThrottleAuthority04,
+        H5058PumpComponent.CoolingCeilingOrConvector,DeclaredNominalElectricalPowerKilowatts:.2,
+        DeclaredDesignPressurePascal:20000,DeclaredDesignVolumeFlowCubicMetresPerSecond:.001)};
+var mixedCooling=H5058MonthlyOwnerCooling.Calculate(project,[mixedDef],demand,rlt,mixedOwners,dhw).Single().Value;
+Check(mixedCooling.Generation.Machines.Count==1&&mixedCooling.Branches.All(x=>x.Ledger.StaticGeneratorUsefulCooling.AnnualSum>0&&x.Ledger.RltGeneratorUsefulCooling.AnnualSum>0),
+    "combined air and static cooling use one physical generator owner");
+for(int m=0;m<12;m++){
+    var load=mixedCooling.Branches.Sum(x=>x.Ledger.TotalGeneratorUsefulCooling[m]);
+    Check(Near(mixedCooling.Auxiliary!.Final.MonthlyCompressionMachineElectricity[m],load/3)&&
+        Near(mixedCooling.Auxiliary.Final.MonthlyAirTransportCoolingElectricity[m],16),
+        "combined hydronic service machine and fan balance month "+(m+1));
+}
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[mixedDef with {StaticPumpCircuit=null}],demand,rlt,mixedOwners,dhw),
+    "combined hydronic network requires actual static pump ownership");
 // Explicit Eq61 service ownership is arithmetic, never promotion of a diagnostic receipt.
 var catalogFinal=catalog.Auxiliary!.Final;
 var serviceSplit=H5058CoolingCalculator.SplitRltOnly(catalogFinal);

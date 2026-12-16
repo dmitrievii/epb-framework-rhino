@@ -4,6 +4,7 @@ using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5059_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
@@ -34,6 +35,27 @@ internal sealed class H5050MonthlyServiceSettlement
         var snapshot=flows.ToArray();
         foreach(var f in snapshot) ValidateFlow(f);
         rows.AddRange(snapshot);
+    }
+    /// <summary>One strict H5058/H5057-to-H5050 carrier boundary for independently
+    /// calculated physical cooling states. No aggregate fallback, duplicate cooling-fan
+    /// import or reinterpretation of useful cooling as purchased energy.</summary>
+    internal IReadOnlyList<H5058CoolingAllocationReceipt> PostPhysicalCooling(H5058CoolingResult cooling,
+        MonthlyValues<EnergyKWh> coolingFan,string provenancePrefix)
+    {
+        ArgumentNullException.ThrowIfNull(cooling);
+        if(cooling.Zones.Count==0||cooling.Zones.Select(z=>z.ZoneId).Distinct().Count()!=cooling.Zones.Count||
+            cooling.Zones.Any(z=>z.Eq61To64 is null)||cooling.ResidentialFanOnly.Count!=0)
+            throw new InvalidOperationException("Physical cooling requires unique complete component ledgers, not aggregate fallback.");
+        if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(coolingFan[m])||coolingFan[m]<0||
+            Math.Abs(cooling.Zones.Sum(z=>z.Eq61To64!.MonthlyAirTransportCoolingElectricity[m])-coolingFan[m])>1e-8))
+            throw new InvalidOperationException("Physical cooling fan ownership mismatch H5057/H5058.");
+        var carrierRows=new H5058CoolingCalculator().ToH5050Transfer(cooling).CarrierResolvedFlows??Array.Empty<H5050MonthlyEnergyFlow>();
+        if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(cooling.TotalFinalEnergy[m])||cooling.TotalFinalEnergy[m]<0||
+            Math.Abs(carrierRows.Sum(f=>f.EnergyKilowattHours[m])-cooling.TotalFinalEnergy[m])>1e-8))
+            throw new InvalidOperationException("Physical cooling carrier settlement does not equal QKEB.");
+        var allocations=cooling.Zones.Select(z=>H5058CoolingAllocationReceipt.Create(z)).ToArray();
+        PostRange(carrierRows.Select(f=>f with {SourceId=provenancePrefix+f.SourceId}));
+        return Array.AsReadOnly(allocations);
     }
     internal void AnnotateLast(Func<H5050MonthlyEnergyFlow,H5050MonthlyEnergyFlow> annotate)
     {
