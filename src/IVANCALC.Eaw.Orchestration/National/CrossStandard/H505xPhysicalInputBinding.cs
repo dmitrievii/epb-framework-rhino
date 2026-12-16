@@ -438,8 +438,7 @@ public sealed class MonthlyServiceGraph
         {
             var water=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
             var tank=Projection.Model.StorageUnits.Single(s=>s.Id==water.Path.StorageUnitIds.Single());
-            if(heat.Candidates[1].NominalKw is not double backup||water.Candidates.Count!=1||
-               water.Candidates[0].GeneratorId!=heat.Candidates[0].GeneratorId||
+            if(heat.Candidates[1].NominalKw is not double backup||water.RequireSingleGenerator()!=heat.Candidates[0].GeneratorId||
                tank.VolumeLitres is not double litres||tank.EquipmentMultiplicity is >1)
                 throw new InvalidOperationException("Bivalent backup or compressor cylinder is missing or ambiguous.");
             resolved=resolved with {BackupBoilerKilowatts=backup,DhwStorageLitres=litres};

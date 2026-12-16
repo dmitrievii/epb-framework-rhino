@@ -197,6 +197,10 @@ public static class EawCanonicalGeneratorDispatch
             var row=rows.SingleOrDefault(r=>r.GeneratorUnitId==id);
             return new Candidate(id,row?.Priority??0,row?.DeclaredShare,nominal);
         }).OrderBy(c=>c.Priority).ThenBy(c=>c.GeneratorId,StringComparer.Ordinal).ToArray();
-        return new(path,plant?.Id,mode,Array.AsReadOnly(candidates),Array.AsReadOnly(policy?.Constraints.ToArray()??Array.Empty<EawDispatchConstraint>()),policy?.Id);
+        // A plant can switch sources on one service while another has a fixed owner.
+        // Unscoped controls remain mandatory on every path, even with one candidate.
+        var controls=policy?.Constraints.Where(c=>c.AppliesToServices is not {} scope||
+            (scope & path.Service)!=EawTechnicalService.None).ToArray()??Array.Empty<EawDispatchConstraint>();
+        return new(path,plant?.Id,mode,Array.AsReadOnly(candidates),Array.AsReadOnly(controls),policy?.Id);
     }
 }

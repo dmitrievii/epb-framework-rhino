@@ -284,7 +284,8 @@ public static class H505xTechnicalSystemBootstrap
                 : Array.Empty<EawDispatchServicePriority>(),
             units.Select((unit, index) => new EawGeneratorDispatchPriority(unit.Id, unit.Services, index + 1)).ToArray(),
             bivalent && balancePoint is { } theta
-                ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 resolved bivalence temperature") }
+                ? new[] { new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature, theta, "degC", source, "H 5056 resolved bivalence temperature")
+                    {AppliesToServices=units[0].Services & units[1].Services} }
                 : Array.Empty<EawDispatchConstraint>(),
             source, bivalent ? "H 5056 bivalent-alternative physical configuration" : ""));
 

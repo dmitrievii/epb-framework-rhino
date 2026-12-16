@@ -783,8 +783,34 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         Check(alternateHeat.EligibleTemperatureClass(balanceC-1,false).Single()==alternateGraph.Model.GeneratorUnits.Single(g=>g.TechnologyId=="LOG_WOOD_BOILER").Id&&
             alternateHeat.EligibleTemperatureClass(balanceC,false).Single()==compressorId&&
             alternateHeat.EligibleTemperatureClass(balanceC+1,false).Single()==compressorId&&
-            alternateWater.Candidates.Single().GeneratorId==compressorId&&alternateWater.Path.StorageUnitIds.Count==1,
+            alternateWater.RequireSingleGenerator()==compressorId&&alternateWater.Path.StorageUnitIds.Count==1,
             "alternative heating temperature classes and compressor-only DHW "+balanceC);
+        var alternateBackup=alternateHeat.Candidates[1].GeneratorId;
+        foreach(var temperature in new[]{balanceC-1,balanceC,balanceC+1})
+        {
+            var serviceDispatch=EawCanonicalGeneratorDispatch.AllocatePriorityInterval(alternateTopology,new[]{
+                new EawCanonicalGeneratorDispatch.IntervalRequest("water",alternateWater.Path,3),
+                new EawCanonicalGeneratorDispatch.IntervalRequest("space",alternateHeat.Path,6,temperature)},
+                new[]{new EawGeneratorDispatch.Capacity(compressorId,8),new EawGeneratorDispatch.Capacity(alternateBackup,9)});
+            var demand=serviceDispatch.Services[1].Allocation;
+            Check(serviceDispatch.Services[0].Allocation.DeliveredTo(compressorId)==3&&
+                (temperature<balanceC?demand.DeliveredTo(alternateBackup)==6:
+                    demand.DeliveredTo(compressorId)==5&&demand.UnservedEnergy==1),
+                "only space heating switches at "+balanceC+" in class "+temperature);
+        }
+        var alternatePolicy=alternateGraph.Model.DispatchPolicies.Single();
+        var serviceControl=alternatePolicy.Constraints.Single();
+        Hold(()=>(alternatePolicy with {Constraints=new[]{serviceControl with {AppliesToServices=EawTechnicalService.SpaceCooling}}}).Validate(),
+            "control scope must belong to a served path "+balanceC);
+        foreach(var scope in new EawTechnicalService?[]{null,EawTechnicalService.DomesticHotWater})
+        {
+            var waterPolicy=alternatePolicy with {Constraints=new[]{serviceControl with {
+                Kind=EawDispatchConstraintKind.AvailabilitySignal,AppliesToServices=scope}}};
+            var controlledTopology=EawTechnicalSystemTopologyResolver.Resolve(alternateGraph.Model with {DispatchPolicies=new[]{waterPolicy}});
+            var controlledWater=EawCanonicalGeneratorDispatch.Bind(controlledTopology,
+                controlledTopology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
+            Hold(()=>controlledWater.RequireSingleGenerator(),"retain global and water-specific controls "+scope+" "+balanceC);
+        }
     }
     foreach(var cylinderCount in new[]{2,5})
     {

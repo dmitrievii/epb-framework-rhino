@@ -333,7 +333,12 @@ public sealed record EawSystemConnection(
 
 public sealed record EawDispatchServicePriority(EawTechnicalService Service, int Priority);
 public sealed record EawGeneratorDispatchPriority(string GeneratorUnitId, EawTechnicalService Services, int Priority, double? DeclaredShare = null);
-public sealed record EawDispatchConstraint(EawDispatchConstraintKind Kind, double? Value, string? Unit, string SourceId, string Note = "");
+public sealed record EawDispatchConstraint(EawDispatchConstraintKind Kind, double? Value, string? Unit, string SourceId, string Note = "")
+{
+    /// <summary>Null preserves plant-wide control on existing declarations.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EawTechnicalService? AppliesToServices {get;init;}
+}
 
 /// <summary>Control/dispatch policy is deliberately separated from physical connections.</summary>
 public sealed record EawDispatchPolicy(
@@ -349,6 +354,13 @@ public sealed record EawDispatchPolicy(
     {
         if (string.IsNullOrWhiteSpace(Id)) throw new ArgumentException("Dispatch policy ID is required.", nameof(Id));
         if (string.IsNullOrWhiteSpace(SourceId)) throw new ArgumentException("Dispatch source ID is required.", nameof(SourceId));
+        foreach(var constraint in Constraints)
+            if(constraint.AppliesToServices is {} scope)
+            {
+                var services=GeneratorPriorities.Aggregate(EawTechnicalService.None,(mask,row)=>mask|row.Services);
+                if(scope==EawTechnicalService.None||(scope & services)!=scope)
+                    throw new InvalidOperationException($"Dispatch '{Id}' has a constraint outside its declared services.");
+            }
         foreach (var item in GeneratorPriorities)
         {
             if (string.IsNullOrWhiteSpace(item.GeneratorUnitId)) throw new InvalidOperationException($"Dispatch '{Id}' contains an empty generator ID.");
