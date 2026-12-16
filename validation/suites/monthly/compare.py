@@ -69,6 +69,10 @@ for group in ('conventional','local','nwg'):
                 raise ValueError('Missing or inconsistent physical carrier balance')
             if actual['WasCacheHit'] or actual['CatalogueInput'] or actual['HeatingRows']==0 or actual.get('UnmodifiedModelInput') is not True:
                 raise ValueError('Missing unmodified physical model, physical heating definition, legacy input or cache hit')
+            if actual.get('FinalAdapterHeatingParity') is not True or actual.get('FinalAdapterHeatingRows')!=actual['HeatingRows']:
+                raise ValueError('Final numerical adapter did not release physical heating rows')
+            if (actual['PhysicalSelection'] or actual['FuelCell']) and actual.get('GraphBindingStatus')!='FINAL_IMPORTED_PHYSICAL_HEATING_OWNER_VALIDATED':
+                raise ValueError('Imported heating final numerical ownership missing')
             if receipt!=expected:
                 import itertools
                 discrepancies.append({**key,'status':'PHYSICAL_DIFFERENCE',
@@ -126,6 +130,8 @@ for row in route_rows:
         'adapter_present':witness.get('CanonicalAdapterPresent',False),
         'binding_status':witness.get('GraphBindingStatus'),
         'graph_heating_rows':witness.get('GraphHeatingRows'),
+        'final_adapter_heating_rows':witness.get('FinalAdapterHeatingRows'),
+        'final_adapter_heating_parity':witness.get('FinalAdapterHeatingParity'),
         'graph_air_rows':witness.get('GraphAirRows'),
         'graph_cooling_rows':witness.get('GraphCoolingRows'),
         'final_heating_rows':witness['HeatingRows'],
@@ -139,6 +145,8 @@ census={'configuration_count':len(route_rows),'published_states':report_states,
     'source_closed_states':closed_states,'routes':dict(routes),
     'unmodified_model_cases':sum(r.get('UnmodifiedModelInput') is True for r in physical),
     'canonical_adapter_cases':sum(r.get('CanonicalAdapterPresent') is True for r in physical),
+    'final_adapter_heating_parity_cases':sum(r.get('FinalAdapterHeatingParity') is True for r in physical),
+    'imported_heating_final_binding_cases':sum(r.get('GraphBindingStatus')=='FINAL_IMPORTED_PHYSICAL_HEATING_OWNER_VALIDATED' for r in physical),
     'external_physical_heating_cases':sum(r['PhysicalSelection'] for r in physical),
     'external_fuel_cell_cases':sum(r['FuelCell'] for r in physical),
     'graph_heating_row_count_cases':sum(r.get('GraphHeatingRows')==r['HeatingRows'] and not r['PhysicalSelection'] and not r['FuelCell'] for r in physical),

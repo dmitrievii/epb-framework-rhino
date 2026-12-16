@@ -26,6 +26,20 @@ public static class ReportCheck {
    PhysicalAuthoringRuntime.RequirePartitionParity(physical);
   }
   CanonicalH505xCalculateRuntime.AssertCalculatePayload(physical);
+  var adapter=physical.CanonicalH505xNumericalAdapter??throw new InvalidOperationException("Direct EPB Model missing numerical adapter: "+id);
+  var finalHeating=adapter.FinalHeatingDhwDefinitions??adapter.HeatingDhwDefinitions;
+  if(EawFingerprint.Of(finalHeating)!=EawFingerprint.Of(physical.HeatingDhwDefinitions))
+      throw new InvalidOperationException("Direct EPB Model heating not released by final numerical adapter: "+id);
+  if(physical.InstalledPhysicalSelection is not null||physical.InstalledT59ApSelection is not null)
+  {
+      if(adapter.NumericalBindingStatus!=CanonicalH505xCalculateRuntime.ImportedHeatingBindingStatus||adapter.HeatingDhwDefinitions.Count!=0)
+          throw new InvalidOperationException("Imported local heating final authority missing or competing: "+id);
+      bool rejected=false;
+      try{CanonicalH505xCalculateRuntime.AssertCalculatePayload(physical with{
+          CanonicalH505xNumericalAdapter=adapter with{FinalHeatingDhwDefinitions=Array.Empty<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwDefinition>()}});}
+      catch(InvalidOperationException){rejected=true;}
+      if(!rejected)throw new InvalidOperationException("Stale imported numerical adapter was accepted: "+id);
+  }
   var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(physical)).WithInput(1,true).WithInput(2,"MONTHLY");
   new EawCalculateCompleteComponent().TestSolve(da);
   var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
@@ -56,6 +70,8 @@ public static class ReportCheck {
       GraphAirRows=physical.CanonicalH505xNumericalAdapter?.RltDefinitions.Count,
       GraphCoolingRows=physical.CanonicalH505xNumericalAdapter?.CoolingDefinitions.Count,
       GraphBindingStatus=physical.CanonicalH505xNumericalAdapter?.NumericalBindingStatus,
+      FinalAdapterHeatingRows=finalHeating.Count,
+      FinalAdapterHeatingParity=EawFingerprint.Of(finalHeating)==EawFingerprint.Of(physical.HeatingDhwDefinitions),
       HeatingRows=physical.HeatingDhwDefinitions.Count,AirRows=physical.RltDefinitions.Count,
       CoolingRows=physical.CoolingDefinitions.Count,PhysicalSelection=physical.InstalledPhysicalSelection is not null,
       FuelCell=physical.InstalledT59ApSelection is not null},opts));

@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.BuildingCreator.Core;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
@@ -87,6 +88,38 @@ public static class CanonicalH505xCalculateRuntime
         };
     }
 
+    // Finalize a lossless imported H5056 payload at authoring time. The early
+    // graph snapshot is retained as provenance: it must not claim a second
+    // heating owner. Final rows, partition rows and Calculate now share the
+    // same input. A stored legacy declaration is still needed for the
+    // assessment and compatibility admission, not for replacing these rows.
+    public const string ImportedHeatingBindingStatus = "FINAL_IMPORTED_PHYSICAL_HEATING_OWNER_VALIDATED";
+
+    public static EawModel ReleaseImportedHeating(EawModel model,BuildingModelSnapshot building)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(building);
+        if(model.InstalledPhysicalSelection is null&&model.InstalledT59ApSelection is null)return model;
+        if(model.CanonicalH505xNumericalAdapter is not {} adapter)return model;
+        AssertCalculatePayload(model);
+        if(adapter.NumericalBindingStatus==ImportedHeatingBindingStatus)return model;
+        if(adapter.HeatingDhwDefinitions.Count!=0||(adapter.FinalHeatingDhwDefinitions??adapter.HeatingDhwDefinitions).Count!=0||
+           model.HeatingDhwDefinitions.Count!=1)
+            throw new InvalidOperationException("Imported local heating cannot displace an existing canonical heating owner.");
+        var final=adapter with {
+            FinalHeatingDhwDefinitions=model.HeatingDhwDefinitions,
+            NumericalBindingStatus=ImportedHeatingBindingStatus};
+        // Recompute the real static projection rather than updating the
+        // fingerprint of an old empty heating snapshot.
+        var staticSnapshot=model.StaticPhysicalSystemSnapshot is null?null:
+            StaticPhysicalSystemResolver.Resolve(building,final,model.Systems);
+        var bound=model with {CanonicalH505xNumericalAdapter=final,StaticPhysicalSystemSnapshot=staticSnapshot,
+            ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,final.NumericalBindingStatus,final.FinalHeatingDhwDefinitions,
+                Static=staticSnapshot?.ValueFingerprint})};
+        AssertCalculatePayload(bound);
+        return bound;
+    }
+
     public static void AssertCalculatePayload(EawModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -111,15 +144,20 @@ public static class CanonicalH505xCalculateRuntime
             return;
         }
         var graphHeating = adapter.FinalHeatingDhwDefinitions ?? adapter.HeatingDhwDefinitions;
-        // Independent typed Zone Manager port can own heating only when the canonical
-        // graph owns none. Retain the graph snapshot and verify the separate physical
-        // receipt by rematerialization; never accept arbitrary divergent definitions.
+        // Older serialized inputs can still have an empty final adapter. Newly
+        // authored imports own final rows, but never masquerade as original
+        // Stage-G graph nodes. Verify the declaration against the finalized input.
+        var imported=adapter.NumericalBindingStatus==ImportedHeatingBindingStatus;
+        if(imported&&(model.InstalledPhysicalSelection is null)==(model.InstalledT59ApSelection is null))
+            throw new InvalidOperationException("Imported local heating requires exactly one physical declaration.");
+        bool ImportedOrLegacyRowsMatch()=>adapter.HeatingDhwDefinitions.Count==0&&
+            (imported?graphHeating.Count==1&&Equivalent(model.HeatingDhwDefinitions,graphHeating):graphHeating.Count==0);
         var heatingMatches = Equivalent(model.HeatingDhwDefinitions, graphHeating);
         if (model.InstalledPhysicalSelection is {} source)
         {
             var frozen = source.Freeze();
             var zones = model.CoreProject?.UseZones;
-            heatingMatches = graphHeating.Count == 0 && adapter.HeatingDhwDefinitions.Count == 0
+            heatingMatches = ImportedOrLegacyRowsMatch()
                 && zones is {Count:1} && zones[0].Id == frozen.ZoneId
                 && zones[0].UsageProfileId.Value == frozen.Equipment.UsageProfileId
                 && Equivalent(model.HeatingDhwDefinitions, new[]{frozen.Materialize()})
@@ -130,7 +168,7 @@ public static class CanonicalH505xCalculateRuntime
         }
         if(model.InstalledT59ApSelection is {} t59)
         {
-            heatingMatches=graphHeating.Count==0&&adapter.HeatingDhwDefinitions.Count==0&&Equivalent(model.HeatingDhwDefinitions,new[]{T59AuthoringRuntime.Definition(t59)});
+            heatingMatches=ImportedOrLegacyRowsMatch()&&Equivalent(model.HeatingDhwDefinitions,new[]{T59AuthoringRuntime.Definition(t59)});
             PhysicalAuthoringRuntime.RequirePartitionParity(model);
         }
         if (!heatingMatches

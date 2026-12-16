@@ -52,8 +52,13 @@ internal static class H505xPhysicalInputBinding
             ? request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}
             : request.Policies;
         H5056PhysicalOperatorResolution.ValidateBoundRows(definition);
+        // A finalized EPB Model row is the numerical input after exact
+        // declaration parity. Only a direct legacy declaration without a
+        // bound row requires materialization here.
+        var heating=request.HeatingDhwDefinitions.Count==0
+            ?Array.AsReadOnly(new[]{definition}):request.HeatingDhwDefinitions;
         var bound=request with {InstalledPhysicalSelection=null,
-            HeatingDhwDefinitions=Array.AsReadOnly(new[]{definition}),Policies=policies};
+            HeatingDhwDefinitions=heating,Policies=policies};
         _=RequireLocalHeating(bound,frozen.ZoneId);
         return bound;
     }

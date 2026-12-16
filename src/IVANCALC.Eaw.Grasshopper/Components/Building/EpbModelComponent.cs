@@ -474,6 +474,7 @@ public sealed class EpbModelComponent : GH_Component
             model=HebAuthoringRuntime.Bind(model,hourlyAssignmentPlan);
             model=CatalogAuthoringRuntime.Bind(model,hourlyAssignmentPlan);
             model=CanonicalEquipment.BindMonthly(model,hourlyAssignmentPlan);
+            model=CanonicalH505xCalculateRuntime.ReleaseImportedHeating(model,buildingModel);
             if(dhwService is not null)model=model with {PhysicalDhwService=dhwService,
                 ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,DhwService=dhwService})};
             diagnostics=EawDiagnosticsFactory.Build("EPB Model · AT_NORMATIVE",model.AuthoringDiagnostics);
