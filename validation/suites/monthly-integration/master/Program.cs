@@ -505,6 +505,24 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
             coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input).Medium==EawTransferMedium.Water&&
             coil.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Output).Medium==EawTransferMedium.Air,
             "typed cooling coil closes each air service through one physical machine "+topology);
+        // H5058 alone does not declare the physical AHU identity. The
+        // topology projection must not turn a list of zones into an owner.
+        Hold(()=>R.ResolveGraphConnections(graph,new[]{EawTechnicalService.AirCooling}),
+            "projected cooling graph cannot invent an AHU owner "+topology);
+        var explicitCoilOwnerGraph=graph with{Circuits=graph.Circuits.Select(c=>
+            c.Id==coil.Id?c with{ScopeReferenceId="COIL-AHU-TEST"}:c).ToArray()};
+        var coilOwnerLinks=R.ResolveGraphConnections(explicitCoilOwnerGraph,new[]{EawTechnicalService.AirCooling});
+        Check(coilOwnerLinks.Count==destinations.Length&&coilOwnerLinks.All(l=>l.Link.OwnerId=="COIL-AHU-TEST"&&l.Link.GeneratorId==generator.Id),
+            "mixed-medium coil can carry the sole physical AHU owner "+topology);
+        var sameCoilOwnerGraph=explicitCoilOwnerGraph with{Circuits=explicitCoilOwnerGraph.Circuits.Select(c=>
+            c.Services.HasFlag(EawTechnicalService.AirCooling)?c with{ScopeReferenceId="COIL-AHU-TEST"}:c).ToArray()};
+        Check(R.ResolveGraphConnections(sameCoilOwnerGraph,new[]{EawTechnicalService.AirCooling})
+            .Select(l=>l.Link).SequenceEqual(coilOwnerLinks.Select(l=>l.Link)),
+            "serial coil and air components retain one physical owner "+topology);
+        var conflictingCoilOwnerGraph=sameCoilOwnerGraph with{Circuits=sameCoilOwnerGraph.Circuits.Select(c=>
+            c.Id==coil.Id?c with{ScopeReferenceId="FOREIGN-AHU"}:c).ToArray()};
+        Hold(()=>R.ResolveGraphConnections(conflictingCoilOwnerGraph,new[]{EawTechnicalService.AirCooling}),
+            "distinct physical AHU owners cannot be collapsed "+topology);
         var incompatibleCoil=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(cooling:new[]{
             row with {RltCoolingMedium=H5058RltCoolingMediumKind.DirectExpansion}});
         Check(incompatibleCoil.Findings.Any(f=>f.Code=="H505X-BOOT-301")&&

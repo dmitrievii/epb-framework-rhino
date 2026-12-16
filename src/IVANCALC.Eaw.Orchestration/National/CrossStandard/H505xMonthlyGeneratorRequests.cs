@@ -98,10 +98,15 @@ internal static class H505xMonthlyGeneratorRequests
             var owner=p.ZoneId.Value;
             if(p.Service is EawTechnicalService.AirHeating or EawTechnicalService.AirCooling)
             {
-                var candidates=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId)&&
-                    c.Ports.Select(port=>port.Medium).Distinct().Count()==1).ToArray();
-                Need(candidates.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
-                owner=candidates[0].ScopeReferenceId!;
+                // The physical owner is an explicit scope identity, not a
+                // medium classification or a count of transfer components.
+                // A water/air coil can be the sole owner-bearing circuit;
+                // serial components of the same AHU may repeat that identity.
+                var owners=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&
+                    c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId))
+                    .Select(c=>c.ScopeReferenceId!).Distinct(StringComparer.Ordinal).ToArray();
+                Need(owners.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
+                owner=owners[0];
             }
             var key=Uri.EscapeDataString(p.ZoneId.Value)+":"+p.Service+":"+Uri.EscapeDataString(p.EmissionId);
             return new GraphConnection(new(key,owner,generatorId,Map(p.Service)),p){Dispatch=dispatch};

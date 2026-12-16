@@ -450,7 +450,10 @@ public static class H505xTechnicalSystemBootstrap
                 null,
                 EawThermalQualityClass.AirSide,
                 $"AT.H5058.RLT.{definition.RltCoolingMedium}",
-                string.Join(",", definition.ZoneIds.Select(x => x.Value)),
+                // The H5058 definition identifies served zones, not a physical AHU.
+                // The assignments below preserve those zones. Authoring must
+                // provide the real AHU owner before a generator handoff.
+                null,
                 definition.SourceId,
                 definition.SourceNote));
 
@@ -573,8 +576,8 @@ public static class H505xTechnicalSystemBootstrap
                         ThermalPort($"{coilId}.IN",coilId,EawEnergyPortDirection.Input,EawEnergyPortRole.SourceEnergy,service,coilMedium,definition.SourceId),
                         ThermalPort($"{coilId}.OUT",coilId,EawEnergyPortDirection.Output,EawEnergyPortRole.UsefulService,service,EawTransferMedium.Air,definition.SourceId)},
                     temperatures.Item1,temperatures.Item2,EawThermalQualityClass.AirSide,
-                    $"AT.H5058.RLT.{definition.RltCoolingMedium}",string.Join(",",definition.ZoneIds.Select(z=>z.Value)),definition.SourceId,
-                    "Explicit cooling-coil medium from H5058. This transfer-node projection does not establish hydraulic sizing, heat-exchanger capacity or energy coverage."));
+                    $"AT.H5058.RLT.{definition.RltCoolingMedium}",null,definition.SourceId,
+                    "Explicit cooling-coil medium from H5058. This transfer-node projection does not establish AHU identity, hydraulic sizing, heat-exchanger capacity or energy coverage."));
                 connections.Add(Connection($"{prefix}.CON.GEN-COIL",output.Id,$"{coilId}.IN",service,definition.SourceId));
                 connections.Add(Connection($"{prefix}.CON.COIL-RLT",$"{coilId}.OUT",$"{rltAirCircuitId}.IN",service,definition.SourceId));
             }
