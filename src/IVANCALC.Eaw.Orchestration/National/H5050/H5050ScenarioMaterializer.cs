@@ -616,6 +616,7 @@ internal sealed class H5050ScenarioMaterializer
                     H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(x.Preset) })
             .ToArray();
         H5056HeatingDhwResult? h5056 = null;
+        H5056MonthlyServiceNetwork? heatingNetwork = null;
         if (h5056Pre is { Zones.Count: > 0 })
         {
             var nativeEn48 = H5056En48Activation.Resolve(
@@ -623,13 +624,11 @@ internal sealed class H5050ScenarioMaterializer
                 request.NativeEn48HeatingCandidates, kind,
                 h5050HeatingDefinitions, h5056Pre,
                 request, activeUnifiedStorage);
-            h5056 = new H5056HeatingDhwCalculator().CompleteSystemCalculation(
+            heatingNetwork = new H5056MonthlyServiceNetwork(
                 project, h5050HeatingDefinitions, h5056Pre, demand, climate, profiles,
-                h5056Periods, transmission, ventilation,
-                rlt: h5057, rltDefinitions: request.RltDefinitions,
-                renewablePostings: activeSolarPostings,
-                en48GenerationSources: nativeEn48);
-            h5056 = H5056RltCoupling.Apply(h5056, h5057, request.RltDefinitions);
+                h5056Periods, transmission, ventilation, null, h5057, request.RltDefinitions,
+                postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48);
+            h5056 = heatingNetwork.Calculate();
             H5056En48Activation.VerifyH5056(h5056, nativeEn48);
             var h5056ProductionProfileReady = h5056.Zones.Count > 0
                 && h5056.Zones.All(x => x.ExecutionProfileId == H5056ExecutionProfiles.ReconciledProduction.ProfileId)
@@ -656,15 +655,9 @@ internal sealed class H5050ScenarioMaterializer
             if (request.ActivateNativeEn48InNationalCalculate &&
                 request.NativeEn48HeatingCandidates.Any(c=>c.Scenario==kind))
                 throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
-            if (h5056 is not {} baseline || h5056Pre is not { Zones.Count: > 0 } pre)
+            if (h5056 is not {} baseline || heatingNetwork is null)
                 throw new InvalidOperationException("EAW-H5056-ANNEXB-001: absorption feedback requires a baseline H5056 calculation.");
-            var annexBRerun = new H5056HeatingDhwCalculator().CompleteSystemCalculation(
-                project, h5050HeatingDefinitions, pre, demand, climate, profiles,
-                h5056Periods, transmission, ventilation,
-                rlt: h5057, rltDefinitions: request.RltDefinitions,
-                annexBAdditionalGenerationHeat: annexBAdditional,
-                renewablePostings: activeSolarPostings);
-            annexBRerun = H5056RltCoupling.Apply(annexBRerun, h5057, request.RltDefinitions);
+            var annexBRerun = heatingNetwork.Calculate(annexBAdditional);
             return (baseline,annexBRerun);
         });
         // ExecuteCoupled returns null exactly when no positive absorption
