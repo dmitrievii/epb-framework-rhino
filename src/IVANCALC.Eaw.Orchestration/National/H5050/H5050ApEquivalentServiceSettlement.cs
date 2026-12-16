@@ -249,11 +249,12 @@ public static class H5050ApEquivalentServiceSettlement
         }
         token.ThrowIfCancellationRequested();
         var secondBasis=H5050MonthlyStateSchedule.Other(request.ClimateBasis);
-        var other=Get(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,secondBasis)).Run;
+        var otherState=Get(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,secondBasis));
+        var other=otherState.Run;
         var batch=new H5050MonthlyStateSchedule.Batch();
         State Own(H5050ScenarioKind kind,Func<State> executeState)=>batch.Evaluate(kind,token,executeState,r=>r.Scenario);
         H5050ScenarioKind Actual(ClimateBasis basis)=>H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,basis);
-        var byState=new[]{Own(Actual(request.ClimateBasis),()=>Settle(request,first)),Own(Actual(secondBasis),()=>Settle(request with {ClimateBasis=secondBasis},other))}.ToDictionary(x=>x.Scenario);
+        var byState=new[]{Own(Actual(request.ClimateBasis),()=>Settle(request,first)),Own(Actual(secondBasis),()=>Settle(otherState.Input,other))}.ToDictionary(x=>x.Scenario);
         var reference=request.ComparativeReferencePlant;
         var allowable=request.ComparativeAllowablePlant;
         if(reference is not null && allowable is not null && (ReferenceEquals(reference.Project,allowable.Project) ||

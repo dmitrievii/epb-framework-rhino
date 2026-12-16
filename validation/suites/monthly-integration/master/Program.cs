@@ -308,6 +308,19 @@ Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state 
 Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
 var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
     EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+// Installed physical state materialization is independent of equipment family.
+var materializeInstalled=stateSchedule.GetMethod("MaterializeInstalled",BindingFlags.Static|BindingFlags.NonPublic)!;
+EawCalculationRequest InstalledInput(H5050ScenarioKind kind)
+    =>(EawCalculationRequest)InvokeInternal(materializeInstalled,null,lifecycleInput,kind)!;
+var materializedInputs=installedStates.Select(state=>InstalledInput(state.Scenario)).ToArray();
+Check(materializedInputs.Length==4&&materializedInputs.Zip(installedStates).All(x=>
+    x.First.ClimateBasis==x.Second.Climate&&x.First.ComparisonReferenceVentilation==x.Second.ReferenceVentilation&&
+    ReferenceEquals(x.First.Project,lifecycleInput.Project)&&ReferenceEquals(x.First.HeatingDhwDefinitions,lifecycleInput.HeatingDhwDefinitions))&&
+    materializedInputs.All(r=>!ReferenceEquals(r,lifecycleInput))&&
+    materializedInputs.Select((r,i)=>materializedInputs.Skip(i+1).All(other=>!ReferenceEquals(r,other))).All(x=>x),
+    "common installed materializer preserves physical authority and creates independent climate/ventilation requests");
+Hold(()=>InstalledInput(H5050ScenarioKind.AllowableReferenceClimate),"installed physical materializer cannot substitute Zul RK");
+Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physical materializer cannot substitute Zul SK");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
 var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;

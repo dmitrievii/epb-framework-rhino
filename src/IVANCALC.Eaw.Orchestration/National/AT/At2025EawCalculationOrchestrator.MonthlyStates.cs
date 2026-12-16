@@ -129,14 +129,15 @@ public sealed partial class At2025EawCalculationOrchestrator
     private static MonthlyPlan<IReadOnlyList<MonthlyStateRun>> StateSequencePlan(
         IReadOnlyList<MonthlyStateInput> states,H5050MonthlyStateSchedule.Batch batch,
         Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
-        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,bool retainHolds,CancellationToken token)
-        =>new(p=>PlanStateSequence(states,batch,recipe,sourceOf,retainHolds,token,p));
+        Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,bool retainHolds,CancellationToken token,
+        Func<MonthlyStateRun,bool>? stopAfter=null)
+        =>new(p=>PlanStateSequence(states,batch,recipe,sourceOf,retainHolds,token,p,stopAfter));
 
     private static IEnumerable<MonthlyKernelWork> PlanStateSequence(
         IReadOnlyList<MonthlyStateInput> states,H5050MonthlyStateSchedule.Batch batch,
         Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
         Func<EawOrchestrationResult,EawCalculationRequest?> sourceOf,bool retainHolds,CancellationToken token,
-        MonthlyPlan<IReadOnlyList<MonthlyStateRun>> output)
+        MonthlyPlan<IReadOnlyList<MonthlyStateRun>> output,Func<MonthlyStateRun,bool>? stopAfter=null)
     {
         token.ThrowIfCancellationRequested();
         H5050MonthlyStateSchedule.ValidatePreparedWorkRoster(states.Select(s=>(s.Kind,s.Input?.ClimateBasis,s.PreparationFailure is not null,s.IndependentBasis)));
@@ -148,7 +149,9 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(state.Input is not {} input)
             {
                 if(!retainHolds)throw new InvalidOperationException("Required monthly state could not be materialized.",state.PreparationFailure);
-                results.Add(new(state,null,null));continue;
+                results.Add(new(state,null,null));
+                if(stopAfter?.Invoke(results[^1])==true)break;
+                continue;
             }
             var plan=recipe(input);
             foreach(var work in plan.Work())yield return work;
@@ -163,6 +166,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 token.ThrowIfCancellationRequested();
                 results.Add(new(state,null,e));
             }
+            if(stopAfter?.Invoke(results[^1])==true)break;
         }
         token.ThrowIfCancellationRequested();
         output.Complete(results.AsReadOnly());
@@ -211,26 +215,45 @@ public sealed partial class At2025EawCalculationOrchestrator
         bool includeReference,Func<EawOrchestrationResult,H5050ScenarioKind?> identify,string holdPrefix,
         CancellationToken token,IProgress<EawCalculationProgress>? progress,MonthlyPlan<IReadOnlyList<EawOrchestrationResult>> output)
     {
-        var batch=new H5050MonthlyStateSchedule.Batch();
-        var results=new List<EawOrchestrationResult>();
-        foreach(var (climate,reference,kind) in H5050MonthlyStateSchedule.InstalledStates(includeReference))
-        {
-            var input=basis with{ClimateBasis=climate,ComparisonReferenceVentilation=reference};
-            // Reuse every existing outer ownership/admission guard, but submit
-            // the prepared jobs to this transaction instead of nesting it.
-            var plan=SingleStatePlan(input,kind,batch,
-                r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,token,progress,true,p)),
-                r=>r.Request,token);
-            foreach(var work in plan.Work())yield return work;
-            var run=plan.Read();
-            if(run.Exception is not null||identify(run) is not {} actual)
-                throw new InvalidOperationException(holdPrefix+": "+climate+"/"+reference+": "+
-                    (run.Exception?.Message??"incomplete physical settlement"),run.Exception);
-            H5050MonthlyStateSchedule.Batch.Verify(kind,actual,token);
-            results.Add(run);
-        }
-        output.Complete(results.AsReadOnly());
+        // The entire installed state roster is prepared once. Each physical owner
+        // supplies its kernel recipe; the common executor owns ordering and identity.
+        var states=H5050MonthlyStateSchedule.InstalledStates(includeReference).Select(x=>x.Scenario).ToArray();
+        var plan=InstalledPhysicalStatePlan(basis,states,new H5050MonthlyStateSchedule.Batch(),
+            r=>new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(r,token,progress,true,p)),
+            run=>identify(run),false,token);
+        foreach(var work in plan.Work())yield return work;
+        var runs=plan.Read();
+        var rejected=runs.FirstOrDefault(r=>r.Run?.Exception is not null||r.Run is null||identify(r.Run) is null);
+        if(rejected is not null)
+            throw new InvalidOperationException(holdPrefix+": "+rejected.Plan.Kind+": "+
+                (rejected.Run?.Exception?.Message??"incomplete physical settlement"),rejected.Run?.Exception);
+        output.Complete(Array.AsReadOnly(runs.Select(r=>r.Run!).ToArray()));
     }
+
+    // One prepared state sequence for native common, district and independent
+    // building owners. The receipt selector authenticates the executed state's
+    // identity; it is not allowed to choose a different solver or retry a state.
+    private static MonthlyPlan<IReadOnlyList<MonthlyStateRun>> InstalledPhysicalStatePlan(
+        EawCalculationRequest basis,IReadOnlyList<H5050ScenarioKind> states,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawCalculationRequest,MonthlyPlan<EawOrchestrationResult>> recipe,
+        Func<EawOrchestrationResult,H5050ScenarioKind?> identify,bool retainIncomplete,CancellationToken token)
+    {
+        var prepared=states.Select(kind=>new MonthlyStateInput(kind,H5050MonthlyStateSchedule.MaterializeInstalled(basis,kind))).ToArray();
+        bool Stop(MonthlyStateRun result)
+        {
+            if(result.Run is not {} run||run.Exception is not null||identify(run) is not {} actual)
+                return !retainIncomplete;
+            H5050MonthlyStateSchedule.Batch.Verify(result.Plan.Kind,actual,token);
+            return false;
+        }
+        return StateSequencePlan(prepared,batch,recipe,r=>r.Request,false,token,Stop);
+    }
+
+    private static MonthlyPlan<IReadOnlyList<MonthlyStateRun>> NativeInstalledPhysicalStatePlan(
+        EawCalculationRequest basis,IReadOnlyList<H5050ScenarioKind> states,H5050MonthlyStateSchedule.Batch batch,
+        Func<EawOrchestrationResult,H5050ScenarioKind?> identify,bool retainIncomplete,CancellationToken token,
+        IProgress<EawCalculationProgress>? progress)
+        =>InstalledPhysicalStatePlan(basis,states,batch,r=>KernelPlan(r,MonthlyKernelScope.NativeFull,progress),identify,retainIncomplete,token);
 
     private static IEnumerable<MonthlyKernelWork> PlanCatalogState(
         EawCalculationRequest input,EawReferenceCompatibleState state,string label,H5050MonthlyStateSchedule.Batch batch,CancellationToken token,

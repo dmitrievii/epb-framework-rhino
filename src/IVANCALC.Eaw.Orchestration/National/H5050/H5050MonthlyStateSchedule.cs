@@ -82,6 +82,20 @@ internal static class H5050MonthlyStateSchedule
             from reference in includeReference?new[]{false,true}:new[]{false}
             select (climate,reference,InstalledIdentity(climate,reference))).ToArray());
 
+    /// <summary>Materialize the installed physical source for the requested climate
+    /// and reference-ventilation boundary, without inventing an allowable plant.
+    /// Reference-ventilation uses the installed equipment only where the existing
+    /// normative comparison explicitly requires it. Zul needs its own materializer.</summary>
+    internal static EawCalculationRequest MaterializeInstalled(EawCalculationRequest source,H5050ScenarioKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var climate=ClimateOf(kind);
+        if(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
+            throw new InvalidOperationException("Independent allowable plant cannot be materialized from installed state.");
+        var reference=kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate;
+        return source with{ClimateBasis=climate,ComparisonReferenceVentilation=reference};
+    }
+
     /// <summary>One calculation transaction owns each independent state. An
     /// attempted state cannot be retried through a different settlement path.
     /// A hold remains a hold; no substitute or zero ledger is manufactured.</summary>

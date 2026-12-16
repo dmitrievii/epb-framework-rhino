@@ -116,20 +116,14 @@ public sealed partial class At2025EawCalculationOrchestrator
             ValidateNativeCommonMonthlyRequest(request);
             // Use the ordinary native kernel; never select the catalogue/AP or
             // exclusive-zone generation owner for the same shared equipment.
-            var commonRuns=new List<EawOrchestrationResult>();
             var commonBatch=new H5050MonthlyStateSchedule.Batch();
-            foreach(var basis in H5050MonthlyStateSchedule.Climates())
-            {
-                var kind=H5050MonthlyStateSchedule.InstalledIdentity(basis,false);
-                var actualPlan=SingleKernelStatePlan(request with{ClimateBasis=basis},kind,commonBatch,
-                    MonthlyKernelScope.NativeFull,cancellationToken,progress);
-                foreach(var work in actualPlan.Work())yield return work;
-                var commonRun=actualPlan.Read();
-                if(commonRun.Exception is not null||commonRun.CommonMonthlyActualEnergy is null)
-                {output.Complete(commonRun);yield break;}
-                H5050MonthlyStateSchedule.Batch.Verify(kind,commonRun.CommonMonthlyActualEnergy.Scenario,cancellationToken);
-                commonRuns.Add(commonRun);
-            }
+            var installed=H5050MonthlyStateSchedule.InstalledStates(true);
+            var actualPlan=NativeInstalledPhysicalStatePlan(request,installed.Where(x=>!x.ReferenceVentilation).Select(x=>x.Scenario).ToArray(),
+                commonBatch,r=>r.CommonMonthlyActualEnergy?.Scenario,false,cancellationToken,progress);
+            foreach(var work in actualPlan.Work())yield return work;
+            var commonRuns=actualPlan.Read().Select(r=>r.Run!).ToList();
+            var failedActual=commonRuns.FirstOrDefault(r=>r.Exception is not null||r.CommonMonthlyActualEnergy is null);
+            if(failedActual is not null){output.Complete(failedActual);yield break;}
             var commonSelected=commonRuns.Single(r=>r.Request.ClimateBasis==request.ClimateBasis);
             var rkCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference);
             var skCommon=commonRuns.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site);
@@ -144,17 +138,17 @@ public sealed partial class At2025EawCalculationOrchestrator
             // and Zul plant remain separate source gates.
             var refCandidates=new List<H5050ScenarioResult>();
             var refRuns=new List<EawOrchestrationResult>();
-            foreach(var basis in H5050MonthlyStateSchedule.Climates())
+            var refPlan=NativeInstalledPhysicalStatePlan(request,installed.Where(x=>x.ReferenceVentilation).Select(x=>x.Scenario).ToArray(),
+                commonBatch,r=>r.CommonMonthlyReferenceEnergy is {IsComplete:false} e?e.Scenario:null,true,cancellationToken,progress);
+            foreach(var work in refPlan.Work())yield return work;
+            foreach(var evaluated in refPlan.Read())
             {
-                var expected=H5050MonthlyStateSchedule.InstalledIdentity(basis,true);
-                var refPlan=SingleKernelStatePlan(request with{ClimateBasis=basis,ComparisonReferenceVentilation=true},expected,
-                    commonBatch,MonthlyKernelScope.NativeFull,cancellationToken,progress);
-                foreach(var work in refPlan.Work())yield return work;
-                var refRun=refPlan.Read();
+                var refRun=evaluated.Run!;
+                var expected=evaluated.Plan.Kind;
                 if(refRun.Exception is not null||refRun.CommonMonthlyReferenceEnergy is not {} refEnergy||refEnergy.Scenario!=expected||refEnergy.IsComplete)
                 {
                     commonSelected.Diagnostics.Add(new Diagnostic("EAW-COMMON-MONTHLY-REF-SERVICE-HOLD",DiagnosticSeverity.Error,
-                        basis+" / "+refRun.Stage+": "+refRun.Exception?.Message+" "+string.Join("; ",refRun.Diagnostics.Select(d=>d.Code+":"+d.Message))));
+                        refRun.Request.ClimateBasis+" / "+refRun.Stage+": "+refRun.Exception?.Message+" "+string.Join("; ",refRun.Diagnostics.Select(d=>d.Code+":"+d.Message))));
                     continue;
                 }
                 refCandidates.Add(refEnergy);
@@ -254,19 +248,13 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(!activateInstalledPlant)throw new InvalidOperationException("REF18B-HF3-HOLD: shared district equipment requires ordinary native MONTHLY Calculate.");
             request=request with{OrdinaryDistrictEvidence=districtEvidence.Freeze()};
             H5050OrdinaryDistrictProduction.Validate(request);
-            var runs=new List<EawOrchestrationResult>();
-            var districtBatch=new H5050MonthlyStateSchedule.Batch();
-            foreach(var (basis,reference,kind) in H5050MonthlyStateSchedule.InstalledStates(true))
-            {
-                var statePlan=SingleKernelStatePlan(request with{ClimateBasis=basis,ComparisonReferenceVentilation=reference},kind,
-                    districtBatch,MonthlyKernelScope.NativeFull,cancellationToken,progress);
-                foreach(var work in statePlan.Work())yield return work;
-                var run=statePlan.Read();
-                if(run.Exception is not null || run.OrdinaryDistrictStates is not {Count:1})
-                { output.Complete(run);yield break; }
-                H5050MonthlyStateSchedule.Batch.Verify(kind,run.OrdinaryDistrictStates.Single().Energy.Scenario,cancellationToken);
-                runs.Add(run);
-            }
+            var districtPlan=NativeInstalledPhysicalStatePlan(request,H5050MonthlyStateSchedule.InstalledStates(true).Select(x=>x.Scenario).ToArray(),
+                new H5050MonthlyStateSchedule.Batch(),r=>r.OrdinaryDistrictStates is {Count:1} states?states[0].Energy.Scenario:null,
+                false,cancellationToken,progress);
+            foreach(var work in districtPlan.Work())yield return work;
+            var runs=districtPlan.Read().Select(r=>r.Run!).ToList();
+            var failedDistrict=runs.FirstOrDefault(r=>r.Exception is not null||r.OrdinaryDistrictStates is not {Count:1});
+            if(failedDistrict is not null){output.Complete(failedDistrict);yield break;}
             var selected=runs.Single(r=>r.Request.ClimateBasis==request.ClimateBasis&&!r.Request.ComparisonReferenceVentilation);
             var allDistrictStates=Array.AsReadOnly(runs.SelectMany(r=>r.OrdinaryDistrictStates!).ToArray());
             if(H5050OrdinaryDistrictProduction.IsDefaultNwgDx(request))
