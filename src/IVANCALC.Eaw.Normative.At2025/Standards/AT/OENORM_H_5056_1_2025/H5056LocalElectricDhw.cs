@@ -55,7 +55,10 @@ public static class H5056LocalElectricDhw
             Need(d.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric}&&
                 d.DhwTopology.GeneratorPhysicalId==owner.GeneratorId,"independent electric physical definition missing");
             var topology=d.DhwTopology!.Validate();var row=topology.LossInput;
-            Need(row.ProjectDeclaredAndValidated&&!row.SourceTranscribed&&Text(row.Source)&&!row.DistributionAndRiserApplicable&&
+            // WP04 explicitly authors zero lengths for all pipe sections, even when
+            // DistributionAndRiserApplicable retains its default true. Zero lengths
+            // (never null) are the physical authority; no default pipe is introduced.
+            Need(row.ProjectDeclaredAndValidated&&!row.SourceTranscribed&&Text(row.Source)&&
                 row.StorageType==H5056DhwStorageType.None&&!row.HasCirculation&&!row.StorageHasElectricImmersionHeater&&!row.StorageHasSolarRegister&&
                 row.SystemUnitCount==1&&row.LocalStorageUnitCount is null&&row.GrossFloorAreaPerSystemSquareMetres is null&&
                 row.DistributionLengthMetres==0&&row.RiserLengthMetres==0&&row.BranchLengthMetres==0&&
