@@ -544,10 +544,12 @@ public static class H5050ApEquivalentServiceSettlement
                         assumptions.Remove("H5056 indirect heating uses retained comparative characteristic heat; independent site-heating transfer not yet validated.");
                         assumptions.Add("REF12H32: H5056 heating handoff uses independently climate-converted H5057 Table 5 characteristic; Eq.104 unchanged; comparative only.");
                     }
-                    H5056HeatingDhwResult RunHeating(IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additional=null) => new H5056HeatingDhwCalculator().CompleteSystemCalculation(
+                    // Comparative fan and humidification already have explicit
+                    // external carrier owners; do not post them again in H5056.
+                    var heatingNetwork=new H5056MonthlyServiceNetwork(
                         physical,heatDefinitions,pre,run.MonthlyDemand,run.Climate,profiles,periods,run.Transmission,run.Ventilation,
-                        executionContext:context,rlt:heatingRlt,rltDefinitions:request.RltDefinitions,annexBAdditionalGenerationHeat:additional);
-                    var baseline=RunHeating();
+                        context,heatingRlt,request.RltDefinitions,postRltAuxiliary:false);
+                    var baseline=heatingNetwork.Calculate();
                     if(baseline.Zones.Count!=1 || baseline.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error) || baseline.Zones.Single().FinalBalance is null)
                         throw new InvalidOperationException("H5056 comparative physical system blocked: "+string.Join("; ",baseline.Diagnostics.Where(x=>x.Severity==DiagnosticSeverity.Error).Select(x=>x.Message)));
                     // For a shared absorption machine, use only the baseline H5056 ledger and
@@ -560,7 +562,7 @@ public static class H5050ApEquivalentServiceSettlement
                             throw new InvalidOperationException("H5056 Annex B shared heat generator identity does not match the physical heating owner.");
                         var annexB=H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(cooling,extra=>
                         {
-                            var rerun=RunHeating(extra);
+                            var rerun=heatingNetwork.Calculate(extra);
                             if(rerun.Zones.Count!=1 || rerun.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error))
                                 throw new InvalidOperationException("H5056 Annex B comparative second pass failed.");
                             return (baseline,rerun);
