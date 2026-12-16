@@ -2,6 +2,7 @@ using System.Text.Json;
 using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.Climate;
@@ -123,6 +124,26 @@ foreach(var row in actualCatalog.Branches){
 Check(!actualCatalog.SourceInputsClosed,"actual normative upstream DHW probe remains nonposting without real shared air/plant");
 // R2 physical input contract: one real owner row (fixture ID is not a production ID).
 var r2=actualCatalogDef with {RltPumpCircuit=null,IndependentPumps=[new("R2-FIXTURE-COMMON-PUMP",null,actualCatalogDef.RltPumpCircuit!)]};
+// Cross-package shape test: exact WP04 passport fields and existing RltPumpCircuit,
+// a minimal ownership-only graph (not ordinary topology/Calculate evidence).
+var pumpGraph=new EawTechnicalSystemModel("1",[],[],[],
+    [new("CHILLER","fixture-chiller",EawTechnicalService.AirCooling,[],[],"fixture")],[],
+    [new("CHILLER:PLANT","fixture-plant",EawTechnicalService.AirCooling,["CHILLER"],[],[],null,"fixture")],[],[],"fixture");
+var authored=actualCatalogDef;
+var bound=H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,authored,"CHILLER","CHILLER:PLANT","R2-FIXTURE-COMMON-PUMP");
+Check(bound.RltPumpCircuit is null&&bound.IndependentPumps is {Count:1}&&
+    bound.IndependentPumps[0].Id=="R2-FIXTURE-COMMON-PUMP"&&bound.IndependentPumps[0].ZoneId is null&&
+    ReferenceEquals(bound.IndependentPumps[0].Circuit,authored.RltPumpCircuit)&&
+    bound.SourceInputsClosed==authored.SourceInputsClosed&&authored.IndependentPumps is null,
+    "WP04 passport binds original circuit exactly once, preserves original authoring and closure status");
+H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(bound);
+Check(true,"WP04 bound canonical shape accepted by existing R2 selector validation");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,bound,"CHILLER","CHILLER:PLANT","R2-FIXTURE-COMMON-PUMP"),"second binding rejected");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,authored,"CHILLER","WRONG-PLANT","R2-FIXTURE-COMMON-PUMP"),"wrong plant passport rejected");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,authored,"OTHER","CHILLER:PLANT","R2-FIXTURE-COMMON-PUMP"),"wrong generator passport rejected");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,authored,"CHILLER","CHILLER:PLANT","CHILLER:PLANT"),"colliding pump identity rejected");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph,authored with {IndependentPumps=r2.IndependentPumps},"CHILLER","CHILLER:PLANT","R2-FIXTURE-COMMON-PUMP"),"dual circuit representation rejected");
+Reject(()=>H5058CommonRltLiveBoundary.BindAuthoredCommonPump(pumpGraph with {Plants=[pumpGraph.Plants[0],pumpGraph.Plants[0] with {Id="OTHER:PLANT"}]},authored,"CHILLER","CHILLER:PLANT","R2-FIXTURE-COMMON-PUMP"),"competing plant owner rejected");
 H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2);
 Check(H5058CoolingCalculator.ResolveCommonRltPump(r2).Id=="R2-FIXTURE-COMMON-PUMP","R2 approved physical selectors and one common pump owner");
 Reject(()=>H5058CommonRltLiveBoundary.ValidateR2CoolingDefinition(r2 with {CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled}),"R2 nonauthored Table15 calendar rejected");
@@ -195,5 +216,5 @@ for(int m=0;m<12;m++){
 }
 Check(!r2Operator.SourceInputsClosed&&!r2Final.SourceInputsClosed,"R2 operator remains nonposting until real common steam and heating receipts");
 Directory.CreateDirectory(args[1]);
-File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},R2PhysicalInput=r2,R2NumericalProbe=new{EvidenceScope="Normative climate and local electric DHW operators; declared B8110 and air vectors, not ordinary M01",Climate=new[]{rk,sk},DhwDefinitions=r2DhwDefs,PreBalance=r2Pre,Losses=r2Losses,Electricity=r2Electric,Cooling=r2Operator,ServiceSplit=r2Split},Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(args[1],"cooling-owner-evidence.json"),JsonSerializer.Serialize(new{Scope=note,Checks=checks,Inputs=new{demand,definitions=new[]{def,catalogDef},handoff,dhw},Shared=shared,Catalog=catalog,ServiceSplit=serviceSplit,NormativeOfficeProbe=new{Profile=office,PreBalance=actualPre,Result=actualCatalog},R2PhysicalInput=r2,CommonPumpBinding=new{Authored=authored,Bound=bound,Graph=pumpGraph},R2NumericalProbe=new{EvidenceScope="Normative climate and local electric DHW operators; declared B8110 and air vectors, not ordinary M01",Climate=new[]{rk,sk},DhwDefinitions=r2DhwDefs,PreBalance=r2Pre,Losses=r2Losses,Electricity=r2Electric,Cooling=r2Operator,ServiceSplit=r2Split},Independent=independent,Perturbed=changed},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"Cooling operator suite: {checks} checks passed.");

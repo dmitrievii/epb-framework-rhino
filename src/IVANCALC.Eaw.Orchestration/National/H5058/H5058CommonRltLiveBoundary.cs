@@ -15,6 +15,35 @@ public static class H5058CommonRltLiveBoundary
     { if(!condition)throw new InvalidOperationException("H5058-LIVE-OWNER-HOLD: "+detail); }
     private static bool Same(MonthlyValues<EnergyKWh>? a,MonthlyValues<EnergyKWh> b)=>
         a is not null&&a.ToArray().SequenceEqual(b.ToArray());
+    /// <summary>Bind the already validated WP04 physical passport to the existing H5058
+    /// monthly pump-owner contract. The original component circuit is moved, not copied
+    /// into a second settlement route. Call before calculating or fingerprinting the request.
+    /// The caller must extract the unique passport from the same materialized physical model
+    /// after ValidateDeclaredCommonNetworks (including its no-branch-pump check).
+    /// This structural binding does not establish normative source closure.</summary>
+    public static H5058CoolingDefinition BindAuthoredCommonPump(EawTechnicalSystemModel graph,
+        H5058CoolingDefinition definition,string generatorId,string plantId,string pumpId)
+    {
+        Need(!string.IsNullOrWhiteSpace(generatorId)&&!string.IsNullOrWhiteSpace(plantId)&&
+            !string.IsNullOrWhiteSpace(pumpId)&&generatorId!=pumpId&&plantId!=pumpId&&
+            definition.GeneratorMachines is {Count:1} machines&&machines[0].Id==generatorId&&
+            definition.CoolingTopology==H5058CoolingTopology.RltOnly&&definition.RltPumpCircuit is not null&&
+            definition.StaticPumpCircuit is null&&definition.IndependentPumps is null&&
+            definition.RltCoolingPumpEnergyRatio==0&&definition.StaticCoolingPumpEnergyRatio==0,
+            "unique authored common cooling circuit and passport identity required");
+        Need(graph.GeneratorUnits.Count(g=>g.Id==generatorId&&g.Services.HasFlag(EawTechnicalService.AirCooling))==1&&
+            graph.Plants.Count(p=>p.Id==plantId&&p.GeneratorUnitIds.SequenceEqual(new[]{generatorId})&&
+                p.Services.HasFlag(EawTechnicalService.AirCooling))==1&&
+            graph.Plants.Count(p=>p.GeneratorUnitIds.Contains(generatorId))==1&&
+            !graph.GeneratorUnits.Any(g=>g.Id==pumpId)&&!graph.Circuits.Any(c=>c.Id==pumpId)&&
+            !graph.Plants.Any(p=>p.Id==pumpId)&&!graph.StorageUnits.Any(s=>s.Id==pumpId)&&
+            !graph.Emissions.Any(e=>e.Id==pumpId),
+            "passport does not identify a unique canonical cooling plant or pump identity collides");
+        var bound=definition with {RltPumpCircuit=null,IndependentPumps=[new(pumpId,null,definition.RltPumpCircuit!)]};
+        _=H5058CoolingCalculator.ResolveCommonRltPump(bound);
+        return bound;
+    }
+
     public static H5058CoolingCalculator.CommonRltSourceReceipt Calculate(EawOrchestrationResult state)
         =>CalculateCore(state,false);
 
