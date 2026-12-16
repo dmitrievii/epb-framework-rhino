@@ -770,7 +770,7 @@ internal static class H5056HeatPumpGenerationCalculator
         // the secondary receives its complementary cold-class excess on the same Eq.127 heat basis.
         // The printed runtime statement is NOT established by the joint service allocation below.
         var parallel=backup?.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays;
-        var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>requiredH*(parallel?Math.Max(0,x.Value-Math.Max(0,indoor-backup.BivalenceCelsius)*bins.HeatingDayCounts[x.Key]):x.Value)/total);
+        var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>backup.AllocateHeatingClass(x.Key,requiredH,x.Value,total,bins.HeatingDayCounts[x.Key],indoor));
         var secondaryHours=calendar.GroupBy(x=>x.Key.Daily).ToDictionary(g=>g.Key,g=>(double)g.Sum(x=>x.Value));
         if(backup is not null)
             foreach(var x in secondary)
@@ -871,8 +871,7 @@ internal static class H5056HeatPumpGenerationCalculator
                     double secondaryHeat=0;
                     if(heating&&backup is not null&&backup.OwnsHeatingClass(weight.Key))
                     {
-                        secondaryHeat=backup.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays?
-                            heat*Math.Max(0,weight.Value-Math.Max(0,inlet.IndoorCelsius-backup.BivalenceCelsius)*b.HeatingDayCounts[weight.Key])/total:q;
+                        secondaryHeat=backup.AllocateHeatingClass(weight.Key,heat,weight.Value,total,b.HeatingDayCounts[weight.Key],inlet.IndoorCelsius);
                         secondaryClasses.Add(new(m+1,weight.Key,inlet.CircuitId,secondaryHeat));
                     }
                     var primary=q-secondaryHeat;
