@@ -1216,9 +1216,14 @@ internal sealed class H5056FullSystemCalculator
 
             if(independentDhwCarrier.HasValue)
             {
-                var waterLoss=H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(requiredTw[i]);
-                if(!double.IsFinite(genTw[i]) || Math.Abs(genTw[i]-waterLoss)>1e-8*Math.Max(1,Math.Abs(waterLoss)))
-                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater loss differs from independent Eq.54.");
+                var water=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+                    pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],
+                    auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
+                    auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
+                if(!double.IsFinite(genTw[i]) ||
+                   Math.Abs(requiredTw[i]-water.Inlet)>1e-8*Math.Max(1,Math.Abs(water.Inlet)) ||
+                   Math.Abs(genTw[i]-water.GenerationLoss)>1e-8*Math.Max(1,Math.Abs(water.GenerationLoss)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater inlet/loss differs from common Eq.38/54.");
             }
 
             if (renewablePosting is not null)

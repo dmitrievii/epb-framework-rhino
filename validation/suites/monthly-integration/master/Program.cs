@@ -1694,7 +1694,16 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         var expectedCarrier=e.GeneratorKind==H5056GeneratorKind.DirectElectric && e.Carrier==H5056EnergyCarrier.Electricity
             ? H5056EnergyCarrier.Electricity
             : e.GeneratorKind==H5056GeneratorKind.RoomHeater && e.Generation?.Fuel==H5056BoilerFuel.Gas
-                ? H5056EnergyCarrier.NaturalGas : (H5056EnergyCarrier?)null;
+                ? H5056EnergyCarrier.NaturalGas
+                : meta.Preset is H5056HeatingDhwPreset.EfhWorstCase or H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler
+                    ? H5056EnergyCarrier.Biomass : (H5056EnergyCarrier?)null;
+        if(expectedCarrier==H5056EnergyCarrier.Biomass)
+        {
+            Check(H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(productionRows.Generation!)==H5056EnergyCarrier.Biomass,
+                "released wood stove identifies biogenic fuel "+meta.Preset);
+            Check(H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(productionRows.Generation! with {Source="unverified solid fuel"}) is null,
+                "ambiguous solid fuel is not assumed biogenic "+meta.Preset);
+        }
         Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water)==expectedCarrier,
             "direct service carrier authority "+meta.Preset);
         Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water with {DhwTopology=null}) is null,

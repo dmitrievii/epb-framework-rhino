@@ -235,8 +235,15 @@ public static class H505xTechnicalSystemBootstrap
         else if (room)
         {
             var stove = effectiveGeneratorKind == H5056GeneratorKind.IndividualStove || generation?.Fuel == H5056BoilerFuel.Solid;
+            // The same independently identified carrier is consumed by the ordinary
+            // conversion and settlement operator. Legacy unbound inputs keep their
+            // former unresolved label, not a fabricated physical fuel.
+            var physicalCarrier=definition.DirectEquipmentRows is not null &&
+                dhw?.GeneratorConnection==H5056DhwGeneratorConnection.IndependentDirectElectric
+                ? H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(definition) : null;
             AddGenerator(heatingId, stove ? "INDIVIDUAL_STOVE" : "GAS_ROOM_HEATER", EawEnergyDomain.Fuel,
-                stove ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS", heatingServices, source, units, declaredOutputMedium:EawTransferMedium.DirectLocal);
+                physicalCarrier is {} resolvedCarrier?Carrier(resolvedCarrier).CarrierId:
+                    stove ? "SOLID_FUEL_OR_DECLARED" : "NATURAL_GAS", heatingServices, source, units, declaredOutputMedium:EawTransferMedium.DirectLocal);
         }
         else
         {
