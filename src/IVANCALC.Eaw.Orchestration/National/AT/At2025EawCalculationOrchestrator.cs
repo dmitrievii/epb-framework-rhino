@@ -1233,7 +1233,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 EnterStage("H 5050 six-scenario final aggregation");
                 var originalH5050 = new H5050ScenarioMaterializer().Materialize(
                     request, project, outcome.Geometry, outcome.H5059Lighting,
-                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions);
+                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions,cancellationToken);
                 // PV/storage alone must not require a fictitious wind turbine. Keep the
                 // statutory OIB ledger unchanged; publish the separate physical dispatch.
                 var pvBatteryOnly = request.NativeWindElectricalCandidates.Count == 0 && request.NativeHourlyElectricalBusEvidence.Count > 0;
