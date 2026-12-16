@@ -47,6 +47,23 @@ public sealed class H5056HeatingDhwCalculator
         IReadOnlyList<H5056HeatingDhwDefinition>? definitions,
         IUsageProfileService usageProfiles,
         H5056ExecutionContext? executionContext)
+        => CalculatePreBalanceCore(project,definitions,usageProfiles,executionContext,null);
+
+    public H5056DhwPreBalanceResult CalculateThermalPreBalance(EawProject project,
+        IReadOnlyList<H5056HeatingDhwDefinition> definitions,IUsageProfileService usageProfiles,
+        H5056ExecutionContext? executionContext,H5056DhwLossInput network)
+    {
+        ArgumentNullException.ThrowIfNull(network);
+        if(definitions.Count!=1||definitions[0].DhwTopology is not null||
+           H5056ResolvedHeatingEquipment.TryDhw(definitions[0],out _)||
+           executionContext?.DiagnosticInstantaneousCombinedBoilerLocalTopology==true)
+            throw new InvalidOperationException("Thermal DHW network cannot displace an existing service or serve multiple owners.");
+        return CalculatePreBalanceCore(project,definitions,usageProfiles,executionContext,network);
+    }
+
+    private H5056DhwPreBalanceResult CalculatePreBalanceCore(EawProject project,
+        IReadOnlyList<H5056HeatingDhwDefinition>? definitions,IUsageProfileService usageProfiles,
+        H5056ExecutionContext? executionContext,H5056DhwLossInput? thermalNetwork)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(usageProfiles);
@@ -94,7 +111,7 @@ public sealed class H5056HeatingDhwCalculator
             try
             {
                 var annex = H5056AnnexD.ResolveUnitCount(definition.Preset, project.Building, definition.DwellingUnitContext, zone.ConditionedGrossFloorAreaSquareMetres);
-                results.Add(CalculateZonePreBalance(zone, profile, referenceArea, definition, annex.Applies ? annex.UnitCount : null, executionContext));
+                results.Add(CalculateZonePreBalanceCore(zone, profile, referenceArea, definition, annex.Applies ? annex.UnitCount : null, executionContext,thermalNetwork));
             }
             catch (InvalidOperationException ex)
             {
@@ -117,6 +134,11 @@ public sealed class H5056HeatingDhwCalculator
         H5056HeatingDhwDefinition definition,
         double? annexDUnitCount,
         H5056ExecutionContext? executionContext)
+        => CalculateZonePreBalanceCore(zone,profile,referenceFloorAreaSquareMetres,definition,annexDUnitCount,executionContext,null);
+
+    private H5056ZonePreBalanceResult CalculateZonePreBalanceCore(EawUseZone zone,
+        ResolvedUsageProfile profile,double referenceFloorAreaSquareMetres,H5056HeatingDhwDefinition definition,
+        double? annexDUnitCount,H5056ExecutionContext? executionContext,H5056DhwLossInput? thermalNetwork)
     {
         ArgumentNullException.ThrowIfNull(zone);
         ArgumentNullException.ThrowIfNull(profile);
@@ -149,9 +171,9 @@ public sealed class H5056HeatingDhwCalculator
 
         H5056RecoverableDhwBreakdown breakdown;
         MonthlyValues<EnergyKWh> monthlyRecoverable;
-        if (definition.DhwTopology is not null || H5056ResolvedHeatingEquipment.TryDhw(definition, out _))
+        if (thermalNetwork is not null || definition.DhwTopology is not null || H5056ResolvedHeatingEquipment.TryDhw(definition, out _))
         {
-            var dhwRow = H5056ResolvedHeatingEquipment.Dhw(definition, executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology);
+            var dhwRow = thermalNetwork ?? H5056ResolvedHeatingEquipment.Dhw(definition, executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology);
             // Match full Annex-D mean-unit topology before injecting gains into B8110.
             // A fractional virtual dwelling count is an aggregation factor, not an equipment count.
             var scale = annexDUnitCount ?? 1.0;
@@ -194,6 +216,8 @@ public sealed class H5056HeatingDhwCalculator
                     dhwRow.Source, definition.DhwTopology is not null && dhwRow.ProjectDeclaredAndValidated),
                 PipeSourceOwnership = executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology
                     ? "B8D validation only: branch-only DHW topology; source adjudication open"
+                    : thermalNetwork is not null
+                    ? $"Thermal DHW network only, no generator settlement: {thermalNetwork.Source}"
                     : definition.DhwTopology is null
                     ? "Preset catalog selection; fixture installation era not independently established"
                     : $"Explicit DHW topology: {definition.DhwTopology.SourceId}; use individual pipe receipts for mixed segments"

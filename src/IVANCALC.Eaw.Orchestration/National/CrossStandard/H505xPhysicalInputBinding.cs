@@ -41,10 +41,10 @@ internal static class H505xPhysicalInputBinding
         var benchmark=ResolveAssessmentBenchmark(request.Project);
         if(benchmark is null || benchmark!=frozen.ClimateAndAssessment.DesignBenchmark)
             throw new InvalidOperationException("REF12E: physical selection benchmark does not match project assessment.");
-        var definition=frozen.Materialize();
-        if(request.HeatingDhwDefinitions.Count!=0 && (request.HeatingDhwDefinitions.Count!=1 ||
-            System.Text.Json.JsonSerializer.Serialize(request.HeatingDhwDefinitions.Single())!=System.Text.Json.JsonSerializer.Serialize(definition)))
+        if(request.HeatingDhwDefinitions.Count>1)
             throw new InvalidOperationException("REF12E: conflicting installed equipment definitions.");
+        var definition=request.HeatingDhwDefinitions.SingleOrDefault()??frozen.Materialize();
+        frozen.RequireBoundDefinition(definition);
         // The existing catalog adapter retains all its own exclusivity, topology and
         // climate guards. No numerical fallback or independent source is manufactured.
         // The qualified batch convention uses the already tested calendar-month gain basis.
@@ -52,7 +52,6 @@ internal static class H505xPhysicalInputBinding
         var policies=(H5050BatchValidatedProductionAdmission.IsCandidate(frozen,definition)||H5050BatchValidatedProductionAdmission.IsActualPairCandidate(frozen,request,definition)||H5050BatchValidatedProductionAdmission.IsCapacityHeldActualCandidate(frozen,request,definition)||H5050BatchValidatedProductionAdmission.IsApEquivalentLocalCandidate(frozen,request,definition))
             ? request.Policies with {InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}
             : request.Policies;
-        H5056PhysicalOperatorResolution.ValidateBoundRows(definition);
         // A finalized EPB Model row is the numerical input after exact
         // declaration parity. Only a direct legacy declaration without a
         // bound row requires materialization here.

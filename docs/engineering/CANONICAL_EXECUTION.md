@@ -181,3 +181,9 @@ Single-zone comparative thermal preparation and mixed physical-network historica
 ## Independent heating states in the monthly transaction
 
 Prepare both climates before executing mandatory equipment work. Validate equality of the independently prepared fixed RK designs and submit Actual, reference ventilation and a single Zul RK to the common scheduler. Match verified receipts by scenario. Zul SK remains dependent on the fixed design and its own independent thermal basis. Retain the capacity hold, optional room reference and partial Actual pair. The historical family label is provenance and does not establish direct graph qualification. Imported equipment and comparative air and fuel-cell settlement still need migration.
+
+## Final heating inputs and shared generator controls
+
+When a final H5056 row exists, validate its physical characteristics, provenance, overrides and zone against the saved declaration. Use this same row for calculations. Materialize a missing row only for direct declaration callers. Both primary and secondary generator IDs and ratings must agree with the frozen plant. Hourly design temperature and emitter exponent come from the same resolved circuit as monthly distribution. No extension of statutory coverage.
+
+The thermal fuel-cell preparation no longer substitutes a combination boiler when the DHW generator is unknown. A thermal-only network supplies prebalance losses with the original generator identity, and cannot displace a declared service. No electrical or gas settlement follows from this network alone.

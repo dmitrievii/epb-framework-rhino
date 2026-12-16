@@ -461,6 +461,10 @@ public sealed partial class At2025EawCalculationOrchestrator
         bool materializeAnnexCNationalPair, bool mixedRltThermalReplay = false, bool stopAfterHeatingPeriods = false)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if(request.ThermalDhwNetwork is not null&&(!stopAfterHeatingPeriods||request.HeatingDhwDefinitions.Count!=1||
+           request.GroupedCanonicalGraph is not null||request.GroupedNwgNetworkEvidence is not null||
+           request.SharedMonthlyPlan is not null||request.IndependentMonthlyPlantGroups is not null||request.OrdinaryDistrictEvidence is not null))
+            throw new InvalidOperationException("An unowned DHW network is restricted to local thermal preparation.");
         if(mixedRltThermalReplay&&request.StopAfterBuildingDemandStage!=11)
             throw new InvalidOperationException("EAW-HF12-REPLAY-HOLD: internal mixed replay must stop at B8110 stage 11.");
         if (request.HeatingDhwDefinitions.Any(d => d.UseOibReferenceBoilerCoefficients))
@@ -1702,7 +1706,11 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(request.GroupedCanonicalGraph is {} groupedGraph)
                 foreach(var finding in H5056CanonicalNwgNetwork.Inspect(groupedGraph,request.HeatingDhwDefinitions))
                     outcome.Diagnostics.Add(new Diagnostic(finding.Code,DiagnosticSeverity.Error,finding.Detail,finding.ZoneId));
-            pre=new H5056HeatingDhwCalculator().CalculatePreBalance(request.Project,request.HeatingDhwDefinitions,profiles,H5056ActualReferenceIntegration.Resolve(request));
+            var calculator=new H5056HeatingDhwCalculator();
+            var context=H5056ActualReferenceIntegration.Resolve(request);
+            pre=request.ThermalDhwNetwork is {} network
+                ?calculator.CalculateThermalPreBalance(request.Project,request.HeatingDhwDefinitions,profiles,context,network)
+                :calculator.CalculatePreBalance(request.Project,request.HeatingDhwDefinitions,profiles,context);
         }
         PreBalanceReady:
         outcome.H5056DhwPreBalance = pre;

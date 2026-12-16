@@ -54,14 +54,31 @@ public sealed record H5056InstalledPhysicalSelection(
     {
         var frozen=Freeze();
         var preset=H5056PhysicalOperatorResolution.ResolveDirect(frozen.Equipment);
+        return frozen.Definition(preset,H5056PhysicalOperatorResolution.BindRows(preset,frozen.Equipment));
+    }
+
+    // Finalized models already own the numerical rows. Verify their source,
+    // topology and every authored overlay without re-materializing equipment.
+    public void RequireBoundDefinition(H5056HeatingDhwDefinition definition)
+    {
+        var frozen=Freeze();
+        var equipment=H5056PhysicalOperatorResolution.ReadBoundEquipment(definition);
+        if(equipment!=frozen.Equipment ||
+           System.Text.Json.JsonSerializer.Serialize(definition)!=System.Text.Json.JsonSerializer.Serialize(
+               frozen.Definition(definition.Preset,definition.DirectEquipmentRows!)))
+            throw new InvalidOperationException("REF12E: conflicting installed equipment definitions.");
+    }
+
+    private H5056HeatingDhwDefinition Definition(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
+    {
         return new H5056HeatingDhwDefinition(ZoneId,preset,SourceId,Overrides) {
-            DirectEquipmentRows=H5056PhysicalOperatorResolution.BindRows(preset,frozen.Equipment),
+            DirectEquipmentRows=rows,
             DwellingUnitContext=DwellingUnitContext,DhwTopology=DhwTopology,
             HeatingDistributionAuthoring=HeatingDistribution,HeatingStorageAuthoring=HeatingStorage,
             PhotovoltaicPeakPowerPartition=PvPartition,
             // This existing local service reconciliation is part of the selected operator,
             // not a user-supplied diagnostic switch.
-            ReconcilePositiveH5050DemandWithZeroHeatingFraction=frozen.Equipment.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove
+            ReconcilePositiveH5050DemandWithZeroHeatingFraction=Equipment.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove
         };
     }
 }
@@ -190,7 +207,12 @@ public static class H5056PhysicalOperatorResolution
 
     public static void ValidateBoundRows(H5056HeatingDhwDefinition definition)
     {
-        if(definition.DirectEquipmentRows is not {} rows)return;
+        if(definition.DirectEquipmentRows is not null)_=ReadBoundEquipment(definition);
+    }
+
+    internal static H5056PhysicalEquipmentCharacteristics ReadBoundEquipment(H5056HeatingDhwDefinition definition)
+    {
+        var rows=definition.DirectEquipmentRows??throw new InvalidOperationException("Final physical equipment rows required.");
         rows.RequireFamily(definition);
         var baseEquipment=DescribeLegacyOperator(definition.Preset);
         var baseline=baseEquipment.Normalize();
@@ -216,6 +238,7 @@ public static class H5056PhysicalOperatorResolution
             Distribution=rows.Distribution,Dhw=rows.Dhw,Auxiliaries=rows.Auxiliaries,HeatingStorage=rows.HeatingStorage};
         if(BindRows(definition.Preset,candidate)!=rows)
             throw new InvalidOperationException("REF9E: direct rows do not match the admitted physical contract and source receipts.");
+        return candidate.Normalize();
     }
 
     /// <summary>Compatibility/import helper only; not a production authoring selector.

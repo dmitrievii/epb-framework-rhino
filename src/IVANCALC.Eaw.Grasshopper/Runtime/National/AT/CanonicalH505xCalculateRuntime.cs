@@ -157,10 +157,11 @@ public static class CanonicalH505xCalculateRuntime
         {
             var frozen = source.Freeze();
             var zones = model.CoreProject?.UseZones;
+            if(model.HeatingDhwDefinitions.Count!=1)throw new InvalidOperationException("A single finalized heating row is required.");
+            frozen.RequireBoundDefinition(model.HeatingDhwDefinitions[0]);
             heatingMatches = ImportedOrLegacyRowsMatch()
                 && zones is {Count:1} && zones[0].Id == frozen.ZoneId
                 && zones[0].UsageProfileId.Value == frozen.Equipment.UsageProfileId
-                && Equivalent(model.HeatingDhwDefinitions, new[]{frozen.Materialize()})
                 && EawFingerprint.Of(source.ClimateAndAssessment) == EawFingerprint.Of(frozen.ClimateAndAssessment)
                 && (model.InstalledCatalogInputs is null ||
                     EawFingerprint.Of(model.InstalledCatalogInputs) == EawFingerprint.Of(frozen.ClimateAndAssessment));

@@ -139,12 +139,12 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         if(ActualPhysicalGeneration is {} actual)
             heating=heating with {DhwTopology=new H5056DhwPhysicalTopology(network,
                 H5056DhwGeneratorConnection.IndependentDirectElectric,actual.DhwOwnerId,network.Source).Validate()};
-        else
-            // A historical witness without a declared owner cannot create an equipment ID.
-            heating=new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhGasCombination70_55,"REF12H2 thermal scaffold only");
+        // Without a declared DHW owner only the thermal network is known.
+        // Leave the actual fuel cell in place and withhold energy settlement.
         var requests=H5050MonthlyStateSchedule.InstalledStates(false).Select(state=>
             H5050MonthlyStateSchedule.MaterializeInstalled(request with {
-                InstalledT59ApSelection=null,HeatingDhwDefinitions=new[]{heating}},state.Scenario)).ToArray();
+                InstalledT59ApSelection=null,HeatingDhwDefinitions=new[]{heating},
+                ThermalDhwNetwork=ActualPhysicalGeneration is null?network:null},state.Scenario)).ToArray();
         return new ThermalInputs(this,request,Array.AsReadOnly(candidates),Array.AsReadOnly(requests));
     }
 

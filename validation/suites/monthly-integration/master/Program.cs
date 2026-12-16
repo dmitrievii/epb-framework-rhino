@@ -373,7 +373,7 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
         var step=HourlyHeatingCircuitRuntime.Evaluate(resolvedCircuit,-10,5,1);
         var loss=H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(0,design.ExternalPowerWatts(37.5),30,24);
         Check(Near(design.Design.DesignFlowTemperatureCelsius,55)&&Near(design.Design.DesignReturnTemperatureCelsius,40)&&
-            Near(step.NonRecoverableDistributionLossKilowattHours*720,loss)&&loss>0,
+            Near(design.EmitterExponent,resolvedCircuit.EmitterExponent)&&Near(step.NonRecoverableDistributionLossKilowattHours*720,loss)&&loss>0,
             "same physical pipe loss at identical operating conditions");
         var machine=item.ResolvedGenerationPlant!;
         var dispatch=HourlyGenerationRuntime.Step(machine,new EawHourlyGenerationRequest(1,-10,10,55));
@@ -410,6 +410,17 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
         "duplicate monthly rows cannot double hourly pipe UA");
     Hold(()=>CanonicalEquipment.ValidateHeating(revised with{ResolvedGenerationPlant=authored.ResolvedGenerationPlant}),
         "stale generator snapshot rejected after rating edit");
+    var equalRatedBackup=authored.Generator with {PhysicalOwnerId="HEAT-B02"};
+    var pairInput=authored.Generator with {Primary=authored.Generator,Secondary=equalRatedBackup,
+        PhysicalOwnerId=null,OperatingMode="Parallel",BivalencePointCelsius=2};
+    var dual=authored with {Generator=pairInput,ResolvedGenerationPlant=UniversalGenerationRuntime.Resolve(pairInput)};
+    CanonicalEquipment.ValidateHeating(dual);
+    Hold(()=>CanonicalEquipment.ValidateHeating(dual with {Generator=pairInput with {Secondary=equalRatedBackup with {PhysicalOwnerId="HEAT-B03"}}}),
+        "equal rating cannot hide another physical backup generator");
+    Hold(()=>CanonicalEquipment.ValidateHeating(dual with {Generator=authored.Generator}),
+        "orphan frozen backup generator rejected");
+    Hold(()=>CanonicalEquipment.ValidateHeating(authored with {Generator=pairInput}),
+        "missing frozen backup generator rejected");
 }
 // Physical branch ownership must survive a method switch. An unequal
 // split cannot be inferred from these two equal-area, equal-volume rooms.
@@ -514,7 +525,26 @@ void VerifyDesignInput(EawCalculationRequest second)=>InvokeInternal(sameRkDesig
 VerifyDesignInput(lifecycleInput with {});
 Check(true,"independent equivalent RK inputs share one design");
 Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site}),"site request cannot replace RK design");
-Hold(()=>VerifyDesignInput(lifecycleInput with {ComparisonReferenceVentilation=true}),"changed ventilation boundary invalidates design reuse");
+Hold(()=>VerifyDesignInput(InstalledInput(H5050ScenarioKind.ReferenceVentilationReferenceClimate)),"changed ventilation boundary invalidates design reuse");
+// The same physical DHW network must produce the same thermal gains before
+// and after its electrical owner is declared. No surrogate boiler is needed.
+{
+    var waterProfiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
+    var waterCalculator=new H5056HeatingDhwCalculator();
+    var waterRow=H5056DhwLossCatalog.InstantaneousResidentialNetwork();
+    var cell=new H5056HeatingDhwDefinition(lifecycleInput.Project.UseZones.First().Id,
+        H5056HeatingDhwPreset.EfhHydrogenFuelCell,"thermal ownership test");
+    var ownedCell=cell with {DhwTopology=new H5056DhwPhysicalTopology(waterRow,
+        H5056DhwGeneratorConnection.IndependentDirectElectric,"DHW-TEST-1",waterRow.Source)};
+    var thermalOnly=waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{cell},waterProfiles,null,waterRow);
+    var ownedWater=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles);
+    Check(thermalOnly.IsCalculated&&ownedWater.IsCalculated&&thermalOnly.Zones.Single().Preset==cell.Preset&&
+        thermalOnly.Zones.Single().RecoverableDhwLossesKilowattHours.ToArray().SequenceEqual(
+            ownedWater.Zones.Single().RecoverableDhwLossesKilowattHours.ToArray()),
+        "DHW gains agree for twelve months without replacing installed fuel cell");
+    Hold(()=>waterCalculator.CalculateThermalPreBalance(lifecycleInput.Project,new[]{ownedCell},waterProfiles,null,waterRow),
+        "thermal network cannot displace an owned DHW service");
+}
 // Installed physical state materialization is independent of equipment family.
 var materializeInstalled=stateSchedule.GetMethod("MaterializeInstalled",BindingFlags.Static|BindingFlags.NonPublic)!;
 EawCalculationRequest InstalledInput(H5050ScenarioKind kind)
@@ -1249,6 +1279,12 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
     var e=H5056PhysicalOperatorResolution.DescribeLegacyOperator(meta.Preset);
     var direct=definition with{DirectEquipmentRows=new H5056DirectEquipmentRows(meta.Preset,e.ThermalAndRenewableParameters,e.Generation,e.Emission,e.Distribution,e.Dhw,e.Auxiliaries,e.HeatingStorage)
         {GeneratorKind=e.GeneratorKind,Carrier=e.Carrier,Services=e.Services}};
+    var declaration=new H5056InstalledPhysicalSelection(definition.ZoneId,definition.SourceId,e,
+        new H5056InstalledCatalogInputs("physical equipment audit",H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding));
+    var boundDefinition=declaration.Materialize();
+    declaration.RequireBoundDefinition(boundDefinition);
+    Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {DirectEquipmentRows=null}),"missing physical rows "+meta.Preset);
+    Hold(()=>declaration.RequireBoundDefinition(boundDefinition with {SourceId="other owner"}),"foreign physical declaration "+meta.Preset);
     Check(H5056ResolvedHeatingEquipment.GeneratorKind(direct)==H5056ResolvedHeatingEquipment.GeneratorKind(definition)&&
         H5056ResolvedHeatingEquipment.Carrier(direct)==H5056ResolvedHeatingEquipment.Carrier(definition)&&
         H5056ResolvedHeatingEquipment.Services(direct)==H5056ResolvedHeatingEquipment.Services(definition)&&

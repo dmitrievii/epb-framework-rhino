@@ -77,6 +77,8 @@ public sealed record EawCalculationRequest
     public H5050InstalledChpSelection? InstalledChpSelection { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050T59ApSelection? InstalledT59ApSelection {get;init;}
+    // Thermal-only loss network. It cannot own a generator or settle energy.
+    internal H5056DhwLossInput? ThermalDhwNetwork {get;init;}
     public bool ComparisonReferenceVentilation { get; internal init; }
     // Internal Eq.9 transform for independently evaluated natural-ventilation NWG air-service Ref.
     internal bool ApNaturalReferenceVentilation { get; init; }

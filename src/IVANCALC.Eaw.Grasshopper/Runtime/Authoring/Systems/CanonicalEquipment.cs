@@ -106,13 +106,19 @@ public static class CanonicalEquipment
         var rating=GeneratorRating(primary);
         if(heating.ResolvedGenerationPlant is {} plant)
         {
-            var owner=plant.Generators.Single(g=>g.Id==plant.Control.PrimaryGeneratorId);
-            if(!string.IsNullOrWhiteSpace(primary.PhysicalOwnerId)&&owner.Id!=primary.PhysicalOwnerId)
-                throw new InvalidOperationException("Frozen generator identity differs from its equipment owner.");
-            ResolvePhysicalValue("primary rated kW",rating,owner.RatedThermalPowerKilowatts);
-            if(heating.Generator.Secondary is {} secondary && plant.Control.SecondaryGeneratorId is {} id)
-                ResolvePhysicalValue("secondary rated kW",GeneratorRating(secondary),
+            UniversalGenerationRuntime.Validate(plant);
+            void VerifyMachine(EawHeatGeneratorData machine,string id)
+            {
+                if(!string.IsNullOrWhiteSpace(machine.PhysicalOwnerId)&&machine.PhysicalOwnerId!=id)
+                    throw new InvalidOperationException("Frozen generator identity differs from its equipment owner.");
+                ResolvePhysicalValue("generator rated kW",GeneratorRating(machine),
                     plant.Generators.Single(g=>g.Id==id).RatedThermalPowerKilowatts);
+            }
+            VerifyMachine(primary,plant.Control.PrimaryGeneratorId);
+            if((heating.Generator.Secondary is null)!=(plant.Control.SecondaryGeneratorId is null))
+                throw new InvalidOperationException("Frozen and declared secondary generator rosters differ.");
+            if(heating.Generator.Secondary is {} secondary)
+                VerifyMachine(secondary,plant.Control.SecondaryGeneratorId!);
         }
         if(heating.CoreDefinitions.Count==1&&heating.Generator.Secondary is null&&
            heating.CoreDefinitions[0].GeneratorClassification is {IndependentProductionGenerator:true,AutomaticNominalPower:false} installed)
