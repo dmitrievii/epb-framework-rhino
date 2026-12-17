@@ -266,6 +266,25 @@ public static class ReportCheck {
       }
       var rkReference=native.States.Single(s=>s.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate)
           .PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant;
+      if(state.Scenario is NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate or NationalEnergy.H5050ScenarioKind.AllowableSiteClimate)
+      {
+          var otherKind=state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate
+              ?NationalEnergy.H5050ScenarioKind.AllowableSiteClimate:NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate;
+          var other=native.States.Single(s=>s.Scenario==otherKind).PublishedEnergy?.ReferenceRequirementBoundary;
+          VerifyHpPair(independent,other?.IndependentPlant);
+          VerifyHpPair(spaceResult,other?.IndependentSpacePlant);
+          void VerifyHpPair(NationalEnergy.H5050ReferencePlantReceipt? plant,NationalEnergy.H5050ReferencePlantReceipt? opposite)
+          {
+              if(plant?.PairedHeatPumpCapacityKw is not double common)return;
+              if(!plant.CapacitySizedExecution||plant.CombinedRatingKw!=common||
+                 plant.HeatPumpCapacityDesign?.Sizing.ExecutedNominalKw!=common||
+                 plant.PairedHeatPumpCapacityHold is not null||state.SourceClosed||
+                 opposite is not null&&(!opposite.CapacitySizedExecution||opposite.PairedHeatPumpCapacityKw!=common||
+                     opposite.CombinedRatingKw!=common||ReferenceEquals(plant.ConnectedInlets,opposite.ConnectedInlets)||
+                     ReferenceEquals(plant.HeatPumpCapacityDesign,opposite.HeatPumpCapacityDesign)))
+                  throw new InvalidOperationException("RK/SK paired HP lost common physical design or independent execution: "+id);
+          }
+      }
       bool pairedConventional=state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableSiteClimate&&stateFirst&&
           rkReference is {IndependentHeatingPosted:true}&&independent!.ReferenceTechnology is ("GasCondensing" or "Pellet" or "DistrictExchanger");
       if(pairedConventional&&independent?.FixedRkDesignRating!=true)
@@ -483,6 +502,10 @@ public static class ReportCheck {
           ReferenceHpCapacityHold=independent?.HeatPumpCapacityDesignHold,
           ReferenceHpCapacityExecuted=independent?.CapacitySizedExecution==true,
           ReferenceHpCapacityExecutionHold=independent?.CapacitySizedExecutionHold,
+          ReferenceHpPairedCapacityKw=independent?.PairedHeatPumpCapacityKw,
+          ReferenceHpPairHold=independent?.PairedHeatPumpCapacityHold,
+          MixedSpaceHpPairedCapacityKw=spaceResult?.PairedHeatPumpCapacityKw,
+          MixedSpaceHpPairHold=spaceResult?.PairedHeatPumpCapacityHold,
           ReferenceRating=independent?.CombinedRatingKw,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,

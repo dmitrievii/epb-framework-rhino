@@ -61,6 +61,11 @@ internal sealed class H5050MonthlyServiceSettlement
         if(carrier is null)return null;
         var heat=carrier==H5050EnergyCarrier.Electricity?space.ElectricityHeating:space.FuelHeating;
         if(heat is null)return null;
+        // A physically capacity-sized benchmark supplies only the selected
+        // service. The other compressor column and its auxiliary energy
+        // cannot enter a mixed reference settlement.
+        RequireCapacityOwnedDrive(space,heat,true);
+        RequireCapacityOwnedDrive(water,drive,false);
         return SelectThermalServices(new H5050MonthlyEnergyFlow[]{
                 new(H5050EnergyUse.SpaceHeating,carrier.Value,new MonthlyValues<EnergyKWh>(heat),h)},
             new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(drive),w),
@@ -68,6 +73,17 @@ internal sealed class H5050MonthlyServiceSettlement
                 new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(heatingAux),h),
                 new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(waterAux),w)
             }).Freeze();
+    }
+
+    private static void RequireCapacityOwnedDrive(H5050ReferencePlantReceipt plant,double[] drive,bool heating)
+    {
+        if(!plant.CapacitySizedExecution)return;
+        if(plant.HeatPumpCapacityDesign is not {} design||
+           design.Sizing.ExecutedNominalKw!=plant.CombinedRatingKw||
+           drive.Length!=12||plant.PairedHeatPumpCapacityKw is double paired&&paired!=plant.CombinedRatingKw||
+           Enumerable.Range(1,12).Any(m=>!double.IsFinite(drive[m-1])||
+               Math.Abs(drive[m-1]-design.Intervals.Where(c=>c.Month==m).Sum(c=>heating?c.HeatingDrive:c.DhwDrive))>1e-6))
+            throw new InvalidOperationException("Mixed reference selected energy from a foreign compressor execution.");
     }
 
     internal void Post(H5050MonthlyEnergyFlow flow)
