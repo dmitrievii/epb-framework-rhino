@@ -255,7 +255,7 @@ public static class ReportCheck {
               var sizing=capacity.Sizing;
               var inlet=independent.ConnectedInlets;
               if(sizing.DesignCandidateKw!=independent.CombinedRatingKw||sizing.Months.Count!=12||
-                 sizing.ExecutedRatingKw<sizing.DesignCandidateKw||sizing.ExecutedRatingKw<=sizing.MinimumRequiredKw||
+                 sizing.ExecutedNominalKw<sizing.DesignCandidateKw||sizing.ExecutedNominalKw<=sizing.MinimumRequiredKw||
                  state.SourceClosed||
                  Enumerable.Range(1,12).Any(m=>Math.Abs(capacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Heat)-inlet.Heating[m-1])>1e-7||
                      Math.Abs(capacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Dhw)-inlet.Dhw[m-1])>1e-7)||
@@ -472,7 +472,7 @@ public static class ReportCheck {
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           FixedRkDesignRating=independent?.FixedRkDesignRating==true,
           ReferenceHpCapacity=independent?.HeatPumpCapacityDesign is {} hpCapacity?new {
-              hpCapacity.Sizing.DesignCandidateKw,hpCapacity.Sizing.MinimumRequiredKw,hpCapacity.Sizing.ExecutedRatingKw,
+              hpCapacity.Sizing.DesignCandidateKw,hpCapacity.Sizing.MinimumRequiredKw,hpCapacity.Sizing.ExecutedNominalKw,
               hpCapacity.Sizing.UsesCapacityExtension,hpCapacity.Sizing.Months,
               Heating=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Heat)).ToArray(),
               Dhw=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Dhw)).ToArray(),

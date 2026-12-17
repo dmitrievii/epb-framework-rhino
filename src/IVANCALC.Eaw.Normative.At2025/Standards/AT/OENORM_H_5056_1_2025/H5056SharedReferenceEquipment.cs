@@ -285,7 +285,7 @@ public static class H5056SharedReferenceEquipment
         var eh=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingDrive));
         var ew=V(m=>intervals.Where(i=>i.Month==m+1).Sum(i=>i.DhwDrive));
         var envH=V(m=>requiredHeating[m]-eh[m]);var envW=V(m=>requiredDhw[m]-ew[m]);
-        var pumpPower=K.Table56HydronicPumpPowerKilowatts(bf,40,30,H5056EmitterType.SurfaceHeating,execution.ExecutedRatingKw);
+        var pumpPower=K.Table56HydronicPumpPowerKilowatts(bf,40,30,H5056EmitterType.SurfaceHeating,execution.ExecutedNominalKw);
         var pump=V(m=>K.Eq243HydronicHeatingPumpAuxiliary(pumpPower,intervals.Where(i=>i.Month==m+1).Sum(i=>i.HeatingHours)));
         Require(Enumerable.Range(0,12).All(m=>
             Math.Abs(intervals.Where(i=>i.Month==m+1).Sum(i=>i.Heat)-requiredHeating[m])<=1e-7&&
@@ -293,10 +293,10 @@ public static class H5056SharedReferenceEquipment
             new[]{eh[m],ew[m],envH[m],envW[m],pump[m],circulation[m],charging[m]}.All(v=>double.IsFinite(v)&&v>=0)),
             "independent reference HP monthly heat/drive/environmental energy closure");
         Require(intervals.All(i=>i.HeatingHours>=0&&i.DhwHours>=0&&i.HeatingHours+i.DhwHours<=i.CalendarHours+1e-8)&&
-            execution.ExecutedRatingKw>=execution.DesignCandidateKw&&execution.ExecutedRatingKw>execution.MinimumRequiredKw,
+            execution.ExecutedNominalKw>=execution.DesignCandidateKw&&execution.ExecutedNominalKw>execution.MinimumRequiredKw,
             "reference joint compressor capacity and rating closure");
         return new(requiredHeating,requiredDhw,eh,ew,envH,envW,pump,circulation,charging,intervals,
-            execution.DesignCandidateKw,execution.MinimumRequiredKw,execution.ExecutedRatingKw)
+            execution.DesignCandidateKw,execution.MinimumRequiredKw,execution.ExecutedNominalKw)
             {StorageAndAuxiliaryVerified=storageAndAuxiliary,SizingEvidence=execution};
     }
 
