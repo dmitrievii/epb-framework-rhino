@@ -113,7 +113,9 @@ internal static class MonthlyHeatRecovery
         H5056HeatingDhwResult? seed,
         Func<H5056ZonePreBalanceResult,H5056ZoneHeatingDhwSystemResult,H5056ZonePreBalanceResult> update,
         Func<H5056HeatingPeriodResult,MonthlyValues<EnergyKWh>,H5056HeatingPeriodResult> calendar,
-        Action<int,double,double?>? trace,string source,CancellationToken token)
+        Action<int,double,double?>? trace,string source,CancellationToken token,
+        H5056CoupledPlant? independentPlant=null,
+        IReadOnlyList<ZoneAnnualLightingEnergyInput>? lightingInputs=null)
     {
         token.ThrowIfCancellationRequested();
         var request=run.Request;
@@ -127,7 +129,11 @@ internal static class MonthlyHeatRecovery
         var climate=run.Climate!;
         var internalGains=run.InternalGains;
         var gains=run.TotalGains;
-        var plant=request.InstalledServices?.ForInstalledRows(request.HeatingDhwDefinitions);
+        // A state-owned graph is mutually exclusive with the installed graph.
+        // Never resolve a reference generator against actual dispatch bindings.
+        if(independentPlant is not null && (request.InstalledServices is not null||request.NationalServices is not null))
+            throw new InvalidOperationException(source+" has competing installed and independent plant owners.");
+        var plant=independentPlant??request.InstalledServices?.ForInstalledRows(request.HeatingDhwDefinitions);
         H5056HeatingDhwResult Evaluate()=>new H5056MonthlyServiceNetwork(project,request.HeatingDhwDefinitions,
             pre,demand,heatingClimate,profiles,periods,run.Transmission,run.Ventilation,context,null,null,
             postRltAuxiliary:false){Plant=plant}.Calculate();
@@ -163,7 +169,7 @@ internal static class MonthlyHeatRecovery
             project=project with {ExternalBalanceTransfers=new ExternalBalanceTransfers(new[]{
                 new ZoneExternalBalanceTransfer(zone.Id,recovered,transfer?.LightingHeatGains??MonthlyValues<EnergyKWh>.Zero,source)})};
             prepared=prepared with {Project=project};
-            internalGains=new B8110InternalHeatGainCalculator(profiles).Calculate(prepared,null,
+            internalGains=new B8110InternalHeatGainCalculator(profiles).Calculate(prepared,lightingInputs,
                 new InternalHeatGainCalculationOptions(policy.LightingRoomLoadFactorPolicy,true,true,policy.InternalGainTimeBasis))
                 .Result??throw new InvalidOperationException(source+" missing internal gains");
             gains=new B8110TotalHeatGainCalculator(profiles).Calculate(prepared,climate,run.Transmission!,internalGains,run.SolarGains!,

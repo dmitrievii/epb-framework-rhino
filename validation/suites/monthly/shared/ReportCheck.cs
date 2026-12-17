@@ -151,6 +151,23 @@ public static class ReportCheck {
                  .SequenceEqual(sourceLedger.Flows.Select(f=>(f.Use,f.Carrier,f.SourceId,Months:string.Join("|",f.EnergyKilowattHours.ToArray().Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))))))
               throw new InvalidOperationException("State-first reference plant was not the sole heating ledger owner: "+id);
       }
+      bool coupledRecovery=stateFirst&&independent!.IndependentRecoveryPasses>=2&&
+          independent.IndependentRecoveryResidualKwh is double dr&&double.IsFinite(dr)&&dr>=0&&dr<=1e-6&&
+          independent.IndependentHeatingResidualKwh is double hr&&double.IsFinite(hr)&&hr>=0&&hr<=1e-6;
+      if(stateFirst)
+      {
+          if(!coupledRecovery||independent!.IndependentHeatingResult is not {} heatingResult||
+              independent.IndependentProject is not {} recoveredProject||
+              independent.IndependentDemand is not {} recoveredDemand||
+              heatingResult.Zones.Count!=1||recoveredDemand.Zones.Count!=1||
+              recoveredProject.ExternalBalanceTransfers.ZoneTransfers.Count!=1||
+              independent.RecoverableDhw is not {Length:12} recovered||
+              !recovered.SequenceEqual(recoveredProject.ExternalBalanceTransfers.ZoneTransfers.Single().RecoverableDomesticHotWaterLosses.ToArray())||
+              Enumerable.Range(0,12).Any(m=>!double.IsFinite(recovered[m])||
+                  Math.Abs(recovered[m]-heatingResult.Zones.Single().RecoverableDhwLossesKilowattHours[m])>1e-6)||
+              independent.UsefulHeating is null||!independent.UsefulHeating.SequenceEqual(recoveredDemand.HeatingDemand.ToArray()))
+              throw new InvalidOperationException("State-first reference recovery was not converged on its own physical thermal state: "+id);
+      }
       bool naturalAir=stateFirst&&independent!.IndependentNaturalAirProjected;
       if(naturalAir && (independent!.IndependentProject is not {} airProject ||
           airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
@@ -160,6 +177,8 @@ public static class ReportCheck {
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           StateFirstNaturalAir=naturalAir,
+          StateFirstCoupledRecovery=coupledRecovery,RecoveryPasses=independent?.IndependentRecoveryPasses,
+          RecoveryResidualKwh=independent?.IndependentRecoveryResidualKwh,HeatingResidualKwh=independent?.IndependentHeatingResidualKwh,
           StateFirstCooling=stateFirst&&independent!.IndependentCoolingExecuted,
           StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
