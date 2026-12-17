@@ -821,6 +821,19 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         localTank.Months.Select((m,i)=>m.Inlet>tankBalance.Zones.Single().UsefulDhwHeatDemandKilowattHours[i]&&
             Math.Abs(m.Electricity-1.005*m.Inlet)<1e-8).All(ok=>ok),
         "independent electric cylinder converts its inlet even with multiple blocked heating sources");
+    var indoorPipes=declaredTank.ElectricCylinder! with {DistributionAndRiserApplicable=true,
+        DistributionLocation=H5056PipeLocation.Conditioned,RiserLocation=H5056PipeLocation.Conditioned,
+        DistributionLengthMetres=7,RiserLengthMetres=3};
+    var pipedTank=releasedTank with {DhwTopology=releasedTank.DhwTopology! with {LossInput=indoorPipes}};
+    var pipedPre=tankCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{pipedTank},waterProfiles);
+    Check(pipedPre.IsCalculated&&pipedPre.Zones.Single().LocalWater is {} pipedWater&&
+        pipedWater.Months.Sum(m=>m.Inlet)>tankBalance.Zones.Single().LocalWater!.Months.Sum(m=>m.Inlet),
+        "conditioned mains and riser losses reach the independent electric owner");
+    var coldPipes=pipedTank with {DhwTopology=pipedTank.DhwTopology! with {
+        LossInput=indoorPipes with {RiserLocation=H5056PipeLocation.Unconditioned}}};
+    var coldPre=tankCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{coldPipes},waterProfiles);
+    Check(coldPre.IsCalculated&&coldPre.Zones.Single().LocalWater is null,
+        "an unconditioned riser requires actual climate even when the tank is indoors");
     var outsideTank=releasedTank with {DhwTopology=releasedTank.DhwTopology! with {
         LossInput=declaredTank.ElectricCylinder! with {StorageLocation=H5056PipeLocation.Unconditioned}}};
     var outsidePre=tankCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{outsideTank},waterProfiles);

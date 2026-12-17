@@ -166,7 +166,10 @@ public static class ReportCheck {
   var independentWater=native.ConnectedInlets.Where(i=>i.IndependentWaterElectricity is not null).ToArray();
   foreach(var inlet in independentWater)
   {
-      if(!inlet.IndependentElectricWater||inlet.FixedHeatingOwner is null||inlet.FixedHeatingOwner==inlet.WaterOwner||
+      if(inlet.Conversion is not {} conversion||conversion.Owner!=inlet.WaterOwner||conversion.Tank!=inlet.TankId||
+         conversion.Months.Count!=12||conversion.Months.Where((point,m)=>
+             point.Electricity!=inlet.IndependentWaterElectricity![m]||Math.Abs(point.Inlet-inlet.Dhw[m])>1e-8).Any()||
+         !inlet.IndependentElectricWater||inlet.FixedHeatingOwner is null||inlet.FixedHeatingOwner==inlet.WaterOwner||
          machines[inlet.WaterOwner].TechnologyId!="DIRECT_ELECTRIC_DHW"||
          !machines[inlet.FixedHeatingOwner].Services.HasFlag(EawTechnicalService.SpaceHeating)||
          Enumerable.Range(0,12).Any(m=>!double.IsFinite(inlet.IndependentWaterElectricity![m])||
@@ -183,6 +186,8 @@ public static class ReportCheck {
   var localWater=waterBalance?.LocalWater;
   if(localWater is not null)
   {
+      if(independentWater.Any(i=>!ReferenceEquals(i.Conversion,localWater)))
+          throw new InvalidOperationException("Indoor water conversion was recalculated at final dispatch: "+id);
       var service=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
       if(service.RequireSingleGenerator()!=localWater.Owner||service.Path.StorageUnitIds.Single()!=localWater.Tank||
          bindings.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).Any(b=>
@@ -210,6 +215,18 @@ public static class ReportCheck {
           throw new InvalidOperationException("Competing, missing or unpublished coupled state: "+id);
       if(iteration is not null)
       {
+          var actualInlet=iteration.Inlets;
+          if(actualInlet.Conversion is {} waterRun)
+          {
+              if(waterRun.Owner!=actualInlet.WaterOwner||waterRun.Tank!=actualInlet.TankId||
+                 !actualInlet.IndependentElectricWater||actualInlet.IndependentWaterElectricity is not {} billed||
+                 localWater is not null&&!ReferenceEquals(waterRun,localWater)||
+                 Enumerable.Range(0,12).Any(m=>waterRun.Months[m].Electricity!=billed[m]||
+                     Math.Abs(1.005*actualInlet.Dhw[m]-billed[m])>1e-8))
+                  throw new InvalidOperationException("Installed state changed water energy or ownership: "+id);
+          }
+          else if(actualInlet.IndependentWaterElectricity is not null||localWater is not null)
+              throw new InvalidOperationException("Installed state dropped its water conversion: "+id);
           if(iteration.Passes is <2 or >60||iteration.CarrierRows<=0||
              !double.IsFinite(iteration.RecoveryResidualKwh)||iteration.RecoveryResidualKwh is <0 or >1e-6||
              !double.IsFinite(iteration.ServiceResidualKwh)||iteration.ServiceResidualKwh is <0 or >1e-6||
@@ -290,6 +307,7 @@ public static class ReportCheck {
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
+              WaterElectricity=iteration.Inlets.IndependentWaterElectricity?.ToArray(),
               Heating=iteration.Inlets.Heating.ToArray(),Dhw=iteration.Inlets.Dhw.ToArray()},
           AbsorptionProvision=absorption?.TotalAdditionalHeatProvision.ToArray(),
           AbsorptionIncrement=absorption?.TotalIncrementalGenerationLoss.ToArray(),

@@ -828,6 +828,27 @@ internal sealed class H5056FullSystemCalculator
             boilerOwner.Kind==genericGenerator.GeneratorKind&&boilerOwner.Carrier==genericGenerator.Fuel;
         bool separateWaterDispatch=independentWaterOwner&&
             (separateHpDispatch||separateBoilerDispatch||independentDhwCarrier.HasValue);
+        H5056PhysicalThermalOperation.DirectElectricDhwBalance ConvertWater(int m)
+            =>H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+                pre.UsefulDhwHeatDemandKilowattHours[m],twEmit[m],twDist[m],twStore[m],
+                auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0,
+                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0);
+        // Dispatch water as soon as its own inlet is resolved. Outdoor pipe
+        // and storage losses now use this climate; indoor rows reuse the
+        // conversion carried by prebalance. Neither needs a space-heat rating.
+        if(separateWaterDispatch)
+        {
+            var inlet=connected!;
+            var conversion=pre.LocalWater??new H5056CoupledPlant.WaterDispatch(
+                inlet.WaterOwner,inlet.TankId!,ConvertWater);
+            if(conversion.Owner!=inlet.WaterOwner||conversion.Tank!=inlet.TankId||
+               Enumerable.Range(0,12).Any(m=>
+                 Math.Abs(inlet.Dhw[m]-conversion.Months[m].Inlet)>1e-8*Math.Max(1,inlet.Dhw[m])||
+                 pre.LocalWater is not null&&((auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0)!=0||
+                     (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0)!=0)))
+                throw new InvalidOperationException("Independent water conversion differs from the connected Eq.38 inlet.");
+            connected=inlet with {Conversion=conversion};
+        }
         var heatingGeneratorWaterInlet=separateWaterDispatch?new double[12]:requiredTw;
         H5056HeatingGenerationCalculation? exactGeneration = null;
         H5056HeatingGenerationInput? exactGenerationRow = null;
@@ -1268,16 +1289,7 @@ internal sealed class H5056FullSystemCalculator
 
             if(independentDhwCarrier.HasValue||separateWaterDispatch)
             {
-                var local=pre.LocalWater;
-                if(local is not null&&(!separateWaterDispatch||connected is null||
-                   connected.WaterOwner!=local.Owner||connected.TankId!=local.Tank||
-                   (auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0)!=0||
-                   (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0)!=0))
-                    throw new InvalidOperationException("Local DHW conversion acquired a second owner or auxiliary.");
-                var water=local?.Months[i]??H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
-                    pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],
-                    auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
-                    auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
+                var water=separateWaterDispatch?connected!.Conversion!.Months[i]:ConvertWater(i);
                 if(!double.IsFinite(water.Inlet)||!double.IsFinite(water.GenerationLoss)||!double.IsFinite(water.Electricity)||
                    Math.Abs(requiredTw[i]-water.Inlet)>1e-8*Math.Max(1,Math.Abs(water.Inlet)))
                     throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater inlet differs from common Eq.38.");

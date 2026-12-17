@@ -747,6 +747,9 @@ internal sealed class H5050ScenarioMaterializer
                 var details = string.Join(" | ", h5056.Zones.Select(x => $"{x.ZoneId.Value}:profile={x.ExecutionProfileId};finite={x.HeatingEnergyDemandKilowattHours.ToArray().All(double.IsFinite)};legacyClosed={x.CompleteHeatingEnergyDemandCalculated}"));
                 var errors = string.Join(" | ", h5056.Diagnostics.Where(x => x.Severity == IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error).Select(x => x.Code + ":" + x.Message));
                 var message=$"H 5050 scenario '{state}' is blocked because the released H 5056 ReconciledProduction profile did not execute with finite outputs. Zones={details}; errors={errors}. Strict H 5056-2 acceptance and legacy ExactTableRowsClosed flags are intentionally not used as the integrated production gate.";
+                // Retain both dependencies when an independent plant was held
+                // and the installed calculation cannot publish either.
+                if(stateFirstHold is not null)message+=" State-first hold: "+stateFirstHold;
                 // The failing scenario owns the RLT source status. The selected climate's
                 // top-level RLT receipt may be closed even though a different scenario is open.
                 var failed=h5056.Diagnostics.Where(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error).ToArray();

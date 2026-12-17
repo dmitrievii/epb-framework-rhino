@@ -649,6 +649,8 @@ public sealed class H5056CoupledPlant
         // Runtime graph authority, not a normative source-closure claim.
         public bool IndependentElectricWater {get;init;}
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public WaterDispatch? Conversion {get;internal init;}
     }
 
     public sealed class WaterDispatch
@@ -656,14 +658,13 @@ public sealed class H5056CoupledPlant
         public string Owner {get;}
         public string Tank {get;}
         public IReadOnlyList<H5056PhysicalThermalOperation.DirectElectricDhwBalance> Months {get;}
-        internal WaterDispatch(string owner,string tank,MonthlyValues<EnergyKWh> useful,H5056DhwLossDiagnostics losses)
+        internal WaterDispatch(string owner,string tank,Func<int,H5056PhysicalThermalOperation.DirectElectricDhwBalance> resolve)
         {
             Owner=owner;
             Tank=tank;
             Months=Array.AsReadOnly(Enumerable.Range(0,12).Select(m=>
             {
-                var point=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(useful[m],
-                    losses.EmissionLosses[m],losses.DistributionLosses[m],losses.StorageLosses[m]);
+                var point=resolve(m);
                 if(!double.IsFinite(point.Inlet)||point.Inlet<0||!double.IsFinite(point.GenerationLoss)||
                    point.GenerationLoss<0||!double.IsFinite(point.Electricity)||point.Electricity<0||
                    Math.Abs(point.Inlet+point.GenerationLoss-point.Electricity)>1e-8)
@@ -673,16 +674,19 @@ public sealed class H5056CoupledPlant
         }
     }
 
-    // Only an indoor, branch-only immersion heater has no outdoor temperature,
-    // charging pump, circulation or heat-source dependency at prebalance.
+    // A noncirculating indoor immersion heater can run at prebalance when
+    // every active pipe segment is independent of outdoor temperature.
     internal WaterDispatch? DispatchLocalWater(H5056HeatingDhwDefinition definition,
         MonthlyValues<EnergyKWh> useful,H5056DhwLossDiagnostics losses)
     {
         if(definition.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric,
            LossInput:{StorageLocation:H5056PipeLocation.Conditioned,StorageHasElectricImmersionHeater:true,
-               StorageHasSolarRegister:false,HasCirculation:false,DistributionAndRiserApplicable:false,
+               StorageHasSolarRegister:false,HasCirculation:false,
                LocalStorageUnitCount:null} row} declared ||
            definition.ActualDhwServiceRating is not null||definition.PhysicalHeatPumpServices is not null)
+            return null;
+        if(losses.DistributionLengthPerSystemMetres>0&&row.DistributionLocation!=H5056PipeLocation.Conditioned||
+           losses.RiserLengthPerSystemMetres>0&&row.RiserLocation!=H5056PipeLocation.Conditioned)
             return null;
         var owner=water.RequireSingleGenerator();
         var tank=model.StorageUnits.Single(t=>t.Id==water.Path.StorageUnitIds.Single());
@@ -692,12 +696,12 @@ public sealed class H5056CoupledPlant
            machine.Ports.Single(p=>p.Role==EawEnergyPortRole.DrivingEnergy).CarrierId!="ELECTRICITY"||
            (tank.EquipmentMultiplicity??1)!=row.SystemUnitCount||(machine.EquipmentMultiplicity??1)!=row.SystemUnitCount||
            losses.SystemUnitCount!=row.SystemUnitCount||losses.Preset!=definition.Preset||
-           losses.DistributionLengthPerSystemMetres!=0||losses.RiserLengthPerSystemMetres!=0||
            losses.UnconditionedDistributionLosses.AnnualSum!=0||losses.UnconditionedStorageLosses.AnnualSum!=0||
            row.StorageVolumeLitres is double volume&&
              (volume!=losses.StorageVolumePerSystemLitres||tank.VolumeLitres!=volume*row.SystemUnitCount))
             throw new InvalidOperationException("Local water dispatch differs from the physical service path.");
-        return new WaterDispatch(owner,tank.Id,useful,losses);
+        return new WaterDispatch(owner,tank.Id,m=>H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+            useful[m],losses.EmissionLosses[m],losses.DistributionLosses[m],losses.StorageLosses[m]));
     }
 
     /// <summary>Bind the existing local cylinder and its existing heat source.

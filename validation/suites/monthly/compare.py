@@ -119,6 +119,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
         for component in s['OpenHeatingComponents']).items())),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
+    independent_water_states=sum(s['InstalledNetwork'] is not None and s['InstalledNetwork']['WaterElectricity'] is not None for s in national_states),
     local_water_conversions=sum(r['LocalWater'] is not None for r in national),
     water_prebalances=sum(r['WaterDemand'] is not None and len(r['WaterDemand'])==len(r['WaterRecovery'])==12 for r in national),
     independent_water_dispatch_models=sum(r['IndependentWaterDispatchCount']>0 for r in national),
