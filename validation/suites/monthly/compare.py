@@ -191,6 +191,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     state_first_absorption_states=sum(s['AbsorptionProvision'] is not None for s in national_states),
     state_first_cooling_states=sum(bool(s['StateFirstCooling']) for s in national_states),
     state_first_pv_states=sum(bool(s['StateFirstPv']) for s in national_states),
+    state_first_installed_renewables_excluded=sum(bool(s.get('InstalledRenewablesExcluded')) for s in national_states),
+    state_first_mixed_services_states=sum(bool(s.get('MixedServicesPosted')) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),

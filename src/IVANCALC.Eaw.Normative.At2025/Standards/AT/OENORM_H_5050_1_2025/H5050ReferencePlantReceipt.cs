@@ -27,6 +27,8 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  [System.Text.Json.Serialization.JsonIgnore]
  public bool IndependentPvExecuted {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
+ public bool InstalledRenewablesExcluded {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
  public bool IndependentNaturalAirProjected {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public H5056ReferenceAuxiliaryOwnership.AttributeAuthority? IndependentAuxiliaryAuthority {get;init;}

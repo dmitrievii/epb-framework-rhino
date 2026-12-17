@@ -245,7 +245,13 @@ public static class ReportCheck {
              !selectedServices.Flows[3].EnergyKilowattHours.ToArray().SequenceEqual(independent.AuxiliaryDhw!))
               throw new InvalidOperationException("Mixed reference selected a foreign service or duplicated its energy: "+id);
       }
-      bool stateFirst=independent?.IndependentHeatingPosted==true;
+      bool mixedPosted=result?.ReferenceRequirementBoundary?.MixedServicesPosted==true;
+      bool stateFirst=independent?.IndependentHeatingPosted==true||mixedPosted;
+      if(independent?.InstalledRenewablesExcluded==true&&
+         (!stateFirst||mixedPosted||state.SourceClosed||result is null||
+          result.PhotovoltaicAllocation is not null||result.Ledger.PhotovoltaicElectricalStoragePresent||
+          result.Ledger.Flows.Any(f=>f.IsExport)||expected.Ledger.Flows.Any(f=>f.IsExport)))
+          throw new InvalidOperationException("Independent reference inherited installed renewable equipment or changed the qualified boundary: "+id);
       if(independent is {ReferenceTechnology:"AirWaterHeatPump",ConnectedInlets:not null})
       {
           if((independent.HeatPumpCapacityDesign is null)==string.IsNullOrWhiteSpace(independent.HeatPumpCapacityDesignHold))
@@ -348,11 +354,14 @@ public static class ReportCheck {
       }
       if(stateFirst)
       {
+          var sourceLedger=mixedPosted?selectedServices:independent?.ConditionalHeatingLedger;
+          var expectedHeb=mixedPosted&&sourceLedger is not null?
+              Enumerable.Range(0,12).Select(m=>sourceLedger.Flows.Sum(f=>f.EnergyKilowattHours[m])).ToArray():independent?.Heb;
           if(result is null||independent!.ConnectedInlets is not {} inlet||
-             independent.ConditionalHeatingLedger is not {} sourceLedger||independent.Heb is null||
+             sourceLedger is null||expectedHeb is null||
              state.Scenario is not (NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate or NationalEnergy.H5050ScenarioKind.AllowableSiteClimate)||
              network.Dispatch.SelectMany(d=>d.Candidates).Any(c=>c.GeneratorId==inlet.FixedHeatingOwner||c.GeneratorId==inlet.WaterOwner)||
-             !result.HeatingEnergyDemand.ToArray().SequenceEqual(independent.Heb)||
+             !result.HeatingEnergyDemand.ToArray().SequenceEqual(expectedHeb)||
              !result.Ledger.Flows.Where(f=>f.Use is NationalEnergy.H5050EnergyUse.SpaceHeating or
                  NationalEnergy.H5050EnergyUse.DomesticHotWater or NationalEnergy.H5050EnergyUse.HeatingAuxiliary)
                  .Select(f=>(f.Use,f.Carrier,f.SourceId,Months:string.Join("|",f.EnergyKilowattHours.ToArray().Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))))
@@ -375,6 +384,21 @@ public static class ReportCheck {
                   Math.Abs(recovered[m]-heatingResult.Zones.Single().RecoverableDhwLossesKilowattHours[m])>1e-6)||
               independent.UsefulHeating is null||!independent.UsefulHeating.SequenceEqual(recoveredDemand.HeatingDemand.ToArray()))
               throw new InvalidOperationException("State-first reference recovery was not converged on its own physical thermal state: "+id);
+      }
+      if(mixedPosted)
+      {
+          if(independent?.IndependentHeatingPosted==true||spaceResult?.IndependentHeatingPosted==true||
+             spaceResult?.ConnectedInlets is not {} mixedInlet||
+             result?.ReferenceRequirementBoundary?.MixedCommonRecoveryResidualKwh is not double mixedDelta||
+             !double.IsFinite(mixedDelta)||mixedDelta<0||mixedDelta>1e-6||
+             network.Dispatch.SelectMany(d=>d.Candidates).Any(c=>c.GeneratorId==mixedInlet.FixedHeatingOwner)||
+             spaceResult.IndependentRecoveryPasses<2||spaceResult.RecoverableDhw is not {Length:12} spaceRecovery||
+             independent?.RecoverableDhw is not {Length:12} waterRecovery||
+             spaceResult.IndependentDemand is not {} spaceDemand||independent.IndependentDemand is not {} waterDemand||
+             Enumerable.Range(0,12).Any(m=>Math.Abs(spaceRecovery[m]-waterRecovery[m])>1e-6||
+                 Math.Abs(spaceDemand.HeatingDemand[m]-waterDemand.HeatingDemand[m])>1e-6||
+                 Math.Abs(spaceDemand.CoolingDemand[m]-waterDemand.CoolingDemand[m])>1e-6))
+              throw new InvalidOperationException("Mixed reference selected services do not share the verified thermal state: "+id);
       }
       var attributeAuthority=stateFirst?independent!.IndependentAuxiliaryAuthority:null;
       if(attributeAuthority is not null&&(!string.Equals(attributeAuthority.ComponentAge.ToString(),independent!.AuxiliaryAge,StringComparison.Ordinal)||
@@ -488,6 +512,9 @@ public static class ReportCheck {
           RecoveryResidualKwh=independent?.IndependentRecoveryResidualKwh,HeatingResidualKwh=independent?.IndependentHeatingResidualKwh,
           StateFirstCooling=stateFirst&&independent!.IndependentCoolingExecuted,
           StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
+          InstalledRenewablesExcluded=independent?.InstalledRenewablesExcluded==true,
+          MixedServicesPosted=mixedPosted,
+          MixedCommonRecoveryResidualKwh=result?.ReferenceRequirementBoundary?.MixedCommonRecoveryResidualKwh,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           FixedRkDesignRating=independent?.FixedRkDesignRating==true,
