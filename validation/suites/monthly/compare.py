@@ -263,7 +263,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=226,energy_parity=59,monthly_service_parity=56,
+for metric, minimum in dict(published=229,energy_parity=81,monthly_service_parity=79,
         shared_boiler_states=56,shared_secondary_exchanger_states=32).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
@@ -278,12 +278,38 @@ for case in national:
                     discrepancies.append(dict(status='BOILER_SERVICE_REGRESSION',configuration=case['configuration'],
                         scenario=state['Scenario'],service=row['Use']))
         for month in network.get('SolarBackup') or []:
-            if 'solar-displaced cold shutdown' in month['Branch'] and (state['SourceClosed'] or
+            if month['DisplacedHotReadinessKwh'] is not None and (state['SourceClosed'] or
+                not month['DeliveredSolarKwh']>0 or not month['DisplacedCalendarCyclingKwh']>=0 or not month['DisplacedHotReadinessKwh']>=0 or
                 any(month[k]!=0 for k in ('RequiredHeatingKilowattHours','RequiredDhwKilowattHours',
                     'RuntimeHours','StandbyHours','AvailableHours','BoilerOrHeatExchangerLossKilowattHours',
                     'CombinedCyclingLossKilowattHours'))):
                 discrepancies.append(dict(status='SOLAR_BACKUP_BOUNDARY',configuration=case['configuration'],
                     scenario=state['Scenario'],month=month['Month']))
+# Independently materialized age hypotheses must share a boiler, a tank,
+# a design and selected thermal loads. Only the space auxiliary can vary.
+paired_designs=0
+for case in national:
+    designs=[]
+    for state in case['States']:
+        trials=state.get('AgeAlternatives') or []
+        if not trials or not all(t['Rows'] for t in trials):
+            continue
+        def equipment(t):
+            return tuple(t[k] for k in ('HeatingRatingKw','DhwRatingKw','CombinedRatingKw',
+                'ActualHeatingBufferLitres','ActualStorageLitres'))
+        first=trials[0]
+        if len(trials)!=2 or any(equipment(t)!=equipment(first) or
+                t['HeatingOwner']!=first['HeatingOwner'] or t['HeatingTank']!=first['HeatingTank'] or
+                any(t['Rows'][i]!=first['Rows'][i] for i in (0,1,3)) for t in trials):
+            discrepancies.append(dict(status='MIXED_PLANT_AGE_OWNERSHIP',configuration=case['configuration'],
+                scenario=state['Scenario']))
+        designs.append((equipment(first),all(t['FixedRkDesignRating'] for t in trials)))
+    if len(designs)==2:
+        if designs[0][0]!=designs[1][0] or sum(fixed for _,fixed in designs)!=1:
+            discrepancies.append(dict(status='MIXED_PLANT_DESIGN_DRIFT',configuration=case['configuration']))
+        else:
+            paired_designs+=1
+national_summary['paired_mixed_conventional_designs']=paired_designs
 national_summary['qualified']=(national_summary['fully_closed_models']==44 and
     national_summary['energy_parity']==264 and national_summary['monthly_service_parity']==264)
 (a.output/'44-case-national.json').write_text(json.dumps(dict(summary=national_summary,

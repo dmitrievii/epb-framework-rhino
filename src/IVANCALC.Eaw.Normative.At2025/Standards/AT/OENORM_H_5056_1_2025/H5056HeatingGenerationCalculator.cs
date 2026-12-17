@@ -40,6 +40,12 @@ public sealed record H5056HeatingGenerationMonthDiagnostic(
     double CombinedGenerationLossBeforeAllocationKilowattHours,
     double CombinedLossAllocationIdentityDeltaKilowattHours)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double? DisplacedHotReadinessKwh {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double? DisplacedCalendarCyclingKwh {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double? DeliveredSolarKwh {get;internal init;}
     /// <summary>Volume used by Eq.(53); zero means no DHW store.</summary>
     public double DhwCyclingStorageVolumePerSystemLitres { get; init; }
     public string DhwCyclingStorageVolumeSource { get; init; } = "Unspecified";
@@ -233,6 +239,7 @@ internal static class H5056HeatingGenerationCalculator
             double dhwTemperatureBasis = 0, combinedBoilerMeanTemperature = 0, generatorRoomTemperature = 0;
             double principal = 0, secondaryHeatExchangerLoss = 0, tertiaryHeatExchangerLoss = 0, cycH = 0, cycTw = 0, cycCombined = 0;
             double combinedLossBeforeAllocation = 0, allocationIdentityDelta = 0;
+            double? displacedReadiness=null,displacedCycling=null;
             var branch = row.Route.ToString();
 
             switch (row.Route)
@@ -326,12 +333,19 @@ internal static class H5056HeatingGenerationCalculator
                         var total = principal + cycCombined;
                         if (qh == 0.0 && qt == 0.0 && (diagnosticSolarZeroDemandShutdown ||
                             (solarDisplacement is not null && solarDisplacement[i]>0 &&
-                             runtime==0 && cycH==0 && cycTw==0 && double.IsFinite(total) && total>=0)))
+                             runtime==0 && cycH>=0 && cycTw==0 && principal>=0 && double.IsFinite(total))))
                         {
                             // Conditional cold shutdown, not a deletion of operating losses. Retain the rejected hot-readiness counterfactual.
+                            if(solarDisplacement is not null)
+                            {
+                                // Eq.92 distributes an annual heating term over heating days.
+                                // It is not evidence that the displaced burner actually cycled.
+                                displacedReadiness=principal;
+                                displacedCycling=cycCombined;
+                            }
                             branch += solarDisplacement is null
                                 ? FormattableString.Invariant($"; B12F cold shutdown hypothesis; hot-readiness counterfactual={total:R} kWh")
-                                : FormattableString.Invariant($"; solar-displaced cold shutdown (conditional); delivered={solarDisplacement[i]:R} kWh; hot-readiness counterfactual={total:R} kWh");
+                                : FormattableString.Invariant($"; solar-displaced cold shutdown (conditional); delivered={solarDisplacement[i]:R} kWh; hot-readiness={principal:R} kWh; calendar cycling={cycCombined:R} kWh (counterfactual)");
                             available = standby = principal = cycH = cycTw = cycCombined = total = 0.0;
                         }
                         if (total > 0.0 && qh == 0.0 && qt == 0.0)
@@ -361,6 +375,8 @@ internal static class H5056HeatingGenerationCalculator
                 row.Eq114SourceStatus,row.Eq114PrintedStorageTemperatureIsDefined,
                 combinedLossBeforeAllocation,allocationIdentityDelta)
             {
+                DisplacedHotReadinessKwh=displacedReadiness,DisplacedCalendarCyclingKwh=displacedCycling,
+                DeliveredSolarKwh=solarDisplacement?[i],
                 DhwCyclingStorageVolumePerSystemLitres = sharedBufferLitres ?? dhwStorageVolume,
                 DhwCyclingStorageVolumeSource = dhwVolumeSource,
                 EffectiveUnitMultiplier = units,

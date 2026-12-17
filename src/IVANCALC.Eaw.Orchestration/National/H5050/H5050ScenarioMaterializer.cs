@@ -305,7 +305,7 @@ internal sealed class H5050ScenarioMaterializer
                     SourceNote = "Allowable LT state: gain-state source conflict remains explicit; only the building-specific allowable benchmark height factor is resolved."
                 }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null,cancellationToken,convergence,
                 rkDesign:request.NationalServices is not null&&request.ClimateOverride is null&&climateBasis==ClimateBasis.Site
-                    ?inputs.SingleOrDefault(x=>x.Scenario==H5050ScenarioKind.AllowableReferenceClimate)?.ReferenceRequirementBoundary?.IndependentPlant:null,
+                    ?inputs.SingleOrDefault(x=>x.Scenario==H5050ScenarioKind.AllowableReferenceClimate)?.ReferenceRequirementBoundary:null,
                 pairedHpProject:pairedHpProject,preparedHpPlants:preparedHpPlants));
         }
 
@@ -600,7 +600,7 @@ internal sealed class H5050ScenarioMaterializer
         ICollection<MonthlyServiceConvergence>? convergence=null,
         (TransmissionConductanceResult Transmission,VentilationConductanceResult Ventilation,
             IReadOnlyList<ZoneAnnualLightingEnergyInput> Lighting)? physicalReferenceCoolingBasis=null,
-        H5050ReferencePlantReceipt? rkDesign=null,EawProject? pairedHpProject=null,
+        H5050ReferenceRequirementBoundary? rkDesign=null,EawProject? pairedHpProject=null,
         IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null)
     {
         // Select the state's equipment before executing any installed thermal
@@ -669,7 +669,7 @@ internal sealed class H5050ScenarioMaterializer
                 serviceScope:split?kind+".DHW":null,
                 fixedRkDesign:!split&&boundary.Plans.Count==1&&boundary.Plans[0].ReferenceGenerator is
                     (H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.DistrictExchanger)
-                    &&rkDesign is {IndependentHeatingPosted:true}?rkDesign:null);
+                    &&rkDesign?.IndependentPlant is {IndependentHeatingPosted:true} executedRk?executedRk:null);
             var evaluated=boundary with {IndependentPlant=benchmark};
             if(!split||boundary.Plans[0] is not {ReferenceGenerator:not null} spacePlan)return evaluated;
             if(spacePlan.ReferenceGenerator==H5050ReferenceGenerator.ChpSameTechnology)
@@ -706,13 +706,14 @@ internal sealed class H5050ScenarioMaterializer
                 spacePlan.ReferenceGenerator is (H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.GasCondensing)&&
                 benchmark.ConnectedInlets is not null)
             {
+                var mixedDesign=CommonSpaceDesign.FromExecutedAlternatives(rkDesign,spacePlan);
                 var alternatives=new List<H5050ReferenceRequirementBoundary.AgeAlternative>();
                 foreach(var age in Enum.GetValues<H5056AuxiliaryComponentAge>())
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     var trial=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
                         profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,
-                        cancellationToken:cancellationToken,serviceScope:kind+".SPACE."+age,studyAge:age,
+                        cancellationToken:cancellationToken,serviceScope:kind+".SPACE",studyAge:age,mixedDesign:mixedDesign,
                         selectedWaterRecovery:waterRecovery);
                     alternatives.Add(new(age,trial,H5050MonthlyServiceSettlement.SelectReferencePair(spacePlan,trial,benchmark)));
                 }
@@ -2032,6 +2033,38 @@ internal sealed class H5050ScenarioMaterializer
         return demand;
     }
 
+    // Pump age may affect auxiliary electricity, never the identity of the
+    // boiler or tank. Retain only design scalars agreed by every RK execution.
+    private sealed record CommonSpaceDesign(string Zone,string Technology,bool Circulation,
+        double Area,double Heating,double Water,double Combined)
+    {
+        internal static CommonSpaceDesign? FromExecutedAlternatives(H5050ReferenceRequirementBoundary? rk,
+            H5050ReferenceEquipmentPlan plan)
+        {
+            if(rk is null||rk.Plans.Count!=1||rk.Plans[0].ZoneId!=plan.ZoneId||
+               rk.Plans[0].ReferenceGenerator!=plan.ReferenceGenerator||
+               !rk.AgeAlternatives.Select(t=>t.Age).OrderBy(a=>a).SequenceEqual(Enum.GetValues<H5056AuxiliaryComponentAge>()))
+                return null;
+            CommonSpaceDesign? common=null;
+            foreach(var trial in rk.AgeAlternatives)
+            {
+                var plant=trial.Space;
+                if(trial.Services is null||plant.Status!="AUXILIARY_AGE_STUDY"||
+                   plant.AuxiliaryAge!=trial.Age.ToString()||plant.ReferenceTechnology is not string technology||
+                   technology!=plan.ReferenceGenerator?.ToString()||plant.ConnectedInlets is null||
+                   plant.DhwCirculation is not {} circulation||
+                   plant.ReferenceAreaM2 is not double area||!double.IsFinite(area)||area<=0||
+                   plant.HeatingRatingKw is not double h||!double.IsFinite(h)||h<0||
+                   plant.DhwRatingKw is not double w||!double.IsFinite(w)||w<=0||
+                   plant.CombinedRatingKw is not double c||!double.IsFinite(c)||c<=0)return null;
+                var candidate=new CommonSpaceDesign(plan.ZoneId,technology,circulation,area,h,w,c);
+                if(common is not null&&common!=candidate)return null;
+                common=candidate;
+            }
+            return common;
+        }
+    }
+
     private static H5050ReferencePlantReceipt IndependentReferencePlant(EawCalculationRequest request,
         EawProject project, TransmissionConductanceResult transmission, VentilationConductanceResult ventilation,
         ClimateResult climate, IReadOnlyList<ZoneAnnualLightingEnergyInput> lightingInputs, IUsageProfileService profiles,
@@ -2039,7 +2072,8 @@ internal sealed class H5050ScenarioMaterializer
         IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default,string? serviceScope=null,H5056AuxiliaryComponentAge? studyAge=null,
         H5050ReferencePlantReceipt? fixedRkDesign=null,
         H5056SharedReferenceEquipment.ReferenceHeatPumpCapacityDesign? capacitySeed=null,double? pairedCapacityFloor=null,
-        H5056SharedReferenceEquipment.OwnedWaterRecovery? selectedWaterRecovery=null)
+        H5056SharedReferenceEquipment.OwnedWaterRecovery? selectedWaterRecovery=null,
+        CommonSpaceDesign? mixedDesign=null)
     {
         if (project.UseZones.Count != 1 || plans.Count != 1)
             return new("SCOPE_HOLD", "REF6E single-zone aggregate only; shared multi-zone plant requires independent allocation.");
@@ -2115,6 +2149,17 @@ internal sealed class H5050ScenarioMaterializer
             var h=H5056NormativeEquationKernel.Eq76DefaultHeatingBoilerNominalPowerKilowatts(transmission.TotalTransmissionConductanceHeatingWattsPerKelvin,ventilation.TotalConductanceHeating[0],profile.HeatingSetpointCelsius,climate.NormalOutdoorTemperatureCelsius);
             var w=H5056NormativeEquationKernel.Eq43DhwNominalPowerWithStorage(zpre.ReferenceFloorAreaSquareMetres,profile.DailyDhwHeatDemandWhPerSquareMetre);
             var combined=district?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
+            if(mixedDesign is {} mixed)
+            {
+                if(study is null||fixedRkDesign is not null||climate.Basis!=ClimateBasis.Site||
+                   request.ClimateOverride is not null||mixed.Zone!=zone.Id.Value||
+                   mixed.Technology!=technology.ToString()||mixed.Circulation!=circulation||
+                   Math.Abs(mixed.Area-zpre.ReferenceFloorAreaSquareMetres)>1e-8)
+                    throw new InvalidOperationException("Mixed reference RK design does not match the independent space plant.");
+                h=mixed.Heating;w=mixed.Water;combined=mixed.Combined;
+                receipt=receipt with {FixedRkDesignRating=true,
+                    RatingAuthority=receipt.RatingAuthority+"; RK design common to all pump ages, auxiliary age unresolved"};
+            }
             if(fixedRkDesign is {} design)
             {
                 // A successfully executed independent RK conventional plant owns
