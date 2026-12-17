@@ -108,6 +108,31 @@ internal static class H5056ActualReferenceIntegration
 /// Operating calendars and pipe losses remain owned by their physical operators.</summary>
 internal static class MonthlyHeatRecovery
 {
+    internal const int PassLimit=60;
+    internal const double ToleranceKwh=1e-6;
+
+    // Compare each service separately. Neither annual totals nor a net
+    // carrier sum can reveal a transfer between months, machines or services.
+    internal static double VectorChange(double[][] current,double[][] previous)
+    {
+        if(current.Length==0||current.Length!=previous.Length)
+            throw new InvalidOperationException("Coupled monthly service roster changed.");
+        double error=0;
+        for(int i=0;i<current.Length;i++)
+            error=Math.Max(error,MaximumChange(current[i],previous[i]));
+        return error;
+    }
+
+    internal static EawProject WithRecoveredWaterHeat(EawProject project,ZoneId zone,
+        MonthlyValues<EnergyKWh> recovered,string source)
+    {
+        var transfers=project.ExternalBalanceTransfers.ZoneTransfers;
+        if(project.UseZones.Count(z=>z.Id==zone)!=1||transfers.Count(t=>t.ZoneId==zone)!=1)
+            throw new InvalidOperationException(source+" requires a unique existing DHW transfer.");
+        return project with {ExternalBalanceTransfers=new ExternalBalanceTransfers(
+            transfers.Select(t=>t.ZoneId==zone?t with {RecoverableDomesticHotWaterLosses=recovered}:t).ToArray())};
+    }
+
     internal static H5056HeatingDhwResult Solve(EawOrchestrationResult run,IUsageProfileService profiles,
         H5056ExecutionContext context,ClimateResult heatingClimate,H5056HeatingPeriodResult periods,
         H5056HeatingDhwResult? seed,
@@ -139,8 +164,7 @@ internal static class MonthlyHeatRecovery
             postRltAuxiliary:false){Plant=plant}.Calculate();
         var result=seed??Evaluate();
         double[]? previousHeating=null;
-        const double tolerance=1e-6;
-        for(int pass=1;pass<=60;pass++)
+        for(int pass=1;pass<=PassLimit;pass++)
         {
             token.ThrowIfCancellationRequested();
             if(result.Zones.Count!=1||result.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error))
@@ -154,13 +178,13 @@ internal static class MonthlyHeatRecovery
             var residual=MaximumChange(recovered.ToArray(),prior.RecoverableDhwLossesKilowattHours.ToArray());
             double? heatResidual=previousHeating is null?null:MaximumChange(heat,previousHeating);
             trace?.Invoke(pass,residual,heatResidual);
-            if(residual<=tolerance&&(heatResidual<=tolerance||seed is null&&previousHeating is null))
+            if(residual<=ToleranceKwh&&(heatResidual<=ToleranceKwh||seed is null&&previousHeating is null))
             {
                 run.EffectiveProject=project;run.Prepared=prepared;run.InternalGains=internalGains;run.TotalGains=gains;
                 run.MonthlyDemand=demand;run.H5056DhwPreBalance=pre;run.H5056HeatingPeriods=periods;
                 return result;
             }
-            if(pass==60)break;
+            if(pass==PassLimit)break;
             previousHeating=heat;
             var next=update(prior,z);
             if(next.ZoneId!=zone.Id||!next.RecoverableDhwLossesKilowattHours.ToArray().SequenceEqual(recovered.ToArray()))

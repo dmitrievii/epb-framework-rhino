@@ -138,7 +138,7 @@ public static class ReportCheck {
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
-  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets))
+  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets).Concat(national.ConvergedServices.Select(x=>x.Inlets)))
   {
       var heatingPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
       var waterPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
@@ -177,6 +177,21 @@ public static class ReportCheck {
       }
       var independent=result?.ReferenceRequirementBoundary?.IndependentPlant;
       bool stateFirst=independent?.IndependentHeatingPosted==true;
+      var iteration=national.ConvergedServices.SingleOrDefault(x=>x.Scenario==state.Scenario);
+      if((iteration is not null)!=(result is not null&&!stateFirst))
+          throw new InvalidOperationException("Competing, missing or unpublished coupled state: "+id);
+      if(iteration is not null)
+      {
+          if(iteration.Passes is <2 or >60||iteration.CarrierRows<=0||
+             !double.IsFinite(iteration.RecoveryResidualKwh)||iteration.RecoveryResidualKwh is <0 or >1e-6||
+             !double.IsFinite(iteration.ServiceResidualKwh)||iteration.ServiceResidualKwh is <0 or >1e-6||
+             iteration.ServiceRecovery.Count!=12||iteration.CalculatedRecovery.Count!=12||iteration.BuildingRecovery.Count!=12||
+             Enumerable.Range(0,12).Any(m=>!double.IsFinite(iteration.ServiceRecovery[m])||
+                 !double.IsFinite(iteration.CalculatedRecovery[m])||
+                 Math.Abs(iteration.ServiceRecovery[m]-iteration.CalculatedRecovery[m])>1e-6||
+                 iteration.BuildingRecovery[m]!=(iteration.ExcludedByReferenceView?0:iteration.ServiceRecovery[m])))
+              throw new InvalidOperationException("Coupled monthly service recovery mismatch: "+id);
+      }
       if(stateFirst)
       {
           if(result is null||independent!.ConnectedInlets is not {} inlet||
@@ -219,6 +234,11 @@ public static class ReportCheck {
           result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+          InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,
+              iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
+              iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
+              iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
+              Heating=iteration.Inlets.Heating.ToArray(),Dhw=iteration.Inlets.Dhw.ToArray()},
           StateFirstNaturalAir=naturalAir,
           StateFirstPhysicalAuxiliaryAuthority=attributeAuthority is not null,
           AuxiliaryAttributeSource=attributeAuthority?.Source,

@@ -475,6 +475,14 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     var residualMethod=typeof(At2025EawCalculationOrchestrator).Assembly
         .GetType("IVANCALC.Eaw.Orchestration.MonthlyHeatRecovery",true)!
         .GetMethod("MaximumChange",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var vectorChange=residualMethod.DeclaringType!.GetMethod("VectorChange",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var waterDelta=new double[12];waterDelta[3]=3;
+    var heatingDelta=new double[12];heatingDelta[3]=-3;
+    double Residual(double[][] next,double[][] previous)=>(double)InvokeInternal(vectorChange,null,next,previous)!;
+    Check(Residual(new[]{waterDelta,heatingDelta},new[]{new double[12],new double[12]})==3,
+        "opposing changes in heating and water must not cancel in a carrier sum");
+    Hold(()=>Residual(new[]{waterDelta},new[]{waterDelta,heatingDelta}),"missing coupled service rejected");
+    Hold(()=>Residual(Array.Empty<double[]>(),Array.Empty<double[]>()),"empty coupled service set rejected");
     var changedMonths=new double[12];changedMonths[0]=4;changedMonths[11]=-4;
     Check((double)InvokeInternal(residualMethod,null,changedMonths,new double[12])! == 4,
         "opposing monthly recovery changes must not cancel in an annual sum");

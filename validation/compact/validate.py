@@ -180,6 +180,9 @@ try:
           len(r['FinalServiceGraph']['NationalInlets'])==r['National']['OrdinaryInlets']<=1 and
           (not r['National']['AllSixPublished'] or r['National']['OrdinaryInlets']==1) for r in physical),
           'Ordinary Calculate returned a historical provider or lost a published generator dispatch')
+  require(national['summary']['installed_coupled_states']+national['summary']['state_first_coupled_recovery_states']==national['summary']['published'] and
+          national['summary']['max_service_residual_kwh']<=1e-6 and national['summary']['max_recovery_residual_kwh']<=1e-6,
+          'Each national energy state must have one converged thermal service owner')
   require(national['summary']['published']>=222,'National execution regressed below the verified 222-state baseline')
   require(national['summary']['state_first_heating_states']>=46,'State-first reference heating regressed below qualified 46-state baseline')
   require(national['summary']['state_first_natural_air_states']>=20,'Independent natural reference air regressed below qualified 20-state baseline')

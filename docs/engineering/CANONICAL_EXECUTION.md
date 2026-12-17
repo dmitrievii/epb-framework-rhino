@@ -274,3 +274,9 @@ The installed network covers the local equipment input. It does not certify inde
 With a typed local declaration or an ordinary local air network, Calculate binds the graph before scheduling work. Only the native kernel can publish the monthly result. An unsupported service remains held. No comparison runs after a failed or successful national calculation.
 
 The managed harness calls ReplayHistoricalComparison separately to reproduce the frozen reports. The two transactions use distinct cache keys and separate graph instances. The cold MONTHLY component must return the national ledger itself. Every published state is compared against the independent historical witness. The route census separates ordinary routes, national generator inlets, historical inlets, numerical parity and source closure. A native route alone proves none of the other four.
+
+## Monthly service convergence
+
+For each installed-equipment state the national kernel recalculates building demand, period schedules, air treatment, heating and water generation, cooling and the carrier ledger. Only the recovered DHW heat feeds back into the building transfer. The nonresidential residential-analogue demand view keeps its external DHW and lighting gains suppressed. Every trial is local to one climate and scenario.
+
+Publication requires two successive passes with a stable service roster, maximum monthly change at most 1e-6 kWh across service and carrier vectors, and a DHW recovery residual at most 1e-6 kWh. Failure after 60 passes holds the transaction. Independently sized allowable plants retain their own coupled thermal iteration. A converged installed-equipment seed does not qualify as independent allowable equipment. The national evidence distinguishes these two owners.

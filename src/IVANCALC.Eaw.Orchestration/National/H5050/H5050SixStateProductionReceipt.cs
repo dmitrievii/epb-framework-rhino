@@ -14,10 +14,20 @@ public sealed record H5050ProductionRequirementBinding(OibBuildingMeasure Measur
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? EngineeringAllowablePeb {get;init;}
 }
+public sealed record MonthlyServiceConvergence(H5050ScenarioKind Scenario,int Passes,
+    double RecoveryResidualKwh,double ServiceResidualKwh,int CarrierRows,
+    IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets Inlets,
+    IReadOnlyList<double> ServiceRecovery,IReadOnlyList<double> CalculatedRecovery,
+    IReadOnlyList<double> BuildingRecovery,bool ExcludedByReferenceView);
+
 /// <summary>Live national result from the same Calculate call. No comparative
 /// receipt or saved document can create a missing national energy state.</summary>
 public sealed record H5050NationalAssessment(H5050SixStateProductionReceipt Receipt,string Stage,
-    string? Failure,IReadOnlyList<string> Errors,bool? SourceSurfaceClosed);
+    string? Failure,IReadOnlyList<string> Errors,bool? SourceSurfaceClosed)
+{
+    public IReadOnlyList<MonthlyServiceConvergence> ConvergedServices {get;internal init;}
+        =Array.Empty<MonthlyServiceConvergence>();
+}
 
 /// <summary>Unified independent-state view. Never fills missing energy or promotes a candidate.</summary>
 public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H5050SixStateProductionReceipt.State> States)
@@ -427,6 +437,9 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         var inlets=heatingResult?.Zones.Select(z=>z.RuntimeSourceEvidence?.ConnectedInlets)
             .OfType<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>().ToArray()
             ??Array.Empty<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>();
+        if(run.ConvergedServices.SingleOrDefault(r=>r.Scenario==
+            H5050MonthlyStateSchedule.InstalledIdentity(run.Request.ClimateBasis,false)) is {} solved)
+            inlets=new[]{solved.Inlets};
         if(t59?.ActualPhysicalGeneration?.SingleOrDefault(c=>c.Basis==run.Request.ClimateBasis)?.ConnectedInlets is {} chpInlets)
         {
             if(inlets.Length!=0)throw new InvalidOperationException("Competing heating inlets for the selected climate.");

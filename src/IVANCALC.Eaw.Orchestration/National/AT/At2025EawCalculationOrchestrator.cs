@@ -155,7 +155,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
         national.NationalAssessment=new(national.SixStateProduction,national.Stage,
             national.Exception?.GetBaseException().Message,Array.AsReadOnly(errors),
-            national.H5050FinalEnergy?.SourceSurfaceClosed);
+            national.H5050FinalEnergy?.SourceSurfaceClosed){ConvergedServices=national.ConvergedServices};
         return national;
     }
 
@@ -1306,9 +1306,10 @@ public sealed partial class At2025EawCalculationOrchestrator
                     return outcome;
                 }
                 EnterStage("H 5050 six-scenario final aggregation");
+                var convergence=new List<MonthlyServiceConvergence>();
                 var originalH5050 = new H5050ScenarioMaterializer().Materialize(
                     request, project, outcome.Geometry, outcome.H5059Lighting,
-                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions,cancellationToken);
+                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions,cancellationToken,convergence);
                 // PV/storage alone must not require a fictitious wind turbine. Keep the
                 // statutory OIB ledger unchanged; publish the separate physical dispatch.
                 var pvBatteryOnly = request.NativeWindElectricalCandidates.Count == 0 && request.NativeHourlyElectricalBusEvidence.Count > 0;
@@ -1471,6 +1472,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                         outcome.IntegratedPhysicalAudit,outcome.PhysicalPumpOwnershipAudit,h5050,allDevices);
                 }
                 outcome.CommitFinalEnergy(h5050);
+                outcome.ConvergedServices=convergence.AsReadOnly();
                 outcome.Diagnostics.AddRange(h5050.Diagnostics.Where(x => !outcome.Diagnostics.Contains(x)));
                 // A native H5050 numerical result may exist while the OPTIONAL
                 // author-declared R6 pump topology lacks verified hourly sources.
