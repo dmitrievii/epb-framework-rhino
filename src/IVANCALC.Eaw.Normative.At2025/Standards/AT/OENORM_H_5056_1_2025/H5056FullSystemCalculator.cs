@@ -1876,16 +1876,16 @@ internal sealed class H5056FullSystemCalculator
                 var qgWithoutDhwRecovery = Math.Max(0.0,
                     building.HeatGainsHeating[i] - pre.RecoverableDhwLossesKilowattHours[i]);
                 var totalConductance = transmissionConductanceHeatingWattsPerKelvin.Value + ventilationConductanceHeating[i];
-                thetaLimit = H5056NormativeEquationKernel.Eq6HeatingLimitTemperature(
+                var circuit = H5056PhysicalThermalOperation.ResolveSlidingCircuit(
                     thetaI, building.TimeConstantHeatingHours[i], qgWithoutDhwRecovery,
-                    (diagnosticResolvedDhwRecovery ?? pre.RecoverableDhwLossesKilowattHours)[i], totalConductance, calendarDays[i]);
-                load = H5056NormativeEquationKernel.Eq5HeatingCircuitLoad(
-                    thetaLimit.Value, climate.MonthlyOutdoorTemperatureCelsius[i], climate.NormalOutdoorTemperatureCelsius);
-                thetaFlow = H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
-                    load.Value, emitterExponent, flowDesign, thetaI, thetaI);
-                thetaReturn = H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
-                    load.Value, emitterExponent, returnDesign, thetaI, thetaI);
-                thetaMean = H5056NormativeEquationKernel.Eq2MeanHeatingCircuitTemperature(thetaFlow.Value, thetaReturn.Value);
+                    (diagnosticResolvedDhwRecovery ?? pre.RecoverableDhwLossesKilowattHours)[i],
+                    totalConductance, calendarDays[i], climate.MonthlyOutdoorTemperatureCelsius[i],
+                    climate.NormalOutdoorTemperatureCelsius, emitterExponent, flowDesign, returnDesign, thetaI);
+                thetaLimit = circuit.HeatingLimitCelsius;
+                load = circuit.LoadFactor;
+                thetaFlow = circuit.Flow;
+                thetaReturn = circuit.Return;
+                thetaMean = circuit.Mean;
                 var heatingPositive = building.HeatingDemand[i] > 1e-12;
                 sourceStatus = load.Value <= 1e-12 && heatingPositive
                     ? H5056HeatingCircuitMonthSourceStatus.SourceExactEq5ZeroWithPositiveH5050HeatingDemand

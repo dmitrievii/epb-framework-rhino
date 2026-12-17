@@ -176,12 +176,11 @@ public static class H5056SharedSlidingHeatingUpstream
                     P(t.NumericalParameterHeating??0)&&double.IsFinite(t.HeatTransferHeatingKilowattHours)&&
                     double.IsFinite(t.BaseHeatGainsHeatingKilowattHours)&&Near(t.RecoverableDhwLossesKilowattHours,b.DhwPreBalance.RecoverableDhwLossesKilowattHours[m])&&
                     P(b.TransmissionWattsPerKelvin+b.Ventilation[m]),"period must consume the exact climate and separate DHW recovery");
-                var limit=K.Eq6HeatingLimitTemperature(z.RoomCelsius,t.TimeConstantHeatingHours,Math.Max(0,t.BaseHeatGainsHeatingKilowattHours),
-                    t.RecoverableDhwLossesKilowattHours,b.TransmissionWattsPerKelvin+b.Ventilation[m],Calendar[m]);
-                var load=K.Eq5HeatingCircuitLoad(limit,outdoor[m],physical.NormalOutdoorCelsius);
-                var tm=K.Eq2MeanHeatingCircuitTemperature(
-                    K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignFlowTemperatureCelsius,z.RoomCelsius,z.RoomCelsius),
-                    K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignReturnTemperatureCelsius,z.RoomCelsius,z.RoomCelsius));
+                var tm=H5056PhysicalThermalOperation.ResolveSlidingCircuit(
+                    z.RoomCelsius,t.TimeConstantHeatingHours,Math.Max(0,t.BaseHeatGainsHeatingKilowattHours),
+                    t.RecoverableDhwLossesKilowattHours,b.TransmissionWattsPerKelvin+b.Ventilation[m],Calendar[m],
+                    outdoor[m],physical.NormalOutdoorCelsius,exponent,d.DesignFlowTemperatureCelsius,
+                    d.DesignReturnTemperatureCelsius,z.RoomCelsius).Mean;
                 Need((days is null||Near(days.Value,t.HeatingDays!.Value))&&(mean is null||Near(mean.Value,tm)),
                     "unequal zone calendars/curve temperatures require actual common control authority");
                 days=t.HeatingDays!.Value;mean=tm;

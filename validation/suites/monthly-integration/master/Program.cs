@@ -93,6 +93,31 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
          "common storage service partition rejects duplicate, negative and nonfinite energy");
  }
 
+// Differential control: reproduce the exact pre-consolidation Eq.6/5/3/4/2
+// sequence from integration/monthly 59d1a271 without changing its operands.
+{
+    var monthDays=new[]{31d,28d,31d,30d,31d,30d,31d,31d,30d,31d,30d,31d};
+    var outdoor=new[]{-5d,-2d,3d,8d,13d,18d,24d,22d,15d,9d,3d,-2d};
+    foreach(var (exponent,flowDesign,returnDesign) in new[]{(1.3,70d,55d),(1.1,35d,28d),(1.4,50d,40d)})
+    foreach(var recovery in new[]{0d,120d})
+    {
+        for(int m=0;m<12;m++)
+        {
+            const double room=20, timeConstant=48, gains=250, conductance=400, design=-12;
+            var limit=H5056NormativeEquationKernel.Eq6HeatingLimitTemperature(room,timeConstant,gains,recovery,conductance,monthDays[m]);
+            var load=H5056NormativeEquationKernel.Eq5HeatingCircuitLoad(limit,outdoor[m],design);
+            var flow=H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(load,exponent,flowDesign,room,room);
+            var ret=H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(load,exponent,returnDesign,room,room);
+            var mean=H5056NormativeEquationKernel.Eq2MeanHeatingCircuitTemperature(flow,ret);
+            var common=H5056PhysicalThermalOperation.ResolveSlidingCircuit(room,timeConstant,gains,recovery,
+                conductance,monthDays[m],outdoor[m],design,exponent,flowDesign,returnDesign,room);
+            Check(common.HeatingLimitCelsius==limit&&common.LoadFactor==load&&common.Flow==flow&&
+                common.Return==ret&&common.Mean==mean,
+                $"validated sliding circuit exact parity: exponent={exponent}, recovery={recovery}, month={m+1}");
+        }
+    }
+}
+
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
     var candidate=H5058ConditionalCoolingMonth.TryCreate(7,0,1200,100,20);
