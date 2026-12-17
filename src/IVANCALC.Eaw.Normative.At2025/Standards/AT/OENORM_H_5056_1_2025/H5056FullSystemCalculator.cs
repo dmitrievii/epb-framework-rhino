@@ -1897,16 +1897,17 @@ internal sealed class H5056FullSystemCalculator
 
             var deltaBeh = H5056NormativeEquationKernel.Eq69HeatingTemperatureDifferenceConditioned(thetaMean, thetaI);
             var deltaU = H5056NormativeEquationKernel.Eq70HeatingTemperatureDifferenceUnconditioned(thetaMean, thetaU);
-            var qBeh = H5056NormativeEquationKernel.Eq67ConditionedHeatingPipeEquivalentPower(
-                deltaBeh,
-                row.DistributionLocation == H5056PipeLocation.Conditioned ? lDistribution : 0.0, qDistribution, fDistribution,
-                row.RiserLocation == H5056PipeLocation.Conditioned ? lRiser : 0.0, qRiser, fRiser,
-                lBranch, qBranch, fBranch);
-            var qU = network.ExternalPowerWatts(deltaU,lDistribution,lRiser);
-            conditioned[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(
-                qBeh, 0.0, heatingDays[i], profile.DailyHeatingHours);
-            total[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(
-                qBeh, qU, heatingDays[i], profile.DailyHeatingHours);
+            var pipeLoss=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(deltaBeh,deltaU,
+                new(row.DistributionLocation==H5056PipeLocation.Conditioned?lDistribution:0,qDistribution,fDistribution),
+                new(row.RiserLocation==H5056PipeLocation.Conditioned?lRiser:0,qRiser,fRiser),
+                new(lBranch,qBranch,fBranch),
+                new(row.DistributionLocation==H5056PipeLocation.Unconditioned?lDistribution:0,qDistribution,fDistribution),
+                new(row.RiserLocation==H5056PipeLocation.Unconditioned?lRiser:0,qRiser,fRiser),
+                heatingDays[i],profile.DailyHeatingHours);
+            var qBeh=pipeLoss.ConditionedPower;
+            var qU=pipeLoss.UnconditionedPower;
+            conditioned[i]=pipeLoss.Conditioned;
+            total[i]=pipeLoss.Total;
             monthDiagnostics[i] = new H5056HeatingCircuitMonthDiagnostics(
                 i + 1, row.CircuitControlMode.ToString(), calendarDays[i], heatingDays[i], heatingFractions[i],
                 building.HeatingDemand[i] > 1e-12,

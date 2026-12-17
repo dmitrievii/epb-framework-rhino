@@ -118,6 +118,32 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
     }
 }
 
+// Compare every original Eq.67/68 section slot and combined Eq.66
+// with identical materialized operands, including absent sections.
+{
+    var m=new H5056PhysicalThermalOperation.PipeTerm(21.3,.17,1.2);
+    var s=new H5056PhysicalThermalOperation.PipeTerm(8.7,.35,1.1);
+    var b=new H5056PhysicalThermalOperation.PipeTerm(57.6,.24,1.05);
+    H5056PhysicalThermalOperation.PipeTerm absent=default;
+    foreach(var (cm,cs,cb,um,us) in new[]{
+        (m,s,b,absent,absent),(absent,absent,b,m,s),(m,absent,b,absent,s),
+        (m,absent,absent,absent,absent),(absent,s,absent,absent,absent),
+        (absent,absent,b,absent,absent),(absent,absent,absent,absent,absent)})
+    foreach(var (dc,du) in new[]{(0d,0d),(0d,17.1),(12.3,25.8)})
+    foreach(var days in new[]{0d,12.5,31d})
+    {
+        var qc=H5056NormativeEquationKernel.Eq67ConditionedHeatingPipeEquivalentPower(dc,
+            cm.Length,cm.Conductance,cm.Correction,cs.Length,cs.Conductance,cs.Correction,cb.Length,cb.Conductance,cb.Correction);
+        var qu=H5056NormativeEquationKernel.Eq68UnconditionedHeatingPipeEquivalentPower(du,
+            um.Length,um.Conductance,um.Correction,us.Length,us.Conductance,us.Correction);
+        var common=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(dc,du,cm,cs,cb,um,us,days,14.7);
+        Check(common.ConditionedPower==qc&&common.UnconditionedPower==qu&&
+            common.Conditioned==H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(qc,0,days,14.7)&&
+            common.Total==H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(qc,qu,days,14.7),
+            "validated heating pipe exact parity, conditioned/unconditioned section slots");
+    }
+}
+
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
     var candidate=H5058ConditionalCoolingMonth.TryCreate(7,0,1200,100,20);

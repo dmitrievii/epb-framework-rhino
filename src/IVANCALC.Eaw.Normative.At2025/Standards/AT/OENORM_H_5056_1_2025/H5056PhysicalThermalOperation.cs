@@ -71,6 +71,30 @@ public static class H5056PhysicalThermalOperation
         return new(gain.Gamma,gain.Eta,heat);
     }
 
+    /// <summary>Resolved pipe geometry for one physical section. The caller
+    /// provides the actual section length and existing conductance/correction.
+    /// No default geometry, topology, calendar or owner is selected here.</summary>
+    public readonly record struct PipeTerm(double Length,double Conductance,double Correction);
+    public readonly record struct HeatingPipeLoss(double ConditionedPower,double UnconditionedPower,
+        double Conditioned,double Total);
+    /// <summary>Eq.66–68, with Eq.69/70 temperature differences supplied by
+    /// the owner. Preserve section slots and the established arithmetic order.
+    /// Common pipes can be evaluated once and allocated outside this operator.</summary>
+    public static HeatingPipeLoss ResolveHeatingPipeLoss(double conditionedDelta,double unconditionedDelta,
+        PipeTerm conditionedMain,PipeTerm conditionedRiser,PipeTerm conditionedBranch,
+        PipeTerm unconditionedMain,PipeTerm unconditionedRiser,double activeDays,double dailyHours)
+    {
+        var qBeh=K.Eq67ConditionedHeatingPipeEquivalentPower(conditionedDelta,
+            conditionedMain.Length,conditionedMain.Conductance,conditionedMain.Correction,
+            conditionedRiser.Length,conditionedRiser.Conductance,conditionedRiser.Correction,
+            conditionedBranch.Length,conditionedBranch.Conductance,conditionedBranch.Correction);
+        var qU=K.Eq68UnconditionedHeatingPipeEquivalentPower(unconditionedDelta,
+            unconditionedMain.Length,unconditionedMain.Conductance,unconditionedMain.Correction,
+            unconditionedRiser.Length,unconditionedRiser.Conductance,unconditionedRiser.Correction);
+        return new(qBeh,qU,K.Eq66MonthlyHeatingDistributionLoss(qBeh,0,activeDays,dailyHours),
+            K.Eq66MonthlyHeatingDistributionLoss(qBeh,qU,activeDays,dailyHours));
+    }
+
     /// <summary>Generator-independent hydronic service balance. The thermal owner
     /// declares its active days and physical pipe loss/recovery. The result is a
     /// generator inlet, not purchased carrier energy or a source admission.</summary>
@@ -143,9 +167,9 @@ public static class H5056PhysicalThermalOperation
         var activeDays=hwb>0?days:0;
         var circuit=ResolveSlidingCircuit(e.RoomCelsius,timeConstant,baseGains,recTW,conductance,days,outdoor,design,
             e.EmitterExponent,e.FlowCelsius,e.ReturnCelsius,e.RoomCelsius);
-        var pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(circuit.Mean,e.RoomCelsius),
-            0,0,0,0,0,0,e.HeatingBranchLength,e.HeatingBranchConductance,e.HeatingBranchEquivalentFactor);
-        var distribution=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,e.DailyHours);
+        var distribution=ResolveHeatingPipeLoss(K.Eq69HeatingTemperatureDifferenceConditioned(circuit.Mean,e.RoomCelsius),0,
+            default,default,new(e.HeatingBranchLength,e.HeatingBranchConductance,e.HeatingBranchEquivalentFactor),
+            default,default,activeDays,e.DailyHours).Total;
         var service=ResolveHydronicHeatingService(transfer,baseGains,numericalParameter,recTW,activeDays,e.DailyHours,
             e.ReferenceArea,e.HeatingEmissionSpecific,distribution,distribution);
         return new(new(month,activeDays*e.DailyHours,service.RequiredHeat,circuit.Mean,water.Electricity),

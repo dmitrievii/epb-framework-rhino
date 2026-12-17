@@ -187,8 +187,10 @@ public static class H5056SharedSlidingHeatingUpstream
             }
             var runDays=days!.Value;var temperature=mean!.Value;
             var delta=K.Eq69HeatingTemperatureDifferenceConditioned(temperature,first.RoomCelsius);
-            var main=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,physical.MainLengthMetres,mainLinear,mainCorrection,0,0,0,0,0,0),0,runDays,first.DailyHeatingHours);
-            var riser=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,0,0,0,physical.RiserLengthMetres,riserLinear,riserCorrection,0,0,0),0,runDays,first.DailyHeatingHours);
+            var main=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,
+                new(physical.MainLengthMetres,mainLinear,mainCorrection),default,default,default,default,runDays,first.DailyHeatingHours).Total;
+            var riser=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,
+                default,new(physical.RiserLengthMetres,riserLinear,riserCorrection),default,default,default,runDays,first.DailyHeatingHours).Total;
             var runtime=runDays*first.DailyHeatingHours;var pump=K.Eq243HydronicHeatingPumpAuxiliary(physical.PumpRatedKw,runtime);
             common.Add(new(m+1,runDays,temperature,main,riser,runtime,pump,K.Eq22HeatingPumpRecoveredHeat(pump)));
             double mainShares=0,riserShares=0,pumpShares=0;
@@ -198,7 +200,8 @@ public static class H5056SharedSlidingHeatingUpstream
                 var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(b.Emission.RoomControlType, b.Emission.EmitterType, b.Emission.HeatingCostAccountingType);
                 var linear=Linear(H5056PipeSection.Branch,d.BranchInsulation,z.GrossArea);
                 var correction=Correction(H5056PipeSection.Branch,d.BranchInsulation,d.BranchFittingsInsulated);
-                var local=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,0,0,0,0,0,0,b.LengthMetres,linear,correction),0,runDays,z.DailyHeatingHours);
+                var local=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,default,default,
+                    new(b.LengthMetres,linear,correction),default,default,runDays,z.DailyHeatingHours).Total;
                 var mainShare=main*b.MainFraction;var riserShare=riser*b.RiserFraction;var aux=pump*b.PumpFraction;
                 mainShares+=mainShare;riserShares+=riserShare;pumpShares+=aux;
                 var dist=local+mainShare+riserShare;
