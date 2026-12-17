@@ -182,8 +182,18 @@ internal static class MonthlyHeatRecovery
     {
         if(current.Length!=12||previous.Length!=12)
             throw new InvalidOperationException("Monthly recovery requires twelve aligned values.");
-        var error=current.Zip(previous,(a,b)=>Math.Abs(a-b)).Max();
-        if(!double.IsFinite(error))throw new InvalidOperationException("Nonfinite monthly feedback.");
+        // Validate every operand and subtraction before reduction. LINQ Max
+        // can ignore NaN in a mixed finite/nonfinite vector.
+        double error=0;
+        for(int month=0;month<12;month++)
+        {
+            if(!double.IsFinite(current[month])||!double.IsFinite(previous[month]))
+                throw new InvalidOperationException($"Nonfinite monthly feedback at month {month+1}.");
+            var delta=Math.Abs(current[month]-previous[month]);
+            if(!double.IsFinite(delta))
+                throw new InvalidOperationException($"Nonfinite monthly feedback residual at month {month+1}.");
+            error=Math.Max(error,delta);
+        }
         return error;
     }
 }

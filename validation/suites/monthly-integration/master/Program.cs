@@ -445,9 +445,23 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
         "opposing monthly recovery changes must not cancel in an annual sum");
     Hold(()=>InvokeInternal(residualMethod,null,new double[11],new double[12]),
         "missing calendar month blocks coupled balance");
-    changedMonths[3]=double.NaN;
-    Hold(()=>InvokeInternal(residualMethod,null,changedMonths,new double[12]),
-        "nonfinite feedback cannot converge");
+    foreach(var month in Enumerable.Range(0,12))
+    {
+        foreach(var invalid in new[]{double.NaN,double.PositiveInfinity,double.NegativeInfinity})
+        {
+            var invalidMonths=new double[12];invalidMonths[month]=invalid;
+            Hold(()=>InvokeInternal(residualMethod,null,invalidMonths,new double[12]),
+                $"nonfinite current feedback cannot converge month {month+1} {invalid}");
+            Hold(()=>InvokeInternal(residualMethod,null,new double[12],invalidMonths),
+                $"nonfinite previous feedback cannot converge month {month+1} {invalid}");
+        }
+    }
+    var upper=new double[12];var lower=new double[12];
+    upper[6]=double.MaxValue;lower[6]=-double.MaxValue;
+    Hold(()=>InvokeInternal(residualMethod,null,upper,lower),
+        "overflowed monthly residual cannot converge");
+    Check((double)InvokeInternal(residualMethod,null,new double[12],new double[12])! == 0,
+        "equal finite vectors converge");
 }
 {
     var processRow=new AirStandard.H5057RltDefinition(new VentilationId("climate-owner"),
