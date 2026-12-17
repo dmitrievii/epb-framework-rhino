@@ -4,6 +4,14 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
 {
  [System.Text.Json.Serialization.JsonIgnore]
  public H5056CoupledPlant.Inlets? ConnectedInlets {get;init;}
+ // Runtime-only technical metrics of the same independently evaluated plant.
+ // Never populate the public wire receipt with a second additive energy ledger.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Core.Primitives.MonthlyValues<IVANCALC.Eaw.Core.Primitives.EnergyKWh>? IndependentHeatingTechnology {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IReadOnlyDictionary<string,IVANCALC.Eaw.Core.Primitives.MonthlyValues<IVANCALC.Eaw.Core.Primitives.EnergyKWh>>? IndependentSystemFlows {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentHeatingPosted {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}

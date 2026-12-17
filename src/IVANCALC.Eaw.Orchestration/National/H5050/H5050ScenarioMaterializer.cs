@@ -1096,6 +1096,42 @@ internal sealed class H5050ScenarioMaterializer
             sourceNote += " Unclosed upstream gates: " + string.Join(", ", openGates) + ".";
         }
 
+        var systemFlows=BuildSystemFlowMetrics(demand,h5056,h5058);
+        // National Zul uses the actual result of the independent reference plant,
+        // not an installed-equipment calculation at allowable transmission.
+        // Transfer only a complete H/TW partition. Coupled air/cooling/renewable
+        // or external device ledgers require their own re-evaluation before posting.
+        if(request.NationalServices is not null && isAllowable &&
+           referenceBoundary is {Plans.Count:1,IndependentPlant:{Status:"CALCULATED_CONDITIONAL",
+               ConnectedInlets:not null,ConditionalHeatingLedger:{} independentLedger,
+               Heb:{Length:12} independentHeb,IndependentHeatingTechnology:{} independentTechnology,
+               IndependentSystemFlows:{} independentFlows} independent} &&
+           referenceBoundary.Plans[0] is var referencePlan &&
+           (referencePlan.DirectElectricBenchmark is null ||
+               referencePlan.DirectHeatingExpenditure&&referencePlan.DirectDhwExpenditure) &&
+           !h5057Applicable && !project.UseZones.Any(z=>z.IsCooled) && coolingDefinitions.Count==0 &&
+           request.PhotovoltaicDefinitions.Count==0 && heldBoilerPosting is null &&
+           heldHeatPumpPosting is null && heldHeatPumpCrossLedgerPosting is null &&
+           !sharedStoragePostingApplied &&
+           CanReplaceIndependentHeating(ledger))
+        {
+            var replacement=new MonthlyValues<EnergyKWh>(independentHeb);
+            ledger=ReplaceIndependentHeatingRows(ledger,independentLedger,heating,replacement);
+            heating=replacement;
+            heatingTechnology=independentTechnology;
+            systemFlows=systemFlows.Where(p=>!p.Key.StartsWith("SYS.HEATING.",StringComparison.Ordinal) &&
+                !p.Key.StartsWith("SYS.DHW.",StringComparison.Ordinal))
+                .Concat(independentFlows.Where(p=>p.Key.StartsWith("SYS.HEATING.",StringComparison.Ordinal) ||
+                    p.Key.StartsWith("SYS.DHW.",StringComparison.Ordinal)))
+                .ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal);
+            referenceBoundary=referenceBoundary with {IndependentPlant=independent with {IndependentHeatingPosted=true,
+                Detail=independent.Detail+" Independent reference heating/DHW ledger replaces the installed-equipment seed; no statutory admission."}};
+            sourceClosed=false;
+            sourceNote+=" Independent conditional reference heating/DHW ledger posted once; equipment/source qualification remains open. Building-demand benchmark is retained separately.";
+        }
+        else if(request.NationalServices is not null && isAllowable)
+            sourceNote+=" Independent reference service posting held; technical energy is an installed-equipment seed, not a qualified independent allowable result.";
+
         return new H5050ScenarioInput(kind, ledger, heating, cooling, lightingEnergy, baseElectricity,
             project.Building.ConditionedGrossFloorAreaSquareMetres, sourceClosed,
             sourceNote,
@@ -1108,10 +1144,42 @@ internal sealed class H5050ScenarioMaterializer
                 lightingEnergy,
                 humidificationEnergy))
         {
-            SystemFlowMetrics = BuildSystemFlowMetrics(demand, h5056, h5058),
+            SystemFlowMetrics = systemFlows,
             DistrictCoolingConversionApproval = request.DistrictCoolingConversionApproval,
             ReferenceRequirementBoundary = referenceBoundary,
         };
+    }
+
+    private static bool IsHeatingFlow(H5050MonthlyEnergyFlow flow) => flow.Use is
+        H5050EnergyUse.SpaceHeating or H5050EnergyUse.DomesticHotWater or H5050EnergyUse.HeatingAuxiliary;
+
+    // Positive dependency allowlist: any other service, export, PV or
+    // non-additive device evidence must be materialized on the new plant first.
+    internal static bool CanReplaceIndependentHeating(H5050EnergyCarrierLedger ledger)
+        =>ledger.SharedHeatingDhwPlantEvidence.Count==0 && ledger.DistrictEnergyBoundaryEvidence.Count==0 &&
+          ledger.PhotovoltaicMaximumCoverageFraction is null && !ledger.PhotovoltaicElectricalStoragePresent &&
+          ledger.PhotovoltaicAllocationSourceClosed &&
+          ledger.Flows.All(f=>!f.IsExport && (IsHeatingFlow(f) || f.Use is
+              H5050EnergyUse.HouseholdElectricity or H5050EnergyUse.OperationalElectricity or H5050EnergyUse.Lighting));
+
+    internal static H5050EnergyCarrierLedger ReplaceIndependentHeatingRows(H5050EnergyCarrierLedger seed,
+        H5050EnergyCarrierLedger replacement,MonthlyValues<EnergyKWh> seedHeating,MonthlyValues<EnergyKWh> referenceHeating)
+    {
+        if(!CanReplaceIndependentHeating(seed)||!CanReplaceIndependentHeating(replacement)||
+           replacement.Flows.Any(f=>!IsHeatingFlow(f)))
+            throw new InvalidOperationException("Independent reference heating replacement has competing service ownership.");
+        void RequirePartition(IEnumerable<H5050MonthlyEnergyFlow> rows,MonthlyValues<EnergyKWh> expected)
+        {
+            var flows=rows.ToArray();
+            if(flows.Length==0||flows.Any(f=>f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
+               Enumerable.Range(0,12).Any(m=>!double.IsFinite(expected[m])||expected[m]<0||
+                   Math.Abs(flows.Sum(f=>f.EnergyKilowattHours[m])-expected[m])>1e-6))
+                throw new InvalidOperationException("Independent reference heating monthly carrier partition does not close.");
+        }
+        RequirePartition(seed.Flows.Where(IsHeatingFlow),seedHeating);
+        RequirePartition(replacement.Flows,referenceHeating);
+        return seed with {Flows=Array.AsReadOnly(seed.Flows.Where(f=>!IsHeatingFlow(f))
+            .Concat(replacement.Flows).ToArray())};
     }
 
     internal static IReadOnlyDictionary<string, MonthlyValues<EnergyKWh>> BuildSystemFlowMetrics(
@@ -1615,7 +1683,9 @@ internal sealed class H5050ScenarioMaterializer
                 catch(ArgumentException ex){candidateLedgerHold=ex.Message;}
                 catch(InvalidOperationException ex){candidateLedgerHold=ex.Message;}
             }
-            return receipt with {ConditionalHeatingLedger=candidateLedger,ConditionalHeatingLedgerHold=candidateLedgerHold,Status=receipt.CrossClassDiagnostic?"JOINT_TIMEBASE_CONDITIONAL":"CALCULATED_CONDITIONAL",Detail=receipt.Detail+(gasHp?" Same technology absorption; §8.5.4 expenditure interpretation and candidate rating/auxiliary age remain open.":hp?" Annex A emitter-envelope association, ventilation auxiliary, capacity and joint HP source authority remain open.":" Conventional reference candidate; unspecified attributes, auxiliary ownership and storage boundary remain open."),ElectricityHeating=l.GenerationFinalEnergyElectricityHeating.ToArray(),ElectricityDhw=l.GenerationFinalEnergyElectricityDhw.ToArray(),AuxiliaryHeating=l.AuxiliaryEnergyHeating.ToArray(),AuxiliaryDhw=l.AuxiliaryEnergyDhw.ToArray(),Heb=z.HeatingEnergyDemandKilowattHours.ToArray(),ConditionalServicePair=pair,CrossClassCells=z.ReferenceHeatPumpCrossClassCells,SourcePump=z.AuxiliaryEnergy?.HeatPumpAuxiliary.ToArray(),GeneratorRatingsKw=z.HeatingGeneration?.Months.Select(m=>m.NominalPowerPerSystemKilowatts).ToArray(),GeneratorEta100=z.HeatingGeneration?.Months.Select(m=>m.Eta100).ToArray(),GeneratorEta30=z.HeatingGeneration?.Months.Select(m=>m.Eta30).ToArray(),
+            return receipt with {IndependentHeatingTechnology=candidateLedger is null?null:z.HeatingTechnologyEnergyDemandKilowattHours,
+                IndependentSystemFlows=candidateLedger is null?null:BuildSystemFlowMetrics(demand,result,null),
+                ConditionalHeatingLedger=candidateLedger,ConditionalHeatingLedgerHold=candidateLedgerHold,Status=receipt.CrossClassDiagnostic?"JOINT_TIMEBASE_CONDITIONAL":"CALCULATED_CONDITIONAL",Detail=receipt.Detail+(gasHp?" Same technology absorption; §8.5.4 expenditure interpretation and candidate rating/auxiliary age remain open.":hp?" Annex A emitter-envelope association, ventilation auxiliary, capacity and joint HP source authority remain open.":" Conventional reference candidate; unspecified attributes, auxiliary ownership and storage boundary remain open."),ElectricityHeating=l.GenerationFinalEnergyElectricityHeating.ToArray(),ElectricityDhw=l.GenerationFinalEnergyElectricityDhw.ToArray(),AuxiliaryHeating=l.AuxiliaryEnergyHeating.ToArray(),AuxiliaryDhw=l.AuxiliaryEnergyDhw.ToArray(),Heb=z.HeatingEnergyDemandKilowattHours.ToArray(),ConditionalServicePair=pair,CrossClassCells=z.ReferenceHeatPumpCrossClassCells,SourcePump=z.AuxiliaryEnergy?.HeatPumpAuxiliary.ToArray(),GeneratorRatingsKw=z.HeatingGeneration?.Months.Select(m=>m.NominalPowerPerSystemKilowatts).ToArray(),GeneratorEta100=z.HeatingGeneration?.Months.Select(m=>m.Eta100).ToArray(),GeneratorEta30=z.HeatingGeneration?.Months.Select(m=>m.Eta30).ToArray(),
                 DistrictHeating=district?Enumerable.Range(0,12).Select(i=>z.FinalBalance!.HeatingComponentKilowattHours[i]).ToArray():null,
                 DistrictDhw=district?Enumerable.Range(0,12).Select(i=>z.FinalBalance!.DhwComponentKilowattHours[i]).ToArray():null,
                 FuelHeating=!hp&&!district?z.FinalBalance!.HeatingComponentKilowattHours.ToArray():null,

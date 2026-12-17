@@ -437,6 +437,29 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     catch(TargetInvocationException ex) when(ex.InnerException is InvalidOperationException){throw ex.InnerException;}
 }
 {
+    var owner=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
+        "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!;
+    var replace=owner.GetMethod("ReplaceIndependentHeatingRows",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var oldHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(20d,12));
+    var newHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(10d,12));
+    var household=new H5050MonthlyEnergyFlow(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,newHeat,"independent household");
+    var oldRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,oldHeat,"installed generator");
+    var newRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Electricity,newHeat,"independent reference");
+    var seed=new H5050EnergyCarrierLedger(new[]{oldRow,household});
+    var candidate=new H5050EnergyCarrierLedger(new[]{newRow});
+    var posted=(H5050EnergyCarrierLedger)InvokeInternal(replace,null,seed,candidate,oldHeat,newHeat)!;
+    Check(posted.Flows.Count==2&&posted.Flows.Contains(newRow)&&posted.Flows.Contains(household)&&
+        !posted.Flows.Contains(oldRow)&&posted.AnnualImportedKilowattHours==240,
+        "independent reference replaces heating carrier rows once and preserves other services");
+    Hold(()=>InvokeInternal(replace,null,seed,candidate,oldHeat,oldHeat),
+        "independent reference mismatched monthly heating total held");
+    Hold(()=>InvokeInternal(replace,null,seed,candidate with {Flows=new[]{newRow,newRow}},oldHeat,newHeat),
+        "duplicate independent carrier partition held");
+    Hold(()=>InvokeInternal(replace,null,seed with {Flows=new[]{oldRow,household,
+        new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,newHeat,"coupled fan")}},candidate,oldHeat,newHeat),
+        "coupled ventilation cannot retain old equipment-dependent ledger");
+}
+{
     var residualMethod=typeof(At2025EawCalculationOrchestrator).Assembly
         .GetType("IVANCALC.Eaw.Orchestration.MonthlyHeatRecovery",true)!
         .GetMethod("MaximumChange",BindingFlags.NonPublic|BindingFlags.Static)!;
