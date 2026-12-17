@@ -112,6 +112,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
     state_first_heating_states=sum(bool(s['StateFirstHeating']) for s in national_states),
+    state_first_cooling_states=sum(bool(s['StateFirstCooling']) for s in national_states),
+    state_first_pv_states=sum(bool(s['StateFirstPv']) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))

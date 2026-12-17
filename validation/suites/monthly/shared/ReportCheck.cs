@@ -146,10 +146,14 @@ public static class ReportCheck {
              network.Dispatch.SelectMany(d=>d.Candidates).Any(c=>c.GeneratorId==inlet.FixedHeatingOwner||c.GeneratorId==inlet.WaterOwner)||
              !result.HeatingEnergyDemand.ToArray().SequenceEqual(independent.Heb)||
              !result.Ledger.Flows.Where(f=>f.Use is NationalEnergy.H5050EnergyUse.SpaceHeating or
-                 NationalEnergy.H5050EnergyUse.DomesticHotWater or NationalEnergy.H5050EnergyUse.HeatingAuxiliary).SequenceEqual(sourceLedger.Flows))
+                 NationalEnergy.H5050EnergyUse.DomesticHotWater or NationalEnergy.H5050EnergyUse.HeatingAuxiliary)
+                 .Select(f=>(f.Use,f.Carrier,f.SourceId,Months:string.Join("|",f.EnergyKilowattHours.ToArray().Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))))
+                 .SequenceEqual(sourceLedger.Flows.Select(f=>(f.Use,f.Carrier,f.SourceId,Months:string.Join("|",f.EnergyKilowattHours.ToArray().Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))))))
               throw new InvalidOperationException("State-first reference plant was not the sole heating ledger owner: "+id);
       }
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+          StateFirstCooling=stateFirst&&independent!.IndependentCoolingExecuted,
+          StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,

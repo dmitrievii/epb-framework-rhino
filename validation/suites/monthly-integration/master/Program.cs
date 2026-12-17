@@ -439,26 +439,28 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
 {
     var owner=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
         "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!;
-    var compose=owner.GetMethod("ComposeIndependentHeatingRows",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var verify=owner.GetMethod("RequireIndependentServiceRows",BindingFlags.NonPublic|BindingFlags.Static)!;
     var oldHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(20d,12));
     var newHeat=new MonthlyValues<EnergyKWh>(Enumerable.Repeat(10d,12));
+    var zero=MonthlyValues<EnergyKWh>.Zero;
     var household=new H5050MonthlyEnergyFlow(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,newHeat,"independent household");
     var oldRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,oldHeat,"installed generator");
     var newRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Electricity,newHeat,"independent reference");
-    var otherServices=new H5050EnergyCarrierLedger(new[]{household});
+    var cooling=new H5050MonthlyEnergyFlow(H5050EnergyUse.Cooling,H5050EnergyCarrier.Electricity,newHeat,"independent cooling");
     var candidate=new H5050EnergyCarrierLedger(new[]{newRow});
-    var posted=(H5050EnergyCarrierLedger)InvokeInternal(compose,null,otherServices,candidate,newHeat)!;
-    Check(posted.Flows.Count==2&&posted.Flows.Contains(newRow)&&posted.Flows.Contains(household)&&
-        !posted.Flows.Contains(oldRow)&&posted.AnnualImportedKilowattHours==240,
-        "state-first reference composes independent heating and other services without installed seed");
-    Hold(()=>InvokeInternal(compose,null,otherServices,candidate,oldHeat),
+    var full=new H5050EnergyCarrierLedger(new[]{newRow,household,cooling});
+    InvokeInternal(verify,null,full,candidate,newHeat,newHeat);
+    Check(full.AnnualImportedKilowattHours==360,"state-first common factory retains independent heating and cooling once");
+    Hold(()=>InvokeInternal(verify,null,full,candidate,oldHeat,newHeat),
         "independent reference mismatched monthly heating total held");
-    Hold(()=>InvokeInternal(compose,null,otherServices,candidate with {Flows=new[]{newRow,newRow}},newHeat),
+    Hold(()=>InvokeInternal(verify,null,full,candidate,newHeat,zero),
+        "independent cooling partition mismatch held");
+    Hold(()=>InvokeInternal(verify,null,full with {Flows=new[]{newRow,newRow,household,cooling}},candidate,newHeat,newHeat),
         "duplicate independent carrier partition held");
-    Hold(()=>InvokeInternal(compose,null,otherServices with {Flows=new[]{oldRow,household}},candidate,newHeat),
-        "state-first forbids installed heating seed");
-    Hold(()=>InvokeInternal(compose,null,otherServices with {Flows=new[]{household,
-        new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,newHeat,"coupled fan")}},candidate,newHeat),
+    Hold(()=>InvokeInternal(verify,null,full with {Flows=new[]{oldRow,household,cooling}},candidate,oldHeat,newHeat),
+        "state-first forbids installed heating seed even if total closes");
+    Hold(()=>InvokeInternal(verify,null,full with {Flows=new[]{newRow,household,cooling,
+        new H5050MonthlyEnergyFlow(H5050EnergyUse.Ventilation,H5050EnergyCarrier.Electricity,newHeat,"unresolved coupled fan")}},candidate,newHeat,newHeat),
         "coupled ventilation must be recalculated before state-first composition");
 }
 {

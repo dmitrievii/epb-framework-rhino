@@ -14,6 +14,14 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public bool IndependentHeatingPosted {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult? IndependentDemand {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056HeatingDhwResult? IndependentHeatingResult {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Core.Model.EawProject? IndependentProject {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentCoolingExecuted {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentPvExecuted {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}
