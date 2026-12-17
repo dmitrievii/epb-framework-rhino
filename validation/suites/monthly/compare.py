@@ -150,6 +150,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
     monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
+    physical_nwg_reference_cooling_states=sum(s.get('PhysicalNwgReferenceCooling',False) for s in national_states),
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 national_summary['qualified']=national_summary['fully_closed_models']==44 and national_summary['energy_parity']==264

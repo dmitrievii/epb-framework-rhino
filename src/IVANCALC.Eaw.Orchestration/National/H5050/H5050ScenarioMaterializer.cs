@@ -193,7 +193,9 @@ internal sealed class H5050ScenarioMaterializer
                 request, effectiveProject, referencePrepared, referenceGeometry, referenceTransmission,
                 referenceVentilationForReferenceDemand, climate, referenceLightingInputs, lighting,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, refKind, referenceDemandView,
-                cancellationToken:cancellationToken,convergence:convergence));
+                cancellationToken:cancellationToken,convergence:convergence,
+                physicalReferenceCoolingBasis:request.NationalServices is not null&&referenceDemandView.IsNwgResidentialAnalogue
+                    ?(realTransmission,referenceVentilationForAllowableState,lightingInputs):null));
 
             ExecuteState(allowableKind,climate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
@@ -503,7 +505,9 @@ internal sealed class H5050ScenarioMaterializer
         IReadOnlyList<H5058CoolingDefinition> coolingDefinitions,
         H5050ScenarioKind kind,
         H5050ReferenceDemandView demandView, double? denominator = null,CancellationToken cancellationToken=default,
-        ICollection<MonthlyServiceConvergence>? convergence=null)
+        ICollection<MonthlyServiceConvergence>? convergence=null,
+        (TransmissionConductanceResult Transmission,VentilationConductanceResult Ventilation,
+            IReadOnlyList<ZoneAnnualLightingEnergyInput> Lighting)? physicalReferenceCoolingBasis=null)
     {
         // Select the state's equipment before executing any installed thermal
         // or generator operator. An admitted independent plant supplies both
@@ -614,7 +618,30 @@ internal sealed class H5050ScenarioMaterializer
         }
 
         var rawHwb = demand.AnnualHeatingDemandKilowattHours / Math.Max(1e-12, geometry.ConditionedGrossFloorAreaSquareMetres);
-        var rawKb = demand.AnnualCoolingDemandKilowattHours / Math.Max(1e-12, geometry.ConditionedGrossFloorAreaSquareMetres);
+        // H5050-1 §7.2.7 is a residential-analogue HWB calculation,
+        // not an authorization to replace the physical NWG cooling profile.
+        // Recompute physical cooling on the same climate and reference-air
+        // boundary, using the original building, lighting and shading.
+        var coolingDemand=demand;
+        if(physicalReferenceCoolingBasis is {} physical)
+        {
+            if(!demandView.IsNwgResidentialAnalogue||project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding||
+                kind is not (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate))
+                throw new InvalidOperationException("Independent NWG cooling basis belongs to a different scenario.");
+            var resolved=(h5057Pre?.AirChangeTransfers??request.PreBalanceTransfers.RltAirChangeTransfers)
+                .Select(x=>x.VentilationId).ToHashSet();
+            var missing=project.VentilationDefinitions.Where(v=>v.Mode!=VentilationMode.Natural&&
+                (!v.MechanicalAirFlowCubicMetresPerHour.HasValue||!double.IsFinite(v.MechanicalAirFlowCubicMetresPerHour.Value)||
+                 v.MechanicalAirFlowCubicMetresPerHour.Value<=0)).ToArray();
+            var physicalPrepared=EawProjectPreparationService.Prepare(project,
+                new IVANCALC.Eaw.Core.Validation.EawProjectValidationOptions(
+                    AllowNonResidentialMechanicalAirflowToBeResolvedByH5057:missing.Length>0&&missing.All(v=>resolved.Contains(v.Id))));
+            if(!physicalPrepared.IsReadyForCalculation)
+                throw new InvalidOperationException("NWG physical cooling project is not calculation-ready.");
+            coolingDemand=EvaluateAllowableDemand(request,physicalPrepared,physical.Transmission,physical.Ventilation,
+                climate,physical.Lighting,profiles);
+        }
+        var rawKb = coolingDemand.AnnualCoolingDemandKilowattHours / Math.Max(1e-12, geometry.ConditionedGrossFloorAreaSquareMetres);
         var h5050ReferenceHwb = demandView.IsNwgResidentialAnalogue
             ? rawHwb * demandView.ComputedReferenceHeatingDemandHeightFactor
             : rawHwb;
@@ -648,7 +675,7 @@ internal sealed class H5050ScenarioMaterializer
         var buildingDemandState = new H5050BuildingDemandStateResult(
             kind,
             demand.HeatingDemand,
-            demand.CoolingDemand,
+            coolingDemand.CoolingDemand,
             rawHwb,
             h5050ReferenceHwb,
             rawKb,
@@ -661,7 +688,8 @@ internal sealed class H5050ScenarioMaterializer
             demandView.IsNwgResidentialAnalogue,
             stateIdentity.GainStateSourceResolved,
             stateIdentity.GainStateInterpretationId,
-            demandView.SourceNote);
+            demandView.SourceNote+(physicalReferenceCoolingBasis.HasValue?
+                " NWG cooling independently uses physical usage, lighting and shading with reference ventilation.":""));
 
         var h5056Periods = new H5056HeatingPeriodCalculator().Calculate(project, h5056Pre, demand, climate);
         var periodSchedules = H5056H5057PeriodCoupling.BuildSchedules(project, h5056Periods, profiles, request.RltDefinitions);
@@ -764,7 +792,7 @@ internal sealed class H5050ScenarioMaterializer
             }
         }
 
-        var h5058 = new H5058CoolingCalculator().Calculate(project, coolingDefinitions, demand, h5057, h5056);
+        var h5058 = new H5058CoolingCalculator().Calculate(project, coolingDefinitions, coolingDemand, h5057, h5056);
         var annexB = H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(h5058,annexBAdditional =>
         {
             if (request.ActivateNativeEn48InNationalCalculate &&
@@ -1098,7 +1126,7 @@ internal sealed class H5050ScenarioMaterializer
             if(!transferred.SequenceEqual(demandView.IsNwgResidentialAnalogue?new double[12]:applied))
                 throw new InvalidOperationException(kind+" stale or competing building heat transfer.");
             var delta=MonthlyHeatRecovery.MaximumChange(recovered.ToArray(),applied);
-            var serviceVectors=new[]{demand.HeatingDemand.ToArray(),demand.CoolingDemand.ToArray(),
+            var serviceVectors=new[]{demand.HeatingDemand.ToArray(),coolingDemand.CoolingDemand.ToArray(),
                 connection.Heating.ToArray(),connection.Dhw.ToArray(),heating.ToArray(),cooling.ToArray(),
                 serviceOutput.Ledger.AuxiliaryEnergyHeating.ToArray(),serviceOutput.Ledger.AuxiliaryEnergyDhw.ToArray()}
                 .Concat(ledger.Flows.Select(f=>f.EnergyKilowattHours.ToArray())).ToArray();
@@ -1135,7 +1163,7 @@ internal sealed class H5050ScenarioMaterializer
         // cooling-system definition the H 5050 result remains fail-closed; final cooling energy,
         // primary energy and CO2 must not be invented or reported as complete.
         var h5058Applicable = coolingDefinitions.Count > 0
-            || demand.AnnualCoolingDemandKilowattHours > 1e-9 || h5058.ResidentialFanOnly.Count>0;
+            || coolingDemand.AnnualCoolingDemandKilowattHours > 1e-9 || h5058.ResidentialFanOnly.Count>0;
         // Use the very same H5058 allocation receipt as the comparative service route.
         // A physically missing room cooling share is not a new final-energy flow.
         var coolingAllocations = h5058.Zones.Where(z=>z.Eq1To18 is not null)
@@ -1235,7 +1263,14 @@ internal sealed class H5050ScenarioMaterializer
             sourceNote += " Unclosed upstream gates: " + string.Join(", ", openGates) + ".";
         }
 
-        var systemFlows=BuildSystemFlowMetrics(demand,h5056,h5058);
+        var systemFlows=BuildSystemFlowMetrics(coolingDemand,h5056,h5058);
+        if(physicalReferenceCoolingBasis.HasValue)
+        {
+            // Heating continues to use the independently defined HWB view.
+            // Keep the remaining mixed reference-service interpretation open.
+            sourceClosed=false;
+            sourceNote+=" NWG_PHYSICAL_COOLING_BASIS: H5058 uses the physical profile, not the residential HWB analogue; reference cooling and process-air integration remain subject to source qualification.";
+        }
         if(request.NationalServices is not null && isAllowable)
             sourceNote+=" Independent reference service posting held; technical energy is an installed-equipment seed, not a qualified independent allowable result. State-first hold: "+(stateFirstHold??"UNCLASSIFIED")+".";
 
