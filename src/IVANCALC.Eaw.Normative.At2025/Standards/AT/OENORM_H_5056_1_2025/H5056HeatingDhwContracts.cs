@@ -722,6 +722,8 @@ public sealed record H5056HeatingDhwDefinition(
     public H5056PhysicalPipeLengths.LocalBranches? OperatingBranches {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056CombinedBoilerOperation? BoilerOperation {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056SharedReferenceEquipment.ReferenceHeatPumpRating? ReferenceCapacityRating {get;internal init;}
     public H5056HeatingDhwDefinition WithoutInstalledBoilerOperation()
         =>BoilerOperation is null?this:this with {BoilerOperation=null};
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

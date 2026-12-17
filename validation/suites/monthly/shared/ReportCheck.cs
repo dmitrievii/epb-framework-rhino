@@ -254,7 +254,8 @@ public static class ReportCheck {
           {
               var sizing=capacity.Sizing;
               var inlet=independent.ConnectedInlets;
-              if(sizing.DesignCandidateKw!=independent.CombinedRatingKw||sizing.Months.Count!=12||
+              if((independent.CapacitySizedExecution?sizing.ExecutedNominalKw:sizing.DesignCandidateKw)!=independent.CombinedRatingKw||
+                 sizing.Months.Count!=12||
                  sizing.ExecutedNominalKw<sizing.DesignCandidateKw||sizing.ExecutedNominalKw<=sizing.MinimumRequiredKw||
                  state.SourceClosed||
                  Enumerable.Range(1,12).Any(m=>Math.Abs(capacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Heat)-inlet.Heating[m-1])>1e-7||
@@ -480,6 +481,8 @@ public static class ReportCheck {
               DhwDrive=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.DhwDrive)).ToArray(),
               IntervalCount=hpCapacity.Intervals.Count}:null,
           ReferenceHpCapacityHold=independent?.HeatPumpCapacityDesignHold,
+          ReferenceHpCapacityExecuted=independent?.CapacitySizedExecution==true,
+          ReferenceHpCapacityExecutionHold=independent?.CapacitySizedExecutionHold,
           ReferenceRating=independent?.CombinedRatingKw,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,

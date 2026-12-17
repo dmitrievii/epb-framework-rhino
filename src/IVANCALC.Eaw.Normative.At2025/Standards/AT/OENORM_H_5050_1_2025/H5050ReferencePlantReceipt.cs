@@ -43,6 +43,10 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public H5056SharedReferenceEquipment.ReferenceHeatPumpCapacityDesign? HeatPumpCapacityDesign {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public string? HeatPumpCapacityDesignHold {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool CapacitySizedExecution {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public string? CapacitySizedExecutionHold {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}

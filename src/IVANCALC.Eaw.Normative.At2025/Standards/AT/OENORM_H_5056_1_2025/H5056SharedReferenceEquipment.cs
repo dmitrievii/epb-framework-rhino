@@ -237,11 +237,57 @@ public static class H5056SharedReferenceEquipment
     /// This is a conditional equipment design, not a posted energy result.</summary>
     public sealed record ReferenceHeatPumpCapacityDesign(ReferenceHeatPumpSizingEvidence Sizing,
         IReadOnlyList<H5056CrossClassReceipt> Intervals);
+    // Runtime-only design authority: the independently materialized generator,
+    // not an installed rating or a stored numerical result, owns the capacity.
+    public sealed class ReferenceHeatPumpRating
+    {
+        private ReferenceHeatPumpRating(H5056HeatingDhwDefinition definition,ReferenceHeatPumpSizingEvidence sizing)
+        { Zone=definition.ZoneId; Source=definition.SourceId; CandidateKw=sizing.DesignCandidateKw; NominalKw=sizing.ExecutedNominalKw; }
+        private ZoneId Zone {get;}
+        private string Source {get;}
+        public double CandidateKw {get;}
+        public double NominalKw {get;}
+        public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition definition,ReferenceHeatPumpCapacityDesign design)
+        {
+            ArgumentNullException.ThrowIfNull(design);
+            var sizing=design.Sizing;
+            if(definition.ReferenceCapacityRating is not null||
+               definition.GeneratorClassification is not {IndependentProductionGenerator:true,GeneratorKind:H5056GeneratorKind.HeatPump,
+                   HeatPumpSourceSinkFamily:H5056HeatPumpSourceSinkFamily.OutdoorAirToWater} generator||
+               definition.Overrides is not {} overrides||overrides.NominalHeatingPowerKilowatts!=sizing.DesignCandidateKw||
+               !double.IsFinite(sizing.ExecutedNominalKw)||sizing.ExecutedNominalKw<sizing.DesignCandidateKw||
+               sizing.ExecutedNominalKw<=sizing.MinimumRequiredKw||sizing.ExecutedNominalKw>400||sizing.Months.Count!=12)
+                throw new InvalidOperationException("Reference HP capacity does not belong to the independently sized design.");
+            var bound=definition with {Overrides=overrides with {NominalHeatingPowerKilowatts=sizing.ExecutedNominalKw},
+                GeneratorClassification=generator with {NominalPowerKilowatts=sizing.ExecutedNominalKw}};
+            return bound with {ReferenceCapacityRating=new ReferenceHeatPumpRating(bound,sizing)};
+        }
+        internal void RequireOwner(H5056HeatingDhwDefinition definition)
+        {
+            if(definition.ZoneId!=Zone||definition.SourceId!=Source||
+               definition.Overrides?.NominalHeatingPowerKilowatts!=NominalKw||
+               definition.GeneratorClassification?.NominalPowerKilowatts!=NominalKw||
+               definition.PhysicalHeatPumpServices is not null||definition.NativeGeneratorIdentity is not null||
+               definition.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                   LossInput:{StorageType:H5056DhwStorageType.IndirectHeatPumpPost1994,SystemUnitCount:1}}||
+               definition.HeatingEmissionAuthoring?.EmitterType!=H5056EmitterType.SurfaceHeating||
+               definition.HeatingStorageAuthoring is not null)
+                throw new InvalidOperationException("Reference HP rating lost physical owner or topology.");
+        }
+    }
+
     public static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(EawProject project,ClimateResult climate,
         double nominal,double room,double hours,double dhwSink,IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,
         MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null)
+        =>ResolveReferenceHeatPumpCapacity(climate,H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate),
+            nominal,room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,pairedRatingFloor);
+
+    internal static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(ClimateResult climate,
+        H5056HeatPumpTemperatureFrequencyInput frequency,double nominal,double room,double hours,double dhwSink,
+        IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
+        MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null)
     {
-        var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(project,climate,heatingDays,hours,
+        var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(climate,frequency,heatingDays,hours,
             room,nominal,dhwSink,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor);
         var sizing=VerifyReferenceHeatPumpSizing(execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw,
             room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,execution.Intervals,pairedRatingFloor);

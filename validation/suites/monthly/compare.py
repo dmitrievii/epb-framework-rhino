@@ -162,6 +162,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     fixed_rk_design_states=sum(s.get('FixedRkDesignRating',False) for s in national_states),
     reference_hp_capacity_design_states=sum(s.get('ReferenceHpCapacity') is not None for s in national_states),
     reference_hp_capacity_holds=sum(bool(s.get('ReferenceHpCapacityHold')) for s in national_states),
+    reference_hp_capacity_executed_states=sum(bool(s.get('ReferenceHpCapacityExecuted')) for s in national_states),
+    reference_hp_capacity_execution_holds=sum(bool(s.get('ReferenceHpCapacityExecutionHold')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
     local_distribution_parity=sum(bool(s.get('LocalDistributionParity')) for s in national_states),
     mixed_plant_attempts=sum(bool(s['MixedStatus']) for s in national_states),

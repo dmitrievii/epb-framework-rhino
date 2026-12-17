@@ -128,6 +128,15 @@ internal sealed class H5056FullSystemCalculator
         }
         executionContext.RequireB8DDefinition(definition, annexDDwellingUnitCount);
         executionContext.RequireB9Definition(definition, annexDDwellingUnitCount);
+        var referenceCapacity=definition.ReferenceCapacityRating;
+        if(referenceCapacity is not null)
+        {
+            referenceCapacity.RequireOwner(definition);
+            if(!executionContext.ValidationOnlyContext||!executionContext.DiagnosticJointTimebase||
+               !executionContext.DiagnosticAirSourceOwnership||Plant is null||annexDDwellingUnitCount.HasValue||
+               systemUnitCountOverride is >1||renewablePosting is not null||en48Source is not null||annexBAdditionalGenerationHeat is not null)
+                throw new InvalidOperationException("Capacity-sized reference HP requires its own independent connected graph.");
+        }
         executionContext.RequireB11GDefinition(definition, annexDDwellingUnitCount);
         if (executionContext.DiagnosticGasReference && (renewablePosting is not null || en48Source is not null || annexBAdditionalGenerationHeat is not null))
             throw new InvalidOperationException("REF6G gas reference excludes competing generation route.");
@@ -1075,7 +1084,16 @@ internal sealed class H5056FullSystemCalculator
                     generationRequiredH, heatingGeneratorWaterInlet, heatingDays, usageDays, dailyHeatingHours,
                     definition.Overrides?.NominalHeatingPowerKilowatts ?? genericGenerator.NominalPowerKilowatts,
                     safetyFactor: genericGenerator.GeneratorKind == H5056GeneratorKind.HeatPump ? 2.0 : 1.25);
-                if(definition.PhysicalHeatPumpServices is not null)
+                if(referenceCapacity is not null)
+                {
+                    if(connected is null||connected.UnitWeight!=1||genericHpPower!=referenceCapacity.NominalKw||
+                       heatPumpTemperatureFrequency is null)
+                        throw new InvalidOperationException("Capacity-sized HP lost its connected design or climate.");
+                    heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculateSizedReference(referenceCapacity,
+                        heatPumpDefaults,climate,heatPumpTemperatureFrequency,generationRequiredH,heatingGeneratorWaterInlet,
+                        distribution.Diagnostics,heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius);
+                }
+                else if(definition.PhysicalHeatPumpServices is not null)
                 {
                     var inlet=new H5056PhysicalHeatPumpPlant.ZoneInlet(definition.ZoneId,climate.Basis,
                         new MonthlyValues<EnergyKWh>(generationRequiredH),new MonthlyValues<EnergyKWh>(requiredTw),
@@ -1200,8 +1218,10 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime,
                 executionContext.DiagnosticMaximumReferenceCombinedRuntime,
                 genericGenerator is null && definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump
-                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,executionContext.HourlyDiagnosticSolar,executionContext.SolarFanOperatingDays, executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
-                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty);
+                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,executionContext.HourlyDiagnosticSolar,executionContext.SolarFanOperatingDays, referenceCapacity is not null && heatPumpGeneration?.ReferenceHeatPumpCrossClassCells is {} referenceCells
+                    ? Enumerable.Range(1,12).Select(m=>referenceCells.Where(x=>x.Month==m).Sum(x=>x.HeatingHours)).ToArray()
+                    : executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
+                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty,referenceCapacity);
             if (heatPumpGeneration?.HourlyDiagnosticMonths is { } wMonths)
                 exactAuxiliary=HourlyDiagnostic.ReconcileAuxiliary(exactAuxiliary,wMonths,pre.ReferenceFloorAreaSquareMetres,executionContext.LocalHeatPumpEquipment is not null);
             if(definition.PhysicalHeatPumpServices is {SourceAuxiliary:not null} physicalSource)

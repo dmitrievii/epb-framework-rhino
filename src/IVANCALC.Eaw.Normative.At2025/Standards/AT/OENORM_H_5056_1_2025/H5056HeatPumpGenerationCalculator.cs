@@ -507,6 +507,13 @@ internal static class H5056HeatPumpGenerationCalculator
         EawProject project,ClimateResult climate,IReadOnlyList<double> heatingDays,double dailyHeatingHours,
         double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
         IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null)
+        =>CalculateSharedReferenceIntervals(climate,H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate),
+            heatingDays,dailyHeatingHours,room,nominal,dhwSink,flow,heating,dhw,pairedRatingFloor);
+
+    internal static SharedReferenceIntervalResult CalculateSharedReferenceIntervals(
+        ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,IReadOnlyList<double> heatingDays,
+        double dailyHeatingHours,double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
+        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null)
     {
         if(pairedRatingFloor is double floor&&(!double.IsFinite(floor)||floor<=0))
             throw new InvalidOperationException("Invalid independently calculated paired reference capacity.");
@@ -516,7 +523,6 @@ internal static class H5056HeatPumpGenerationCalculator
             !double.IsFinite(room)||!double.IsFinite(dhwSink)||dhwSink<=room||
             flow.Any(v=>!double.IsFinite(v)||v<room)||heating.Concat(dhw).Any(v=>!double.IsFinite(v)||v<0))
             throw new InvalidOperationException("Invalid independent combined reference HP input.");
-        var frequency=H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate);
         var bins=BuildTemperatureBins(climate,frequency,heatingDays,crossClass:true);
         double minimum=0;
         for(int m=0;m<12;m++)
@@ -561,6 +567,31 @@ internal static class H5056HeatPumpGenerationCalculator
             intervals.AddRange(cells);
         }
         return new(nominal,minimum,rating,intervals.AsReadOnly());
+    }
+
+    internal static H5056HeatPumpGenerationCalculation CalculateSizedReference(
+        H5056SharedReferenceEquipment.ReferenceHeatPumpRating rating,H5056SystemDefaultSet defaults,
+        ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,
+        IReadOnlyList<double> requiredH,IReadOnlyList<double> requiredTw,H5056HeatingDistributionDiagnostics distribution,
+        IReadOnlyList<double> heatingDays,double hours,double room)
+    {
+        var flow=Enumerable.Range(0,12).Select(m=>ResolveFlowTemperature(distribution,m,defaults.HeatingFlowTemperatureCelsius)).ToArray();
+        if(defaults.HeatPumpThermodynamicQualityFactor!=.36)
+            throw new InvalidOperationException("Reference HP capacity requires the resolved reference quality factor.");
+        var design=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(climate,frequency,rating.CandidateKw,room,hours,
+            defaults.DhwMeanTemperatureCelsius,heatingDays,flow,new MonthlyValues<EnergyKWh>(requiredH),
+            new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw);
+        if(design.Sizing.ExecutedNominalKw!=rating.NominalKw)
+            throw new InvalidOperationException("Reference HP physical rating insufficient for recalculated inlets; rematerialization required.");
+        double[] Sum(Func<H5056CrossClassReceipt,double> selector)=>Enumerable.Range(1,12)
+            .Select(m=>design.Intervals.Where(c=>c.Month==m).Sum(selector)).ToArray();
+        var heat=Sum(c=>c.Heat);var water=Sum(c=>c.Dhw);
+        var eh=Sum(c=>c.HeatingDrive);var ew=Sum(c=>c.DhwDrive);
+        return H5056HeatPumpGenerationCalculation.Create(new double[12],new double[12],
+            heat.Zip(eh,(q,e)=>q-e).ToArray(),water.Zip(ew,(q,e)=>q-e).ToArray(),
+            eh,ew,null,null,null,null,heat,null,false,
+            "Capacity-sized independent A/W reference: common Table43/44 joint interval conversion; statutory authority remains open.")
+            with {ReferenceHeatPumpCrossClassCells=design.Intervals};
     }
 
     private static ElectricalHeatPumpMonth CalculateElectricalHeatPumpMonth(

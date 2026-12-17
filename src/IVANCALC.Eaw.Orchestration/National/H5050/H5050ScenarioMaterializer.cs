@@ -1821,7 +1821,8 @@ internal sealed class H5050ScenarioMaterializer
         ClimateResult climate, IReadOnlyList<ZoneAnnualLightingEnergyInput> lightingInputs, IUsageProfileService profiles,
         IReadOnlyList<H5050ReferenceEquipmentPlan> plans, double? denominator, H5056AuxiliaryComponentAge? mixedPelletAge=null, bool allowResolvedAirflow=false,
         IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default,string? serviceScope=null,H5056AuxiliaryComponentAge? studyAge=null,
-        H5050ReferencePlantReceipt? fixedRkDesign=null)
+        H5050ReferencePlantReceipt? fixedRkDesign=null,
+        H5056SharedReferenceEquipment.ReferenceHeatPumpCapacityDesign? capacitySeed=null)
     {
         if (project.UseZones.Count != 1 || plans.Count != 1)
             return new("SCOPE_HOLD", "REF6E single-zone aggregate only; shared multi-zone plant requires independent allocation.");
@@ -1922,10 +1923,21 @@ internal sealed class H5050ScenarioMaterializer
                 ActualAuxiliaryPreset=surface||auxiliaryAuthority is not null||study is not null?null:actual.Preset,
                 ReferenceAgeStudy=study,
                 ReferenceAuxiliaryAuthority=auxiliaryAuthority };
+            if(capacitySeed is not null)
+            {
+                if(!hp||request.NationalServices is null||stateCooling is null)
+                    throw new InvalidOperationException("Capacity design requires an independently executed reference service boundary.");
+                def=H5056SharedReferenceEquipment.ReferenceHeatPumpRating.Bind(def,capacitySeed);
+                combined=def.ReferenceCapacityRating!.NominalKw;
+                receipt=receipt with {RatingAuthority=receipt.RatingAuthority+"; capacity-sized independent physical graph"};
+            }
             if(!surface) receipt=receipt with {ActualAuxiliaryEquipmentPreset=study is null?actual.Preset.ToString():null,ReferenceAuxiliaryEquipmentPreset=def.Preset.ToString(),
                 AuxiliaryAge=(study?.Age ?? mixedPelletAge ?? auxiliaryAuthority?.ComponentAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),
                 ActualUnitCount=actualDhw.SystemUnitCount,ReferenceUnitCount=1,IndependentAuxiliaryAuthority=auxiliaryAuthority};
             var conventionalContext=hp?H5056ExecutionContext.Production:gasHp?new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6G independent gas absorption reference") {DiagnosticGasReference=true}:new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6E independent stored reference") {DiagnosticStoredReference=true,DiagnosticReferenceOwnership=true,DiagnosticMixedPelletAge=mixedPelletAge};
+            if(capacitySeed is not null)
+                conventionalContext=new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,
+                    "Capacity-sized independent reference HP; source-open") {DiagnosticJointTimebase=true,DiagnosticAirSourceOwnership=true,DiagnosticMfhHeatPump=mfhHp};
             pre=solver.CalculatePreBalance(project,new[]{def},profiles,conventionalContext);
             if(pre.Zones.Count!=1 || pre.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)) throw new InvalidOperationException("Final reference pre-balance failed.");
             zpre=pre.Zones.Single();
@@ -1958,7 +1970,9 @@ internal sealed class H5050ScenarioMaterializer
                     periods,transmission,ventilation,context,null,null,false){Plant=referenceNetwork}.Calculate();
             var result=ExecuteReference(def,conventionalContext);
             bool failed = result.Zones.Count!=1 || result.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error);
-            if(failed || mfhHp || mixedEfh)
+            if(capacitySeed is not null&&failed)
+                throw new InvalidOperationException("Capacity-sized reference HP: "+string.Join(" | ",result.Diagnostics.Select(x=>x.Code+":"+x.Message)));
+            if(capacitySeed is null&&(failed || mfhHp || mixedEfh))
             {
                 var ordinaryHold=string.Join(" | ",result.Diagnostics.Select(x=>x.Code+":"+x.Message));
                 receipt=receipt with {OrdinarySolverHold=ordinaryHold};
@@ -1985,7 +1999,7 @@ internal sealed class H5050ScenarioMaterializer
             // recovery fixed point used by installed equipment. Diagnostic HP
             // timebases and gas absorption variants are not source admission.
             if(stateCooling is not null && referenceNetwork is not null &&
-                !receipt.CrossClassDiagnostic&&!mixedEfh&&!mfhHp&&!gasHp)
+                (capacitySeed is not null||!receipt.CrossClassDiagnostic&&!mixedEfh&&!mfhHp&&!gasHp))
             {
                 var stateRequest=request with {Project=refProject,ClimateBasis=climate.Basis,
                     InstalledServices=null,NationalServices=null,HeatingDhwDefinitions=new[]{def},
@@ -2029,13 +2043,33 @@ internal sealed class H5050ScenarioMaterializer
                            periods.Zones.Single().MonthlyHeatingDays is not {} operatingDays||inlet.UnitWeight!=1)
                             throw new InvalidOperationException("Reference HP capacity requires one resolved central generator and monthly circuit.");
                         var flowTemperatures=circuit.Months.Select(m=>m.FlowTemperatureCelsius??flow).ToArray();
-                        var hpCapacityDesign=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,combined,
-                            profile.HeatingSetpointCelsius,profile.DailyHeatingHours,losses.StorageMeanTemperatureCelsius,
-                            operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw);
+                        var hpCapacityDesign=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,
+                            capacitySeed?.Sizing.DesignCandidateKw??combined,profile.HeatingSetpointCelsius,profile.DailyHeatingHours,
+                            losses.StorageMeanTemperatureCelsius,operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw,
+                            capacitySeed is null?null:combined);
                         receipt=receipt with {HeatPumpCapacityDesign=hpCapacityDesign};
+                        if(capacitySeed is not null)
+                        {
+                            if(hpCapacityDesign.Sizing.ExecutedNominalKw!=combined||
+                               z.ReferenceHeatPumpCrossClassCells is not {} executedCells||
+                               !executedCells.SequenceEqual(hpCapacityDesign.Intervals))
+                                throw new InvalidOperationException("Capacity-sized reference execution differs from the common verified interval design.");
+                            receipt=receipt with {CapacitySizedExecution=true,ReferenceMfhHeatPump=mfhHp,
+                                ReferenceDhwStorageMeanC=mfhHp?losses.StorageMeanTemperatureCelsius:null};
+                        }
                     }
-                    catch(InvalidOperationException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
-                    catch(ArgumentException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
+                    catch(InvalidOperationException ex){receipt=receipt with {HeatPumpCapacityDesign=null,HeatPumpCapacityDesignHold=ex.Message};}
+                    catch(ArgumentException ex){receipt=receipt with {HeatPumpCapacityDesign=null,HeatPumpCapacityDesignHold=ex.Message};}
+                    if(capacitySeed is not null&&!receipt.CapacitySizedExecution)
+                        throw new InvalidOperationException(receipt.HeatPumpCapacityDesignHold??"Capacity execution not verified.");
+                    if(capacitySeed is null&&stateCooling is not null&&receipt.HeatPumpCapacityDesign is {} initialDesign)
+                    {
+                        var sized=IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,
+                            profiles,plans,denominator,mixedPelletAge,allowResolvedAirflow,stateCooling,cancellationToken,serviceScope,studyAge,
+                            fixedRkDesign,initialDesign);
+                        if(sized.CapacitySizedExecution)return sized;
+                        receipt=receipt with {CapacitySizedExecutionHold=sized.Detail};
+                    }
                 }
             }
             if(stateCooling is not null&&stateCooling.Any(d=>d.SystemKind==H5058CoolingSystemKind.AbsorptionActivatedSlab))
@@ -2154,7 +2188,8 @@ internal sealed class H5050ScenarioMaterializer
             // not the actual equipment rows. Mixed-service witnesses are never promoted.
             H5050EnergyCarrierLedger? candidateLedger=null;
             string? candidateLedgerHold=null;
-            if(study is not null || mixedEfh || mfhHp || receipt.CrossClassDiagnostic || gasHp)
+            if(study is not null || mixedEfh || (mfhHp&&!receipt.CapacitySizedExecution) || receipt.CrossClassDiagnostic || gasHp||
+               hp&&capacitySeed is not null&&!receipt.CapacitySizedExecution)
                 candidateLedgerHold="Independent service allocation or diagnostic source authority remains unresolved.";
             else
             {

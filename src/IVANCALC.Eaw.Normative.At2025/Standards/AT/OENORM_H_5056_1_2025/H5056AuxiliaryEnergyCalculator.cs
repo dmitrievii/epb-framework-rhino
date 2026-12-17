@@ -318,7 +318,8 @@ internal static class H5056AuxiliaryEnergyCalculator
         bool diagnosticOfficeMaximumExchangerRating = false,
         bool diagnosticCombinedBoilerAuxiliaryOwnership = false,
         bool diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime = false, bool diagnosticMaximumReferenceCombinedRuntime = false,
-        H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null,H5056CombinedBoilerOperation? boilerDuty=null)
+        H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
+        H5056SharedReferenceEquipment.ReferenceHeatPumpRating? referenceCapacity=null)
     {
         if (heatingDays.Count != 12 || usageDays.Count != 12 || heatingFractions.Count != 12 || utilizationFactors.Count != 12 ||
             requiredHeating.Count != 12 || requiredDhw.Count != 12 || recoverableDhwLosses.Count != 12)
@@ -471,7 +472,7 @@ internal static class H5056AuxiliaryEnergyCalculator
             var hydronicPumpRuntime = annexCPlant is not null || row.DistrictDesignRuntime || row.DistrictHeatingExchangerRatingKw.HasValue ? hydronic.RuntimeHours : combinedHydronic ? combinedEquivalent : tH; // compatibility for historical groundwater receipt
             if(referenceIntervalHeatingRuntime is not null)
             {
-                if(!diagnosticAirWaterReferenceHeatPump || !diagnosticAirWaterCrossClassTimebase || referenceIntervalHeatingRuntime.Count!=12 || !row.HasHydronicHeatingDistributionPump || combinedHydronic) throw new InvalidOperationException("REF5M: unexpected auxiliary ownership");
+                if(!diagnosticAirWaterReferenceHeatPump || (!diagnosticAirWaterCrossClassTimebase&&referenceCapacity is null) || referenceIntervalHeatingRuntime.Count!=12 || !row.HasHydronicHeatingDistributionPump || combinedHydronic) throw new InvalidOperationException("REF5M: unexpected auxiliary ownership");
                 hydronic = H5056HydronicOperatingTime.Declared(heatingPumpPowerTotal,referenceIntervalHeatingRuntime[i],CalendarDays[i]*24.0) with { Basis=H5056HydronicRuntimeBasis.ReferenceHeatPumpIntervalDiagnostic };
                 hydronicPumpRuntime=hydronic.RuntimeHours;
             }
