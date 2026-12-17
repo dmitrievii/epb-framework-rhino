@@ -246,6 +246,24 @@ public static class ReportCheck {
               throw new InvalidOperationException("Mixed reference selected a foreign service or duplicated its energy: "+id);
       }
       bool stateFirst=independent?.IndependentHeatingPosted==true;
+      var rkReference=native.States.Single(s=>s.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate)
+          .PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant;
+      bool pairedConventional=state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableSiteClimate&&stateFirst&&
+          rkReference is {IndependentHeatingPosted:true}&&independent!.ReferenceTechnology is ("GasCondensing" or "Pellet" or "DistrictExchanger");
+      if(pairedConventional&&independent?.FixedRkDesignRating!=true)
+          throw new InvalidOperationException("Paired conventional SK did not use executed RK design: "+id);
+      if(independent?.FixedRkDesignRating==true)
+      {
+          if(state.Scenario!=NationalEnergy.H5050ScenarioKind.AllowableSiteClimate||
+             rkReference is not {IndependentHeatingPosted:true}||
+             rkReference.ReferenceTechnology!=independent.ReferenceTechnology||
+             rkReference.HeatingRatingKw!=independent.HeatingRatingKw||
+             rkReference.DhwRatingKw!=independent.DhwRatingKw||
+             rkReference.CombinedRatingKw!=independent.CombinedRatingKw||
+             (stateFirst&&(ReferenceEquals(rkReference.IndependentDemand,independent.IndependentDemand)||
+                 ReferenceEquals(rkReference.ConditionalHeatingLedger,independent.ConditionalHeatingLedger))))
+              throw new InvalidOperationException("SK fixed rating changed or reused monthly RK result: "+id);
+      }
       var iteration=national.ConvergedServices.SingleOrDefault(x=>x.Scenario==state.Scenario);
       if((iteration is not null)!=(result is not null&&!stateFirst))
           throw new InvalidOperationException("Competing, missing or unpublished coupled state: "+id);
@@ -435,6 +453,8 @@ public static class ReportCheck {
           StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
+          FixedRkDesignRating=independent?.FixedRkDesignRating==true,
+          ReferenceRating=independent?.CombinedRatingKw,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,

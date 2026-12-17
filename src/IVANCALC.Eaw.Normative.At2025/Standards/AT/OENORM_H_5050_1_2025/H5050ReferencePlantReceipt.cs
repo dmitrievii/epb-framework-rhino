@@ -36,6 +36,9 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public double? IndependentRecoveryResidualKwh {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public double? IndependentHeatingResidualKwh {get;init;}
+ // Runtime evidence only; frozen historical receipts are unchanged.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool FixedRkDesignRating {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}
