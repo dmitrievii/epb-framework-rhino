@@ -69,6 +69,16 @@ def check_national(actual, expected, group, stem):
                 raise ValueError('Invalid national carrier balance or annual indicator')
             s['Delta']=[a-b for a,b in zip(s['Annual'],s['Baseline'],strict=True)]
             s['EnergyParity']=all(abs(d)<=0.01 for d in s['Delta'][:5])
+            rows=s['MonthlyServiceDeltas']
+            if not rows or len({(r['Use'],r['Carrier'],r['IsExport']) for r in rows})!=len(rows):
+                raise ValueError('Missing or duplicate monthly physical comparison keys')
+            for row in rows:
+                if any(len(row[k])!=12 or not all(map(math.isfinite,row[k])) for k in ('Current','Baseline','Delta')):
+                    raise ValueError('Invalid monthly service comparison vector')
+                if any(abs(a-b-d)>1e-8 for a,b,d in zip(row['Current'],row['Baseline'],row['Delta'])):
+                    raise ValueError('Monthly service discrepancy arithmetic failed')
+            s['MaxMonthlyServiceDeltaKwh']=max(abs(v) for row in rows for v in row['Delta'])
+            s['MonthlyServiceParity']=s['MaxMonthlyServiceDeltaKwh']<=1e-6
         elif not s['ServiceHolds'] or s['SourceClosed'] or s['Annual'] is not None or s['Residual'] is not None:
             raise ValueError('Unpublished national state claims results')
     if run['AllSixPublished']!=all(s['Published'] for s in states) or run['AllSixSourceClosed']!=all(s['SourceClosed'] for s in states):
@@ -138,6 +148,9 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     state_first_pv_states=sum(bool(s['StateFirstPv']) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
+    monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
+    monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
+    max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 national_summary['qualified']=national_summary['fully_closed_models']==44 and national_summary['energy_parity']==264
 (a.output/'44-case-national.json').write_text(json.dumps(dict(summary=national_summary,

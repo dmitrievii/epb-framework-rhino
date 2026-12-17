@@ -832,20 +832,26 @@ internal sealed class H5056FullSystemCalculator
             =>H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
                 pre.UsefulDhwHeatDemandKilowattHours[m],twEmit[m],twDist[m],twStore[m],
                 auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0,
-                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0);
+                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0,solarDhw[m]);
         // Dispatch water as soon as its own inlet is resolved. Outdoor pipe
         // and storage losses now use this climate; indoor rows reuse the
         // conversion carried by prebalance. Neither needs a space-heat rating.
         if(separateWaterDispatch)
         {
             var inlet=connected!;
-            var conversion=pre.LocalWater??new H5056CoupledPlant.WaterDispatch(
-                inlet.WaterOwner,inlet.TankId!,ConvertWater);
+            if(pre.LocalWater is {} early&&(early.Owner!=inlet.WaterOwner||early.Tank!=inlet.TankId))
+                throw new InvalidOperationException("Prebalance water conversion belongs to another physical owner.");
+            // Reuse a local prebalance conversion only when the postbalance
+            // still has its original (zero solar / pump heat) operands.
+            var changedCredit=Enumerable.Range(0,12).Any(m=>solarDhw[m]!=0||
+                (auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0)!=0||
+                (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0)!=0);
+            var conversion=changedCredit||pre.LocalWater is null
+                ?new H5056CoupledPlant.WaterDispatch(inlet.WaterOwner,inlet.TankId!,ConvertWater)
+                :pre.LocalWater;
             if(conversion.Owner!=inlet.WaterOwner||conversion.Tank!=inlet.TankId||
                Enumerable.Range(0,12).Any(m=>
-                 Math.Abs(inlet.Dhw[m]-conversion.Months[m].Inlet)>1e-8*Math.Max(1,inlet.Dhw[m])||
-                 pre.LocalWater is not null&&((auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0)!=0||
-                     (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0)!=0)))
+                 Math.Abs(inlet.Dhw[m]-conversion.Months[m].Inlet)>1e-8*Math.Max(1,inlet.Dhw[m])))
                 throw new InvalidOperationException("Independent water conversion differs from the connected Eq.38 inlet.");
             connected=inlet with {Conversion=conversion};
         }

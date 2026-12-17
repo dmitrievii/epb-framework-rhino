@@ -104,6 +104,16 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
         Check(water.Inlet==inlet&&water.GenerationLoss==generation&&water.Electricity==expected,
             "shared direct electric DHW Eq38/54/16 parity including zero service");
     }
+    foreach(var solar in new[]{0d,20d,50d,122d,130d})
+    {
+        var expectedInlet=H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(100,3,7,12,solar,0,4,2);
+        var expectedLoss=H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(expectedInlet);
+        var expectedElectricity=H5056NormativeEquationKernel.Eq16MonthlyDhwHeatingEnergyDemand(100,22+expectedLoss,solar,0,4,2);
+        var water=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(100,3,7,12,4,2,solar);
+        Check(Near(water.Inlet,expectedInlet)&&Near(water.GenerationLoss,expectedLoss)&&
+            Near(water.Electricity,expectedElectricity)&&Near(water.Electricity,water.Inlet+water.GenerationLoss),
+            "coupled solar and pump credit in direct electric DHW at zero/partial/full/excess service coverage "+solar);
+    }
     var equipment=new H5056PhysicalThermalOperation.LocalHydronicDhwEquipment(120,96,21,24,20,
         1.5,20,0.5,1.2,1.3,70,55,0.5,0,10,0.1,1,0.54,60);
     var first=H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment,1,31,5000,1000,3,72,0,-12,220);

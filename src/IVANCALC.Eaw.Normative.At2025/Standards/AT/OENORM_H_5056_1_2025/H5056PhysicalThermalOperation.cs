@@ -98,11 +98,13 @@ public static class H5056PhysicalThermalOperation
     /// normative auxiliary heat credit but excluding separately billed auxiliaries.</summary>
     public readonly record struct DirectElectricDhwBalance(double Inlet,double GenerationLoss,double Electricity);
     public static DirectElectricDhwBalance ResolveDirectElectricDhw(double useful,double emission,double distribution,
-        double storage,double distributionAuxiliary=0,double exchangerAuxiliary=0)
+        double storage,double distributionAuxiliary=0,double exchangerAuxiliary=0,double solarHeat=0)
     {
-        var inlet=new WaterInput(useful,emission,distribution,storage,0,distributionAuxiliary,exchangerAuxiliary).RequiredHeat();
+        // Eq.38 and Eq.16 must use the SAME upstream solar service credit.
+        // This is a delivered-heat operand, not collector gross irradiation.
+        var inlet=new WaterInput(useful,emission,distribution,storage,solarHeat,distributionAuxiliary,exchangerAuxiliary).RequiredHeat();
         var loss=K.Eq54DirectElectricDhwGenerationLoss(inlet);
-        var electricity=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emission+distribution+storage+loss,0,0,distributionAuxiliary,exchangerAuxiliary);
+        var electricity=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emission+distribution+storage+loss,solarHeat,0,distributionAuxiliary,exchangerAuxiliary);
         return new(inlet,loss,electricity);
     }
 

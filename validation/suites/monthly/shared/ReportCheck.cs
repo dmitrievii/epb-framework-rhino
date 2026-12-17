@@ -302,7 +302,24 @@ public static class ReportCheck {
               v.HeatRecoveryTemperatureEfficiency is not null) ||
           result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
+      // Compare physical flows, not their labels or their order in a legacy
+      // receipt. Export polarity stays part of the key; monthly cancellation
+      // must not conceal a missing service or carrier.
+      var monthlyDeltas=result is null?null:result.Ledger.Flows.Concat(expected.Ledger.Flows)
+          .Select(f=>(f.Use,f.Carrier,f.IsExport)).Distinct()
+          .OrderBy(k=>k.Use).ThenBy(k=>k.Carrier).ThenBy(k=>k.IsExport)
+          .Select(k=>{
+              var current=Enumerable.Range(0,12).Select(m=>result.Ledger.Flows
+                  .Where(f=>(f.Use,f.Carrier,f.IsExport)==k).Sum(f=>f.EnergyKilowattHours[m])).ToArray();
+              var historical=Enumerable.Range(0,12).Select(m=>expected.Ledger.Flows
+                  .Where(f=>(f.Use,f.Carrier,f.IsExport)==k).Sum(f=>f.EnergyKilowattHours[m])).ToArray();
+              if(current.Concat(historical).Any(v=>!double.IsFinite(v)))
+                  throw new InvalidOperationException("Nonfinite monthly service comparison: "+id);
+              return new{Use=k.Use.ToString(),Carrier=k.Carrier.ToString(),k.IsExport,
+                  Current=current,Baseline=historical,Delta=current.Zip(historical,(a,b)=>a-b).ToArray()};
+          }).ToArray();
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+          MonthlyServiceDeltas=monthlyDeltas,
           InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,

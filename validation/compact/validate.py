@@ -188,16 +188,17 @@ try:
   require(national['summary']['water_prebalances']==44 and national['summary']['local_water_conversions']>=6,
           'Each model needs a water prebalance and independent indoor cylinders must convert before heating admission')
   require(national['summary']['published']>=226,'National execution regressed below the verified 226-state baseline')
-  require(national['summary']['state_first_heating_states']>=50,'State-first reference heating regressed below qualified 50-state baseline')
-  require(national['summary']['state_first_natural_air_states']>=22,'Independent natural reference air regressed below qualified 22-state baseline')
+  require(national['summary']['state_first_heating_states']>=56,'State-first reference heating regressed below qualified 56-state baseline')
+  require(national['summary']['state_first_natural_air_states']>=24,'Independent natural reference air regressed below qualified 24-state baseline')
   require(national['summary']['state_first_coupled_recovery_states']==national['summary']['state_first_heating_states'],'Each published state-first reference must converge its own physical recovery and demand')
-  require(national['summary']['state_first_physical_auxiliary_authority_states']>=48,'Physical auxiliary attribute authority regressed below qualified baseline')
-  require(national['summary']['state_first_cooling_states']>=2 and any(
+  require(national['summary']['state_first_physical_auxiliary_authority_states']>=50,'Physical auxiliary attribute authority regressed below qualified 50-state baseline')
+  require(national['summary']['state_first_cooling_states']>=4 and national['summary']['state_first_absorption_states']>=2 and any(
           sum(s['StateFirstCooling'] and len(s['IndependentCoolingKwh'])==12 and sum(s['IndependentCoolingKwh'])>0
               for s in r['States'])==2 for r in national['cases']),
           'Independent reference cooling requires both monthly climate ledgers')
   require(national['summary']['independent_water_dispatch_models']>=8,'Independent electric water conversion must retain every connected local heater and HP')
   require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
+  require(national['summary']['monthly_service_comparisons']==national['summary']['published'],'Every published state requires monthly service and carrier discrepancy evidence')
   require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical) and census['ordinary_routes']=={'Native':44},
