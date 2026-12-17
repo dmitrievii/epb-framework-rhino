@@ -2029,10 +2029,10 @@ internal sealed class H5050ScenarioMaterializer
                            periods.Zones.Single().MonthlyHeatingDays is not {} operatingDays||inlet.UnitWeight!=1)
                             throw new InvalidOperationException("Reference HP capacity requires one resolved central generator and monthly circuit.");
                         var flowTemperatures=circuit.Months.Select(m=>m.FlowTemperatureCelsius??flow).ToArray();
-                        var design=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,combined,
+                        var hpCapacityDesign=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,combined,
                             profile.HeatingSetpointCelsius,profile.DailyHeatingHours,losses.StorageMeanTemperatureCelsius,
                             operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw);
-                        receipt=receipt with {HeatPumpCapacityDesign=design};
+                        receipt=receipt with {HeatPumpCapacityDesign=hpCapacityDesign};
                     }
                     catch(InvalidOperationException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
                     catch(ArgumentException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
