@@ -2017,6 +2017,26 @@ internal sealed class H5050ScenarioMaterializer
                    inlet.CylinderCount!=1||inlet.TankId is null)
                     throw new InvalidOperationException("Missing independently sized generator and cylinder service receipt.");
                 receipt=receipt with {ConnectedInlets=inlet};
+                if(hp)
+                {
+                    // Evaluate capacity from the actual independently resolved
+                    // generator inlet, not HWB or an installed compressor rating.
+                    // Do not change the already executed graph or promote the
+                    // design study into a carrier ledger.
+                    try
+                    {
+                        if(z.DhwLosses is not {} losses||z.HeatingDistribution is not {Months.Count:12} circuit||
+                           periods.Zones.Single().MonthlyHeatingDays is not {} operatingDays||inlet.UnitWeight!=1)
+                            throw new InvalidOperationException("Reference HP capacity requires one resolved central generator and monthly circuit.");
+                        var flowTemperatures=circuit.Months.Select(m=>m.FlowTemperatureCelsius??flow).ToArray();
+                        var design=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,combined,
+                            profile.HeatingSetpointCelsius,profile.DailyHeatingHours,losses.StorageMeanTemperatureCelsius,
+                            operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw);
+                        receipt=receipt with {HeatPumpCapacityDesign=design};
+                    }
+                    catch(InvalidOperationException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
+                    catch(ArgumentException ex){receipt=receipt with {HeatPumpCapacityDesignHold=ex.Message};}
+                }
             }
             if(stateCooling is not null&&stateCooling.Any(d=>d.SystemKind==H5058CoolingSystemKind.AbsorptionActivatedSlab))
             {

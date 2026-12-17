@@ -246,6 +246,23 @@ public static class ReportCheck {
               throw new InvalidOperationException("Mixed reference selected a foreign service or duplicated its energy: "+id);
       }
       bool stateFirst=independent?.IndependentHeatingPosted==true;
+      if(independent is {ReferenceTechnology:"AirWaterHeatPump",ConnectedInlets:not null})
+      {
+          if((independent.HeatPumpCapacityDesign is null)==string.IsNullOrWhiteSpace(independent.HeatPumpCapacityDesignHold))
+              throw new InvalidOperationException("Independent HP requires exactly one capacity design outcome: "+id);
+          if(independent.HeatPumpCapacityDesign is {} capacity)
+          {
+              var sizing=capacity.Sizing;
+              var inlet=independent.ConnectedInlets;
+              if(sizing.DesignCandidateKw!=independent.CombinedRatingKw||sizing.Months.Count!=12||
+                 sizing.ExecutedRatingKw<sizing.DesignCandidateKw||sizing.ExecutedRatingKw<=sizing.MinimumRequiredKw||
+                 state.SourceClosed||
+                 Enumerable.Range(1,12).Any(m=>Math.Abs(capacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Heat)-inlet.Heating[m-1])>1e-7||
+                     Math.Abs(capacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Dhw)-inlet.Dhw[m-1])>1e-7)||
+                 capacity.Intervals.Any(c=>c.HeatingHours+c.DhwHours>c.CalendarHours+1e-8))
+                  throw new InvalidOperationException("Independent HP capacity design changed generator inlets or calendar: "+id);
+          }
+      }
       var rkReference=native.States.Single(s=>s.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate)
           .PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant;
       bool pairedConventional=state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableSiteClimate&&stateFirst&&
@@ -454,6 +471,15 @@ public static class ReportCheck {
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           FixedRkDesignRating=independent?.FixedRkDesignRating==true,
+          ReferenceHpCapacity=independent?.HeatPumpCapacityDesign is {} hpCapacity?new {
+              hpCapacity.Sizing.DesignCandidateKw,hpCapacity.Sizing.MinimumRequiredKw,hpCapacity.Sizing.ExecutedRatingKw,
+              hpCapacity.Sizing.UsesCapacityExtension,hpCapacity.Sizing.Months,
+              Heating=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Heat)).ToArray(),
+              Dhw=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.Dhw)).ToArray(),
+              HeatingDrive=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.HeatingDrive)).ToArray(),
+              DhwDrive=Enumerable.Range(1,12).Select(m=>hpCapacity.Intervals.Where(c=>c.Month==m).Sum(c=>c.DhwDrive)).ToArray(),
+              IntervalCount=hpCapacity.Intervals.Count}:null,
+          ReferenceHpCapacityHold=independent?.HeatPumpCapacityDesignHold,
           ReferenceRating=independent?.CombinedRatingKw,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,
