@@ -1860,6 +1860,22 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(definition)==(meta.Preset==H5056HeatingDhwPreset.NwgDistrictHeating60_35)&&
         H5056ResolvedHeatingEquipment.IsHydrogenFuelCell(definition)==(meta.Preset==H5056HeatingDhwPreset.EfhHydrogenFuelCell),
         "physical technology compatibility "+meta.Preset);
+    if(H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(definition))
+    {
+        var descriptive=new H5056GeneratorClassification(H5056GeneratorKind.DistrictHeating,
+            H5056EnergyCarrier.DistrictHeat,"district secondary",null,null);
+        var tagged=definition with {GeneratorClassification=descriptive};
+        var pumpProof=H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(tagged,meta.Preset);
+        Check(pumpProof is not null&&pumpProof.ActualSourceId==definition.SourceId&&
+            H5056ResolvedHeatingEquipment.TryAuxiliaries(definition,out var actualPump)&&
+            actualPump.HasHydronicHeatingDistributionPump&&actualPump.SourceTranscribed&&
+            pumpProof.ComponentAge==actualPump.ComponentAge&&pumpProof.Source==actualPump.Source,
+            "descriptive district classification keeps the live hydronic pump attribute");
+        foreach(var conflict in new[]{descriptive with {IndependentProductionGenerator=true},
+            descriptive with {GeneratorKind=H5056GeneratorKind.Boiler},descriptive with {Fuel=H5056EnergyCarrier.NaturalGas}})
+            Check(H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(tagged with {GeneratorClassification=conflict},meta.Preset) is null,
+                "reference pump inheritance rejects a conflicting physical generator");
+    }
     technologyCount++;
     if(!H5056ActualReferenceMethod.Supports(meta.Preset)||!H5050ReferenceComparisonMethod.Supports(meta.Preset))continue;
     var e=H5056PhysicalOperatorResolution.DescribeLegacyOperator(meta.Preset);

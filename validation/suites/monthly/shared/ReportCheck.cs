@@ -226,6 +226,14 @@ public static class ReportCheck {
       if(attributeAuthority is not null&&(!string.Equals(attributeAuthority.ComponentAge.ToString(),independent!.AuxiliaryAge,StringComparison.Ordinal)||
           string.IsNullOrWhiteSpace(attributeAuthority.Source)||attributeAuthority.ActualSourceId==independent.ConnectedInlets!.FixedHeatingOwner))
           throw new InvalidOperationException("Independent auxiliary attribute authority is inconsistent: "+id);
+      if(stateFirst&&independent!.IndependentCoolingExecuted)
+      {
+          var coldRows=result!.Ledger.Flows.Where(f=>f.Use==NationalEnergy.H5050EnergyUse.Cooling).ToArray();
+          if(coldRows.Any(f=>f.IsExport)||Enumerable.Range(0,12).Any(m=>
+              !double.IsFinite(result.CoolingEnergyDemand[m])||
+              Math.Abs(coldRows.Sum(f=>f.EnergyKilowattHours[m])-result.CoolingEnergyDemand[m])>1e-6))
+              throw new InvalidOperationException("Independent cooling carrier attribution failed: "+id);
+      }
       bool naturalAir=stateFirst&&independent!.IndependentNaturalAirProjected;
       if(naturalAir && (independent!.IndependentProject is not {} airProject ||
           airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
@@ -239,6 +247,7 @@ public static class ReportCheck {
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               Heating=iteration.Inlets.Heating.ToArray(),Dhw=iteration.Inlets.Dhw.ToArray()},
+          IndependentCoolingKwh=stateFirst&&independent!.IndependentCoolingExecuted?result!.CoolingEnergyDemand.ToArray():null,
           StateFirstNaturalAir=naturalAir,
           StateFirstPhysicalAuxiliaryAuthority=attributeAuthority is not null,
           AuxiliaryAttributeSource=attributeAuthority?.Source,

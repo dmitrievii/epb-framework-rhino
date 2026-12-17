@@ -32,14 +32,27 @@ public static class H5056ReferenceAuxiliaryOwnership
 
         public static AttributeAuthority? Resolve(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference)
         {
-            if(!Supports(reference)||actual.DirectEquipmentRows is not {} rows||
-               actual.GeneratorClassification is not null||actual.NativeGeneratorIdentity is not null||
+            if(!Supports(reference)||actual.NativeGeneratorIdentity is not null||
                string.IsNullOrWhiteSpace(actual.SourceId))return null;
-            rows.RequireProductionSourceRows(actual);
-            if(rows.Auxiliaries is not {SourceTranscribed:true,HasHydronicHeatingDistributionPump:true} auxiliary||
+            // Only metadata describing the installed conversion may accompany
+            // an inherited pump row. A new generator owns its own attributes.
+            if(actual.GeneratorClassification is {} label&&
+               (label.IndependentProductionGenerator||string.IsNullOrWhiteSpace(label.GeneratorTypeId)||
+                label.GeneratorKind!=H5056ResolvedHeatingEquipment.GeneratorKind(actual)||
+                label.Fuel!=H5056ResolvedHeatingEquipment.Carrier(actual)||
+                label.BoilerInstallation is not null||label.Section18BoilerSelector is not null||
+                label.Section18BoilerFamily is not null||label.HeatPumpSourceSinkFamily is not null))
+                return null;
+            if(actual.DirectEquipmentRows is {} rows)rows.RequireProductionSourceRows(actual);
+            else if(!CanMaterializeFrom(actual.Preset,reference))return null;
+            // Use the very same released auxiliary row as the live H5056
+            // conversion. A partially supplied direct row never falls back.
+            if(!H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out var auxiliary)||
+               auxiliary is not {SourceTranscribed:true,HasHydronicHeatingDistributionPump:true}||
                string.IsNullOrWhiteSpace(auxiliary.Source)||!Enum.IsDefined(auxiliary.ComponentAge)||
-               rows.Generation is null||rows.Distribution is null||
-               (actual.DhwTopology?.LossInput??rows.Dhw) is not {} water||
+               !H5056ResolvedHeatingEquipment.TryGeneration(actual,out _)||
+               !H5056ResolvedHeatingEquipment.TryDistribution(actual,out _)||
+               (actual.DhwTopology?.LossInput??(H5056ResolvedHeatingEquipment.TryDhw(actual,out var stored)?stored:null)) is not {} water||
                water.SingleFamilyHouse!=IsEfh(reference)||
                !H5056ResolvedHeatingEquipment.Services(actual).HasFlag(H5056SystemFeature.SpaceHeating)||
                !H5056ResolvedHeatingEquipment.Services(actual).HasFlag(H5056SystemFeature.DomesticHotWater))

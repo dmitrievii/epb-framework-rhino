@@ -1274,13 +1274,17 @@ internal sealed class H5050ScenarioMaterializer
     {
         if(project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)&&rlt.Count==0)
             return project;
-        if(project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding ||
+        // A nonresidential physical air-renewal unit can have the same
+        // independently resolved Eq.9 natural boundary. Process coils and
+        // active fans without a matching declaration cannot be discarded.
+        if(rlt.Any(d=>!IsPassiveAirRenewal(d))||referenceVentilation is null||
+           !project.VentilationDefinitions.Where(v=>v.Mode!=VentilationMode.Natural).Select(v=>v.Id)
+               .ToHashSet().SetEquals(rlt.Select(d=>d.VentilationId))||
            referenceVentilation.Zones.Count!=project.UseZones.Count ||
            referenceVentilation.Zones.Select(z=>z.ZoneId).Distinct().Count()!=project.UseZones.Count ||
            !referenceVentilation.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)) ||
            referenceVentilation.Zones.Any(z=>z.Mode!=VentilationMode.Natural ||
                z.MechanicallyVentilatedVolumeCubicMetres!=0 || z.EffectiveHeatRecoveryTemperatureEfficiency!=0) ||
-           rlt.Any(d=>!IsPassiveAirRenewal(d)) ||
            rlt.Select(d=>d.VentilationId).Distinct().Count()!=rlt.Count ||
            rlt.Any(d=>!project.VentilationDefinitions.Any(v=>v.Id==d.VentilationId&&v.Mode!=VentilationMode.Natural)))
             return null;
