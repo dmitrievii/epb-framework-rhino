@@ -318,7 +318,29 @@ public static class ReportCheck {
               return new{Use=k.Use.ToString(),Carrier=k.Carrier.ToString(),k.IsExport,
                   Current=current,Baseline=historical,Delta=current.Zip(historical,(a,b)=>a-b).ToArray()};
           }).ToArray();
+      // Upstream stage evidence is audit-only. Do not equate an omitted
+      // historical component with a zero flow; mark it unavailable.
+      var thermalStages=result is null?null:result.SystemFlowMetrics.Keys.Concat(expected.SystemFlowMetrics.Keys)
+          .Where(k=>k.StartsWith("SYS.HEATING.",StringComparison.Ordinal)||k.StartsWith("SYS.DHW.",StringComparison.Ordinal))
+          .Distinct(StringComparer.Ordinal).OrderBy(k=>k,StringComparer.Ordinal).Select(k=>{
+              var current=result.SystemFlowMetrics.TryGetValue(k,out var v)?v.ToArray():null;
+              var historical=expected.SystemFlowMetrics.TryGetValue(k,out var h)?h.ToArray():null;
+              if((current?.Any(x=>!double.IsFinite(x))??false)||(historical?.Any(x=>!double.IsFinite(x))??false))
+                  throw new InvalidOperationException("Nonfinite thermal stage evidence "+id+"/"+k);
+              return new{Stage=k,Current=current,Baseline=historical,
+                  Delta=current is not null&&historical is not null?current.Zip(historical,(a,b)=>a-b).ToArray():null};
+          }).ToArray();
+      if(iteration is not null)
+      {
+          var inlet=iteration.Inlets;
+          if(!double.IsFinite(inlet.UnitWeight)||inlet.UnitWeight<=0||
+             Enumerable.Range(0,12).Any(m=>
+                 Math.Abs(inlet.BuildingHeating[m]-inlet.Heating[m]*inlet.UnitWeight)>1e-8||
+                 Math.Abs(inlet.BuildingDhw[m]-inlet.Dhw[m]*inlet.UnitWeight)>1e-8))
+              throw new InvalidOperationException("Inconsistent physical generator energy basis "+id);
+      }
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+          ThermalStageDeltas=thermalStages,
           MonthlyServiceDeltas=monthlyDeltas,
           PhysicalNwgReferenceCooling=result?.CompletenessNote.Contains("NWG_PHYSICAL_COOLING_BASIS:",StringComparison.Ordinal)==true,
           ConditionalCoolingCalendar=result?.CompletenessNote.Contains("H5058_CONDITIONAL_CALENDAR:",StringComparison.Ordinal)==true,
@@ -327,7 +349,10 @@ public static class ReportCheck {
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               WaterElectricity=iteration.Inlets.IndependentWaterElectricity?.ToArray(),
-              Heating=iteration.Inlets.Heating.ToArray(),Dhw=iteration.Inlets.Dhw.ToArray()},
+              iteration.Inlets.UnitWeight,
+              MeanUnitHeating=iteration.Inlets.Heating.ToArray(),MeanUnitDhw=iteration.Inlets.Dhw.ToArray(),
+              Heating=iteration.Inlets.BuildingHeating.ToArray(),Dhw=iteration.Inlets.BuildingDhw.ToArray(),
+              BuildingWaterElectricity=iteration.Inlets.BuildingWaterElectricity?.ToArray()},
           AbsorptionProvision=absorption?.TotalAdditionalHeatProvision.ToArray(),
           AbsorptionIncrement=absorption?.TotalIncrementalGenerationLoss.ToArray(),
           IndependentCoolingKwh=stateFirst&&independent!.IndependentCoolingExecuted?result!.CoolingEnergyDemand.ToArray():null,

@@ -649,6 +649,23 @@ public sealed class H5056CoupledPlant
         // Runtime graph authority, not a normative source-closure claim.
         public bool IndependentElectricWater {get;init;}
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
+        // Annex D computes the physical mean unit first. Keep its original
+        // inlet and exact multiplicity for conversion, but expose a separate
+        // building-scale boundary for coupled settlement and qualification.
+        // Fractional virtual dwelling counts are energy weights, never device counts.
+        [System.Text.Json.Serialization.JsonIgnore]
+        public MonthlyValues<EnergyKWh> BuildingHeating => AtBuildingScale(Heating);
+        [System.Text.Json.Serialization.JsonIgnore]
+        public MonthlyValues<EnergyKWh> BuildingDhw => AtBuildingScale(Dhw);
+        [System.Text.Json.Serialization.JsonIgnore]
+        public MonthlyValues<EnergyKWh>? BuildingWaterElectricity => IndependentWaterElectricity is {} e?AtBuildingScale(e):null;
+        private MonthlyValues<EnergyKWh> AtBuildingScale(MonthlyValues<EnergyKWh> input)
+        {
+            if(!double.IsFinite(UnitWeight)||UnitWeight<=0||
+                input.ToArray().Any(v=>!double.IsFinite(v)||v<0||!double.IsFinite(v*UnitWeight)))
+                throw new InvalidOperationException("Invalid graph-owned Annex D energy basis.");
+            return UnitWeight==1?input:H5056AnnexD.Scale(input,UnitWeight);
+        }
         [System.Text.Json.Serialization.JsonIgnore]
         public WaterDispatch? Conversion {get;internal init;}
     }

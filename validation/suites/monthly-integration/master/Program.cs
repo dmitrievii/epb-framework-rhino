@@ -203,6 +203,18 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
     MonthlyValues<EnergyKWh> UniformEnergy(double x)=>new(Enumerable.Repeat(x,12));
     var initialInlets=new H5056CoupledPlant.Inlets("source","source","tank",1,1,UniformEnergy(10),UniformEnergy(5));
     var increased=initialInlets with {Heating=UniformEnergy(115)};
+    foreach(var weight in new[]{1d,36d,2.4d})
+    {
+        var weighted=initialInlets with {UnitWeight=weight,IndependentWaterElectricity=UniformEnergy(5.025)};
+        Check(weighted.BuildingHeating.ToArray().All(v=>Near(v,10*weight))&&
+            weighted.BuildingDhw.ToArray().All(v=>Near(v,5*weight))&&
+            weighted.BuildingWaterElectricity!.ToArray().All(v=>Near(v,5.025*weight))&&
+            weighted.Heating[0]==10&&weighted.Dhw[0]==5&&weighted.CylinderCount==1,
+            "Annex D graph inlet uses one physical energy weight, preserves intensive device identity "+weight);
+    }
+    foreach(var invalid in new[]{0d,-1d,double.NaN,double.PositiveInfinity})
+        Hold(()=>{_= (initialInlets with {UnitWeight=invalid}).BuildingHeating;},
+            "Annex D graph inlet rejects invalid aggregation factor");
     H5056AnnexBAbsorptionFeedbackCalculator.RequireSamePlant(initialInlets,increased,UniformEnergy(105));
     Check(true,"Annex B replay keeps reference tank and adds heat once");
     foreach(var broken in new[]{increased with {FixedHeatingOwner="foreign"},increased with {TankId="foreign"},

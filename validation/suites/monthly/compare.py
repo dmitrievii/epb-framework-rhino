@@ -77,6 +77,25 @@ def check_national(actual, expected, group, stem):
                     raise ValueError('Invalid monthly service comparison vector')
                 if any(abs(a-b-d)>1e-8 for a,b,d in zip(row['Current'],row['Baseline'],row['Delta'])):
                     raise ValueError('Monthly service discrepancy arithmetic failed')
+            stages=s['ThermalStageDeltas']
+            if stages is None or len({r['Stage'] for r in stages})!=len(stages):
+                raise ValueError('Missing or duplicate thermal component evidence')
+            for row in stages:
+                for k in ('Current','Baseline','Delta'):
+                    if row[k] is not None and (len(row[k])!=12 or not all(map(math.isfinite,row[k]))):
+                        raise ValueError('Invalid thermal stage vector')
+                paired=row['Current'] is not None and row['Baseline'] is not None
+                if paired!=(row['Delta'] is not None) or (paired and any(
+                    abs(a-b-d)>1e-8 for a,b,d in zip(row['Current'],row['Baseline'],row['Delta']))):
+                    raise ValueError('Thermal stage comparison must preserve unavailable source rows')
+            s['ComparableThermalStages']=sum(r['Delta'] is not None for r in stages)
+            s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
+            if s['InstalledNetwork'] is not None:
+                net=s['InstalledNetwork']
+                if not math.isfinite(net['UnitWeight']) or net['UnitWeight']<=0 or any(
+                    abs(a*net['UnitWeight']-b)>1e-8 for service in ('Heating','Dhw')
+                    for a,b in zip(net['MeanUnit'+service],net[service],strict=True)):
+                    raise ValueError('Annex D graph inlet scale failed')
             s['MaxMonthlyServiceDeltaKwh']=max(abs(v) for row in rows for v in row['Delta'])
             s['MonthlyServiceParity']=s['MaxMonthlyServiceDeltaKwh']<=1e-6
             if s.get('ConditionalCoolingCalendar') and (s['SourceClosed'] or not any(
@@ -153,6 +172,10 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
     monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
+    thermal_stage_evidence_states=sum(s.get('ThermalStageDeltas') is not None for s in national_states),
+    comparable_thermal_stage_rows=sum(s.get('ComparableThermalStages',0) for s in national_states),
+    native_thermal_stage_rows=sum(s.get('NativeThermalStages',0) for s in national_states),
+    mean_unit_graph_states=sum(s.get('InstalledNetwork') is not None and s['InstalledNetwork']['UnitWeight']!=1 for s in national_states),
     physical_nwg_reference_cooling_states=sum(s.get('PhysicalNwgReferenceCooling',False) for s in national_states),
     conditional_cooling_calendar_states=sum(s.get('ConditionalCoolingCalendar',False) for s in national_states),
     conditional_site_actual_cooling_states=sum(s.get('ConditionalCoolingCalendar',False) and s['Scenario']==3 for s in national_states),

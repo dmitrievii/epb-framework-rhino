@@ -1128,7 +1128,7 @@ internal sealed class H5050ScenarioMaterializer
                 throw new InvalidOperationException(kind+" stale or competing building heat transfer.");
             var delta=MonthlyHeatRecovery.MaximumChange(recovered.ToArray(),applied);
             var serviceVectors=new[]{demand.HeatingDemand.ToArray(),coolingDemand.CoolingDemand.ToArray(),
-                connection.Heating.ToArray(),connection.Dhw.ToArray(),heating.ToArray(),cooling.ToArray(),
+                connection.BuildingHeating.ToArray(),connection.BuildingDhw.ToArray(),heating.ToArray(),cooling.ToArray(),
                 serviceOutput.Ledger.AuxiliaryEnergyHeating.ToArray(),serviceOutput.Ledger.AuxiliaryEnergyDhw.ToArray()}
                 .Concat(ledger.Flows.Select(f=>f.EnergyKilowattHours.ToArray())).ToArray();
             var carrierRows=ledger.Flows.Select(f=>(f.Use,f.Carrier,f.IsExport)).ToArray();
