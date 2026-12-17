@@ -32,6 +32,32 @@ public static class H5056PhysicalThermalOperation
         double HeatingRecovery,double DhwRecovery,double SolarRecovery=0,double AirRecovery=0,
         double AirLoss=0,double SolarYield=0,double EnvironmentalYield=0,
         double DirectElectricHeating=0,double DirectAirSupply=0);
+    public readonly record struct WaterInput(double Useful,double Emission,double Distribution,double Storage,
+        double SolarYield=0,double DistributionAuxiliary=0,double ExchangerAuxiliary=0)
+    {
+        public double RequiredHeat()=>K.Eq38RequiredDhwEnergy(Useful,Emission,Distribution,Storage,
+            SolarYield,0,DistributionAuxiliary,ExchangerAuxiliary);
+    }
+    public readonly record struct ServiceBalance(HeatingBalance Heating,double RequiredWater);
+    /// <summary>One zone and period, after allocation of common components.
+    /// The recovery destination can differ from the zone paying the loss.
+    /// The generator receives net heat. Solar already withdrawn from a physical
+    /// store cannot disappear through clamping of either service.</summary>
+    public static ServiceBalance ResolveServices(HeatingInput space,WaterInput water,bool settledSolar=false)
+    {
+        var heating=ResolveHeatingService(space);
+        var dhw=water.RequiredHeat();
+        if(settledSolar)
+        {
+            var grossHeat=ResolveHeatingService(space with {SolarYield=0}).RequiredHeat;
+            var grossWater=(water with {SolarYield=0}).RequiredHeat();
+            if(Math.Abs(heating.RequiredHeat+space.SolarYield-grossHeat)>1e-8||
+               Math.Abs(dhw+water.SolarYield-grossWater)>1e-8)
+                throw new InvalidOperationException("REF7Q: settled solar heat exceeds actual post-recovery service need; reconcile storage dispatch before H5056.");
+        }
+        return new(heating,dhw);
+    }
+
     public readonly record struct HeatingBalance(double Gamma,double Utilization,double RequiredHeat);
     public static HeatingBalance ResolveHeatingService(HeatingInput input)
     {
@@ -74,7 +100,7 @@ public static class H5056PhysicalThermalOperation
     public static DirectElectricDhwBalance ResolveDirectElectricDhw(double useful,double emission,double distribution,
         double storage,double distributionAuxiliary=0,double exchangerAuxiliary=0)
     {
-        var inlet=K.Eq38RequiredDhwEnergy(useful,emission,distribution,storage,0,0,distributionAuxiliary,exchangerAuxiliary);
+        var inlet=new WaterInput(useful,emission,distribution,storage,0,distributionAuxiliary,exchangerAuxiliary).RequiredHeat();
         var loss=K.Eq54DirectElectricDhwGenerationLoss(inlet);
         var electricity=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emission+distribution+storage+loss,0,0,distributionAuxiliary,exchangerAuxiliary);
         return new(inlet,loss,electricity);

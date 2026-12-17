@@ -118,22 +118,12 @@ public static class ReportCheck {
          inlet.Heating.ToArray().Concat(inlet.Dhw.ToArray()).Any(q=>!double.IsFinite(q)||q<0))
           throw new InvalidOperationException("Generator inlet or storage ownership changed in Calculate: "+id);
   }
-  // This is a separate run on the identical EPB Model. The frozen receipt
-  // is consulted only after the national solver returns.
-  var national=EnergyAssessmentWorker.CalculateNationalMonthly(physical);
-  var native=national.SixStateProduction;
-  if(native.Route!="Native"||native.InstalledServiceGraph is not {} nativeGraph||
-     national.Request.InstalledPhysicalSelection is not null||national.Request.InstalledCatalogInputs is not null||
-     national.Request.InstalledT59ApSelection is not null||national.Request.InstalledAirServiceSelection is not null||
-     national.Request.ActualReferenceMethod is not null||national.Request.ReferenceComparisonMethod is not null||
-     national.Request.EnableApEquivalentH5050Settlement||national.Request.EnableApEquivalentRltCoolingComparison||
-     EawFingerprint.Of(nativeGraph.Projection.Model)!=EawFingerprint.Of(graph))
+  var national=receipt.NationalAssessment??throw new InvalidOperationException("Missing national result in ordinary Calculate: "+id);
+  var native=national.Receipt;
+  if(native.Route!="Native"||native.NationalAssessment is not null||
+     !ReferenceEquals(native.InstalledServiceGraph,network)||
+     EawFingerprint.Of(network.Projection.Model)!=EawFingerprint.Of(graph))
       throw new InvalidOperationException("Unexpected numerical owner or changed national service graph: "+id);
-  if(national.Exception is not null && national.Exception is not InvalidOperationException &&
-     national.Exception is not NotSupportedException && national.Exception is not ArgumentException)
-      throw new InvalidOperationException("Unexpected national calculation failure: "+id,national.Exception);
-  var failures=national.Diagnostics.Where(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)
-      .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
   var nationalStates=native.States.Select(state=>{
       var result=state.PublishedEnergy;
       var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
@@ -164,9 +154,9 @@ public static class ReportCheck {
   Check(da,id,root);
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
-      National=new {native.Route,national.Stage,Failure=national.Exception?.GetBaseException().Message,Errors=failures,
+      National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
-          SourceSurfaceClosed=national.H5050FinalEnergy?.SourceSurfaceClosed},
+          national.SourceSurfaceClosed},
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {

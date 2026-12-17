@@ -121,6 +121,19 @@ public sealed partial class At2025EawCalculationOrchestrator
         return CalculateCore(request,cancellationToken,progress,materializeAnnexCNationalPair);
     }
 
+    private static EawOrchestrationResult ReadNational(MonthlyKernelWork work,MonthlyServiceGraph graph)
+    {
+        var national=work.Read();
+        MonthlyServiceGraph.RequireNationalInput(national.Request);
+        if(!ReferenceEquals(national.Request.NationalServices,graph)||
+           national.InstalledCatalogExecution is not null||national.ApEquivalentH5050Settlement is not null||
+           national.InstalledT59ApCompatibility is not null||national.InstalledPhysicalActual is not null||
+           national.ReferenceComparison is not null)
+            throw new InvalidOperationException("Comparison energy reached the national service graph.");
+        national.InstalledServiceGraph=graph;
+        return national;
+    }
+
     // Normalize source-owned input contracts and declare individual kernel jobs.
     // The production transaction owns every submitted state; recipes do not call Calculate.
     private IEnumerable<MonthlyKernelWork> PrepareMonthlyCalculation(EawCalculationRequest request,
@@ -133,13 +146,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             _=graph.RequireHeating(request);
             var job=new MonthlyKernelWork(request,MonthlyKernelScope.NativeFull,progress);
             yield return job;
-            var national=job.Read();
-            if(national.InstalledCatalogExecution is not null||national.ApEquivalentH5050Settlement is not null||
-               national.InstalledT59ApCompatibility is not null||national.InstalledPhysicalActual is not null||
-               national.ReferenceComparison is not null)
-                throw new InvalidOperationException("Comparison energy reached the national service graph.");
-            national.InstalledServiceGraph=graph;
-            output.Complete(national);yield break;
+            output.Complete(ReadNational(job,graph));yield break;
         }
         if(request.CommonMonthlyHeatingSource is not null)
         {
@@ -335,9 +342,27 @@ public sealed partial class At2025EawCalculationOrchestrator
         var installedPlan=ResolveLocalMonthlyProduction(request,activateInstalledPlant,cancellationToken,progress,out var installedNetwork);
         if(installedPlan is not null)
         {
+            // The national solver consumes only the frozen physical graph.
+            // Its result (including a hold) cannot select a comparison recipe.
+            H5050NationalAssessment? assessment=null;
+            if(installedNetwork is not null)
+            {
+                var physicalInput=installedNetwork.NationalRequest(request);
+                var nationalWork=new MonthlyKernelWork(physicalInput,MonthlyKernelScope.NativeFull,progress);
+                yield return nationalWork;
+                var physicalResult=ReadNational(nationalWork,installedNetwork);
+                if(physicalResult.Exception is {} unexpected&&unexpected is not (InvalidOperationException or ArgumentException or NotSupportedException))
+                    throw new InvalidOperationException("Unexpected national calculation failure.",unexpected);
+                var errors=physicalResult.Diagnostics.Where(d=>d.Severity==DiagnosticSeverity.Error)
+                    .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
+                assessment=new(physicalResult.SixStateProduction,physicalResult.Stage,
+                    physicalResult.Exception?.GetBaseException().Message,Array.AsReadOnly(errors),
+                    physicalResult.H5050FinalEnergy?.SourceSurfaceClosed);
+            }
             foreach(var work in installedPlan.Work())yield return work;
             var settledLocal=SettleLocalServices(installedPlan.Read(),cancellationToken);
             settledLocal.InstalledServiceGraph=installedNetwork;
+            settledLocal.NationalAssessment=assessment;
             output.Complete(settledLocal);yield break;
         }
         if(request.CoupledNightCalendar==H5057NightCalendarMode.Disabled)
@@ -1014,7 +1039,9 @@ public sealed partial class At2025EawCalculationOrchestrator
                     }
                 }
                 var h5057 = new H5057RltCalculator().CompletePostBalance(
-                    project, request.RltDefinitions, outcome.H5057Rlt, outcome.MonthlyDemand!, outcome.Climate!, profiles, periodSchedules);
+                    project, request.NationalServices is null?request.RltDefinitions:
+                        request.RltDefinitions.Select(H5057RltCalculator.BindNationalClimate).ToArray(),
+                    outcome.H5057Rlt, outcome.MonthlyDemand!, outcome.Climate!, profiles, periodSchedules);
                 outcome.H5057Rlt = h5057;
                 outcome.Diagnostics.AddRange(h5057.Diagnostics.Where(x => !outcome.Diagnostics.Contains(x)));
                 var h5057Errors = h5057.Diagnostics.Any(x => x.Severity == IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error);

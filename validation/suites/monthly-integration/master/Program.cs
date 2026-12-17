@@ -24,6 +24,7 @@ using IVANCALC.Eaw.Orchestration;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5058_1;
+using AirStandard=IVANCALC.Eaw.Normative.At2025.H5057_1;
 using R=IVANCALC.Eaw.Orchestration.H505xMonthlyGeneratorRequests;
 using ClimateBasis=IVANCALC.Eaw.Core.Model.ClimateBasis;
 if(args.Length<2||args.Length>3||(args.Length==3&&args[2]!="--require-m01"))throw new ArgumentException("Expected repository root, output directory and optional --require-m01.");
@@ -268,6 +269,14 @@ Check(Near(emptyBus.Import,4)&&emptyBus.Charge==0&&emptyBus.Discharge==0&&emptyB
 var coupledHeat=H5056PhysicalThermalOperation.ResolveHeatingService(new(100,50,2,10,15,5,10,5,5,30,20,10,DirectAirSupply:5));
 Check(Near(coupledHeat.Gamma,1)&&Near(coupledHeat.Utilization,2d/3)&&Near(coupledHeat.RequiredHeat,65+10d/3),
     "canonical combined heating inlet includes static, storage, air and solar service terms once");
+var coupledServices=H5056PhysicalThermalOperation.ResolveServices(
+    new(100,50,2,10,15,5,10,5,5,30,20,10,DirectAirSupply:5),new(50,2,3,5,10,2,4),true);
+Check(coupledServices.Heating==coupledHeat&&Near(coupledServices.RequiredWater,47),
+    "coupled service balance counts cylinder loss, solar and each auxiliary credit once");
+Hold(()=>H5056PhysicalThermalOperation.ResolveServices(new(100,0,2,0,0,0,0,0),new(5,0,0,0,6),true),
+    "excess solar water withdrawal cannot become space heat");
+Hold(()=>H5056PhysicalThermalOperation.ResolveServices(new(100,0,2,0,0,0,0,0,SolarYield:110),new(20,0,0,0),true),
+    "excess solar space heating withdrawal cannot become water heat");
 var coupledSurplus=H5056PhysicalThermalOperation.ResolveHeatingService(new(100,0,2,0,0,0,0,0,SolarYield:120));
 Check(coupledSurplus.RequiredHeat==0,"canonical heating service clamps surplus rather than dispatching negative load");
 var coupledZero=H5056PhysicalThermalOperation.ResolveHeatingService(new(0,10,2,0,0,0,0,0));
@@ -439,6 +448,20 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     changedMonths[3]=double.NaN;
     Hold(()=>InvokeInternal(residualMethod,null,changedMonths,new double[12]),
         "nonfinite feedback cannot converge");
+}
+{
+    var processRow=new AirStandard.H5057RltDefinition(new VentilationId("climate-owner"),
+        AirStandard.H5057SystemKind.ConstantVolumeProcess,AirStandard.H5057ConditioningKind.Heating,
+        "Table 4 process",SourceInputsClosed:true,ProcessCharacteristicVariantNumber:1);
+    var climateRow=AirStandard.H5057RltCalculator.BindNationalClimate(processRow);
+    Check(climateRow.UseCatalogSiteClimateConversion&&!climateRow.UseLoadResolvedKvsCharacteristics&&
+        !processRow.UseCatalogSiteClimateConversion&&ReferenceEquals(climateRow,AirStandard.H5057RltCalculator.BindNationalClimate(climateRow)),
+        "national climate conversion is selected once and preserves the original process declaration");
+    foreach(var excluded in new[]{processRow with{SystemKind=AirStandard.H5057SystemKind.AirRenewal},
+        processRow with{MonthlyProcessCharacteristics=Array.Empty<AirStandard.H5057CharacteristicValues>()},
+        processRow with{UseAnnualProcessCharacteristic=true},processRow with{SourceInputsClosed=false}})
+        Check(ReferenceEquals(excluded,AirStandard.H5057RltCalculator.BindNationalClimate(excluded)),
+            "no conversion of explicit, annual, unqualified or nonprocess inputs");
 }
 // Apply one Zone Manager edit to the real authoring transaction. The
 // independent controls use the returned physical rows without rebuilding them.
@@ -1736,7 +1759,7 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         }
         if(expectedCarrier is H5056EnergyCarrier.Biomass or H5056EnergyCarrier.NaturalGas)
         {
-            var servicePlan=H5050ReferenceEquipmentPlanner.ResolveServicePlans(water,BuildingCategory.MultiFamilyHouse);
+            var servicePlan=H5050ReferenceEquipmentPlanner.ResolveServicePlans(water,IVANCALC.Eaw.Core.Model.BuildingCategory.MultiFamilyHouse);
             Check(servicePlan.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
                 servicePlan.ReferenceGenerator==(expectedCarrier==H5056EnergyCarrier.NaturalGas?
                     H5050ReferenceGenerator.GasCondensing:H5050ReferenceGenerator.Pellet),

@@ -14,12 +14,19 @@ public sealed record H5050ProductionRequirementBinding(OibBuildingMeasure Measur
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? EngineeringAllowablePeb {get;init;}
 }
+/// <summary>Live national result from the same Calculate call. No comparative
+/// receipt or saved document can create a missing national energy state.</summary>
+public sealed record H5050NationalAssessment(H5050SixStateProductionReceipt Receipt,string Stage,
+    string? Failure,IReadOnlyList<string> Errors,bool? SourceSurfaceClosed);
+
 /// <summary>Unified independent-state view. Never fills missing energy or promotes a candidate.</summary>
 public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H5050SixStateProductionReceipt.State> States)
 {
     // Runtime evidence only. Historical receipts cannot certify a new execution.
     [System.Text.Json.Serialization.JsonIgnore]
     public MonthlyServiceGraph? InstalledServiceGraph {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5050NationalAssessment? NationalAssessment {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets> ConnectedInlets {get;internal init;}
         =Array.Empty<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>();
@@ -426,7 +433,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
             inlets=new[]{chpInlets};
         }
         var receipt=new H5050SixStateProductionReceipt(route,states.AsReadOnly()){
-            ConnectedInlets=Array.AsReadOnly(inlets),InstalledServiceGraph=run.InstalledServiceGraph,LocalCarrierResiduals=run.LocalCarrierResiduals};
+            NationalAssessment=run.NationalAssessment,ConnectedInlets=Array.AsReadOnly(inlets),InstalledServiceGraph=run.InstalledServiceGraph,LocalCarrierResiduals=run.LocalCarrierResiduals};
         // Only a pre-existing, independent RK requirement owner may supply these values.
         var independent=run.H5050FinalEnergy?.Requirements.Where(r=>r.ReferenceRequirementBoundary?.IndependentPlant?.ConditionalHeatingLedger is not null).ToArray();
         if(independent is {Length:1} && published.ContainsKey(H5050ScenarioKind.AllowableReferenceClimate))

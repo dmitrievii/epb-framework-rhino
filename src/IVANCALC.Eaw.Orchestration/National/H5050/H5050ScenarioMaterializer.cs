@@ -571,7 +571,8 @@ internal sealed class H5050ScenarioMaterializer
             var scenarioRltPre = project.RegulatoryContext.BuildingCategory != BuildingCategory.NonResidentialBuilding
                 ? rltCalculator.CalculatePreBalance(project, request.RltDefinitions, profiles)
                 : h5057Pre;
-            h5057 = rltCalculator.CompletePostBalance(project, request.RltDefinitions, scenarioRltPre, demand, climate, profiles, periodSchedules);
+            h5057 = rltCalculator.CompletePostBalance(project, request.NationalServices is null?request.RltDefinitions:
+                    request.RltDefinitions.Select(H5057RltCalculator.BindNationalClimate).ToArray(), scenarioRltPre, demand, climate, profiles, periodSchedules);
         }
 
         // Solar receipts are climate-specific. The reference/allowable states must

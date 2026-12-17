@@ -240,16 +240,16 @@ public static class H5056MultiCircuitNetwork
             var emission=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,days[m],p.DailyHours,z.Zone.ReferenceArea));
             var rh=V(m=>K.Eq20RecoverableHeatingLosses(emission[m],p.Heating.Where(c=>c.Boundary.HeatRecipient==id).Sum(c=>conditioned[c.Id][m]),p.Buffer?.Buffer.Boundary.HeatRecipient==id?bufferConditioned[m]:0));
             var pre=p.PreBalance.Zones.Single(x=>x.ZoneId==id);var rw=pre.RecoverableDhwLossesKilowattHours;
-            var service=Enumerable.Range(0,12).Select(m=>H5056PhysicalThermalOperation.ResolveHeatingService(new(
+            var service=Enumerable.Range(0,12).Select(m=>H5056PhysicalThermalOperation.ResolveServices(new(
                 transfer[m],gains[m],period.Months[m].NumericalParameterHeating!.Value,emission[m],
                 p.Heating.Sum(c=>Share(c.Boundary,id)*gross[c.Id][m]),
                 p.Buffer is null?0:p.Buffer.Buffer.Boundary.Shares.Where(s=>s.ZoneId==id).Sum(s=>s.Fraction)*bufferGross[m],
-                rh[m],rw[m]))).ToArray();
-            var eta=service.Select(b=>b.Utilization).ToArray();
-            var qh=V(m=>service[m].RequiredHeat);
-            var qw=V(m=>K.Eq38RequiredDhwEnergy(pre.UsefulDhwHeatDemandKilowattHours[m],p.Water.LocalEmission[id][m],
+                rh[m],rw[m]),new(pre.UsefulDhwHeatDemandKilowattHours[m],p.Water.LocalEmission[id][m],
                 Share(p.Physical.DhwCircuit,id)*dd.DistributionLosses[m],Share(p.Physical.DhwStorage,id)*dd.StorageLosses[m],
-                0,0,Share(p.Physical.DhwCircuit,id)*circulation[m]));
+                0,Share(p.Physical.DhwCircuit,id)*circulation[m]))).ToArray();
+            var eta=service.Select(b=>b.Heating.Utilization).ToArray();
+            var qh=V(m=>service[m].Heating.RequiredHeat);
+            var qw=V(m=>service[m].RequiredWater);
             Need(qh.ToArray().All(N)&&qw.ToArray().All(N),"nonfinite or negative physical circuit inlet");
             balances.Add(new(id,rh,rw,Array.AsReadOnly(eta),qh,qw));
         }

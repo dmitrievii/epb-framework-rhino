@@ -123,6 +123,8 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore]
     internal MonthlyServiceGraph? InstalledServiceGraph {get;set;}
     [System.Text.Json.Serialization.JsonIgnore]
+    public H5050NationalAssessment? NationalAssessment {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore]
     internal IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;private set;}
     /// <summary>Unified six-state view; no new calculation or admission.</summary>
     public H5050SixStateProductionReceipt SixStateProduction => H5050SixStateProductionReceipt.From(this);

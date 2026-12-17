@@ -447,6 +447,23 @@ public sealed class MonthlyServiceGraph
         return installedHeating;
     }
 
+    internal EawCalculationRequest NationalRequest(EawCalculationRequest source)
+    {
+        // Exclusivity and declaration parity were checked before the graph was released.
+        // Transfer the project policies, never the compatibility calendar or climate classes.
+        var request=source with {InstalledPhysicalSelection=null,InstalledT59ApSelection=null,
+            HeatingDhwDefinitions=Array.AsReadOnly(new[]{installedHeating}),RltDefinitions=installedAir,
+            CoolingDefinitions=installedCooling,InstalledServices=this,NationalServices=this};
+        if(source.InstalledPhysicalSelection?.ClimateAndAssessment.ElectricityMonthlyFactors is {} factors)
+        {
+            if(request.ExternalMonthlyConversionFactors.Count!=0)
+                throw new InvalidOperationException("Competing monthly conversion factor owners.");
+            request=request with {ExternalMonthlyConversionFactors=new[]{factors}};
+        }
+        RequireNationalInput(request);
+        return request;
+    }
+
     internal static void RequireNationalInput(EawCalculationRequest source)
     {
         if(source.InstalledPhysicalSelection is not null||source.InstalledCatalogInputs is not null||

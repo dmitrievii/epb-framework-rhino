@@ -164,7 +164,7 @@ try:
   require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
   national=read(OUT/'monthly-comparison/44-case-national.json')
   require(national['summary']==census['national'] and len(national['cases'])==44 and
-          national['summary']['requested']==264,'National monthly execution evidence incomplete')
+          national['summary']['ordinary_calculate_models']==44 and national['summary']['requested']==264,'National monthly execution evidence incomplete')
   observed=census['ordinary_inlet_cases']
   require(observed==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
           'Each local Calculate must supply the actual post-recovery inlet dispatch once')

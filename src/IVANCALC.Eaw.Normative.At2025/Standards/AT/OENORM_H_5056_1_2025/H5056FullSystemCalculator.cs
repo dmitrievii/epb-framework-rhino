@@ -747,42 +747,25 @@ internal sealed class H5056FullSystemCalculator
                     climate, i, pre.ReferenceFloorAreaSquareMetres,
                     H5056SolarThermalSourceSemantics.ReconciledCollectorPipeHeatEmissionWattsPerMetreKelvin)
                 : 0.0;
+            var waterInput=new H5056PhysicalThermalOperation.WaterInput(pre.UsefulDhwHeatDemandKilowattHours[i],
+                twEmit[i],twDist[i],twStore[i],solarDhw[i],auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
+                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
+            var service=H5056PhysicalThermalOperation.ResolveServices(new(qLossFH,qGainFH,
+                Math.Max(1e-12,building.NumericalParameterHeating[i]),hEmit[i],hDist[i],hStore[i],
+                recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],
+                airHeating.TotalLoss[i],solarHeating[i],DirectAirSupply:airHeating.DirectSupply[i]),
+                waterInput,physicalSolarOwnership is not null);
+            utilizationFactors[i]=service.Heating.Utilization;
+            requiredH[i]=service.Heating.RequiredHeat;
+            requiredTw[i]=service.RequiredWater;
             if(executionContext.BuildingDemandBoundaryMode == H5056BuildingDemandBoundaryMode.ValidationOnlyPublishedQhStar)
             {
                 // Retain the explicit historical published-Qh* diagnostic, never use it for the ordinary physical inlet.
-                utilizationFactors[i]=H5056NormativeEquationKernel.EvaluateSystemGainUtilization(
-                    qLossFH,qGainFH,recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],
-                    Math.Max(1e-12,building.NumericalParameterHeating[i])).Eta;
                 requiredH[i]=Math.Max(0.0,building.HeatingDemand[i]+hEmit[i]+hDist[i]+hStore[i]+airHeating.TotalLoss[i]
                     -solarHeating[i]-airHeating.DirectSupply[i]
                     -utilizationFactors[i]*(recoverableHeating[i]+recoverableDhw[i]+recoverableSolar[i]+airHeating.RecoverableLoss[i]));
-            }
-            else
-            {
-                // Eq127 is Eq74 at zero environmental/direct electrical yield before HP conversion.
-                // All normal equipment families now use this exact same physical service inlet.
-                var service=H5056PhysicalThermalOperation.ResolveHeatingService(new(qLossFH,qGainFH,
-                    Math.Max(1e-12,building.NumericalParameterHeating[i]),hEmit[i],hDist[i],hStore[i],
-                    recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],
-                    airHeating.TotalLoss[i],solarHeating[i],DirectAirSupply:airHeating.DirectSupply[i]));
-                utilizationFactors[i]=service.Utilization;
-                requiredH[i]=service.RequiredHeat;
-            }
-            requiredTw[i] = executionContext.DiagnosticAirWaterCrossClassTimebase || executionContext.DiagnosticBivalentJointTimebase || executionContext.DiagnosticMfhHeatPump
-                ? H5056NormativeEquationKernel.Eq143RequiredHeatPumpDhw(pre.UsefulDhwHeatDemandKilowattHours[i], twEmit[i], twDist[i], twStore[i], solarDhw[i],
-                    auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0.0, auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0.0)
-                : H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(
-                pre.UsefulDhwHeatDemandKilowattHours[i], twEmit[i], twDist[i], twStore[i], solarDhw[i], 0.0,
-                auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0.0,
-                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0.0);
-            if(physicalSolarOwnership is not null)
-            {
-                // Reject rather than silently clamp an externally settled delivery that is
-                // larger than the actual post-recovery service requirement.
-                var beforeSolarH=H5056NormativeEquationKernel.Eq74RequiredHeatingEnergy(qLossFH,hEmit[i],hDist[i],hStore[i],0,0,utilizationFactors[i],qGainFH,recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],airHeating.TotalLoss[i],directAirHeatingSupply:airHeating.DirectSupply[i]);
-                var beforeSolarW=H5056NormativeEquationKernel.Eq143RequiredHeatPumpDhw(pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],0,auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
-                if(Math.Abs(requiredH[i]+solarHeating[i]-beforeSolarH)>1e-8 || Math.Abs(requiredTw[i]+solarDhw[i]-beforeSolarW)>1e-8)
-                    throw new InvalidOperationException("REF7Q: settled solar heat exceeds actual post-recovery service need; reconcile storage dispatch before H5056.");
+                if(physicalSolarOwnership is not null&&Math.Abs(requiredH[i]-service.Heating.RequiredHeat)>1e-8)
+                    throw new InvalidOperationException("REF7Q: settled solar heat does not match the physical service balance.");
             }
         }
 

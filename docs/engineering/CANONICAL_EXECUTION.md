@@ -268,3 +268,9 @@ The ordinary local path releases the final adapter rows after checking them agai
 The installed CHP calculation consumes the same dispatch. Its comparison plants bind separately. Local pump and backup ratings come from connected machine capabilities. The bivalent DHW volume belongs to the compressor's connected store. The fan and heating buffer retain their declared inputs. A conflicting machine rating or missing path blocks execution.
 
 The installed network covers the local equipment input. It does not certify independent reference or allowable plant execution. Legacy comparison conventions, climate data and service operators remain dependencies. Report equivalence and regulatory source closure are separate checks.
+
+## Local monthly transaction
+
+Ordinary Calculate releases one immutable local network. The full national kernel executes first, before comparison settlement. Its live NationalAssessment carries the six outcomes, diagnostics and source status even when a state is held. A native request cannot carry a comparison method or selection. The compatibility output remains separate while numerical and source gaps are open.
+
+The 44-model harness reads this result directly and checks network object identity, state coverage and carrier balances. No second national solve supplies the evidence. The inlet counter measures connected physical dispatch, not regulatory qualification. Compare the independent energy and source counts in 44-case-national.json before retiring any comparison provider.

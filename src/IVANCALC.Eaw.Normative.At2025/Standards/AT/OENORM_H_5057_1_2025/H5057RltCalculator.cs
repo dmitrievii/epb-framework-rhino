@@ -804,6 +804,22 @@ public sealed class H5057RltCalculator
             schedule.SourceInputsClosed ? "H5056_DHEIZ_TYPED" : "DHEIZ_SOURCE_OPEN", schedule.SourceNote);
     }
 
+    /// <summary>For a national climate pair, Table 4 process characteristics
+    /// need the site transformation of §8.3.4. Explicit site rows already
+    /// describe that climate. This never enables comparison temperatures
+    /// or supplies a missing fan, flow, humidity or operating calendar.</summary>
+    public static H5057RltDefinition BindNationalClimate(H5057RltDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if(definition.UseCatalogSiteClimateConversion||definition.UseAnnualProcessCharacteristic||
+           definition.MonthlyProcessCharacteristics is not null||definition.SharedFanOwner is not null||
+           definition.SystemKind is not (H5057SystemKind.ConstantVolumeProcess or H5057SystemKind.VariableVolumeProcess)||
+           definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
+           definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
+            return definition;
+        return definition with {UseCatalogSiteClimateConversion=true};
+    }
+
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)
     {
         if (definition is null || definition.SystemKind is H5057SystemKind.None or H5057SystemKind.AirRenewal) return null;
