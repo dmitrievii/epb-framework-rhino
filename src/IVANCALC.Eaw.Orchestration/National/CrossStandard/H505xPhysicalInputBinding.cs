@@ -487,6 +487,9 @@ public sealed class MonthlyServiceGraph
         var assessment=selection?.ClimateAndAssessment??catalog;
         var hp=assessment?.LocalHeatPumpEquipment;
         var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection);
+        declared=EawSiteDesignTemperature.BindImported(declared,
+            assessment?.SiteDesignOutdoorTemperatureCelsius??cell?.SiteDesignTemperatureCelsius,
+            assessment?.SourceId??cell?.SourceId);
         _=Bind(declared,out var graph,plant,hp,releaseOwners:true);
         if(hp is not null)_=graph.HeatPumpInputs(hp);
         // Keep the operating policy resolved during physical materialization.

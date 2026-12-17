@@ -874,6 +874,22 @@ Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state 
 Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
 var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
     EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+// A declared site design point is a physical input, not a comparison provider.
+{
+    var natInput=EawSiteDesignTemperature.BindImported(lifecycleInput,-13.7,"imported NAT control");
+    var nat=natInput.SiteDesignTemperature!;
+    Check(nat.Celsius==-13.7&&nat.SourceId=="imported NAT control"&&
+        ReferenceEquals(natInput.Project,lifecycleInput.Project)&&natInput.ClimateBasis==lifecycleInput.ClimateBasis,
+        "imported NAT retains project, provenance and state identity");
+    Check(ReferenceEquals(EawSiteDesignTemperature.BindImported(natInput,-13.7,"corroborating NAT control"),natInput)&&
+        ReferenceEquals(EawSiteDesignTemperature.BindImported(lifecycleInput,null,null),lifecycleInput),
+        "equal site declaration is idempotent and absent declaration does not invent NAT");
+    Hold(()=>EawSiteDesignTemperature.BindImported(natInput,-15,"conflicting NAT control"),
+        "conflicting site design authorities are rejected");
+    Hold(()=>EawSiteDesignTemperature.BindImported(natInput with {
+        SiteDesignTemperature=nat with {CadastralCommunityNumber=nat.CadastralCommunityNumber+1}},-13.7,"foreign NAT control"),
+        "imported NAT cannot validate a foreign site authority");
+}
 // The qualified gain calendar is an operating input, not a provider.
 {
     var family=H5056HeatingDhwPreset.EfhGasCombination70_55;

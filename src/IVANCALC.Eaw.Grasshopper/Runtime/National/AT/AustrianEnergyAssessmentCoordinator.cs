@@ -1883,6 +1883,9 @@ public static class EnergyAssessmentWorker
         var physical=model.InstalledPhysicalSelection?.Freeze();
         if(physical is not null)request=physical.BindValidatedOperatingInputs(request);
         var assessment=physical?.ClimateAndAssessment;
+        request=EawSiteDesignTemperature.BindImported(request,
+            assessment?.SiteDesignOutdoorTemperatureCelsius??model.InstalledT59ApSelection?.SiteDesignTemperatureCelsius,
+            assessment?.SourceId??model.InstalledT59ApSelection?.SourceId);
         if(assessment?.ElectricityMonthlyFactors is {} factors)
         {
             if(request.ExternalMonthlyConversionFactors.Count!=0)
