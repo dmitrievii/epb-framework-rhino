@@ -1201,15 +1201,19 @@ public sealed class H5056CombinedBoilerOperation
         if(!Stored)H5056ExecutionContext.RequireInstantaneousInstallation(d,weight);
     }
 
-    internal double[] ServiceFractions(H5056ZoneHeatingPeriodResult period)
+}
+
+internal static class H5056CombinedServiceCalendar
+{
+    internal static double[] ServiceFractions(H5056ZoneHeatingPeriodResult period,string source)
     {
         if(!period.HeatingDaysSourceClosed||period.Months.Count!=12||
            period.Months.Where((m,i)=>m.MonthNumber!=i+1||m.HeatingDays is null||
                (m.HeatingDays!=0&&m.HeatingDays!=m.CalendarDays)).Any())
-            throw new InvalidOperationException("Shared boiler requires the verified binary operating-day calendar.");
+            throw new InvalidOperationException("Combined service requires the verified binary operating-day calendar.");
         // Preserve the calculated building period. Only service operation is
         // evaluated over the active month, under the imported convention.
-        return H5056ActualReferenceMethod.FullActiveMonth(period.Months,Source)
+        return H5056ActualReferenceMethod.FullActiveMonth(period.Months,source)
             .Select(m=>m.HeatingFraction!.Value).ToArray();
     }
 }

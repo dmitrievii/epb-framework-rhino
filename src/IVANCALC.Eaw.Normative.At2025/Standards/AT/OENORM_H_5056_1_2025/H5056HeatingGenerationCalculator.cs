@@ -104,8 +104,13 @@ internal static class H5056HeatingGenerationCalculator
         double? resolvedDhwStorageVolumePerSystemLitres = null,
         bool diagnosticStoredCombinedBoilerSharedCycling = false,
         bool diagnosticLocalInstantaneousBoiler = false,
-        bool singleFamilyHouse = false, bool diagnosticMaximumReferenceCombinedRuntime = false, bool diagnosticSolarZeroDemandShutdown = false, double? standbyRatingPerUnit = null, bool diagnosticTertiaryOnly = false, double? sharedBufferLitres = null, H5056ActualDhwServiceRating? actualDhwServiceRating = null,H5056CombinedBoilerOperation? boilerDuty=null)
+        bool singleFamilyHouse = false, bool diagnosticMaximumReferenceCombinedRuntime = false, bool diagnosticSolarZeroDemandShutdown = false, double? standbyRatingPerUnit = null, bool diagnosticTertiaryOnly = false, double? sharedBufferLitres = null, H5056ActualDhwServiceRating? actualDhwServiceRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
+        IReadOnlyList<double>? solarDisplacement=null)
     {
+        if(solarDisplacement is not null &&
+           (solarDisplacement.Count!=12||solarDisplacement.Any(v=>!double.IsFinite(v)||v<0)||
+            !row.IsCombined||!row.IsBoiler||row.SystemUnitCount!=1||diagnosticSolarZeroDemandShutdown))
+            throw new InvalidOperationException("Invalid solar-supported boiler operating boundary.");
         row.ValidateCombinedBoilerTemperatureBoundary(diagnosticLocalInstantaneousBoiler);
         if (requiredHeating.Count != 12 || requiredDhw.Count != 12 || roomHeaterBasisQhStar.Count != 12 || heatingDays.Count != 12 || usageDays.Count != 12 ||
             meanHeatingCircuitTemperatureCelsius.Count != 12 || outdoorTemperatureCelsius.Count != 12 || dhwMeanPipeTemperatureCelsius.Count != 12)
@@ -319,10 +324,14 @@ internal static class H5056HeatingGenerationCalculator
                     {
                         cycCombined = 0.60 * (cycH + cycTw); // Eq. (118)
                         var total = principal + cycCombined;
-                        if (diagnosticSolarZeroDemandShutdown && qh == 0.0 && qt == 0.0)
+                        if (qh == 0.0 && qt == 0.0 && (diagnosticSolarZeroDemandShutdown ||
+                            (solarDisplacement is not null && solarDisplacement[i]>0 &&
+                             runtime==0 && cycH==0 && cycTw==0 && double.IsFinite(total) && total>=0)))
                         {
                             // Conditional cold shutdown, not a deletion of operating losses. Retain the rejected hot-readiness counterfactual.
-                            branch += FormattableString.Invariant($"; B12F cold shutdown hypothesis; hot-readiness counterfactual={total:R} kWh");
+                            branch += solarDisplacement is null
+                                ? FormattableString.Invariant($"; B12F cold shutdown hypothesis; hot-readiness counterfactual={total:R} kWh")
+                                : FormattableString.Invariant($"; solar-displaced cold shutdown (conditional); delivered={solarDisplacement[i]:R} kWh; hot-readiness counterfactual={total:R} kWh");
                             available = standby = principal = cycH = cycTw = cycCombined = total = 0.0;
                         }
                         if (total > 0.0 && qh == 0.0 && qt == 0.0)

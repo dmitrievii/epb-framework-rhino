@@ -679,6 +679,8 @@ public sealed class H5056CoupledPlant
     {
         // Runtime graph authority, not a normative source-closure claim.
         [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? SolarBoilerMonths {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? BoilerMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056AuxiliaryEnergyMonthDiagnostic>? BoilerAuxiliaries {get;internal init;}

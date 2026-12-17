@@ -262,7 +262,30 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     conditional_site_actual_cooling_states=sum(s.get('ConditionalCoolingCalendar',False) and s['Scenario']==3 for s in national_states),
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
-national_summary['qualified']=national_summary['fully_closed_models']==44 and national_summary['energy_parity']==264
+# A successful historical replay must never conceal a loss of ordinary execution.
+for metric, minimum in dict(published=226,energy_parity=59,monthly_service_parity=56,
+        shared_boiler_states=56,shared_secondary_exchanger_states=32).items():
+    if national_summary[metric]<minimum:
+        discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
+for case in national:
+    for state in case['States']:
+        network=state.get('InstalledNetwork') or {}
+        if network.get('BoilerCycles'):
+            for row in state['MonthlyServiceDeltas']:
+                if row['Use'] in ('SpaceHeating','DomesticHotWater','HeatingAuxiliary') and (
+                    len(row['Current'])!=12 or len(row['Baseline'])!=12 or
+                    not all(abs(v-b)<=1e-7 for v,b in zip(row['Current'],row['Baseline']))):
+                    discrepancies.append(dict(status='BOILER_SERVICE_REGRESSION',configuration=case['configuration'],
+                        scenario=state['Scenario'],service=row['Use']))
+        for month in network.get('SolarBackup') or []:
+            if 'solar-displaced cold shutdown' in month['Branch'] and (state['SourceClosed'] or
+                any(month[k]!=0 for k in ('RequiredHeatingKilowattHours','RequiredDhwKilowattHours',
+                    'RuntimeHours','StandbyHours','AvailableHours','BoilerOrHeatExchangerLossKilowattHours',
+                    'CombinedCyclingLossKilowattHours'))):
+                discrepancies.append(dict(status='SOLAR_BACKUP_BOUNDARY',configuration=case['configuration'],
+                    scenario=state['Scenario'],month=month['Month']))
+national_summary['qualified']=(national_summary['fully_closed_models']==44 and
+    national_summary['energy_parity']==264 and national_summary['monthly_service_parity']==264)
 (a.output/'44-case-national.json').write_text(json.dumps(dict(summary=national_summary,
     indicators=['HEB','EEB','PEB','PEBnr','PEBr','CO2eq'],cases=national),indent=2,allow_nan=False)+'\n')
 print('National monthly execution',national_summary)
