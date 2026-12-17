@@ -490,6 +490,10 @@ public static class ReportCheck {
       if(iteration is not null)
       {
           var inlet=iteration.Inlets;
+          if(inlet.SharedSecondaryExchangerOwner is {} sharedOwner&&
+              (inlet.FixedHeatingOwner!=sharedOwner||inlet.WaterOwner!=sharedOwner||inlet.TankId is not null||
+               inlet.SeparateExchangerHeatCredit is not {} credit||credit.ToArray().Any(v=>v!=0)||state.SourceClosed))
+              throw new InvalidOperationException("Shared secondary-exchanger credit or owner not preserved in Calculate: "+id);
           if(!double.IsFinite(inlet.UnitWeight)||inlet.UnitWeight<=0||
              Enumerable.Range(0,12).Any(m=>
                  Math.Abs(inlet.BuildingHeating[m]-inlet.Heating[m]*inlet.UnitWeight)>1e-8||
@@ -505,6 +509,8 @@ public static class ReportCheck {
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
+              iteration.Inlets.SharedSecondaryExchangerOwner,
+              SeparateExchangerHeatCredit=iteration.Inlets.SeparateExchangerHeatCredit?.ToArray(),
               BoilerCycles=iteration.Inlets.BoilerMonths?.Select(m=>new {m.Month,m.NominalPowerPerSystemKilowatts,
                   m.DhwCyclingFactor,m.DhwStorageBridgeMinutes,m.DhwTemperatureBasisCelsius,m.RuntimeHours,
                   m.StandbyHours,m.AvailableHours,m.CombinedCyclingLossKilowattHours,m.BoilerOrHeatExchangerLossKilowattHours}).ToArray(),

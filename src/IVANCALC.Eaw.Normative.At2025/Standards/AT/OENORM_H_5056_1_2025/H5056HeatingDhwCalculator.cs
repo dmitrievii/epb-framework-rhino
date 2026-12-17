@@ -644,6 +644,36 @@ public sealed class H5056CoupledPlant
         water=Path(EawTechnicalService.DomesticHotWater);
     }
 
+    // The released storage-free secondary-exchanger service row has a
+    // previously qualified common-drive engineering interpretation. Bind
+    // that interpretation to the actual graph rather than a case/provider.
+    // The row and graph do not certify normative pump topology or runtime.
+    internal string? ResolveSharedSecondaryExchanger(H5056HeatingDhwDefinition definition)
+    {
+        if(definition.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,
+                HasDhwStorage:false,SystemUnitCount:1},
+            Dhw:{StorageType:H5056DhwStorageType.None,SystemUnitCount:1},
+            Auxiliaries:{SystemUnitCount:1,HasHydronicHeatingDistributionPump:true,
+                HasDhwHeatExchangerChargingPump:true,HasDhwStorageChargingPump:false,HasHeatingStorageChargingPump:false}} rows||
+           definition.GeneratorClassification is {IndependentProductionGenerator:true}||definition.Overrides is not null||
+           definition.ActualDhwServiceRating is not null||definition.ActualHeatingServiceRating is not null||
+           definition.HeatingStorageAuthoring is not null||definition.StorageTopology.Count!=0||
+           definition.DhwTopology is {GeneratorConnection:not H5056DhwGeneratorConnection.SharedHeatingGenerator}||
+           space.Path.ZoneId!=definition.ZoneId||space.Candidates.Count!=1||water.Candidates.Count!=1||
+           space.Path.StorageUnitIds.Count!=0||water.Path.StorageUnitIds.Count!=0)
+            return null;
+        rows.RequireProductionSourceRows(definition);
+        var owner=space.RequireSingleGenerator();
+        if(water.RequireSingleGenerator()!=owner||
+           definition.DhwTopology is {} declared&&declared.GeneratorPhysicalId!=owner||
+           model.GeneratorUnits.Single(g=>g.Id==owner) is not {TechnologyId:"DISTRICTHEATING"} machine||
+           (machine.EquipmentMultiplicity??1)!=1||
+           !machine.Services.HasFlag(EawTechnicalService.SpaceHeating)||
+           !machine.Services.HasFlag(EawTechnicalService.DomesticHotWater))
+            return null;
+        return owner;
+    }
+
     public sealed record Inlets(string? FixedHeatingOwner,string WaterOwner,string? TankId,
         int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw)
     {
@@ -652,6 +682,10 @@ public sealed class H5056CoupledPlant
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? BoilerMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056AuxiliaryEnergyMonthDiagnostic>? BoilerAuxiliaries {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string? SharedSecondaryExchangerOwner {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public MonthlyValues<EnergyKWh>? SeparateExchangerHeatCredit {get;internal init;}
         public bool IndependentElectricWater {get;init;}
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
         // Annex D computes the physical mean unit first. Keep its original

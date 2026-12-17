@@ -218,6 +218,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     mixed_space_hp_paired_capacity_states=sum(s.get('MixedSpaceHpPairedCapacityKw') is not None for s in national_states),
     mixed_space_hp_pair_holds=sum(bool(s.get('MixedSpaceHpPairHold')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
+    shared_secondary_exchanger_states=sum(bool(s['InstalledNetwork'] and
+        s['InstalledNetwork'].get('SharedSecondaryExchangerOwner')) for s in national_states),
     local_distribution_parity=sum(bool(s.get('LocalDistributionParity')) for s in national_states),
     mixed_plant_attempts=sum(bool(s['MixedStatus']) for s in national_states),
     mixed_age_studies=sum(bool(s['AgeAlternatives']) and all(a['Rows'] for a in s['AgeAlternatives']) for s in national_states),

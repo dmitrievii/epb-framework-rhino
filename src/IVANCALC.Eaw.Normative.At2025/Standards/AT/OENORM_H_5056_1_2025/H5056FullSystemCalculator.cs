@@ -379,6 +379,13 @@ internal sealed class H5056FullSystemCalculator
             sharedRatingPerUnit = designH + designTw;
             if (!double.IsFinite(sharedRatingPerUnit.Value) || sharedRatingPerUnit <= 0) throw new InvalidOperationException("REF5S invalid combined design-equivalent power.");
         }
+        // Use the existing common secondary-exchanger pump convention only
+        // on released rows with a single verified connected owner. No
+        // validation-only execution context or statutory admission is enabled.
+        var sharedSecondaryOwner=!executionContext.ValidationOnlyContext&&
+            annexDDwellingUnitCount is null&&renewablePosting is null&&en48Source is null&&
+            capture is null&&annexCPlant is null
+            ?Plant?.ResolveSharedSecondaryExchanger(definition):null;
         H5056AuxiliaryEnergyInput? auxiliaryRow = null;
         H5056AuxiliaryPreGenerationCalculation? auxiliaryPreGeneration = null;
         if (exactDhwRow is not null && H5056ResolvedHeatingEquipment.TryAuxiliaries(definition, out var resolvedAuxiliaryRow))
@@ -469,6 +476,19 @@ internal sealed class H5056FullSystemCalculator
                     throw new InvalidOperationException("EAW-H5056-B7H: shared-pump candidate requires a catalog-owned storage-free combined secondary exchanger without competing generator or auxiliary ownership.");
                 preGenerationAuxiliaryRow = resolvedAuxiliaryRow with { HasDhwHeatExchangerChargingPump = false,
                     SourceTranscribed = false, Source = resolvedAuxiliaryRow.Source + "; B7H shared-pump diagnostic: separate exchanger pump absent" };
+            }
+            if(sharedSecondaryOwner is not null)
+            {
+                if(exactDhwRow.StorageType!=H5056DhwStorageType.None||
+                   resolvedAuxiliaryRow is not {HasHydronicHeatingDistributionPump:true,
+                     HasDhwHeatExchangerChargingPump:true,HasDhwStorageChargingPump:false,HasHeatingStorageChargingPump:false}||
+                   !H5056ResolvedHeatingEquipment.TryGeneration(definition,out var sharedSecondaryRow)||
+                   sharedSecondaryRow is not {Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,HasDhwStorage:false,SystemUnitCount:1})
+                    throw new InvalidOperationException("Connected secondary exchanger no longer matches its released service and pump rows.");
+                // The common drive is evaluated once in post-generation.
+                // There is no separate charging-pump heat to deduct in Eq.38.
+                preGenerationAuxiliaryRow=resolvedAuxiliaryRow with {HasDhwHeatExchangerChargingPump=false,
+                    SourceTranscribed=false,Source=resolvedAuxiliaryRow.Source+"; connected common secondary-exchanger drive (engineering interpretation open)"};
             }
             double? diagnosticStorageChargingRating = null;
             if ((boilerDuty is not null||executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership) && !H5056ActualReferenceMethod.IsPhysicalBoiler(definition))
@@ -1188,7 +1208,7 @@ internal sealed class H5056FullSystemCalculator
                 finalGaseousTw[m]!=0||finalLiquidTw[m]!=0||finalSolidBiogenicTw[m]!=0||finalHydrogenTw[m]!=0)))
             throw new InvalidOperationException("EAW-H5056-DHW-OWNER-001: heating generator posted energy for an independent water generator.");
 
-        if (executionContext.DiagnosticCombinedSecondaryExchangerRuntime &&
+        if ((executionContext.DiagnosticCombinedSecondaryExchangerRuntime||sharedSecondaryOwner is not null) &&
             (genericGenerator is not null || exactDhwRow?.StorageType != H5056DhwStorageType.None ||
              auxiliaryRow is null || auxiliaryRow.HasHeatingStorageChargingPump || auxiliaryPreGeneration is null))
             throw new InvalidOperationException("EAW-H5056-B7D: storage-free catalog-owned secondary-exchanger topology required.");
@@ -1223,9 +1243,10 @@ internal sealed class H5056FullSystemCalculator
                 annexDDwellingUnitCount is > 0.0
                     ? definition.Overrides?.NominalHeatingPowerKilowatts / annexDDwellingUnitCount.Value
                     : definition.Overrides?.NominalHeatingPowerKilowatts,
-                executionContext.DiagnosticCombinedSecondaryExchangerRuntime,
-                executionContext.DiagnosticSharedSecondaryExchangerPump,
-                executionContext.DiagnosticOfficeMaximumExchangerRating,
+                executionContext.DiagnosticCombinedSecondaryExchangerRuntime||sharedSecondaryOwner is not null,
+                executionContext.DiagnosticSharedSecondaryExchangerPump||sharedSecondaryOwner is not null,
+                executionContext.DiagnosticOfficeMaximumExchangerRating||
+                    sharedSecondaryOwner is not null&&metadata.Preset==H5056HeatingDhwPreset.NwgDistrictHeating60_35,
                 executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership,
                 executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime,
                 executionContext.DiagnosticMaximumReferenceCombinedRuntime,
@@ -1631,6 +1652,18 @@ internal sealed class H5056FullSystemCalculator
                 throw new InvalidOperationException("Combined boiler is missing its common heating, water or auxiliary owner.");
             connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,
                 BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+        }
+        if(sharedSecondaryOwner is not null)
+        {
+            if(connected is null||connected.FixedHeatingOwner!=sharedSecondaryOwner||
+               connected.WaterOwner!=sharedSecondaryOwner||connected.TankId is not null||
+               auxiliaryPreGeneration is null||exactAuxiliary is null||
+               auxiliaryPreGeneration.DhwHeatExchangerAuxiliary.ToArray().Any(v=>v!=0))
+                throw new InvalidOperationException("Shared secondary-exchanger credit or owner was changed after Eq.38.");
+            connected=connected with {SharedSecondaryExchangerOwner=sharedSecondaryOwner,
+                SeparateExchangerHeatCredit=auxiliaryPreGeneration.DhwHeatExchangerAuxiliary};
+            Receipt("SharedSecondaryExchangerOperation",false,true,false,
+                "Connected common drive; qualified comparison convention, normative pump authority remains open.");
         }
         var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly())
             {ConnectedInlets=connected};
