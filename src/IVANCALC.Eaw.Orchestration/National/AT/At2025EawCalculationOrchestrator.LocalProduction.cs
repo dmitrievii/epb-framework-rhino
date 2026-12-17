@@ -54,7 +54,7 @@ public sealed partial class At2025EawCalculationOrchestrator
     // One source-selection boundary for all local monthly providers. The
     // input authorities remain readable for persisted models, but the outer
     // transaction sees one prepared recipe, never a sequence of fallback solvers.
-    private MonthlyPlan<LocalServices>? ResolveLocalMonthlyProduction(
+    private MonthlyPlan<LocalServices>? ResolveComparisonReplay(
         EawCalculationRequest request,bool activateInstalledPlant,CancellationToken cancellationToken,
         IProgress<EawCalculationProgress>? progress,out MonthlyServiceGraph? network)
     {

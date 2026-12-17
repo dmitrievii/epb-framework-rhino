@@ -43,7 +43,7 @@ internal static class H5056HeatPumpGenerationCalculator
         double dailyDhwHeatDemandWhPerSquareMetre,
         IReadOnlyList<double> dhwMeanPipeTemperatureCelsius,
         double? nominalPowerOverrideKilowatts,
-        H5056ExecutionContext executionContext, H5056EmitterType resolvedEmitterType, double? resolvedHeatingBufferVolumeLitres = null,H5056HeatingDhwDefinition? definition=null)
+        H5056ExecutionContext executionContext, H5056EmitterType resolvedEmitterType, double? resolvedHeatingBufferVolumeLitres = null,H5056HeatingDhwDefinition? definition=null,H5056CoupledPlant? connectedPlant=null)
     {
         ArgumentNullException.ThrowIfNull(defaults);
         ArgumentNullException.ThrowIfNull(climate);
@@ -90,7 +90,7 @@ internal static class H5056HeatPumpGenerationCalculator
                 dhwMeanPipeTemperatureCelsius,
                 ResolvePositive(nominalPowerOverrideKilowatts, BivalentNominalThermalPowerKilowatts),
                 executionContext.ValidationOnlyContext, executionContext.DiagnosticBivalentJointTimebase, resolvedHeatingBufferVolumeLitres,executionContext.GeneratorSinkPolicy,
-                definition??throw new InvalidOperationException("Bivalent source definition missing.")),
+                definition??throw new InvalidOperationException("Bivalent source definition missing."),connectedPlant),
             _ => null,
         };
     }
@@ -330,7 +330,7 @@ internal static class H5056HeatPumpGenerationCalculator
         IReadOnlyList<double> dhwMeanPipeTemperatureCelsius,
         double nominalPowerKilowatts,
         bool validationOnlyContext, bool jointTimebase, double? resolvedHeatingBufferVolumeLitres,H5056GeneratorSinkPolicy sinkPolicy,
-        H5056HeatingDhwDefinition definition)
+        H5056HeatingDhwDefinition definition,H5056CoupledPlant? connectedPlant)
     {
         var genH = new double[12];
         var genTw = new double[12];
@@ -346,18 +346,16 @@ internal static class H5056HeatPumpGenerationCalculator
             throw new InvalidOperationException("EAW-H5056-B11G: explicit validation-only resolved heating storage required.");
         // Bind once per plant. Temperature classes select the space-heating
         // source only. The DHW charging service stays on the compressor.
-        var graph=H505xTechnicalSystemBootstrap.Materialize(new[]{definition});
-        var topology=EawTechnicalSystemTopologyResolver.Resolve(graph.Model);
-        var heat=EawCanonicalGeneratorDispatch.Bind(topology,topology.Paths.Single(p=>p.Service==EawTechnicalService.SpaceHeating));
-        var water=EawCanonicalGeneratorDispatch.Bind(topology,topology.Paths.Single(p=>p.Service==EawTechnicalService.DomesticHotWater));
-        var primary=heat.Candidates.First().GeneratorId;
-        if(!graph.IsValid||heat.Mode!=EawDispatchMode.BivalentAlternative||heat.Candidates.Count!=2||
-           heat.Constraints.Single().Value!=defaults.HeatPumpBivalenceTemperatureCelsius||
-           water.Candidates.Count!=1||water.Candidates[0].GeneratorId!=primary||
-           graph.Model.GeneratorUnits.Single(g=>g.Id==primary).TechnologyId!="HEAT_PUMP"||
-           graph.Model.GeneratorUnits.Single(g=>g.Id==heat.Candidates[1].GeneratorId).TechnologyId!="LOG_WOOD_BOILER")
-            throw new InvalidOperationException("Incompatible alternative heating sources or DHW owner.");
-        bool PrimaryOwns(int temperature)=>heat.EligibleTemperatureClass(temperature,false).Single()==primary;
+        if(connectedPlant is null)
+        {
+            // Standalone H5056 callers have no orchestration graph.
+            var graph=H505xTechnicalSystemBootstrap.Materialize(new[]{definition});
+            if(!graph.IsValid)throw new InvalidOperationException("Invalid standalone alternative plant.");
+            connectedPlant=new H5056CoupledPlant(graph.Model,definition.ZoneId);
+        }
+        var alternative=connectedPlant.RequireAlternative(definition.ZoneId,
+            defaults.HeatPumpBivalenceTemperatureCelsius,nominalPowerKilowatts);
+        bool PrimaryOwns(int temperature)=>alternative.CompressorOwns(temperature);
         var bivalentCells=jointTimebase ? new List<H5056BivalentJointCell>() : null;
         var temperatureBins = BuildTemperatureBins(climate, temperatureFrequency, heatingDays,jointTimebase);
 
@@ -415,7 +413,7 @@ internal static class H5056HeatPumpGenerationCalculator
             indoorTemperatureCelsius,
             defaults.DhwMeanTemperatureCelsius,
             H5056NormativeDefaults.HigherToLowerHeatingValueFactor(H5056EnergyCarrier.LogWood),
-            jointTimebase ? BivalentTable47CombinedBoilerNominalThermalPowerKilowatts : nominalPowerKilowatts);
+            alternative.BackupKw ?? BivalentTable47CombinedBoilerNominalThermalPowerKilowatts);
         for (var month = 0; month < 12; month++)
         {
             genH[month] = logWoodLosses.HeatingLosses[month];

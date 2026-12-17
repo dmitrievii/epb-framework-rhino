@@ -769,6 +769,11 @@ Hold(()=>new At2025EawCalculationOrchestrator().CalculateNationalMonthly(lifecyc
     "national graph rejects catalogue comparison owners");
 Hold(()=>new At2025EawCalculationOrchestrator().CalculateNationalMonthly(lifecycleInput with {EnableApEquivalentH5050Settlement=true}),
     "national graph rejects comparative air settlement");
+Hold(()=>new At2025EawCalculationOrchestrator().Calculate(lifecycleInput with {EnableApEquivalentH5050Settlement=true,
+    EnableApEquivalentRltCoolingComparison=true}),"ordinary Calculate cannot implicitly execute a comparative air plan");
+Hold(()=>new At2025EawCalculationOrchestrator().Calculate(lifecycleInput with {
+    InstalledCatalogInputs=new H5056InstalledCatalogInputs("legacy context without equipment",H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding)}),
+    "a catalogue context cannot generate a missing physical declaration");
 Check(true,"independent equivalent RK inputs share one design");
 Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site}),"site request cannot replace RK design");
 // The same physical DHW network must produce the same thermal gains before
@@ -862,6 +867,14 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         var ratedProjection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeHeatPump(ratedPlant,plate);
         var ratedPaths=MonthlyServiceGraph.Resolve(ratedProjection.Model);
         var ratedHeat=ratedPaths.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        var thermalPlant=new H5056CoupledPlant(ratedProjection.Model,cell.ZoneId);
+        var linked=thermalPlant.RequireAlternative(cell.ZoneId,balanceC,7.25);
+        Check(linked.BackupKw==11.5&&linked.CompressorId==ratedHeat.Candidates[0].GeneratorId&&
+            linked.BackupId==ratedHeat.Candidates[1].GeneratorId&&!linked.CompressorOwns(balanceC-1)&&
+            linked.CompressorOwns(balanceC)&&linked.CompressorOwns(balanceC+1),
+            "alternative conversion retains graph backup rating and temperature ownership "+balanceC);
+        Hold(()=>thermalPlant.RequireAlternative(cell.ZoneId,balanceC,11.5),"reject backup rating assigned to compressor "+balanceC);
+        Hold(()=>thermalPlant.RequireAlternative(cell.ZoneId,balanceC+1,7.25),"reject a stale changeover point "+balanceC);
         Check(ratedHeat.Candidates.Count==2&&ratedHeat.Candidates[0].NominalKw==7.25&&ratedHeat.Candidates[1].NominalKw==11.5&&
             ratedPaths.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater).Candidates.Single().NominalKw==7.25,
             "compressor and log boiler have independent service ratings "+balanceC);

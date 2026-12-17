@@ -66,6 +66,19 @@ public static class ReportCheck {
          national.Receipt.States.Single(other=>other.Scenario==s.Scenario).PublishedEnergy)))
       throw new InvalidOperationException("Ordinary Calculate did not return its independent physical result: "+id+
           " "+string.Join(" | ",live?.Diagnostics.Select(d=>d.Message)??Array.Empty<string>()));
+  if(native.AllSixPublished)
+  {
+      var directSeries=live.EnergySeries(EawEnergyBasis.Assessment);
+      foreach(var state in native.States)
+      {
+          var vectors=directSeries.Where(r=>r.Scenario==state.Scenario).ToArray();
+          var posted=state.PublishedEnergy!.Ledger.Flows;
+          if(vectors.Length!=posted.Count||vectors.Where((r,i)=>r.Carrier!=posted[i].Carrier.ToString()||
+             r.Service!=posted[i].Use.ToString()||r.IsExport!=posted[i].IsExport||
+             !r.MonthsKwh.SequenceEqual(posted[i].EnergyKilowattHours.ToArray())).Any())
+              throw new InvalidOperationException("Ordinary component altered the national ledger: "+id);
+      }
+  }
   // Independent historical oracle, requested only after the actual GH component returned.
   da=new GH_TestDataAccess();
   Replay(physical,da);

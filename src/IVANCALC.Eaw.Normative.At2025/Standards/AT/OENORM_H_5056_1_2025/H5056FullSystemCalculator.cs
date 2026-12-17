@@ -1066,7 +1066,7 @@ internal sealed class H5056FullSystemCalculator
                     annexDDwellingUnitCount is > 0.0
                         ? definition.Overrides?.NominalHeatingPowerKilowatts / annexDDwellingUnitCount.Value
                         : definition.Overrides?.NominalHeatingPowerKilowatts,
-                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres,definition);
+                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres,definition,Plant);
             }
         }
         // Physical service execution, not a validation-context exception.

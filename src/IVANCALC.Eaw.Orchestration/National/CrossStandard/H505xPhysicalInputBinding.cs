@@ -151,7 +151,7 @@ internal static class H505xPhysicalInputBinding
             ComparativeReferencePlant=null,ComparativeAllowablePlant=null};
     }
 
-    internal static EawCalculationRequest? BindDeclaredLocalGas(EawCalculationRequest request)
+    internal static bool IsDeclaredLocalGas(EawCalculationRequest request)
     {
         if(request.StopAfterBuildingDemandStage!=12 || request.InstalledCatalogInputs is not null || request.ActualReferenceMethod is not null ||
             request.ReferenceComparisonMethod is not null || request.ComparisonReferenceVentilation ||
@@ -167,12 +167,19 @@ internal static class H505xPhysicalInputBinding
             request.NativeSolarThermalPostingsByClimate.Count!=0 || request.ExternalSystemEnergy!=new H5050ExternalSystemEnergy() ||
             request.ExternalMonthlyConversionFactors.Count!=0 || request.DistrictCoolingConversionApproval is not null ||
             request.NativeR14DirectGenerationStatus is not null || request.NativeR15SharedStorageDispatchStatus is not null)
-            return null;
+            return false;
         var d=request.HeatingDhwDefinitions.Single();
         if(d.Preset!=H5056HeatingDhwPreset.EfhGasCombination70_55 || d.ZoneId!=request.Project.UseZones.Single().Id ||
             d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.AnnexCProjectPlant is not null ||
             d.PhysicalHeatPumpServices is not null || string.IsNullOrWhiteSpace(d.SourceId) || !H5056ActualReferenceMethod.IsDeclaredLocalInstantaneousGas(d))
-            return null;
+            return false;
+        return true;
+    }
+
+    internal static EawCalculationRequest? BindDeclaredLocalGas(EawCalculationRequest request)
+    {
+        if(!IsDeclaredLocalGas(request))return null;
+        var d=request.HeatingDhwDefinitions.Single();
         var benchmark=H505xPhysicalInputBinding.ResolveAssessmentBenchmark(request.Project);
         if(benchmark is null)return null;
         // Validate the existing operator and every competing ownership guard before dispatch.
@@ -453,28 +460,53 @@ public sealed class MonthlyServiceGraph
     {
         var selection=source.InstalledPhysicalSelection?.Freeze();
         var cell=source.InstalledT59ApSelection;
-        if(selection is null && cell is null && !H505xPhysicalInputBinding.CanBindOrdinaryAir(source))
-            return source;
-        if(selection is not null && cell is not null)
+        var catalog=source.InstalledCatalogInputs?.Freeze();
+        var air=source.InstalledAirServiceSelection;
+        if(new object?[]{selection,cell,catalog,air}.Count(x=>x is not null)>1)
             throw new InvalidOperationException("Competing local heating declarations.");
+        if(air is not null)
+        {
+            if(air.ReferencePlant is not null||air.AllowablePlant is not null||air.NwgAllowableHeatingBenchmark is not null)
+                throw new InvalidOperationException("Explicit air comparison plants require historical replay.");
+            var rows=H505xPhysicalInputBinding.ImportAirServices(source,air);
+            source=source with {InstalledAirServiceSelection=null,RltDefinitions=rows.RltDefinitions,
+                CoolingDefinitions=rows.CoolingDefinitions};
+        }
+        if(catalog is not null)
+        {
+            var owner=H505xPhysicalInputBinding.RequireLocalHeating(source);
+            if(catalog.DesignBenchmark!=H505xPhysicalInputBinding.ResolveAssessmentBenchmark(source.Project)||
+               catalog.LegacyHebOnly||catalog.IncludeActualOnlyServices||
+               catalog.DeclaredReferenceHeatPumpRating is not null||catalog.DeclaredElectricalStorage is not null)
+                throw new InvalidOperationException("Unresolved legacy assessment authority. Supply typed equipment or request historical replay.");
+            H5056PhysicalOperatorResolution.ValidateBoundRows(owner);
+            source=source with {InstalledCatalogInputs=null};
+        }
+        if(selection is null&&cell is null&&catalog is null&&air is null&&
+           !H505xPhysicalInputBinding.CanBindOrdinaryAir(source)&&
+           (H505xPhysicalInputBinding.HasSharedAirAuthority(source)||source.CommonMonthlyHeatingSource is not null||
+            source.OrdinaryDistrictEvidence is not null||source.InstalledChpSelection is not null||
+            !H505xPhysicalInputBinding.IsDeclaredLocalGas(source)))
+            return source;
         var plant=cell?.InstalledPlant();
         if(cell is not null && plant is null)
             throw new InvalidOperationException("Missing physical fuel cell or DHW owner.");
-        var hp=selection?.ClimateAndAssessment.LocalHeatPumpEquipment;
+        var assessment=selection?.ClimateAndAssessment??catalog;
+        var hp=assessment?.LocalHeatPumpEquipment;
         var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection);
         _=Bind(declared,out var graph,plant,hp);
         if(hp is not null)_=graph.HeatPumpInputs(hp);
-        return graph.NationalRequest(source);
+        return graph.NationalRequest(source,assessment);
     }
 
-    private EawCalculationRequest NationalRequest(EawCalculationRequest source)
+    private EawCalculationRequest NationalRequest(EawCalculationRequest source,H5056InstalledCatalogInputs? assessment)
     {
         // Exclusivity and declaration parity were checked before the graph was released.
         // Transfer the project policies, never the compatibility calendar or climate classes.
         var request=source with {InstalledPhysicalSelection=null,InstalledT59ApSelection=null,
             HeatingDhwDefinitions=Array.AsReadOnly(new[]{installedHeating}),RltDefinitions=installedAir,
             CoolingDefinitions=installedCooling,InstalledServices=this,NationalServices=this};
-        if(source.InstalledPhysicalSelection?.ClimateAndAssessment.ElectricityMonthlyFactors is {} factors)
+        if(assessment?.ElectricityMonthlyFactors is {} factors)
         {
             if(request.ExternalMonthlyConversionFactors.Count!=0)
                 throw new InvalidOperationException("Competing monthly conversion factor owners.");
@@ -495,6 +527,7 @@ public sealed class MonthlyServiceGraph
            source.CommonMonthlyHeatingSource is not null||source.GroupedNwgNetworkEvidence is not null||
            source.SharedMonthlyPlan is not null||source.IndependentMonthlyPlantGroups is not null||
            source.OrdinaryDistrictEvidence is not null||source.ThermalDhwNetwork is not null||
+           source.MonthlyEnergyNeedOverride is not null||H505xPhysicalInputBinding.HasSharedAirAuthority(source)||
            source.StopAfterBuildingDemandStage!=12||source.CoupledNightCalendar!=H5057NightCalendarMode.Disabled)
             throw new InvalidOperationException("National local monthly execution requires exclusive physical service inputs.");
     }

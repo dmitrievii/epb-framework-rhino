@@ -72,7 +72,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         cancellationToken.ThrowIfCancellationRequested();
         if(source.NationalServices is null)
             source=MonthlyServiceGraph.BindProduction(source);
-        return RunMonthly(source,cancellationToken,progress);
+        return RunMonthly(source,cancellationToken,progress,false);
     }
 
     /// <summary>Explicit historical replay. It cannot provide a national result.</summary>
@@ -81,13 +81,13 @@ public sealed partial class At2025EawCalculationOrchestrator
     {
         if(request.NationalServices is not null||request.InstalledServices is not null)
             throw new InvalidOperationException("A bound physical graph cannot enter historical replay.");
-        return RunMonthly(FreezeMonthlyInput(request),cancellationToken,progress);
+        return RunMonthly(FreezeMonthlyInput(request),cancellationToken,progress,true);
     }
 
     private EawOrchestrationResult RunMonthly(EawCalculationRequest source,CancellationToken cancellationToken,
-        IProgress<EawCalculationProgress>? progress)
+        IProgress<EawCalculationProgress>? progress,bool historicalReplay)
     {
-        return ExecuteMonthlyTransaction(new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(source,cancellationToken,progress,true,p)),cancellationToken);
+        return ExecuteMonthlyTransaction(new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(source,cancellationToken,progress,true,p,historicalReplay)),cancellationToken);
     }
 
     /// <summary>Internal-stage/downstream monthly basis only. Suppresses automatic physical
@@ -162,7 +162,7 @@ public sealed partial class At2025EawCalculationOrchestrator
     // Normalize source-owned input contracts and declare individual kernel jobs.
     // The production transaction owns every submitted state; recipes do not call Calculate.
     private IEnumerable<MonthlyKernelWork> PrepareMonthlyCalculation(EawCalculationRequest request,
-        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,bool activateInstalledPlant,MonthlyPlan<EawOrchestrationResult> output)
+        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,bool activateInstalledPlant,MonthlyPlan<EawOrchestrationResult> output,bool historicalReplay=false)
     {
         ArgumentNullException.ThrowIfNull(request);
         if(request.NationalServices is {} graph)
@@ -362,9 +362,19 @@ public sealed partial class At2025EawCalculationOrchestrator
                 "Independent hydrogen CHP physical dispatch only; T59 auxiliary, backup, load and national settlement remain on hold."));
             output.Complete(physicalRun);yield break;
         }
-        // Resolve exactly one numerical recipe from the authored equipment
-        // before any local thermal/service job runs. No result-based fallback.
-        var installedPlan=ResolveLocalMonthlyProduction(request,activateInstalledPlant,cancellationToken,progress,out var installedNetwork);
+        // A comparison recipe can only be scheduled by explicit replay.
+        // Ordinary local graph inputs have already entered the native kernel.
+        MonthlyServiceGraph? installedNetwork=null;
+        MonthlyPlan<LocalServices>? installedPlan=null;
+        if(historicalReplay)
+            installedPlan=ResolveComparisonReplay(request,activateInstalledPlant,cancellationToken,progress,out installedNetwork);
+        else if(request.InstalledPhysicalSelection is not null||request.InstalledT59ApSelection is not null||
+            request.InstalledCatalogInputs is not null||request.InstalledAirServiceSelection is not null||
+            request.ComparativeReferencePlant is not null||request.ComparativeAllowablePlant is not null||
+            request.EnableApEquivalentRltCoolingComparison||request.EnableApEquivalentH5050Settlement)
+            throw new InvalidOperationException("Unbound or comparative service request. Use physical equipment or explicit historical replay.");
+        else if(activateInstalledPlant&&H5056InstalledPlantMigration.TryBind(request,out var physicalPlantInput))
+            installedPlan=new(p=>PlanPhysicalProduction(request,physicalPlantInput!,cancellationToken,progress,p));
         if(installedPlan is not null)
         {
             foreach(var work in installedPlan.Work())yield return work;

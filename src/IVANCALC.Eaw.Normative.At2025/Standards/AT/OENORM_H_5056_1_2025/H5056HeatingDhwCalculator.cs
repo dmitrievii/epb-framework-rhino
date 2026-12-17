@@ -644,6 +644,34 @@ public sealed class H5056CoupledPlant
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
     }
 
+    public sealed record AlternativeSources(EawCanonicalGeneratorDispatch.Binding Heating,
+        string CompressorId,string BackupId,double? BackupKw)
+    {
+        public bool CompressorOwns(double outsideCelsius) =>
+            Heating.EligibleTemperatureClass(outsideCelsius,false).Single()==CompressorId;
+    }
+
+    // One binding for charging, space heat and every temperature class.
+    // The compressor rating is never a substitute for a backup nameplate.
+    public AlternativeSources RequireAlternative(ZoneId zone,double balanceCelsius,double compressorKw)
+    {
+        if(space.Path.ZoneId!=zone||space.Mode!=EawDispatchMode.BivalentAlternative||
+           space.Candidates.Count!=2||space.Constraints.Count!=1||
+           space.Constraints[0].Value!=balanceCelsius||!double.IsFinite(balanceCelsius)||
+           !double.IsFinite(compressorKw)||compressorKw<=0)
+            throw new InvalidOperationException("Alternative plant zone, ratings or control differ from the service definition.");
+        var compressor=space.Candidates[0];
+        var backup=space.Candidates[1];
+        if(water.RequireSingleGenerator()!=compressor.GeneratorId||
+           (compressor.NominalKw is double k&&k!=compressorKw)||
+           (backup.NominalKw is double b&&(!double.IsFinite(b)||b<=0))||
+           model.GeneratorUnits.Single(g=>g.Id==compressor.GeneratorId).TechnologyId!="HEAT_PUMP"||
+           model.GeneratorUnits.Single(g=>g.Id==backup.GeneratorId).TechnologyId!="LOG_WOOD_BOILER"||
+           space.EligibleTemperatureClass(balanceCelsius,false).Single()!=compressor.GeneratorId)
+            throw new InvalidOperationException("Alternative heat pump, backup or cylinder owner mismatch.");
+        return new(space,compressor.GeneratorId,backup.GeneratorId,backup.NominalKw);
+    }
+
     public int RequireCylinderBank(H5056HeatingDhwDefinition definition,H5056DhwLossInput loss)
     {
         var owner=water.RequireSingleGenerator();

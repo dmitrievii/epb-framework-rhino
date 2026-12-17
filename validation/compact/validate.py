@@ -120,7 +120,15 @@ try:
  campaign.execute("independent-graph",probe_independent_graph,("owner-handoff",))
  def probe_ordinary_monthly():
   clean=build(S/'ordinary-monthly/CleanProjectChecks.csproj','ordinary-monthly','CleanProjectChecks.dll');cleanout=OUT/'ordinary-monthly';cleanout.mkdir()
-  disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');require(a==b and len(b)==15 and t['Count']==155,'Ordinary MONTHLY comparison failed');stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'])
+  disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');frozen=read(cleanout/'comparison-final.json')
+  require(a==frozen and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY comparison failed')
+  changed=[(x['n'],x['profile']) for x,y in zip(b,a) if x!=y]
+  require(all(x['AllSix'] and x['States']==6 and
+          {k:v for k,v in x.items() if k not in ('Diagnostics','Energy')}=={k:v for k,v in y.items() if k not in ('Diagnostics','Energy')}
+          for x,y in zip(b,a)) and all(f'INDEPENDENT_REPLAY {n} {profile} ' in disabled for n,profile in changed),
+          'Ordinary outputs changed without independent monthly ledger verification')
+  stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'],
+        historicalExact=len(frozen),ordinaryDifferences=changed)
  campaign.execute("ordinary-monthly",probe_ordinary_monthly)
  def probe_equipment_build():
   global ui_assembly
@@ -181,7 +189,8 @@ try:
   require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
   require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
   summary['stages']['canonical_generator_dispatch'].update(
-      ordinaryCalculateIntegrated=census['ordinary_routes']=={'Native':44},allInletsExecuted=observed==len(physical),ordinaryInletCases=observed,
+      ordinaryCalculateIntegrated=observed==len(physical) and census['ordinary_routes']=={'Native':44},
+      ordinaryNativeRoutes=census['ordinary_routes']['Native'],allInletsExecuted=observed==len(physical),ordinaryInletCases=observed,
       ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))
   summary['nationalMonthly']=national['summary']
   save()
