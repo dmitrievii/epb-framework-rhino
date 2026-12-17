@@ -792,7 +792,8 @@ internal sealed class H5050ScenarioMaterializer
             }
         }
 
-        var h5058 = new H5058CoolingCalculator().Calculate(project, coolingDefinitions, coolingDemand, h5057, h5056);
+        var h5058 = new H5058CoolingCalculator().Calculate(project, coolingDefinitions, coolingDemand, h5057, h5056,
+            allowConditionalCalendar:request.NationalServices is not null);
         var annexB = H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(h5058,annexBAdditional =>
         {
             if (request.ActivateNativeEn48InNationalCalculate &&
@@ -1263,6 +1264,14 @@ internal sealed class H5050ScenarioMaterializer
             sourceNote += " Unclosed upstream gates: " + string.Join(", ", openGates) + ".";
         }
 
+        var conditionalCalendar=h5058.Zones.SelectMany(z=>z.Eq1To18?.ConditionalCalendar??Array.Empty<H5058ConditionalCoolingMonth>()).ToArray();
+        if(conditionalCalendar.Length>0)
+        {
+            sourceClosed=false;
+            sourceNote+=" H5058_CONDITIONAL_CALENDAR: "+H5058ConditionalCoolingMonth.ProfileId+
+                "; printed zero duration retained in receipt; available operating hours and rated capacity checked; months="+
+                string.Join(",",conditionalCalendar.Select(m=>m.Month))+".";
+        }
         var systemFlows=BuildSystemFlowMetrics(coolingDemand,h5056,h5058);
         if(physicalReferenceCoolingBasis.HasValue)
         {
@@ -1446,7 +1455,8 @@ internal sealed class H5050ScenarioMaterializer
         // Re-evaluate the independent downstream cooling service using exactly
         // the reference plant's own thermal state and recoverable DHW losses.
         var cooling=plant.IndependentCoolingResult??
-            coolingSolver.Calculate(plant.IndependentProject!,coolingDefinitions,demand,null,plant.IndependentHeatingResult);
+            coolingSolver.Calculate(plant.IndependentProject!,coolingDefinitions,demand,null,plant.IndependentHeatingResult,
+                allowConditionalCalendar:request.NationalServices is not null);
         if(cooling.Diagnostics.Any(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error) ||
            cooling.ResidentialFanOnly.Count!=0 || cooling.Zones.Any(z=>z.Eq61To64 is null ||
                (z.Eq61To64.MonthlyAbsorptionMachineHeat.AnnualSum>0 && plant.IndependentAbsorption is not {Applies:true}) || z.Eq61To64.MonthlyDistrictCoolingEnergy.AnnualSum>0))
@@ -1479,6 +1489,8 @@ internal sealed class H5050ScenarioMaterializer
                 (!cooling.SourceSurfaceClosed||!cooling.FinalEnergyIntegrated||cooling.Zones.Count==0)?" H5058_COOLING remains source-open.":"")+
             (request.PhotovoltaicDefinitions.Any(p=>!p.SourceInputsClosed)?" PV_ALLOCATION remains source-open.":"")+
             (plant.IndependentNaturalAirProjected?" Eq.9 independent natural-air projection; installed air-renewal fan and recovery excluded from this conditional Zul candidate.":"");
+        if(cooling.Zones.Any(z=>z.Eq1To18?.ConditionalCalendar is {Count:>0}))
+            note+=" H5058_CONDITIONAL_CALENDAR: "+H5058ConditionalCoolingMonth.ProfileId+"; no normative admission.";
         return new H5050ScenarioInput(kind,ledger,heating,coolingEnergy,lightingEnergy,baseElectricity,area,false,note,state,
             new H5050TechnicalEnergyStateResult(heating,technology,coolingEnergy,coolingEnergy,lightingEnergy,zero))
         {
@@ -1946,7 +1958,8 @@ internal sealed class H5050ScenarioMaterializer
                 if(!district||referenceNetwork is null||receipt.ConnectedInlets is not {} before||
                    receipt.IndependentRecoveryPasses<2||stateCooling.Count!=1)
                     throw new InvalidOperationException("Absorption needs a single independently converged district plant.");
-                var rawCooling=new H5058CoolingCalculator().Calculate(refProject,stateCooling,demand,null,result);
+                var rawCooling=new H5058CoolingCalculator().Calculate(refProject,stateCooling,demand,null,result,
+                    allowConditionalCalendar:request.NationalServices is not null);
                 var coupled=H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(rawCooling,extra=>
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -2103,7 +2116,7 @@ internal sealed class H5050ScenarioMaterializer
         return project with { ExternalBalanceTransfers = new ExternalBalanceTransfers(stripped) };
     }
 
-    private static ClimateResult ResolveClimate(EawCalculationRequest request, EawProject project, ClimateBasis basis, At2025ClimateDataRepository repository)
+    internal static ClimateResult ResolveClimate(EawCalculationRequest request, EawProject project, ClimateBasis basis, At2025ClimateDataRepository repository)
     {
         // Temporary Stage-H compatibility rule: an explicit bridge climate owns both H 5050 climate
         // branches. Reference/site scenario labels are retained for the six-state H 5050 topology,

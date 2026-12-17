@@ -79,6 +79,9 @@ def check_national(actual, expected, group, stem):
                     raise ValueError('Monthly service discrepancy arithmetic failed')
             s['MaxMonthlyServiceDeltaKwh']=max(abs(v) for row in rows for v in row['Delta'])
             s['MonthlyServiceParity']=s['MaxMonthlyServiceDeltaKwh']<=1e-6
+            if s.get('ConditionalCoolingCalendar') and (s['SourceClosed'] or not any(
+                row['Use']=='Cooling' and not row['IsExport'] and sum(row['Current'])>0 for row in rows)):
+                raise ValueError('Conditional cooling calendar has no positive cooling posting or was promoted to normative closure')
         elif not s['ServiceHolds'] or s['SourceClosed'] or s['Annual'] is not None or s['Residual'] is not None:
             raise ValueError('Unpublished national state claims results')
     if run['AllSixPublished']!=all(s['Published'] for s in states) or run['AllSixSourceClosed']!=all(s['SourceClosed'] for s in states):
@@ -151,6 +154,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
     monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
     physical_nwg_reference_cooling_states=sum(s.get('PhysicalNwgReferenceCooling',False) for s in national_states),
+    conditional_cooling_calendar_states=sum(s.get('ConditionalCoolingCalendar',False) for s in national_states),
+    conditional_site_actual_cooling_states=sum(s.get('ConditionalCoolingCalendar',False) and s['Scenario']==3 for s in national_states),
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 national_summary['qualified']=national_summary['fully_closed_models']==44 and national_summary['energy_parity']==264

@@ -729,13 +729,6 @@ public sealed partial class At2025EawCalculationOrchestrator
             if (outcome.Geometry is null || ShouldStop(request, 2)) return MarkPartial(outcome);
 
             EnterStage("03 Climate");
-            var surfaces = H5056RenewableSpecialRoutes.EnsureSouth45Surface(
-                project.TransparentElements
-                    .Where(x => x.BoundaryType == BoundaryType.OutdoorAir)
-                    .Select(x => new SurfaceOrientation(x.Id, x.AzimuthDegrees, x.TiltDegrees))
-                    .Concat(request.PhotovoltaicDefinitions.SelectMany(x => x.Surfaces)
-                        .Select(x => new SurfaceOrientation(x.SurfaceId, x.AzimuthDegrees, x.TiltDegrees))),
-                request.HeatingDhwDefinitions);
             if (sharedMonthly is not null || independentGroups is not null || ordinaryDistrict is not null || request.CommonMonthlyHeatingSource is not null) { /* Exact climate already resolved for DHW. */ }
             else if (request.ClimateOverride is not null)
             {
@@ -747,13 +740,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             }
             else
             {
-                outcome.Climate = new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(
-                    request.ClimateBasis,
-                    request.ClimateBasis == ClimateBasis.Site ? project.Location.CadastralCommunityNumber : null,
-                    request.ClimateBasis == ClimateBasis.Site ? project.Location.ElevationMetres : null,
-                    surfaces));
-                if (request.SiteDesignTemperature is { } design)
-                    outcome.Climate = design.Apply(outcome.Climate);
+                outcome.Climate = H5050ScenarioMaterializer.ResolveClimate(request,project,request.ClimateBasis,repository);
             }
             if (ShouldStop(request, 3)) return MarkPartial(outcome);
 
@@ -1267,7 +1254,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                 EnterStage("H 5058 Cooling systems");
                 var coolingCapacity = H505xPhysicalInputBinding.ResolveCoolingCapacity(project,request,outcome,profiles);
                 outcome.Diagnostics.AddRange(coolingCapacity.Diagnostics.Where(x => !outcome.Diagnostics.Contains(x)));
-                var h5058 = new H5058CoolingCalculator().Calculate(project, coolingCapacity.ResolvedDefinitions, outcome.MonthlyDemand, outcome.H5057Rlt, outcome.H5056HeatingDhw);
+                var h5058 = new H5058CoolingCalculator().Calculate(project, coolingCapacity.ResolvedDefinitions, outcome.MonthlyDemand, outcome.H5057Rlt, outcome.H5056HeatingDhw,
+                    allowConditionalCalendar:request.NationalServices is not null);
                 var annexB = H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(h5058,annexBAdditional=>
                 {
                     if (request.ActivateNativeEn48InNationalCalculate &&

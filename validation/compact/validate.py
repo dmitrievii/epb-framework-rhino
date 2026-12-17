@@ -199,7 +199,8 @@ try:
   require(national['summary']['independent_water_dispatch_models']>=8,'Independent electric water conversion must retain every connected local heater and HP')
   require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
   require(national['summary']['monthly_service_comparisons']==national['summary']['published'],'Every published state requires monthly service and carrier discrepancy evidence')
-  require(national['summary']['physical_nwg_reference_cooling_states']>=8,'NWG reference states must independently evaluate physical cooling instead of residential HWB cooling')
+  require(national['summary']['physical_nwg_reference_cooling_states']>=12,'NWG reference states must independently evaluate physical cooling instead of residential HWB cooling')
+  require(national['summary']['conditional_site_actual_cooling_states']>=2,'No positive conditional physical site cooling for the zero-period demand conflict')
   require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical) and census['ordinary_routes']=={'Native':44},

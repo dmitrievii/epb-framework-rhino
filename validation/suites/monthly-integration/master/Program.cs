@@ -95,6 +95,16 @@ void Check(bool ok,string label){if(!ok)throw new InvalidOperationException(labe
 
 void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOperationException){rejected=true;}Check(rejected,label);}
 {
+    var candidate=H5058ConditionalCoolingMonth.TryCreate(7,0,1200,100,20);
+    Check(candidate is {SourceFraction:0,CandidateFraction:1,GeneratorUsefulKwh:1200,AvailableHours:100,NominalCapacityKw:20},
+        "conditional cooling retains printed zero duration and physical capacity/availability");
+    Check(H5058ConditionalCoolingMonth.TryCreate(7,.5,1200,100,20) is null&&
+        H5058ConditionalCoolingMonth.TryCreate(7,0,0,100,20) is null&&
+        H5058ConditionalCoolingMonth.TryCreate(7,0,2001,100,20) is null&&
+        H5058ConditionalCoolingMonth.TryCreate(7,0,1200,0,20) is null,
+        "conditional cooling does not replace active source periods, invent demand or exceed rated capacity");
+}
+{
     foreach(var (useful,emission,distribution,storage) in new[]{(100d,3d,7d,12d),(40d,1d,0d,0d),(0d,0d,0d,0d)})
     {
         var inlet=H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(useful,emission,distribution,storage,0,0);

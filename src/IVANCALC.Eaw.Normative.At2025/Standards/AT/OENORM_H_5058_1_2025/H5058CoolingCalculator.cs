@@ -33,8 +33,9 @@ public sealed partial class H5058CoolingCalculator
         H5057RltResult? rlt,
         H5056HeatingDhwResult? heatingDhw = null,
         H5058ExecutionProfileKind executionProfile = H5058ExecutionProfileKind.ReconciledProduction,
-        bool validationOnlyContext = false)
-        => CalculateCore(project, definitions, monthlyDemand, rlt, heatingDhw, executionProfile, validationOnlyContext, null);
+        bool validationOnlyContext = false, bool allowConditionalCalendar=false)
+        => CalculateCore(project, definitions, monthlyDemand, rlt, heatingDhw, executionProfile, validationOnlyContext, null,
+            allowConditionalCalendar:allowConditionalCalendar);
 
     /// <summary>Non-posting national diagnostic: use the independently calculated DHW pre-balance
     /// instead of requiring successful downstream heating generation. No target data, no source admission.</summary>
@@ -251,13 +252,17 @@ public sealed partial class H5058CoolingCalculator
 
     private H5058CoolingResult CalculateCore(EawProject project, IReadOnlyList<H5058CoolingDefinition>? definitions,
         MonthlyDemandResult monthlyDemand, H5057RltResult? rlt, H5056HeatingDhwResult? heatingDhw,
-        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null, bool verifiedReferenceRecovery=false)
+        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null, bool verifiedReferenceRecovery=false,
+        bool allowConditionalCalendar=false)
     {
         ArgumentNullException.ThrowIfNull(project); ArgumentNullException.ThrowIfNull(monthlyDemand);
         H5058ExecutionProfiles.EnsurePermitted(executionProfile, validationOnlyContext);
         if(verifiedReferenceRecovery&&(diagnosticDhwPreBalance is null||heatingDhw is not null||sharedAllocation is null||
             boundary is not null||validationOnlyContext||executionProfile!=H5058ExecutionProfileKind.ReconciledProduction))
             throw new InvalidOperationException("Verified reference DHW recovery belongs only to the common inherited equipment calculation.");
+        if(allowConditionalCalendar&&(validationOnlyContext||boundary is not null||diagnosticDhwPreBalance is not null||sharedAllocation is not null||
+            executionProfile!=H5058ExecutionProfileKind.ReconciledProduction))
+            throw new InvalidOperationException("Conditional physical calendar requires exclusive ordinary cooling execution.");
         var profileId = diagnosticDhwPreBalance is null ? H5058ExecutionProfiles.Resolve(executionProfile).ProfileId : "AT2025-H5058-E5D5B-NONPOSTING";
         var diagnostics = new List<Diagnostic>(); var defs = definitions ?? Array.Empty<H5058CoolingDefinition>();
         if(sharedAllocation is null && defs.Any(d=>d.IndependentPumps is not null)) throw new InvalidOperationException("HF2B HF3: independent common circuits require the nonposting shared route.");
@@ -333,7 +338,21 @@ public sealed partial class H5058CoolingCalculator
             var generation = new double[12]; var legacyAux = new double[12]; var rejection = new double[12];
             var staticPump = new double[12]; var rltPump = new double[12]; var roomFan = new double[12]; var final = new double[12];
 
-            for (var m = 0; m < 12; m++)
+            // A zero printed period can coexist with positive calculated
+            // demand. Only explicitly automatic, individually rated cooling
+            // equipment can supply a conditional full-availability estimate.
+            // Keep the literal Eq5–8 value and never claim source closure.
+            var conditionalMonths=new List<H5058ConditionalCoolingMonth>();
+            var nominalCapacity=d.GeneratorMachines is {Count:>0} machines
+                ?machines.Sum(machine=>machine.NominalCoolingCapacityKilowatts):d.NominalCoolingCapacityKilowatts;
+            var available=allowConditionalCalendar&&d.ZoneIds.Count==1&&d.UseNormativeGenerationDefaults&&
+                d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&
+                d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled&&
+                (hasStatic||hasRlt&&rltZone is not null)&&double.IsFinite(nominalCapacity)&&nominalCapacity>0
+                ?H5058OperatingTimeBoundary.Resolve(d,usageProfile,calendarDays,Enumerable.Repeat(1d,12).ToArray(),rltZone)
+                :null;
+
+            void AllocateMonth(int m)
             {
                 corrected[m] = H5058EquationKernel.Eq1CorrectedCoolingDemand(Math.Max(0.0, rawCooling[m]), d.RegulationFactor);
                 var allocation=H5058CoolingAllocationReceipt.Allocate(m+1,corrected[m],Math.Max(0.0,rltAtSite[m]),coolingDays[m],hasRlt,hasStatic);
@@ -361,7 +380,33 @@ public sealed partial class H5058CoolingCalculator
                     legacyAux[m] = generatorUseful[m] * Math.Max(0.0, d.AuxiliaryFraction);
             }
 
-            var eq1To18InputsClosed = d.SourceInputsClosed &&
+            for(int m=0;m<12;m++)
+            {
+                AllocateMonth(m);
+                if(available is null||coolingFractions[m]>1e-12||unallocated[m]<=1e-9||
+                   available.OperatingHours[m]<=0)continue;
+                var sourceFraction=coolingFractions[m];
+                var sourceDays=coolingDays[m];
+                var sourceUnallocated=unallocated[m];
+                coolingFractions[m]=1;
+                coolingDays[m]=calendarDays[m];
+                AllocateMonth(m);
+                var candidate=H5058ConditionalCoolingMonth.TryCreate(m+1,sourceFraction,generatorUseful[m],
+                    available.OperatingHours[m],nominalCapacity);
+                if(candidate is not null&&unallocated[m]<sourceUnallocated)
+                    conditionalMonths.Add(candidate);
+                else
+                {
+                    coolingFractions[m]=sourceFraction;
+                    coolingDays[m]=sourceDays;
+                    AllocateMonth(m);
+                }
+            }
+            if(conditionalMonths.Count>0)
+                diagnostics.Add(new Diagnostic("EAW-H5058-CONDITIONAL-CALENDAR",DiagnosticSeverity.Warning,
+                    "Printed Eq5–8 has zero cooling duration with positive demand. Explicit automatic equipment and available usage hours support only a conditional full-availability estimate; no source closure. Months="+
+                    string.Join(",",conditionalMonths.Select(x=>x.Month)),building.ZoneId.Value));
+            var eq1To18InputsClosed = conditionalMonths.Count==0 && d.SourceInputsClosed &&
                 (!hasRlt || (rltZone is not null && rltMedium != H5058RltCoolingMediumKind.None)) &&
                 // A materialized RLT vector is not proof of source closure, including
                 // cooling fan electricity for static cooling with mechanical ventilation.
@@ -402,8 +447,9 @@ public sealed partial class H5058CoolingCalculator
                 new MonthlyValues<DimensionlessFraction>(coolingFractions),
                 new MonthlyValues<DaysPerMonth>(coolingDays),
                 eq1To18InputsClosed,
-                Eq1To18InterpretationProfile,
-                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.");
+                conditionalMonths.Count>0?H5058ConditionalCoolingMonth.ProfileId:Eq1To18InterpretationProfile,
+                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.")
+                {ConditionalCalendar=conditionalMonths.Count>0?conditionalMonths.AsReadOnly():null};
 
             if(sharedAllocation is not null)
             {
