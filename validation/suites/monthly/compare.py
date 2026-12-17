@@ -111,6 +111,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     published=sum(s['Published'] for s in national_states),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
+    independent_water_dispatch_models=sum(r['IndependentWaterDispatchCount']>0 for r in national),
+    independent_water_dispatch_receipts=sum(r['IndependentWaterDispatchCount'] for r in national),
     state_first_heating_states=sum(bool(s['StateFirstHeating']) for s in national_states),
     state_first_natural_air_states=sum(bool(s['StateFirstNaturalAir']) for s in national_states),
     state_first_physical_auxiliary_authority_states=sum(bool(s['StateFirstPhysicalAuxiliaryAuthority']) for s in national_states),

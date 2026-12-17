@@ -172,7 +172,8 @@ try:
   require(national['summary']['state_first_heating_states']>=46,'State-first reference heating regressed below qualified 46-state baseline')
   require(national['summary']['state_first_natural_air_states']>=20,'Independent natural reference air regressed below qualified 20-state baseline')
   require(national['summary']['state_first_coupled_recovery_states']==national['summary']['state_first_heating_states'],'Each published state-first reference must converge its own physical recovery and demand')
-  require(national['summary']['state_first_physical_auxiliary_authority_states']>0,'No independent reference consumed live physical auxiliary attribute authority')
+  require(national['summary']['state_first_physical_auxiliary_authority_states']>=44,'Physical auxiliary attribute authority regressed below qualified baseline')
+  require(national['summary']['independent_water_dispatch_models']>0,'No ordinary Calculate model executed graph-owned independent DHW conversion outside the heating compressor')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
       ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))
