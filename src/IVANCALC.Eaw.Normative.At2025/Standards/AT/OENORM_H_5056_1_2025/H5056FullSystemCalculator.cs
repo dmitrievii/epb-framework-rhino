@@ -410,9 +410,12 @@ internal sealed class H5056FullSystemCalculator
                     "REF6G gas absorption: hydronic and indirect DHW pumps; no unrelated electric-HP source pump; age and external auxiliaries conditional");
             if (executionContext.DiagnosticReferenceOwnership)
                 resolvedAuxiliaryRow = H5056ReferenceAuxiliaryOwnership.Resolve(definition.Preset,exactDhwRow.HasCirculation,
-                    executionContext.DiagnosticMixedPelletAge ?? definition.ReferenceAuxiliaryAuthority?.ComponentAge ??
+                    definition.ReferenceAgeStudy?.Age ?? executionContext.DiagnosticMixedPelletAge ?? definition.ReferenceAuxiliaryAuthority?.ComponentAge ??
                     H5056AuxiliaryEnergyCatalog.Resolve(definition.ActualAuxiliaryPreset!.Value).ComponentAge,executionContext.DiagnosticHistoricalEq236,
                     executionContext.DiagnosticDistrictDesignRuntime,executionContext.DiagnosticDistrictSeparateExchangerPump,executionContext.DiagnosticDistrictTopology,definition.DistrictHeatingExchangerRatingKw);
+            if(definition.ReferenceAgeStudy is {} study)
+                resolvedAuxiliaryRow=resolvedAuxiliaryRow with {SourceTranscribed=false,
+                    Source=$"Conditional central reference auxiliary age {study.Age}. No installed pump age inherited."};
             if (executionContext.DiagnosticMixedPelletAge is {} mixedAge)
                 resolvedAuxiliaryRow=resolvedAuxiliaryRow with {Source=$"REF6G mixed biomass heating candidate; explicitly hypothesized auxiliary age {mixedAge}; no age inherited from actual non-hydronic stove; Eq253/Eq236 hold"};
             // Eq.241 must consume the same resolved emitter class as the emission-loss operator.

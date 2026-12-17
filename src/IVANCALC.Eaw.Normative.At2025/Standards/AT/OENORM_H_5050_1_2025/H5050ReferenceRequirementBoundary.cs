@@ -37,6 +37,10 @@ public sealed record H5050ReferenceRequirementBoundary(
     // evidence cannot be promoted to an independent building result.
     [System.Text.Json.Serialization.JsonIgnore]
     public H5050EnergyCarrierLedger? SelectedThermalServices {get;init;}
+    public sealed record AgeAlternative(H5056AuxiliaryComponentAge Age,H5050ReferencePlantReceipt Space,
+        H5050EnergyCarrierLedger? Services);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<AgeAlternative> AgeAlternatives {get;init;}=Array.Empty<AgeAlternative>();
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? CalculatedServiceAllowanceKwh {get;init;}
     public bool NormativeLimitAvailable => false;

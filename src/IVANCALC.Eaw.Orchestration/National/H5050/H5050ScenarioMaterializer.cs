@@ -587,6 +587,23 @@ internal sealed class H5050ScenarioMaterializer
                (h.FixedHeatingOwner==w.WaterOwner||h.TankId==w.TankId))
                 throw new InvalidOperationException("Independent reference services share an equipment identity.");
             var selected=H5050MonthlyServiceSettlement.SelectReferencePair(spacePlan,space,benchmark);
+            if(selected is null&&space.Status=="TECHNOLOGY_HOLD"&&cold is not null&&
+                spacePlan.ReferenceGenerator is (H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.GasCondensing)&&
+                benchmark.ConnectedInlets is not null)
+            {
+                var alternatives=new List<H5050ReferenceRequirementBoundary.AgeAlternative>();
+                foreach(var age in Enum.GetValues<H5056AuxiliaryComponentAge>())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var trial=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
+                        profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,
+                        cancellationToken:cancellationToken,serviceScope:kind+".SPACE."+age,studyAge:age);
+                    alternatives.Add(new(age,trial,H5050MonthlyServiceSettlement.SelectReferencePair(spacePlan,trial,benchmark)));
+                }
+                // Do not select or average alternative ages. Water is evaluated
+                // once and is identical across both independent heating studies.
+                evaluated=evaluated with {AgeAlternatives=alternatives.AsReadOnly()};
+            }
             return evaluated with {IndependentSpacePlant=space,
                 IndependentConventionalPlant=spacePlan.ReferenceGenerator is H5050ReferenceGenerator.AirWaterHeatPump or
                     H5050ReferenceGenerator.GasHeatPumpSameTechnology?null:space,
@@ -761,9 +778,9 @@ internal sealed class H5050ScenarioMaterializer
             ? (IReadOnlyList<H5056HeatingDhwDefinition>)new[]{localServices.RequireHeating(request)}
             : request.HeatingDhwDefinitions;
         var h5050HeatingDefinitions = releasedHeating
+             .Select(x => kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                ? x.WithoutInstalledBoilerOperation() : x)
              .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = x.BoilerOperation is null,
-                BoilerOperation=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
-                    ? null : x.BoilerOperation,
                 ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
                 ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
                 UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&
@@ -1797,7 +1814,7 @@ internal sealed class H5050ScenarioMaterializer
         EawProject project, TransmissionConductanceResult transmission, VentilationConductanceResult ventilation,
         ClimateResult climate, IReadOnlyList<ZoneAnnualLightingEnergyInput> lightingInputs, IUsageProfileService profiles,
         IReadOnlyList<H5050ReferenceEquipmentPlan> plans, double? denominator, H5056AuxiliaryComponentAge? mixedPelletAge=null, bool allowResolvedAirflow=false,
-        IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default,string? serviceScope=null)
+        IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default,string? serviceScope=null,H5056AuxiliaryComponentAge? studyAge=null)
     {
         if (project.UseZones.Count != 1 || plans.Count != 1)
             return new("SCOPE_HOLD", "REF6E single-zone aggregate only; shared multi-zone plant requires independent allocation.");
@@ -1830,9 +1847,13 @@ internal sealed class H5050ScenarioMaterializer
         // Prefer live source-owned attributes in ordinary national Calculate.
         // Historical diagnostics retain their existing legacy provenance and
         // unsupported or incompletely transcribed source rows remain conditional.
-        var auxiliaryAuthority=!surface&&request.NationalServices is not null&&!mixedPelletAge.HasValue
+        var study=studyAge.HasValue&&!surface&&request.NationalServices is not null&&serviceScope is not null&&
+            stateCooling is not null&&!mixedPelletAge.HasValue&&plan.DirectElectricBenchmark is null
+            ?H5056ReferenceAuxiliaryOwnership.AgeStudy.Create(actual,template.Value,studyAge.Value):null;
+        if(studyAge.HasValue&&study is null)return new("TECHNOLOGY_HOLD","Unverified independent local heating or DHW owner.");
+        var auxiliaryAuthority=study is null&&!surface&&request.NationalServices is not null&&!mixedPelletAge.HasValue
             ?H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(actual,template.Value):null;
-        if(!surface && auxiliaryAuthority is null && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
+        if(study is null && !surface && auxiliaryAuthority is null && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
         if(actualDhw is null && !H5056ResolvedHeatingEquipment.TryDhw(actual,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
@@ -1877,10 +1898,11 @@ internal sealed class H5050ScenarioMaterializer
             var combined=district?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
             if(!double.IsFinite(combined)||combined<=0||(hp&&combined>400)) throw new InvalidOperationException("Candidate rating outside supported HP range.");
             def = def with { Overrides=def.Overrides! with {NominalHeatingPowerKilowatts=combined,NominalDhwPowerKilowatts=w},GeneratorClassification=def.GeneratorClassification is {} gc?gc with {NominalPowerKilowatts=combined}:null,
-                ActualAuxiliaryPreset=surface||auxiliaryAuthority is not null?null:actual.Preset,
+                ActualAuxiliaryPreset=surface||auxiliaryAuthority is not null||study is not null?null:actual.Preset,
+                ReferenceAgeStudy=study,
                 ReferenceAuxiliaryAuthority=auxiliaryAuthority };
-            if(!surface) receipt=receipt with {ActualAuxiliaryEquipmentPreset=actual.Preset.ToString(),ReferenceAuxiliaryEquipmentPreset=def.Preset.ToString(),
-                AuxiliaryAge=(mixedPelletAge ?? auxiliaryAuthority?.ComponentAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),
+            if(!surface) receipt=receipt with {ActualAuxiliaryEquipmentPreset=study is null?actual.Preset.ToString():null,ReferenceAuxiliaryEquipmentPreset=def.Preset.ToString(),
+                AuxiliaryAge=(study?.Age ?? mixedPelletAge ?? auxiliaryAuthority?.ComponentAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),
                 ActualUnitCount=actualDhw.SystemUnitCount,ReferenceUnitCount=1,IndependentAuxiliaryAuthority=auxiliaryAuthority};
             var conventionalContext=hp?H5056ExecutionContext.Production:gasHp?new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6G independent gas absorption reference") {DiagnosticGasReference=true}:new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6E independent stored reference") {DiagnosticStoredReference=true,DiagnosticReferenceOwnership=true,DiagnosticMixedPelletAge=mixedPelletAge};
             pre=solver.CalculatePreBalance(project,new[]{def},profiles,conventionalContext);
@@ -2070,7 +2092,7 @@ internal sealed class H5050ScenarioMaterializer
                 if(gasWitnesses.Any(v=>v.Status!="CONDITIONAL")) return receipt with {Status="GAS_WITNESS_HOLD",GasWitnesses=gasWitnesses};
                 receipt=receipt with {GasWitnesses=gasWitnesses,ReferenceServiceScope="Same technology gas absorption for H and TW; all §8.5.4 expenditure interpretations remain conditional."};
             }
-            if (mixedEfh)
+            if (mixedEfh&&request.NationalServices is null)
             {
                 // §8.3.1 applies to TW only. Materialize a distinct biomass combined archetype for RH.
                 // Unknown age is a labelled sensitivity; never inherit a pump from the non-hydronic stove.
@@ -2091,7 +2113,7 @@ internal sealed class H5050ScenarioMaterializer
             // not the actual equipment rows. Mixed-service witnesses are never promoted.
             H5050EnergyCarrierLedger? candidateLedger=null;
             string? candidateLedgerHold=null;
-            if(mixedEfh || mfhHp || receipt.CrossClassDiagnostic || gasHp)
+            if(study is not null || mixedEfh || mfhHp || receipt.CrossClassDiagnostic || gasHp)
                 candidateLedgerHold="Independent service allocation or diagnostic source authority remains unresolved.";
             else
             {
@@ -2115,7 +2137,7 @@ internal sealed class H5050ScenarioMaterializer
                 IndependentProject=candidateLedger is null?null:refProject,
                 IndependentHeatingTechnology=candidateLedger is null?null:z.HeatingTechnologyEnergyDemandKilowattHours,
                 IndependentSystemFlows=candidateLedger is null?null:BuildSystemFlowMetrics(demand,result,null),
-                ConditionalHeatingLedger=candidateLedger,ConditionalHeatingLedgerHold=candidateLedgerHold,Status=receipt.CrossClassDiagnostic?"JOINT_TIMEBASE_CONDITIONAL":"CALCULATED_CONDITIONAL",Detail=receipt.Detail+(gasHp?" Same technology absorption; §8.5.4 expenditure interpretation and candidate rating/auxiliary age remain open.":hp?" Annex A emitter-envelope association, ventilation auxiliary, capacity and joint HP source authority remain open.":" Conventional reference candidate; unspecified attributes, auxiliary ownership and storage boundary remain open."),ElectricityHeating=l.GenerationFinalEnergyElectricityHeating.ToArray(),ElectricityDhw=l.GenerationFinalEnergyElectricityDhw.ToArray(),AuxiliaryHeating=l.AuxiliaryEnergyHeating.ToArray(),AuxiliaryDhw=l.AuxiliaryEnergyDhw.ToArray(),Heb=z.HeatingEnergyDemandKilowattHours.ToArray(),ConditionalServicePair=pair,CrossClassCells=z.ReferenceHeatPumpCrossClassCells,SourcePump=z.AuxiliaryEnergy?.HeatPumpAuxiliary.ToArray(),GeneratorRatingsKw=z.HeatingGeneration?.Months.Select(m=>m.NominalPowerPerSystemKilowatts).ToArray(),GeneratorEta100=z.HeatingGeneration?.Months.Select(m=>m.Eta100).ToArray(),GeneratorEta30=z.HeatingGeneration?.Months.Select(m=>m.Eta30).ToArray(),
+                ConditionalHeatingLedger=candidateLedger,ConditionalHeatingLedgerHold=candidateLedgerHold,Status=study is not null?"AUXILIARY_AGE_STUDY":receipt.CrossClassDiagnostic?"JOINT_TIMEBASE_CONDITIONAL":"CALCULATED_CONDITIONAL",Detail=receipt.Detail+(gasHp?" Same technology absorption; §8.5.4 expenditure interpretation and candidate rating/auxiliary age remain open.":hp?" Annex A emitter-envelope association, ventilation auxiliary, capacity and joint HP source authority remain open.":" Conventional reference candidate; unspecified attributes, auxiliary ownership and storage boundary remain open."),ElectricityHeating=l.GenerationFinalEnergyElectricityHeating.ToArray(),ElectricityDhw=l.GenerationFinalEnergyElectricityDhw.ToArray(),AuxiliaryHeating=l.AuxiliaryEnergyHeating.ToArray(),AuxiliaryDhw=l.AuxiliaryEnergyDhw.ToArray(),Heb=z.HeatingEnergyDemandKilowattHours.ToArray(),ConditionalServicePair=pair,CrossClassCells=z.ReferenceHeatPumpCrossClassCells,SourcePump=z.AuxiliaryEnergy?.HeatPumpAuxiliary.ToArray(),GeneratorRatingsKw=z.HeatingGeneration?.Months.Select(m=>m.NominalPowerPerSystemKilowatts).ToArray(),GeneratorEta100=z.HeatingGeneration?.Months.Select(m=>m.Eta100).ToArray(),GeneratorEta30=z.HeatingGeneration?.Months.Select(m=>m.Eta30).ToArray(),
                 DistrictHeating=district?Enumerable.Range(0,12).Select(i=>z.FinalBalance!.HeatingComponentKilowattHours[i]).ToArray():null,
                 DistrictDhw=district?Enumerable.Range(0,12).Select(i=>z.FinalBalance!.DhwComponentKilowattHours[i]).ToArray():null,
                 FuelHeating=!hp&&!district?z.FinalBalance!.HeatingComponentKilowattHours.ToArray():null,

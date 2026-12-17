@@ -211,6 +211,26 @@ public static class ReportCheck {
       var independent=result?.ReferenceRequirementBoundary?.IndependentPlant;
       var spaceResult=result?.ReferenceRequirementBoundary?.IndependentSpacePlant;
       var selectedServices=result?.ReferenceRequirementBoundary?.SelectedThermalServices;
+      var alternatives=result?.ReferenceRequirementBoundary?.AgeAlternatives;
+      if(alternatives is {Count:>0})
+      {
+          if(selectedServices is not null||state.SourceClosed||alternatives.Count!=2||
+             alternatives.Select(a=>a.Age).Distinct().Count()!=2)
+              throw new InvalidOperationException("Unresolved auxiliary age was selected or dropped: "+id);
+          foreach(var alternative in alternatives.Where(a=>a.Services is not null))
+          {
+              var plant=alternative.Space;
+              var flows=alternative.Services!.Flows;
+              if(plant.IndependentHeatingPosted||plant.ConditionalHeatingLedger is not null||
+                 plant.IndependentAuxiliaryAuthority is not null||plant.AuxiliaryAge!=alternative.Age.ToString()||
+                 plant.ConnectedInlets?.TankId==independent?.ConnectedInlets?.TankId||flows.Count!=4||
+                 !flows[0].EnergyKilowattHours.ToArray().SequenceEqual(plant.FuelHeating!)||
+                 !flows[1].EnergyKilowattHours.ToArray().SequenceEqual(independent!.ElectricityDhw!)||
+                 !flows[2].EnergyKilowattHours.ToArray().SequenceEqual(plant.AuxiliaryHeating!)||
+                 !flows[3].EnergyKilowattHours.ToArray().SequenceEqual(independent.AuxiliaryDhw!))
+                  throw new InvalidOperationException("Conditional reference service selection mismatch: "+id);
+          }
+      }
       if(selectedServices is not null)
       {
           if(spaceResult?.ConnectedInlets is not {} spaceInput||independent?.ConnectedInlets is not {} waterInput||
@@ -422,6 +442,10 @@ public static class ReportCheck {
           MixedSpaceOwner=spaceResult?.ConnectedInlets?.FixedHeatingOwner,
           MixedSpaceTank=spaceResult?.ConnectedInlets?.TankId,MixedWaterTank=independent?.ConnectedInlets?.TankId,
           MixedStatus=spaceResult?.Status,MixedDetail=spaceResult?.Detail,
+          AgeAlternatives=alternatives?.Select(a=>new {Age=a.Age.ToString(),a.Space.Status,a.Space.Detail,
+              HeatingOwner=a.Space.ConnectedInlets?.FixedHeatingOwner,HeatingTank=a.Space.ConnectedInlets?.TankId,
+              a.Space.ActualHeatingBufferLitres,Rows=a.Services?.Flows.Select(f=>new{f.SourceId,Use=f.Use.ToString(),
+                  Carrier=f.Carrier.ToString(),Energy=f.EnergyKilowattHours.ToArray()}).ToArray()}).ToArray(),
           SelectedServices=selectedServices?.Flows.Select(f=>new{f.SourceId,Use=f.Use.ToString(),Carrier=f.Carrier.ToString(),Energy=f.EnergyKilowattHours.ToArray()}).ToArray(),
           SeparateHeating=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Status,
           SeparateHeatingDetail=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Detail,

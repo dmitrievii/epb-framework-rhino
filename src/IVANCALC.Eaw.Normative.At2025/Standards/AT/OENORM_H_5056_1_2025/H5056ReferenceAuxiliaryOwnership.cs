@@ -70,8 +70,37 @@ public static class H5056ReferenceAuxiliaryOwnership
         }
     }
 
+    // A non-hydronic room appliance supplies fuel identity, never an age
+    // for a hypothetical central pump. Evaluate the whole age domain.
+    public sealed class AgeStudy
+    {
+        private AgeStudy(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference,H5056AuxiliaryComponentAge age)
+        {
+            Zone=actual.ZoneId.Value;Reference=reference;Age=age;
+        }
+        public string Zone {get;}
+        public H5056HeatingDhwPreset Reference {get;}
+        public H5056AuxiliaryComponentAge Age {get;}
+        public static AgeStudy? Create(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference,H5056AuxiliaryComponentAge age)
+        {
+            if(!Enum.IsDefined(age)||actual.GeneratorClassification is not null||actual.NativeGeneratorIdentity is not null||
+               actual.DirectEquipmentRows is not {Auxiliaries:{HasHydronicHeatingDistributionPump:false},
+                   Generation:{Route:H5056HeatingGenerationRoute.RoomHeaterOrStove}}||
+               actual.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} water||
+               water.LossInput.SingleFamilyHouse!=IsEfh(reference))return null;
+            var fuel=H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(actual);
+            if(!(IsGas(reference)&&fuel==H5056EnergyCarrier.NaturalGas||
+                 IsPellet(reference)&&fuel is (H5056EnergyCarrier.Biomass or H5056EnergyCarrier.LogWood or H5056EnergyCarrier.WoodChips)))
+                return null;
+            return new(actual,reference,age);
+        }
+    }
+
     private static bool HasAttributeAuthority(H5056HeatingDhwDefinition d,bool mixedPellet)
-        =>d.ReferenceAuxiliaryAuthority is {} proof
+        =>d.ReferenceAgeStudy is {} study
+            ?!mixedPellet&&d.ReferenceAuxiliaryAuthority is null&&!d.ActualAuxiliaryPreset.HasValue&&
+                study.Reference==d.Preset&&study.Zone==d.ZoneId.Value&&Enum.IsDefined(study.Age)
+            :d.ReferenceAuxiliaryAuthority is {} proof
             ?!mixedPellet&&!d.ActualAuxiliaryPreset.HasValue&&proof.Reference==d.Preset&&proof.ZoneId==d.ZoneId.Value&&
                 !string.IsNullOrWhiteSpace(proof.ActualSourceId)&&proof.ActualSourceId!=d.SourceId&&Enum.IsDefined(proof.ComponentAge)
             :d.ActualAuxiliaryPreset is {} actual&&(mixedPellet
