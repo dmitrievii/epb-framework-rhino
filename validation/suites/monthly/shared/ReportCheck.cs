@@ -223,6 +223,7 @@ public static class ReportCheck {
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
           national.SourceSurfaceClosed,IndependentWaterDispatchCount=independentWater.Length,
           IndependentWaterDispatch=independentWater.Select(i=>new{i.FixedHeatingOwner,i.WaterOwner,i.TankId,
+              HeatingTechnology=machines[i.FixedHeatingOwner!].TechnologyId,
               Inlet=i.Dhw.ToArray(),Electricity=i.IndependentWaterElectricity!.ToArray()}).ToArray()},
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
