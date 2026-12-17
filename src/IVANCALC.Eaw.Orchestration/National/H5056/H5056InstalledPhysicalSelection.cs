@@ -89,6 +89,16 @@ public sealed record H5056InstalledPhysicalSelection(
             InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}}:request;
     }
 
+    public EawCalculationRequest BindNationalOperatingInputs(EawCalculationRequest request)
+    {
+        var bound=BindValidatedOperatingInputs(request);
+        var original=bound.HeatingDhwDefinitions.Single();
+        if(!H5050BatchValidatedProductionAdmission.IsCandidate(Freeze(),original))return bound;
+        var installed=H5056PhysicalPipeLengths.LocalBranches.Bind(original);
+        return ReferenceEquals(installed,original)?bound:bound with {
+            HeatingDhwDefinitions=Array.AsReadOnly(new[]{installed})};
+    }
+
     private H5056HeatingDhwDefinition Definition(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
     {
         return new H5056HeatingDhwDefinition(ZoneId,preset,SourceId,Overrides) {

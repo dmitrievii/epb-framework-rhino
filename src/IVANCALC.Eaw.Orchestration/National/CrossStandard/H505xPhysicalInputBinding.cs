@@ -31,7 +31,7 @@ internal static class H505xPhysicalInputBinding
     /// <summary>Resolve the existing typed physical input without selecting a validation case.
     /// The caller's climate/assessment input is explicit and must agree with the project.
     /// This does not promote a comparative operator to ValidatedProduction.</summary>
-    internal static EawCalculationRequest MaterializeLocalHeating(EawCalculationRequest request,H5056InstalledPhysicalSelection source)
+    internal static EawCalculationRequest MaterializeLocalHeating(EawCalculationRequest request,H5056InstalledPhysicalSelection source,bool national=false)
     {
         if(request.InstalledCatalogInputs is not null || request.SiteDesignTemperature is not null ||
             request.Project.UseZones.Count!=1 || request.StopAfterBuildingDemandStage!=12)
@@ -55,7 +55,7 @@ internal static class H505xPhysicalInputBinding
         var heating=request.HeatingDhwDefinitions.Count==0
             ?Array.AsReadOnly(new[]{definition}):request.HeatingDhwDefinitions;
         var bound=request with {InstalledPhysicalSelection=null,HeatingDhwDefinitions=heating};
-        return frozen.BindValidatedOperatingInputs(bound);
+        return national?frozen.BindNationalOperatingInputs(bound):frozen.BindValidatedOperatingInputs(bound);
     }
 
     internal static void ValidateServiceBindings(EawProject project,
@@ -486,7 +486,7 @@ public sealed class MonthlyServiceGraph
             throw new InvalidOperationException("Missing physical fuel cell or DHW owner.");
         var assessment=selection?.ClimateAndAssessment??catalog;
         var hp=assessment?.LocalHeatPumpEquipment;
-        var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection);
+        var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection,true);
         declared=EawSiteDesignTemperature.BindImported(declared,
             assessment?.SiteDesignOutdoorTemperatureCelsius??cell?.SiteDesignTemperatureCelsius,
             assessment?.SourceId??cell?.SourceId);

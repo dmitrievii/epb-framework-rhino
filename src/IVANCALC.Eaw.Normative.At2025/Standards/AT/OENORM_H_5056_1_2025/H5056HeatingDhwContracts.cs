@@ -709,6 +709,10 @@ public sealed record H5056HeatingDhwDefinition(
     public H5056PhysicalHeatPumpServices? PhysicalHeatPumpServices { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056DirectEquipmentRows? DirectEquipmentRows { get; init; }
+    // Runtime geometry released by a checked physical declaration. Never
+    // deserialize a qualification or copy it to a new reference definition.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056PhysicalPipeLengths.LocalBranches? OperatingBranches {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056AnnexCProjectPlant? AnnexCProjectPlant { get; init; }
     // Runtime source authority is deliberately not reconstructible from a

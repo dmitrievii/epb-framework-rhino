@@ -1559,8 +1559,8 @@ internal sealed class H5056FullSystemCalculator
         Receipt("FullSystemTranscription", metadata.FullSystemInputTranscribed, false, false, "Input to ExactDefaultCatalog.Resolve; informational, not an additional gate.");
         var emissionEvidence = H5056ResolvedHeatingEquipment.Emission(definition);
         Receipt("EmissionCatalogRow", emissionEvidence.SourceTranscribed, false, false, emissionEvidence.Source);
-        Receipt("Distribution", distribution.SourceClosed, en48 || hp, false, distribution.SourceNote);
-        Receipt("DhwLosses", dhwDiagnostics?.SourceClosed, en48 || hp, en48, dhwDiagnostics?.Source ?? "No DHW loss diagnostic; missing evidence is not a source certificate.");
+        Receipt("Distribution", distribution.SourceClosed, en48 || hp || definition.OperatingBranches is not null, false, distribution.SourceNote);
+        Receipt("DhwLosses", dhwDiagnostics?.SourceClosed, en48 || hp || definition.OperatingBranches is not null, en48, dhwDiagnostics?.Source ?? "No DHW loss diagnostic; missing evidence is not a source certificate.");
         if(exactDhwRow?.LocalStorageUnitCount is not null&&!executionContext.ValidationOnlyContext)
             Receipt("DistributedStorage",dhwDiagnostics?.SourceClosed,true,false,
                 "Connected cylinder inventory and charging pumps. Independent source qualification required.");
@@ -1936,8 +1936,9 @@ internal sealed class H5056FullSystemCalculator
         var interpretationProfile = nwgIdentifierCollision
             ? H5056HeatingCircuitInterpretationProfiles.NwgEq5Eq6ThetaEdPrintedAsThetaGrSemantic
             : H5056HeatingCircuitInterpretationProfiles.Eq5CalendarMonthMeanNoFhRescaling;
+        bool openGeometry=diagnosticLocalInstantaneousBoiler||definition.OperatingBranches is not null;
         var distributionDiagnostics = new H5056HeatingDistributionDiagnostics(
-            definition.Preset, monthDiagnostics, !diagnosticLocalInstantaneousBoiler,
+            definition.Preset, monthDiagnostics, !openGeometry,
             interpretationProfile,
             $"H 5056-1 Eq.(2)-(6): Eq.(5) uses calendar-month mean θe from B 8110-5 and the Eq.(6) heating-boundary result. " +
             (nwgIdentifierCollision
@@ -1949,8 +1950,9 @@ internal sealed class H5056FullSystemCalculator
             new MonthlyValues<EnergyKWh>(conditioned),
             new MonthlyValues<TemperatureCelsius>(meanTemperatures),
             distributionDiagnostics,
-            !diagnosticLocalInstantaneousBoiler,
-            (diagnosticLocalInstantaneousBoiler ? "B8D validation-only branch topology; source adjudication open. " : "") +
+            !openGeometry,
+            (definition.OperatingBranches is not null?"Local branch geometry, source interpretation open. ":
+             diagnosticLocalInstantaneousBoiler ? "B8D validation-only branch topology; source adjudication open. " : "") +
             $"Source-transcribed H 5056-2 topology and H 5056-1 Eq.(1)-(7),(66)-(70), Tables 2-3,25-28. {H5056HeatingCircuitInterpretationProfiles.Eq5CalendarMonthMeanNoFhRescaling}. {row.Source}")
         { ResolvedInput = row };
     }

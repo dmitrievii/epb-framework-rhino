@@ -1881,7 +1881,7 @@ public static class EnergyAssessmentWorker
         if(model.InstalledT59ApSelection is not null)T59AuthoringRuntime.RequireModel(model);
         var request=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,PrepareNativeRequest(model));
         var physical=model.InstalledPhysicalSelection?.Freeze();
-        if(physical is not null)request=physical.BindValidatedOperatingInputs(request);
+        if(physical is not null)request=physical.BindNationalOperatingInputs(request);
         var assessment=physical?.ClimateAndAssessment;
         request=EawSiteDesignTemperature.BindImported(request,
             assessment?.SiteDesignOutdoorTemperatureCelsius??model.InstalledT59ApSelection?.SiteDesignTemperatureCelsius,

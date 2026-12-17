@@ -4,6 +4,51 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 /// Decentralized generator ownership does not imply absence of mains or risers.</summary>
 public static class H5056PhysicalPipeLengths
 {
+    // The validated local instantaneous installation has draw-off and emitter
+    // branches only. Preserve its geometry without importing a calendar,
+    // a cycling convention or the diagnostic generation method.
+    public sealed class LocalBranches
+    {
+        private readonly H5056DirectEquipmentRows rows;
+        private readonly string zone;
+        private readonly string source;
+        public H5056DhwLossInput Water {get;}
+        private LocalBranches(H5056HeatingDhwDefinition d,H5056DirectEquipmentRows installed)
+        {
+            rows=installed;zone=d.ZoneId.Value;source=d.SourceId;
+            Water=installed.Dhw! with {DistributionAndRiserApplicable=false,
+                DistributionLengthMetres=0,RiserLengthMetres=0,
+                SourceTranscribed=false,ProjectDeclaredAndValidated=false,
+                Source=installed.Dhw!.Source+"; local branch geometry, source interpretation open"};
+        }
+
+        public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition d)
+        {
+            if(d.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedBoiler,
+                Fuel:H5056BoilerFuel.Gas,Modulating:true,HasDhwStorage:false},
+                Distribution:{SharedTwoPipeDistribution:false},
+                Dhw:{StorageType:H5056DhwStorageType.None,HasCirculation:false,
+                    DistributionLengthMetres:null,RiserLengthMetres:null,
+                    StorageHasSolarRegister:false,StorageHasElectricImmersionHeater:false}} installed||
+               d.HeatingDistributionAuthoring is not null||d.DhwTopology is not null||d.Overrides is not null||
+               d.GeneratorClassification is not null||d.NativeGeneratorIdentity is not null||
+               d.StorageTopology.Count!=0||d.HeatingStorageAuthoring is not null||
+               d.AnnexCProjectPlant is not null||d.UseOibReferenceBoilerCoefficients)return d;
+            installed.RequireProductionSourceRows(d);
+            _=H5056AnnexD.InstalledMultiplicity(d);
+            return d with {OperatingBranches=new LocalBranches(d,installed)};
+        }
+
+        internal void RequireOwner(H5056HeatingDhwDefinition d)
+        {
+            if(d.ZoneId.Value!=zone||d.SourceId!=source||d.DirectEquipmentRows!=rows||d.Preset!=rows.Family||
+               d.HeatingDistributionAuthoring is not null||d.DhwTopology is not null||d.Overrides is not null||
+               d.GeneratorClassification is not null||d.NativeGeneratorIdentity is not null||
+               d.StorageTopology.Count!=0||d.HeatingStorageAuthoring is not null||d.AnnexCProjectPlant is not null)
+                throw new InvalidOperationException("Local distribution geometry no longer belongs to this physical installation.");
+        }
+    }
+
     public sealed record DhwLengths(double Distribution,double Riser,double CirculationDistribution,double CirculationRiser,double Branch);
 
     // One geometry authority for both thermal services. Explicit zero is

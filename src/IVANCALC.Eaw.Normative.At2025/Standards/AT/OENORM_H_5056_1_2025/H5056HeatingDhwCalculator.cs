@@ -256,7 +256,8 @@ public sealed class H5056HeatingDhwCalculator
                 RiserPipeSource = new(dhwRow.RiserInsulation, dhwRow.RiserLocation,
                     exactDhw.RiserPipeHeatEmissionWattsPerMetreKelvin, exactDhw.RiserEquivalentLengthFactor,
                     dhwRow.Source, definition.DhwTopology is not null && dhwRow.ProjectDeclaredAndValidated),
-                PipeSourceOwnership = executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology
+                PipeSourceOwnership = definition.OperatingBranches is not null ? dhwRow.Source :
+                    executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology
                     ? "B8D validation only: branch-only DHW topology; source adjudication open"
                     : thermalNetwork is not null
                     ? $"Thermal DHW network only, no generator settlement: {thermalNetwork.Source}"

@@ -913,7 +913,19 @@ var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBas
         ReferenceEquals(resolved.HeatingDhwDefinitions,input.HeatingDhwDefinitions)&&
         ReferenceEquals(resolved.Project,input.Project),
         "qualified operating input preserves calendar without changing physical source");
+    var local=declaration.BindNationalOperatingInputs(input).HeatingDhwDefinitions.Single();
+    var pipes=H5056ResolvedHeatingEquipment.ResolveCircuit(local,150,187.5);
+    Check(local.OperatingBranches is {} branchOnly&&def.OperatingBranches is null&&
+        pipes.Main.LengthMetres==0&&pipes.Riser.LengthMetres==0&&pipes.Branch.LengthMetres>0&&
+        !branchOnly.Water.SourceTranscribed&&!branchOnly.Water.DistributionAndRiserApplicable&&
+        H5056PhysicalPipeLengths.ResolveDhw(branchOnly.Water,150).Branch>0,
+        "verified local operating geometry keeps both branches and no invented mains");
+    var changedPipeOwner=local with {HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(
+        DistributionLengthMetres:12,SourceId:"declared main")};
+    Hold(()=>H5056ResolvedHeatingEquipment.ResolveCircuit(changedPipeOwner,150,187.5),"a changed main invalidates local geometry");
     var notQualified=declaration with {ClimateAndAssessment=context with {IncludeComparativeEnergy=true}};
+    Check(notQualified.BindNationalOperatingInputs(input).HeatingDhwDefinitions.Single().OperatingBranches is null,
+        "an unverified installation retains its physical lengths");
     Check(ReferenceEquals(notQualified.BindValidatedOperatingInputs(input),input),
         "unqualified operating input retains explicitly selected project policy");
     Hold(()=>declaration.BindValidatedOperatingInputs(input with {HeatingDhwDefinitions=new[]{def with {SourceId="other owner"}}}),

@@ -100,6 +100,11 @@ public static class H5056ResolvedHeatingEquipment
             : H5056HeatingStorageCatalog.TryResolve(d.Preset,d.HeatingStorageAuthoring,out row);
     internal static H5056DhwLossInput Dhw(H5056HeatingDhwDefinition definition, bool diagnosticLocalInstantaneousBoiler)
     {
+        if(definition.OperatingBranches is {} local)
+        {
+            local.RequireOwner(definition);
+            return local.Water;
+        }
         var row=definition.DhwTopology?.Validate().LossInput ?? (TryDhw(definition,out var declared)?declared:throw new InvalidOperationException("REF9E: no DHW row for installed service."));
         return diagnosticLocalInstantaneousBoiler ? H5056InstantaneousBoilerDiagnostic.LocalDhw(row) : row;
     }
@@ -167,6 +172,11 @@ public static class H5056ResolvedHeatingEquipment
             H5056PipeSection.Branch => (p?.BranchLengthMetres,row.BranchInsulation,row.BranchFittingsInsulated,H5056PipeLocation.Conditioned),
             _ => throw new ArgumentOutOfRangeException(nameof(section))
         };
+        if(definition.OperatingBranches is {} local)
+        {
+            local.RequireOwner(definition);
+            if(section!=H5056PipeSection.Branch)length=0;
+        }
         var diameter = H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(bgf/units,section);
         return new(H5056PhysicalPipeLengths.ResolveHeating(length,bf,units,row.EmitterType,section,row.SharedTwoPipeDistribution),
             diameter,H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(insulation,diameter),
