@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NationalEnergy=IVANCALC.Eaw.Normative.At2025.H5050_1;
 using Grasshopper.Kernel;
 using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
@@ -135,7 +136,20 @@ public static class ReportCheck {
               throw new InvalidOperationException("National carrier ownership or balance failed: "+id);
           residual=value;
       }
-      return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,
+      var independent=result?.ReferenceRequirementBoundary?.IndependentPlant;
+      bool stateFirst=independent?.IndependentHeatingPosted==true;
+      if(stateFirst)
+      {
+          if(result is null||independent!.ConnectedInlets is not {} inlet||
+             independent.ConditionalHeatingLedger is not {} sourceLedger||independent.Heb is null||
+             state.Scenario is not (NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate or NationalEnergy.H5050ScenarioKind.AllowableSiteClimate)||
+             network.Dispatch.SelectMany(d=>d.Candidates).Any(c=>c.GeneratorId==inlet.FixedHeatingOwner||c.GeneratorId==inlet.WaterOwner)||
+             !result.HeatingEnergyDemand.ToArray().SequenceEqual(independent.Heb)||
+             !result.Ledger.Flows.Where(f=>f.Use is NationalEnergy.H5050EnergyUse.SpaceHeating or
+                 NationalEnergy.H5050EnergyUse.DomesticHotWater or NationalEnergy.H5050EnergyUse.HeatingAuxiliary).SequenceEqual(sourceLedger.Flows))
+              throw new InvalidOperationException("State-first reference plant was not the sole heating ledger owner: "+id);
+      }
+      return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,
