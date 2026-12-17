@@ -2113,7 +2113,7 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         H5056ResolvedHeatingEquipment.TryStorage(definition,out var legacyStorage)==
         H5056ResolvedHeatingEquipment.TryStorage(boundDefinition,out var boundStorage)&&legacyStorage==boundStorage,
         "effective equipment input binding parity including absent components "+meta.Preset);
-    if(legacyDistribution is not null)
+    if(H5056ResolvedHeatingEquipment.TryDistribution(definition,out _))
         Check(H5056ResolvedHeatingEquipment.Distribution(definition)==H5056ResolvedHeatingEquipment.Distribution(boundDefinition),
             "effective hydronic design input parity "+meta.Preset);
     // A reference can inherit only an actual source-defined attribute, not
