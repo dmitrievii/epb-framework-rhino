@@ -54,6 +54,53 @@ for group in ('conventional','local','nwg'):
                 discrepancies.append({**key,'status':'READ_OR_REPORT_ERROR','error':str(ex)})
 physical=[]
 national=[]
+# Audit dependency layers, not alphabetical metric names. Heating and DHW
+# are separate services coupled by recovery; a first observed difference
+# is not proof of causal origin. Missing evidence is never treated as zero.
+THERMAL_LAYERS=(
+    ('USEFUL',),
+    ('EMISSION_LOSS','DISTRIBUTION_LOSS','STORAGE_LOSS'),
+    ('GENERATOR_USEFUL',),
+    ('GENERATION_LOSS','ENVIRONMENTAL_YIELD','SOLAR_YIELD'),
+    ('GENERATOR_FINAL','AUXILIARY'),
+)
+def first_thermal_divergence(stages,service,tolerance=1e-6):
+    by_key={r['Stage']:r for r in stages}
+    earlier_unavailable=[]
+    for layer,suffixes in enumerate(THERMAL_LAYERS):
+        keys=['SYS.'+service+'.'+suffix for suffix in suffixes]
+        comparable=[by_key[k] for k in keys if k in by_key and by_key[k]['Delta'] is not None]
+        unavailable=[k for k in keys if k not in by_key or by_key[k]['Delta'] is None]
+        differing=[]
+        for row in comparable:
+            delta=row['Delta']
+            if max(map(abs,delta))>tolerance:
+                differing.append(dict(stage=row['Stage'],annual_delta_kwh=sum(delta),
+                    max_monthly_delta_kwh=max(map(abs,delta)),
+                    first_month=next(i+1 for i,d in enumerate(delta) if abs(d)>tolerance)))
+        if differing:
+            return dict(status='FIRST_OBSERVED_DIFFERENCE',layer=layer,
+                differences=differing,earlier_unavailable=earlier_unavailable,
+                same_layer_unavailable=unavailable)
+        earlier_unavailable.extend(unavailable)
+    return dict(status='NO_OBSERVED_DIFFERENCE',layer=None,differences=[],
+        earlier_unavailable=earlier_unavailable,same_layer_unavailable=[])
+
+def verify_first_thermal_divergence():
+    def row(suffix,delta):
+        return dict(Stage='SYS.HEATING.'+suffix,Delta=delta)
+    zero=[0.0]*12
+    # Annual cancellation must not mask a monthly deviation; an unavailable
+    # upstream vector remains unavailable, not a passed zero comparison.
+    a=first_thermal_divergence([row('USEFUL',None),row('GENERATOR_FINAL',[2.,-2.]+zero[2:])],'HEATING')
+    assert a['layer']==4 and a['differences'][0]['annual_delta_kwh']==0
+    assert a['differences'][0]['first_month']==1 and 'SYS.HEATING.USEFUL' in a['earlier_unavailable']
+    b=first_thermal_divergence([row('GENERATION_LOSS',[1.]*12),row('USEFUL',[0.]*11+[1.])],'HEATING')
+    assert b['layer']==0 and b['differences'][0]['first_month']==12
+    c=first_thermal_divergence([row('USEFUL',zero)],'HEATING')
+    assert c['status']=='NO_OBSERVED_DIFFERENCE' and c['earlier_unavailable']
+
+verify_first_thermal_divergence()
 def check_national(actual, expected, group, stem):
     run=actual['National']
     states=run['States']
@@ -94,6 +141,8 @@ def check_national(actual, expected, group, stem):
             s['GeneratorSettlementMetrics']=True
             s['ComparableThermalStages']=sum(r['Delta'] is not None for r in stages)
             s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
+            s['FirstObservedThermalDivergence']={service:first_thermal_divergence(stages,service)
+                for service in ('HEATING','DHW')}
             if s['InstalledNetwork'] is not None:
                 net=s['InstalledNetwork']
                 if net['UsesLocalBranches']:
@@ -215,6 +264,42 @@ national_summary['qualified']=national_summary['fully_closed_models']==44 and na
 (a.output/'44-case-national.json').write_text(json.dumps(dict(summary=national_summary,
     indicators=['HEB','EEB','PEB','PEBnr','PEBr','CO2eq'],cases=national),indent=2,allow_nan=False)+'\n')
 print('National monthly execution',national_summary)
+# Compact actionable evidence for the exact checkout; all 264 identities
+# retained, including held states. Do not change any qualification gate.
+first_divergence_rows=[]
+for case in national:
+    for state in case['States']:
+        first_divergence_rows.append(dict(group=case['group'],configuration=case['configuration'],
+            scenario=state['Scenario'],published=state['Published'],
+            holds=state['ServiceHolds'],annual_parity=state.get('EnergyParity'),
+            monthly_parity=state.get('MonthlyServiceParity'),
+            design_denominator_kwh=state.get('AllowableDesignDenominatorKwh'),
+            historical_design_denominator_kwh=state.get('HistoricalAllowableDesignDenominatorKwh'),
+            thermal=state.get('FirstObservedThermalDivergence')))
+first_counts=Counter()
+useful_heating_deltas=Counter()
+for row in first_divergence_rows:
+    if not row['published']:
+        first_counts['HELD']+=1
+        continue
+    for service,diagnostic in row['thermal'].items():
+        if diagnostic['differences']:
+            for difference in diagnostic['differences']:
+                first_counts[difference['stage']]+=1
+                if difference['stage']=='SYS.HEATING.USEFUL':
+                    useful_heating_deltas[(row['scenario'],round(difference['annual_delta_kwh'],3))]+=1
+        else:
+            first_counts[service+'.NO_OBSERVED_DIFFERENCE']+=1
+useful_groups=[dict(scenario=scenario,annual_delta_kwh=delta,states=count)
+    for (scenario,delta),count in sorted(useful_heating_deltas.items())]
+(a.output/'44-case-first-divergence.json').write_text(json.dumps(dict(
+    scope='Observed monthly thermal comparison; coupled dependency layers are not causal proof',
+    tolerance_kwh=1e-6,counts=dict(sorted(first_counts.items())),
+    useful_heating_delta_groups=useful_groups,states=first_divergence_rows),
+    indent=2,allow_nan=False)+'\n')
+print('FIRST OBSERVED THERMAL DIVERGENCE',dict(sorted(first_counts.items())))
+print('USEFUL HEATING FIRST DIFFERENCE GROUPS',useful_groups)
+
 (a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\n')
 (a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
