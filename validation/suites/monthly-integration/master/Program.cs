@@ -203,6 +203,19 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
     MonthlyValues<EnergyKWh> UniformEnergy(double x)=>new(Enumerable.Repeat(x,12));
     var initialInlets=new H5056CoupledPlant.Inlets("source","source","tank",1,1,UniformEnergy(10),UniformEnergy(5));
     var increased=initialInlets with {Heating=UniformEnergy(115)};
+    foreach(var count in new[]{1,36})
+    {
+        double L(double? declared,H5056PipeSection section,bool shared=false)=>H5056PhysicalPipeLengths.ResolveHeating(
+            declared,80*count,count,H5056EmitterType.RadiatorOrIndividualHeater,section,shared);
+        Check(Near(L(null,H5056PipeSection.Distribution),count*(7.5+.048*80))&&
+            Near(L(null,H5056PipeSection.Riser),count*8)&&Near(L(null,H5056PipeSection.Branch),count*56)&&
+            L(0,H5056PipeSection.Distribution)==0&&L(3,H5056PipeSection.Distribution)==3,
+            "Table26 default geometry aggregated once; explicit zero and whole-circuit lengths retained");
+        Check(L(null,H5056PipeSection.Distribution,true)==0&&L(null,H5056PipeSection.Riser,true)==0&&
+            Near(L(null,H5056PipeSection.Branch,true),count*56),
+            "section8.3 shared mains and risers owned by DHW; heating branches retained");
+        Hold(()=>L(3,H5056PipeSection.Distribution,true),"reject duplicate ownership of a shared main");
+    }
     foreach(var weight in new[]{1d,36d,2.4d})
     {
         var weighted=initialInlets with {UnitWeight=weight,IndependentWaterElectricity=UniformEnergy(5.025)};

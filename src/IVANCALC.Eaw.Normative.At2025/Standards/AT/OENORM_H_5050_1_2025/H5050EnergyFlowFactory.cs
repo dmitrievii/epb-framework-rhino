@@ -9,6 +9,23 @@ namespace IVANCALC.Eaw.Normative.At2025.H5050_1;
 /// <summary>Creates the carrier-resolved H 5050 ledger from upstream normative results.</summary>
 public static class H5050EnergyFlowFactory
 {
+    /// <summary>Settled generator imports across every carrier for one
+    /// thermal service. Reporting is a projection of the final H5050 ledger,
+    /// not a second incomplete list of generator carrier arrays.</summary>
+    public static MonthlyValues<EnergyKWh> GeneratorServiceEnergy(H5050EnergyCarrierLedger ledger,H5050EnergyUse service)
+    {
+        ArgumentNullException.ThrowIfNull(ledger);
+        if(service is not (H5050EnergyUse.SpaceHeating or H5050EnergyUse.DomesticHotWater))
+            throw new ArgumentOutOfRangeException(nameof(service));
+        var rows=ledger.Flows.Where(f=>f.Use==service&&!f.IsExport).ToArray();
+        return new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>
+        {
+            var value=rows.Sum(f=>f.EnergyKilowattHours[m]);
+            if(!double.IsFinite(value)||value<0)throw new InvalidOperationException("Invalid settled generator service import.");
+            return value;
+        }));
+    }
+
     public static H5050EnergyCarrierLedger Build(
         EawProject project,
         H5056HeatingDhwResult? heating,

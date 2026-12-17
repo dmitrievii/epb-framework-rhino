@@ -168,7 +168,7 @@ public static class H5056ResolvedHeatingEquipment
             _ => throw new ArgumentOutOfRangeException(nameof(section))
         };
         var diameter = H5056HeatingDistributionCatalog.PipeOutsideDiameterMillimetres(bgf/units,section);
-        return new(length ?? H5056HeatingDistributionCatalog.DefaultLengthMetres(bf,units,row.EmitterType,section,row.SharedTwoPipeDistribution),
+        return new(H5056PhysicalPipeLengths.ResolveHeating(length,bf,units,row.EmitterType,section,row.SharedTwoPipeDistribution),
             diameter,H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(insulation,diameter),
             H5056HeatingDistributionCatalog.EquivalentLengthFactor(section,insulation,fittings),insulation,location,length.HasValue);
     }

@@ -5,6 +5,37 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 public static class H5056PhysicalPipeLengths
 {
     public sealed record DhwLengths(double Distribution,double Riser,double CirculationDistribution,double CirculationRiser,double Branch);
+
+    // One geometry authority for both thermal services. Explicit zero is
+    // absence of length, not an instruction to select a normative default.
+    private static double ResolveLength(double? declared,bool present,Func<double> defaultLength)
+    {
+        if(declared.HasValue&&(!double.IsFinite(declared.Value)||declared.Value<0))
+            throw new ArgumentOutOfRangeException(nameof(declared),"Invalid authored pipe length.");
+        if(!present)
+        {
+            if(declared is >0)throw new InvalidOperationException("EAW-H5056-PIPE-OWNER: absent or differently owned pipe section has positive authored length.");
+            return 0;
+        }
+        var result=declared??defaultLength();
+        if(!double.IsFinite(result)||result<0)
+            throw new InvalidOperationException("Invalid resolved pipe geometry.");
+        return result;
+    }
+
+    /// <summary>Table 26 and §8.3: shared mains/risers belong to the DHW
+    /// network; do not override that physical ownership with a positive RH
+    /// length. Defaults are evaluated per service unit and aggregated once.</summary>
+    public static double ResolveHeating(double? declaredLengthMetres,double referenceArea,int units,
+        H5056EmitterType emitter,H5056PipeSection section,bool sharedTwoPipeDistribution)
+    {
+        if(!double.IsFinite(referenceArea)||referenceArea<=0||units<=0||
+            !Enum.IsDefined(section)||!Enum.IsDefined(emitter))
+            throw new ArgumentException("Invalid heating pipe area, multiplicity or section.");
+        var present=!sharedTwoPipeDistribution||section==H5056PipeSection.Branch;
+        return ResolveLength(declaredLengthMetres,present,()=>
+            H5056HeatingDistributionCatalog.DefaultLengthMetres(referenceArea,units,emitter,section,sharedTwoPipeDistribution));
+    }
     public static DhwLengths ResolveDhw(H5056DhwLossInput row,double bfPerSystem)
     {
         ArgumentNullException.ThrowIfNull(row);
@@ -21,19 +52,13 @@ public static class H5056PhysicalPipeLengths
             throw new InvalidOperationException("EAW-H5056-DHW-PRESENCE-002: absent circulation cannot have positive pipe lengths.");
         if (row.StorageType == H5056DhwStorageType.None && row.StorageVolumeLitres is > 0)
             throw new InvalidOperationException("EAW-H5056-DHW-PRESENCE-003: absent DHW storage cannot have positive volume.");
-        var lDistribution = row.DistributionAndRiserApplicable
-            ? row.DistributionLengthMetres ?? H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem, H5056DhwPipeSection.Distribution, row.UsageCategory)
-            : 0.0;
-        var lRiser = row.DistributionAndRiserApplicable
-            ? row.RiserLengthMetres ?? H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem, H5056DhwPipeSection.Riser, row.UsageCategory)
-            : 0.0;
-        var lCirculationDistribution = row.DistributionAndRiserApplicable && row.HasCirculation
-            ? row.CirculationDistributionLengthMetres ?? H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem, H5056DhwPipeSection.CirculationDistribution, row.UsageCategory)
-            : 0.0;
-        var lCirculationRiser = row.DistributionAndRiserApplicable && row.HasCirculation
-            ? row.CirculationRiserLengthMetres ?? H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem, H5056DhwPipeSection.CirculationRiser, row.UsageCategory)
-            : 0.0;
-        var lBranch = row.BranchLengthMetres ?? H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem, H5056DhwPipeSection.Branch, row.UsageCategory);
+        double D(double? declared,bool present,H5056DhwPipeSection section)=>ResolveLength(declared,present,
+            ()=>H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem,section,row.UsageCategory));
+        var lDistribution=D(row.DistributionLengthMetres,row.DistributionAndRiserApplicable,H5056DhwPipeSection.Distribution);
+        var lRiser=D(row.RiserLengthMetres,row.DistributionAndRiserApplicable,H5056DhwPipeSection.Riser);
+        var lCirculationDistribution=D(row.CirculationDistributionLengthMetres,row.DistributionAndRiserApplicable&&row.HasCirculation,H5056DhwPipeSection.CirculationDistribution);
+        var lCirculationRiser=D(row.CirculationRiserLengthMetres,row.DistributionAndRiserApplicable&&row.HasCirculation,H5056DhwPipeSection.CirculationRiser);
+        var lBranch=D(row.BranchLengthMetres,true,H5056DhwPipeSection.Branch);
         return new(lDistribution,lRiser,lCirculationDistribution,lCirculationRiser,lBranch);
     }
     /// <summary>Freeze resolved lengths of one explicitly authored whole-building service unit.

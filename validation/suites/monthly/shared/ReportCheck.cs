@@ -325,6 +325,17 @@ public static class ReportCheck {
           .Distinct(StringComparer.Ordinal).OrderBy(k=>k,StringComparer.Ordinal).Select(k=>{
               var current=result.SystemFlowMetrics.TryGetValue(k,out var v)?v.ToArray():null;
               var historical=expected.SystemFlowMetrics.TryGetValue(k,out var h)?h.ToArray():null;
+              if(k is "SYS.HEATING.GENERATOR_FINAL" or "SYS.DHW.GENERATOR_FINAL")
+              {
+                  var use=k=="SYS.HEATING.GENERATOR_FINAL"?NationalEnergy.H5050EnergyUse.SpaceHeating:NationalEnergy.H5050EnergyUse.DomesticHotWater;
+                  var settled=NationalEnergy.H5050EnergyFlowFactory.GeneratorServiceEnergy(result.Ledger,use).ToArray();
+                  if(current is null||Enumerable.Range(0,12).Any(m=>Math.Abs(current[m]-settled[m])>1e-8))
+                      throw new InvalidOperationException("Native generator chart diverges from carrier settlement "+id+"/"+k);
+                  // The old component chart omitted district and other fallback
+                  // imports. Compare the same physical service boundary on the
+                  // frozen historical ledger without changing its receipts.
+                  historical=NationalEnergy.H5050EnergyFlowFactory.GeneratorServiceEnergy(expected.Ledger,use).ToArray();
+              }
               if((current?.Any(x=>!double.IsFinite(x))??false)||(historical?.Any(x=>!double.IsFinite(x))??false))
                   throw new InvalidOperationException("Nonfinite thermal stage evidence "+id+"/"+k);
               return new{Stage=k,Current=current,Baseline=historical,

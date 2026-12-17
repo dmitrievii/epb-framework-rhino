@@ -156,7 +156,17 @@ internal sealed class H5050ScenarioMaterializer
             ValidateNativeClimate(kind,climate,request.ClimateOverride);
             try
             {
-                inputs.Add(stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario));
+                var result=stateBatch.Evaluate(kind,cancellationToken,calculate,value=>value.Scenario);
+                if(request.NationalServices is not null)
+                {
+                    // After all state-local settlement (including absorption
+                    // feedback), use the exact same carrier ledger in charts.
+                    var metrics=result.SystemFlowMetrics.ToDictionary(x=>x.Key,x=>x.Value,StringComparer.Ordinal);
+                    metrics["SYS.HEATING.GENERATOR_FINAL"]=H5050EnergyFlowFactory.GeneratorServiceEnergy(result.Ledger,H5050EnergyUse.SpaceHeating);
+                    metrics["SYS.DHW.GENERATOR_FINAL"]=H5050EnergyFlowFactory.GeneratorServiceEnergy(result.Ledger,H5050EnergyUse.DomesticHotWater);
+                    result=result with {SystemFlowMetrics=metrics};
+                }
+                inputs.Add(result);
             }
             catch(H5050ServiceHoldException hold) when(request.NationalServices is not null &&
                 serviceHolds is not null && hold.Scenario==kind)

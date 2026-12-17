@@ -88,6 +88,10 @@ def check_national(actual, expected, group, stem):
                 if paired!=(row['Delta'] is not None) or (paired and any(
                     abs(a-b-d)>1e-8 for a,b,d in zip(row['Current'],row['Baseline'],row['Delta']))):
                     raise ValueError('Thermal stage comparison must preserve unavailable source rows')
+            final_stages={r['Stage']:r for r in stages if r['Stage'] in ('SYS.HEATING.GENERATOR_FINAL','SYS.DHW.GENERATOR_FINAL')}
+            if len(final_stages)!=2 or any(r['Delta'] is None for r in final_stages.values()):
+                raise ValueError('Missing settled generator service comparison')
+            s['GeneratorSettlementMetrics']=True
             s['ComparableThermalStages']=sum(r['Delta'] is not None for r in stages)
             s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
             if s['InstalledNetwork'] is not None:
@@ -173,6 +177,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
     monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
     thermal_stage_evidence_states=sum(s.get('ThermalStageDeltas') is not None for s in national_states),
+    generator_settlement_metric_states=sum(s.get('GeneratorSettlementMetrics',False) for s in national_states),
     comparable_thermal_stage_rows=sum(s.get('ComparableThermalStages',0) for s in national_states),
     native_thermal_stage_rows=sum(s.get('NativeThermalStages',0) for s in national_states),
     mean_unit_graph_states=sum(s.get('InstalledNetwork') is not None and s['InstalledNetwork']['UnitWeight']!=1 for s in national_states),
