@@ -180,6 +180,15 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
         throw new InvalidOperationException("unexpected heating replay");
     });
     Check(feedback is null&&replayCalls==0,"common Annex B physical executor skips absent absorption demand");
+    MonthlyValues<EnergyKWh> UniformEnergy(double x)=>new(Enumerable.Repeat(x,12));
+    var initialInlets=new H5056CoupledPlant.Inlets("source","source","tank",1,1,UniformEnergy(10),UniformEnergy(5));
+    var increased=initialInlets with {Heating=UniformEnergy(115)};
+    H5056AnnexBAbsorptionFeedbackCalculator.RequireSamePlant(initialInlets,increased,UniformEnergy(105));
+    Check(true,"Annex B replay keeps reference tank and adds heat once");
+    foreach(var broken in new[]{increased with {FixedHeatingOwner="foreign"},increased with {TankId="foreign"},
+        increased with {Dhw=UniformEnergy(6)},increased with {Heating=UniformEnergy(220)},increased with {UnitWeight=2}})
+        Hold(()=>H5056AnnexBAbsorptionFeedbackCalculator.RequireSamePlant(initialInlets,broken,UniformEnergy(105)),
+            "Annex B rejects changed owners, changed water or repeated provision");
     var balance=H5056AnnexBAbsorptionFeedbackCalculator.ComputeMonthlyFeedback(100,10,14);
     Check(balance.HeatProvisionKilowattHours==105&&balance.IncrementalGenerationLossKilowattHours==4&&balance.AdjustedAbsorptionHeatKilowattHours==109,
         "common Annex B physical executor preserves provision and incremental loss");

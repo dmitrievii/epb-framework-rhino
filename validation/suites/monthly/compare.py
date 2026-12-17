@@ -127,6 +127,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_service_residual_kwh=max((s['InstalledNetwork']['ServiceResidualKwh'] for s in national_states if s['InstalledNetwork']),default=0),
     max_recovery_residual_kwh=max((s['InstalledNetwork']['RecoveryResidualKwh'] for s in national_states if s['InstalledNetwork']),default=0),
     state_first_coupled_recovery_states=sum(bool(s['StateFirstCoupledRecovery']) for s in national_states),
+    state_first_absorption_states=sum(s['AbsorptionProvision'] is not None for s in national_states),
     state_first_cooling_states=sum(bool(s['StateFirstCooling']) for s in national_states),
     state_first_pv_states=sum(bool(s['StateFirstPv']) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),

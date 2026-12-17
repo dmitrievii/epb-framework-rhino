@@ -234,6 +234,22 @@ public static class ReportCheck {
               Math.Abs(coldRows.Sum(f=>f.EnergyKilowattHours[m])-result.CoolingEnergyDemand[m])>1e-6))
               throw new InvalidOperationException("Independent cooling carrier attribution failed: "+id);
       }
+      var absorption=stateFirst?independent!.IndependentAbsorption:null;
+      if(absorption is not null)
+      {
+          if(!absorption.Applies||absorption.Zones.Count!=1||!independent!.IndependentCoolingExecuted||
+             independent.IndependentCoolingResult?.Zones.Single().Eq61To64 is not {} finalCooling)
+              throw new InvalidOperationException("Absorption feedback missing its own cooling ledger: "+id);
+          var heat=absorption.Zones.Single();
+          for(int m=0;m<12;m++)
+          {
+              var provision=1.05*heat.H5058AbsorptionMachineHeat[m];
+              var loss=heat.HeatingGenerationLossWithAbsorptionProvision[m]-heat.BaselineHeatingGenerationLoss[m];
+              if(!double.IsFinite(provision+loss)||loss< -1e-8||
+                 Math.Abs(provision+Math.Max(0,loss)-finalCooling.MonthlyAbsorptionMachineHeat[m])>1e-8)
+                  throw new InvalidOperationException("Incorrect reference absorption heat increment: "+id);
+          }
+      }
       bool naturalAir=stateFirst&&independent!.IndependentNaturalAirProjected;
       if(naturalAir && (independent!.IndependentProject is not {} airProject ||
           airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
@@ -247,6 +263,8 @@ public static class ReportCheck {
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               Heating=iteration.Inlets.Heating.ToArray(),Dhw=iteration.Inlets.Dhw.ToArray()},
+          AbsorptionProvision=absorption?.TotalAdditionalHeatProvision.ToArray(),
+          AbsorptionIncrement=absorption?.TotalIncrementalGenerationLoss.ToArray(),
           IndependentCoolingKwh=stateFirst&&independent!.IndependentCoolingExecuted?result!.CoolingEnergyDemand.ToArray():null,
           StateFirstNaturalAir=naturalAir,
           StateFirstPhysicalAuxiliaryAuthority=attributeAuthority is not null,

@@ -1303,9 +1303,8 @@ internal sealed class H5050ScenarioMaterializer
         return H505xPhysicalInputBinding.NaturalVentilationProject(project,false,rate);
     }
 
-    // Cooling is downstream of reference demand and recovered DHW heat when it
-    // has no air-service or generator-heat dependency. Capacity selected from
-    // the installed design cannot be reused as an independent sizing receipt.
+    // Resolve only declared cooling machines independent of process air.
+    // Absorption needs a second heat-generation pass on the same state.
     internal static bool CanExecuteIndependentCooling(EawProject project,IReadOnlyList<H5058CoolingDefinition> definitions)
     {
         if(definitions.Count==0)return project.UseZones.All(z=>!z.IsCooled);
@@ -1317,9 +1316,13 @@ internal sealed class H5050ScenarioMaterializer
                 d.AnnexBSharedHeatGeneratorId is null && d.IndependentPumps is null &&
                 (d.CoolingTopology==H5058CoolingTopology.StaticOrDecentralOnly ||
                     d.CoolingTopology==H5058CoolingTopology.Auto&&d.SystemKind==H5058CoolingSystemKind.AirCooledRoomCompression) &&
-                d.SystemKind is (H5058CoolingSystemKind.AirCooledRoomCompression or H5058CoolingSystemKind.WaterCooledCentralCompression) &&
+                (d.SystemKind is (H5058CoolingSystemKind.AirCooledRoomCompression or H5058CoolingSystemKind.WaterCooledCentralCompression) ||
+                    d.SystemKind==H5058CoolingSystemKind.AbsorptionActivatedSlab &&
+                    d.FinalEnergyCarrier is (H5050EnergyCarrier.DistrictHeatRenewable or H5050EnergyCarrier.DistrictHeatNonRenewable)) &&
                 (d.GeneratorMachines is {Count:>0} machines
-                    ?machines.All(m=>(m.SystemKind??d.SystemKind) is (H5058CoolingSystemKind.AirCooledRoomCompression or H5058CoolingSystemKind.WaterCooledCentralCompression)
+                    ?machines.All(m=>(d.SystemKind==H5058CoolingSystemKind.AbsorptionActivatedSlab
+                        ?(m.SystemKind??d.SystemKind)==d.SystemKind
+                        :(m.SystemKind??d.SystemKind) is (H5058CoolingSystemKind.AirCooledRoomCompression or H5058CoolingSystemKind.WaterCooledCentralCompression))
                         &&double.IsFinite(m.NominalCoolingCapacityKilowatts)&&m.NominalCoolingCapacityKilowatts>0)
                     :double.IsFinite(d.NominalCoolingCapacityKilowatts)&&d.NominalCoolingCapacityKilowatts>0));
     }
@@ -1344,10 +1347,11 @@ internal sealed class H5050ScenarioMaterializer
         var coolingSolver=new H5058CoolingCalculator();
         // Re-evaluate the independent downstream cooling service using exactly
         // the reference plant's own thermal state and recoverable DHW losses.
-        var cooling=coolingSolver.Calculate(plant.IndependentProject!,coolingDefinitions,demand,null,plant.IndependentHeatingResult);
+        var cooling=plant.IndependentCoolingResult??
+            coolingSolver.Calculate(plant.IndependentProject!,coolingDefinitions,demand,null,plant.IndependentHeatingResult);
         if(cooling.Diagnostics.Any(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error) ||
            cooling.ResidentialFanOnly.Count!=0 || cooling.Zones.Any(z=>z.Eq61To64 is null ||
-               z.Eq61To64.MonthlyAbsorptionMachineHeat.AnnualSum>0 || z.Eq61To64.MonthlyDistrictCoolingEnergy.AnnualSum>0))
+               (z.Eq61To64.MonthlyAbsorptionMachineHeat.AnnualSum>0 && plant.IndependentAbsorption is not {Applies:true}) || z.Eq61To64.MonthlyDistrictCoolingEnergy.AnnualSum>0))
             throw new InvalidOperationException("State-first cooling has unresolved or competing physical services: "+
                 string.Join("; ",cooling.Diagnostics.Select(d=>d.Code+":"+d.Message)));
         external=coolingSolver.ToH5050Transfer(cooling,external);
@@ -1838,6 +1842,29 @@ internal sealed class H5050ScenarioMaterializer
                    inlet.CylinderCount!=1||inlet.TankId is null)
                     throw new InvalidOperationException("Missing independently sized generator and cylinder service receipt.");
                 receipt=receipt with {ConnectedInlets=inlet};
+            }
+            if(stateCooling is not null&&stateCooling.Any(d=>d.SystemKind==H5058CoolingSystemKind.AbsorptionActivatedSlab))
+            {
+                if(!district||referenceNetwork is null||receipt.ConnectedInlets is not {} before||
+                   receipt.IndependentRecoveryPasses<2||stateCooling.Count!=1)
+                    throw new InvalidOperationException("Absorption needs a single independently converged district plant.");
+                var rawCooling=new H5058CoolingCalculator().Calculate(refProject,stateCooling,demand,null,result);
+                var coupled=H5056AnnexBAbsorptionFeedbackCalculator.ExecuteCoupled(rawCooling,extra=>
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if(extra.Count!=1||!extra.TryGetValue(zone.Id,out var provision))
+                        throw new InvalidOperationException("Absorption demand has no unique reference zone.");
+                    var replay=new H5056MonthlyServiceNetwork(refProject,new[]{def},pre,demand,climate,profiles,
+                        periods,transmission,ventilation,conventionalContext,null,null,false){Plant=referenceNetwork}.Calculate(extra);
+                    if(replay.Diagnostics.Any(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)||
+                       replay.Zones.Single().RuntimeSourceEvidence?.ConnectedInlets is not {} after)
+                        throw new InvalidOperationException("Reference absorption heat replay failed: "+string.Join("; ",replay.Diagnostics.Select(d=>d.Message)));
+                    H5056AnnexBAbsorptionFeedbackCalculator.RequireSamePlant(before,after,provision);
+                    return (result,replay);
+                });
+                if(coupled?.Diagnostics.Any(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)==true)
+                    throw new InvalidOperationException("Reference absorption heat partition failed.");
+                receipt=receipt with {IndependentCoolingResult=coupled?.Cooling??rawCooling,IndependentAbsorption=coupled?.Feedback};
             }
             if(!hp)
             {

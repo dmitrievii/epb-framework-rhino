@@ -102,6 +102,25 @@ public static class H5056AnnexBAbsorptionFeedbackCalculator
         return Apply(baseline,withAdditional,cooling);
     }
 
+    public static void RequireSamePlant(H5056CoupledPlant.Inlets baseline,H5056CoupledPlant.Inlets additional,
+        MonthlyValues<EnergyKWh> provision)
+    {
+        if(string.IsNullOrWhiteSpace(baseline.FixedHeatingOwner)||
+           baseline.FixedHeatingOwner!=additional.FixedHeatingOwner||baseline.WaterOwner!=additional.WaterOwner||
+           baseline.UnitWeight!=1||additional.UnitWeight!=1||baseline.TankId!=additional.TankId||
+           baseline.CylinderCount!=additional.CylinderCount)
+            throw new InvalidOperationException("Annex B replay changed the heat source, cylinder or service basis.");
+        for(int m=0;m<12;m++)
+        {
+            var required=baseline.Heating[m]+provision[m];
+            if(!double.IsFinite(required)||!double.IsFinite(additional.Heating[m])||
+               !double.IsFinite(baseline.Dhw[m])||baseline.Dhw[m]!=additional.Dhw[m]||
+               baseline.Heating[m]<0||baseline.Dhw[m]<0||provision[m]<0||
+               Math.Abs(required-additional.Heating[m])>1e-8)
+                throw new InvalidOperationException("Annex B requires exactly one additional generator load in month "+(m+1));
+        }
+    }
+
     public static H5056AnnexBApplication Apply(
         H5056HeatingDhwResult baseline,
         H5056HeatingDhwResult withAdditionalGenerationHeat,

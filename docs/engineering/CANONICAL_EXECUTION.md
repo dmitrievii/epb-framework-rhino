@@ -280,3 +280,9 @@ The managed harness calls ReplayHistoricalComparison separately to reproduce the
 For each installed-equipment state the national kernel recalculates building demand, period schedules, air treatment, heating and water generation, cooling and the carrier ledger. Only the recovered DHW heat feeds back into the building transfer. The nonresidential residential-analogue demand view keeps its external DHW and lighting gains suppressed. Every trial is local to one climate and scenario.
 
 Publication requires two successive passes with a stable service roster, maximum monthly change at most 1e-6 kWh across service and carrier vectors, and a DHW recovery residual at most 1e-6 kWh. Failure after 60 passes holds the transaction. Independently sized allowable plants retain their own coupled thermal iteration. A converged installed-equipment seed does not qualify as independent allowable equipment. The national evidence distinguishes these two owners.
+
+## Separate service ownership and absorption cooling
+
+A local conversion with a released fuel row and a separate electric cylinder can bind the existing water path, provided the zone, driving carriers, generator and cylinder multiplicities agree. The declaration remains unchanged. A descriptive generator classification may identify an existing hydronic auxiliary, but an independent generator cannot inherit that pump from a template.
+
+Reference heating and electric water expenditure are evaluated separately. An unknown auxiliary age remains a hold. On independent district plants serving an absorption chiller, replay the converged thermal state with the Annex B generator increment. The baseline owns heating and DHW. The cooling ledger receives the provision plus only the generation-loss difference. Both passes must preserve the same machine, tank and water load. Conditional equipment results remain nonstatutory.
