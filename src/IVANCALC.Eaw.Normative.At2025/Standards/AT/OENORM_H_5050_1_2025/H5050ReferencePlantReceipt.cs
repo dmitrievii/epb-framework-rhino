@@ -22,6 +22,8 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public bool IndependentCoolingExecuted {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public bool IndependentPvExecuted {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentNaturalAirProjected {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}

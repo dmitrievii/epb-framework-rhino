@@ -485,9 +485,11 @@ internal sealed class H5050ScenarioMaterializer
         // or generator operator. An admitted independent plant supplies both
         // the demand (including its own recoverable DHW gains) and final energy.
         H5050ReferenceRequirementBoundary? preparedReference=null;
+        EawProject? stateProject=null;
         if(request.NationalServices is not null &&
            kind is (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
-           CanExecuteStateFirst(request,project,coolingDefinitions))
+           CanExecuteStateFirst(request,project,coolingDefinitions) &&
+           (stateProject=MaterializeIndependentAirBoundary(project,ventilation,request.RltDefinitions,profiles)) is not null)
         {
             preparedReference=H5050ReferenceRequirementBoundary.Evaluate(request.HeatingDhwDefinitions
                 .Select(x=>H5050ReferenceEquipmentPlanner.ResolveServicePlans(x,project.RegulatoryContext.BuildingCategory)).ToArray());
@@ -495,14 +497,14 @@ internal sealed class H5050ScenarioMaterializer
                (preparedReference.Plans[0].DirectElectricBenchmark is null ||
                 preparedReference.Plans[0].DirectHeatingExpenditure&&preparedReference.Plans[0].DirectDhwExpenditure))
             {
-                var plant=IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,
+                var plant=IndependentReferencePlant(request,stateProject,transmission,ventilation,climate,lightingInputs,
                     profiles,preparedReference.Plans,denominator,stateCooling:coolingDefinitions);
                 preparedReference=preparedReference with {IndependentPlant=plant};
                 if(plant is {Status:"CALCULATED_CONDITIONAL",ConnectedInlets:not null,
                     ConditionalHeatingLedger:not null,Heb:{Length:12},IndependentHeatingTechnology:not null,
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
-                    return MaterializeStateFirst(request,project,geometry,transmission,ventilation,climate,lighting,profiles,
-                        kind,demandView,preparedReference,plant,coolingDefinitions);
+                    return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
+                        kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions);
             }
         }
 
@@ -1151,9 +1153,7 @@ internal sealed class H5050ScenarioMaterializer
     // the same independent graph before they can enter this transaction.
     private static bool CanExecuteStateFirst(EawCalculationRequest request,EawProject project,
         IReadOnlyList<H5058CoolingDefinition> coolingDefinitions)
-        => project.UseZones.Count==1 &&
-           project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural) &&
-           request.RltDefinitions.Count==0 && CanExecuteIndependentCooling(project,coolingDefinitions) &&
+        => project.UseZones.Count==1 && CanExecuteIndependentCooling(project,coolingDefinitions) &&
            request.HeatingDhwDefinitions.All(d=>(H5056ResolvedHeatingEquipment.Services(d)&
                (H5056SystemFeature.Photovoltaics|H5056SystemFeature.ElectricalStorage|H5056SystemFeature.SolarThermal))==0) &&
            (request.ExternalSystemEnergy with {HouseholdOrOperationalElectricity=null}) == new H5050ExternalSystemEnergy() &&
@@ -1169,6 +1169,32 @@ internal sealed class H5050ScenarioMaterializer
            request.NativeWindElectricalCandidates.Count==0 && request.NativeElectricalBusEvidence.Count==0 &&
            request.NativeHourlyElectricalBusEvidence.Count==0 && request.NativeAhuElectricalPostings.Count==0 &&
            request.UnifiedVentilationPostings.Count==0;
+
+    // Eq.9 supplies the natural-air boundary of Zul. Do not retain the
+    // installed fan/heat recovery in the independent thermal project. Process
+    // air, shared fan ownership, conditioning and frost heat still need a
+    // separate resolved reference service graph; no implicit removal.
+    internal static EawProject? MaterializeIndependentAirBoundary(EawProject project,
+        VentilationConductanceResult referenceVentilation,IReadOnlyList<H5057RltDefinition> rlt,
+        IUsageProfileService profiles)
+    {
+        if(project.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural)&&rlt.Count==0)
+            return project;
+        if(project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding ||
+           referenceVentilation.Zones.Count!=project.UseZones.Count ||
+           referenceVentilation.Zones.Select(z=>z.ZoneId).Distinct().Count()!=project.UseZones.Count ||
+           !referenceVentilation.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)) ||
+           referenceVentilation.Zones.Any(z=>z.Mode!=VentilationMode.Natural ||
+               z.MechanicallyVentilatedVolumeCubicMetres!=0 || z.EffectiveHeatRecoveryTemperatureEfficiency!=0) ||
+           rlt.Any(d=>d.SystemKind!=H5057SystemKind.AirRenewal||d.Conditioning!=H5057ConditioningKind.None||
+               d.AirHeating is not null||d.FrostProtection is not null||d.Humidifier is not null||d.SharedFanOwner is not null) ||
+           rlt.Select(d=>d.VentilationId).Distinct().Count()!=rlt.Count ||
+           rlt.Any(d=>!project.VentilationDefinitions.Any(v=>v.Id==d.VentilationId&&v.Mode!=VentilationMode.Natural)))
+            return null;
+        var rate=profiles.Resolve(H5050ReferenceVentilationConventions.ResolveReferenceUsageProfile(project)).HygienicAirChangePerHour;
+        if(!double.IsFinite(rate)||rate<=0)return null;
+        return H505xPhysicalInputBinding.NaturalVentilationProject(project,false,rate);
+    }
 
     // Cooling is downstream of reference demand and recovered DHW heat when it
     // has no air-service or generator-heat dependency. Capacity selected from
@@ -1242,7 +1268,8 @@ internal sealed class H5050ScenarioMaterializer
             "Unclosed upstream gates: OIB_REFERENCE_EQUIPMENT_ADMISSION_HOLD, H5056_SYSTEM."+
             ((demand.AnnualCoolingDemandKilowattHours>1e-9||coolingDefinitions.Count>0)&&
                 (!cooling.SourceSurfaceClosed||!cooling.FinalEnergyIntegrated||cooling.Zones.Count==0)?" H5058_COOLING remains source-open.":"")+
-            (request.PhotovoltaicDefinitions.Any(p=>!p.SourceInputsClosed)?" PV_ALLOCATION remains source-open.":"");
+            (request.PhotovoltaicDefinitions.Any(p=>!p.SourceInputsClosed)?" PV_ALLOCATION remains source-open.":"")+
+            (plant.IndependentNaturalAirProjected?" Eq.9 independent natural-air projection; installed air-renewal fan and recovery excluded from this conditional Zul candidate.":"");
         return new H5050ScenarioInput(kind,ledger,heating,coolingEnergy,lightingEnergy,baseElectricity,area,false,note,state,
             new H5050TechnicalEnergyStateResult(heating,technology,coolingEnergy,coolingEnergy,lightingEnergy,zero))
         {

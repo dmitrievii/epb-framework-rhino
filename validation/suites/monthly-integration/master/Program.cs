@@ -994,6 +994,22 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
      v.HeatRecoveryTemperatureEfficiency is null&&v.HeatRecoveryMoistureEfficiency is null&&!v.NightVentilationAvailable&&!v.SummerBypassAvailable)&&
      naturalBoundaryControl.VentilationDefinitions.Select(v=>v.Id).SequenceEqual(lifecycleInput.Project.VentilationDefinitions.Select(v=>v.Id)),
      "common natural ventilation boundary preserves identities and resets mechanical process while applying independent hygiene");
+ // The Eq9 transform must change the equipment boundary as well as conductance.
+ // Use the ordinary independently calculated RK climate and a fresh reference
+ // conductance from the same lifecycle building. The report qualification
+ // independently checks the actual ledger of each projected state.
+ var airBoundary=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
+     "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!
+     .GetMethod("MaterializeIndependentAirBoundary",BindingFlags.Static|BindingFlags.NonPublic)!;
+ var naturalResult=(EawProject?)InvokeInternal(airBoundary,null,naturalBoundaryControl,
+     null!,Array.Empty<AirStandard.H5057RltDefinition>(),null!);
+ Check(ReferenceEquals(naturalResult,naturalBoundaryControl),"already natural reference air retains the physical project");
+ var processAir=new AirStandard.H5057RltDefinition(naturalBoundaryControl.VentilationDefinitions[0].Id,
+     AirStandard.H5057SystemKind.ConstantVolumeProcess,AirStandard.H5057ConditioningKind.Heating,"process air hold");
+ var mechanicalControl=naturalBoundaryControl with {RegulatoryContext=naturalBoundaryControl.RegulatoryContext with {
+     BuildingCategory=IVANCALC.Eaw.Core.Model.BuildingCategory.NonResidentialBuilding}};
+ Check(InvokeInternal(airBoundary,null,mechanicalControl,null!,new[]{processAir},null!) is null,
+     "process air requires an independent reference service network, not natural fallback");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
 var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;

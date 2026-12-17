@@ -169,7 +169,8 @@ try:
   require(observed==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
           'Each local Calculate must supply the actual post-recovery inlet dispatch once')
   require(national['summary']['published']>=216,'National execution regressed below the verified 216-state baseline')
-  require(national['summary']['state_first_heating_states']>0,'State-first reference heating was not executed by any ordinary Calculate')
+  require(national['summary']['state_first_heating_states']>=26,'State-first reference heating regressed below qualified baseline')
+  require(national['summary']['state_first_natural_air_states']>0,'Independent natural reference air was not exercised by ordinary Calculate')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
       ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))

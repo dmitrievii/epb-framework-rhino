@@ -151,7 +151,15 @@ public static class ReportCheck {
                  .SequenceEqual(sourceLedger.Flows.Select(f=>(f.Use,f.Carrier,f.SourceId,Months:string.Join("|",f.EnergyKilowattHours.ToArray().Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))))))
               throw new InvalidOperationException("State-first reference plant was not the sole heating ledger owner: "+id);
       }
+      bool naturalAir=stateFirst&&independent!.IndependentNaturalAirProjected;
+      if(naturalAir && (independent!.IndependentProject is not {} airProject ||
+          airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
+              v.MechanicalVentilatedVolumeFraction!=0||v.MechanicalAirFlowCubicMetresPerHour is not null||
+              v.HeatRecoveryTemperatureEfficiency is not null) ||
+          result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
+          throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+          StateFirstNaturalAir=naturalAir,
           StateFirstCooling=stateFirst&&independent!.IndependentCoolingExecuted,
           StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
