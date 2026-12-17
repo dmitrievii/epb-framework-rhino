@@ -6,6 +6,11 @@ using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Grasshopper.Runtime;
 using IVANCALC.Eaw.Core.TechnicalSystems;
 public static class ReportCheck {
+ public static void Replay(EawModel model,GH_TestDataAccess da)
+ {
+    var replay=EnergyAssessmentWorker.ReplayHistoricalComparison(model);
+    AustrianEnergyAssessmentCoordinator.EmitCompleteResult(da,replay);
+ }
  // Recalculate with an independent cache scope and freshly materialized service
  // rows. No contextual envelope, saved catalogue mirror or golden output enters Calculate.
  public static void VerifyPhysical(EawModel model,string id,string output)
@@ -53,6 +58,17 @@ public static class ReportCheck {
   }
   var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(physical)).WithInput(1,true).WithInput(2,"MONTHLY");
   new EawCalculateCompleteComponent().TestSolve(da);
+  var live=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+  if(live is null||live.WasCacheHit||live.SixStateProduction is not {Route:"Native"} native||
+     native.NationalAssessment is not {} national||native.InstalledServiceGraph is not {} network||
+     !ReferenceEquals(national.Receipt.InstalledServiceGraph,network)||
+     native.States.Count!=6||native.States.Any(s=>!ReferenceEquals(s.PublishedEnergy,
+         national.Receipt.States.Single(other=>other.Scenario==s.Scenario).PublishedEnergy)))
+      throw new InvalidOperationException("Ordinary Calculate did not return its independent physical result: "+id+
+          " "+string.Join(" | ",live?.Diagnostics.Select(d=>d.Message)??Array.Empty<string>()));
+  // Independent historical oracle, requested only after the actual GH component returned.
+  da=new GH_TestDataAccess();
+  Replay(physical,da);
   var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
   if(data is null || data.WasCacheHit || data.SixStateProduction is not {AllSixPublished:true} receipt)
       throw new InvalidOperationException("Fresh physical Calculate missing or incomplete for "+id);
@@ -70,7 +86,9 @@ public static class ReportCheck {
          throw new InvalidOperationException("Assessment energy series changed "+id);
   }
   // Inspect the network consumed by this cold transaction. No reconstruction.
-  var network=receipt.InstalledServiceGraph??throw new InvalidOperationException("Missing runtime graph: "+id);
+  if(receipt.NationalAssessment is not null||receipt.InstalledServiceGraph is not {} comparisonGraph||
+     ReferenceEquals(comparisonGraph,network)||EawFingerprint.Of(comparisonGraph.Projection.Model)!=EawFingerprint.Of(network.Projection.Model))
+      throw new InvalidOperationException("Historical replay did not independently bind the same equipment: "+id);
   var projection=network.Projection;
   var graph=projection.Model;
   var machines=graph.GeneratorUnits.ToDictionary(g=>g.Id,StringComparer.Ordinal);
@@ -107,7 +125,7 @@ public static class ReportCheck {
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
-  foreach(var inlet in receipt.ConnectedInlets)
+  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets))
   {
       var heatingPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
       var waterPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
@@ -119,12 +137,8 @@ public static class ReportCheck {
          inlet.Heating.ToArray().Concat(inlet.Dhw.ToArray()).Any(q=>!double.IsFinite(q)||q<0))
           throw new InvalidOperationException("Generator inlet or storage ownership changed in Calculate: "+id);
   }
-  var national=receipt.NationalAssessment??throw new InvalidOperationException("Missing national result in ordinary Calculate: "+id);
-  var native=national.Receipt;
-  if(native.Route!="Native"||native.NationalAssessment is not null||
-     !ReferenceEquals(native.InstalledServiceGraph,network)||
-     EawFingerprint.Of(network.Projection.Model)!=EawFingerprint.Of(graph))
-      throw new InvalidOperationException("Unexpected numerical owner or changed national service graph: "+id);
+  if(native.AllSixPublished && native.ConnectedInlets.Count!=1)
+      throw new InvalidOperationException("Published national state set lacks a single actual inlet: "+id);
   // Inspect the actual selected-climate national generator execution,
   // not a topology-only witness or a re-created validation model.
   var independentWater=native.ConnectedInlets.Where(i=>i.IndependentWaterElectricity is not null).ToArray();
@@ -219,7 +233,7 @@ public static class ReportCheck {
   Check(da,id,root);
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
-      National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,
+      National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,OrdinaryInlets=native.ConnectedInlets.Count,
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
           national.SourceSurfaceClosed,IndependentWaterDispatchCount=independentWater.Length,
           IndependentWaterDispatch=independentWater.Select(i=>new{i.FixedHeatingOwner,i.WaterOwner,i.TankId,
@@ -228,6 +242,8 @@ public static class ReportCheck {
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {
+          NationalInlets=native.ConnectedInlets.Select(v=>new{v.FixedHeatingOwner,v.WaterOwner,v.TankId,v.CylinderCount,
+              v.UnitWeight,Heating=v.Heating.ToArray(),Dhw=v.Dhw.ToArray()}).ToArray(),
           ConnectedInlets=receipt.ConnectedInlets.Select(v=>new{v.FixedHeatingOwner,v.WaterOwner,v.TankId,v.CylinderCount,
               v.UnitWeight,Heating=v.Heating.ToArray(),Dhw=v.Dhw.ToArray()}).ToArray(),
           Source="Calculate",projection.IsValid,DispatchPathCount=bindings.Length,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),

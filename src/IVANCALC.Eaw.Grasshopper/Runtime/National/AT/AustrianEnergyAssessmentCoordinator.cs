@@ -1400,11 +1400,20 @@ public static class EnergyAssessmentWorker
         bool allowInstalledMigration=false) =>
         ExecuteAsync(model, cancellationToken, progress,allowInstalledMigration).GetAwaiter().GetResult();
 
-    public static async Task<EnergyAssessmentExecution> ExecuteAsync(
+    public static Task<EnergyAssessmentExecution> ExecuteAsync(
         EawModel model,
         CancellationToken cancellationToken = default,
         IProgress<EawCalculationProgress>? progress = null,
-        bool allowInstalledMigration=false)
+        bool allowInstalledMigration=false) =>
+        ExecuteCoreAsync(model,cancellationToken,progress,allowInstalledMigration,false);
+
+    public static EnergyAssessmentExecution ReplayHistoricalComparison(EawModel model,
+        CancellationToken cancellationToken=default) =>
+        ExecuteCoreAsync(model,cancellationToken,null,true,true).GetAwaiter().GetResult();
+
+    private static async Task<EnergyAssessmentExecution> ExecuteCoreAsync(EawModel model,
+        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,
+        bool allowInstalledMigration,bool historicalReplay)
     {
         ArgumentNullException.ThrowIfNull(model);
         if(model.Systems?.PassiveAhuCoupling==true)
@@ -1481,6 +1490,7 @@ public static class EnergyAssessmentWorker
         // An internal native MONTHLY route must not share a cache entry with an
         // hourly downstream/temporary bridge request using the ordinary legacy worker.
         var cacheKey=allowInstalledMigration?EawFingerprint.Of(new {calculationFingerprint,Route="REF9B native monthly installed"}):calculationFingerprint;
+        if(historicalReplay)cacheKey+="|explicit-historical-comparison";
         var isolatedValidation=ValidationCacheIsolation.Value>0;
         if(isolatedValidation)cacheKey+="|validation|"+Guid.NewGuid().ToString("N");
         if (!isolatedValidation && Cache.TryGetValue(cacheKey, out var cached))
@@ -1504,7 +1514,7 @@ public static class EnergyAssessmentWorker
 
         EpbExecutionProfiler.Count("native.monthly_cache_miss");
         var active = Active.GetOrAdd(cacheKey, _ => new ActiveCalculation(token =>
-            Task.Run(() => Calculate(model, calculationFingerprint, progress, token,allowInstalledMigration), token)));
+            Task.Run(() => Calculate(model, calculationFingerprint, progress, token,allowInstalledMigration,historicalReplay), token)));
         Interlocked.Increment(ref active.Waiters);
         try
         {
@@ -1567,7 +1577,7 @@ public static class EnergyAssessmentWorker
         string fingerprint,
         IProgress<EawCalculationProgress>? progress,
         CancellationToken cancellationToken,
-        bool allowInstalledMigration)
+        bool allowInstalledMigration,bool historicalReplay)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (model.RegulatoryPartitions.Count > 1)
@@ -1691,7 +1701,10 @@ public static class EnergyAssessmentWorker
                     if(routedRequest.InstalledPhysicalSelection is not null||routedRequest.InstalledT59ApSelection is not null||
                        H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))
                         routedRequest=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,routedRequest);
-                    var run=new At2025EawCalculationOrchestrator().Calculate(routedRequest,cancellationToken,progress);
+                    var engine=new At2025EawCalculationOrchestrator();
+                    var run=historicalReplay
+                        ?engine.CalculateHistoricalComparison(routedRequest,cancellationToken,progress)
+                        :engine.Calculate(routedRequest,cancellationToken,progress);
                     cancellationToken.ThrowIfCancellationRequested();
                     return MapProductionResult(model,run,routedRequest,fingerprint);
                 }
@@ -1850,7 +1863,7 @@ public static class EnergyAssessmentWorker
             return new(mapped.Result.Data! with {SixStateProduction=run.SixStateProduction},mapped.ReferenceCompatible,mapped.HebStudy);
         }
         var native=AustrianEnergyAssessmentCoordinator.MaterializeResult(model,run,fingerprint,false);
-        return new(run.Exception is null ? native with {SixStateProduction=run.SixStateProduction}:native);
+        return new(run.Exception is null || run.NationalAssessment is not null ? native with {SixStateProduction=run.SixStateProduction}:native);
     }
 
     /// <summary>Run national H5050 from the final EPB Model. Imported selections

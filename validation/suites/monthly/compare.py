@@ -169,6 +169,8 @@ physical_by_key={(r['group'],r['configuration']):r for r in physical}
 for row in route_rows:
     witness=physical_by_key[(row['group'],row['configuration'])]
     row['final_service_graph']=witness['FinalServiceGraph']
+    row['ordinary_route']=witness['National']['Route']
+    row['ordinary_published_states']=sum(s['Published'] for s in witness['National']['States'])
     row['input_ownership']={
         'adapter_present':witness.get('CanonicalAdapterPresent',False),
         'binding_status':witness.get('GraphBindingStatus'),
@@ -194,8 +196,10 @@ census={'national':national_summary,'configuration_count':len(route_rows),'publi
     'external_fuel_cell_cases':sum(r['FuelCell'] for r in physical),
     'graph_heating_row_count_cases':sum(r.get('GraphHeatingRows')==r['HeatingRows'] and not r['PhysicalSelection'] and not r['FuelCell'] for r in physical),
     'canonical_qualification':'NOT_ESTABLISHED_BY_HISTORICAL_REPLAY',
-    'ordinary_inlet_cases':sum(bool(r['FinalServiceGraph']['ConnectedInlets']) for r in physical),
-    'ordinary_inlet_families':dict(Counter(r['historical_family'] for r in physical if r['FinalServiceGraph']['ConnectedInlets'])),
+    'historical_inlet_cases':sum(bool(r['FinalServiceGraph']['ConnectedInlets']) for r in physical),
+    'ordinary_inlet_cases':sum(bool(r['FinalServiceGraph']['NationalInlets']) for r in physical),
+    'ordinary_routes':dict(Counter(r['Route'] for r in national)),
+    'ordinary_inlet_families':dict(Counter(r['historical_family'] for r in physical if r['FinalServiceGraph']['NationalInlets'])),
     'runtime_graph_cases':sum(r['FinalServiceGraph']['Source']=='Calculate' for r in physical),
     'bound_dispatch_paths':sum(r['FinalServiceGraph']['DispatchPathCount'] for r in physical),
     'valid_final_graph_projections':sum(r['FinalServiceGraph']['IsValid'] for r in physical),

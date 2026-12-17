@@ -271,6 +271,6 @@ The installed network covers the local equipment input. It does not certify inde
 
 ## Local monthly transaction
 
-Ordinary Calculate releases one immutable local network. The full national kernel executes first, before comparison settlement. Its live NationalAssessment carries the six outcomes, diagnostics and source status even when a state is held. A native request cannot carry a comparison method or selection. The compatibility output remains separate while numerical and source gaps are open.
+With a typed local declaration or an ordinary local air network, Calculate binds the graph before scheduling work. Only the native kernel can publish the monthly result. An unsupported service remains held. No comparison runs after a failed or successful national calculation.
 
-The 44-model harness reads this result directly and checks network object identity, state coverage and carrier balances. No second national solve supplies the evidence. The inlet counter measures connected physical dispatch, not regulatory qualification. Compare the independent energy and source counts in 44-case-national.json before retiring any comparison provider.
+The managed harness calls ReplayHistoricalComparison separately to reproduce the frozen reports. The two transactions use distinct cache keys and separate graph instances. The cold MONTHLY component must return the national ledger itself. Every published state is compared against the independent historical witness. The route census separates ordinary routes, national generator inlets, historical inlets, numerical parity and source closure. A native route alone proves none of the other four.

@@ -447,7 +447,27 @@ public sealed class MonthlyServiceGraph
         return installedHeating;
     }
 
-    internal EawCalculationRequest NationalRequest(EawCalculationRequest source)
+    // Only physical declarations cross this boundary. Do not construct a
+    // comparison plan, even when the national kernel subsequently holds.
+    internal static EawCalculationRequest BindProduction(EawCalculationRequest source)
+    {
+        var selection=source.InstalledPhysicalSelection?.Freeze();
+        var cell=source.InstalledT59ApSelection;
+        if(selection is null && cell is null && !H505xPhysicalInputBinding.CanBindOrdinaryAir(source))
+            return source;
+        if(selection is not null && cell is not null)
+            throw new InvalidOperationException("Competing local heating declarations.");
+        var plant=cell?.InstalledPlant();
+        if(cell is not null && plant is null)
+            throw new InvalidOperationException("Missing physical fuel cell or DHW owner.");
+        var hp=selection?.ClimateAndAssessment.LocalHeatPumpEquipment;
+        var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection);
+        _=Bind(declared,out var graph,plant,hp);
+        if(hp is not null)_=graph.HeatPumpInputs(hp);
+        return graph.NationalRequest(source);
+    }
+
+    private EawCalculationRequest NationalRequest(EawCalculationRequest source)
     {
         // Exclusivity and declaration parity were checked before the graph was released.
         // Transfer the project policies, never the compatibility calendar or climate classes.

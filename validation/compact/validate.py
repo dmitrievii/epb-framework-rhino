@@ -166,8 +166,12 @@ try:
   require(national['summary']==census['national'] and len(national['cases'])==44 and
           national['summary']['ordinary_calculate_models']==44 and national['summary']['requested']==264,'National monthly execution evidence incomplete')
   observed=census['ordinary_inlet_cases']
-  require(observed==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
-          'Each local Calculate must supply the actual post-recovery inlet dispatch once')
+  require(census['historical_inlet_cases']==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
+          'Each historical replay must supply the actual post-recovery inlet dispatch once')
+  require(census['ordinary_routes']=={'Native':44} and all(
+          len(r['FinalServiceGraph']['NationalInlets'])==r['National']['OrdinaryInlets']<=1 and
+          (not r['National']['AllSixPublished'] or r['National']['OrdinaryInlets']==1) for r in physical),
+          'Ordinary Calculate returned a historical provider or lost a published generator dispatch')
   require(national['summary']['published']>=222,'National execution regressed below the verified 222-state baseline')
   require(national['summary']['state_first_heating_states']>=46,'State-first reference heating regressed below qualified 46-state baseline')
   require(national['summary']['state_first_natural_air_states']>=20,'Independent natural reference air regressed below qualified 20-state baseline')
@@ -177,7 +181,7 @@ try:
   require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
   require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
   summary['stages']['canonical_generator_dispatch'].update(
-      ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
+      ordinaryCalculateIntegrated=census['ordinary_routes']=={'Native':44},allInletsExecuted=observed==len(physical),ordinaryInletCases=observed,
       ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))
   summary['nationalMonthly']=national['summary']
   save()

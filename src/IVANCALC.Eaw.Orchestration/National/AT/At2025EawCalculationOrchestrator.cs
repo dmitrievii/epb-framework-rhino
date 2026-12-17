@@ -69,6 +69,24 @@ public sealed partial class At2025EawCalculationOrchestrator
         IProgress<EawCalculationProgress>? progress = null)
     {
         var source=FreezeMonthlyInput(request);
+        cancellationToken.ThrowIfCancellationRequested();
+        if(source.NationalServices is null)
+            source=MonthlyServiceGraph.BindProduction(source);
+        return RunMonthly(source,cancellationToken,progress);
+    }
+
+    /// <summary>Explicit historical replay. It cannot provide a national result.</summary>
+    public EawOrchestrationResult CalculateHistoricalComparison(EawCalculationRequest request,
+        CancellationToken cancellationToken=default,IProgress<EawCalculationProgress>? progress=null)
+    {
+        if(request.NationalServices is not null||request.InstalledServices is not null)
+            throw new InvalidOperationException("A bound physical graph cannot enter historical replay.");
+        return RunMonthly(FreezeMonthlyInput(request),cancellationToken,progress);
+    }
+
+    private EawOrchestrationResult RunMonthly(EawCalculationRequest source,CancellationToken cancellationToken,
+        IProgress<EawCalculationProgress>? progress)
+    {
         return ExecuteMonthlyTransaction(new MonthlyPlan<EawOrchestrationResult>(p=>PrepareMonthlyCalculation(source,cancellationToken,progress,true,p)),cancellationToken);
     }
 
@@ -131,6 +149,13 @@ public sealed partial class At2025EawCalculationOrchestrator
            national.ReferenceComparison is not null)
             throw new InvalidOperationException("Comparison energy reached the national service graph.");
         national.InstalledServiceGraph=graph;
+        if(national.Exception is {} unexpected&&unexpected is not (InvalidOperationException or ArgumentException or NotSupportedException))
+            throw new InvalidOperationException("Unexpected national calculation failure.",unexpected);
+        var errors=national.Diagnostics.Where(d=>d.Severity==DiagnosticSeverity.Error)
+            .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
+        national.NationalAssessment=new(national.SixStateProduction,national.Stage,
+            national.Exception?.GetBaseException().Message,Array.AsReadOnly(errors),
+            national.H5050FinalEnergy?.SourceSurfaceClosed);
         return national;
     }
 
@@ -342,27 +367,9 @@ public sealed partial class At2025EawCalculationOrchestrator
         var installedPlan=ResolveLocalMonthlyProduction(request,activateInstalledPlant,cancellationToken,progress,out var installedNetwork);
         if(installedPlan is not null)
         {
-            // The national solver consumes only the frozen physical graph.
-            // Its result (including a hold) cannot select a comparison recipe.
-            H5050NationalAssessment? assessment=null;
-            if(installedNetwork is not null)
-            {
-                var physicalInput=installedNetwork.NationalRequest(request);
-                var nationalWork=new MonthlyKernelWork(physicalInput,MonthlyKernelScope.NativeFull,progress);
-                yield return nationalWork;
-                var physicalResult=ReadNational(nationalWork,installedNetwork);
-                if(physicalResult.Exception is {} unexpected&&unexpected is not (InvalidOperationException or ArgumentException or NotSupportedException))
-                    throw new InvalidOperationException("Unexpected national calculation failure.",unexpected);
-                var errors=physicalResult.Diagnostics.Where(d=>d.Severity==DiagnosticSeverity.Error)
-                    .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
-                assessment=new(physicalResult.SixStateProduction,physicalResult.Stage,
-                    physicalResult.Exception?.GetBaseException().Message,Array.AsReadOnly(errors),
-                    physicalResult.H5050FinalEnergy?.SourceSurfaceClosed);
-            }
             foreach(var work in installedPlan.Work())yield return work;
             var settledLocal=SettleLocalServices(installedPlan.Read(),cancellationToken);
             settledLocal.InstalledServiceGraph=installedNetwork;
-            settledLocal.NationalAssessment=assessment;
             output.Complete(settledLocal);yield break;
         }
         if(request.CoupledNightCalendar==H5057NightCalendarMode.Disabled)
