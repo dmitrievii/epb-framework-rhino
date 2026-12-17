@@ -1804,6 +1804,22 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
     var productionRows=boundDefinition.DirectEquipmentRows!;
     productionRows.RequireProductionSourceRows(boundDefinition);
     Check(true,"materialized direct rows preserve released source parameters "+meta.Preset);
+    // A reference can inherit only an actual source-defined attribute, not
+    // an equipment preset, and cannot inherit new pump age from a local stove.
+    var authority=H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(boundDefinition,meta.Preset);
+    if(H5056ReferenceAuxiliaryOwnership.Supports(meta.Preset)&&productionRows.Auxiliaries is {SourceTranscribed:true,HasHydronicHeatingDistributionPump:true})
+    {
+        Check(authority is not null&&authority.ComponentAge==productionRows.Auxiliaries.ComponentAge&&
+            authority.ActualSourceId==boundDefinition.SourceId&&authority.ZoneId==boundDefinition.ZoneId.Value&&
+            authority.Source==productionRows.Auxiliaries.Source,
+            "reference attribute authority is bound to the released physical source "+meta.Preset);
+        Hold(()=>H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(boundDefinition with {
+            DirectEquipmentRows=productionRows with {Auxiliaries=productionRows.Auxiliaries with {Source="forged auxiliary source"}}},meta.Preset),
+            "reference attribute source forgery rejected "+meta.Preset);
+    }
+    else if(productionRows.Auxiliaries is {HasHydronicHeatingDistributionPump:false})
+        Check(authority is null&&H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(boundDefinition,H5056HeatingDhwPreset.EfhGasCombination70_55) is null,
+            "local equipment cannot supply reference hydronic auxiliary age "+meta.Preset);
     Hold(()=> (productionRows with {Defaults=productionRows.Defaults with {SourceNote="forged source"}}).RequireProductionSourceRows(boundDefinition),
         "national direct rows reject altered provenance "+meta.Preset);
     Hold(()=> (productionRows with {Carrier=null}).RequireProductionSourceRows(boundDefinition),

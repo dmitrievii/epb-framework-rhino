@@ -14,10 +14,61 @@ public static class H5056ReferenceAuxiliaryOwnership
     public static bool CanMaterializeFrom(H5056HeatingDhwPreset actual,H5056HeatingDhwPreset reference) => Supports(reference) &&
         (actual==reference || (actual==H5056HeatingDhwPreset.MfhGasCombinationPost1994 && reference==H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) ||
         (actual is H5056HeatingDhwPreset.MfhDistrictHeatingTertiary or H5056HeatingDhwPreset.MfhDistrictHeatingTertiaryTwoPipe && reference==H5056HeatingDhwPreset.MfhDistrictHeating));
+    /// <summary>Runtime-only inheritance of a source-defined auxiliary age,
+    /// not of actual equipment, its capacities or its energy. Created only
+    /// after verifying released source rows and compatible hydronic technology.</summary>
+    public sealed class AttributeAuthority
+    {
+        private AttributeAuthority(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference,H5056AuxiliaryEnergyInput row)
+        {
+            ZoneId=actual.ZoneId.Value;ActualSourceId=actual.SourceId;Reference=reference;
+            ComponentAge=row.ComponentAge;Source=row.Source;
+        }
+        public string ZoneId {get;}
+        public string ActualSourceId {get;}
+        public H5056HeatingDhwPreset Reference {get;}
+        public H5056AuxiliaryComponentAge ComponentAge {get;}
+        public string Source {get;}
+
+        public static AttributeAuthority? Resolve(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference)
+        {
+            if(!Supports(reference)||actual.DirectEquipmentRows is not {} rows||
+               actual.GeneratorClassification is not null||actual.NativeGeneratorIdentity is not null||
+               string.IsNullOrWhiteSpace(actual.SourceId))return null;
+            rows.RequireProductionSourceRows(actual);
+            if(rows.Auxiliaries is not {SourceTranscribed:true,HasHydronicHeatingDistributionPump:true} auxiliary||
+               string.IsNullOrWhiteSpace(auxiliary.Source)||!Enum.IsDefined(auxiliary.ComponentAge)||
+               rows.Generation is null||rows.Distribution is null||
+               (actual.DhwTopology?.LossInput??rows.Dhw) is not {} water||
+               water.SingleFamilyHouse!=IsEfh(reference)||
+               !H5056ResolvedHeatingEquipment.Services(actual).HasFlag(H5056SystemFeature.SpaceHeating)||
+               !H5056ResolvedHeatingEquipment.Services(actual).HasFlag(H5056SystemFeature.DomesticHotWater))
+                return null;
+            // Do not infer the age of an absent hydronic plant from a local
+            // stove, direct-electric heater or a different technology.
+            if(actual.DhwTopology is {GeneratorConnection:not H5056DhwGeneratorConnection.SharedHeatingGenerator})return null;
+            var kind=H5056ResolvedHeatingEquipment.GeneratorKind(actual);
+            var carrier=H5056ResolvedHeatingEquipment.Carrier(actual);
+            bool boiler=kind is H5056GeneratorKind.Boiler or H5056GeneratorKind.CondensingBoiler or H5056GeneratorKind.CombinationBoiler;
+            bool compatible=IsGas(reference)?boiler&&carrier==H5056EnergyCarrier.NaturalGas:
+                IsPellet(reference)?boiler&&(carrier is H5056EnergyCarrier.Biomass or H5056EnergyCarrier.LogWood or H5056EnergyCarrier.WoodChips):
+                kind==H5056GeneratorKind.DistrictHeating&&carrier==H5056EnergyCarrier.DistrictHeat;
+            return compatible?new AttributeAuthority(actual,reference,auxiliary):null;
+        }
+    }
+
+    private static bool HasAttributeAuthority(H5056HeatingDhwDefinition d,bool mixedPellet)
+        =>d.ReferenceAuxiliaryAuthority is {} proof
+            ?!mixedPellet&&!d.ActualAuxiliaryPreset.HasValue&&proof.Reference==d.Preset&&proof.ZoneId==d.ZoneId.Value&&
+                !string.IsNullOrWhiteSpace(proof.ActualSourceId)&&proof.ActualSourceId!=d.SourceId&&Enum.IsDefined(proof.ComponentAge)
+            :d.ActualAuxiliaryPreset is {} actual&&(mixedPellet
+                ?actual==H5056HeatingDhwPreset.EfhWorstCase&&d.Preset==H5056HeatingDhwPreset.EfhPelletLowTemperature70_55
+                :CanMaterializeFrom(actual,d.Preset));
+
     internal static void RequireDefinition(H5056HeatingDhwDefinition d, double? annexDUnits, bool mixedPellet=false)
     {
         var efh=IsEfh(d.Preset);
-        if (!Supports(d.Preset) || d.ActualAuxiliaryPreset is not {} actual || (mixedPellet ? actual!=H5056HeatingDhwPreset.EfhWorstCase || d.Preset!=H5056HeatingDhwPreset.EfhPelletLowTemperature70_55 : !CanMaterializeFrom(actual,d.Preset)) || annexDUnits.HasValue || !d.SourceId.StartsWith("REF6E:STORED_REFERENCE:",StringComparison.Ordinal) ||
+        if (!Supports(d.Preset) || !HasAttributeAuthority(d,mixedPellet) || annexDUnits.HasValue || !d.SourceId.StartsWith("REF6E:STORED_REFERENCE:",StringComparison.Ordinal) ||
             d.GeneratorClassification is not null || d.NativeGeneratorIdentity is not null || d.StorageTopology.Count!=0 ||
             d.DhwTopology is not { GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator, LossInput:{SystemUnitCount:1,StorageType:H5056DhwStorageType.IndirectPost1994,StorageLocation:H5056PipeLocation.Unconditioned,StorageConnectionsInsulated:true} } ||
             d.DhwTopology.LossInput.SingleFamilyHouse!=efh || d.DhwTopology.LossInput.LocalStorageUnitCount.HasValue ||

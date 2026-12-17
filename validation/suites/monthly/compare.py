@@ -113,6 +113,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
     state_first_heating_states=sum(bool(s['StateFirstHeating']) for s in national_states),
     state_first_natural_air_states=sum(bool(s['StateFirstNaturalAir']) for s in national_states),
+    state_first_physical_auxiliary_authority_states=sum(bool(s['StateFirstPhysicalAuxiliaryAuthority']) for s in national_states),
     state_first_coupled_recovery_states=sum(bool(s['StateFirstCoupledRecovery']) for s in national_states),
     state_first_cooling_states=sum(bool(s['StateFirstCooling']) for s in national_states),
     state_first_pv_states=sum(bool(s['StateFirstPv']) for s in national_states),

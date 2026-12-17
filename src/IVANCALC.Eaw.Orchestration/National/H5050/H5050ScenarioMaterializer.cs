@@ -1621,7 +1621,12 @@ internal sealed class H5050ScenarioMaterializer
             return new("TECHNOLOGY_HOLD","REF6G requires source-identified Table20 absorption subtype, not generic gas HP.");
         if (mixedPelletAge.HasValue && (!efh || actual.Preset!=H5056HeatingDhwPreset.EfhWorstCase || technology!=H5050ReferenceGenerator.Pellet || actual.GeneratorClassification is not null))
             return new("TECHNOLOGY_HOLD","REF6G mixed pellet witness restricted to Table4 biomass stove.");
-        if(!surface && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
+        // Prefer live source-owned attributes in ordinary national Calculate.
+        // Historical diagnostics retain their existing legacy provenance and
+        // unsupported or incompletely transcribed source rows remain conditional.
+        var auxiliaryAuthority=!surface&&request.NationalServices is not null&&!mixedPelletAge.HasValue
+            ?H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(actual,template.Value):null;
+        if(!surface && auxiliaryAuthority is null && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
         if(actualDhw is null && !H5056ResolvedHeatingEquipment.TryDhw(actual,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
@@ -1665,8 +1670,11 @@ internal sealed class H5050ScenarioMaterializer
             var combined=district?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
             if(!double.IsFinite(combined)||combined<=0||(hp&&combined>400)) throw new InvalidOperationException("Candidate rating outside supported HP range.");
             def = def with { Overrides=def.Overrides! with {NominalHeatingPowerKilowatts=combined,NominalDhwPowerKilowatts=w},GeneratorClassification=def.GeneratorClassification is {} gc?gc with {NominalPowerKilowatts=combined}:null,
-                ActualAuxiliaryPreset=surface?null:actual.Preset };
-            if(!surface) receipt=receipt with {ActualAuxiliaryEquipmentPreset=actual.Preset.ToString(),ReferenceAuxiliaryEquipmentPreset=def.Preset.ToString(),AuxiliaryAge=(mixedPelletAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),ActualUnitCount=actualDhw.SystemUnitCount,ReferenceUnitCount=1};
+                ActualAuxiliaryPreset=surface||auxiliaryAuthority is not null?null:actual.Preset,
+                ReferenceAuxiliaryAuthority=auxiliaryAuthority };
+            if(!surface) receipt=receipt with {ActualAuxiliaryEquipmentPreset=actual.Preset.ToString(),ReferenceAuxiliaryEquipmentPreset=def.Preset.ToString(),
+                AuxiliaryAge=(mixedPelletAge ?? auxiliaryAuthority?.ComponentAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),
+                ActualUnitCount=actualDhw.SystemUnitCount,ReferenceUnitCount=1,IndependentAuxiliaryAuthority=auxiliaryAuthority};
             var conventionalContext=hp?H5056ExecutionContext.Production:gasHp?new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6G independent gas absorption reference") {DiagnosticGasReference=true}:new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6E independent stored reference") {DiagnosticStoredReference=true,DiagnosticReferenceOwnership=true,DiagnosticMixedPelletAge=mixedPelletAge};
             pre=solver.CalculatePreBalance(project,new[]{def},profiles,conventionalContext);
             if(pre.Zones.Count!=1 || pre.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)) throw new InvalidOperationException("Final reference pre-balance failed.");

@@ -168,6 +168,10 @@ public static class ReportCheck {
               independent.UsefulHeating is null||!independent.UsefulHeating.SequenceEqual(recoveredDemand.HeatingDemand.ToArray()))
               throw new InvalidOperationException("State-first reference recovery was not converged on its own physical thermal state: "+id);
       }
+      var attributeAuthority=stateFirst?independent!.IndependentAuxiliaryAuthority:null;
+      if(attributeAuthority is not null&&(!string.Equals(attributeAuthority.ComponentAge.ToString(),independent!.AuxiliaryAge,StringComparison.Ordinal)||
+          string.IsNullOrWhiteSpace(attributeAuthority.Source)||attributeAuthority.ActualSourceId==independent.ConnectedInlets!.FixedHeatingOwner))
+          throw new InvalidOperationException("Independent auxiliary attribute authority is inconsistent: "+id);
       bool naturalAir=stateFirst&&independent!.IndependentNaturalAirProjected;
       if(naturalAir && (independent!.IndependentProject is not {} airProject ||
           airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
@@ -177,6 +181,8 @@ public static class ReportCheck {
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           StateFirstNaturalAir=naturalAir,
+          StateFirstPhysicalAuxiliaryAuthority=attributeAuthority is not null,
+          AuxiliaryAttributeSource=attributeAuthority?.Source,
           StateFirstCoupledRecovery=coupledRecovery,RecoveryPasses=independent?.IndependentRecoveryPasses,
           RecoveryResidualKwh=independent?.IndependentRecoveryResidualKwh,HeatingResidualKwh=independent?.IndependentHeatingResidualKwh,
           StateFirstCooling=stateFirst&&independent!.IndependentCoolingExecuted,

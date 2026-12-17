@@ -172,7 +172,7 @@ public sealed record H5056ExecutionContext(
             throw new InvalidOperationException("REF6F independent PH,WT requires its explicit district topology context.");
         if (DiagnosticDistrictTopology!=H5056DistrictDhwPumpTopology.None && (!H5056ReferenceAuxiliaryOwnership.IsDistrict(definition.Preset) || definition.DistrictHeatingExchangerRatingKw is not double pH || !double.IsFinite(pH) || pH<=0))
             throw new InvalidOperationException("REF6F district requires a positive declared PH,WT and reference district plant.");
-        if (definition.ActualAuxiliaryPreset.HasValue && !DiagnosticReferenceOwnership)
+        if ((definition.ActualAuxiliaryPreset.HasValue||definition.ReferenceAuxiliaryAuthority is not null) && !DiagnosticReferenceOwnership)
             throw new InvalidOperationException("REF6E actual-attribute provenance is diagnostic only.");
         if (DiagnosticGasReference)
         {
@@ -711,6 +711,10 @@ public sealed record H5056HeatingDhwDefinition(
     public H5056DirectEquipmentRows? DirectEquipmentRows { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056AnnexCProjectPlant? AnnexCProjectPlant { get; init; }
+    // Runtime source authority is deliberately not reconstructible from a
+    // serialized reference receipt or an installed-equipment preset.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056ReferenceAuxiliaryOwnership.AttributeAuthority? ReferenceAuxiliaryAuthority {get;init;}
     // Reference-only provenance: the actual fixture supplies only unspecified attributes, not its devices.
     [global::System.Text.Json.Serialization.JsonPropertyName("Ref6eActualAuxiliaryPreset"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6eActualAuxiliaryPreset")] public H5056HeatingDhwPreset? ActualAuxiliaryPreset { get; init; }
     [global::System.Text.Json.Serialization.JsonPropertyName("Ref6fDistrictHeatingExchangerRatingKw"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("Ref6fDistrictHeatingExchangerRatingKw")] public double? DistrictHeatingExchangerRatingKw { get; init; }
