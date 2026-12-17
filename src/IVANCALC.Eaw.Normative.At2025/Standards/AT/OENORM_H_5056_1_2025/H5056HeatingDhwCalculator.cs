@@ -310,7 +310,7 @@ public sealed class H5056HeatingDhwCalculator
             qtw,
             monthlyRecoverable,
             breakdown,
-            string.IsNullOrWhiteSpace(definition.SourceId) ? metadata.NormativeSource : definition.SourceId.Trim()) {LocalWater=localWater};
+            string.IsNullOrWhiteSpace(definition.SourceId) ? metadata.NormativeSource : definition.SourceId.Trim()) {LocalWater=localWater,SelectedWaterRecovery=definition.SelectedWaterRecovery};
     }
 
     /// <summary>

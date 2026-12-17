@@ -221,6 +221,9 @@ public static class ReportCheck {
           {
               var plant=alternative.Space;
               var flows=alternative.Services!.Flows;
+              if(independent?.OwnedWaterRecovery is not null&&
+                 !ReferenceEquals(plant.SelectedWaterRecovery,independent.OwnedWaterRecovery))
+                  throw new InvalidOperationException("Alternative space benchmark lost selected water thermal feedback: "+id);
               if(plant.IndependentHeatingPosted||plant.ConditionalHeatingLedger is not null||
                  plant.IndependentAuxiliaryAuthority is not null||plant.AuxiliaryAge!=alternative.Age.ToString()||
                  plant.ConnectedInlets?.TankId==independent?.ConnectedInlets?.TankId||flows.Count!=4||
@@ -392,7 +395,9 @@ public static class ReportCheck {
              result?.ReferenceRequirementBoundary?.MixedCommonRecoveryResidualKwh is not double mixedDelta||
              !double.IsFinite(mixedDelta)||mixedDelta<0||mixedDelta>1e-6||
              network.Dispatch.SelectMany(d=>d.Candidates).Any(c=>c.GeneratorId==mixedInlet.FixedHeatingOwner)||
-             spaceResult.IndependentRecoveryPasses<2||spaceResult.RecoverableDhw is not {Length:12} spaceRecovery||
+             (spaceResult.SelectedWaterRecovery is null&&spaceResult.IndependentRecoveryPasses<2)||
+             (spaceResult.SelectedWaterRecovery is not null&&!ReferenceEquals(spaceResult.SelectedWaterRecovery,independent?.OwnedWaterRecovery))||
+             (spaceResult.SelectedWaterRecovery?.Values.ToArray()??spaceResult.RecoverableDhw) is not {Length:12} spaceRecovery||
              independent?.RecoverableDhw is not {Length:12} waterRecovery||
              spaceResult.IndependentDemand is not {} spaceDemand||independent.IndependentDemand is not {} waterDemand||
              Enumerable.Range(0,12).Any(m=>Math.Abs(spaceRecovery[m]-waterRecovery[m])>1e-6||
@@ -515,6 +520,10 @@ public static class ReportCheck {
           InstalledRenewablesExcluded=independent?.InstalledRenewablesExcluded==true,
           MixedServicesPosted=mixedPosted,
           MixedCommonRecoveryResidualKwh=result?.ReferenceRequirementBoundary?.MixedCommonRecoveryResidualKwh,
+          MixedWaterRecoveryOwner=independent?.OwnedWaterRecovery?.Owner,
+          MixedSpaceSelectedRecoveryOwner=spaceResult?.SelectedWaterRecovery?.Owner,
+          MixedAgeRecoveryHandoffs=alternatives?.Count(x=>x.Space.SelectedWaterRecovery is not null)??0,
+          MixedRecoveryHold=result?.ReferenceRequirementBoundary?.MixedRecoveryHold,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
           FixedRkDesignRating=independent?.FixedRkDesignRating==true,

@@ -41,6 +41,8 @@ public sealed record H5050ReferenceRequirementBoundary(
     public bool MixedServicesPosted {get;init;}
     [System.Text.Json.Serialization.JsonIgnore]
     public double? MixedCommonRecoveryResidualKwh {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? MixedRecoveryHold {get;init;}
     public sealed record AgeAlternative(H5056AuxiliaryComponentAge Age,H5050ReferencePlantReceipt Space,
         H5050EnergyCarrierLedger? Services);
     [System.Text.Json.Serialization.JsonIgnore]

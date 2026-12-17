@@ -72,6 +72,18 @@ internal sealed class H5056FullSystemCalculator
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(heatingPeriod);
         executionContext = (executionContext ?? H5056ExecutionContext.Production).Validate();
+        var selectedWater=definition.SelectedWaterRecovery;
+        if(selectedWater is not null)
+        {
+            selectedWater.RequireOwner(definition,climate);
+            if(!ReferenceEquals(selectedWater,pre.SelectedWaterRecovery)||Plant is null||
+               !executionContext.ValidationOnlyContext||annexDDwellingUnitCount.HasValue||
+               systemUnitCountOverride is >1||renewablePosting is not null||en48Source is not null||
+               annexBAdditionalGenerationHeat is not null||capture is not null)
+                throw new InvalidOperationException("Selected water recovery requires one independent connected space benchmark.");
+        }
+        else if(pre.SelectedWaterRecovery is not null)
+            throw new InvalidOperationException("Selected water recovery was lost before H5056 execution.");
         var annexCPlant=definition.AnnexCProjectPlant;
         if(annexCPlant is not null)
         {
@@ -557,7 +569,7 @@ internal sealed class H5056FullSystemCalculator
             dhwDiagnostics = H5056DhwLossCalculator.ApplyTwoPipeRuntimeWeighting(
                 dhwDiagnostics,
                 exactDhwRow,
-                executionContext.DiagnosticTwoPipeBaseQh ? Enumerable.Range(0,12).Select(i=>IVANCALC.Eaw.Normative.At2025.H5050_1.H5050EquationKernel.AllowableMonthlyUsefulHeating(building.HeatTransferHeating[i],building.HeatGainsHeating[i]-pre.RecoverableDhwLossesKilowattHours[i],building.NumericalParameterHeating[i])).ToArray() : building.HeatingDemand.ToArray(),
+                executionContext.DiagnosticTwoPipeBaseQh ? Enumerable.Range(0,12).Select(i=>IVANCALC.Eaw.Normative.At2025.H5050_1.H5050EquationKernel.AllowableMonthlyUsefulHeating(building.HeatTransferHeating[i],building.HeatGainsHeating[i]-pre.BuildingDhwRecovery[i],building.NumericalParameterHeating[i])).ToArray() : building.HeatingDemand.ToArray(),
                 pre.UsefulDhwHeatDemandKilowattHours.ToArray(),
                 distribution.MeanHeatingCircuitTemperatureCelsius.ToArray(),
                 usageDays,
@@ -672,9 +684,9 @@ internal sealed class H5056FullSystemCalculator
             {
                 var f=heatingFractions[i];
                 var ql=Math.Max(0,building.HeatTransferHeating[i]*f);
-                var qg=Math.Max(0,building.HeatGainsHeating[i]-pre.RecoverableDhwLossesKilowattHours[i])*f;
+                var qg=Math.Max(0,building.HeatGainsHeating[i]-pre.BuildingDhwRecovery[i])*f;
                 var rh=H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(hEmit[i],distribution.ConditionedMonthlyLosses[i],heatingStorage?.ConditionedMonthlyLosses[i]??0);
-                var rd=(dhwDiagnostics?.RecoverableLosses??pre.RecoverableDhwLossesKilowattHours)[i];
+                var rd=(selectedWater?.Values??dhwDiagnostics?.RecoverableLosses??pre.BuildingDhwRecovery)[i];
                 var eta=H5056NormativeEquationKernel.EvaluateSystemGainUtilization(ql,qg,rh,rd,executionContext.HourlyDiagnosticSolar&&f>0?WRecovery(i):0,airHeating.RecoverableLoss[i],Math.Max(1e-12,building.NumericalParameterHeating[i])).Eta;
                 solarHeatingBasis[i]=Math.Max(0,ql+hEmit[i]+hDist[i]+hStore[i]-eta*(qg+rh+rd+airHeating.RecoverableLoss[i]));
                 if(executionContext.HourlyDiagnosticSolar) solarHeatingBasis[i]=f>0?.5*solarHeatingBasis[i]:0;
@@ -743,13 +755,13 @@ internal sealed class H5056FullSystemCalculator
         var utilizationFactors = new double[12];
         var recoverableHeating = new double[12];
         var recoverableSolar = new double[12];
-        var recoverableDhw = dhwDiagnostics?.RecoverableLosses ?? pre.RecoverableDhwLossesKilowattHours;
+        var recoverableDhw = selectedWater?.Values ?? dhwDiagnostics?.RecoverableLosses ?? pre.BuildingDhwRecovery;
 
         // Eq. (74)/(38) are resolved before generator dispatch. This removes the former
         // building.HeatingDemand + percentage-loss proxy from all source-transcribed QH,WB routes.
         for (var i = 0; i < 12; i++)
         {
-            baseBuildingGains[i] = Math.Max(0.0, building.HeatGainsHeating[i] - pre.RecoverableDhwLossesKilowattHours[i]);
+            baseBuildingGains[i] = Math.Max(0.0, building.HeatGainsHeating[i] - pre.BuildingDhwRecovery[i]);
             // REF5L isolated counterfactual: use calendar ratio of the resolved heating days
             // in the thermal balance only, not a reference-derived numerical coefficient.
             var fH = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
@@ -1205,7 +1217,7 @@ internal sealed class H5056FullSystemCalculator
             exactAuxiliary = H5056AuxiliaryEnergyCalculator.CalculatePostGeneration(
                 auxiliaryRow, auxiliaryPreGeneration, metadata, exactGenerationRow, auxiliaryDistributionRow,
                 pre, building, profile, climate, heatingDays, usageDays, heatingFractions.ToArray(), utilizationFactors,
-                requiredH, requiredTw, pre.RecoverableDhwLossesKilowattHours.ToArray(), defaults,
+                requiredH, requiredTw, pre.BuildingDhwRecovery.ToArray(), defaults,
                 transmissionConductanceHeatingWattsPerKelvin.Value, ventilationConductanceHeating[0],
                 executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalBoiler(definition) ? null :
                 annexDDwellingUnitCount is > 0.0
@@ -1567,7 +1579,7 @@ internal sealed class H5056FullSystemCalculator
                 : "H 5056-1 Eq.(14)-(16), Eq.(25), Eq.(38), and section 13 Eq.(223)-(258); recoverable solar-pipe losses and prescribed DHW auxiliary recovery credits are explicit.")
         {
             ServiceBalanceMonths = Enumerable.Range(0,12).Select(i => new H5056ServiceBalanceMonth(
-                i+1, building.HeatTransferHeating[i], baseBuildingGains[i], pre.RecoverableDhwLossesKilowattHours[i],
+                i+1, building.HeatTransferHeating[i], baseBuildingGains[i], pre.BuildingDhwRecovery[i],
                 recoverableDhw[i], building.NumericalParameterHeating[i], thermalBalanceFractions[i], heatingDays[i], utilizationFactors[i],
                 pre.UsefulDhwHeatDemandKilowattHours[i], requiredH[i], requiredTw[i], airHeating.DirectSupply[i],
                 auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0, auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0,
@@ -1917,11 +1929,11 @@ internal sealed class H5056FullSystemCalculator
             else
             {
                 var qgWithoutDhwRecovery = Math.Max(0.0,
-                    building.HeatGainsHeating[i] - pre.RecoverableDhwLossesKilowattHours[i]);
+                    building.HeatGainsHeating[i] - pre.BuildingDhwRecovery[i]);
                 var totalConductance = transmissionConductanceHeatingWattsPerKelvin.Value + ventilationConductanceHeating[i];
                 var circuit = H5056PhysicalThermalOperation.ResolveSlidingCircuit(
                     thetaI, building.TimeConstantHeatingHours[i], qgWithoutDhwRecovery,
-                    (diagnosticResolvedDhwRecovery ?? pre.RecoverableDhwLossesKilowattHours)[i],
+                    (pre.SelectedWaterRecovery?.Values ?? diagnosticResolvedDhwRecovery ?? pre.BuildingDhwRecovery)[i],
                     totalConductance, calendarDays[i], climate.MonthlyOutdoorTemperatureCelsius[i],
                     climate.NormalOutdoorTemperatureCelsius, emitterExponent, flowDesign, returnDesign, thetaI);
                 thetaLimit = circuit.HeatingLimitCelsius;

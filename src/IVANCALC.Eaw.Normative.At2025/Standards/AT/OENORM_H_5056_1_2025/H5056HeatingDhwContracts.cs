@@ -724,6 +724,8 @@ public sealed record H5056HeatingDhwDefinition(
     public H5056CombinedBoilerOperation? BoilerOperation {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056SharedReferenceEquipment.ReferenceHeatPumpRating? ReferenceCapacityRating {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056SharedReferenceEquipment.OwnedWaterRecovery? SelectedWaterRecovery {get;internal init;}
     public H5056HeatingDhwDefinition WithoutInstalledBoilerOperation()
         =>BoilerOperation is null?this:this with {BoilerOperation=null};
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -810,6 +812,12 @@ public sealed record H5056ZonePreBalanceResult(
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056CoupledPlant.WaterDispatch? LocalWater { get; internal init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056SharedReferenceEquipment.OwnedWaterRecovery? SelectedWaterRecovery {get;internal init;}
+    // Physical pre-balance losses and their breakdown remain intact; only
+    // building-facing thermal operands use the selected service owner.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public MonthlyValues<EnergyKWh> BuildingDhwRecovery => SelectedWaterRecovery?.Values ?? RecoverableDhwLossesKilowattHours;
     public double AnnualUsefulDhwHeatDemandKilowattHours => UsefulDhwHeatDemandKilowattHours.AnnualSum;
     public double AnnualRecoverableDhwLossesKilowattHours => RecoverableDhwLossesKilowattHours.AnnualSum;
 }

@@ -8,6 +8,56 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 /// Numerical kernels are the existing B9/REF7 comparison operators. No statutory admission.</summary>
 public static class H5056SharedReferenceEquipment
 {
+    /// <summary>Runtime-only thermal handoff from the independently executed
+    /// water benchmark. Its physical recovery is the only water recovery
+    /// supplied to the selected space-heating benchmark. No final energy or
+    /// unselected cylinder losses are transferred.</summary>
+    public sealed class OwnedWaterRecovery
+    {
+        private OwnedWaterRecovery(ZoneId zone,ClimateResult climate,string owner,string tank,MonthlyValues<EnergyKWh> values)
+        { Zone=zone; Climate=climate; Owner=owner; Tank=tank; Values=values; }
+        public ZoneId Zone {get;}
+        private ClimateResult Climate {get;}
+        public string Owner {get;}
+        public string Tank {get;}
+        public MonthlyValues<EnergyKWh> Values {get;}
+        public static OwnedWaterRecovery Capture(EawProject project,ClimateResult climate,H5056ZoneHeatingDhwSystemResult water)
+        {
+            if(project.UseZones.Count!=1||project.UseZones.Single().Id!=water.ZoneId||
+               water.RuntimeSourceEvidence?.ConnectedInlets is not {WaterOwner:string owner,TankId:string tank,UnitWeight:1}||
+               water.ReferenceHeatPumpCrossClassCells is not {Count:>0}||
+               water.GeneratorClassification is not {GeneratorKind:H5056GeneratorKind.HeatPump,Fuel:H5056EnergyCarrier.Electricity,
+                   HeatPumpSourceSinkFamily:H5056HeatPumpSourceSinkFamily.OutdoorAirToWater}||
+               project.ExternalBalanceTransfers.ZoneTransfers.Count!=1||
+               project.ExternalBalanceTransfers.ZoneTransfers.Single().ZoneId!=water.ZoneId)
+                throw new InvalidOperationException("Selected water recovery needs its own executed reference generator and thermal state.");
+            var applied=project.ExternalBalanceTransfers.ZoneTransfers.Single().RecoverableDomesticHotWaterLosses;
+            if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(applied[m])||applied[m]<0||
+                !double.IsFinite(water.RecoverableDhwLossesKilowattHours[m])||
+                Math.Abs(applied[m]-water.RecoverableDhwLossesKilowattHours[m])>1e-6))
+                throw new InvalidOperationException("Selected water recovery is not converged.");
+            return new(water.ZoneId,climate,owner,tank,new MonthlyValues<EnergyKWh>(applied.ToArray()));
+        }
+        public H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition space,ClimateResult climate)
+        {
+            RequireOwner(space,climate);
+            if(space.SelectedWaterRecovery is not null)
+                throw new InvalidOperationException("Competing selected water recovery owner.");
+            return space with {SelectedWaterRecovery=this};
+        }
+        internal void RequireOwner(H5056HeatingDhwDefinition space,ClimateResult climate)
+        {
+            if(!ReferenceEquals(Climate,climate)||space.ZoneId!=Zone||
+               !space.SourceId.Contains(".SPACE",StringComparison.Ordinal)||
+               space.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                   GeneratorPhysicalId:string generator}||generator==Owner||
+               space.NativeGeneratorIdentity is not null||space.PhysicalHeatPumpServices is not null||
+               space.AnnexCProjectPlant is not null||space.SolarStorageLossOwnership is not null||
+               (H5056ResolvedHeatingEquipment.Services(space)&(H5056SystemFeature.SolarThermal|H5056SystemFeature.Photovoltaics|H5056SystemFeature.Chp))!=0)
+                throw new InvalidOperationException("Selected water recovery cannot enter a foreign, installed or competing thermal service.");
+        }
+    }
+
     public const string Source="REF9O: REF7/B9 gas reference equipment, H5056 Tables 4-17, 25-28, 56-57; comparative only";
     private static readonly double[] Days={31,28,31,30,31,30,31,31,30,31,30,31};
     public sealed record Rows(H5056HeatingDistributionInput Heating,H5056DhwLossInput Dhw,H5056AuxiliaryEnergyInput Auxiliary,
