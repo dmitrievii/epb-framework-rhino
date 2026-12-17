@@ -54,7 +54,7 @@ public sealed class H5056MonthlyServiceNetwork(
 /// </summary>
 public sealed class H5056HeatingDhwCalculator
 {
-    internal H5056CoupledPlant? Plant {get;init;}
+    public H5056CoupledPlant? Plant {get;init;}
     private const double GrossFloorAreaReferenceFactor = 0.8;
     private const double ConditionedRoomTemperatureCelsius = 20.0;
 
@@ -208,6 +208,7 @@ public sealed class H5056HeatingDhwCalculator
                 zone.ConditionedGrossFloorAreaSquareMetres,
                 days)));
 
+        H5056CoupledPlant.WaterDispatch? localWater=null;
         H5056RecoverableDhwBreakdown breakdown;
         MonthlyValues<EnergyKWh> monthlyRecoverable;
         if (thermalNetwork is not null || definition.DhwTopology is not null || H5056ResolvedHeatingEquipment.TryDhw(definition, out _))
@@ -224,6 +225,8 @@ public sealed class H5056HeatingDhwCalculator
                 profile.MonthlyUsageDays.ToArray(), profile.DailyHeatingHours,
                 Enumerable.Repeat(0.0, 12).ToArray(), profile.HeatingSetpointCelsius);
             monthlyRecoverable = H5056AnnexD.Scale(exactDhw.RecoverableLosses, scale);
+            if(!executionContext.ValidationOnlyContext && !annexDUnitCount.HasValue && thermalNetwork is null)
+                localWater=Plant?.DispatchLocalWater(definition,qtw,exactDhw);
             var annualOperatingHours = profile.MonthlyUsageDays.AnnualSum * profile.DailyHeatingHours;
             var emissionPower = (H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(dhwRow.FittingType)
                                  + H5056DhwLossCatalog.AccountingLossWattsPerSquareMetre(dhwRow.AccountingType))
@@ -306,7 +309,7 @@ public sealed class H5056HeatingDhwCalculator
             qtw,
             monthlyRecoverable,
             breakdown,
-            string.IsNullOrWhiteSpace(definition.SourceId) ? metadata.NormativeSource : definition.SourceId.Trim());
+            string.IsNullOrWhiteSpace(definition.SourceId) ? metadata.NormativeSource : definition.SourceId.Trim()) {LocalWater=localWater};
     }
 
     /// <summary>
@@ -648,6 +651,55 @@ public sealed class H5056CoupledPlant
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
     }
 
+    public sealed class WaterDispatch
+    {
+        public string Owner {get;}
+        public string Tank {get;}
+        public IReadOnlyList<H5056PhysicalThermalOperation.DirectElectricDhwBalance> Months {get;}
+        internal WaterDispatch(string owner,string tank,MonthlyValues<EnergyKWh> useful,H5056DhwLossDiagnostics losses)
+        {
+            Owner=owner;
+            Tank=tank;
+            Months=Array.AsReadOnly(Enumerable.Range(0,12).Select(m=>
+            {
+                var point=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(useful[m],
+                    losses.EmissionLosses[m],losses.DistributionLosses[m],losses.StorageLosses[m]);
+                if(!double.IsFinite(point.Inlet)||point.Inlet<0||!double.IsFinite(point.GenerationLoss)||
+                   point.GenerationLoss<0||!double.IsFinite(point.Electricity)||point.Electricity<0||
+                   Math.Abs(point.Inlet+point.GenerationLoss-point.Electricity)>1e-8)
+                    throw new InvalidOperationException("Unbalanced local water conversion.");
+                return point;
+            }).ToArray());
+        }
+    }
+
+    // Only an indoor, branch-only immersion heater has no outdoor temperature,
+    // charging pump, circulation or heat-source dependency at prebalance.
+    internal WaterDispatch? DispatchLocalWater(H5056HeatingDhwDefinition definition,
+        MonthlyValues<EnergyKWh> useful,H5056DhwLossDiagnostics losses)
+    {
+        if(definition.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric,
+           LossInput:{StorageLocation:H5056PipeLocation.Conditioned,StorageHasElectricImmersionHeater:true,
+               StorageHasSolarRegister:false,HasCirculation:false,DistributionAndRiserApplicable:false,
+               LocalStorageUnitCount:null} row} declared ||
+           definition.ActualDhwServiceRating is not null||definition.PhysicalHeatPumpServices is not null)
+            return null;
+        var owner=water.RequireSingleGenerator();
+        var tank=model.StorageUnits.Single(t=>t.Id==water.Path.StorageUnitIds.Single());
+        var machine=model.GeneratorUnits.Single(g=>g.Id==owner);
+        if(!IsIndependentCylinder(definition,owner,tank.Id)||space.Path.ZoneId!=definition.ZoneId||
+           declared.GeneratorPhysicalId!=owner||tank.Services!=EawTechnicalService.DomesticHotWater||
+           machine.Ports.Single(p=>p.Role==EawEnergyPortRole.DrivingEnergy).CarrierId!="ELECTRICITY"||
+           (tank.EquipmentMultiplicity??1)!=row.SystemUnitCount||(machine.EquipmentMultiplicity??1)!=row.SystemUnitCount||
+           losses.SystemUnitCount!=row.SystemUnitCount||losses.Preset!=definition.Preset||
+           losses.DistributionLengthPerSystemMetres!=0||losses.RiserLengthPerSystemMetres!=0||
+           losses.UnconditionedDistributionLosses.AnnualSum!=0||losses.UnconditionedStorageLosses.AnnualSum!=0||
+           row.StorageVolumeLitres is double volume&&
+             (volume!=losses.StorageVolumePerSystemLitres||tank.VolumeLitres!=volume*row.SystemUnitCount))
+            throw new InvalidOperationException("Local water dispatch differs from the physical service path.");
+        return new WaterDispatch(owner,tank.Id,useful,losses);
+    }
+
     /// <summary>Bind the existing local cylinder and its existing heat source.
     /// No generator, fuel, storage volume or usage schedule is synthesized.</summary>
     public H5056HeatingDhwDefinition BindLocalWater(H5056HeatingDhwDefinition input)
@@ -732,6 +784,16 @@ public sealed class H5056CoupledPlant
         return count;
     }
 
+    private bool IsIndependentCylinder(H5056HeatingDhwDefinition definition,string waterId,string? tankId)
+        =>definition.DhwTopology is {
+            GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric,
+            LossInput:{StorageType:H5056DhwStorageType.DirectElectricPre1989 or
+                H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994}}
+            &&tankId is not null&&space.Candidates.All(c=>c.GeneratorId!=waterId)&&
+            !space.Path.StorageUnitIds.Contains(tankId)&&
+            model.GeneratorUnits.Single(g=>g.Id==waterId) is {
+                TechnologyId:"DIRECT_ELECTRIC_DHW",Services:EawTechnicalService.DomesticHotWater};
+
     public Inlets Resolve(H5056HeatingDhwDefinition definition,MonthlyValues<EnergyKWh> heating,
         MonthlyValues<EnergyKWh> dhw,double unitWeight)
     {
@@ -766,14 +828,7 @@ public sealed class H5056CoupledPlant
                 throw new InvalidOperationException("Multi-source inlet requires an explicit operating-class dispatch.");
         }
         var groups=EawMonthlyGeneratorInlets.Aggregate(model.GeneratorUnits.Select(g=>g.Id),rows);
-        var independentElectricWater=definition.DhwTopology is {
-            GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric,
-            LossInput:{StorageType:H5056DhwStorageType.DirectElectricPre1989 or
-                H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994}}
-            &&tankId is not null&&count>0&&space.Candidates.All(c=>c.GeneratorId!=waterId)&&
-            !space.Path.StorageUnitIds.Contains(tankId)&&
-            model.GeneratorUnits.Single(g=>g.Id==waterId) is {
-                TechnologyId:"DIRECT_ELECTRIC_DHW",Services:EawTechnicalService.DomesticHotWater};
+        var independentElectricWater=count>0&&IsIndependentCylinder(definition,waterId,tankId);
         return new(heatId,waterId,tankId,count,unitWeight,
             heatId is null?heating:groups.Single(g=>g.GeneratorId==heatId).For(EawTechnicalService.SpaceHeating),
             groups.Single(g=>g.GeneratorId==waterId).For(EawTechnicalService.DomesticHotWater))

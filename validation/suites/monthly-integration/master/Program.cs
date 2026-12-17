@@ -813,7 +813,19 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         StorageHasElectricImmersionHeater=true,StorageConnectionsInsulated=true,DistributionAndRiserApplicable=false,
         BranchLengthMetres=8,SourceTranscribed=false,Source="declared branch and cylinder"}};
     var releasedTank=declaredTank.ReleaseWater(cell,priorityGraph.Model);
-    var tankBalance=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{releasedTank},waterProfiles);
+    var waterPlant=new H5056CoupledPlant(priorityGraph.Model,cell.ZoneId);
+    var tankCalculator=new H5056HeatingDhwCalculator {Plant=waterPlant};
+    var tankBalance=tankCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{releasedTank},waterProfiles);
+    Check(tankBalance.IsCalculated&&tankBalance.Zones.Single().LocalWater is {} localTank&&
+        localTank.Owner==localPriority.DhwGeneratorId&&localTank.Months.Count==12&&
+        localTank.Months.Select((m,i)=>m.Inlet>tankBalance.Zones.Single().UsefulDhwHeatDemandKilowattHours[i]&&
+            Math.Abs(m.Electricity-1.005*m.Inlet)<1e-8).All(ok=>ok),
+        "independent electric cylinder converts its inlet even with multiple blocked heating sources");
+    var outsideTank=releasedTank with {DhwTopology=releasedTank.DhwTopology! with {
+        LossInput=declaredTank.ElectricCylinder! with {StorageLocation=H5056PipeLocation.Unconditioned}}};
+    var outsidePre=tankCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{outsideTank},waterProfiles);
+    Check(outsidePre.IsCalculated&&outsidePre.Zones.Single().LocalWater is null,
+        "unconditioned cylinder waits for monthly outdoor temperatures");
     Check(tankBalance.IsCalculated&&tankBalance.Zones.Single().RecoverableDhwLossesKilowattHours.AnnualSum>0&&
         releasedTank.DhwTopology?.GeneratorPhysicalId==localPriority.DhwGeneratorId&&cell.DhwTopology is null&&
         !H5056ChpSourceSemantics.ProductionExecutionAllowedForPreset(cell.Preset),

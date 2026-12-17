@@ -180,6 +180,18 @@ public static class ReportCheck {
       waterBalance.UsefulDhwHeatDemandKilowattHours.ToArray().Concat(waterBalance.RecoverableDhwLossesKilowattHours.ToArray())
          .Any(q=>!double.IsFinite(q)||q<0)))
       throw new InvalidOperationException("Water demand or recoverable heat lost its physical zone: "+id);
+  var localWater=waterBalance?.LocalWater;
+  if(localWater is not null)
+  {
+      var service=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
+      if(service.RequireSingleGenerator()!=localWater.Owner||service.Path.StorageUnitIds.Single()!=localWater.Tank||
+         bindings.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).Any(b=>
+           b.Path.GeneratorUnitIds.Contains(localWater.Owner)||b.Path.StorageUnitIds.Contains(localWater.Tank))||
+         localWater.Months.Count!=12||localWater.Months.Where((point,m)=>
+           !double.IsFinite(point.Electricity)||point.Inlet<waterBalance!.UsefulDhwHeatDemandKilowattHours[m]||
+           Math.Abs(point.Electricity-1.005*point.Inlet)>1e-8).Any())
+          throw new InvalidOperationException("Independent local cylinder dispatch lost ownership or balance: "+id);
+  }
   var nationalStates=native.States.Select(state=>{
       var result=state.PublishedEnergy;
       var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
@@ -310,6 +322,7 @@ public static class ReportCheck {
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
       National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,OrdinaryInlets=native.ConnectedInlets.Count,
+          LocalWater=localWater,
           WaterDemand=waterBalance?.UsefulDhwHeatDemandKilowattHours.ToArray(),
           WaterRecovery=waterBalance?.RecoverableDhwLossesKilowattHours.ToArray(),
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,

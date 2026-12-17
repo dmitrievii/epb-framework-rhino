@@ -1268,7 +1268,13 @@ internal sealed class H5056FullSystemCalculator
 
             if(independentDhwCarrier.HasValue||separateWaterDispatch)
             {
-                var water=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+                var local=pre.LocalWater;
+                if(local is not null&&(!separateWaterDispatch||connected is null||
+                   connected.WaterOwner!=local.Owner||connected.TankId!=local.Tank||
+                   (auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0)!=0||
+                   (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0)!=0))
+                    throw new InvalidOperationException("Local DHW conversion acquired a second owner or auxiliary.");
+                var water=local?.Months[i]??H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
                     pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],
                     auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
                     auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);

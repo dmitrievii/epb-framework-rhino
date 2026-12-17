@@ -1788,7 +1788,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             if(request.GroupedCanonicalGraph is {} groupedGraph)
                 foreach(var finding in H5056CanonicalNwgNetwork.Inspect(groupedGraph,request.HeatingDhwDefinitions))
                     outcome.Diagnostics.Add(new Diagnostic(finding.Code,DiagnosticSeverity.Error,finding.Detail,finding.ZoneId));
-            var calculator=new H5056HeatingDhwCalculator();
+            var calculator=new H5056HeatingDhwCalculator {Plant=request.NationalServices?.Plant};
             var context=H5056ActualReferenceIntegration.Resolve(request);
             pre=request.ThermalDhwNetwork is {} network
                 ?calculator.CalculateThermalPreBalance(request.Project,request.HeatingDhwDefinitions,profiles,context,network)

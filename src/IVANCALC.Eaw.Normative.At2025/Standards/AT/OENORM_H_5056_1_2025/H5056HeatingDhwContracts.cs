@@ -789,6 +789,8 @@ public sealed record H5056ZonePreBalanceResult(
     H5056RecoverableDhwBreakdown RecoverableDhwBreakdown,
     string SourceId)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056CoupledPlant.WaterDispatch? LocalWater { get; internal init; }
     public double AnnualUsefulDhwHeatDemandKilowattHours => UsefulDhwHeatDemandKilowattHours.AnnualSum;
     public double AnnualRecoverableDhwLossesKilowattHours => RecoverableDhwLossesKilowattHours.AnnualSum;
 }

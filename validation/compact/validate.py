@@ -185,6 +185,8 @@ try:
           'Each national energy state must have one converged thermal service owner')
   require(national['summary']['fully_published_models']>=37 and national['summary']['published']+national['summary']['held_states']==264,
           'Partial states cannot replace a complete six-state model')
+  require(national['summary']['water_prebalances']==44 and national['summary']['local_water_conversions']>=1,
+          'Each model needs a water prebalance and branch-only indoor cylinders must convert before heating admission')
   require(national['summary']['published']>=226,'National execution regressed below the verified 226-state baseline')
   require(national['summary']['state_first_heating_states']>=50,'State-first reference heating regressed below qualified 50-state baseline')
   require(national['summary']['state_first_natural_air_states']>=22,'Independent natural reference air regressed below qualified 22-state baseline')
