@@ -109,6 +109,8 @@ for group in ('conventional','local','nwg'):
 national_states=[s for r in national for s in r['States']]
 national_summary=dict(models=len(national),requested=len(national_states),
     published=sum(s['Published'] for s in national_states),
+    calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
+    independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))

@@ -77,46 +77,113 @@ internal static class H5056ActualReferenceIntegration
     {
         var request=run.Request; var definition=request.HeatingDhwDefinitions.Single();
         if(!context.ValidationOnlyContext || !context.DiagnosticContinuousTwoPipe || request.ActualReferenceMethod is null || !H5056ActualReferenceMethod.IsTwoPipe(definition)) throw new InvalidOperationException("REF7B shared network comparison only.");
-        var solver=new H5056HeatingDhwCalculator();var climate=HeatingClimate(run.Climate!,request.ActualReferenceMethod);
-        var zone=run.EffectiveProject.UseZones.Single(); var original=run.H5056DhwPreBalance!; var old=original.Zones.Single().RecoverableDhwLossesKilowattHours;
-        var effective=run.EffectiveProject;var transfer=effective.ExternalBalanceTransfers.ZoneTransfers.SingleOrDefault(x=>x.ZoneId==zone.Id);
-        var policies=request.Policies;
+        var climate=HeatingClimate(run.Climate!,request.ActualReferenceMethod);
+        var zone=run.EffectiveProject.UseZones.Single();
         H5056HeatingPeriodResult Period(H5056HeatingPeriodResult basis,MonthlyValues<EnergyKWh> recovery)=>basis with {Zones=basis.Zones.Select(z=>z with {
             Months=z.Months.Select((m,i)=>{var active=m.HeatTransferHeatingKilowattHours>0 && (m.BaseHeatGainsHeatingKilowattHours+recovery[i])/m.HeatTransferHeatingKilowattHours<=2;
                 return m with {HeatingDays=active?m.CalendarDays:0,HeatingFraction=active?1d:0d,HeatingFractionBranch="REF7B shared-network recovery calendar"};}).ToArray(),HeatingDaysSourceClosed=false,HeatingFractionSourceClosed=false,MappingState=H5056ActualReferenceMethod.PeriodMapping,
             SourceNote="REF7B comparison, shared network service recovery; no statutory claim"}).ToArray()};
-        var current=initial.Zones.Single().RecoverableDhwLossesKilowattHours;
-        var periods=Period(run.H5056HeatingPeriods!,current);
-        var result=solver.CompleteSystemCalculation(effective,new[]{definition},original,run.MonthlyDemand!,climate,profiles,periods,run.Transmission,run.Ventilation,executionContext:context);
-        for(int iter=0;iter<60;iter++)
+        var firstRecovery=initial.Zones.Single().RecoverableDhwLossesKilowattHours;
+        var periods=Period(run.H5056HeatingPeriods!,firstRecovery);
+        var result=MonthlyHeatRecovery.Solve(run,profiles,context,climate,periods,null,
+            (pre,output)=>pre with {RecoverableDhwLossesKilowattHours=output.RecoverableDhwLossesKilowattHours},
+            Period,null,"REF7B shared network recovery",cancellation);
+        var current=result.Zones.Single().RecoverableDhwLossesKilowattHours;
+        var effective=run.EffectiveProject;
+        // The independent ventilation-reference state excludes the equipment gains;
+        // the shared-network recovery is applied exactly once to its fan calendar.
+        if(request.RltDefinitions.Count!=0)
         {
-            cancellation.ThrowIfCancellationRequested();
-            current=result.Zones.Single().RecoverableDhwLossesKilowattHours;
-            if(Enumerable.Range(0,12).Max(i=>Math.Abs(current[i]-old[i]))<=1e-6)
+            var rd=H5050IndependentHeatingMonthDiagnostic.Calculate(run,profiles).Zones.Single();
+            var hd=Enumerable.Range(0,12).Select(i=>rd.HeatTransferKWh[i]>0 && (rd.GainsKWh[i]+current[i])/rd.HeatTransferKWh[i]<=2?(double)DateTime.DaysInMonth(2025,i+1):0d).ToArray();
+            var sched=new H5057OperatingPeriodSchedule(zone.Id,Enumerable.Range(1,12).Select(m=>(double)DateTime.DaysInMonth(2025,m)).ToArray(),zone.ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray(),hd,true,"REF7B shared-network fan calendar candidate");
+            var rlt=new H5057RltCalculator();run.H5057Rlt=rlt.CompletePostBalance(effective,request.RltDefinitions,rlt.CalculatePreBalance(effective,request.RltDefinitions,profiles),run.MonthlyDemand!,run.Climate!,profiles,new[]{sched});
+        }
+        return result;
+    }
+}
+
+/// <summary>One Eq.21 fixed point between B8110 demand and H5056 services.
+/// Re-evaluate the building with the previous service recovery exactly once.
+/// Operating calendars and pipe losses remain owned by their physical operators.</summary>
+internal static class MonthlyHeatRecovery
+{
+    internal static H5056HeatingDhwResult Solve(EawOrchestrationResult run,IUsageProfileService profiles,
+        H5056ExecutionContext context,ClimateResult heatingClimate,H5056HeatingPeriodResult periods,
+        H5056HeatingDhwResult? seed,
+        Func<H5056ZonePreBalanceResult,H5056ZoneHeatingDhwSystemResult,H5056ZonePreBalanceResult> update,
+        Func<H5056HeatingPeriodResult,MonthlyValues<EnergyKWh>,H5056HeatingPeriodResult> calendar,
+        Action<int,double,double?>? trace,string source,CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var request=run.Request;
+        var policy=request.Policies;
+        var project=run.EffectiveProject;
+        var zone=project.UseZones.Single();
+        var transfer=project.ExternalBalanceTransfers.ZoneTransfers.SingleOrDefault(x=>x.ZoneId==zone.Id);
+        var prepared=run.Prepared!;
+        var pre=run.H5056DhwPreBalance!;
+        var demand=run.MonthlyDemand!;
+        var climate=run.Climate!;
+        var internalGains=run.InternalGains;
+        var gains=run.TotalGains;
+        var plant=request.InstalledServices?.ForInstalledRows(request.HeatingDhwDefinitions);
+        H5056HeatingDhwResult Evaluate()=>new H5056MonthlyServiceNetwork(project,request.HeatingDhwDefinitions,
+            pre,demand,heatingClimate,profiles,periods,run.Transmission,run.Ventilation,context,null,null,
+            postRltAuxiliary:false){Plant=plant}.Calculate();
+        var result=seed??Evaluate();
+        double[]? previousHeating=null;
+        const double tolerance=1e-6;
+        for(int pass=1;pass<=60;pass++)
+        {
+            token.ThrowIfCancellationRequested();
+            if(result.Zones.Count!=1||result.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error))
+                throw new InvalidOperationException(source+": "+string.Join("; ",result.Diagnostics.Select(x=>x.Message)));
+            var z=result.Zones.Single();
+            var prior=pre.Zones.Single();
+            if(z.ZoneId!=zone.Id||prior.ZoneId!=zone.Id||climate.Basis!=heatingClimate.Basis)
+                throw new InvalidOperationException(source+" changed zone or climate.");
+            var recovered=z.RecoverableDhwLossesKilowattHours;
+            var heat=demand.Zones.Single().HeatingDemand.ToArray();
+            var residual=MaximumChange(recovered.ToArray(),prior.RecoverableDhwLossesKilowattHours.ToArray());
+            double? heatResidual=previousHeating is null?null:MaximumChange(heat,previousHeating);
+            trace?.Invoke(pass,residual,heatResidual);
+            if(residual<=tolerance&&(heatResidual<=tolerance||seed is null&&previousHeating is null))
             {
-                run.H5056HeatingPeriods=periods;
-                // The independent ventilation-reference state excludes the equipment gains;
-                // the shared-network recovery is applied exactly once to its fan calendar.
-                if(request.RltDefinitions.Count!=0)
-                {
-                    var rd=H5050IndependentHeatingMonthDiagnostic.Calculate(run,profiles).Zones.Single();
-                    var hd=Enumerable.Range(0,12).Select(i=>rd.HeatTransferKWh[i]>0 && (rd.GainsKWh[i]+current[i])/rd.HeatTransferKWh[i]<=2?(double)DateTime.DaysInMonth(2025,i+1):0d).ToArray();
-                    var sched=new H5057OperatingPeriodSchedule(zone.Id,Enumerable.Range(1,12).Select(m=>(double)DateTime.DaysInMonth(2025,m)).ToArray(),zone.ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray(),hd,true,"REF7B shared-network fan calendar candidate");
-                    var rlt=new H5057RltCalculator();run.H5057Rlt=rlt.CompletePostBalance(effective,request.RltDefinitions,rlt.CalculatePreBalance(effective,request.RltDefinitions,profiles),run.MonthlyDemand!,run.Climate!,profiles,new[]{sched});
-                }
+                run.EffectiveProject=project;run.Prepared=prepared;run.InternalGains=internalGains;run.TotalGains=gains;
+                run.MonthlyDemand=demand;run.H5056DhwPreBalance=pre;run.H5056HeatingPeriods=periods;
                 return result;
             }
-            var pre=original with {Zones=new[]{original.Zones.Single() with {RecoverableDhwLossesKilowattHours=current}}};
-            var candidate=effective with {ExternalBalanceTransfers=new ExternalBalanceTransfers(new[]{new ZoneExternalBalanceTransfer(zone.Id,current,transfer?.LightingHeatGains??MonthlyValues<EnergyKWh>.Zero,"REF7B shared network recovery")})};
-            var prepared=run.Prepared! with {Project=candidate};
-            var internalGains=new B8110InternalHeatGainCalculator(profiles).Calculate(prepared,null,new InternalHeatGainCalculationOptions(policies.LightingRoomLoadFactorPolicy,true,true,policies.InternalGainTimeBasis)).Result ?? throw new InvalidOperationException("REF7B missing gains");
-            var gains=new B8110TotalHeatGainCalculator(profiles).Calculate(prepared,run.Climate!,run.Transmission!,internalGains,run.SolarGains!,new TotalHeatGainCalculationOptions(policies.ReversedFlowGainPolicy,policies.InternalGainBasis,true)).Result ?? throw new InvalidOperationException("REF7B missing total gains");
-            var demand=new B8110MonthlyDemandCalculator().Calculate(prepared,run.HeatTransfer!,gains,run.ThermalStorage!,new MonthlyDemandCalculationOptions(policies.CoolingBalancePolicy,policies.ZeroGainRatioPolicy,true,1e-12)).Result ?? throw new InvalidOperationException("REF7B missing demand");
-            periods=Period(new H5056HeatingPeriodCalculator().Calculate(candidate,pre,demand,run.Climate!),current);
-            result=solver.CompleteSystemCalculation(candidate,new[]{definition},pre,demand,climate,profiles,periods,run.Transmission,run.Ventilation,executionContext:context);
-            run.EffectiveProject=candidate;run.Prepared=prepared;run.InternalGains=internalGains;run.TotalGains=gains;run.MonthlyDemand=demand;run.H5056DhwPreBalance=pre;
-            old=current;
+            if(pass==60)break;
+            previousHeating=heat;
+            var next=update(prior,z);
+            if(next.ZoneId!=zone.Id||!next.RecoverableDhwLossesKilowattHours.ToArray().SequenceEqual(recovered.ToArray()))
+                throw new InvalidOperationException(source+" changed the physical recovery transfer.");
+            pre=pre with {Zones=new[]{next}};
+            project=project with {ExternalBalanceTransfers=new ExternalBalanceTransfers(new[]{
+                new ZoneExternalBalanceTransfer(zone.Id,recovered,transfer?.LightingHeatGains??MonthlyValues<EnergyKWh>.Zero,source)})};
+            prepared=prepared with {Project=project};
+            internalGains=new B8110InternalHeatGainCalculator(profiles).Calculate(prepared,null,
+                new InternalHeatGainCalculationOptions(policy.LightingRoomLoadFactorPolicy,true,true,policy.InternalGainTimeBasis))
+                .Result??throw new InvalidOperationException(source+" missing internal gains");
+            gains=new B8110TotalHeatGainCalculator(profiles).Calculate(prepared,climate,run.Transmission!,internalGains,run.SolarGains!,
+                new TotalHeatGainCalculationOptions(policy.ReversedFlowGainPolicy,policy.InternalGainBasis,true))
+                .Result??throw new InvalidOperationException(source+" missing total gains");
+            demand=new B8110MonthlyDemandCalculator().Calculate(prepared,run.HeatTransfer!,gains,run.ThermalStorage!,
+                new MonthlyDemandCalculationOptions(policy.CoolingBalancePolicy,policy.ZeroGainRatioPolicy,true,1e-12))
+                .Result??throw new InvalidOperationException(source+" missing demand");
+            periods=calendar(new H5056HeatingPeriodCalculator().Calculate(project,pre,demand,climate),recovered);
+            result=Evaluate();
         }
-        throw new InvalidOperationException("REF7B shared-network recovery did not converge within 60 iterations.");
+        throw new InvalidOperationException(source+" failed to converge in 60 passes.");
+    }
+
+    internal static double MaximumChange(double[] current,double[] previous)
+    {
+        if(current.Length!=12||previous.Length!=12)
+            throw new InvalidOperationException("Monthly recovery requires twelve aligned values.");
+        var error=current.Zip(previous,(a,b)=>Math.Abs(a-b)).Max();
+        if(!double.IsFinite(error))throw new InvalidOperationException("Nonfinite monthly feedback.");
+        return error;
     }
 }

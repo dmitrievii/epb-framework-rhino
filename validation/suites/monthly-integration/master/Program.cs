@@ -427,6 +427,19 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     try{return method.Invoke(target,values);}
     catch(TargetInvocationException ex) when(ex.InnerException is InvalidOperationException){throw ex.InnerException;}
 }
+{
+    var residualMethod=typeof(At2025EawCalculationOrchestrator).Assembly
+        .GetType("IVANCALC.Eaw.Orchestration.MonthlyHeatRecovery",true)!
+        .GetMethod("MaximumChange",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var changedMonths=new double[12];changedMonths[0]=4;changedMonths[11]=-4;
+    Check((double)InvokeInternal(residualMethod,null,changedMonths,new double[12])! == 4,
+        "opposing monthly recovery changes must not cancel in an annual sum");
+    Hold(()=>InvokeInternal(residualMethod,null,new double[11],new double[12]),
+        "missing calendar month blocks coupled balance");
+    changedMonths[3]=double.NaN;
+    Hold(()=>InvokeInternal(residualMethod,null,changedMonths,new double[12]),
+        "nonfinite feedback cannot converge");
+}
 // Apply one Zone Manager edit to the real authoring transaction. The
 // independent controls use the returned physical rows without rebuilding them.
 {
@@ -1720,6 +1733,14 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
                 "physical Eq94 row determines fuel even when aggregate technology label differs "+meta.Preset);
             Check(H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(productionRows.Generation! with {Source="unverified solid fuel"}) is null,
                 "ambiguous solid fuel is not assumed biogenic "+meta.Preset);
+        }
+        if(expectedCarrier is H5056EnergyCarrier.Biomass or H5056EnergyCarrier.NaturalGas)
+        {
+            var servicePlan=H5050ReferenceEquipmentPlanner.ResolveServicePlans(water,BuildingCategory.MultiFamilyHouse);
+            Check(servicePlan.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
+                servicePlan.ReferenceGenerator==(expectedCarrier==H5056EnergyCarrier.NaturalGas?
+                    H5050ReferenceGenerator.GasCondensing:H5050ReferenceGenerator.Pellet),
+                "reference plan separates local combustion and electric water "+meta.Preset);
         }
         Check(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water)==expectedCarrier,
             "direct service carrier authority "+meta.Preset);

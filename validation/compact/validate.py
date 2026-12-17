@@ -166,8 +166,9 @@ try:
   require(national['summary']==census['national'] and len(national['cases'])==44 and
           national['summary']['requested']==264,'National monthly execution evidence incomplete')
   observed=census['ordinary_inlet_cases']
-  require(observed>0,'Missing numerical generator inlet dispatch from ordinary Calculate')
-  require(national['summary']['published']>=204,'National execution regressed below the verified 204-state baseline')
+  require(observed==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
+          'Each local Calculate must supply the actual post-recovery inlet dispatch once')
+  require(national['summary']['published']>=216,'National execution regressed below the verified 216-state baseline')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
       ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))

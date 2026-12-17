@@ -147,6 +147,11 @@ public static class ReportCheck {
       }
       return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
+          ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
+          ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,
+          ReferenceWaterOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.WaterOwner,
+          SeparateHeating=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Status,
+          SeparateHeatingDetail=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Detail,
           Annual=result is null?null:new[]{result.HeatingDemandKilowattHoursPerSquareMetreYear,result.FinalEnergyKilowattHoursPerSquareMetreYear,
               result.PrimaryEnergyKilowattHoursPerSquareMetreYear,result.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear,
               result.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear,result.CarbonDioxideEquivalentKilogramsPerSquareMetreYear},

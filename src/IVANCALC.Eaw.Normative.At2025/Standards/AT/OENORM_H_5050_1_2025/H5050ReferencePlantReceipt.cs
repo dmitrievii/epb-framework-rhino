@@ -2,6 +2,8 @@ using IVANCALC.Eaw.Normative.At2025.H5056_1;
 namespace IVANCALC.Eaw.Normative.At2025.H5050_1;
 public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
 {
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056CoupledPlant.Inlets? ConnectedInlets {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}
