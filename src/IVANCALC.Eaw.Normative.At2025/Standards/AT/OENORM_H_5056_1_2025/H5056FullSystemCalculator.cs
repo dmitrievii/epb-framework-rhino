@@ -118,6 +118,14 @@ internal sealed class H5056FullSystemCalculator
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-009: actual rating requires the isolated actual single stored boiler route.");
         if(definition.DirectEquipmentRows is {} directRows && !executionContext.ValidationOnlyContext)
             directRows.RequireProductionSourceRows(definition);
+        var boilerDuty=definition.BoilerOperation;
+        if(boilerDuty is not null)
+        {
+            boilerDuty.RequireOwner(definition,annexDDwellingUnitCount);
+            if(executionContext.ValidationOnlyContext||annexBAdditionalGenerationHeat is not null||
+               renewablePosting is not null||en48Source is not null||systemUnitCountOverride is >1)
+                throw new InvalidOperationException("Competing heat input or operating authority on shared boiler.");
+        }
         executionContext.RequireB8DDefinition(definition, annexDDwellingUnitCount);
         executionContext.RequireB9Definition(definition, annexDDwellingUnitCount);
         executionContext.RequireB11GDefinition(definition, annexDDwellingUnitCount);
@@ -166,6 +174,8 @@ internal sealed class H5056FullSystemCalculator
             ?? throw new InvalidOperationException($"EAW-H5056-PERIOD-003: source-closed monthly dHeiz is unavailable ({heatingPeriod.MappingState}).");
         var heatingFractions = heatingPeriod.MonthlyHeatingFractions ?? (sharedRatingHeatingPeriod || referenceCompatiblePeriod || physicalReferencePeriod ? heatingPeriod.Months.Select(m=>m.HeatingFraction!.Value).ToArray() : null)
             ?? throw new InvalidOperationException($"EAW-H5056-PERIOD-004: source-closed monthly fH is unavailable ({heatingPeriod.MappingState}).");
+
+        if(boilerDuty is not null)heatingFractions=boilerDuty.ServiceFractions(heatingPeriod);
 
         if ((executionContext.DiagnosticStoredCombinedBoilerSharedCycling || executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime) &&
             (!H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && definition.Preset is not (H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999 or H5056HeatingDhwPreset.MfhPelletCondensing70_55 or H5056HeatingDhwPreset.EfhPelletLowTemperature70_55) ||
@@ -437,7 +447,7 @@ internal sealed class H5056FullSystemCalculator
                     SourceTranscribed = false, Source = resolvedAuxiliaryRow.Source + "; B7H shared-pump diagnostic: separate exchanger pump absent" };
             }
             double? diagnosticStorageChargingRating = null;
-            if (executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && !H5056ActualReferenceMethod.IsPhysicalBoiler(definition))
+            if ((boilerDuty is not null||executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership) && !H5056ActualReferenceMethod.IsPhysicalBoiler(definition))
             {
                 if (genericGenerator is not null || definition.GeneratorClassification is not null ||
                     !H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(definition.Preset) ||
@@ -511,7 +521,7 @@ internal sealed class H5056FullSystemCalculator
 
         if (actualDhwRating is not null && auxiliaryPreGeneration is null)
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-010: declared actual rating has no resolved charging pump.");
-        if (executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && auxiliaryPreGeneration is null)
+        if ((boilerDuty is not null||executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership) && auxiliaryPreGeneration is null)
             throw new InvalidOperationException("EAW-H5056-B8B: missing typed pre-generation auxiliary topology.");
         H5056CombinedHeatExchangerPowerResolution? combinedHeatExchangerPower = null;
         if (H5056ResolvedHeatingEquipment.TryGeneration(definition, out var transferGenerationRow) &&
@@ -1039,7 +1049,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, executionContext.SolarFanOperatingDays is not null ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating);
+                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, executionContext.SolarFanOperatingDays is not null ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty);
             exactGeneration.HeatingGenerationLosses.ToArray().CopyTo(genH, 0);
             exactGeneration.DhwGenerationLosses.ToArray().CopyTo(genTw, 0);
         }
@@ -1188,7 +1198,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticMaximumReferenceCombinedRuntime,
                 genericGenerator is null && definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump
                     ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,executionContext.HourlyDiagnosticSolar,executionContext.SolarFanOperatingDays, executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
-                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating);
+                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty);
             if (heatPumpGeneration?.HourlyDiagnosticMonths is { } wMonths)
                 exactAuxiliary=HourlyDiagnostic.ReconcileAuxiliary(exactAuxiliary,wMonths,pre.ReferenceFloorAreaSquareMetres,executionContext.LocalHeatPumpEquipment is not null);
             if(definition.PhysicalHeatPumpServices is {SourceAuxiliary:not null} physicalSource)
@@ -1553,6 +1563,7 @@ internal sealed class H5056FullSystemCalculator
         bool conventional = sourceRoute == "Conventional", hp = sourceRoute == "HeatPump", en48 = sourceRoute == "EN48";
         void Receipt(string component, bool? observed, bool required, bool missingAllowed, string detail)
             => receipts.Add(new(component, observed, required, missingAllowed, detail));
+        if(boilerDuty is not null)Receipt("CombinedBoilerOperation",false,true,false,boilerDuty.Source);
         Receipt("CatalogDefaults", defaults.SourceInputsClosed, conventional, false, defaults.SourceNote);
         Receipt("ExactTableRows", exact.ExactTableRowsClosed, conventional, false, exact.SourceNote);
         Receipt("PreBalanceTranscription", metadata.PreBalanceInputTranscribed, false, false, "Input to ExactDefaultCatalog.Resolve; informational, not an additional gate.");
@@ -1577,6 +1588,15 @@ internal sealed class H5056FullSystemCalculator
         Receipt("InfraredDiagnosticExcluded", !executionContext.DiagnosticInfraredCorrectionFactor.HasValue, true, false, "Existing diagnostic exclusion.");
         Receipt("SolarDiagnosticExcluded", !executionContext.HourlyDiagnosticSolar, true, false, "Existing REF5W diagnostic exclusion.");
         Receipt("PvPartition", pvPartitionResolution?.SourceClosed, metadata.Features.HasFlag(H5056SystemFeature.Photovoltaics), false, "PV partition source predicate.");
+        if(boilerDuty is not null&&connected is not null)
+        {
+            if(connected.FixedHeatingOwner!=connected.WaterOwner||
+               (connected.TankId is not null)!=boilerDuty.Stored||connected.CylinderCount!=(boilerDuty.Stored?1:0)||
+               exactGeneration is null||exactAuxiliary is null)
+                throw new InvalidOperationException("Combined boiler is missing its common heating, water or auxiliary owner.");
+            connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,
+                BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+        }
         var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly())
             {ConnectedInlets=connected};
         var sourceInputsClosed = sourceEvidence.LocalGateSatisfied;

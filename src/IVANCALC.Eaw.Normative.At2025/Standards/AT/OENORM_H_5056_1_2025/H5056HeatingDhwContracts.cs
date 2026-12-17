@@ -261,6 +261,10 @@ public sealed record H5056ExecutionContext(
     {
         if (!DiagnosticInstantaneousCombinedBoilerLocalTopology) return;
         Validate();
+        RequireInstantaneousInstallation(definition,annexDUnitCount);
+    }
+    internal static void RequireInstantaneousInstallation(H5056HeatingDhwDefinition definition,double? annexDUnitCount)
+    {
         if (definition.Preset is not (H5056HeatingDhwPreset.EfhGasCombination70_55 or H5056HeatingDhwPreset.MfhGasCombinationPost1994) ||
             definition.UseOibReferenceBoilerCoefficients || definition.GeneratorClassification is not null ||
             ((definition.DhwTopology is not null || definition.HeatingDistributionAuthoring is not null) &&
@@ -713,6 +717,8 @@ public sealed record H5056HeatingDhwDefinition(
     // deserialize a qualification or copy it to a new reference definition.
     [System.Text.Json.Serialization.JsonIgnore]
     public H5056PhysicalPipeLengths.LocalBranches? OperatingBranches {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056CombinedBoilerOperation? BoilerOperation {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056AnnexCProjectPlant? AnnexCProjectPlant { get; init; }
     // Runtime source authority is deliberately not reconstructible from a
@@ -1123,4 +1129,70 @@ public sealed record H5056HeatingDhwResult(
     public bool H5056_2NumericallyAccepted => Zones.Count > 0 && Zones.All(x => x.ValidationCaseNumericallyAccepted);
     public bool NormativelyClosed => Zones.Count > 0 && Zones.All(x => x.Readiness.NormativelyClosed);
     public H5056ClosureLevel MinimumClosureLevel => Zones.Count == 0 ? H5056ClosureLevel.Blocked : Zones.Min(x => x.Readiness.Level);
+}
+
+/// <summary>Engineering duty of one verified modulating boiler serving both
+/// heating and water. Resolved on the original rows before mean-unit scaling.
+/// No equipment result or reference energy is an operating input.</summary>
+public sealed class H5056CombinedBoilerOperation
+{
+    private readonly H5056HeatingDhwDefinition declaration;
+    private H5056CombinedBoilerOperation(H5056HeatingDhwDefinition d)
+    {
+        declaration=d;
+        var machine=d.DirectEquipmentRows!.Generation!;
+        RatedKw=machine.NominalPowerPerSystemKilowatts;
+        Stored=machine.HasDhwStorage;
+        DrawTemperature=Stored?null:H5056DhwLossCatalog.StorageMeanTemperatureCelsius(d.OperatingBranches!.Water);
+    }
+    public double RatedKw {get;}
+    public bool Stored {get;}
+    public double? DrawTemperature {get;}
+    public string Source=>Stored
+        ?"Shared boiler duty: combined charging rating, Table 35 storage bridge and calendar-bound burner. Engineering interpretation open."
+        :"Shared boiler duty: no vessel, Table 35 zero bridge and Eq.114 draw temperature. Engineering interpretation open.";
+
+    public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition d)
+    {
+        if(d.BoilerOperation is not null)throw new InvalidOperationException("Duplicate shared boiler duty.");
+        if(d.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedBoiler,
+           Fuel:H5056BoilerFuel.Gas or H5056BoilerFuel.Solid,Modulating:true} g,
+           Auxiliaries:{HasDhwHeatExchangerChargingPump:false,HasHeatingStorageChargingPump:false,HasOilPump:false} aux,
+           Dhw:{} water} rows||!H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(d.Preset)||
+           !double.IsFinite(g.NominalPowerPerSystemKilowatts)||g.NominalPowerPerSystemKilowatts<=0||
+           aux.BiomassFeedType==H5056AuxiliaryBiomassFeedType.Blower||
+           d.GeneratorClassification is not null||d.NativeGeneratorIdentity is not null||d.Overrides is not null||
+           d.ActualHeatingServiceRating is not null||d.ActualDhwServiceRating is not null||
+           d.DhwTopology is not null||d.HeatingDistributionAuthoring is not null||
+           d.HeatingStorageAuthoring is not null||d.HeatingEmissionAuthoring is not null||
+           d.StorageTopology.Count!=0||d.SolarStorageLossOwnership is not null||d.PhotovoltaicPeakPowerPartition is not null||
+           d.AnnexCProjectPlant is not null||d.PhysicalHeatPumpServices is not null||
+           d.UseOibReferenceBoilerCoefficients||d.ReconcilePositiveH5050DemandWithZeroHeatingFraction||
+           d.SurfaceHeatingEnvelopeAssociations.Count!=0||g.HasDhwStorage!=aux.HasDhwStorageChargingPump||
+           (g.HasDhwStorage?(water.StorageType!=H5056DhwStorageType.IndirectPost1994||g.SystemUnitCount!=1):
+              (d.OperatingBranches is null||g.NominalPowerPerSystemKilowatts!=24)))return d;
+        rows.RequireProductionSourceRows(d);
+        _=H5056AnnexD.InstalledMultiplicity(d);
+        return d with {BoilerOperation=new(d)};
+    }
+
+    internal void RequireOwner(H5056HeatingDhwDefinition d,double? weight)
+    {
+        if((d with {BoilerOperation=null})!=declaration||
+           (weight??1)!=declaration.DirectEquipmentRows!.Generation!.SystemUnitCount)
+            throw new InvalidOperationException("Boiler duty changed owner, equipment, rating or dwelling weight.");
+        if(!Stored)H5056ExecutionContext.RequireInstantaneousInstallation(d,weight);
+    }
+
+    internal double[] ServiceFractions(H5056ZoneHeatingPeriodResult period)
+    {
+        if(!period.HeatingDaysSourceClosed||period.Months.Count!=12||
+           period.Months.Where((m,i)=>m.MonthNumber!=i+1||m.HeatingDays is null||
+               (m.HeatingDays!=0&&m.HeatingDays!=m.CalendarDays)).Any())
+            throw new InvalidOperationException("Shared boiler requires the verified binary operating-day calendar.");
+        // Preserve the calculated building period. Only service operation is
+        // evaluated over the active month, under the imported convention.
+        return H5056ActualReferenceMethod.FullActiveMonth(period.Months,Source)
+            .Select(m=>m.HeatingFraction!.Value).ToArray();
+    }
 }

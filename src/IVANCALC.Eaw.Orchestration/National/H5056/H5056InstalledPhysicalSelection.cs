@@ -95,6 +95,13 @@ public sealed record H5056InstalledPhysicalSelection(
         var original=bound.HeatingDhwDefinitions.Single();
         if(!H5050BatchValidatedProductionAdmission.IsCandidate(Freeze(),original))return bound;
         var installed=H5056PhysicalPipeLengths.LocalBranches.Bind(original);
+        var candidate=H5056CombinedBoilerOperation.Bind(installed);
+        if(candidate.BoilerOperation is not null)
+        {
+            var zone=bound.Project.UseZones.Single();
+            var units=H5056AnnexD.ResolveInstalledUnits(installed,bound.Project.Building,zone.ConditionedGrossFloorAreaSquareMetres);
+            if(units.UnitCount==units.EquipmentMultiplicity)installed=candidate;
+        }
         return ReferenceEquals(installed,original)?bound:bound with {
             HeatingDhwDefinitions=Array.AsReadOnly(new[]{installed})};
     }

@@ -648,6 +648,10 @@ public sealed class H5056CoupledPlant
         int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw)
     {
         // Runtime graph authority, not a normative source-closure claim.
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? BoilerMonths {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056AuxiliaryEnergyMonthDiagnostic>? BoilerAuxiliaries {get;internal init;}
         public bool IndependentElectricWater {get;init;}
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
         // Annex D computes the physical mean unit first. Keep its original

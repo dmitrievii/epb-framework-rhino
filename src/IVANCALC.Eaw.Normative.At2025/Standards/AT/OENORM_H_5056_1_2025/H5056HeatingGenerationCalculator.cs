@@ -104,7 +104,7 @@ internal static class H5056HeatingGenerationCalculator
         double? resolvedDhwStorageVolumePerSystemLitres = null,
         bool diagnosticStoredCombinedBoilerSharedCycling = false,
         bool diagnosticLocalInstantaneousBoiler = false,
-        bool singleFamilyHouse = false, bool diagnosticMaximumReferenceCombinedRuntime = false, bool diagnosticSolarZeroDemandShutdown = false, double? standbyRatingPerUnit = null, bool diagnosticTertiaryOnly = false, double? sharedBufferLitres = null, H5056ActualDhwServiceRating? actualDhwServiceRating = null)
+        bool singleFamilyHouse = false, bool diagnosticMaximumReferenceCombinedRuntime = false, bool diagnosticSolarZeroDemandShutdown = false, double? standbyRatingPerUnit = null, bool diagnosticTertiaryOnly = false, double? sharedBufferLitres = null, H5056ActualDhwServiceRating? actualDhwServiceRating = null,H5056CombinedBoilerOperation? boilerDuty=null)
     {
         row.ValidateCombinedBoilerTemperatureBoundary(diagnosticLocalInstantaneousBoiler);
         if (requiredHeating.Count != 12 || requiredDhw.Count != 12 || roomHeaterBasisQhStar.Count != 12 || heatingDays.Count != 12 || usageDays.Count != 12 ||
@@ -148,7 +148,12 @@ internal static class H5056HeatingGenerationCalculator
         // B8C hypothesis: one stored combined boiler, one Table 35 cycling state.
         // Dedicated DHW nominal power remains separately reported; only the cycling
         // bridge uses combined nominal power. No oracle values enter this operator.
-        if (diagnosticStoredCombinedBoilerSharedCycling || (diagnosticMaximumReferenceCombinedRuntime && row.IsBoiler))
+        if(boilerDuty is not null&&(diagnosticStoredCombinedBoilerSharedCycling||diagnosticLocalInstantaneousBoiler||
+           diagnosticMaximumReferenceCombinedRuntime||diagnosticSolarZeroDemandShutdown||sharedBufferLitres.HasValue||
+           actualDhwServiceRating is not null||nominalPowerOverrideKilowatts.HasValue||
+           boilerDuty.RatedKw!=nominalPerSystem||boilerDuty.Stored!=row.HasDhwStorage))
+            throw new InvalidOperationException("Shared boiler cycle has competing rating or storage ownership.");
+        if (boilerDuty is {Stored:true} || diagnosticStoredCombinedBoilerSharedCycling || (diagnosticMaximumReferenceCombinedRuntime && row.IsBoiler))
         {
             if (row.Route != H5056HeatingGenerationRoute.CombinedBoiler || !row.Modulating || units != 1 ||
                 !row.HasDhwStorage || !resolvedDhwStorageVolumePerSystemLitres.HasValue || (nominalPowerOverrideKilowatts.HasValue && !diagnosticMaximumReferenceCombinedRuntime) ||
@@ -157,9 +162,9 @@ internal static class H5056HeatingGenerationCalculator
             dhwBridge = H5056NormativeEquationKernel.Eq53Or93StorageBridgeMinutes(dhwStorageVolume, nominalPerSystem);
             hFeh = H5056NormativeEquationKernel.Table35HeatingCyclingFactorWithFinalCap(bfPerSystem, dhwBridge);
             twFeh = hFeh;
-            dhwVolumeSource += "; B8C shared Table35 bridge on Pkom,KN (validation only)";
+            dhwVolumeSource += boilerDuty?.Source??"; B8C shared Table35 bridge on Pkom,KN (validation only)";
         }
-        if (diagnosticLocalInstantaneousBoiler)
+        if (boilerDuty is {Stored:false} || diagnosticLocalInstantaneousBoiler)
         {
             if (diagnosticStoredCombinedBoilerSharedCycling || row.Route != H5056HeatingGenerationRoute.CombinedBoiler ||
                 !row.Modulating || row.Fuel != H5056BoilerFuel.Gas || row.HasDhwStorage || units != 1 ||
@@ -167,9 +172,9 @@ internal static class H5056HeatingGenerationCalculator
                 throw new InvalidOperationException("EAW-H5056-B8D: single resolved storage-free 24 kW gas boiler required.");
             hFeh = H5056NormativeEquationKernel.Table35HeatingCyclingFactorWithFinalCap(bfPerSystem, 0.0);
             twFeh = hFeh;
-            dhwVolumeSource += "; B8D local instantaneous shared Table35 state; no storage (validation only)";
+            dhwVolumeSource += boilerDuty?.Source??"; B8D local instantaneous shared Table35 state; no storage (validation only)";
             row = row with { CombinedBoilerDhwTemperatureBasis = H5056CombinedBoilerDhwTemperatureBasis.InstantaneousDhwServiceTemperatureDiagnostic,
-                Source = row.Source + "; B8D branch-only topology and Eq114 service-temperature hypothesis (validation only)" };
+                Source = row.Source + (boilerDuty?.Source??"; B8D branch-only topology and Eq114 service-temperature hypothesis (validation only)") };
         }
         if (sharedBufferLitres is double buffer)
         {
@@ -287,7 +292,7 @@ internal static class H5056HeatingGenerationCalculator
                     {
                         H5056CombinedBoilerDhwTemperatureBasis.StorageMeanTemperatureTable16 => dhwStorageMeanTemperatureCelsius,
                         H5056CombinedBoilerDhwTemperatureBasis.InstantaneousDhwMeanPipeTemperatureEq48Analogy => dhwMeanPipeTemperatureCelsius[i],
-                        H5056CombinedBoilerDhwTemperatureBasis.InstantaneousDhwServiceTemperatureDiagnostic => H5056InstantaneousBoilerDiagnostic.DhwServiceTemperature(singleFamilyHouse),
+                        H5056CombinedBoilerDhwTemperatureBasis.InstantaneousDhwServiceTemperatureDiagnostic => boilerDuty?.DrawTemperature??H5056InstantaneousBoilerDiagnostic.DhwServiceTemperature(singleFamilyHouse),
                         _ => 0.0,
                     };
                     combinedBoilerMeanTemperature = row.IsCombined
@@ -364,7 +369,7 @@ internal static class H5056HeatingGenerationCalculator
         var diagnostics = new H5056HeatingGenerationDiagnostics(row.Route,units,row.Source,NoStorageInterpretationId,NoStorageCombinedTemperatureInterpretationId,RoomHeaterQhStarInterpretationId,RoomHeaterDedicatedLossRouteInterpretationId,
             combinedHeatExchangerPowerResolution,
             new MonthlyValues<EnergyKWh>(requiredHeating),new MonthlyValues<EnergyKWh>(requiredDhw),months);
-        var sourceClosed = !sharedBufferLitres.HasValue && !standbyRatingPerUnit.HasValue && !diagnosticLocalInstantaneousBoiler && !diagnosticStoredCombinedBoilerSharedCycling && (row.Route != H5056HeatingGenerationRoute.CombinedBoiler
+        var sourceClosed = boilerDuty is null && !sharedBufferLitres.HasValue && !standbyRatingPerUnit.HasValue && !diagnosticLocalInstantaneousBoiler && !diagnosticStoredCombinedBoilerSharedCycling && (row.Route != H5056HeatingGenerationRoute.CombinedBoiler
             || row.Eq114PrintedStorageTemperatureIsDefined);
         return new(new MonthlyValues<EnergyKWh>(hLoss),new MonthlyValues<EnergyKWh>(twLoss),diagnostics,sourceClosed);
     }

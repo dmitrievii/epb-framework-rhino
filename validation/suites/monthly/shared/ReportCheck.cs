@@ -232,6 +232,24 @@ public static class ReportCheck {
       if(iteration is not null)
       {
           var actualInlet=iteration.Inlets;
+          if(actualInlet.BoilerMonths is {} cycles)
+          {
+              if(state.SourceClosed||actualInlet.FixedHeatingOwner!=actualInlet.WaterOwner||
+                 cycles.Count!=12||actualInlet.BoilerAuxiliaries is not {Count:12} drives)
+                  throw new InvalidOperationException("Shared boiler source or monthly ownership changed: "+id);
+              for(int m=0;m<12;m++)
+              {
+                  var cycle=cycles[m];var drive=drives[m];
+                  if(cycle.Month!=m+1||drive.Month!=m+1||!double.IsFinite(cycle.RuntimeHours+cycle.StandbyHours)||
+                     Math.Abs(cycle.RequiredCombinedKilowattHours-actualInlet.Heating[m]-actualInlet.Dhw[m])>1e-7||
+                     Math.Abs(cycle.RuntimeHours*cycle.NominalPowerPerSystemKilowatts-cycle.RequiredCombinedKilowattHours)>1e-7||
+                     Math.Abs(cycle.RuntimeHours+cycle.StandbyHours-cycle.AvailableHours)>1e-7||
+                     Math.Abs(cycle.CombinedLossAllocationIdentityDeltaKilowattHours)>1e-7||
+                     drive.DhwBoilerAuxiliaryKilowattHours!=0||
+                     (actualInlet.TankId is null)!=(cycle.DhwCyclingStorageVolumePerSystemLitres==0))
+                      throw new InvalidOperationException("Boiler runtime, charging or shared loss allocation failed: "+id+" month "+(m+1));
+              }
+          }
           if(actualInlet.Conversion is {} waterRun)
           {
               if(waterRun.Owner!=actualInlet.WaterOwner||waterRun.Tank!=actualInlet.TankId||
@@ -375,6 +393,11 @@ public static class ReportCheck {
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
+              BoilerCycles=iteration.Inlets.BoilerMonths?.Select(m=>new {m.Month,m.NominalPowerPerSystemKilowatts,
+                  m.DhwCyclingFactor,m.DhwStorageBridgeMinutes,m.DhwTemperatureBasisCelsius,m.RuntimeHours,
+                  m.StandbyHours,m.AvailableHours,m.CombinedCyclingLossKilowattHours,m.BoilerOrHeatExchangerLossKilowattHours}).ToArray(),
+              BoilerAuxiliaries=iteration.Inlets.BoilerAuxiliaries?.Select(m=>new {m.Month,m.HydronicDistributionRuntimeHours,
+                  m.HeatingBoilerAuxiliaryKilowattHours,m.DhwStorageAuxiliaryKilowattHours,m.TotalSection13AuxiliaryKilowattHours}).ToArray(),
               WaterElectricity=iteration.Inlets.IndependentWaterElectricity?.ToArray(),
               iteration.Inlets.UnitWeight,
               MeanUnitHeating=iteration.Inlets.Heating.ToArray(),MeanUnitDhw=iteration.Inlets.Dhw.ToArray(),

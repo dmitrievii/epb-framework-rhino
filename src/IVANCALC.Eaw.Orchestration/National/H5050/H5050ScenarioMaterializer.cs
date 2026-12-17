@@ -761,7 +761,9 @@ internal sealed class H5050ScenarioMaterializer
             ? (IReadOnlyList<H5056HeatingDhwDefinition>)new[]{localServices.RequireHeating(request)}
             : request.HeatingDhwDefinitions;
         var h5050HeatingDefinitions = releasedHeating
-             .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = true,
+             .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = x.BoilerOperation is null,
+                BoilerOperation=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                    ? null : x.BoilerOperation,
                 ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
                 ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
                 UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&

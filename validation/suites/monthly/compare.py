@@ -159,6 +159,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     heating_component_holds=dict(sorted(Counter(component for s in national_states
         for component in s['OpenHeatingComponents']).items())),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
+    shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
     local_distribution_parity=sum(bool(s.get('LocalDistributionParity')) for s in national_states),
     mixed_plant_attempts=sum(bool(s['MixedStatus']) for s in national_states),
     mixed_service_selections=sum(bool(s['SelectedServices']) for s in national_states),

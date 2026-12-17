@@ -935,6 +935,13 @@ var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBas
         !branchOnly.Water.SourceTranscribed&&!branchOnly.Water.DistributionAndRiserApplicable&&
         H5056PhysicalPipeLengths.ResolveDhw(branchOnly.Water,150).Branch>0,
         "verified local operating geometry keeps both branches and no invented mains");
+    Check(local.BoilerOperation is {Stored:false,RatedKw:24,DrawTemperature:55}&&
+        def.BoilerOperation is null&&H5056CombinedBoilerOperation.Bind(def).BoilerOperation is null,
+        "unverified boiler geometry cannot select shared draw duty");
+    Hold(()=>H5056CombinedBoilerOperation.Bind(local),"duplicate combined boiler duty rejected");
+    Check(H5056CombinedBoilerOperation.Bind(H5056PhysicalPipeLengths.LocalBranches.Bind(def) with {
+        Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:18)}).BoilerOperation is null,
+        "edited boiler rating cannot inherit validated operating inputs");
     var changedPipeOwner=local with {HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(
         DistributionLengthMetres:12,SourceId:"declared main")};
     Hold(()=>H5056ResolvedHeatingEquipment.ResolveCircuit(changedPipeOwner,150,187.5),"a changed main invalidates local geometry");
