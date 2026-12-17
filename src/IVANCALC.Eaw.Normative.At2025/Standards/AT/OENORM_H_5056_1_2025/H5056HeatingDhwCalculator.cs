@@ -637,7 +637,12 @@ public sealed class H5056CoupledPlant
     }
 
     public sealed record Inlets(string? FixedHeatingOwner,string WaterOwner,string? TankId,
-        int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw);
+        int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw)
+    {
+        // Runtime graph authority, not a normative source-closure claim.
+        public bool IndependentElectricWater {get;init;}
+        public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
+    }
 
     public int RequireCylinderBank(H5056HeatingDhwDefinition definition,H5056DhwLossInput loss)
     {
@@ -692,8 +697,17 @@ public sealed class H5056CoupledPlant
                 throw new InvalidOperationException("Multi-source inlet requires an explicit operating-class dispatch.");
         }
         var groups=EawMonthlyGeneratorInlets.Aggregate(model.GeneratorUnits.Select(g=>g.Id),rows);
+        var independentElectricWater=definition.DhwTopology is {
+            GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric,
+            LossInput:{StorageType:H5056DhwStorageType.DirectElectricPre1989 or
+                H5056DhwStorageType.DirectElectric1989To1993 or H5056DhwStorageType.DirectElectricPost1994}}
+            &&tankId is not null&&count>0&&space.Candidates.All(c=>c.GeneratorId!=waterId)&&
+            !space.Path.StorageUnitIds.Contains(tankId)&&
+            model.GeneratorUnits.Single(g=>g.Id==waterId) is {
+                TechnologyId:"DIRECT_ELECTRIC_DHW",Services:EawTechnicalService.DomesticHotWater};
         return new(heatId,waterId,tankId,count,unitWeight,
             heatId is null?heating:groups.Single(g=>g.GeneratorId==heatId).For(EawTechnicalService.SpaceHeating),
-            groups.Single(g=>g.GeneratorId==waterId).For(EawTechnicalService.DomesticHotWater));
+            groups.Single(g=>g.GeneratorId==waterId).For(EawTechnicalService.DomesticHotWater))
+            {IndependentElectricWater=independentElectricWater};
     }
 }

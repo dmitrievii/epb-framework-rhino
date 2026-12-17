@@ -125,6 +125,18 @@ public static class ReportCheck {
      !ReferenceEquals(native.InstalledServiceGraph,network)||
      EawFingerprint.Of(network.Projection.Model)!=EawFingerprint.Of(graph))
       throw new InvalidOperationException("Unexpected numerical owner or changed national service graph: "+id);
+  // Inspect the actual selected-climate national generator execution,
+  // not a topology-only witness or a re-created validation model.
+  var independentWater=native.ConnectedInlets.Where(i=>i.IndependentWaterElectricity is not null).ToArray();
+  foreach(var inlet in independentWater)
+  {
+      if(!inlet.IndependentElectricWater||inlet.FixedHeatingOwner is null||inlet.FixedHeatingOwner==inlet.WaterOwner||
+         machines[inlet.WaterOwner].TechnologyId!="DIRECT_ELECTRIC_DHW"||
+         !machines[inlet.FixedHeatingOwner].Services.HasFlag(EawTechnicalService.SpaceHeating)||
+         Enumerable.Range(0,12).Any(m=>!double.IsFinite(inlet.IndependentWaterElectricity![m])||
+             Math.Abs(inlet.IndependentWaterElectricity[m]-1.005*inlet.Dhw[m])>1e-8*Math.Max(1,inlet.Dhw[m])))
+          throw new InvalidOperationException("National independent direct-water conversion changed physical owner or energy: "+id);
+  }
   var nationalStates=native.States.Select(state=>{
       var result=state.PublishedEnergy;
       var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
@@ -209,7 +221,9 @@ public static class ReportCheck {
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
       National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
-          national.SourceSurfaceClosed},
+          national.SourceSurfaceClosed,IndependentWaterDispatchCount=independentWater.Length,
+          IndependentWaterDispatch=independentWater.Select(i=>new{i.FixedHeatingOwner,i.WaterOwner,i.TankId,
+              Inlet=i.Dhw.ToArray(),Electricity=i.IndependentWaterElectricity!.ToArray()}).ToArray()},
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {

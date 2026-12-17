@@ -979,6 +979,16 @@ internal sealed class H5056FullSystemCalculator
         if (actualDhwRating is not null && exactGeneration is null)
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-011: no compatible boiler generation route.");
         H5056HeatPumpGenerationCalculation? heatPumpGeneration = null;
+        // A graph-connected, separate resistance cylinder is a different
+        // physical generator. It must not be evaluated inside the compressor
+        // conversion or included in its automatic rating. Keep the historical
+        // diagnostic routes unchanged and do not infer missing graph ownership.
+        var separateWaterDispatch=connected is {IndependentElectricWater:true,FixedHeatingOwner:not null} &&
+            !executionContext.ValidationOnlyContext&&en48Source is null&&exactGeneration is null&&
+            renewablePosting is null&&annexBAdditionalGenerationHeat is null&&
+            definition.PhysicalHeatPumpServices is null&&
+            (genericGenerator?.GeneratorKind??H5056ResolvedHeatingEquipment.GeneratorKind(definition))==H5056GeneratorKind.HeatPump;
+        var heatPumpWaterInlet=separateWaterDispatch?new double[12]:requiredTw;
         if (en48Source is null && exactGeneration is null)
         {
             // §9.3 uses the Table 16 storage mean for the DHW sink. Resolve it from
@@ -991,7 +1001,7 @@ internal sealed class H5056FullSystemCalculator
             if (genericGenerator is not null && genericGenerator.GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.GasHeatPump)
             {
                 var genericHpPower = ResolveAutomaticNominalPower(
-                    generationRequiredH, requiredTw, heatingDays, usageDays, dailyHeatingHours,
+                    generationRequiredH, heatPumpWaterInlet, heatingDays, usageDays, dailyHeatingHours,
                     definition.Overrides?.NominalHeatingPowerKilowatts ?? genericGenerator.NominalPowerKilowatts,
                     safetyFactor: genericGenerator.GeneratorKind == H5056GeneratorKind.HeatPump ? 2.0 : 1.25);
                 if(definition.PhysicalHeatPumpServices is not null)
@@ -1006,7 +1016,7 @@ internal sealed class H5056FullSystemCalculator
                         heatPumpDefaults,climate,distribution.Diagnostics,heatPumpTemperatureFrequency,executionContext.GeneratorSinkPolicy);
                 }
                 else heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculateGeneric(
-                    genericGenerator, heatPumpDefaults, climate, generationRequiredH, requiredTw,
+                    genericGenerator, heatPumpDefaults, climate, generationRequiredH, heatPumpWaterInlet,
                     distribution.Diagnostics, heatPumpTemperatureFrequency, heatingDays, dailyHeatingHours,
                     profile.HeatingSetpointCelsius, genericHpPower,
                     exact.EmitterType, heatingStorage?.VolumeLitres ?? 0.0,
@@ -1015,7 +1025,7 @@ internal sealed class H5056FullSystemCalculator
             else if (genericGenerator is null)
             {
                 heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculate(
-                    definition.Preset, heatPumpDefaults, climate, generationRequiredH, requiredTw,
+                    definition.Preset, heatPumpDefaults, climate, generationRequiredH, heatPumpWaterInlet,
                     distribution.Diagnostics, heatPumpTemperatureFrequency,
                     heatingDays, usageDays, dailyHeatingHours,
                     profile.HeatingSetpointCelsius, pre.ReferenceFloorAreaSquareMetres,
@@ -1072,6 +1082,11 @@ internal sealed class H5056FullSystemCalculator
             heatPumpGeneration.FinalEnergySolidBiogenicHeating.ToArray().CopyTo(finalSolidBiogenicH, 0);
             heatPumpGeneration.FinalEnergySolidBiogenicDhw.ToArray().CopyTo(finalSolidBiogenicTw, 0);
         }
+
+        if(separateWaterDispatch && (heatPumpGeneration is null||
+            Enumerable.Range(0,12).Any(m=>genTw[m]!=0||envTw[m]!=0||finalElectricityTw[m]!=0||
+                finalGaseousTw[m]!=0||finalLiquidTw[m]!=0||finalSolidBiogenicTw[m]!=0||finalHydrogenTw[m]!=0)))
+            throw new InvalidOperationException("EAW-H5056-DHW-OWNER-001: heating compressor posted energy for an independent water generator.");
 
         if (executionContext.DiagnosticCombinedSecondaryExchangerRuntime &&
             (genericGenerator is not null || exactDhwRow?.StorageType != H5056DhwStorageType.None ||
@@ -1221,16 +1236,25 @@ internal sealed class H5056FullSystemCalculator
                 auxTw[i] = Math.Max(0.0, requiredTw[i] * defaults.AuxiliaryFractionDhw);
             }
 
-            if(independentDhwCarrier.HasValue)
+            if(independentDhwCarrier.HasValue||separateWaterDispatch)
             {
                 var water=H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
                     pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],
                     auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
                     auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
-                if(!double.IsFinite(genTw[i]) ||
-                   Math.Abs(requiredTw[i]-water.Inlet)>1e-8*Math.Max(1,Math.Abs(water.Inlet)) ||
-                   Math.Abs(genTw[i]-water.GenerationLoss)>1e-8*Math.Max(1,Math.Abs(water.GenerationLoss)))
-                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater inlet/loss differs from common Eq.38/54.");
+                if(!double.IsFinite(water.Inlet)||!double.IsFinite(water.GenerationLoss)||!double.IsFinite(water.Electricity)||
+                   Math.Abs(requiredTw[i]-water.Inlet)>1e-8*Math.Max(1,Math.Abs(water.Inlet)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater inlet differs from common Eq.38.");
+                if(separateWaterDispatch)
+                {
+                    // Exactly one water conversion, owned by the connected
+                    // resistance generator, never by the heating compressor.
+                    genTw[i]=water.GenerationLoss;
+                    finalElectricityTw[i]=water.Electricity;
+                }
+                else if(!double.IsFinite(genTw[i])||
+                    Math.Abs(genTw[i]-water.GenerationLoss)>1e-8*Math.Max(1,Math.Abs(water.GenerationLoss)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater loss differs from common Eq.54.");
             }
 
             if (renewablePosting is not null)
@@ -1349,6 +1373,15 @@ internal sealed class H5056FullSystemCalculator
         {
             qhebHeating.CopyTo(finalElectricityH, 0);
             qhebDhw.CopyTo(finalElectricityTw, 0);
+        }
+
+        if(separateWaterDispatch)
+        {
+            if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(qhebDhw[m])||
+                Math.Abs(qhebDhw[m]-finalElectricityTw[m])>1e-8*Math.Max(1,Math.Abs(qhebDhw[m]))||
+                finalGaseousTw[m]!=0||finalLiquidTw[m]!=0||finalSolidBiogenicTw[m]!=0||finalHydrogenTw[m]!=0))
+                throw new InvalidOperationException("EAW-H5056-DHW-OWNER-002: independent water conversion and final carrier balance differ.");
+            connected=connected! with {IndependentWaterElectricity=new MonthlyValues<EnergyKWh>(finalElectricityTw)};
         }
 
         H5056PhotovoltaicSourceSemantics.PartitionResolution? pvPartitionResolution = null;
