@@ -1086,6 +1086,23 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
      BuildingCategory=IVANCALC.Eaw.Core.Model.BuildingCategory.NonResidentialBuilding}};
  Check(InvokeInternal(airBoundary,null,mechanicalControl,null!,new[]{processAir},null!) is null,
      "process air requires an independent reference service network, not natural fallback");
+ var buildingAirMethod=airBoundary.DeclaringType!.GetMethod("HasResidentialAirBoundary",BindingFlags.Static|BindingFlags.NonPublic)!;
+ bool BuildingAir(EawProject project,params AirStandard.H5057RltDefinition[] air)
+     =>(bool)InvokeInternal(buildingAirMethod,null,project,air)!;
+ var indoorAir=naturalBoundaryControl with {
+     RegulatoryContext=naturalBoundaryControl.RegulatoryContext with {
+         BuildingCategory=IVANCALC.Eaw.Core.Model.BuildingCategory.SingleFamilyHouse},
+     VentilationDefinitions=naturalBoundaryControl.VentilationDefinitions.Select(v=>v with {
+         Mode=IVANCALC.Eaw.Core.Model.VentilationMode.Mechanical,MechanicalAirFlowCubicMetresPerHour=120,
+         MechanicalVentilatedVolumeFraction=1}).ToArray()};
+ Check(BuildingAir(indoorAir)&&!BuildingAir(indoorAir,processAir)&&
+     !BuildingAir(indoorAir with {RegulatoryContext=mechanicalControl.RegulatoryContext})&&
+     !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
+         MechanicalAirFlowCubicMetresPerHour=null}).ToArray()})&&
+     !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
+         NightVentilationAvailable=true}).ToArray()})&&
+     !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Concat(indoorAir.VentilationDefinitions).ToArray()}),
+     "building-only residential air requires complete positive airflow and no process, night or competing owners");
  var passiveMethod=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
      "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!
      .GetMethod("IsPassiveAirRenewal",BindingFlags.Static|BindingFlags.NonPublic)!;

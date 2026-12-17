@@ -517,9 +517,11 @@ internal sealed class H5050ScenarioMaterializer
             stateFirstHold=StateFirstDependencyHold(request,project,coolingDefinitions);
             if(stateFirstHold is null)
             {
-                stateProject=MaterializeIndependentAirBoundary(project,ventilation,request.RltDefinitions,profiles);
+                if(request.RltDefinitions.Count!=0||request.PreBalanceTransfers.RltAirChangeTransfers.Count==0)
+                    stateProject=MaterializeIndependentAirBoundary(project,ventilation,request.RltDefinitions,profiles);
                 if(stateProject is null)
-                    stateFirstHold="AIR_BOUNDARY: "+string.Join("; ",request.RltDefinitions.Select(d=>
+                    stateFirstHold="AIR_BOUNDARY: "+string.Join("; ",project.VentilationDefinitions.Select(v=>
+                        $"{v.Id.Value}: {v.Mode}, flow={v.MechanicalAirFlowCubicMetresPerHour}, fraction={v.MechanicalVentilatedVolumeFraction}, night={v.NightVentilationAvailable}"))+"; "+string.Join("; ",request.RltDefinitions.Select(d=>
                         $"{d.VentilationId.Value}: {d.SystemKind}/{d.Conditioning}, heater={d.AirHeating?.Topology}, frost={d.FrostProtection?.ControlKind}, humidifier={d.Humidifier?.Kind}/{d.Humidifier?.Requirement}, shared={d.SharedFanOwner is not null}, passive={IsPassiveAirRenewal(d)}"))+
                         "; reference zones="+string.Join(",",ventilation.Zones.Select(z=>$"{z.ZoneId.Value}:{z.Mode}/{z.MechanicallyVentilatedVolumeCubicMetres:R}/{z.EffectiveHeatRecoveryTemperatureEfficiency:R}"));
             }
@@ -1302,6 +1304,24 @@ internal sealed class H5050ScenarioMaterializer
           (d.FrostProtection is null or {ControlKind:H5057FrostPreheaterControlKind.None,
               ExplicitUncontrolledRuntimeHours:null,MonthlyControlledIntervals:null});
 
+    // Residential air renewal can be declared entirely in the building
+    // ventilation model. It has no H5057 process, shared fan or coil owner.
+    // Match the declared airflow to the complete zone roster before Eq.9.
+    internal static bool HasResidentialAirBoundary(EawProject project,IReadOnlyList<H5057RltDefinition> rlt)
+    {
+        if(project.RegulatoryContext.BuildingCategory is not
+           (BuildingCategory.SingleFamilyHouse or BuildingCategory.MultiFamilyHouse)||rlt.Count!=0)
+            return false;
+        var vents=project.VentilationDefinitions;
+        var served=vents.SelectMany(v=>v.ZoneIds).ToArray();
+        return served.Length>0&&served.Length==project.UseZones.Count&&
+            served.Distinct().Count()==served.Length&&served.ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id))&&
+            vents.Select(v=>v.Id).Distinct().Count()==vents.Count&&
+            vents.All(v=>v.ZoneIds.Count>0&&v.Mode==VentilationMode.Mechanical&&
+                v.MechanicalAirFlowCubicMetresPerHour is double q&&double.IsFinite(q)&&q>0&&
+                v.MechanicalVentilatedVolumeFraction is >0 and <=1&&!v.NightVentilationAvailable);
+    }
+
     // Eq.9 supplies the natural-air boundary of Zul. Do not retain the
     // installed fan/heat recovery in the independent thermal project. Process
     // air, shared fan ownership, conditioning and frost heat still need a
@@ -1316,8 +1336,9 @@ internal sealed class H5050ScenarioMaterializer
         // independently resolved Eq.9 natural boundary. Process coils and
         // active fans without a matching declaration cannot be discarded.
         if(rlt.Any(d=>!IsPassiveAirRenewal(d))||referenceVentilation is null||
-           !project.VentilationDefinitions.Where(v=>v.Mode!=VentilationMode.Natural).Select(v=>v.Id)
-               .ToHashSet().SetEquals(rlt.Select(d=>d.VentilationId))||
+           (!HasResidentialAirBoundary(project,rlt)&&
+            !project.VentilationDefinitions.Where(v=>v.Mode!=VentilationMode.Natural).Select(v=>v.Id)
+               .ToHashSet().SetEquals(rlt.Select(d=>d.VentilationId)))||
            referenceVentilation.Zones.Count!=project.UseZones.Count ||
            referenceVentilation.Zones.Select(z=>z.ZoneId).Distinct().Count()!=project.UseZones.Count ||
            !referenceVentilation.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)) ||
