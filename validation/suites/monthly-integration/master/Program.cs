@@ -1701,6 +1701,9 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         {
             Check(H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(productionRows.Generation!)==H5056EnergyCarrier.Biomass,
                 "released wood stove identifies biogenic fuel "+meta.Preset);
+            Check(productionRows.Generation!.UsesDedicatedRoomHeaterEq94LossRoute &&
+                H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(water)==H5056EnergyCarrier.Biomass,
+                "physical Eq94 row determines fuel even when aggregate technology label differs "+meta.Preset);
             Check(H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(productionRows.Generation! with {Source="unverified solid fuel"}) is null,
                 "ambiguous solid fuel is not assumed biogenic "+meta.Preset);
         }

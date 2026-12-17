@@ -49,12 +49,16 @@ public static class H5056ResolvedHeatingEquipment
                 (d.NativeGeneratorIdentity.Kind==H5056GeneratorKind.DirectElectric &&
                  d.NativeGeneratorIdentity.Carrier==H5056EnergyCarrier.Electricity)
                 ? H5056EnergyCarrier.Electricity : null;
-        if(rows.Generation is not {Route:H5056HeatingGenerationRoute.RoomHeaterOrStove} local ||
-           rows.GeneratorKind is not (H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove))
+        // Eq.94 is selected by the released physical conversion row, not
+        // the legacy family label (which may describe the aggregate service
+        // rather than the local appliance). An explicit device must still
+        // declare a compatible local technology and fuel.
+        if(rows.Generation is not {Route:H5056HeatingGenerationRoute.RoomHeaterOrStove} local)
             return null;
         var sourceCarrier=H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(local);
         if(d.NativeGeneratorIdentity is not {} declared)return sourceCarrier;
-        if(declared.Kind!=rows.GeneratorKind)return null;
+        if(declared.Kind is not (H5056GeneratorKind.RoomHeater or H5056GeneratorKind.IndividualStove))
+            return null;
         if(local.Fuel==H5056BoilerFuel.Gas)
             return declared.Carrier==H5056EnergyCarrier.NaturalGas?declared.Carrier:null;
         if(local.Fuel==H5056BoilerFuel.Solid &&
