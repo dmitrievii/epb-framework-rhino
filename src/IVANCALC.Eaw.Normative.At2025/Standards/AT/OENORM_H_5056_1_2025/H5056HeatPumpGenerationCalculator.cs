@@ -930,8 +930,13 @@ internal static class H5056HeatPumpGenerationCalculator
                     var key=slice.Heating?cell.DailyClass:cell.HourlyClass;
                     var capacity=Capacity(inlet,key,nominal);
                     var heat=slice.FullPowerHours*capacity*primaryFraction[(slice.Id,key)];
-                    var (ph,pw)=services.PartLoad(occupancy,inlet.LargeAreaEmission,bufferLitres,cylinderLitres,nominal);
-                    var part=slice.Heating?ph:pw;
+                    // Table44 heating part load depends on the heating
+                    // buffer, not on the existence of an unrelated water
+                    // heater. Keep the existing water policy exactly where
+                    // a real DHW cylinder is connected to this compressor.
+                    var part=slice.Heating
+                        ?H5056HeatPumpIntervalEquations.Table44PartLoadFactor(inlet.LargeAreaEmission,occupancy,bufferLitres,nominal)
+                        :services.PartLoad(occupancy,inlet.LargeAreaEmission,bufferLitres,cylinderLitres,nominal).Dhw;
                     var energy=H5056HeatPumpIntervalEquations.CalculateEnergy(heat,f0,inlet.SinkCelsius[m],services.SourceTemperature(key),part,modulation);
                     intervals.Add(new(m+1,cell.DailyClass,cell.HourlyClass,slice.Id,inlet.Service,cell.CalendarHours,slice.FullPowerHours,hours,
                         occupancy,inlet.SinkCelsius[m],services.SourceTemperature(key),capacity,part,heat,energy.DriveEnergyKilowattHours,

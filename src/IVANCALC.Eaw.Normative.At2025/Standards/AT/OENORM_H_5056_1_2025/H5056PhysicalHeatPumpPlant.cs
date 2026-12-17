@@ -99,10 +99,20 @@ public static class H5056PhysicalHeatPumpPlant
         }
         var storage=graph.StorageUnits.Where(x=>plant.StorageUnitIds.Contains(x.Id)).ToArray();
         var water=storage.Where(x=>x.Services==W).ToArray();var buffer=storage.Where(x=>x.Services==H).ToArray();
-        Need(inlets.Count(x=>x.Service==W)==1&&water.Length==1&&buffer.Length<=1&&storage.Length==water.Length+buffer.Length&&
+        var hasHeating=inlets.Any(x=>x.Service==H);
+        var hasWater=inlets.Any(x=>x.Service==W);
+        // A service owns storage only when physically connected. A heating-only
+        // compressor must not acquire an artificial DHW cylinder or a zero-load
+        // water circuit. A DHW-only compressor likewise owns no heating buffer.
+        Need(inlets.Count(x=>x.Service==W)==(hasWater?1:0)&&water.Length==(hasWater?1:0)&&
+            buffer.Length<=(hasHeating?1:0)&&storage.Length==water.Length+buffer.Length&&
             storage.Length==plant.StorageUnitIds.Count&&storage.All(x=>x.VolumeLitres is double v&&Positive(v))&&
             paths.All(x=>x.StorageUnitIds.ToHashSet().SetEquals(x.Service==W?water.Select(y=>y.Id):buffer.Select(y=>y.Id))),
-            "one connected DHW cylinder and optional common heating buffer required");
+            "storage roster must match the connected heating and/or DHW circuits");
+        // The existing secondary boiler standby witness uses a separate DHW
+        // temperature basis. Do not invent it for a heating-only hybrid.
+        Need(backup is null||hasHeating&&hasWater,
+            "secondary boiler requires resolved heating and DHW operating boundary");
         if(secondary is not null)
         {
             Need(secondary.HeatingDays.Count==12&&secondary.MeanCircuitCelsius.Count==12&&Positive(secondary.DailyHeatingHours)&&
@@ -118,7 +128,7 @@ public static class H5056PhysicalHeatPumpPlant
             H5056HeatPumpTable41.PeriodFromConstructionYear(classification.ConstructionYear??throw new InvalidOperationException("Missing HP construction year.")));
         Need(Positive(f0)&&f0<=1,"valid thermodynamic quality factor required");
         return H5056HeatPumpGenerationCalculator.CalculateCircuitDispatch(generatorId,plantId,services,climate,site,rating,f0,
-            buffer.SingleOrDefault()?.VolumeLitres??0,water[0].VolumeLitres!.Value,inlets,secondary);
+            buffer.SingleOrDefault()?.VolumeLitres??0,water.SingleOrDefault()?.VolumeLitres??0,inlets,secondary);
         static bool TextInput(string x)=>!string.IsNullOrWhiteSpace(x);
     }
 
