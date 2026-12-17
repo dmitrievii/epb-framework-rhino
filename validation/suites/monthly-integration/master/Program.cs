@@ -874,6 +874,35 @@ Hold(()=>ValidatePrepared((actualRk,ClimateBasis.Reference,true)),"common state 
 Hold(()=>ValidatePrepared(((H5050ScenarioKind)999,ClimateBasis.Reference,false)),"common state roster rejects invalid state identity");
 var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBasis.Reference,null,null,null,null,
     EawCalculationPolicies.Production(model.Value.ThermalBridgeMethod));
+// The qualified gain calendar is an operating input, not a provider.
+{
+    var family=H5056HeatingDhwPreset.EfhGasCombination70_55;
+    var meta=H5056HeatingDhwCatalog.Metadata(family);
+    var zone=lifecycleInput.Project.UseZones[0] with {UsageProfileId=meta.IntendedUsageProfileId};
+    var project=lifecycleInput.Project with {UseZones=new[]{zone},
+        VentilationDefinitions=lifecycleInput.Project.VentilationDefinitions.Where(v=>v.ZoneIds.Contains(zone.Id))
+            .Select(v=>v with {ZoneIds=new[]{zone.Id}}).ToArray(),
+        RegulatoryContext=lifecycleInput.Project.RegulatoryContext with {AssessmentType=IVANCALC.Eaw.Core.Model.AssessmentType.NewBuilding}};
+    var context=new H5056InstalledCatalogInputs("qualified operating input control",H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding);
+    var declaration=new H5056InstalledPhysicalSelection(zone.Id,"qualified operating input control",
+        H5056PhysicalOperatorResolution.DescribeLegacyOperator(family),context);
+    var def=declaration.Materialize();
+    var calendar=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours;
+    var other=Enum.GetValues<IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy>().First(x=>x!=calendar);
+    var input=lifecycleInput with {Project=project,HeatingDhwDefinitions=new[]{def},
+        RltDefinitions=Array.Empty<AirStandard.H5057RltDefinition>(),CoolingDefinitions=Array.Empty<H5058CoolingDefinition>(),
+        Policies=lifecycleInput.Policies with {InternalGainTimeBasis=other}};
+    var resolved=declaration.BindValidatedOperatingInputs(input);
+    Check(resolved.Policies==(input.Policies with {InternalGainTimeBasis=calendar})&&
+        ReferenceEquals(resolved.HeatingDhwDefinitions,input.HeatingDhwDefinitions)&&
+        ReferenceEquals(resolved.Project,input.Project),
+        "qualified operating input preserves calendar without changing physical source");
+    var notQualified=declaration with {ClimateAndAssessment=context with {IncludeComparativeEnergy=true}};
+    Check(ReferenceEquals(notQualified.BindValidatedOperatingInputs(input),input),
+        "unqualified operating input retains explicitly selected project policy");
+    Hold(()=>declaration.BindValidatedOperatingInputs(input with {HeatingDhwDefinitions=new[]{def with {SourceId="other owner"}}}),
+        "operating convention rejects changed physical equipment owner");
+}
 var sameRkDesign=typeof(At2025EawCalculationOrchestrator).GetMethod("RequireSameReferenceDesign",BindingFlags.Static|BindingFlags.NonPublic)!;
 void VerifyDesignInput(EawCalculationRequest second)=>InvokeInternal(sameRkDesign,null,lifecycleInput,second);
 VerifyDesignInput(lifecycleInput with {});

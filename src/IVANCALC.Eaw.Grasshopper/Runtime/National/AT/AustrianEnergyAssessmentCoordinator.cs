@@ -1880,7 +1880,9 @@ public static class EnergyAssessmentWorker
             throw new InvalidOperationException("National monthly execution requires a finalized Austrian model and physical equipment rows.");
         if(model.InstalledT59ApSelection is not null)T59AuthoringRuntime.RequireModel(model);
         var request=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,PrepareNativeRequest(model));
-        var assessment=model.InstalledPhysicalSelection?.Freeze().ClimateAndAssessment;
+        var physical=model.InstalledPhysicalSelection?.Freeze();
+        if(physical is not null)request=physical.BindValidatedOperatingInputs(request);
+        var assessment=physical?.ClimateAndAssessment;
         if(assessment?.ElectricityMonthlyFactors is {} factors)
         {
             if(request.ExternalMonthlyConversionFactors.Count!=0)

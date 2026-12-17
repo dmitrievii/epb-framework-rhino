@@ -69,6 +69,26 @@ public sealed record H5056InstalledPhysicalSelection(
             throw new InvalidOperationException("REF12E: conflicting installed equipment definitions.");
     }
 
+    /// <summary>Carry the existing qualified operating-input convention into
+    /// either numerical execution architecture. This does not select a provider,
+    /// change equipment, or confer source/statutory admission.</summary>
+    public EawCalculationRequest BindValidatedOperatingInputs(EawCalculationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var frozen=Freeze();
+        var definition=H505xPhysicalInputBinding.RequireLocalHeating(request,frozen.ZoneId);
+        if(request.Project.UseZones.Single().UsageProfileId.Value!=frozen.Equipment.UsageProfileId||
+           H505xPhysicalInputBinding.ResolveAssessmentBenchmark(request.Project)!=frozen.ClimateAndAssessment.DesignBenchmark)
+            throw new InvalidOperationException("Validated operating inputs require matching physical usage and assessment.");
+        frozen.RequireBoundDefinition(definition);
+        var qualified=H5050BatchValidatedProductionAdmission.IsCandidate(frozen,definition)||
+            H5050BatchValidatedProductionAdmission.IsActualPairCandidate(frozen,request,definition)||
+            H5050BatchValidatedProductionAdmission.IsCapacityHeldActualCandidate(frozen,request,definition)||
+            H5050BatchValidatedProductionAdmission.IsApEquivalentLocalCandidate(frozen,request,definition);
+        return qualified?request with {Policies=request.Policies with {
+            InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}}:request;
+    }
+
     private H5056HeatingDhwDefinition Definition(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
     {
         return new H5056HeatingDhwDefinition(ZoneId,preset,SourceId,Overrides) {
