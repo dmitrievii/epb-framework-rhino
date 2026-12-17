@@ -1372,14 +1372,16 @@ internal sealed class H5056FullSystemCalculator
             // its own Eq.15/16 service; never post DHW to the heating fuel.
             CopyGenericCarrier(heatingCarrier,qhebHeating,new double[12],
                 finalElectricityH,finalElectricityTw,finalGaseousH,finalGaseousTw,
-                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw);
+                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw,
+                heatingOnly:separateWaterDispatch);
             if(!separateWaterDispatch)qhebDhw.CopyTo(finalElectricityTw,0);
         }
         else if(separateBoilerDispatch)
         {
             CopyGenericCarrier(genericGenerator!.Fuel,qhebHeating,new double[12],
-                finalElectricityH,new double[12],finalGaseousH,new double[12],
-                finalLiquidH,new double[12],finalSolidBiogenicH,new double[12]);
+                finalElectricityH,finalElectricityTw,finalGaseousH,finalGaseousTw,
+                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw,
+                heatingOnly:true);
         }
         else if (genericGenerator is not null && exactGeneration is not null)
         {
@@ -1695,8 +1697,11 @@ internal sealed class H5056FullSystemCalculator
         double[] electricityH, double[] electricityTw,
         double[] gaseousH, double[] gaseousTw,
         double[] liquidH, double[] liquidTw,
-        double[] solidH, double[] solidTw)
+        double[] solidH, double[] solidTw, bool heatingOnly=false)
     {
+        // A carrier is not a service identity. In a separate-generator
+        // transaction RH and TW may both purchase electricity. A heating
+        // posting must not clear the already settled water generator row.
         double[] h; double[] tw;
         switch (carrier)
         {
@@ -1708,7 +1713,11 @@ internal sealed class H5056FullSystemCalculator
             case H5056EnergyCarrier.WoodChips: h = solidH; tw = solidTw; break;
             default: return;
         }
-        for (int i = 0; i < 12; i++) { h[i] = heating[i]; tw[i] = dhw[i]; }
+        for (int i = 0; i < 12; i++)
+        {
+            h[i] = heating[i];
+            if(!heatingOnly)tw[i] = dhw[i];
+        }
     }
 
     private static H5056HeatingDistributionCalculation CalculateHeatingDistribution(

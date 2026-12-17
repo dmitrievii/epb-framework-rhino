@@ -168,12 +168,13 @@ try:
   observed=census['ordinary_inlet_cases']
   require(observed==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
           'Each local Calculate must supply the actual post-recovery inlet dispatch once')
-  require(national['summary']['published']>=216,'National execution regressed below the verified 216-state baseline')
+  require(national['summary']['published']>=222,'National execution regressed below the verified 222-state baseline')
   require(national['summary']['state_first_heating_states']>=46,'State-first reference heating regressed below qualified 46-state baseline')
   require(national['summary']['state_first_natural_air_states']>=20,'Independent natural reference air regressed below qualified 20-state baseline')
   require(national['summary']['state_first_coupled_recovery_states']==national['summary']['state_first_heating_states'],'Each published state-first reference must converge its own physical recovery and demand')
   require(national['summary']['state_first_physical_auxiliary_authority_states']>=44,'Physical auxiliary attribute authority regressed below qualified baseline')
-  require(national['summary']['independent_water_dispatch_models']>=3,'Independent water conversion did not extend beyond the qualified compressor to separate local heating owners')
+  require(national['summary']['independent_water_dispatch_models']>=7,'Independent water conversion must retain HP/local heating and recover all four direct-electric PV configurations')
+  require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
   require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
   summary['stages']['canonical_generator_dispatch'].update(
       ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
