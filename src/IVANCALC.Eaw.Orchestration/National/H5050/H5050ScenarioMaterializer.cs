@@ -135,9 +135,17 @@ internal sealed class H5050ScenarioMaterializer
             realVentilationSeed, effectiveProject, profiles, referenceDemandProject.RegulatoryContext.BuildingCategory);
         var referenceVentilationForAllowableState = H5050ReferenceVentilationCalculator.Resolve(
             realVentilationSeed, effectiveProject, profiles, effectiveProject.RegulatoryContext.BuildingCategory);
+        // The direct physical path must retain the assessment benchmark already
+        // used by the qualified installed, ordinary gas, air and shared designs.
+        // Do not silently fall back to the earlier new-building requirement
+        // when the declared design is TightenedNewBuilding. Historical replay
+        // and non-national callers retain their original explicit policy.
+        var tightenedAllowable=request.NationalServices is not null &&
+            H505xPhysicalInputBinding.ResolveAssessmentBenchmark(effectiveProject)==H5050AllowableHwbDiagnostic.DesignBenchmark.TightenedNewBuilding;
         var allowableIteration = SolveMaximumTransmission(
             request, effectiveProject, allowablePrepared, geometry, realTransmission,
-            referenceVentilationForAllowableIteration, referenceClimate, referenceLightingInputs, profiles);
+            referenceVentilationForAllowableIteration, referenceClimate, referenceLightingInputs, profiles,
+            tightenedNewBuilding:tightenedAllowable);
         if (!allowableIteration.Converged)
             throw new InvalidOperationException(
                 $"H 5050 Eq.(10) maximum-transmission iteration did not converge: LT={allowableIteration.TransmissionConductanceWattsPerKelvin:G17} W/K; " +

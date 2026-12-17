@@ -209,6 +209,14 @@ public static class ReportCheck {
           residual=value;
       }
       var independent=result?.ReferenceRequirementBoundary?.IndependentPlant;
+      // Compare the design denominator before comparing equipment energy. The
+      // historical oracle is evaluated only after ordinary Calculate has returned.
+      var historicalDenominator=expected.ReferenceRequirementBoundary?.IndependentPlant?.AllowableHeatingDenominatorKwh;
+      var nationalDenominator=independent?.AllowableHeatingDenominatorKwh;
+      if(state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate&&
+         nationalDenominator is double directTarget&&historicalDenominator is double qualifiedTarget&&
+         (!double.IsFinite(directTarget)||!double.IsFinite(qualifiedTarget)||Math.Abs(directTarget-qualifiedTarget)>1e-6))
+          throw new InvalidOperationException($"Direct Allowable assessment benchmark differs from qualified design: {id}, {directTarget:R} vs {qualifiedTarget:R} kWh/a.");
       var spaceResult=result?.ReferenceRequirementBoundary?.IndependentSpacePlant;
       var selectedServices=result?.ReferenceRequirementBoundary?.SelectedThermalServices;
       var alternatives=result?.ReferenceRequirementBoundary?.AgeAlternatives;
@@ -543,6 +551,8 @@ public static class ReportCheck {
           MixedSpaceHpPairedCapacityKw=spaceResult?.PairedHeatPumpCapacityKw,
           MixedSpaceHpPairHold=spaceResult?.PairedHeatPumpCapacityHold,
           ReferenceRating=independent?.CombinedRatingKw,
+          AllowableDesignDenominatorKwh=nationalDenominator,
+          HistoricalAllowableDesignDenominatorKwh=historicalDenominator,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,
