@@ -152,7 +152,7 @@ foreach(var id in new[]{"20--base","26--base","32--base","33--base","34--base","
  }
  var reconstructed=EnvelopeIntegration.WithResolvedEnvelope(p,resolved);
  var model=PhysicalGraphExecution.Bind(new EawModel("REF14F3 resolved envelope, frozen non-envelope context",plan.ValueFingerprint,false){CoreProject=reconstructed,ClimateBasis=Get<ClimateBasis>(input,"ClimateBasis"),AuthoringRoute="AT_NORMATIVE",ThermalBridgeMethod=Get<ThermalBridgeCalculationMethod>(input.GetProperty("Policies"),"ThermalBridgeMethod"),RltDefinitions=Get<H5057RltDefinition[]>(input,"RltDefinitions"),CoolingDefinitions=Get<H5058CoolingDefinition[]>(input,"CoolingDefinitions"),LightingDefinitions=Get<EawLightingSystemDefinition[]>(input,"LightingDefinitions")},plan);
- var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(da);
+ var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");ReportCheck.Replay(model,da);
  var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
  if(data?.SixStateProduction is not {} receipt)throw new Exception("Calculate no six-state receipt: "+data?.Status+" "+string.Join(";",data?.Diagnostics.Select(x=>x.Message)??Array.Empty<string>()));
  T59ProjectionCheck.Check(data,id,Path.Combine(output,"T59-contextual-projection.json"));

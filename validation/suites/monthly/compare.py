@@ -59,8 +59,11 @@ def check_national(actual, expected, group, stem):
     states=run['States']
     if run.get('FromCalculate') is not True or run['Route']!='Native' or len(states)!=6 or {s['Scenario'] for s in states}!={s['Scenario'] for s in expected['States']}:
         raise ValueError('Missing national state identities or comparison provider entered national execution')
-    import math
+    import math,re
     for s in states:
+        s['OpenHeatingComponents']=sorted(set(re.findall(r':COMPONENT:([A-Za-z0-9_=]+)',s.get('Note') or '')))
+        if s['SourceClosed'] and s['OpenHeatingComponents']:
+            raise ValueError('National state admitted with a rejected thermal component')
         if s['Published']:
             if not (0<=s['Residual']<=1e-8) or len(s['Annual'])!=6 or not all(map(math.isfinite,s['Annual'])):
                 raise ValueError('Invalid national carrier balance or annual indicator')
@@ -109,6 +112,8 @@ for group in ('conventional','local','nwg'):
 national_states=[s for r in national for s in r['States']]
 national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["FromCalculate"] for r in national),requested=len(national_states),
     published=sum(s['Published'] for s in national_states),
+    heating_component_holds=dict(sorted(Counter(component for s in national_states
+        for component in s['OpenHeatingComponents']).items())),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
     independent_water_dispatch_models=sum(r['IndependentWaterDispatchCount']>0 for r in national),

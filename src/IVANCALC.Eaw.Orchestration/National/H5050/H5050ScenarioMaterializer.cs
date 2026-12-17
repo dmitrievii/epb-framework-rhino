@@ -1012,7 +1012,7 @@ internal sealed class H5050ScenarioMaterializer
         var groundwaterSourceOpen = h5056?.Zones.Any(x =>
             x.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump &&
             !x.CompleteHeatingEnergyDemandCalculated) == true;
-        var h5056Admission = H5050HeatingSourceAdmission.Evaluate(h5056);
+        var h5056Admission = H5050HeatingSourceAdmission.Evaluate(h5056,request.NationalServices is not null);
         var h5056Closed = h5056Admission.IsClosed;
         var h5057Applicable = project.VentilationDefinitions.Any(x => x.Mode != VentilationMode.Natural);
         var h5057Closed = !h5057Applicable || (external.H5057FinalEnergyIntegrated

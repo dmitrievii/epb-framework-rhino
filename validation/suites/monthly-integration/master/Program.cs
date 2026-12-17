@@ -269,6 +269,14 @@ Check(Near(emptyBus.Import,4)&&emptyBus.Charge==0&&emptyBus.Discharge==0&&emptyB
 var coupledHeat=H5056PhysicalThermalOperation.ResolveHeatingService(new(100,50,2,10,15,5,10,5,5,30,20,10,DirectAirSupply:5));
 Check(Near(coupledHeat.Gamma,1)&&Near(coupledHeat.Utilization,2d/3)&&Near(coupledHeat.RequiredHeat,65+10d/3),
     "canonical combined heating inlet includes static, storage, air and solar service terms once");
+var evidenceProbe=new H5056RuntimeSourceEvidence("test",false,new H5056ComponentSourceReceipt[]{
+    new("Distribution",true,true,false,"test"),new("Storage",null,true,true,"optional"),
+    new("Generation",false,true,true,"failed"),new("Auxiliary",null,true,false,"absent")});
+Check(H5050HeatingSourceAdmission.ComponentHolds(evidenceProbe).SequenceEqual(new[]{"Generation=OPEN","Auxiliary=MISSING"})&&
+    H5050HeatingSourceAdmission.ComponentHolds(null).Contains("MISSING")&&
+    H5050HeatingSourceAdmission.ComponentHolds(evidenceProbe with{ValidationOnly=true}).Contains("VALIDATION_ONLY")&&
+    H5050HeatingSourceAdmission.ComponentHolds(evidenceProbe with{Components=evidenceProbe.Components.Concat(evidenceProbe.Components).ToArray()}).Contains("DUPLICATE_COMPONENT"),
+    "national component admission distinguishes optional absence, missing evidence and failed observations");
 var coupledServices=H5056PhysicalThermalOperation.ResolveServices(
     new(100,50,2,10,15,5,10,5,5,30,20,10,DirectAirSupply:5),new(50,2,3,5,10,2,4),true);
 Check(coupledServices.Heating==coupledHeat&&Near(coupledServices.RequiredWater,47),
