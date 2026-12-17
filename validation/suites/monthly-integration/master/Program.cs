@@ -2067,7 +2067,26 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
     // equipment, calendar and source-closure gates still apply independently.
     var productionRows=boundDefinition.DirectEquipmentRows!;
     productionRows.RequireProductionSourceRows(boundDefinition);
-    Check(true,"materialized direct rows preserve released source parameters "+meta.Preset);
+    // Compare the canonical bound equipment against the established independent
+    // catalog resolver path, including nullable/absent components and provenance.
+    Check(productionRows==direct.DirectEquipmentRows&&productionRows==H5056DirectEquipmentRows.FromReleasedCatalog(meta.Preset)&&
+        H5056ResolvedHeatingEquipment.Defaults(definition,meta)==H5056ResolvedHeatingEquipment.Defaults(boundDefinition,meta)&&
+        H5056ResolvedHeatingEquipment.Emission(definition)==H5056ResolvedHeatingEquipment.Emission(boundDefinition),
+        "materialized direct rows preserve released source parameters "+meta.Preset);
+    Check(H5056ResolvedHeatingEquipment.TryGeneration(definition,out var legacyGeneration)==
+        H5056ResolvedHeatingEquipment.TryGeneration(boundDefinition,out var boundGeneration)&&legacyGeneration==boundGeneration&&
+        H5056ResolvedHeatingEquipment.TryDistribution(definition,out var legacyDistribution)==
+        H5056ResolvedHeatingEquipment.TryDistribution(boundDefinition,out var boundDistribution)&&legacyDistribution==boundDistribution&&
+        H5056ResolvedHeatingEquipment.TryDhw(definition,out var legacyDhw)==
+        H5056ResolvedHeatingEquipment.TryDhw(boundDefinition,out var boundDhw)&&legacyDhw==boundDhw&&
+        H5056ResolvedHeatingEquipment.TryAuxiliaries(definition,out var legacyAuxiliaries)==
+        H5056ResolvedHeatingEquipment.TryAuxiliaries(boundDefinition,out var boundAuxiliaries)&&legacyAuxiliaries==boundAuxiliaries&&
+        H5056ResolvedHeatingEquipment.TryStorage(definition,out var legacyStorage)==
+        H5056ResolvedHeatingEquipment.TryStorage(boundDefinition,out var boundStorage)&&legacyStorage==boundStorage,
+        "effective equipment input binding parity including absent components "+meta.Preset);
+    if(legacyDistribution is not null)
+        Check(H5056ResolvedHeatingEquipment.Distribution(definition)==H5056ResolvedHeatingEquipment.Distribution(boundDefinition),
+            "effective hydronic design input parity "+meta.Preset);
     // A reference can inherit only an actual source-defined attribute, not
     // an equipment preset, and cannot inherit new pump age from a local stove.
     var authority=H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(boundDefinition,meta.Preset);

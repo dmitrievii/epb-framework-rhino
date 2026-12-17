@@ -194,7 +194,12 @@ public static class H5056PhysicalOperatorResolution
     public static H5056DirectEquipmentRows BindRows(H5056HeatingDhwPreset family,H5056PhysicalEquipmentCharacteristics input)
     {
         if(ResolveDirect(input)!=family)throw new InvalidOperationException("REF9E: equipment family mismatch.");
-        var e=input.Normalize();var legacy=DescribeLegacyOperator(family);var b=legacy.Normalize();
+        var e=input.Normalize();
+        var released=H5056DirectEquipmentRows.FromReleasedCatalog(family);
+        var legacy=DescribeReleasedRows(family,released);var b=legacy.Normalize();
+        // Exact input materialization must preserve the released receipt itself.
+        // Authored variations keep their existing separate admission/provenance rules.
+        if(e==b)return released;
         const string edited="; REF9G project-declared physical variation (not fixture-qualified)";
         return new(family,e.ThermalAndRenewableParameters with {SourceNote=legacy.ThermalAndRenewableParameters.SourceNote,SourceInputsClosed=legacy.ThermalAndRenewableParameters.SourceInputsClosed},
             e.Generation is null?null:e.Generation with {Source=legacy.Generation!.Source+(e.Generation==b.Generation?"":edited)},
@@ -244,15 +249,13 @@ public static class H5056PhysicalOperatorResolution
     /// <summary>Compatibility/import helper only; not a production authoring selector.
     /// Exports the typed base physical characteristics of an existing source row.</summary>
     public static H5056PhysicalEquipmentCharacteristics DescribeLegacyOperator(H5056HeatingDhwPreset preset)
+        => DescribeReleasedRows(preset,H5056DirectEquipmentRows.FromReleasedCatalog(preset));
+
+    private static H5056PhysicalEquipmentCharacteristics DescribeReleasedRows(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
     {
         var m=H5056HeatingDhwCatalog.Metadata(preset);
-        H5056HeatingGenerationCatalog.TryResolve(preset,out var g);
-        H5056HeatingDistributionCatalog.TryResolve(preset,out var d);
-        H5056DhwLossCatalog.TryResolve(preset,out var w);
-        H5056AuxiliaryEnergyCatalog.TryResolve(preset,out var a);
-        H5056HeatingStorageCatalog.TryResolve(preset,null,out var s);
-        return new(m.IntendedUsageProfileId.Value,m.GeneratorKind,m.EnergyCarrier,m.Features,H5056NormativeDefaults.Resolve(m),g,
-            H5056HeatingEmissionCatalog.Resolve(preset),d,w,a,s,
+        return new(m.IntendedUsageProfileId.Value,rows.GeneratorKind!.Value,rows.Carrier!.Value,rows.Services!.Value,
+            rows.Defaults,rows.Generation,rows.Emission,rows.Distribution,rows.Dhw,rows.Auxiliaries,rows.HeatingStorage,
             preset is H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandate or H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion,
             preset==H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion);
     }
