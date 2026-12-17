@@ -630,7 +630,8 @@ internal sealed class H5050ScenarioMaterializer
             heatingNetwork = new H5056MonthlyServiceNetwork(
                 project, h5050HeatingDefinitions, h5056Pre, demand, climate, profiles,
                 h5056Periods, transmission, ventilation, null, h5057, request.RltDefinitions,
-                postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48);
+                postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48)
+                {Plant=request.NationalServices?.Plant};
             h5056 = heatingNetwork.Calculate();
             H5056En48Activation.VerifyH5056(h5056, nativeEn48);
             var h5056ProductionProfileReady = h5056.Zones.Count > 0

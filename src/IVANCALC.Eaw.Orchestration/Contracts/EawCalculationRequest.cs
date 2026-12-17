@@ -30,6 +30,8 @@ public sealed record EawCalculationRequest
     // Only the graph binder may construct this transient local service input.
     [System.Text.Json.Serialization.JsonIgnore]
     internal MonthlyServiceGraph? NationalServices {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal MonthlyServiceGraph? InstalledServices {get;init;}
     /// <summary>Frozen Zone Manager graph transported to the native grouped H5056 evidence gate.
     /// Internal transport only, not a second project equipment input.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

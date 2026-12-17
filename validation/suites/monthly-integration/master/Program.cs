@@ -831,6 +831,20 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         var absorptionTopology=EawTechnicalSystemTopologyResolver.Resolve(absorptionGraph.Model);
         var commonMachine=absorptionGraph.Model.GeneratorUnits.Single();
         var tankGroup=absorptionGraph.Model.StorageUnits.Single();
+        var coupledPlant=new H5056CoupledPlant(absorptionGraph.Model,cell.ZoneId);
+        var bankHeatingVector=new MonthlyValues<EnergyKWh>(Enumerable.Range(1,12).Select(m=>m*7.0));
+        var bankWaterVector=new MonthlyValues<EnergyKWh>(Enumerable.Range(1,12).Select(m=>m*2.0));
+        var routed=coupledPlant.Resolve(absorptionSource,bankHeatingVector,bankWaterVector,1);
+        Check(coupledPlant.RequireCylinderBank(absorptionSource,localTanks)==cylinderCount&&
+            routed.FixedHeatingOwner==commonMachine.Id&&routed.WaterOwner==commonMachine.Id&&
+            routed.TankId==tankGroup.Id&&routed.CylinderCount==cylinderCount&&
+            routed.Heating.ToArray().SequenceEqual(bankHeatingVector.ToArray())&&routed.Dhw.ToArray().SequenceEqual(bankWaterVector.ToArray()),
+            "one central generator receives both post-loss inlets without multiplying local cylinders "+cylinderCount);
+        Hold(()=>coupledPlant.RequireCylinderBank(absorptionSource,localTanks with{LocalStorageUnitCount=cylinderCount+1}),
+            "reject divergent local storage inventory "+cylinderCount);
+        Hold(()=>coupledPlant.Resolve(absorptionSource with{DhwTopology=absorptionSource.DhwTopology! with{
+            GeneratorPhysicalId="another charging source"}},bankHeatingVector,bankWaterVector,1),
+            "reject foreign cylinder charging owner "+cylinderCount);
         Check(absorptionTopology.IsCalculationReady&&absorptionTopology.Paths.Count==2&&
             absorptionTopology.Paths.All(p=>EawCanonicalGeneratorDispatch.Bind(absorptionTopology,p).RequireSingleGenerator()==commonMachine.Id)&&
             commonMachine.EquipmentMultiplicity is null&&commonMachine.Capabilities.Single().NominalOutputKilowatts==110&&

@@ -24,6 +24,8 @@ public sealed record H5050T59ActualPhysicalGeneration(string SourceId,string Con
     }
     public sealed record ClimateReceipt(ClimateBasis Basis,H5050T59ActualPhysicalGeneration DeclaredInputs,IReadOnlyList<Month> Months)
     {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public H5056CoupledPlant.Inlets? ConnectedInlets {get;init;}
         public bool MonthlyHeatCoverageComplete=>Months.All(m=>m.Heating.UnservedHeat<=1e-8);
         public string Boundary=>"Independent Actual thermal candidate on AP-compatible thermal boundary; explicitly declared CHP-first monthly controller; gross electricity only, no grid/self-use or certificate claim.";
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

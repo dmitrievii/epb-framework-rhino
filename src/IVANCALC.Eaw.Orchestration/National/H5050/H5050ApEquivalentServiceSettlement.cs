@@ -548,7 +548,8 @@ public static class H5050ApEquivalentServiceSettlement
                     // external carrier owners; do not post them again in H5056.
                     var heatingNetwork=new H5056MonthlyServiceNetwork(
                         physical,heatDefinitions,pre,run.MonthlyDemand,run.Climate,profiles,periods,run.Transmission,run.Ventilation,
-                        context,heatingRlt,request.RltDefinitions,postRltAuxiliary:false);
+                        context,heatingRlt,request.RltDefinitions,postRltAuxiliary:false)
+                        {Plant=request.InstalledServices?.ForInstalledRows(heatDefinitions)};
                     var baseline=heatingNetwork.Calculate();
                     if(baseline.Zones.Count!=1 || baseline.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error) || baseline.Zones.Single().FinalBalance is null)
                         throw new InvalidOperationException("H5056 comparative physical system blocked: "+string.Join("; ",baseline.Diagnostics.Where(x=>x.Severity==DiagnosticSeverity.Error).Select(x=>x.Message)));

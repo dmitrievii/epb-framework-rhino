@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Core.Calculation.Demand;
 using IVANCALC.Eaw.Core.Calculation.Transmission;
 using IVANCALC.Eaw.Core.Calculation.Ventilation;
@@ -25,13 +26,14 @@ public sealed class H5056MonthlyServiceNetwork(
     IReadOnlyDictionary<ZoneId,H5056En15316Part43NativePosting.Posting>? renewablePostings=null,
     IReadOnlyDictionary<ZoneId,H5056En48NativeGenerationSource>? en48GenerationSources=null)
 {
+    public H5056CoupledPlant? Plant {get;init;}
     public H5056HeatingDhwResult Calculate(
         IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additionalGenerationHeat=null,
         Func<H5056HeatingDhwResult,(H5056HeatingDhwResult Heating,H5057RltResult? FinalRlt)>? closeThermalRecovery=null)
     {
         if(additionalGenerationHeat is {Count:>0}&&en48GenerationSources is {Count:>0})
             throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
-        var result=new H5056HeatingDhwCalculator().CompleteSystemCalculation(
+        var result=new H5056HeatingDhwCalculator {Plant=Plant}.CompleteSystemCalculation(
             project,definitions,preBalance,demand,climate,profiles,periods,transmission,ventilation,
             executionContext:executionContext,rlt:rlt,rltDefinitions:rltDefinitions,
             annexBAdditionalGenerationHeat:additionalGenerationHeat,renewablePostings:renewablePostings,
@@ -52,6 +54,7 @@ public sealed class H5056MonthlyServiceNetwork(
 /// </summary>
 public sealed class H5056HeatingDhwCalculator
 {
+    internal H5056CoupledPlant? Plant {get;init;}
     private const double GrossFloorAreaReferenceFactor = 0.8;
     private const double ConditionedRoomTemperatureCelsius = 20.0;
 
@@ -373,7 +376,7 @@ public sealed class H5056HeatingDhwCalculator
         var rltDefsByVentilation = (rltDefinitions ?? Array.Empty<H5057RltDefinition>()).ToDictionary(x => x.VentilationId);
         var diagnostics = preBalance.Diagnostics.Concat(heatingPeriods.Diagnostics).ToList();
         var zones = new List<H5056ZoneHeatingDhwSystemResult>();
-        var fullCalculator = new H5056FullSystemCalculator();
+        var fullCalculator = new H5056FullSystemCalculator {Plant=Plant};
         var requiresHeatPumpFrequency = defs.Values.Any(x =>
             x.Preset is H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler ||
             x.GeneratorClassification is { IndependentProductionGenerator: true, GeneratorKind: H5056GeneratorKind.HeatPump, HeatPumpSourceSinkFamily: not null });
@@ -606,4 +609,91 @@ public sealed class H5056HeatingDhwCalculator
 
     private static IReadOnlyList<Diagnostic> Order(IEnumerable<Diagnostic> diagnostics) =>
         diagnostics.OrderBy(x => x.Severity).ThenBy(x => x.Code, StringComparer.Ordinal).ThenBy(x => x.ObjectId, StringComparer.Ordinal).ToArray();
+}
+
+/// <summary>Connect the H5056 post-recovery service inlets to installed machines.
+/// A monthly inlet is a demand, never a declaration of available capacity.
+/// Interval controls and conversion remain with the applicable equipment operator.</summary>
+public sealed class H5056CoupledPlant
+{
+    private readonly EawTechnicalSystemModel model;
+    private readonly EawCanonicalGeneratorDispatch.Binding space;
+    private readonly EawCanonicalGeneratorDispatch.Binding water;
+    public H5056CoupledPlant(EawTechnicalSystemModel installed,ZoneId zone)
+    {
+        model=installed;
+        var topology=EawTechnicalSystemTopologyResolver.Resolve(model);
+        if(!topology.IsCalculationReady)throw new InvalidOperationException("Incomplete coupled thermal network.");
+        var bindings=EawCanonicalGeneratorDispatch.BindServices(topology,
+            new[]{EawTechnicalService.SpaceHeating,EawTechnicalService.DomesticHotWater});
+        EawCanonicalGeneratorDispatch.Binding Path(EawTechnicalService service)
+        {
+            var paths=bindings.Where(b=>b.Path.ZoneId==zone&&b.Path.Service==service).ToArray();
+            if(paths.Length!=1)throw new InvalidOperationException("One resolved inlet per zone and service required: "+service);
+            return paths[0];
+        }
+        space=Path(EawTechnicalService.SpaceHeating);
+        water=Path(EawTechnicalService.DomesticHotWater);
+    }
+
+    public sealed record Inlets(string? FixedHeatingOwner,string WaterOwner,string? TankId,
+        int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw);
+
+    public int RequireCylinderBank(H5056HeatingDhwDefinition definition,H5056DhwLossInput loss)
+    {
+        var owner=water.RequireSingleGenerator();
+        if(space.Path.ZoneId!=definition.ZoneId||space.RequireSingleGenerator()!=owner||
+           definition.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator} connection||
+           connection.GeneratorPhysicalId!=owner||connection.LossInput!=loss||
+           loss.SystemUnitCount!=1||loss.LocalStorageUnitCount is not int count||count<1||
+           loss.StorageType!=H5056DhwStorageType.IndirectHeatPumpPost1994||loss.DistributionAndRiserApplicable||
+           loss.HasCirculation||loss.StorageHasElectricImmersionHeater||loss.StorageHasSolarRegister||
+           water.Path.StorageUnitIds.Count!=1||space.Path.StorageUnitIds.Intersect(water.Path.StorageUnitIds).Any()||
+           (model.GeneratorUnits.Single(g=>g.Id==owner).EquipmentMultiplicity??1)!=1)
+            throw new InvalidOperationException("Local cylinders require a single connected central charging source and separate storage ownership.");
+        var tank=model.StorageUnits.Single(t=>t.Id==water.Path.StorageUnitIds[0]);
+        if(tank.Services!=EawTechnicalService.DomesticHotWater||(tank.EquipmentMultiplicity??1)!=count||
+           loss.StorageVolumeLitres is double volume&&tank.VolumeLitres!=volume*count)
+            throw new InvalidOperationException("DHW cylinder bank differs from the connected inventory.");
+        return count;
+    }
+
+    public Inlets Resolve(H5056HeatingDhwDefinition definition,MonthlyValues<EnergyKWh> heating,
+        MonthlyValues<EnergyKWh> dhw,double unitWeight)
+    {
+        if(space.Path.ZoneId!=definition.ZoneId||!double.IsFinite(unitWeight)||unitWeight<=0)
+            throw new InvalidOperationException("Invalid heating inlet zone or mean-unit basis.");
+        var waterId=water.RequireSingleGenerator();
+        if(definition.DhwTopology is {} declared&&declared.GeneratorPhysicalId!=waterId)
+            throw new InvalidOperationException("DHW generator differs from the resolved service owner.");
+        var tankId=water.Path.StorageUnitIds.SingleOrDefault();
+        var count=tankId is null?0:model.StorageUnits.Single(t=>t.Id==tankId).EquipmentMultiplicity??1;
+        var rows=new List<EawMonthlyGeneratorInlets.Contribution>{
+            new(waterId,EawTechnicalService.DomesticHotWater,water.Path.EmissionId,dhw)};
+        string? heatId=null;
+        if(space.Candidates.Count==1)
+        {
+            heatId=space.RequireSingleGenerator();
+            if(definition.NativeGeneratorIdentity is {} source&&source.GeneratorId!=heatId)
+                throw new InvalidOperationException("Heating generator differs from the declared machine.");
+            rows.Add(new(heatId,EawTechnicalService.SpaceHeating,space.Path.EmissionId,heating));
+        }
+        else
+        {
+            // The plant operator allocates this inlet by temperature class or
+            // by priority using actual interval availability, never a rating ratio.
+            var temperature=space.Mode==EawDispatchMode.BivalentAlternative&&space.Candidates.Count==2&&
+                H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.BivalentHeatPump&&
+                space.Candidates[0].GeneratorId==waterId;
+            var priority=space.Mode==EawDispatchMode.AlternatePriority&&space.Constraints.Count==0&&
+                H5056ResolvedHeatingEquipment.IsHydrogenFuelCell(definition)&&
+                space.Candidates.All(c=>c.GeneratorId!=waterId&&c.NominalKw is >0);
+            if(!(temperature||priority)||heating.ToArray().Any(v=>!double.IsFinite(v)||v<0))
+                throw new InvalidOperationException("Multi-source inlet requires an explicit operating-class dispatch.");
+        }
+        var groups=EawMonthlyGeneratorInlets.Aggregate(model.GeneratorUnits.Select(g=>g.Id),rows);
+        return new(heatId,waterId,tankId,count,unitWeight,
+            heatId is null?heating:groups.Single(g=>g.GeneratorId==heatId).For(EawTechnicalService.SpaceHeating),
+            groups.Single(g=>g.GeneratorId==waterId).For(EawTechnicalService.DomesticHotWater));
+    }
 }

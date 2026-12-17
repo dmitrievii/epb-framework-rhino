@@ -106,6 +106,18 @@ public static class ReportCheck {
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
+  foreach(var inlet in receipt.ConnectedInlets)
+  {
+      var heatingPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+      var waterPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
+      if(inlet.WaterOwner!=waterPath.RequireSingleGenerator()||
+         (heatingPath.Candidates.Count==1?inlet.FixedHeatingOwner!=heatingPath.RequireSingleGenerator():inlet.FixedHeatingOwner is not null)||
+         inlet.TankId!=waterPath.Path.StorageUnitIds.SingleOrDefault()||
+         inlet.CylinderCount!=(inlet.TankId is null?0:graph.StorageUnits.Single(t=>t.Id==inlet.TankId).EquipmentMultiplicity??1)||
+         !double.IsFinite(inlet.UnitWeight)||inlet.UnitWeight<=0||
+         inlet.Heating.ToArray().Concat(inlet.Dhw.ToArray()).Any(q=>!double.IsFinite(q)||q<0))
+          throw new InvalidOperationException("Generator inlet or storage ownership changed in Calculate: "+id);
+  }
   // This is a separate run on the identical EPB Model. The frozen receipt
   // is consulted only after the national solver returns.
   var national=EnergyAssessmentWorker.CalculateNationalMonthly(physical);
@@ -153,6 +165,8 @@ public static class ReportCheck {
       Receipt=receipt,EnergySeriesCount=energyRows.Count,CarrierResiduals=balances,data.WasCacheHit,CatalogueInput=physical.InstalledCatalogInputs is not null,
       UnmodifiedModelInput=ReferenceEquals(physical,model),
       FinalServiceGraph=new {
+          ConnectedInlets=receipt.ConnectedInlets.Select(v=>new{v.FixedHeatingOwner,v.WaterOwner,v.TankId,v.CylinderCount,
+              v.UnitWeight,Heating=v.Heating.ToArray(),Dhw=v.Dhw.ToArray()}).ToArray(),
           Source="Calculate",projection.IsValid,DispatchPathCount=bindings.Length,Findings=projection.Findings.Select(f=>f.Code).Distinct().ToArray(),
           Generators=machines.Values.Select(g=>new{g.Id,g.TechnologyId,g.EquipmentMultiplicity,Services=g.Services.ToString(),
               ConnectedOutputs=g.Ports.Count(p=>graph.Connections.Any(c=>c.FromPortId==p.Id))}).ToArray(),

@@ -11,6 +11,7 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 /// </summary>
 internal sealed class H5056FullSystemCalculator
 {
+    internal H5056CoupledPlant? Plant {get;init;}
     public H5056FullSystemCalculation Calculate(
         H5056ZonePreBalanceResult pre,
         ZoneMonthlyDemandResult building,
@@ -475,7 +476,19 @@ internal sealed class H5056FullSystemCalculator
                 diagnosticStorageChargingRating = executionContext.LocalHeatPumpEquipment?.NominalHeatPumpKilowatts ?? H5056HeatPumpGenerationCalculator.BivalentNominalThermalPowerKilowatts;
                 preGenerationAuxiliaryRow = preGenerationAuxiliaryRow with { SourceTranscribed=false, Source=preGenerationAuxiliaryRow.Source+"; B11H declared HP nominal charging rating, source applicability open" };
             }
-            if (exactDhwRow.LocalStorageUnitCount.HasValue && !executionContext.ValidationOnlyContext) throw new InvalidOperationException("REF5S: mixed storage candidate not production-admitted.");
+            if(exactDhwRow.LocalStorageUnitCount.HasValue&&!executionContext.ValidationOnlyContext)
+            {
+                // One central unit supplies a bank of local indirect cylinders.
+                // Eq.43/228 already size each cylinder on its own area. The
+                // heating distribution pump remains central. Do not copy the
+                // comparative shared-rating hypothesis into the national run.
+                if(Plant is null||dhwDiagnostics is null||actualDhwRating is not null||
+                   resolvedAuxiliaryRow is not {SystemUnitCount:1,HasDhwStorageChargingPump:true,
+                       HasDhwHeatExchangerChargingPump:false,HasDhwCirculationPump:false}||
+                   Plant.RequireCylinderBank(definition,exactDhwRow)!=dhwDiagnostics.StorageUnitCount||
+                   dhwDiagnostics.SourceClosed||diagnosticStorageChargingRating.HasValue)
+                    throw new InvalidOperationException("Unresolved equipment or pump ownership for distributed storage.");
+            }
             if (sharedRatingPerUnit.HasValue)
             {
                 preGenerationAuxiliaryRow = preGenerationAuxiliaryRow with { HasDhwHeatExchangerChargingPump=false, SourceTranscribed=false, Source=preGenerationAuxiliaryRow.Source+"; REF5S conditional local charging pump and shared design-equivalent rating" };
@@ -800,6 +813,16 @@ internal sealed class H5056FullSystemCalculator
             ? requiredH
             : Enumerable.Range(0, 12).Select(i => requiredH[i] + Math.Max(0.0, annexBAdditionalGenerationHeat[i])).ToArray();
 
+        // Dispatch post-recovery heat, including only the generation-side
+        // Annex B increment. Storage and auxiliary gains are already in the
+        // Eq.74/38 inlets and must never be posted a second time.
+        var connected=Plant?.Resolve(definition,new MonthlyValues<EnergyKWh>(generationRequiredH),
+            new MonthlyValues<EnergyKWh>(requiredTw),annexDDwellingUnitCount??1);
+        if(connected is not null)
+        {
+            generationRequiredH=connected.Heating.ToArray();
+            requiredTw=connected.Dhw.ToArray();
+        }
         H5056HeatingGenerationCalculation? exactGeneration = null;
         H5056HeatingGenerationInput? exactGenerationRow = null;
         var generationHeatingValueFactor = defaults.HigherToLowerHeatingValueFactor;
@@ -1459,6 +1482,9 @@ internal sealed class H5056FullSystemCalculator
         Receipt("EmissionCatalogRow", emissionEvidence.SourceTranscribed, false, false, emissionEvidence.Source);
         Receipt("Distribution", distribution.SourceClosed, en48 || hp, false, distribution.SourceNote);
         Receipt("DhwLosses", dhwDiagnostics?.SourceClosed, en48 || hp, en48, dhwDiagnostics?.Source ?? "No DHW loss diagnostic; missing evidence is not a source certificate.");
+        if(exactDhwRow?.LocalStorageUnitCount is not null&&!executionContext.ValidationOnlyContext)
+            Receipt("DistributedStorage",dhwDiagnostics?.SourceClosed,true,false,
+                "Connected cylinder inventory and charging pumps. Independent source qualification required.");
         Receipt("ConventionalGeneration", exactGeneration?.SourceClosed, conventional, true, exactGeneration?.Diagnostics.Source ?? "No conventional generation diagnostic; optional legacy check.");
         Receipt("HeatPumpGeneration", heatPumpGeneration?.SourceClosed, hp, false, heatPumpGeneration?.Source ?? "No heat-pump generation receipt.");
         Receipt("AuxiliaryEnergy", exactAuxiliary?.Diagnostics.SourceClosed, true, !hp, exactAuxiliary?.Diagnostics.Source ?? "No auxiliary diagnostic; optional on conventional and EN48 routes.");
@@ -1472,7 +1498,8 @@ internal sealed class H5056FullSystemCalculator
         Receipt("InfraredDiagnosticExcluded", !executionContext.DiagnosticInfraredCorrectionFactor.HasValue, true, false, "Existing diagnostic exclusion.");
         Receipt("SolarDiagnosticExcluded", !executionContext.HourlyDiagnosticSolar, true, false, "Existing REF5W diagnostic exclusion.");
         Receipt("PvPartition", pvPartitionResolution?.SourceClosed, metadata.Features.HasFlag(H5056SystemFeature.Photovoltaics), false, "PV partition source predicate.");
-        var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly());
+        var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly())
+            {ConnectedInlets=connected};
         var sourceInputsClosed = sourceEvidence.LocalGateSatisfied;
         // OIB RL6:2025 4.9.4 legal cap depends on battery presence, not physical dispatch.
         var heatPumpSourceNote = heatPumpGeneration is null ? string.Empty : $" {heatPumpGeneration.Source}";

@@ -48,7 +48,8 @@ public static class EawCanonicalGeneratorDispatch
             Need(rows.Length==Candidates.Count&&rows.Select(x=>x.GeneratorId).Distinct(StringComparer.Ordinal).Count()==rows.Length&&
                 rows.Select(x=>x.GeneratorId).ToHashSet(StringComparer.Ordinal).SetEquals(Candidates.Select(x=>x.GeneratorId)),
                 "availability roster differs from connected generators");
-            return EawGeneratorDispatch.AllocatePriority(requiredEnergy,Candidates.Select(c=>rows.Single(r=>r.GeneratorId==c.GeneratorId)));
+            return AllocateBoundInterval(new[]{this},new[]{new IntervalRequest(Path.EmissionId,Path,requiredEnergy)},rows)
+                .Services.Single().Allocation;
         }
         // Allocation by a prescribed share is accounting, not an assurance of
         // capacity sufficiency. Nominal capacity fractions must be supplied by
@@ -122,6 +123,13 @@ public static class EawCanonicalGeneratorDispatch
         Need(orderedRequests.Count>0&&orderedRequests.Select(x=>x.Path).Distinct().Count()==orderedRequests.Count,
             "unique physical service paths required");
         var bindings=orderedRequests.Select(x=>Bind(topology,x.Path)).ToArray();
+        return AllocateBoundInterval(bindings,orderedRequests,available);
+    }
+
+    private static EawGeneratorDispatch.ServiceDispatch AllocateBoundInterval(
+        IReadOnlyList<Binding> bindings,IReadOnlyList<IntervalRequest> orderedRequests,
+        IEnumerable<EawGeneratorDispatch.Capacity> available)
+    {
         var capacities=available.ToArray();
         EawGeneratorDispatch.RequireMachineRoster(bindings.SelectMany(b=>b.Candidates)
             .Select(c=>c.GeneratorId).Distinct(StringComparer.Ordinal),capacities.Select(c=>c.GeneratorId));

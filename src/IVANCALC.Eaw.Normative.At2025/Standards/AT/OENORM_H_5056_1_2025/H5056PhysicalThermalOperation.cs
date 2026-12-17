@@ -90,7 +90,11 @@ public static class H5056PhysicalThermalOperation
         double DhwFittingSpecific,double DhwAccountingSpecific,double DhwBranchLength,double DhwBranchSpecific,
         double DhwStorageStandbyKwhPerDay,double DhwStorageConnectionWK,double DhwStorageCelsius);
     public readonly record struct LocalHydronicMonth(MonthlyServiceLoad Load,double BuildingHeatingNeed,
-        double Emission,double Distribution,double EquipmentFreeHeatingHours);
+        double Emission,double Distribution,double EquipmentFreeHeatingHours)
+    {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double DhwInlet {get;init;}
+    }
     /// <summary>Explicit full-day binary heating calendar, not a fractional
     /// normative period replacement. The caller must establish applicability.
     /// No CHP, AP accounting, carrier selection or fixture inputs are used.</summary>
@@ -101,9 +105,10 @@ public static class H5056PhysicalThermalOperation
         var useful=K.Eq8MonthlyUsefulDhw(e.DailyDhwWhPerSquareMetre,e.GrossArea,days);
         var emTW=K.Eq28MonthlyDhwEmissionLoss(e.DhwFittingSpecific,e.DhwAccountingSpecific,e.ReferenceArea,days,e.DailyHours);
         var distTW=K.Eq34MonthlyDhwBranchTemperatureChangeLoss(e.DhwBranchLength,e.DhwBranchSpecific,days,e.DailyHours);
-        var storeTW=K.Eq35MonthlyDhwStorageLoss(e.DhwStorageStandbyKwhPerDay,e.DhwStorageConnectionWK,
-            K.Eq36DhwStorageTemperatureDifference(e.DhwStorageCelsius,e.RoomCelsius),days);
-        var recTW=K.Eq21RecoverableDhwLosses(emTW,distTW,storeTW,0);
+        var storage=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.DomesticHotWater,
+            e.DhwStorageStandbyKwhPerDay,e.DhwStorageConnectionWK,e.DhwStorageCelsius,e.RoomCelsius,days,true);
+        var storeTW=storage.Total;
+        var recTW=K.Eq21RecoverableDhwLosses(emTW,distTW,storage.Conditioned,0);
         var water=ResolveDirectElectricDhw(useful,emTW,distTW,storeTW);
         var hwb=transfer>0?Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(transfer,baseGains+recTW,(baseGains+recTW)/transfer,numericalParameter).NeedKilowattHours):0;
         var baseHwb=transfer>0?Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(transfer,baseGains,baseGains/transfer,numericalParameter).NeedKilowattHours):0;
@@ -116,7 +121,7 @@ public static class H5056PhysicalThermalOperation
         var service=ResolveHydronicHeatingService(transfer,baseGains,numericalParameter,recTW,activeDays,e.DailyHours,
             e.ReferenceArea,e.HeatingEmissionSpecific,distribution,distribution);
         return new(new(month,activeDays*e.DailyHours,service.RequiredHeat,circuit.Mean,water.Electricity),
-            hwb,service.Emission,distribution,baseHwb>0?days*e.DailyHours:0);
+            hwb,service.Emission,distribution,baseHwb>0?days*e.DailyHours:0){DhwInlet=water.Inlet};
     }
 
     public readonly record struct SlidingCircuit(double HeatingLimitCelsius,double LoadFactor,double Flow,double Return,double Mean);

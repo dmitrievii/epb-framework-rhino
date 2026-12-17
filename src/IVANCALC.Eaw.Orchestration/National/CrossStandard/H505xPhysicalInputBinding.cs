@@ -403,6 +403,9 @@ public sealed class MonthlyServiceGraph
     private readonly IReadOnlyList<H5057RltDefinition> installedAir;
     private readonly IReadOnlyList<H5058CoolingDefinition> installedCooling;
     public H505xTechnicalSystemBootstrapResult Projection {get;}
+    internal H5056CoupledPlant? Plant {get;}
+    internal H5056CoupledPlant? ForInstalledRows(IReadOnlyList<H5056HeatingDhwDefinition> rows)
+        =>rows.Count==1&&ReferenceEquals(rows[0],installedHeating)?Plant:null;
     public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
     private MonthlyServiceGraph(H505xTechnicalSystemBootstrapResult projection,
         H5056HeatingDhwDefinition heating,IReadOnlyList<H5057RltDefinition> air,IReadOnlyList<H5058CoolingDefinition> cooling)
@@ -414,6 +417,8 @@ public sealed class MonthlyServiceGraph
             throw new InvalidOperationException("Invalid installed equipment: "+string.Join(", ",projection.Findings.Select(f=>f.Message)));
         Projection=projection;
         Dispatch=Resolve(projection.Model);
+        if(Dispatch.Any(b=>b.Path.Service==EawTechnicalService.DomesticHotWater))
+            Plant=new H5056CoupledPlant(projection.Model,heating.ZoneId);
     }
 
     public static IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Resolve(EawTechnicalSystemModel model)
@@ -502,7 +507,7 @@ public sealed class MonthlyServiceGraph
                 if(!paths.Any(b=>b.Path.ZoneId==zone&&b.Path.Service is EawTechnicalService.SpaceCooling or EawTechnicalService.AirCooling))
                     throw new InvalidOperationException("Cooling service has no connected source for "+zone);
         var rows=request.HeatingDhwDefinitions.ToDictionary(d=>d.ZoneId);
-        return request with {HeatingDhwDefinitions=Array.AsReadOnly(heat.Select(b=>rows[b.Path.ZoneId]).ToArray()),
+        return request with {InstalledServices=graph,HeatingDhwDefinitions=Array.AsReadOnly(heat.Select(b=>rows[b.Path.ZoneId]).ToArray()),
             RltDefinitions=air,CoolingDefinitions=cooling};
     }
 }

@@ -1017,6 +1017,8 @@ public sealed record H5056ComponentSourceReceipt(string Component, bool? Observe
 public sealed record H5056RuntimeSourceEvidence(string Route, bool ValidationOnly,
     IReadOnlyList<H5056ComponentSourceReceipt> Components)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5056CoupledPlant.Inlets? ConnectedInlets {get;init;}
     public bool LocalGateSatisfied => Components.Count > 0 && Components.All(c => c.GateSatisfied);
 }
 

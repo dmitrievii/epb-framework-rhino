@@ -1156,7 +1156,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                     outcome.H5056HeatingPeriods, outcome.Transmission, outcome.Ventilation,
                     actualReferenceContext,outcome.H5057Rlt,request.RltDefinitions,postRltAuxiliary:true,
                     renewablePostings: request.ResolveNativeSolarThermalPostings(request.ClimateBasis),
-                    en48GenerationSources:nativeSources);
+                    en48GenerationSources:nativeSources)
+                    {Plant=request.InstalledServices?.ForInstalledRows(request.HeatingDhwDefinitions)};
                 var h5056 = heatingNetwork.Calculate(closeThermalRecovery: result =>
                 {
                     if(nationalDefinitions.Any(d=>d.AnnexCProjectPlant is not null))

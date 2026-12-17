@@ -199,7 +199,10 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         var request=inputs.Original;
         var e=Equipment;
         var candidates=inputs.Candidates.ToArray();
-        var actualDispatch=InstalledPlant() is {} installed?BindPlant(request,installed,installedNetwork):null;
+        var actualPlant=InstalledPlant();
+        if(actualPlant is not null&&installedNetwork is null)
+            _=MonthlyServiceGraph.Bind(request,out installedNetwork,actualPlant);
+        var actualDispatch=actualPlant is null?null:BindPlant(request,actualPlant,installedNetwork);
         var referenceDispatch=candidates.Select(candidate=>{
             if(candidate.PhysicalGeneration is not {} generation||candidate.MonthlyCarrierSelection is not {} carrier)
                 return null;
@@ -251,7 +254,18 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
             {
                 actualPhysical.Add(batch.Evaluate(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,basis),token,()=>
                 {
-                    var physical=generation.Calculate(basis,thermal.Select(m=>m.Load).ToArray(),token,actualDispatch??throw new InvalidOperationException("Missing CHP binding."));
+                    var plant=installedNetwork?.Plant??throw new InvalidOperationException("Missing connected CHP and DHW network.");
+                    var inlets=plant.Resolve(request.HeatingDhwDefinitions.Single(),
+                        new MonthlyValues<EnergyKWh>(thermal.Select(m=>m.Load.RequiredHeating)),
+                        new MonthlyValues<EnergyKWh>(thermal.Select(m=>m.DhwInlet)),1);
+                    var loads=thermal.Select((m,i)=>{
+                        var q=inlets.Dhw[i];
+                        if(Math.Abs(q+K.Eq54DirectElectricDhwGenerationLoss(q)-m.Load.DirectElectricDhw)>1e-8)
+                            throw new InvalidOperationException("Water heater conversion differs from the connected inlet.");
+                        return m.Load with {RequiredHeating=inlets.Heating[i]};
+                    }).ToArray();
+                    var physical=generation.Calculate(basis,loads,token,actualDispatch??throw new InvalidOperationException("Missing CHP binding."))
+                        with {ConnectedInlets=inlets};
                     if(generation.MonthlyCarrierSettlementSource is {} settlementSource)
                         physical=physical with {MonthlyCarrierSettlement=H5050T59MonthlyCarrierSettlement.Calculate(request.Project,physical,e.GrossFloorAreaSquareMetres,settlementSource)};
                     return physical;

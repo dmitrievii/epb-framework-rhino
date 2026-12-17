@@ -102,7 +102,7 @@ try:
    end=matches[0]
    require(sum(line.startswith('PASS ') for line in lines[cursor:end])==count,f'{label}: assertion count differs from registered checks')
    cursor=end+1
-   stage(key,passed=count,ordinaryCalculateIntegrated=False)
+   stage(key,passed=count,scope='operator')
   require(not any(line.startswith('PASS ') for line in lines[cursor:]),'Unregistered monthly request assertions after final summary')
  campaign.execute("monthly-requests",probe_monthly_requests)
  def probe_owner_handoff():
@@ -165,6 +165,12 @@ try:
   national=read(OUT/'monthly-comparison/44-case-national.json')
   require(national['summary']==census['national'] and len(national['cases'])==44 and
           national['summary']['requested']==264,'National monthly execution evidence incomplete')
+  observed=census['ordinary_inlet_cases']
+  require(observed>0,'Missing numerical generator inlet dispatch from ordinary Calculate')
+  require(national['summary']['published']>=204,'National execution regressed below the verified 204-state baseline')
+  summary['stages']['canonical_generator_dispatch'].update(
+      ordinaryCalculateIntegrated=observed==len(physical),ordinaryInletCases=observed,
+      ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))
   summary['nationalMonthly']=national['summary']
   save()
   print('NATIONAL MONTHLY',national['summary'],flush=True)
