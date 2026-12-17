@@ -1319,7 +1319,7 @@ internal sealed class H5050ScenarioMaterializer
             vents.Select(v=>v.Id).Distinct().Count()==vents.Count&&
             vents.All(v=>v.ZoneIds.Count>0&&v.Mode==VentilationMode.Mechanical&&
                 v.MechanicalAirFlowCubicMetresPerHour is double q&&double.IsFinite(q)&&q>0&&
-                v.MechanicalVentilatedVolumeFraction is >0 and <=1&&!v.NightVentilationAvailable);
+                v.MechanicalVentilatedVolumeFraction is >0 and <=1);
     }
 
     // Eq.9 supplies the natural-air boundary of Zul. Do not retain the
@@ -1349,6 +1349,20 @@ internal sealed class H5050ScenarioMaterializer
             return null;
         var rate=profiles.Resolve(H5050ReferenceVentilationConventions.ResolveReferenceUsageProfile(project)).HygienicAirChangePerHour;
         if(!double.IsFinite(rate)||rate<=0)return null;
+        // Availability in the installed building does not establish night
+        // operation in Zul. Check the actual independent Eq.9 monthly rows.
+        foreach(var z in referenceVentilation.Zones)
+        {
+            var area=project.UseZones.Single(x=>x.Id==z.ZoneId).ConditionedGrossFloorAreaSquareMetres;
+            var expected=H5050EquationKernel.ReferenceVentilationConductance(rate,area);
+            if(!double.IsFinite(expected)||expected<=0||z.TotalSystemTemperatureEfficiencyHeating!=0||
+               z.TotalSystemTemperatureEfficiencyCooling!=0||Enumerable.Range(0,12).Any(m=>
+                 z.NaturalAirChangeRatesHeating[m]!=rate||z.NaturalAirChangeRatesCooling[m]!=rate||
+                 z.MechanicalAirChangeRatesHeating[m]!=0||z.MechanicalAirChangeRatesCooling[m]!=0||
+                 z.MechanicalConductanceHeating[m]!=0||z.MechanicalConductanceCooling[m]!=0||
+                 z.TotalConductanceHeating[m]!=expected||z.TotalConductanceCooling[m]!=expected))
+                return null;
+        }
         return H505xPhysicalInputBinding.NaturalVentilationProject(project,false,rate);
     }
 
@@ -2217,23 +2231,7 @@ internal sealed class H5050ScenarioMaterializer
             // capacity after changing the building category. Physical equipment remains on
             // effectiveProject and is used by CalculateState for the independent service ledger.
             var referenceAch = profiles.Resolve(H5050ReferenceVentilationConventions.ResolveReferenceUsageProfile(effectiveProject)).HygienicAirChangePerHour;
-            referenceDemandProject = referenceDemandProject with
-            {
-                VentilationDefinitions = referenceDemandProject.VentilationDefinitions.Select(v => v with
-                {
-                    Mode = VentilationMode.Natural,
-                    HygienicAirChangeRatePerHour = referenceAch,
-                    MechanicalAirFlowCubicMetresPerHour = null,
-                    MechanicalVentilatedVolumeFraction = 0.0,
-                    HeatRecoveryTemperatureEfficiency = null,
-                    HeatRecoveryMoistureEfficiency = null,
-                    HeatRecoveryDuctCorrectionFactor = 1.0,
-                    GroundHeatExchangerEfficiencyHeating = 0.0,
-                    GroundHeatExchangerEfficiencyCooling = 0.0,
-                    NightVentilationAvailable = false,
-                    SummerBypassAvailable = false
-                }).ToArray()
-            };
+            referenceDemandProject=H505xPhysicalInputBinding.NaturalVentilationProject(referenceDemandProject,false,referenceAch);
             referenceDemandView = referenceDemandView with { CalculationProject = referenceDemandProject };
         }
         return referenceDemandView;

@@ -1099,10 +1099,12 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
      !BuildingAir(indoorAir with {RegulatoryContext=mechanicalControl.RegulatoryContext})&&
      !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
          MechanicalAirFlowCubicMetresPerHour=null}).ToArray()})&&
-     !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
+     BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
          NightVentilationAvailable=true}).ToArray()})&&
+     !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Select(v=>v with {
+         MechanicalVentilatedVolumeFraction=0}).ToArray()})&&
      !BuildingAir(indoorAir with {VentilationDefinitions=indoorAir.VentilationDefinitions.Concat(indoorAir.VentilationDefinitions).ToArray()}),
-     "building-only residential air requires complete positive airflow and no process, night or competing owners");
+     "building-only residential air requires complete positive airflow and no process or competing owners regardless of installed night availability");
  var passiveMethod=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
      "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!
      .GetMethod("IsPassiveAirRenewal",BindingFlags.Static|BindingFlags.NonPublic)!;
