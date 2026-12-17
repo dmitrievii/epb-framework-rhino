@@ -506,13 +506,12 @@ internal sealed class H5050ScenarioMaterializer
         {
             preparedReference=H5050ReferenceRequirementBoundary.Evaluate(request.HeatingDhwDefinitions
                 .Select(x=>H5050ReferenceEquipmentPlanner.ResolveServicePlans(x,project.RegulatoryContext.BuildingCategory)).ToArray());
+            preparedReference=PrepareReferenceServices(preparedReference,stateProject,false,coolingDefinitions);
             if(preparedReference.Plans.Count==1 &&
                (preparedReference.Plans[0].DirectElectricBenchmark is null ||
                 preparedReference.Plans[0].DirectHeatingExpenditure&&preparedReference.Plans[0].DirectDhwExpenditure))
             {
-                var plant=IndependentReferencePlant(request,stateProject,transmission,ventilation,climate,lightingInputs,
-                    profiles,preparedReference.Plans,denominator,stateCooling:coolingDefinitions,cancellationToken:cancellationToken);
-                preparedReference=preparedReference with {IndependentPlant=plant};
+                var plant=preparedReference.IndependentPlant!;
                 if(plant is {Status:"CALCULATED_CONDITIONAL",ConnectedInlets:not null,
                     ConditionalHeatingLedger:not null,Heb:{Length:12},IndependentHeatingTechnology:not null,
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
@@ -522,6 +521,31 @@ internal sealed class H5050ScenarioMaterializer
             }
             else stateFirstHold="REFERENCE_SERVICE_ALLOCATION: "+string.Join(", ",preparedReference.Plans.Select(p=>
                 $"{p.ZoneId}:{p.ReferenceGenerator}/{p.DirectHeatingExpenditure}/{p.DirectDhwExpenditure}"));
+        }
+
+        // Resolve the independent services once per climate, before installed heat runs.
+        // A combined HP benchmark may own only the direct-electric expenditure.
+        // Its full HEB never substitutes for the other plant's space heat.
+        H5050ReferenceRequirementBoundary PrepareReferenceServices(H5050ReferenceRequirementBoundary boundary,
+            EawProject basis,bool resolvedAir,IReadOnlyList<H5058CoolingDefinition>? cold)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var benchmark=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
+                profiles,boundary.Plans,denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken);
+            var evaluated=boundary with {IndependentPlant=benchmark};
+            if(request.NationalServices is null||boundary.Plans.Count!=1||
+               boundary.Plans[0] is not {DirectHeatingExpenditure:false,DirectDhwExpenditure:true,
+                  DirectElectricBenchmark:{HeatingApplies:false,DhwApplies:true},
+                  ReferenceGenerator:H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet or
+                     H5050ReferenceGenerator.OilCondensing or H5050ReferenceGenerator.DistrictExchanger} spacePlan)
+                return evaluated;
+            var heatingPlan=spacePlan with {DirectElectricBenchmark=null,DirectDhwExpenditure=false};
+            var space=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
+                profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken);
+            if(space.ConnectedInlets is {} h&&benchmark.ConnectedInlets is {} w&&
+               (h.FixedHeatingOwner==w.WaterOwner||h.TankId==w.TankId))
+                throw new InvalidOperationException("Independent reference services share an equipment identity.");
+            return evaluated with {IndependentConventionalPlant=space};
         }
 
         // Rebuild every demand-dependent service together. Only the converged
@@ -1106,22 +1130,8 @@ internal sealed class H5050ScenarioMaterializer
             var missingFlows = project.VentilationDefinitions.Where(v => v.Mode != VentilationMode.Natural &&
                 (!v.MechanicalAirFlowCubicMetresPerHour.HasValue || !double.IsFinite(v.MechanicalAirFlowCubicMetresPerHour.Value) || v.MechanicalAirFlowCubicMetresPerHour.Value <= 0)).ToArray();
             var allowResolvedAirflow = project.RegulatoryContext.BuildingCategory == BuildingCategory.NonResidentialBuilding && missingFlows.Length > 0 && missingFlows.All(v => resolvedRltIds.Contains(v.Id));
-            var benchmark=referenceBoundary.IndependentPlant??IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,
-                profiles,referenceBoundary.Plans,denominator,allowResolvedAirflow:allowResolvedAirflow);
-            referenceBoundary=referenceBoundary with {IndependentPlant=benchmark};
-            if(request.NationalServices is not null&&referenceBoundary.Plans.Count==1&&
-               referenceBoundary.Plans[0] is {DirectHeatingExpenditure:false,DirectDhwExpenditure:true,
-                    DirectElectricBenchmark:{HeatingApplies:false,DhwApplies:true},
-                    ReferenceGenerator:H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet} spacePlan)
-            {
-                // The combined electrical benchmark owns the water expenditure only.
-                // Keep the conventional heating calculation independent. A missing
-                // auxiliary age or an overload cannot be replaced by the HP result.
-                var heatingPlan=spacePlan with {DirectElectricBenchmark=null,DirectDhwExpenditure=false};
-                var conventional=IndependentReferencePlant(request,project,transmission,ventilation,climate,
-                    lightingInputs,profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:allowResolvedAirflow);
-                referenceBoundary=referenceBoundary with {IndependentConventionalPlant=conventional};
-            }
+            if(referenceBoundary.IndependentPlant is null)
+                referenceBoundary=PrepareReferenceServices(referenceBoundary,project,allowResolvedAirflow,null);
         }
         var allowableHeatingEquipmentOpen = isAllowable && referenceBoundary?.NormativeLimitAvailable != true;
         var sourceClosed = !allowableHeatingEquipmentOpen && !referenceCoefficientDiagnostic && h5056Closed && h5057Closed && h5058Closed && bsbClosed && independentPvClosed

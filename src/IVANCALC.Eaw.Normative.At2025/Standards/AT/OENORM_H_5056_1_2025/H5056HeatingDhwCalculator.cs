@@ -644,6 +644,43 @@ public sealed class H5056CoupledPlant
         public MonthlyValues<EnergyKWh>? IndependentWaterElectricity {get;init;}
     }
 
+    /// <summary>Bind the existing local cylinder and its existing heat source.
+    /// No generator, fuel, storage volume or usage schedule is synthesized.</summary>
+    public H5056HeatingDhwDefinition BindLocalWater(H5056HeatingDhwDefinition input)
+    {
+        if(input.DhwTopology is not null||input.NativeGeneratorIdentity is not null||
+           input.GeneratorClassification is not null||input.DirectEquipmentRows is not {} rows||
+           rows.Generation is not {Route:H5056HeatingGenerationRoute.RoomHeaterOrStove} generation||
+           rows.Dhw is not {HasCirculation:false,StorageHasSolarRegister:false,
+               StorageType:H5056DhwStorageType.DirectElectricPre1989 or H5056DhwStorageType.DirectElectric1989To1993
+                    or H5056DhwStorageType.DirectElectricPost1994} loss)
+            return input;
+        rows.RequireProductionSourceRows(input);
+        var fuel=H5056HeatingGenerationCatalog.ReleasedLocalHeatingCarrier(generation);
+        if(fuel is null)return input;
+        var heater=model.GeneratorUnits.Single(g=>g.Id==space.RequireSingleGenerator());
+        var cylinder=model.GeneratorUnits.Single(g=>g.Id==water.RequireSingleGenerator());
+        var tank=model.StorageUnits.Single(s=>s.Id==water.Path.StorageUnitIds.Single());
+        static string? Driver(EawGeneratorUnit g)=>g.Ports.Single(p=>p.Direction==EawEnergyPortDirection.Input&&
+            p.Role==EawEnergyPortRole.DrivingEnergy).CarrierId;
+        if(space.Path.ZoneId!=input.ZoneId||heater.Id==cylinder.Id||heater.Services!=EawTechnicalService.SpaceHeating||
+           cylinder.Services!=EawTechnicalService.DomesticHotWater||cylinder.TechnologyId!="DIRECT_ELECTRIC_DHW"||
+           Driver(cylinder)!="ELECTRICITY"||tank.Services!=EawTechnicalService.DomesticHotWater||
+           space.Path.StorageUnitIds.Contains(tank.Id)||(tank.EquipmentMultiplicity??1)!=loss.SystemUnitCount||
+           (cylinder.EquipmentMultiplicity??1)!=loss.SystemUnitCount||(heater.EquipmentMultiplicity??1)!=generation.SystemUnitCount||
+           generation.SystemUnitCount!=loss.SystemUnitCount||
+           (fuel==H5056EnergyCarrier.Biomass
+               ?heater.TechnologyId!="INDIVIDUAL_STOVE"||Driver(heater)!="BIOMASS"
+               :fuel!=H5056EnergyCarrier.NaturalGas||heater.TechnologyId!="GAS_ROOM_HEATER"||Driver(heater)!="NATURAL_GAS"))
+            throw new InvalidOperationException("Local heater, cylinder or service inventory differs from the released graph.");
+        var topology=new H5056DhwPhysicalTopology(loss,H5056DhwGeneratorConnection.IndependentDirectElectric,
+            cylinder.Id,loss.Source).Validate();
+        var bound=input with {DhwTopology=topology};
+        if(H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(bound)!=fuel)
+            throw new InvalidOperationException("Local service carrier changed while binding the cylinder.");
+        return bound;
+    }
+
     public sealed record AlternativeSources(EawCanonicalGeneratorDispatch.Binding Heating,
         string CompressorId,string BackupId,double? BackupKw)
     {

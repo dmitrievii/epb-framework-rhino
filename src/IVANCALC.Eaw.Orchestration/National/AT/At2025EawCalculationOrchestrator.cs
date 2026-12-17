@@ -58,7 +58,7 @@ public sealed partial class At2025EawCalculationOrchestrator
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
         MonthlyServiceGraph.RequireNationalInput(source);
-        var bound=MonthlyServiceGraph.Bind(source,out var graph,plant,heatPump);
+        var bound=MonthlyServiceGraph.Bind(source,out var graph,plant,heatPump,releaseOwners:true);
         if(heatPump is not null)_=graph.HeatPumpInputs(heatPump);
         return Calculate(bound with {NationalServices=graph},cancellationToken,progress);
     }

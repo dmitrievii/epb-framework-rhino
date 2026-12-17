@@ -1932,6 +1932,22 @@ foreach(var meta in H5056HeatingDhwCatalog.All)
         }
         if(expectedCarrier is H5056EnergyCarrier.Biomass or H5056EnergyCarrier.NaturalGas)
         {
+            var suppliedRows=boundDefinition with {DhwTopology=null};
+            var releasedNetwork=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{suppliedRows});
+            var releasedPlant=new H5056CoupledPlant(releasedNetwork.Model,suppliedRows.ZoneId);
+            var resolvedWater=releasedPlant.BindLocalWater(suppliedRows);
+            var connectedCylinder=releasedNetwork.Model.GeneratorUnits.Single(g=>g.Services==EawTechnicalService.DomesticHotWater);
+            Check(releasedNetwork.IsValid&&suppliedRows.DhwTopology is null&&
+                resolvedWater.DhwTopology?.GeneratorPhysicalId==connectedCylinder.Id&&
+                ReferenceEquals(resolvedWater.DhwTopology!.LossInput,productionRows.Dhw)&&
+                ReferenceEquals(releasedPlant.BindLocalWater(resolvedWater),resolvedWater)&&
+                H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(resolvedWater)==expectedCarrier,
+                "graph releases the existing electric cylinder independently of local heating "+meta.Preset);
+            Hold(()=>releasedPlant.BindLocalWater(suppliedRows with {ZoneId=new ZoneId("foreign-zone")}),
+                "local water cannot cross physical zone identities "+meta.Preset);
+            Hold(()=>releasedPlant.BindLocalWater(suppliedRows with {DirectEquipmentRows=productionRows with {
+                Generation=productionRows.Generation! with {Source="unverified local heater"}}}),
+                "local water cannot confer fuel authority on a forged conversion row "+meta.Preset);
             var servicePlan=H5050ReferenceEquipmentPlanner.ResolveServicePlans(water,IVANCALC.Eaw.Core.Model.BuildingCategory.MultiFamilyHouse);
             Check(servicePlan.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
                 servicePlan.ReferenceGenerator==(expectedCarrier==H5056EnergyCarrier.NaturalGas?

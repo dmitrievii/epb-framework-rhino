@@ -415,9 +415,8 @@ public sealed class MonthlyServiceGraph
         =>rows.Count==1&&ReferenceEquals(rows[0],installedHeating)?Plant:null;
     public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
     private MonthlyServiceGraph(H505xTechnicalSystemBootstrapResult projection,
-        H5056HeatingDhwDefinition heating,IReadOnlyList<H5057RltDefinition> air,IReadOnlyList<H5058CoolingDefinition> cooling)
+        H5056HeatingDhwDefinition heating,IReadOnlyList<H5057RltDefinition> air,IReadOnlyList<H5058CoolingDefinition> cooling,bool releaseOwners)
     {
-        installedHeating=heating;
         installedAir=air;
         installedCooling=cooling;
         if(!projection.IsValid)
@@ -426,6 +425,7 @@ public sealed class MonthlyServiceGraph
         Dispatch=Resolve(projection.Model);
         if(Dispatch.Any(b=>b.Path.Service==EawTechnicalService.DomesticHotWater))
             Plant=new H5056CoupledPlant(projection.Model,heating.ZoneId);
+        installedHeating=releaseOwners&&Plant is not null?Plant.BindLocalWater(heating):heating;
     }
 
     public static IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Resolve(EawTechnicalSystemModel model)
@@ -494,7 +494,7 @@ public sealed class MonthlyServiceGraph
         var assessment=selection?.ClimateAndAssessment??catalog;
         var hp=assessment?.LocalHeatPumpEquipment;
         var declared=selection is null?source:H505xPhysicalInputBinding.MaterializeLocalHeating(source,selection);
-        _=Bind(declared,out var graph,plant,hp);
+        _=Bind(declared,out var graph,plant,hp,releaseOwners:true);
         if(hp is not null)_=graph.HeatPumpInputs(hp);
         return graph.NationalRequest(source,assessment);
     }
@@ -554,7 +554,7 @@ public sealed class MonthlyServiceGraph
     }
 
     internal static EawCalculationRequest Bind(EawCalculationRequest request,out MonthlyServiceGraph graph,
-        H505xTechnicalSystemBootstrap.LocalPlant? plant=null,H5056LocalHeatPumpEquipment? heatPump=null)
+        H505xTechnicalSystemBootstrap.LocalPlant? plant=null,H5056LocalHeatPumpEquipment? heatPump=null,bool releaseOwners=false)
     {
         var heating=H505xPhysicalInputBinding.RequireLocalHeating(request);
         var air=Array.AsReadOnly(request.RltDefinitions.ToArray());
@@ -563,7 +563,8 @@ public sealed class MonthlyServiceGraph
             throw new InvalidOperationException("Competing local heating plants.");
         graph=new MonthlyServiceGraph(heatPump is null
             ?H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant)
-            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling),heating,air,cooling);
+            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling),heating,air,cooling,releaseOwners);
+        heating=graph.installedHeating;
         var paths=graph.Dispatch;
         var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();
         if(heat.Length!=1||heat[0].Path.ZoneId!=heating.ZoneId)
@@ -576,8 +577,7 @@ public sealed class MonthlyServiceGraph
             foreach(var zone in row.ZoneIds)
                 if(!paths.Any(b=>b.Path.ZoneId==zone&&b.Path.Service is EawTechnicalService.SpaceCooling or EawTechnicalService.AirCooling))
                     throw new InvalidOperationException("Cooling service has no connected source for "+zone);
-        var rows=request.HeatingDhwDefinitions.ToDictionary(d=>d.ZoneId);
-        return request with {InstalledServices=graph,HeatingDhwDefinitions=Array.AsReadOnly(heat.Select(b=>rows[b.Path.ZoneId]).ToArray()),
+        return request with {InstalledServices=graph,HeatingDhwDefinitions=Array.AsReadOnly(new[]{heating}),
             RltDefinitions=air,CoolingDefinitions=cooling};
     }
 }
