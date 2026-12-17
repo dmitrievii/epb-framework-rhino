@@ -888,10 +888,10 @@ var lifecycleInput=new EawCalculationRequest(model.Value.CoreProject!,ClimateBas
         H5056PhysicalOperatorResolution.DescribeLegacyOperator(family),context);
     var def=declaration.Materialize();
     var calendar=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours;
-    var other=Enum.GetValues<IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy>().First(x=>x!=calendar);
+    var alternativeGainCalendar=Enum.GetValues<IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy>().First(x=>x!=calendar);
     var input=lifecycleInput with {Project=project,HeatingDhwDefinitions=new[]{def},
         RltDefinitions=Array.Empty<AirStandard.H5057RltDefinition>(),CoolingDefinitions=Array.Empty<H5058CoolingDefinition>(),
-        Policies=lifecycleInput.Policies with {InternalGainTimeBasis=other}};
+        Policies=lifecycleInput.Policies with {InternalGainTimeBasis=alternativeGainCalendar}};
     var resolved=declaration.BindValidatedOperatingInputs(input);
     Check(resolved.Policies==(input.Policies with {InternalGainTimeBasis=calendar})&&
         ReferenceEquals(resolved.HeatingDhwDefinitions,input.HeatingDhwDefinitions)&&
