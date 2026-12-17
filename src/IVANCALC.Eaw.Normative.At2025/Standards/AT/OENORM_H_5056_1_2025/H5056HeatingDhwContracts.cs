@@ -1102,12 +1102,16 @@ public sealed record H5056ZoneHeatingDhwSystemResult(
     public string ExecutionProfileId { get; init; } = H5056ExecutionProfiles.ReconciledProduction.ProfileId;
 }
 
+internal sealed class H5056SourceUnavailableException(string message):InvalidOperationException(message) { }
+
 public sealed record H5056HeatingDhwResult(
     H5056DhwPreBalanceResult PreBalance,
     IReadOnlyList<H5056ZoneHeatingDhwSystemResult> Zones,
     IReadOnlyList<Diagnostic> Diagnostics)
 {
     public H5056HeatingPeriodResult? HeatingPeriods { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ServiceSourceHeld {get;internal init;}
     public bool PreBalanceCalculated => PreBalance.IsCalculated;
     public bool CompleteHeatingEnergyDemandCalculated => Zones.Count > 0 && Zones.All(x => x.CompleteHeatingEnergyDemandCalculated);
     public bool H5056_2NumericallyAccepted => Zones.Count > 0 && Zones.All(x => x.ValidationCaseNumericallyAccepted);

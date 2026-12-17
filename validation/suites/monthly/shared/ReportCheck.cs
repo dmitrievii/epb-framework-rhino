@@ -66,13 +66,22 @@ public static class ReportCheck {
          national.Receipt.States.Single(other=>other.Scenario==s.Scenario).PublishedEnergy)))
       throw new InvalidOperationException("Ordinary Calculate did not return its independent physical result: "+id+
           " "+string.Join(" | ",live?.Diagnostics.Select(d=>d.Message)??Array.Empty<string>()));
-  if(native.AllSixPublished)
+  if(native.States.Any(s=>s.MonthlyResultAdmitted))
   {
+      if(!native.AllSixPublished&&(native.RkRequirement is not null||national.SourceSurfaceClosed==true||
+         native.States.Any(s=>!s.MonthlyResultAdmitted&&(s.Holds.Count==0||s.SourceClosed||
+             native.LocalCarrierResiduals?.ContainsKey(s.Scenario)==true))))
+          throw new InvalidOperationException("Partial result supplied a requirement or lost an explicit hold: "+id);
       var directSeries=live.EnergySeries(EawEnergyBasis.Assessment);
       foreach(var state in native.States)
       {
           var vectors=directSeries.Where(r=>r.Scenario==state.Scenario).ToArray();
-          var posted=state.PublishedEnergy!.Ledger.Flows;
+          if(state.PublishedEnergy is null)
+          {
+              if(vectors.Length!=0)throw new InvalidOperationException("Held state supplied energy vectors: "+id);
+              continue;
+          }
+          var posted=state.PublishedEnergy.Ledger.Flows;
           if(vectors.Length!=posted.Count||vectors.Where((r,i)=>r.Carrier!=posted[i].Carrier.ToString()||
              r.Service!=posted[i].Use.ToString()||r.IsExport!=posted[i].IsExport||
              !r.MonthsKwh.SequenceEqual(posted[i].EnergyKilowattHours.ToArray())).Any())
@@ -257,7 +266,7 @@ public static class ReportCheck {
               v.HeatRecoveryTemperatureEfficiency is not null) ||
           result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
-      return new {state.Scenario,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
+      return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,

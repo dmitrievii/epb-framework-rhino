@@ -386,7 +386,7 @@ public static class H5056HeatPumpSourceSemantics
         if (validationOnlyContext) return;
         var blockers = ForPreset(preset).Where(x => !x.ProductionExecutionAllowed).ToArray();
         if (blockers.Length == 0) return;
-        throw new InvalidOperationException($"EAW-H5056-PH54-BLOCKED: preset '{preset}' is not eligible for generic production while {string.Join(", ", blockers.Select(x => x.FindingId + "/" + x.ErrorCode))} remain unresolved. Validation-only replay may exercise explicitly identified evidence policies, but cannot certify source closure.");
+        throw new H5056SourceUnavailableException($"EAW-H5056-PH54-BLOCKED: preset '{preset}' is not eligible for generic production while {string.Join(", ", blockers.Select(x => x.FindingId + "/" + x.ErrorCode))} remain unresolved. Validation-only replay may exercise explicitly identified evidence policies, but cannot certify source closure.");
     }
 
     public static bool SourceSemanticsClosedForPreset(H5056HeatingDhwPreset preset) =>

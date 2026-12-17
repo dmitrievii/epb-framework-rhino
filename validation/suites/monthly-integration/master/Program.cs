@@ -1069,6 +1069,22 @@ var commitStates=rows.Select(r=>r.PublishedEnergy!).ToArray();
 var commitCandidate=new H5050Result(lifecycleInput.Project.RegulatoryContext.BuildingCategory,
     commitStates[0].GrossFloorAreaSquareMetres,1,commitStates,
     Array.Empty<H5050RequirementResult>(),Array.Empty<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>(),false,false);
+{
+    var splitRun=new EawOrchestrationResult{Request=lifecycleInput,EffectiveProject=lifecycleInput.Project};
+    var holds=(Dictionary<H5050ScenarioKind,string>)typeof(EawOrchestrationResult)
+        .GetProperty("ServiceHolds",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(splitRun)!;
+    foreach(var item in commitStates.Skip(2))holds.Add(item.Scenario,"independent service unavailable");
+    var subset=commitCandidate with {Scenarios=commitStates.Take(2).ToArray()};
+    Hold(()=>InvokeInternal(commitMethod,splitRun,commitCandidate),"held state cannot also publish a ledger");
+    Hold(()=>InvokeInternal(commitMethod,splitRun,subset with {Scenarios=commitStates.Take(1).ToArray()}),
+        "missing service outcome cannot silently disappear");
+    Hold(()=>InvokeInternal(commitMethod,splitRun,subset with {SourceSurfaceClosed=true}),
+        "partial service set cannot grant source closure");
+    InvokeInternal(commitMethod,splitRun,subset);
+    Check(splitRun.SixStateProduction.States.Count(s=>s.MonthlyResultAdmitted)==2&&
+        splitRun.SixStateProduction.States.Where(s=>!s.MonthlyResultAdmitted).All(s=>s.Holds.Contains(holds[s.Scenario]))&&
+        splitRun.SixStateProduction.RkRequirement is null,"partial set preserves independent energy and explicit holds only");
+}
 var committed=new EawOrchestrationResult{Request=lifecycleInput,EffectiveProject=lifecycleInput.Project};
 InvokeInternal(commitMethod,committed,commitCandidate);
 var committedResiduals=(IReadOnlyDictionary<H5050ScenarioKind,double>)residualProperty.GetValue(committed)!;

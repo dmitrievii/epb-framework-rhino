@@ -69,7 +69,7 @@ def check_national(actual, expected, group, stem):
                 raise ValueError('Invalid national carrier balance or annual indicator')
             s['Delta']=[a-b for a,b in zip(s['Annual'],s['Baseline'],strict=True)]
             s['EnergyParity']=all(abs(d)<=0.01 for d in s['Delta'][:5])
-        elif s['SourceClosed'] or s['Annual'] is not None or s['Residual'] is not None:
+        elif not s['ServiceHolds'] or s['SourceClosed'] or s['Annual'] is not None or s['Residual'] is not None:
             raise ValueError('Unpublished national state claims results')
     if run['AllSixPublished']!=all(s['Published'] for s in states) or run['AllSixSourceClosed']!=all(s['SourceClosed'] for s in states):
         raise ValueError('National aggregate differs from state roster')
@@ -112,6 +112,9 @@ for group in ('conventional','local','nwg'):
 national_states=[s for r in national for s in r['States']]
 national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["FromCalculate"] for r in national),requested=len(national_states),
     published=sum(s['Published'] for s in national_states),
+    partial_models=sum(0<sum(s['Published'] for s in r['States'])<6 for r in national),
+    fully_published_models=sum(r['AllSixPublished'] for r in national),
+    held_states=sum(not s['Published'] for s in national_states),
     heating_component_holds=dict(sorted(Counter(component for s in national_states
         for component in s['OpenHeatingComponents']).items())),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),

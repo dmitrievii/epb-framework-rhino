@@ -123,6 +123,8 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore]
     internal MonthlyServiceGraph? InstalledServiceGraph {get;set;}
     [System.Text.Json.Serialization.JsonIgnore]
+    internal Dictionary<H5050ScenarioKind,string> ServiceHolds {get;}=new();
+    [System.Text.Json.Serialization.JsonIgnore]
     public H5050NationalAssessment? NationalAssessment {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore]
     internal IReadOnlyList<MonthlyServiceConvergence> ConvergedServices {get;set;}=Array.Empty<MonthlyServiceConvergence>();
@@ -142,6 +144,10 @@ public sealed class EawOrchestrationResult
             throw new InvalidOperationException("REF16A: competing H5050 result owner or failed calculation.");
         if (candidate.Scenarios.Select(x => x.Scenario).Distinct().Count() != candidate.Scenarios.Count)
             throw new InvalidOperationException("REF16A: duplicate H5050 state identity.");
+        if(ServiceHolds.Count!=0&&(candidate.SourceSurfaceClosed||candidate.Requirements.Count!=0||
+           candidate.Scenarios.Any(s=>ServiceHolds.ContainsKey(s.Scenario))||
+           !Enum.GetValues<H5050ScenarioKind>().All(k=>ServiceHolds.ContainsKey(k)||candidate.Scenarios.Any(s=>s.Scenario==k))))
+            throw new InvalidOperationException("Incomplete, overlapping or promoted monthly service partition.");
         // Every provider publishes through this boundary. Check the actual
         // monthly vectors, including the individual primary energy components.
         // Partial rosters are admissible, missing states are never synthesized.

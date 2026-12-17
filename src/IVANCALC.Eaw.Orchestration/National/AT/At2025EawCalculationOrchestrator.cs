@@ -1309,7 +1309,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                 var convergence=new List<MonthlyServiceConvergence>();
                 var originalH5050 = new H5050ScenarioMaterializer().Materialize(
                     request, project, outcome.Geometry, outcome.H5059Lighting,
-                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions,cancellationToken,convergence);
+                    outcome.H5056DhwPreBalance, h5057PreBalanceForScenarios, profiles, repository, coolingCapacity.ResolvedDefinitions,cancellationToken,convergence,outcome.ServiceHolds);
                 // PV/storage alone must not require a fictitious wind turbine. Keep the
                 // statutory OIB ledger unchanged; publish the separate physical dispatch.
                 var pvBatteryOnly = request.NativeWindElectricalCandidates.Count == 0 && request.NativeHourlyElectricalBusEvidence.Count > 0;
@@ -1473,6 +1473,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                 }
                 outcome.CommitFinalEnergy(h5050);
                 outcome.ConvergedServices=convergence.AsReadOnly();
+                foreach(var held in outcome.ServiceHolds)
+                    outcome.Diagnostics.Add(new Diagnostic("H5050_SERVICE_STATE_HOLD",DiagnosticSeverity.Error,held.Value));
                 outcome.Diagnostics.AddRange(h5050.Diagnostics.Where(x => !outcome.Diagnostics.Contains(x)));
                 // A native H5050 numerical result may exist while the OPTIONAL
                 // author-declared R6 pump topology lacks verified hourly sources.
@@ -1530,10 +1532,13 @@ public sealed partial class At2025EawCalculationOrchestrator
                 outcome.SetModuleStatus(
                     EawNormativeModule.H5050FinalEnergy,
                     h5050Errors ? EawModuleExecutionState.Failed :
+                    outcome.ServiceHolds.Count>0?EawModuleExecutionState.Partial:
                     (r6ProductionHold || r13ProductionHold) ? EawModuleExecutionState.Partial :
                     h5050.Scenarios.All(x => x.IsComplete) ? EawModuleExecutionState.Completed : EawModuleExecutionState.Partial,
                     h5050Errors
                         ? "H 5050-1 final aggregation failed."
+                        : outcome.ServiceHolds.Count>0
+                            ? $"H5050 partial service coverage. {outcome.ServiceHolds.Count} held states. No requirement issued."
                         : r13ProductionHold
                             ? "R13 physical graph optionally audited; native all-service dispatch, ISO feedback and H5050 posting remain HOLD."
                         : r6ProductionHold

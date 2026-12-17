@@ -425,6 +425,11 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 (siteCapacity.LocalSiteDesignCandidateKw is double local && (!double.IsFinite(local)||local<=0))))
                 throw new InvalidOperationException("REF12H41 invalid capacity authority or publication leak");
             foreach(var value in new[]{equipment,ap,candidate}.OfType<H5050ScenarioResult>())if(value.Scenario!=kind||value.IsComplete)throw new InvalidOperationException("Six-state candidate identity/admission mismatch.");
+            if(run.ServiceHolds.TryGetValue(kind,out var serviceHold))
+            {
+                if(energy is not null)throw new InvalidOperationException("Held service state cannot supply energy.");
+                holds.Add(serviceHold);
+            }
             if(energy is null&&holds.Count==0)holds.Add("No independently settled energy ledger for this state.");
             if(energy is {IsComplete:false})holds.Add(energy.CompletenessNote);
             var recoveredSite=allowable&&!rk&&energy is not null?catalog?.SiteReferenceReceipt?.SiteRating:null;

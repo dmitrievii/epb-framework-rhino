@@ -52,7 +52,8 @@ internal sealed class H5050ScenarioMaterializer
         IUsageProfileService profiles,
         At2025ClimateDataRepository repository,
         IReadOnlyList<H5058CoolingDefinition>? resolvedCoolingDefinitions = null,
-        CancellationToken cancellationToken = default,ICollection<MonthlyServiceConvergence>? convergence=null)
+        CancellationToken cancellationToken = default,ICollection<MonthlyServiceConvergence>? convergence=null,
+        IDictionary<H5050ScenarioKind,string>? serviceHolds=null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(request);
@@ -149,10 +150,23 @@ internal sealed class H5050ScenarioMaterializer
 
         var inputs = new List<H5050ScenarioInput>(6);
         var stateBatch=new H5050MonthlyStateSchedule.Batch();
-        H5050ScenarioInput ExecuteState(H5050ScenarioKind kind,ClimateResult climate,Func<H5050ScenarioInput> calculate)
+        H5050ServiceHoldException? firstHold=null;
+        void ExecuteState(H5050ScenarioKind kind,ClimateResult climate,Func<H5050ScenarioInput> calculate)
         {
             ValidateNativeClimate(kind,climate,request.ClimateOverride);
-            return stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario);
+            try
+            {
+                inputs.Add(stateBatch.Evaluate(kind,cancellationToken,calculate,result=>result.Scenario));
+            }
+            catch(H5050ServiceHoldException hold) when(request.NationalServices is not null &&
+                serviceHolds is not null && hold.Scenario==kind)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if(convergence?.Any(c=>c.Scenario==kind)==true)
+                    throw new InvalidOperationException("Held state already supplied a service ledger.",hold);
+                firstHold??=hold;
+                serviceHolds.Add(kind,hold.Message);
+            }
         }
         foreach (var climateBasis in H5050MonthlyStateSchedule.Climates())
         {
@@ -161,7 +175,7 @@ internal sealed class H5050ScenarioMaterializer
             var refKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.ReferenceVentilation,climateBasis);
             var allowableKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,climateBasis);
 
-            inputs.Add(ExecuteState(realKind,climate,()=>CalculateState(
+            ExecuteState(realKind,climate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, realTransmission, realVentilationSeed,
                 climate, lightingInputs, lighting, h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, realKind,
                 H5050ReferenceDemandConventions.CreateReferenceDemandView(effectiveProject) with
@@ -173,15 +187,15 @@ internal sealed class H5050ScenarioMaterializer
                     ComputedReferenceHeatingDemandHeightFactor = 1.0,
                     AllowableBenchmarkHeightFactor = 1.0,
                     SourceNote = "Real state: no residential-analogue transform."
-                },cancellationToken:cancellationToken,convergence:convergence)));
+                },cancellationToken:cancellationToken,convergence:convergence));
 
-            inputs.Add(ExecuteState(refKind,climate,()=>CalculateState(
+            ExecuteState(refKind,climate,()=>CalculateState(
                 request, effectiveProject, referencePrepared, referenceGeometry, referenceTransmission,
                 referenceVentilationForReferenceDemand, climate, referenceLightingInputs, lighting,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, refKind, referenceDemandView,
-                cancellationToken:cancellationToken,convergence:convergence)));
+                cancellationToken:cancellationToken,convergence:convergence));
 
-            inputs.Add(ExecuteState(allowableKind,climate,()=>CalculateState(
+            ExecuteState(allowableKind,climate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
                 referenceVentilationForAllowableState, climate, lightingInputs, lighting,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, allowableKind,
@@ -198,8 +212,14 @@ internal sealed class H5050ScenarioMaterializer
                             effectiveProject.Building.ConditionedGrossVolumeCubicMetres)
                         : 1.0,
                     SourceNote = "Allowable LT state: gain-state source conflict remains explicit; only the building-specific allowable benchmark height factor is resolved."
-                }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null,cancellationToken,convergence)));
+                }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null,cancellationToken,convergence));
         }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        if(inputs.Count==0&&firstHold is not null)throw firstHold;
+        if(firstHold is not null&&(!Enum.GetValues<H5050ScenarioKind>().All(k=>
+            serviceHolds!.ContainsKey(k)!=inputs.Any(x=>x.Scenario==k))||inputs.Count+serviceHolds!.Count!=6))
+            throw new InvalidOperationException("Each state must supply exactly one service outcome.");
 
         // Stage J.3 executes at the ORIGINAL H5050 materialization boundary, before
         // indicator conversion, so this replaces existing national source rows once.
@@ -235,7 +255,9 @@ internal sealed class H5050ScenarioMaterializer
                 inputs[index]=H5050NativeAhuAtomicPosting.Commit(inputs[index],x.Devices,x.Bindings).Input;
             }
         }
-        var requirements = BuildRequirements(request, effectiveProject, geometry, inputs, factorResolver);
+        // A partial energy set cannot supply a compliance comparison.
+        var requirements = firstHold is null ? BuildRequirements(request, effectiveProject, geometry, inputs, factorResolver)
+            : Array.Empty<H5050RequirementResult>();
         return new H5050FinalEnergyCalculator().CalculateScenarioSet(
             effectiveProject.RegulatoryContext.BuildingCategory,
             geometry.CharacteristicLengthMetres,
@@ -730,6 +752,9 @@ internal sealed class H5050ScenarioMaterializer
                 var failed=h5056.Diagnostics.Where(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error).ToArray();
                 if(h5057 is {SourceSurfaceClosed:false} && failed.Length==1 && failed[0].Code=="EAW-H5056-POST-003" && failed[0].Message.Contains("EAW-H5057-XSTD-015",StringComparison.Ordinal))
                     throw new H5050AirServiceHandoffException(message,kind);
+                if(request.NationalServices is not null&&h5056.Zones.Count==0&&
+                   failed.Length==1&&failed[0].Code=="EAW-H5056-POST-003"&&h5056.ServiceSourceHeld)
+                    throw new H5050ServiceHoldException(message,kind);
                 throw new InvalidOperationException(message);
             }
         }
@@ -2211,7 +2236,10 @@ internal sealed class H5050ScenarioMaterializer
 
 /// <summary>Source-open RLT handoff in the actual failing H5050 scenario, not the selected climate.
 /// Allows only the existing non-certifying comparative route; never statutory admission.</summary>
-internal sealed class H5050AirServiceHandoffException(string message,H5050ScenarioKind scenario):InvalidOperationException(message)
+internal sealed class H5050AirServiceHandoffException(string message,H5050ScenarioKind scenario)
+    :H5050ServiceHoldException(message,scenario) { }
+
+internal class H5050ServiceHoldException(string message,H5050ScenarioKind scenario):InvalidOperationException(message)
 {
     public H5050ScenarioKind Scenario {get;}=scenario;
 }
