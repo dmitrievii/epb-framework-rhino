@@ -155,7 +155,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             .Select(d=>d.Code+": "+d.Message).Distinct().ToArray();
         national.NationalAssessment=new(national.SixStateProduction,national.Stage,
             national.Exception?.GetBaseException().Message,Array.AsReadOnly(errors),
-            national.H5050FinalEnergy?.SourceSurfaceClosed){ConvergedServices=national.ConvergedServices};
+            national.H5050FinalEnergy?.SourceSurfaceClosed){ConvergedServices=national.ConvergedServices,WaterPreBalance=national.H5056DhwPreBalance};
         return national;
     }
 

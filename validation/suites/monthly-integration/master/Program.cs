@@ -808,6 +808,19 @@ Hold(()=>VerifyDesignInput(lifecycleInput with {ClimateBasis=ClimateBasis.Site})
         cell.ZoneId,"CHP-CIR",70,55,prioritySources,"DHW-LOCAL",100,"Physical priority test");
     var priorityGraph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{cell},plant:localPriority);
     var localDispatch=MonthlyServiceGraph.Resolve(priorityGraph.Model);
+    var declaredTank=localPriority with {ElectricCylinder=waterRow with {
+        StorageType=H5056DhwStorageType.DirectElectricPost1994,StorageVolumeLitres=100,StorageLocation=H5056PipeLocation.Conditioned,
+        StorageHasElectricImmersionHeater=true,StorageConnectionsInsulated=true,DistributionAndRiserApplicable=false,
+        BranchLengthMetres=8,SourceTranscribed=false,Source="declared branch and cylinder"}};
+    var releasedTank=declaredTank.ReleaseWater(cell,priorityGraph.Model);
+    var tankBalance=waterCalculator.CalculatePreBalance(lifecycleInput.Project,new[]{releasedTank},waterProfiles);
+    Check(tankBalance.IsCalculated&&tankBalance.Zones.Single().RecoverableDhwLossesKilowattHours.AnnualSum>0&&
+        releasedTank.DhwTopology?.GeneratorPhysicalId==localPriority.DhwGeneratorId&&cell.DhwTopology is null&&
+        !H5056ChpSourceSemantics.ProductionExecutionAllowedForPreset(cell.Preset),
+        "independently connected tank runs before heating source admission");
+    Hold(()=>declaredTank.ReleaseWater(releasedTank,priorityGraph.Model),"water network cannot displace an existing owner");
+    Hold(()=> (declaredTank with {CylinderLitres=120}).ReleaseWater(cell,priorityGraph.Model),"different tank capacity rejected");
+    Hold(()=> (declaredTank with {DhwHeatPumpKw=2}).ReleaseWater(cell,priorityGraph.Model),"electric cylinder cannot use heat pump identity");
     Hold(()=>MonthlyServiceGraph.Resolve(priorityGraph.Model with{Connections=Array.Empty<EawSystemConnection>()}),
         "monthly dispatch rejects disconnected equipment before numerical execution");
     var sourceOrder=localDispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);

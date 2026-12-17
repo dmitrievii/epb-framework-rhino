@@ -93,7 +93,24 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         ValidateDeclaration();
         return ActualPhysicalGeneration is {} actual
             ?Plant(actual.Chp,actual.Backup,H5056EnergyCarrier.Hydrogen,actual.DistributionOwnerId,actual.DhwOwnerId,
-                Equipment.DhwStorageLitres,InstalledSupply,InstalledReturn,actual.ControllerSourceId):null;
+                Equipment.DhwStorageLitres,InstalledSupply,InstalledReturn,actual.ControllerSourceId)
+                with {ElectricCylinder=MaterializeCylinder(Equipment,actual.SourceId)}:null;
+    }
+
+    // Only the installed branch, immersion heater and insulated store are
+    // declared. No imported calendar, target energy or reference water row.
+    private static H5056DhwLossInput MaterializeCylinder(EquipmentInput equipment,string source)
+    {
+        var row=new H5056DhwLossInput(H5056DhwFittingType.TwoHandle,H5056DhwAccountingType.Individual,
+            H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,false,
+            H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,false,false,
+            H5056DhwBranchMaterial.SteelOrUnknown,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,
+            H5056DhwStorageType.DirectElectricPost1994,true,false,true,H5056PipeLocation.Conditioned,
+            1,null,true,false,source,DistributionAndRiserApplicable:false)
+            {StorageVolumeLitres=equipment.DhwStorageLitres,BranchLengthMetres=equipment.DhwBranchMetres};
+        if(H5056DhwLossCatalog.StorageMeanTemperatureCelsius(row)!=equipment.DhwStorageTemperatureCelsius)
+            throw new InvalidOperationException("Electric cylinder temperature differs from the declared storage class.");
+        return row;
     }
 
     private static EawCanonicalGeneratorDispatch.Binding BindPlant(EawCalculationRequest source,Graph.LocalPlant plant,MonthlyServiceGraph? network=null)

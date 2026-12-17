@@ -561,9 +561,11 @@ public sealed class MonthlyServiceGraph
         var cooling=Array.AsReadOnly(request.CoolingDefinitions.ToArray());
         if(plant is not null&&heatPump is not null)
             throw new InvalidOperationException("Competing local heating plants.");
-        graph=new MonthlyServiceGraph(heatPump is null
+        var projection=heatPump is null
             ?H505xTechnicalSystemBootstrap.Materialize(new[]{heating},air,cooling,plant:plant)
-            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling),heating,air,cooling,releaseOwners);
+            :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling);
+        if(releaseOwners&&plant is not null)heating=plant.ReleaseWater(heating,projection.Model);
+        graph=new MonthlyServiceGraph(projection,heating,air,cooling,releaseOwners);
         heating=graph.installedHeating;
         var paths=graph.Dispatch;
         var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();

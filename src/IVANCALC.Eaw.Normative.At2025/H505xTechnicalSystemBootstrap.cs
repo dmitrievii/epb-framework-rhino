@@ -35,7 +35,36 @@ public static class H505xTechnicalSystemBootstrap
     // service priority. The separate electric cylinder is not a heat source.
     public sealed record HeatSource(string Id,string Technology,H5056EnergyCarrier Carrier,double RatedKw,string Source);
     public sealed record LocalPlant(ZoneId Zone,string CircuitId,double Supply,double Return,
-        IReadOnlyList<HeatSource> Heating,string DhwGeneratorId,double CylinderLitres,string Source,double? DhwHeatPumpKw=null);
+        IReadOnlyList<HeatSource> Heating,string DhwGeneratorId,double CylinderLitres,string Source,double? DhwHeatPumpKw=null)
+    {
+        public H5056DhwLossInput? ElectricCylinder {get;init;}
+
+        public H5056HeatingDhwDefinition ReleaseWater(H5056HeatingDhwDefinition heating,EawTechnicalSystemModel graph)
+        {
+            if(ElectricCylinder is not {} loss)return heating;
+            var topology=EawTechnicalSystemTopologyResolver.Resolve(graph);
+            if(!topology.IsCalculationReady||DhwHeatPumpKw.HasValue||heating.ZoneId!=Zone||
+               heating.DhwTopology is not null||heating.StorageTopology.Count!=0||
+               H5056ResolvedHeatingEquipment.TryDhw(heating,out _)||
+               loss.StorageType!=H5056DhwStorageType.DirectElectricPost1994||
+               loss.SystemUnitCount!=1||loss.LocalStorageUnitCount.HasValue||
+               loss.StorageVolumeLitres!=CylinderLitres||loss.HasCirculation||loss.StorageHasSolarRegister||
+               !double.IsFinite(CylinderLitres)||CylinderLitres<=0)
+                throw new InvalidOperationException("Competing, missing or incompatible local water equipment.");
+            var path=topology.Paths.Single(p=>p.ZoneId==Zone&&p.Service==EawTechnicalService.DomesticHotWater);
+            var machine=graph.GeneratorUnits.Single(g=>g.Id==DhwGeneratorId);
+            var store=graph.StorageUnits.Single(t=>t.Id==path.StorageUnitIds.Single());
+            if(EawCanonicalGeneratorDispatch.Bind(topology,path).RequireSingleGenerator()!=machine.Id||
+               machine.TechnologyId!="DIRECT_ELECTRIC_DHW"||machine.Services!=EawTechnicalService.DomesticHotWater||
+               machine.Ports.Single(p=>p.Role==EawEnergyPortRole.DrivingEnergy).CarrierId!="ELECTRICITY"||
+               store.Services!=EawTechnicalService.DomesticHotWater||store.VolumeLitres!=CylinderLitres||
+               (store.EquipmentMultiplicity??1)!=1||Heating.Any(h=>h.Id==machine.Id))
+                throw new InvalidOperationException("Electric cylinder owner or rated volume changed after graph release.");
+            var connection=new H5056DhwPhysicalTopology(loss,H5056DhwGeneratorConnection.IndependentDirectElectric,
+                machine.Id,loss.Source).Validate();
+            return heating with {DhwTopology=connection};
+        }
+    }
 
     public static H505xTechnicalSystemBootstrapResult Materialize(
         IEnumerable<H5056HeatingDhwDefinition>? heatingDhw = null,

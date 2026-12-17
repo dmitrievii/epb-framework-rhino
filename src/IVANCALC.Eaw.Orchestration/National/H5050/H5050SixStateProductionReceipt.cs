@@ -25,6 +25,7 @@ public sealed record MonthlyServiceConvergence(H5050ScenarioKind Scenario,int Pa
 public sealed record H5050NationalAssessment(H5050SixStateProductionReceipt Receipt,string Stage,
     string? Failure,IReadOnlyList<string> Errors,bool? SourceSurfaceClosed)
 {
+    public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwPreBalanceResult? WaterPreBalance {get;internal init;}
     public IReadOnlyList<MonthlyServiceConvergence> ConvergedServices {get;internal init;}
         =Array.Empty<MonthlyServiceConvergence>();
 }

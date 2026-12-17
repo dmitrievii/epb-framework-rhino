@@ -173,6 +173,13 @@ public static class ReportCheck {
              Math.Abs(inlet.IndependentWaterElectricity[m]-1.005*inlet.Dhw[m])>1e-8*Math.Max(1,inlet.Dhw[m])))
           throw new InvalidOperationException("National independent direct-water conversion changed physical owner or energy: "+id);
   }
+  var waterBalance=national.WaterPreBalance is {IsCalculated:true,Zones.Count:1} calculatedWater
+      ?calculatedWater.Zones.Single():null;
+  if(waterBalance is not null&&(!bindings.Any(b=>b.Path.ZoneId==waterBalance.ZoneId&&
+         b.Path.Service==EawTechnicalService.DomesticHotWater)||
+      waterBalance.UsefulDhwHeatDemandKilowattHours.ToArray().Concat(waterBalance.RecoverableDhwLossesKilowattHours.ToArray())
+         .Any(q=>!double.IsFinite(q)||q<0)))
+      throw new InvalidOperationException("Water demand or recoverable heat lost its physical zone: "+id);
   var nationalStates=native.States.Select(state=>{
       var result=state.PublishedEnergy;
       var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
@@ -303,6 +310,8 @@ public static class ReportCheck {
   var opts=new JsonSerializerOptions{NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
   File.WriteAllText(Path.Combine(root,id+".receipt.json"),JsonSerializer.Serialize(new{
       National=new {native.Route,national.Stage,national.Failure,national.Errors,FromCalculate=true,OrdinaryInlets=native.ConnectedInlets.Count,
+          WaterDemand=waterBalance?.UsefulDhwHeatDemandKilowattHours.ToArray(),
+          WaterRecovery=waterBalance?.RecoverableDhwLossesKilowattHours.ToArray(),
           States=nationalStates,native.AllSixPublished,native.AllSixSourceClosed,
           national.SourceSurfaceClosed,IndependentWaterDispatchCount=independentWater.Length,
           IndependentWaterDispatch=independentWater.Select(i=>new{i.FixedHeatingOwner,i.WaterOwner,i.TankId,
