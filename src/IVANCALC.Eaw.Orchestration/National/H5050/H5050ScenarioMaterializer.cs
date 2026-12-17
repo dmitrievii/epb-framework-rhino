@@ -486,10 +486,21 @@ internal sealed class H5050ScenarioMaterializer
         // the demand (including its own recoverable DHW gains) and final energy.
         H5050ReferenceRequirementBoundary? preparedReference=null;
         EawProject? stateProject=null;
+        string? stateFirstHold=null;
         if(request.NationalServices is not null &&
-           kind is (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
-           CanExecuteStateFirst(request,project,coolingDefinitions) &&
-           (stateProject=MaterializeIndependentAirBoundary(project,ventilation,request.RltDefinitions,profiles)) is not null)
+           kind is (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))
+        {
+            stateFirstHold=StateFirstDependencyHold(request,project,coolingDefinitions);
+            if(stateFirstHold is null)
+            {
+                stateProject=MaterializeIndependentAirBoundary(project,ventilation,request.RltDefinitions,profiles);
+                if(stateProject is null)
+                    stateFirstHold="AIR_BOUNDARY: "+string.Join("; ",request.RltDefinitions.Select(d=>
+                        $"{d.VentilationId.Value}: {d.SystemKind}/{d.Conditioning}, heater={d.AirHeating?.Topology}, frost={d.FrostProtection?.ControlKind}, humidifier={d.Humidifier?.Kind}/{d.Humidifier?.Requirement}, shared={d.SharedFanOwner is not null}, passive={IsPassiveAirRenewal(d)}"))+
+                        "; reference zones="+string.Join(",",ventilation.Zones.Select(z=>$"{z.ZoneId.Value}:{z.Mode}/{z.MechanicallyVentilatedVolumeCubicMetres:R}/{z.EffectiveHeatRecoveryTemperatureEfficiency:R}"));
+            }
+        }
+        if(stateProject is not null)
         {
             preparedReference=H5050ReferenceRequirementBoundary.Evaluate(request.HeatingDhwDefinitions
                 .Select(x=>H5050ReferenceEquipmentPlanner.ResolveServicePlans(x,project.RegulatoryContext.BuildingCategory)).ToArray());
@@ -505,7 +516,10 @@ internal sealed class H5050ScenarioMaterializer
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
                     return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
                         kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions);
+                stateFirstHold="REFERENCE_PLANT: "+plant.Status+"; "+(plant.ConditionalHeatingLedgerHold??plant.Detail);
             }
+            else stateFirstHold="REFERENCE_SERVICE_ALLOCATION: "+string.Join(", ",preparedReference.Plans.Select(p=>
+                $"{p.ZoneId}:{p.ReferenceGenerator}/{p.DirectHeatingExpenditure}/{p.DirectDhwExpenditure}"));
         }
 
         var heatTransfer = Require<MonthlyHeatLossResult>(new B8110MonthlyHeatLossCalculator(profiles).Calculate(
@@ -1125,7 +1139,7 @@ internal sealed class H5050ScenarioMaterializer
 
         var systemFlows=BuildSystemFlowMetrics(demand,h5056,h5058);
         if(request.NationalServices is not null && isAllowable)
-            sourceNote+=" Independent reference service posting held; technical energy is an installed-equipment seed, not a qualified independent allowable result.";
+            sourceNote+=" Independent reference service posting held; technical energy is an installed-equipment seed, not a qualified independent allowable result. State-first hold: "+(stateFirstHold??"UNCLASSIFIED")+".";
 
         return new H5050ScenarioInput(kind, ledger, heating, cooling, lightingEnergy, baseElectricity,
             project.Building.ConditionedGrossFloorAreaSquareMetres, sourceClosed,
@@ -1151,24 +1165,45 @@ internal sealed class H5050ScenarioMaterializer
     // The initial state-first lane is determined by service dependencies, not
     // case IDs or generator family. Coupled services must be recalculated on
     // the same independent graph before they can enter this transaction.
-    private static bool CanExecuteStateFirst(EawCalculationRequest request,EawProject project,
+    private static string? StateFirstDependencyHold(EawCalculationRequest request,EawProject project,
         IReadOnlyList<H5058CoolingDefinition> coolingDefinitions)
-        => project.UseZones.Count==1 && CanExecuteIndependentCooling(project,coolingDefinitions) &&
-           request.HeatingDhwDefinitions.All(d=>(H5056ResolvedHeatingEquipment.Services(d)&
-               (H5056SystemFeature.Photovoltaics|H5056SystemFeature.ElectricalStorage|H5056SystemFeature.SolarThermal))==0) &&
-           (request.ExternalSystemEnergy with {HouseholdOrOperationalElectricity=null}) == new H5050ExternalSystemEnergy() &&
-           request.DistrictCoolingConversionApproval is null &&
-           request.NativeBoilerCandidates.Count==0 && request.NativeHeatPumpCandidates.Count==0 &&
-           request.NativeAcceptedHydronicPumpCandidates.Count==0 && request.NativeAcceptedLuminaireCandidates.Count==0 &&
-           request.NativeChpCandidates.Count==0 && request.NativeDistrictEnergyCandidates.Count==0 &&
-           request.NativeEn48HeatingCandidates.Count==0 && !request.ActivateNativeEn48InNationalCalculate &&
-           request.NativeSolarThermalPostingsByClimate.Count==0 &&
-           request.NativeUnifiedStorageEvidenceByClimate.Count==0 &&
-           request.NativeUnifiedStorageAtomicBindingsByClimate.Count==0 &&
-           request.NativeUnifiedSharedPlantBindingsByClimate.Count==0 &&
-           request.NativeWindElectricalCandidates.Count==0 && request.NativeElectricalBusEvidence.Count==0 &&
-           request.NativeHourlyElectricalBusEvidence.Count==0 && request.NativeAhuElectricalPostings.Count==0 &&
-           request.UnifiedVentilationPostings.Count==0;
+    {
+        if(project.UseZones.Count!=1)return "MULTIZONE_REFERENCE_ALLOCATION";
+        if(!CanExecuteIndependentCooling(project,coolingDefinitions))return "COOLING_DEPENDENCY";
+        if(request.HeatingDhwDefinitions.Any(d=>(H5056ResolvedHeatingEquipment.Services(d)&
+            (H5056SystemFeature.Photovoltaics|H5056SystemFeature.ElectricalStorage|H5056SystemFeature.SolarThermal))!=0))
+            return "RENEWABLE_OR_STORAGE_DEPENDENCY";
+        if((request.ExternalSystemEnergy with {HouseholdOrOperationalElectricity=null})!=new H5050ExternalSystemEnergy())
+            return "EXTERNAL_SERVICE_ENERGY_DEPENDENCY";
+        if(request.DistrictCoolingConversionApproval is not null)return "DISTRICT_COOLING_AUTHORITY";
+        if(request.NativeBoilerCandidates.Count!=0||request.NativeHeatPumpCandidates.Count!=0||
+           request.NativeAcceptedHydronicPumpCandidates.Count!=0||request.NativeAcceptedLuminaireCandidates.Count!=0||
+           request.NativeChpCandidates.Count!=0||request.NativeDistrictEnergyCandidates.Count!=0||
+           request.NativeEn48HeatingCandidates.Count!=0||request.ActivateNativeEn48InNationalCalculate)
+            return "NATIVE_EQUIPMENT_DEPENDENCY";
+        if(request.NativeSolarThermalPostingsByClimate.Count!=0||request.NativeUnifiedStorageEvidenceByClimate.Count!=0||
+           request.NativeUnifiedStorageAtomicBindingsByClimate.Count!=0||request.NativeUnifiedSharedPlantBindingsByClimate.Count!=0)
+            return "NATIVE_STORAGE_DEPENDENCY";
+        if(request.NativeWindElectricalCandidates.Count!=0||request.NativeElectricalBusEvidence.Count!=0||
+           request.NativeHourlyElectricalBusEvidence.Count!=0)return "NATIVE_ELECTRICAL_DEPENDENCY";
+        if(request.NativeAhuElectricalPostings.Count!=0||request.UnifiedVentilationPostings.Count!=0)
+            return "NATIVE_AIR_POSTING_DEPENDENCY";
+        return null;
+    }
+
+    // Absence is a physical property, not object nullability. Authoring and
+    // persistence support explicit None sections as well as absent sections.
+    // Contradictory active fields remain outside the natural-air projection.
+    internal static bool IsPassiveAirRenewal(H5057RltDefinition d)
+        =>d.SystemKind==H5057SystemKind.AirRenewal&&d.Conditioning==H5057ConditioningKind.None&&
+          d.SharedFanOwner is null&&
+          (d.AirHeating is null or {Topology:H5057AirHeatingTopology.None,
+              DistributionLossKind:H5057AirDistributionLossKind.InsideConditionedZone,
+              EmissionEfficiency:1,TransferEfficiency:.95,ExternalDuctSurfaceAreaSquareMetres:null,DirectSecondStageShare:null})&&
+          (d.Humidifier is null or {Kind:H5057HumidifierKind.None,Requirement:H5057HumidityRequirement.None,
+              EvaporativeType:null,EvaporativeControl:null,SteamTechnology:null,HumiditySetpointGramsPerKilogram:null})&&
+          (d.FrostProtection is null or {ControlKind:H5057FrostPreheaterControlKind.None,
+              ExplicitUncontrolledRuntimeHours:null,MonthlyControlledIntervals:null});
 
     // Eq.9 supplies the natural-air boundary of Zul. Do not retain the
     // installed fan/heat recovery in the independent thermal project. Process
@@ -1186,8 +1221,7 @@ internal sealed class H5050ScenarioMaterializer
            !referenceVentilation.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(project.UseZones.Select(z=>z.Id)) ||
            referenceVentilation.Zones.Any(z=>z.Mode!=VentilationMode.Natural ||
                z.MechanicallyVentilatedVolumeCubicMetres!=0 || z.EffectiveHeatRecoveryTemperatureEfficiency!=0) ||
-           rlt.Any(d=>d.SystemKind!=H5057SystemKind.AirRenewal||d.Conditioning!=H5057ConditioningKind.None||
-               d.AirHeating is not null||d.FrostProtection is not null||d.Humidifier is not null||d.SharedFanOwner is not null) ||
+           rlt.Any(d=>!IsPassiveAirRenewal(d)) ||
            rlt.Select(d=>d.VentilationId).Distinct().Count()!=rlt.Count ||
            rlt.Any(d=>!project.VentilationDefinitions.Any(v=>v.Id==d.VentilationId&&v.Mode!=VentilationMode.Natural)))
             return null;

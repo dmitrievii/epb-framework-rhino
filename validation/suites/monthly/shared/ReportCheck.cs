@@ -164,6 +164,8 @@ public static class ReportCheck {
           StateFirstPv=stateFirst&&independent!.IndependentPvExecuted,
           Note=result?.CompletenessNote,Reference=result?.ReferenceRequirementBoundary?.IndependentPlant?.Status,
           ReferenceDetail=result?.ReferenceRequirementBoundary?.IndependentPlant?.Detail,
+          ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,
+          ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,
           ReferenceWaterOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.WaterOwner,
           SeparateHeating=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Status,

@@ -1010,6 +1010,20 @@ Hold(()=>InstalledInput(H5050ScenarioKind.AllowableSiteClimate),"installed physi
      BuildingCategory=IVANCALC.Eaw.Core.Model.BuildingCategory.NonResidentialBuilding}};
  Check(InvokeInternal(airBoundary,null,mechanicalControl,null!,new[]{processAir},null!) is null,
      "process air requires an independent reference service network, not natural fallback");
+ var passiveMethod=typeof(At2025EawCalculationOrchestrator).Assembly.GetType(
+     "IVANCALC.Eaw.Orchestration.H5050ScenarioMaterializer",true)!
+     .GetMethod("IsPassiveAirRenewal",BindingFlags.Static|BindingFlags.NonPublic)!;
+ bool Passive(AirStandard.H5057RltDefinition d)=>(bool)InvokeInternal(passiveMethod,null,d)!;
+ var passive=processAir with {SystemKind=AirStandard.H5057SystemKind.AirRenewal,Conditioning=AirStandard.H5057ConditioningKind.None};
+ var none=passive with {Humidifier=AirStandard.H5057HumidifierDefinition.None,
+     AirHeating=new AirStandard.H5057AirHeatingDefinition(AirStandard.H5057AirHeatingTopology.None),
+     FrostProtection=new AirStandard.H5057FrostProtectionDefinition(AirStandard.H5057FrostPreheaterControlKind.None,true)};
+ Check(Passive(passive)&&Passive(none),"passive reference air treats absent and explicitly inactive sections identically");
+ Check(!Passive(processAir)&&!Passive(none with {Humidifier=none.Humidifier! with {Requirement=AirStandard.H5057HumidityRequirement.WithTolerance}})&&
+     !Passive(none with {AirHeating=none.AirHeating! with {Topology=AirStandard.H5057AirHeatingTopology.CentralOutdoorAirIndirect}})&&
+     !Passive(none with {FrostProtection=none.FrostProtection! with {ControlKind=AirStandard.H5057FrostPreheaterControlKind.Controlled}})&&
+     !Passive(none with {SharedFanOwner=new AirStandard.H5057SharedFanOwner("shared",100,new[]{"Z1","Z2"})}),
+     "reference passive air rejects active or conflicting humidity, heat, frost and shared owners");
 // Verify the actual central H5050 publication boundary, not just its calculator.
 var commitMethod=typeof(EawOrchestrationResult).GetMethod("CommitFinalEnergy",BindingFlags.Instance|BindingFlags.NonPublic)!;
 var residualProperty=typeof(EawOrchestrationResult).GetProperty("LocalCarrierResiduals",BindingFlags.Instance|BindingFlags.NonPublic)!;
