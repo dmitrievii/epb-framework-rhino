@@ -217,6 +217,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     reference_hp_pair_holds=sum(bool(s.get('ReferenceHpPairHold')) for s in national_states),
     mixed_space_hp_paired_capacity_states=sum(s.get('MixedSpaceHpPairedCapacityKw') is not None for s in national_states),
     mixed_space_hp_pair_holds=sum(bool(s.get('MixedSpaceHpPairHold')) for s in national_states),
+    physical_nwg_reference_heating_states=sum(bool(s.get('PhysicalNwgReferenceHeating')) for s in national_states),
+    residential_fan_calendar_states=sum(bool(s.get('ResidentialFanCalendar')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
     shared_secondary_exchanger_states=sum(bool(s['InstalledNetwork'] and
         s['InstalledNetwork'].get('SharedSecondaryExchangerOwner')) for s in national_states),
@@ -263,7 +265,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=229,energy_parity=81,monthly_service_parity=79,
+for metric, minimum in dict(published=232,energy_parity=81,monthly_service_parity=79,
         shared_boiler_states=56,shared_secondary_exchanger_states=32).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))

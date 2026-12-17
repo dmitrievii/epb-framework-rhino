@@ -503,6 +503,8 @@ public static class ReportCheck {
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           ThermalStageDeltas=thermalStages,
           MonthlyServiceDeltas=monthlyDeltas,
+          PhysicalNwgReferenceHeating=result?.CompletenessNote.Contains("NWG_PHYSICAL_HEATING_BASIS:",StringComparison.Ordinal)==true,
+          ResidentialFanCalendar=result?.CompletenessNote.Contains("Residential fan calendar uses reference ventilation",StringComparison.Ordinal)==true,
           PhysicalNwgReferenceCooling=result?.CompletenessNote.Contains("NWG_PHYSICAL_COOLING_BASIS:",StringComparison.Ordinal)==true,
           ConditionalCoolingCalendar=result?.CompletenessNote.Contains("H5058_CONDITIONAL_CALENDAR:",StringComparison.Ordinal)==true,
           InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,network.UsesLocalBranches,

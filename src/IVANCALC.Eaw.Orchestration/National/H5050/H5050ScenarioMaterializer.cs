@@ -842,8 +842,67 @@ internal sealed class H5050ScenarioMaterializer
             demandView.SourceNote+(physicalReferenceCoolingBasis.HasValue?
                 " NWG cooling independently uses physical usage, lighting and shading with reference ventilation.":""));
 
-        var h5056Periods = new H5056HeatingPeriodCalculator().Calculate(project, h5056Pre, demand, climate);
+        // Keep the residential analogue for the HWB indicator. A connected
+        // district exchanger serves the physical building, including its
+        // own DHW feedback and lighting, on the same reference-air basis
+        // as cooling. The physical calculation above has no Annex A overlay.
+        var physicalHeat=physicalReferenceCoolingBasis.HasValue&&request.NationalServices is {} physicalServices&&
+            physicalServices.RequireHeating(request) is {SurfaceHeatingEnvelopeAssociations.Count:0} physicalHeating&&
+            physicalServices.Plant?.ResolveSharedSecondaryExchanger(physicalHeating) is not null;
+        var serviceDemand=physicalHeat?coolingDemand:demand;
+        var serviceTransmission=physicalHeat?physicalReferenceCoolingBasis!.Value.Transmission:transmission;
+        var serviceVentilation=physicalHeat?physicalReferenceCoolingBasis!.Value.Ventilation:ventilation;
+        var h5056Periods = new H5056HeatingPeriodCalculator().Calculate(project, h5056Pre, serviceDemand, climate);
         var periodSchedules = H5056H5057PeriodCoupling.BuildSchedules(project, h5056Periods, profiles, request.RltDefinitions);
+
+        // Air renewal has its own operating calendar. For the released
+        // residential heating-only fan convention, evaluate the same actual
+        // gains with reference ventilation. Never replace H5056 demand/dHeiz.
+        var fanCalendar=false;
+        if(request.NationalServices is {} fanServices&&h5057Pre is not null&&
+           kind is (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)&&
+           request.MonthlyEnergyNeedOverride is null&&request.ClimateOverride is null&&
+           project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding&&
+           project.UseZones.Count==1&&request.RltDefinitions.Count==1&&
+           request.RltDefinitions[0] is {ResidentialMechanicalNightVentilation:false,
+               ResidentialAnnualFanBoundaryConfirmed:false,DiagnosticEquipmentIndependentHeatingDays:false,
+               SourceInputsClosed:true} fan&&IsPassiveAirRenewal(fan)&&
+           project.VentilationDefinitions.Count(v=>v.Mode!=VentilationMode.Natural)==1&&
+           project.VentilationDefinitions.Any(v=>v.Id==fan.VentilationId&&v.Mode==VentilationMode.Mechanical&&
+               v.MechanicalVentilatedVolumeFraction==1)&&
+           h5056Periods.ExecutableHeatingPeriodClosed&&h5056Periods.Zones.Count==1&&
+           h5056Periods.Zones[0].HeatingDaysSourceClosed&&periodSchedules.Count==1&&
+           periodSchedules[0].HeatingDays is not null)
+        {
+            var installed=fanServices.RequireHeating(request);
+            if(installed.BoilerOperation is not null||
+               installed.DirectEquipmentRows?.Generation is
+                   {Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,HasDhwStorage:false,SystemUnitCount:1})
+            {
+                var fanVentilation=H5050ReferenceVentilationCalculator.Resolve(ventilation,project,profiles,
+                    project.RegulatoryContext.BuildingCategory);
+                var fanLoss=Require<MonthlyHeatLossResult>(new B8110MonthlyHeatLossCalculator(profiles).Calculate(
+                    prepared,climate,transmission,fanVentilation,
+                    new MonthlyHeatLossCalculationOptions(request.Policies.HeatingTransmissionPolicy,true)),"fan period transfer");
+                var fanStorage=Require<ThermalStorageResult>(new B8110ThermalStorageCalculator().Calculate(
+                    prepared,transmission,fanVentilation),"fan period storage");
+                var fanDemand=Require<MonthlyDemandResult>(new B8110MonthlyDemandCalculator().Calculate(
+                    prepared,fanLoss,totalGains,fanStorage,
+                    new MonthlyDemandCalculationOptions(request.Policies.CoolingBalancePolicy,
+                        request.Policies.ZeroGainRatioPolicy,true,1e-12)),"fan period demand");
+                var zone=project.UseZones.Single();
+                var days=fanDemand.Zones.Single(z=>z.ZoneId==zone.Id).HeatingDemand.ToArray();
+                var calendar=h5056Periods.Zones.Single().Months.Select(m=>(double)m.CalendarDays).ToArray();
+                if(days.Length!=12||days.Any(v=>!double.IsFinite(v))||calendar.Length!=12)
+                    throw new InvalidOperationException("Incomplete residential fan period.");
+                periodSchedules=new[]{new H5057OperatingPeriodSchedule(zone.Id,calendar,
+                    zone.ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray(),
+                    days.Select((q,i)=>q>1e-12?calendar[i]:0d).ToArray(),
+                    h5056Periods.Zones.Single().HeatingDaysSourceClosed,
+                    "Actual residential fan calendar with reference ventilation; conditional.").Validate()};
+                fanCalendar=true;
+            }
+        }
 
         H5057RltResult? h5057 = null;
         if (h5057Pre is not null)
@@ -855,7 +914,7 @@ internal sealed class H5050ScenarioMaterializer
                 ? rltCalculator.CalculatePreBalance(project, request.RltDefinitions, profiles)
                 : h5057Pre;
             h5057 = rltCalculator.CompletePostBalance(project, request.NationalServices is null?request.RltDefinitions:
-                    request.RltDefinitions.Select(H5057RltCalculator.BindNationalClimate).ToArray(), scenarioRltPre, demand, climate, profiles, periodSchedules);
+                    request.RltDefinitions.Select(H5057RltCalculator.BindNationalClimate).ToArray(), scenarioRltPre, serviceDemand, climate, profiles, periodSchedules);
         }
 
         // Solar receipts are climate-specific. The reference/allowable states must
@@ -914,8 +973,8 @@ internal sealed class H5050ScenarioMaterializer
                 h5050HeatingDefinitions, h5056Pre,
                 request, activeUnifiedStorage);
             heatingNetwork = new H5056MonthlyServiceNetwork(
-                project, h5050HeatingDefinitions, h5056Pre, demand, climate, profiles,
-                h5056Periods, transmission, ventilation, null, h5057, request.RltDefinitions,
+                project, h5050HeatingDefinitions, h5056Pre, serviceDemand, climate, profiles,
+                h5056Periods, serviceTransmission, serviceVentilation, null, h5057, request.RltDefinitions,
                 postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48)
                 {Plant=request.NationalServices?.Plant};
             h5056 = heatingNetwork.Calculate();
@@ -1280,7 +1339,10 @@ internal sealed class H5050ScenarioMaterializer
             if(!transferred.SequenceEqual(demandView.IsNwgResidentialAnalogue?new double[12]:applied))
                 throw new InvalidOperationException(kind+" stale or competing building heat transfer.");
             var delta=MonthlyHeatRecovery.MaximumChange(recovered.ToArray(),applied);
-            var serviceVectors=new[]{demand.HeatingDemand.ToArray(),coolingDemand.CoolingDemand.ToArray(),
+            if(physicalHeat&&!project.ExternalBalanceTransfers.ZoneTransfers.Single(t=>t.ZoneId==id)
+                .RecoverableDomesticHotWaterLosses.ToArray().SequenceEqual(applied))
+                throw new InvalidOperationException(kind+" stale physical network DHW feedback.");
+            var serviceVectors=new[]{serviceDemand.HeatingDemand.ToArray(),coolingDemand.CoolingDemand.ToArray(),
                 connection.BuildingHeating.ToArray(),connection.BuildingDhw.ToArray(),heating.ToArray(),cooling.ToArray(),
                 serviceOutput.Ledger.AuxiliaryEnergyHeating.ToArray(),serviceOutput.Ledger.AuxiliaryEnergyDhw.ToArray()}
                 .Concat(ledger.Flows.Select(f=>f.EnergyKilowattHours.ToArray())).ToArray();
@@ -1357,7 +1419,7 @@ internal sealed class H5050ScenarioMaterializer
         var hasBatterySourceGap = h5056?.Zones.Any(x => x.Ledger.ElectricalStoragePresent && !x.Ledger.ElectricalStorageParametersSourceClosed) ?? false;
         var hasMonthlyFactorSourceGap = request.ExternalMonthlyConversionFactors.Count == 0 && request.HeatingDhwDefinitions.Any(x =>
             x.Preset == H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion);
-        sourceClosed &= !hasMonthlyFactorSourceGap && !hasBatterySourceGap && !groundwaterSourceOpen;
+        sourceClosed &= !fanCalendar && !hasMonthlyFactorSourceGap && !hasBatterySourceGap && !groundwaterSourceOpen;
         var classifiedDependencyNote = string.Join(" ", new[]
         {
             hasBatterySourceGap
@@ -1370,6 +1432,7 @@ internal sealed class H5050ScenarioMaterializer
         var sourceNote = sourceClosed
             ? $"{kind}: all executable H 5056/H 5057/H 5058/BSB production stages are closed."
             : $"{kind}: all production stages executed, but at least one upstream source-closure gate remains open; numerical acceptance is not promoted.";
+        if(fanCalendar)sourceNote+=" Residential fan calendar uses reference ventilation with actual gains; applicability remains open.";
         if (classifiedDependencyNote.Length > 0) sourceNote += " Classified source dependency: " + classifiedDependencyNote;
         // Stage5F.1: report the actual failing provenance gate for each materialized
         // scenario. A generic source-open flag cannot identify which upstream model
@@ -1428,7 +1491,7 @@ internal sealed class H5050ScenarioMaterializer
         var systemFlows=BuildSystemFlowMetrics(coolingDemand,h5056,h5058);
         if(physicalReferenceCoolingBasis.HasValue)
         {
-            // Heating continues to use the independently defined HWB view.
+            if(physicalHeat)sourceNote+=" NWG_PHYSICAL_HEATING_BASIS: H5056 shares the physical reference-air balance with H5058. The HWB indicator retains the residential analogue.";
             // Keep the remaining mixed reference-service interpretation open.
             sourceClosed=false;
             sourceNote+=" NWG_PHYSICAL_COOLING_BASIS: H5058 uses the physical profile, not the residential HWB analogue; reference cooling and process-air integration remain subject to source qualification.";

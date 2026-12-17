@@ -648,7 +648,7 @@ public sealed class H5056CoupledPlant
     // previously qualified common-drive engineering interpretation. Bind
     // that interpretation to the actual graph rather than a case/provider.
     // The row and graph do not certify normative pump topology or runtime.
-    internal string? ResolveSharedSecondaryExchanger(H5056HeatingDhwDefinition definition)
+    public string? ResolveSharedSecondaryExchanger(H5056HeatingDhwDefinition definition)
     {
         if(definition.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,
                 HasDhwStorage:false,SystemUnitCount:1},
