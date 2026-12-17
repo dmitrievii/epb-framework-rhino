@@ -400,6 +400,7 @@ internal static class H505xPhysicalInputBinding
 public sealed class MonthlyServiceGraph
 {
     private readonly H5056HeatingDhwDefinition installedHeating;
+    public bool UsesLocalBranches=>installedHeating.OperatingBranches is not null;
     private readonly IReadOnlyList<H5057RltDefinition> installedAir;
     private readonly IReadOnlyList<H5058CoolingDefinition> installedCooling;
     public H505xTechnicalSystemBootstrapResult Projection {get;}

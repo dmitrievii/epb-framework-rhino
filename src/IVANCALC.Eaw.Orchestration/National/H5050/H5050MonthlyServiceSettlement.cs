@@ -19,6 +19,57 @@ internal sealed class H5050MonthlyServiceSettlement
     internal H5050MonthlyServiceSettlement(IEnumerable<H5050MonthlyEnergyFlow> existing) => PostRange(existing);
     internal IReadOnlyList<H5050MonthlyEnergyFlow> Rows => rows.AsReadOnly();
 
+    // Each selected machine supplies a single service input. The auxiliary
+    // and charging rows keep their existing H5050 service classification.
+    // CHP generation and the building electrical load are settled afterwards.
+    internal static H5050MonthlyServiceSettlement SelectThermalServices(
+        IReadOnlyList<H5050MonthlyEnergyFlow> heat,H5050MonthlyEnergyFlow water,
+        IReadOnlyList<H5050MonthlyEnergyFlow> auxiliaries)
+    {
+        if(heat.Count==0||heat.Any(f=>f.Use!=H5050EnergyUse.SpaceHeating||f.IsExport)||
+           water.Use!=H5050EnergyUse.DomesticHotWater||water.Carrier!=H5050EnergyCarrier.Electricity||water.IsExport||
+           auxiliaries.Any(f=>f.IsExport||f.Carrier!=H5050EnergyCarrier.Electricity||
+               f.Use!=H5050EnergyUse.HeatingAuxiliary))
+            throw new InvalidOperationException("Invalid independent heating, water or auxiliary service.");
+        var selected=heat.Append(water).Concat(auxiliaries).ToArray();
+        if(selected.Any(f=>string.IsNullOrWhiteSpace(f.SourceId))||
+           heat.Append(water).Select(f=>f.SourceId).Distinct(StringComparer.Ordinal).Count()!=heat.Count+1||
+           auxiliaries.Select(f=>f.SourceId).Distinct(StringComparer.Ordinal).Count()!=auxiliaries.Count)
+            throw new InvalidOperationException("Missing or repeated independent thermal service owner.");
+        return new H5050MonthlyServiceSettlement(selected);
+    }
+
+    // Select columns only after both independently calculated plants have
+    // provided a physical generator and storage receipt. Never substitute HEB.
+    internal static H5050EnergyCarrierLedger? SelectReferencePair(H5050ReferenceEquipmentPlan plan,
+        H5050ReferencePlantReceipt space,H5050ReferencePlantReceipt water)
+    {
+        if(space.ConnectedInlets is not {FixedHeatingOwner:string h,TankId:string heatTank} ||
+           water.ConnectedInlets is not {WaterOwner:string w,TankId:string waterTank} ||
+           space.AuxiliaryHeating is not {} heatingAux||water.AuxiliaryDhw is not {} waterAux||
+           water.ElectricityDhw is not {} drive)return null;
+        if(h==w||heatTank==waterTank||space.ReferenceTechnology!=plan.ReferenceGenerator?.ToString()||
+           water.ReferenceTechnology!=nameof(H5050ReferenceGenerator.AirWaterHeatPump)||
+           plan.DirectElectricBenchmark is not {HeatingApplies:false,DhwApplies:true}||
+           space.StorageLitres is not >0||water.StorageLitres is not >0)
+            throw new InvalidOperationException("Reference service owner, topology or storage mismatch.");
+        var carrier=plan.ReferenceGenerator switch {
+            H5050ReferenceGenerator.AirWaterHeatPump=>H5050EnergyCarrier.Electricity,
+            H5050ReferenceGenerator.GasCondensing=>H5050EnergyCarrier.GaseousFossil,
+            H5050ReferenceGenerator.Pellet=>H5050EnergyCarrier.SolidBiogenic,
+            _=>(H5050EnergyCarrier?)null};
+        if(carrier is null)return null;
+        var heat=carrier==H5050EnergyCarrier.Electricity?space.ElectricityHeating:space.FuelHeating;
+        if(heat is null)return null;
+        return SelectThermalServices(new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.SpaceHeating,carrier.Value,new MonthlyValues<EnergyKWh>(heat),h)},
+            new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(drive),w),
+            new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(heatingAux),h),
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(waterAux),w)
+            }).Freeze();
+    }
+
     internal void Post(H5050MonthlyEnergyFlow flow)
     {
         ValidateFlow(flow);

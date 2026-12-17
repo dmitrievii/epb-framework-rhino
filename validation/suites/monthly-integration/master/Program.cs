@@ -560,6 +560,21 @@ object? InvokeInternal(MethodInfo method,object? target,params object?[] values)
     var oldRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,oldHeat,"installed generator");
     var newRow=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Electricity,newHeat,"independent reference");
     var cooling=new H5050MonthlyEnergyFlow(H5050EnergyUse.Cooling,H5050EnergyCarrier.Electricity,newHeat,"independent cooling");
+    var selectServices=owner.Assembly.GetType("IVANCALC.Eaw.Orchestration.H5050MonthlyServiceSettlement",true)!
+        .GetMethod("SelectThermalServices",BindingFlags.NonPublic|BindingFlags.Static)!;
+    var waterDrive=new H5050MonthlyEnergyFlow(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,newHeat,"independent cylinder");
+    var thermalAux=new H5050MonthlyEnergyFlow(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,newHeat,"charge pump");
+    var primaryChp=new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Hydrogen,newHeat,"CHP");
+    foreach(var sources in new[]{new[]{newRow},new[]{oldRow},new[]{primaryChp,oldRow}})
+    {
+        var thermal=InvokeInternal(selectServices,null,sources,waterDrive,new[]{thermalAux})!;
+        var chosen=(IReadOnlyList<H5050MonthlyEnergyFlow>)thermal.GetType().GetProperty("Rows",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(thermal)!;
+        Check(chosen.SequenceEqual(sources.Append(waterDrive).Append(thermalAux)),"independent generator, cylinder and auxiliary owners settle in physical order");
+    }
+    Hold(()=>InvokeInternal(selectServices,null,new[]{oldRow,oldRow},waterDrive,new[]{thermalAux}),"repeated thermal input rejected");
+    Hold(()=>InvokeInternal(selectServices,null,new[]{oldRow},waterDrive with {SourceId=oldRow.SourceId},new[]{thermalAux}),"independent water and heat cannot claim one owner");
+    Hold(()=>InvokeInternal(selectServices,null,new[]{oldRow},waterDrive,new[]{thermalAux,thermalAux}),"duplicate charging pump rejected");
+    Hold(()=>InvokeInternal(selectServices,null,new[]{cooling},waterDrive,new[]{thermalAux}),"wrong service cannot enter heat input");
     var candidate=new H5050EnergyCarrierLedger(new[]{newRow});
     var full=new H5050EnergyCarrierLedger(new[]{newRow,household,cooling});
     InvokeInternal(verify,null,full,candidate,newHeat,newHeat);

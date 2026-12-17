@@ -96,6 +96,11 @@ def check_national(actual, expected, group, stem):
             s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
             if s['InstalledNetwork'] is not None:
                 net=s['InstalledNetwork']
+                if net['UsesLocalBranches']:
+                    losses=[r for r in stages if r['Stage'] in ('SYS.HEATING.DISTRIBUTION_LOSS','SYS.DHW.DISTRIBUTION_LOSS')]
+                    if len(losses)!=2 or any(r['Delta'] is None or max(map(abs,r['Delta']))>1e-7 for r in losses):
+                        raise ValueError('Local pipe losses changed relative to validated service geometry')
+                    s['LocalDistributionParity']=True
                 if not math.isfinite(net['UnitWeight']) or net['UnitWeight']<=0 or any(
                     abs(a*net['UnitWeight']-b)>1e-8 for service in ('Heating','Dhw')
                     for a,b in zip(net['MeanUnit'+service],net[service],strict=True)):
@@ -154,6 +159,9 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     heating_component_holds=dict(sorted(Counter(component for s in national_states
         for component in s['OpenHeatingComponents']).items())),
     calculated_reference_plants=sum(bool(s['ReferenceHeatingOwner'] and s['ReferenceWaterOwner']) for s in national_states),
+    local_distribution_parity=sum(bool(s.get('LocalDistributionParity')) for s in national_states),
+    mixed_plant_attempts=sum(bool(s['MixedStatus']) for s in national_states),
+    mixed_service_selections=sum(bool(s['SelectedServices']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
     independent_water_states=sum(s['InstalledNetwork'] is not None and s['InstalledNetwork']['WaterElectricity'] is not None for s in national_states),
     local_water_conversions=sum(r['LocalWater'] is not None for r in national),

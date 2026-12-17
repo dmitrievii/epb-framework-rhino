@@ -73,6 +73,16 @@ public static class H505xTechnicalSystemBootstrap
         string sourceId = "AT2025-H505X-BOOTSTRAP", LocalPlant? plant=null)
         => Build(heatingDhw,rlt,cooling,sourceId,plant,null);
 
+    // Each hypothetical reference installation owns its circuits and tanks,
+    // even when its equipment technology matches another service benchmark.
+    public static H505xTechnicalSystemBootstrapResult MaterializeReference(
+        H5056HeatingDhwDefinition heating,string scope,IEnumerable<H5058CoolingDefinition>? cooling=null)
+    {
+        if(string.IsNullOrWhiteSpace(scope)||heating.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator})
+            throw new InvalidOperationException("Independent reference scope and charging owner required.");
+        return Build(new[]{heating},null,cooling,scope,null,null,scope);
+    }
+
     public static H505xTechnicalSystemBootstrapResult MaterializeHeatPump(
         H5056HeatingDhwDefinition heating,H5056LocalHeatPumpEquipment equipment,
         IEnumerable<H5057RltDefinition>? rlt=null,IEnumerable<H5058CoolingDefinition>? cooling=null)
@@ -88,7 +98,7 @@ public static class H505xTechnicalSystemBootstrap
 
     private static H505xTechnicalSystemBootstrapResult Build(
         IEnumerable<H5056HeatingDhwDefinition>? heatingDhw,IEnumerable<H5057RltDefinition>? rlt,
-        IEnumerable<H5058CoolingDefinition>? cooling,string sourceId,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment)
+        IEnumerable<H5058CoolingDefinition>? cooling,string sourceId,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment,string? referenceScope=null)
     {
         var emissions = new List<EawEmissionSystem>();
         var assignments = new List<EawZoneEmissionAssignment>();
@@ -119,7 +129,7 @@ public static class H505xTechnicalSystemBootstrap
                 throw new InvalidOperationException("Invalid or competing physical plant declarations.");
         }
         foreach (var definition in heating)
-            AddH5056(definition, emissions, assignments, circuits, generators, storages, plants, connections, dispatches, findings,plant,equipment);
+            AddH5056(definition, emissions, assignments, circuits, generators, storages, plants, connections, dispatches, findings,plant,equipment,referenceScope);
         foreach (var definition in rlt ?? Array.Empty<H5057RltDefinition>())
             AddH5057(definition, circuits, findings);
         foreach (var definition in cooling ?? Array.Empty<H5058CoolingDefinition>())
@@ -150,10 +160,10 @@ public static class H505xTechnicalSystemBootstrap
         ICollection<EawPlant> plants,
         ICollection<EawSystemConnection> connections,
         ICollection<EawDispatchPolicy> dispatches,
-        ICollection<H505xBootstrapFinding> findings,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment)
+        ICollection<H505xBootstrapFinding> findings,LocalPlant? plant,H5056LocalHeatPumpEquipment? equipment,string? referenceScope)
     {
         var zoneKey = Safe(definition.ZoneId.Value);
-        var prefix = $"AT.H5056.{zoneKey}";
+        var prefix = $"AT.H5056.{zoneKey}"+(referenceScope is null?"":"."+Safe(referenceScope));
         var metadata = H5056HeatingDhwCatalog.Metadata(definition.Preset);
         var source = plant?.Source ?? $"{definition.SourceId}; {metadata.NormativeSource}";
         var emissionRow = H5056ResolvedHeatingEquipment.Emission(definition);

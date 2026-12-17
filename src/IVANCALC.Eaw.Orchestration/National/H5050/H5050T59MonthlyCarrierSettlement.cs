@@ -122,13 +122,15 @@ public static class H5050T59MonthlyCarrierSettlement
     private static Receipt Settle(Month[] rows,MonthlyValues<EnergyKWh> household,H5050ScenarioKind kind,double area,string source,string chpOwner,string backupOwner,string dhwOwner,string distributionOwner,bool reference=false)
     {
         MonthlyValues<EnergyKWh> Series(Func<Month,double> f)=>new(rows.Select(f).ToArray());
-        var postings=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{
+        var postings=H5050MonthlyServiceSettlement.SelectThermalServices(new H5050MonthlyEnergyFlow[]{
             new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.Hydrogen,Series(m=>m.HydrogenHhv),chpOwner),
-            new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,Series(m=>m.GasHhv),backupOwner),
+            new H5050MonthlyEnergyFlow(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,Series(m=>m.GasHhv),backupOwner)},
             new H5050MonthlyEnergyFlow(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,Series(m=>m.DhwElectricity),dhwOwner),
+            new H5050MonthlyEnergyFlow[]{
             new H5050MonthlyEnergyFlow(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,Series(m=>m.DistributionAuxiliary),distributionOwner),
             new H5050MonthlyEnergyFlow(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,Series(m=>m.BackupAuxiliary),backupOwner),
-            new H5050MonthlyEnergyFlow(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,Series(m=>m.ChpAuxiliary),chpOwner),
+            new H5050MonthlyEnergyFlow(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,Series(m=>m.ChpAuxiliary),chpOwner)});
+        postings.PostRange(new H5050MonthlyEnergyFlow[]{
             new H5050MonthlyEnergyFlow(H5050EnergyUse.HouseholdElectricity,H5050EnergyCarrier.Electricity,household,"H5050 household electricity"),
             new H5050MonthlyEnergyFlow(H5050EnergyUse.OnSiteGeneration,H5050EnergyCarrier.Electricity,Series(m=>m.GrossChpElectricity),chpOwner,true)});
         if(reference)postings.Post(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,Series(m=>m.DhwChargingAuxiliary),dhwOwner+"; DHW charging auxiliary",retainZero:true);

@@ -436,12 +436,13 @@ public static class H5050SharedReferenceSettlement
             "independent mixed reference service identity and roster");
         var rhAux=V(m=>gas.HeatingPump[m]+gas.Burner[m]+gas.HeatingBufferPump[m]+gas.BiomassBlower[m]);
         var twAux=hp.Energy.DhwAuxiliary;
-        var ledger=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{
-            new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,gas.HeatingFuel,"ZUL/reference conventional RH"),
+        var ledger=H5050MonthlyServiceSettlement.SelectThermalServices(
+            new H5050MonthlyEnergyFlow[]{new(H5050EnergyUse.SpaceHeating,H5050EnergyCarrier.GaseousFossil,gas.HeatingFuel,"ZUL/reference conventional RH")},
             new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,hp.Energy.DhwDrive,"ZUL/reference A/W TW"),
-            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,rhAux,"ZUL/reference conventional RH auxiliary"),
-            new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,twAux,"ZUL/reference A/W TW auxiliary")
-        }).Freeze();
+            new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,rhAux,"ZUL/reference conventional RH auxiliary"),
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,twAux,"ZUL/reference A/W TW auxiliary")
+            }).Freeze();
         var heb=V(m=>gas.HeatingFuel[m]+rhAux[m]+hp.Energy.DhwDrive[m]+twAux[m]);
         Require(Enumerable.Range(0,12).All(m=>
             Near(gas.Auxiliary[m],rhAux[m]+gas.CirculationPump[m]+gas.StoragePump[m])&&

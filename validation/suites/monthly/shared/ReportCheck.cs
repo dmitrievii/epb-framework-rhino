@@ -209,6 +209,22 @@ public static class ReportCheck {
           residual=value;
       }
       var independent=result?.ReferenceRequirementBoundary?.IndependentPlant;
+      var spaceResult=result?.ReferenceRequirementBoundary?.IndependentSpacePlant;
+      var selectedServices=result?.ReferenceRequirementBoundary?.SelectedThermalServices;
+      if(selectedServices is not null)
+      {
+          if(spaceResult?.ConnectedInlets is not {} spaceInput||independent?.ConnectedInlets is not {} waterInput||
+             spaceInput.FixedHeatingOwner==waterInput.WaterOwner||spaceInput.TankId==waterInput.TankId||
+             spaceInput.TankId is null||waterInput.TankId is null||state.SourceClosed||
+             selectedServices.Flows.Count!=4||selectedServices.Flows.Any(f=>f.IsExport)||
+             selectedServices.Flows[0].SourceId!=spaceInput.FixedHeatingOwner||selectedServices.Flows[1].SourceId!=waterInput.WaterOwner||
+             !selectedServices.Flows[0].EnergyKilowattHours.ToArray().SequenceEqual(
+                selectedServices.Flows[0].Carrier==NationalEnergy.H5050EnergyCarrier.Electricity?spaceResult.ElectricityHeating!:spaceResult.FuelHeating!)||
+             !selectedServices.Flows[1].EnergyKilowattHours.ToArray().SequenceEqual(independent.ElectricityDhw!)||
+             !selectedServices.Flows[2].EnergyKilowattHours.ToArray().SequenceEqual(spaceResult.AuxiliaryHeating!)||
+             !selectedServices.Flows[3].EnergyKilowattHours.ToArray().SequenceEqual(independent.AuxiliaryDhw!))
+              throw new InvalidOperationException("Mixed reference selected a foreign service or duplicated its energy: "+id);
+      }
       bool stateFirst=independent?.IndependentHeatingPosted==true;
       var iteration=national.ConvergedServices.SingleOrDefault(x=>x.Scenario==state.Scenario);
       if((iteration is not null)!=(result is not null&&!stateFirst))
@@ -355,7 +371,7 @@ public static class ReportCheck {
           MonthlyServiceDeltas=monthlyDeltas,
           PhysicalNwgReferenceCooling=result?.CompletenessNote.Contains("NWG_PHYSICAL_COOLING_BASIS:",StringComparison.Ordinal)==true,
           ConditionalCoolingCalendar=result?.CompletenessNote.Contains("H5058_CONDITIONAL_CALENDAR:",StringComparison.Ordinal)==true,
-          InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,
+          InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,network.UsesLocalBranches,
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
@@ -380,6 +396,10 @@ public static class ReportCheck {
           ReferenceHeatingLedgerAvailable=independent?.ConditionalHeatingLedger is not null,
           ReferenceHeatingOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.FixedHeatingOwner,
           ReferenceWaterOwner=result?.ReferenceRequirementBoundary?.IndependentPlant?.ConnectedInlets?.WaterOwner,
+          MixedSpaceOwner=spaceResult?.ConnectedInlets?.FixedHeatingOwner,
+          MixedSpaceTank=spaceResult?.ConnectedInlets?.TankId,MixedWaterTank=independent?.ConnectedInlets?.TankId,
+          MixedStatus=spaceResult?.Status,MixedDetail=spaceResult?.Detail,
+          SelectedServices=selectedServices?.Flows.Select(f=>new{f.SourceId,Use=f.Use.ToString(),Carrier=f.Carrier.ToString(),Energy=f.EnergyKilowattHours.ToArray()}).ToArray(),
           SeparateHeating=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Status,
           SeparateHeatingDetail=result?.ReferenceRequirementBoundary?.IndependentConventionalPlant?.Detail,
           Annual=result is null?null:new[]{result.HeatingDemandKilowattHoursPerSquareMetreYear,result.FinalEnergyKilowattHoursPerSquareMetreYear,

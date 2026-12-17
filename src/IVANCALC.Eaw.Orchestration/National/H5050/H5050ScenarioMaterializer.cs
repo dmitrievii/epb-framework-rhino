@@ -568,22 +568,29 @@ internal sealed class H5050ScenarioMaterializer
             EawProject basis,bool resolvedAir,IReadOnlyList<H5058CoolingDefinition>? cold)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            bool split=request.NationalServices is not null&&boundary.Plans.Count==1&&
+                boundary.Plans[0] is {DirectHeatingExpenditure:false,DirectDhwExpenditure:true,
+                    DirectElectricBenchmark:{HeatingApplies:false,DhwApplies:true}};
             var benchmark=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
-                profiles,boundary.Plans,denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken);
+                profiles,boundary.Plans,denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken,
+                serviceScope:split?kind+".DHW":null);
             var evaluated=boundary with {IndependentPlant=benchmark};
-            if(request.NationalServices is null||boundary.Plans.Count!=1||
-               boundary.Plans[0] is not {DirectHeatingExpenditure:false,DirectDhwExpenditure:true,
-                  DirectElectricBenchmark:{HeatingApplies:false,DhwApplies:true},
-                  ReferenceGenerator:H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet or
-                     H5050ReferenceGenerator.OilCondensing or H5050ReferenceGenerator.DistrictExchanger} spacePlan)
-                return evaluated;
+            if(!split||boundary.Plans[0] is not {ReferenceGenerator:not null} spacePlan)return evaluated;
+            if(spacePlan.ReferenceGenerator==H5050ReferenceGenerator.ChpSameTechnology)
+                return evaluated with {IndependentSpacePlant=new("CHP_SOURCE_HOLD",
+                    "CHP requires an independent controller, part-load authority and backup dispatch. No HP space-energy substitution.")};
             var heatingPlan=spacePlan with {DirectElectricBenchmark=null,DirectDhwExpenditure=false};
             var space=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
-                profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken);
+                profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken,
+                serviceScope:kind+".SPACE");
             if(space.ConnectedInlets is {} h&&benchmark.ConnectedInlets is {} w&&
                (h.FixedHeatingOwner==w.WaterOwner||h.TankId==w.TankId))
                 throw new InvalidOperationException("Independent reference services share an equipment identity.");
-            return evaluated with {IndependentConventionalPlant=space};
+            var selected=H5050MonthlyServiceSettlement.SelectReferencePair(spacePlan,space,benchmark);
+            return evaluated with {IndependentSpacePlant=space,
+                IndependentConventionalPlant=spacePlan.ReferenceGenerator is H5050ReferenceGenerator.AirWaterHeatPump or
+                    H5050ReferenceGenerator.GasHeatPumpSameTechnology?null:space,
+                SelectedThermalServices=selected};
         }
 
         // Rebuild every demand-dependent service together. Only the converged
@@ -1788,7 +1795,7 @@ internal sealed class H5050ScenarioMaterializer
         EawProject project, TransmissionConductanceResult transmission, VentilationConductanceResult ventilation,
         ClimateResult climate, IReadOnlyList<ZoneAnnualLightingEnergyInput> lightingInputs, IUsageProfileService profiles,
         IReadOnlyList<H5050ReferenceEquipmentPlan> plans, double? denominator, H5056AuxiliaryComponentAge? mixedPelletAge=null, bool allowResolvedAirflow=false,
-        IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default)
+        IReadOnlyList<H5058CoolingDefinition>? stateCooling=null,CancellationToken cancellationToken=default,string? serviceScope=null)
     {
         if (project.UseZones.Count != 1 || plans.Count != 1)
             return new("SCOPE_HOLD", "REF6E single-zone aggregate only; shared multi-zone plant requires independent allocation.");
@@ -1836,6 +1843,7 @@ internal sealed class H5050ScenarioMaterializer
         {
             var profile = zone.ResolveUsageProfile(profiles);
             var owner = gasHp?"REF6G:GAS_ABSORPTION:OIB_8_2_11":hp?(mfhHp?"REF6F:MFH_AIR_WATER:OIB_2025_8_3":"REF6D:OIB_2025_COMBINED_AIR_WATER_CANDIDATE"):"REF6E:STORED_REFERENCE:"+technology;
+            if(serviceScope is not null)owner+=":"+serviceScope;
             var main = H5056PipeInsulationRatio.EqualDiameterPre2025;
             var flow=surface?40:efh?55:60; var ret=surface?30:efh?45:35;
             var dhw = new H5056DhwLossInput(H5056DhwFittingType.TwoHandle, actualDhw.AccountingType,
@@ -1894,7 +1902,9 @@ internal sealed class H5050ScenarioMaterializer
             H5056CoupledPlant? referenceNetwork=null;
             if(request.NationalServices is not null)
             {
-                var projection=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{def},cooling:stateCooling);
+                var projection=serviceScope is null
+                    ?IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{def},cooling:stateCooling)
+                    :IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeReference(def,serviceScope,stateCooling);
                 if(!projection.IsValid)throw new InvalidOperationException("Invalid independent reference service graph.");
                 referenceNetwork=new H5056CoupledPlant(projection.Model,zone.Id);
             }
@@ -2066,7 +2076,8 @@ internal sealed class H5050ScenarioMaterializer
                 var witnesses=new List<H5050MixedServiceWitness>();
                 foreach(var age in new[]{H5056AuxiliaryComponentAge.Before2004,H5056AuxiliaryComponentAge.From2004})
                 {
-                    var p=IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,profiles,new[]{biomassPlan},denominator,age,allowResolvedAirflow);
+                    var p=IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,profiles,new[]{biomassPlan},denominator,age,allowResolvedAirflow,cancellationToken:cancellationToken,
+                        serviceScope:serviceScope is null?null:serviceScope+".HEAT."+age);
                     var hf=p.FuelHeating; var ha=p.AuxiliaryHeating; var te=l.GenerationFinalEnergyElectricityDhw.ToArray(); var ta=l.AuxiliaryEnergyDhw.ToArray();
                     var selected=hf is not null && ha is not null?Enumerable.Range(0,12).Select(i=>hf[i]+ha[i]+te[i]+ta[i]).ToArray():null;
                     witnesses.Add(new(age.ToString(),selected is not null?"CONDITIONAL":"HOLD",selected is null?p.Detail:null,p,hf,ha,te,ta,selected));

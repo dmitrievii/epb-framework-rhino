@@ -197,6 +197,7 @@ try:
               for s in r['States'])==2 for r in national['cases']),
           'Independent reference cooling requires both monthly climate ledgers')
   require(national['summary']['independent_water_dispatch_models']>=8,'Independent electric water conversion must retain every connected local heater and HP')
+  require(national['summary']['local_distribution_parity']>=16,'Local heating and water distribution regression')
   require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
   require(national['summary']['monthly_service_comparisons']==national['summary']['published'],'Every published state requires monthly service and carrier discrepancy evidence')
   require(national['summary']['thermal_stage_evidence_states']==national['summary']['published'] and

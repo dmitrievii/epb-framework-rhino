@@ -31,6 +31,12 @@ public sealed record H5050ReferenceRequirementBoundary(
     // benchmark used only for the electric TW expenditure.
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050ReferencePlantReceipt? IndependentConventionalPlant {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5050ReferencePlantReceipt? IndependentSpacePlant {get;init;}
+    // Nonposting selection. Diagnostic HP timebases and missing auxiliary
+    // evidence cannot be promoted to an independent building result.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5050EnergyCarrierLedger? SelectedThermalServices {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? CalculatedServiceAllowanceKwh {get;init;}
     public bool NormativeLimitAvailable => false;
