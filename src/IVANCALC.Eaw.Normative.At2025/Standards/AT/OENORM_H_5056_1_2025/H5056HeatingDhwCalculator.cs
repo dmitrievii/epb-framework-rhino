@@ -644,6 +644,22 @@ public sealed class H5056CoupledPlant
         water=Path(EawTechnicalService.DomesticHotWater);
     }
 
+    // The comparison calendar and shared drive belong to the combined
+    // stored plant only. A split benchmark must retain its own service basis.
+    public bool CombinedStoredReference {get;init;}
+
+    internal string RequireStoredReferenceOwner(H5056HeatingDhwDefinition definition)
+    {
+        var owner=space.RequireSingleGenerator();
+        if(space.Path.ZoneId!=definition.ZoneId || water.RequireSingleGenerator()!=owner ||
+           definition.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+               LossInput:{SystemUnitCount:1,StorageType:H5056DhwStorageType.IndirectPost1994}} waterSystem ||
+           waterSystem.GeneratorPhysicalId!=owner || water.Path.StorageUnitIds.Count!=1 ||
+           (model.GeneratorUnits.Single(g=>g.Id==owner).EquipmentMultiplicity??1)!=1)
+            throw new InvalidOperationException("Stored reference requires one shared generator and one DHW cylinder.");
+        return owner;
+    }
+
     // The released storage-free secondary-exchanger service row has a
     // previously qualified common-drive engineering interpretation. Bind
     // that interpretation to the actual graph rather than a case/provider.

@@ -418,6 +418,27 @@ public static class ReportCheck {
            nameof(NationalEnergy.H5050ReferenceGenerator.Pellet) or
            nameof(NationalEnergy.H5050ReferenceGenerator.DistrictExchanger)))
       {
+          var stored=independent.ConnectedInlets!;
+          if(stored.FixedHeatingOwner!=stored.WaterOwner || stored.CylinderCount!=1 || stored.TankId is null ||
+             stored.UnitWeight!=1 || stored.BoilerMonths is not {Count:12} cycles ||
+             stored.BoilerAuxiliaries is not {Count:12} drives ||
+             independent.CombinedRatingKw is not double rating || !double.IsFinite(rating) || rating<=0 ||
+             independent.HeatingRatingKw is not double rh || independent.DhwRatingKw is not double tw ||
+             Math.Abs(rating-(rh+tw))>1e-8)
+              throw new InvalidOperationException("Missing shared stored design, generator or pump owner: "+id);
+          for(int m=0;m<12;m++)
+          {
+              var cycle=cycles[m]; var drive=drives[m];
+              var hours=(stored.Heating[m]+stored.Dhw[m])/rating;
+              if(cycle.Month!=m+1 || drive.Month!=m+1 ||
+                 cycle.RequiredHeatingKilowattHours!=stored.Heating[m] || cycle.RequiredDhwKilowattHours!=stored.Dhw[m] ||
+                 drive.HeatingRuntimePowerTotalKilowatts!=rating || drive.DhwChargingPowerKilowatts!=rating ||
+                 !double.IsFinite(drive.HydronicDistributionRuntimeHours) ||
+                 Math.Abs(drive.HydronicDistributionRuntimeHours-hours)>1e-8 ||
+                 drive.DhwHeatExchangerAuxiliaryKilowattHours!=0 || drive.DhwBoilerAuxiliaryKilowattHours!=0 ||
+                 drive.DhwBiomassFeedAuxiliaryKilowattHours!=0)
+                  throw new InvalidOperationException($"Shared inlet, charging power or drive allocation mismatch: {id}, {state.Scenario}, {m+1}");
+          }
           var circulating=independent.IndependentProject!.RegulatoryContext.BuildingCategory !=
               IVANCALC.Eaw.Core.Model.BuildingCategory.SingleFamilyHouse;
           var zoneResult=independent.IndependentHeatingResult!.Zones.Single();
@@ -579,6 +600,11 @@ public static class ReportCheck {
           MixedSpaceHpPairedCapacityKw=spaceResult?.PairedHeatPumpCapacityKw,
           MixedSpaceHpPairHold=spaceResult?.PairedHeatPumpCapacityHold,
           ReferenceRating=independent?.CombinedRatingKw,
+          StoredReference=independent?.ConnectedInlets is {BoilerAuxiliaries:{} driveMonths} combinedPlant ?
+              new {combinedPlant.FixedHeatingOwner,combinedPlant.WaterOwner,combinedPlant.TankId,
+                  Heating=combinedPlant.Heating.ToArray(),Dhw=combinedPlant.Dhw.ToArray(),
+                  Drives=driveMonths.Select(m=>new {m.Month,m.HydronicDistributionRuntimeHours,
+                      m.DhwChargingPowerKilowatts,m.DhwStorageAuxiliaryKilowattHours,m.TotalSection13AuxiliaryKilowattHours})}:null,
           AllowableDesignDenominatorKwh=nationalDenominator,
           HistoricalAllowableDesignDenominatorKwh=historicalDenominator,
           ReferenceLedgerHold=independent?.ConditionalHeatingLedgerHold,

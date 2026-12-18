@@ -161,7 +161,12 @@ internal sealed class H5050ScenarioMaterializer
         // Separate direct-electric water and space benchmarks keep distinct
         // owners and independently executed thermal and recovery boundaries.
         EawProject? pairedHpProject=null;
-        ClimateResult? pairedSiteClimate=null;
+        // Resolve SK weather once. Only installed services inherit a design
+        // point supplied solely by their equipment. Keep explicit project NAT.
+        var installedOnly=request.NationalServices is not null && request.SiteDesignTemperature is {InstalledOnly:true};
+        var allowableSiteClimate=ResolveClimate(installedOnly ? request with {SiteDesignTemperature=null} : request,
+            effectiveProject,ClimateBasis.Site,repository);
+        var installedSiteClimate=installedOnly ? request.SiteDesignTemperature!.Apply(allowableSiteClimate) : allowableSiteClimate;
         var preparedHpPlants=new Dictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>();
         var rkDenominator=allowableIteration.TargetAnnualHeatingDemand*effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres;
         if(request.NationalServices is not null&&request.ClimateOverride is null&&
@@ -175,7 +180,7 @@ internal sealed class H5050ScenarioMaterializer
                MaterializeIndependentAirBoundary(effectiveProject,referenceVentilationForAllowableState,request.RltDefinitions,profiles) is {} hpProject)
             {
                 pairedHpProject=hpProject;
-                pairedSiteClimate=ResolveClimate(request,effectiveProject,ClimateBasis.Site,repository);
+
                 bool split=plan is {DirectHeatingExpenditure:false,DirectDhwExpenditure:true,
                     DirectElectricBenchmark:{HeatingApplies:false,DhwApplies:true}};
                 PreparePair(plan,false,split);
@@ -188,7 +193,7 @@ internal sealed class H5050ScenarioMaterializer
                         cancellationToken.ThrowIfCancellationRequested();
                         var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis);
                         return IndependentReferencePlant(request,hpProject,allowableTransmission,referenceVentilationForAllowableState,
-                            basis==ClimateBasis.Reference?referenceClimate:pairedSiteClimate!,lightingInputs,profiles,new[]{servicePlan},
+                            basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,lightingInputs,profiles,new[]{servicePlan},
                             basis==ClimateBasis.Reference?rkDenominator:null,stateCooling:physicalCoolingDefinitions,
                             cancellationToken:cancellationToken,serviceScope:scoped?kind+(space?".SPACE":".DHW"):null,
                             pairedCapacityFloor:floor);
@@ -259,7 +264,7 @@ internal sealed class H5050ScenarioMaterializer
         }
         foreach (var climateBasis in H5050MonthlyStateSchedule.Climates())
         {
-            var climate = climateBasis == ClimateBasis.Reference ? referenceClimate : pairedSiteClimate ?? ResolveClimate(request, effectiveProject, ClimateBasis.Site, repository);
+            var climate = climateBasis == ClimateBasis.Reference ? referenceClimate : installedSiteClimate;
             var realKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,climateBasis);
             var refKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.ReferenceVentilation,climateBasis);
             var allowableKind = H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,climateBasis);
@@ -286,9 +291,10 @@ internal sealed class H5050ScenarioMaterializer
                 physicalReferenceCoolingBasis:request.NationalServices is not null&&referenceDemandView.IsNwgResidentialAnalogue
                     ?(realTransmission,referenceVentilationForAllowableState,lightingInputs):null));
 
-            ExecuteState(allowableKind,climate,()=>CalculateState(
+            var allowableClimate=climateBasis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate;
+            ExecuteState(allowableKind,allowableClimate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
-                referenceVentilationForAllowableState, climate, lightingInputs, lighting,
+                referenceVentilationForAllowableState, allowableClimate, lightingInputs, lighting,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, allowableKind,
                 H5050ReferenceDemandConventions.CreateReferenceDemandView(effectiveProject) with
                 {
@@ -2190,7 +2196,7 @@ internal sealed class H5050ScenarioMaterializer
         var pellet=technology==H5050ReferenceGenerator.Pellet;
         H5050ReferencePlantReceipt receipt = new("INPUT", categoryNetwork
             ? "B9 stored reference network with category circulation and inherited accounting; pre-2025 pipe rows; no statutory posting."
-            : "OIB §8.1–8.3 pre-2025 pipe row interpretation; unspecified circulation/accounting inherited from actual equipment; no statutory posting.") {ReferenceTechnology=technology.ToString(),DhwCirculation=circulation,RatingAuthority=surface?"Eq43/76/103 candidate only; not HP rating authority":district?"§8.5.7 Pkom=PTW,WT, Eq43 stored-service candidate":"Eq43/76/103 stored combined boiler default; applicability to modulating reference under review"};
+            : "OIB §8.1–8.3 pre-2025 pipe row interpretation; unspecified circulation/accounting inherited from actual equipment; no statutory posting.") {ReferenceTechnology=technology.ToString(),DhwCirculation=circulation,RatingAuthority=surface?"Eq43/76/103 candidate only; not HP rating authority":categoryNetwork?"B9 combined stored design Eq43/76/103, comparative only":district?"§8.5.7 Pkom=PTW,WT, Eq43 stored-service candidate":"Eq43/76/103 stored combined boiler default; applicability to modulating reference under review"};
         try
         {
             var profile = zone.ResolveUsageProfile(profiles);
@@ -2218,7 +2224,7 @@ internal sealed class H5050ScenarioMaterializer
             var zpre=pre.Zones.Single();
             var h=H5056NormativeEquationKernel.Eq76DefaultHeatingBoilerNominalPowerKilowatts(transmission.TotalTransmissionConductanceHeatingWattsPerKelvin,ventilation.TotalConductanceHeating[0],profile.HeatingSetpointCelsius,climate.NormalOutdoorTemperatureCelsius);
             var w=H5056NormativeEquationKernel.Eq43DhwNominalPowerWithStorage(zpre.ReferenceFloorAreaSquareMetres,profile.DailyDhwHeatDemandWhPerSquareMetre);
-            var combined=district?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
+            var combined=district&&!categoryNetwork?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
             if(mixedDesign is {} mixed)
             {
                 if(study is null||fixedRkDesign is not null||climate.Basis!=ClimateBasis.Site||
@@ -2311,7 +2317,7 @@ internal sealed class H5050ScenarioMaterializer
                     ?IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{def},cooling:stateCooling)
                     :IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeReference(def,serviceScope,stateCooling);
                 if(!projection.IsValid)throw new InvalidOperationException("Invalid independent reference service graph.");
-                referenceNetwork=new H5056CoupledPlant(projection.Model,zone.Id);
+                referenceNetwork=new H5056CoupledPlant(projection.Model,zone.Id){CombinedStoredReference=categoryNetwork};
             }
             H5056HeatingDhwResult ExecuteReference(H5056HeatingDhwDefinition equipment,H5056ExecutionContext context)
                 =>new H5056MonthlyServiceNetwork(refProject,new[]{equipment},pre,demand,climate,profiles,

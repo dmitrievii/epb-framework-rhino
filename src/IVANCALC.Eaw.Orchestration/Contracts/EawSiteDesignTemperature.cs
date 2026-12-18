@@ -9,6 +9,10 @@ namespace IVANCALC.Eaw.Orchestration;
 public sealed record EawSiteDesignTemperature(double Celsius, int CadastralCommunityNumber,
     double ElevationMetres, string SourceId)
 {
+    // An equipment declaration supplies the installed circuits only. An
+    // explicit project declaration still applies to every site calculation.
+    internal bool InstalledOnly {get;private init;}
+
     /// <summary>Import the declared site design point into the common physical
     /// request. An explicit project declaration may corroborate it, but never
     /// silently override it. The RK design and monthly weather remain untouched.</summary>
@@ -21,7 +25,7 @@ public sealed record EawSiteDesignTemperature(double Celsius, int CadastralCommu
         var location=request.Project.Location;
         if(location.CadastralCommunityNumber is not int number||string.IsNullOrWhiteSpace(sourceId))
             throw new InvalidOperationException("EAW-SITE-NAT: imported design point requires project location and provenance.");
-        var imported=new EawSiteDesignTemperature(celsius.Value,number,location.ElevationMetres,sourceId);
+        var imported=new EawSiteDesignTemperature(celsius.Value,number,location.ElevationMetres,sourceId){InstalledOnly=true};
         imported.ValidateForLocation(location);
         if(request.SiteDesignTemperature is {} existing)
         {

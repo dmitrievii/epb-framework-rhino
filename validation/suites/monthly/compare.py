@@ -252,6 +252,9 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     mixed_age_recovery_handoffs=sum(s.get('MixedAgeRecoveryHandoffs',0) for s in national_states),
     mixed_recovery_holds=sum(bool(s.get('MixedRecoveryHold')) for s in national_states),
     source_closed=sum(s['SourceClosed'] for s in national_states),
+    stored_reference_states=sum(s.get('StoredReference') is not None for s in national_states),
+    stored_reference_monthly_parity=sum(s.get('StoredReference') is not None and
+        s.get('MonthlyServiceParity',False) for s in national_states),
     energy_parity=sum(s.get('EnergyParity',False) for s in national_states),
     monthly_service_comparisons=sum(s.get('MonthlyServiceDeltas') is not None for s in national_states),
     monthly_service_parity=sum(s.get('MonthlyServiceParity',False) for s in national_states),
@@ -266,7 +269,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=232,energy_parity=94,monthly_service_parity=92,
+for metric, minimum in dict(published=232,energy_parity=140,monthly_service_parity=138,
+        stored_reference_states=56,stored_reference_monthly_parity=46,
         shared_boiler_states=56,shared_secondary_exchanger_states=32,solar_service_allocation_states=6).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))

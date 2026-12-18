@@ -207,6 +207,17 @@ internal sealed class H5056FullSystemCalculator
             annexDDwellingUnitCount is null&&renewablePosting is null&&en48Source is null&&
             capture is null&&annexCPlant is null&&boilerDuty is null
             ?Plant?.ResolveSolarBufferBoiler(definition):null;
+        const string storedOperation="B9 stored comparison: full active service month, combined rating, common drive and charging pump. Comparative only.";
+        string? storedOwner=null;
+        if(Plant?.CombinedStoredReference==true)
+        {
+            if(!executionContext.DiagnosticReferenceOwnership || !executionContext.DiagnosticStoredReference ||
+               selectedWater is not null || capture is not null || boilerDuty is not null)
+                throw new InvalidOperationException("Combined reference operation requires independent stored equipment.");
+            storedOwner=Plant.RequireStoredReferenceOwner(definition);
+            heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,storedOperation);
+        }
+        var combinedReference=storedOwner is not null || executionContext.DiagnosticMaximumReferenceCombinedRuntime;
         const string secondaryOperation="Connected common secondary drive and full active month for distribution and service losses; engineering convention only.";
         if(boilerDuty is not null||sharedSecondaryOwner is not null)
             heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,boilerDuty?.Source??secondaryOperation);
@@ -447,6 +458,17 @@ internal sealed class H5056FullSystemCalculator
                     definition.ReferenceAgeStudy?.Age ?? executionContext.DiagnosticMixedPelletAge ?? definition.ReferenceAuxiliaryAuthority?.ComponentAge ??
                     H5056AuxiliaryEnergyCatalog.Resolve(definition.ActualAuxiliaryPreset!.Value).ComponentAge,executionContext.DiagnosticHistoricalEq236,
                     executionContext.DiagnosticDistrictDesignRuntime,executionContext.DiagnosticDistrictSeparateExchangerPump,executionContext.DiagnosticDistrictTopology,definition.DistrictHeatingExchangerRatingKw);
+            if(storedOwner is not null && definition.UseOibReferenceBoilerCoefficients)
+            {
+                // A replacement boiler owns its Table 57 fan and feed drive.
+                // Keep installed attributes on the input receipt for provenance.
+                var drives=H5056SharedReferenceEquipment.StoredBoilerAuxiliary(
+                    definition.HeatingStorageAuthoring is not null,exactDhwRow.HasCirculation,storedOperation);
+                resolvedAuxiliaryRow=resolvedAuxiliaryRow with {
+                    ComponentAge=drives.ComponentAge, BurnerFanAge=drives.BurnerFanAge,
+                    BurnerFanType=drives.BurnerFanType, BiomassFeedType=drives.BiomassFeedType,
+                    Source=storedOperation+" Reference boiler drive age: "+drives.ComponentAge };
+            }
             if(definition.ReferenceAgeStudy is {} study)
                 resolvedAuxiliaryRow=resolvedAuxiliaryRow with {SourceTranscribed=false,
                     Source=$"Conditional central reference auxiliary age {study.Age}. No installed pump age inherited."};
@@ -515,7 +537,7 @@ internal sealed class H5056FullSystemCalculator
             }
             if(executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition))
                 diagnosticStorageChargingRating=definition.GeneratorClassification!.NominalPowerKilowatts;
-            if (executionContext.DiagnosticMaximumReferenceCombinedRuntime) diagnosticStorageChargingRating = definition.Overrides!.NominalHeatingPowerKilowatts;
+            if (combinedReference) diagnosticStorageChargingRating = definition.Overrides!.NominalHeatingPowerKilowatts;
             // REF5L independent saved reference state identifies the installed shared charging rating.
             // Validation-only: literal Eq228 names P_TW,KN; normative interpretation remains open.
             if (executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
@@ -566,6 +588,13 @@ internal sealed class H5056FullSystemCalculator
                 { AppliedDhwStorageChargingPowerPerSystemKilowatts=annexCPlant.InstalledDhwChargingKw,DhwCirculationUsesContinuousCalendar=true }
                 : H5056AuxiliaryEnergyCalculator.CalculatePreGenerationDhw(
                 preGenerationAuxiliaryRow, exactDhwRow, pre, profile, usageDays, diagnosticStorageChargingRating, sharedRatingPerUnit.HasValue?H5056B12GAuxiliaryPolicy.Inherited:executionContext.DiagnosticTertiaryAuxiliaryPolicy, annexDDwellingUnitCount, actualDhwRating);
+            if(storedOwner is not null)
+            {
+                if(auxiliaryPreGeneration.AppliedDhwStorageChargingPowerPerSystemKilowatts!=definition.Overrides!.NominalHeatingPowerKilowatts)
+                    throw new InvalidOperationException("Stored reference charging and generator ratings disagree.");
+                auxiliaryPreGeneration=auxiliaryPreGeneration with {
+                    DhwChargingPowerPerSystemKilowatts=auxiliaryPreGeneration.AppliedDhwStorageChargingPowerPerSystemKilowatts };
+            }
             if (sharedRatingPerUnit.HasValue) auxiliaryPreGeneration = auxiliaryPreGeneration with { LocalHydronicUnitCount=localHydronicUnitCount, SharedHydronicRatingTotalKw=sharedRatingPerUnit.Value*localHydronicUnitCount };
         }
 
@@ -1051,7 +1080,7 @@ internal sealed class H5056FullSystemCalculator
                 generationRow = generationRow with { HasDhwStorage=true, Placement=H5056BoilerPlacement.Unconditioned,
                     NominalPowerPerSystemKilowatts=definition.Overrides!.NominalHeatingPowerKilowatts!.Value,
                     CombinedBoilerDhwTemperatureBasis=generationRow.IsBoiler?H5056CombinedBoilerDhwTemperatureBasis.StorageMeanTemperatureTable16:H5056CombinedBoilerDhwTemperatureBasis.NotApplicable,
-                    Source=generationRow.Source+"; REF6D independently materialized stored reference; no combined runtime/cycling override." };
+                    Source=generationRow.Source+(storedOwner is null?"; REF6D independently materialized stored reference; no combined runtime/cycling override.":"; "+storedOperation) };
             }
             if (executionContext.DiagnosticMaximumReferenceEquipment && generationRow.Route == H5056HeatingGenerationRoute.CombinedDistrictSecondary)
                 generationRow = generationRow with { HasDhwStorage = true, Placement=H5056BoilerPlacement.Unconditioned, Source="B9 central stored district exchanger (non-admitted)" };
@@ -1113,7 +1142,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
+                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
             if(solarBufferOwner is not null)
             {
                 if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
@@ -1285,7 +1314,7 @@ internal sealed class H5056FullSystemCalculator
                     sharedSecondaryOwner is not null&&metadata.Preset==H5056HeatingDhwPreset.NwgDistrictHeating60_35,
                 executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership,
                 executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime,
+                combinedReference,
                 genericGenerator is null && definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump
                     ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,comparisonCollector,executionContext.SolarFanOperatingDays, referenceCapacity is not null && heatPumpGeneration?.ReferenceHeatPumpCrossClassCells is {} referenceCells
                     ? Enumerable.Range(1,12).Select(m=>referenceCells.Where(x=>x.Month==m).Sum(x=>x.HeatingHours)).ToArray()
@@ -1708,6 +1737,14 @@ internal sealed class H5056FullSystemCalculator
                 throw new InvalidOperationException("Combined boiler is missing its common heating, water or auxiliary owner.");
             connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,
                 BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+        }
+        if(storedOwner is not null)
+        {
+            if(connected is null || connected.FixedHeatingOwner!=storedOwner || connected.WaterOwner!=storedOwner ||
+               connected.CylinderCount!=1 || connected.TankId is null || exactGeneration is null || exactAuxiliary is null)
+                throw new InvalidOperationException("Stored reference lost its generator, cylinder or auxiliary ledger.");
+            connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+            Receipt("CombinedStoredReferenceOperation",false,true,false,storedOperation);
         }
         if(sharedSecondaryOwner is not null)
         {

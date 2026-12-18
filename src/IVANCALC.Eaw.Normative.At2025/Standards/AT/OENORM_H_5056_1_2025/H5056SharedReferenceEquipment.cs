@@ -115,6 +115,16 @@ public static class H5056SharedReferenceEquipment
             CirculationRiserLengthMetres=basis.CirculationRiserLengthMetres,StorageVolumeLitres=basis.StorageVolumeLitres,
             LocalStorageUnitCount=basis.LocalStorageUnitCount};
 
+    internal static H5056AuxiliaryEnergyInput StoredBoilerAuxiliary(bool pellet,bool circulation,string source)
+    {
+        // Existing reference family auxiliary row (Table19), with B9 category circulation and charging overrides.
+        var aux=H5056AuxiliaryEnergyCatalog.Resolve(pellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) with
+            {HasDhwCirculationPump=circulation,HasDhwStorageChargingPump=true,SourceTranscribed=false,Source=source};
+        // Existing B9/REF7I modern reference pellet branch: distinct unconditioned heating buffer, blower, charging pump.
+        if(pellet)aux=aux with{ComponentAge=H5056AuxiliaryComponentAge.From2004,HasHeatingStorageChargingPump=true,BiomassFeedType=H5056AuxiliaryBiomassFeedType.Blower,Source="REF9P: B9 reference pellet auxiliary, comparison only"};
+        return aux;
+    }
+
     public static Rows Materialize(bool efh,double bf,double flow,double ret,double hm,double hr,double hb,double wm,double wr,double wb,double wc,double wcr,double litres,bool pellet=false)
     {
         Require(new[]{bf,flow,ret,litres,hm,hr,hb,wm,wr,wb,wc,wcr}.All(x=>double.IsFinite(x)&&x>=0)&&bf>0&&flow>ret&&ret>0&&litres>0&&hb>0&&wb>0&&(!efh||wc+wcr==0),"invalid reference dimensions");
@@ -124,11 +134,7 @@ public static class H5056SharedReferenceEquipment
         var h=MaterializeHeatingNetwork(flow,ret,H5056EmitterType.RadiatorOrIndividualHeater,source);
         var w=MaterializeStoredDhw(efh,!efh,H5056DhwAccountingType.Individual,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,source) with
             {DistributionLengthMetres=wm,RiserLengthMetres=wr,BranchLengthMetres=wb,CirculationDistributionLengthMetres=wc,CirculationRiserLengthMetres=wcr,StorageVolumeLitres=litres};
-        // Existing reference family auxiliary row (Table19), with B9 category circulation and charging overrides.
-        var aux=H5056AuxiliaryEnergyCatalog.Resolve(pellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999) with
-            {HasDhwCirculationPump=!efh,HasDhwStorageChargingPump=true,SourceTranscribed=false,Source=source};
-        // Existing B9/REF7I modern reference pellet branch: distinct unconditioned heating buffer, blower, charging pump.
-        if(pellet)aux=aux with{ComponentAge=H5056AuxiliaryComponentAge.From2004,HasHeatingStorageChargingPump=true,BiomassFeedType=H5056AuxiliaryBiomassFeedType.Blower,Source="REF9P: B9 reference pellet auxiliary, comparison only"};
+        var aux=StoredBoilerAuxiliary(pellet,!efh,source);
         var buffer=pellet?new H5056HeatingStorageInput(H5056HeatingStorageAgeClass.From1994,H5056HeatingStorageSizingRoute.OtherHeatingSystem,H5056HeatingStorageTemperatureRoute.HeatingBoiler,H5056PipeLocation.Unconditioned,true,false,true,false,true,null,null,false,"B9 OIB §8.2.4 load-balancing buffer; location hypothesis"):null;
         return new(h,w,aux,hm,hr,hb){HeatingBuffer=buffer};
     }
