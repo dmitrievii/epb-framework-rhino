@@ -513,6 +513,7 @@ public static class ReportCheck {
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               iteration.Inlets.SharedSecondaryExchangerOwner,
               SeparateExchangerHeatCredit=iteration.Inlets.SeparateExchangerHeatCredit?.ToArray(),
+              SolarAllocation=iteration.Inlets.SolarServiceMonths,
               SolarBackup=iteration.Inlets.SolarBoilerMonths?.Select(m=>new {m.Month,m.RequiredHeatingKilowattHours,
                   m.RequiredDhwKilowattHours,m.RuntimeHours,m.StandbyHours,m.AvailableHours,
                   m.BoilerOrHeatExchangerLossKilowattHours,m.CombinedCyclingLossKilowattHours,m.DisplacedHotReadinessKwh,m.DisplacedCalendarCyclingKwh,m.DeliveredSolarKwh,m.Branch}).ToArray(),

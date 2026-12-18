@@ -219,6 +219,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     mixed_space_hp_pair_holds=sum(bool(s.get('MixedSpaceHpPairHold')) for s in national_states),
     physical_nwg_reference_heating_states=sum(bool(s.get('PhysicalNwgReferenceHeating')) for s in national_states),
     residential_fan_calendar_states=sum(bool(s.get('ResidentialFanCalendar')) for s in national_states),
+    solar_service_allocation_states=sum(bool((s['InstalledNetwork'] or {}).get('SolarAllocation')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
     shared_secondary_exchanger_states=sum(bool(s['InstalledNetwork'] and
         s['InstalledNetwork'].get('SharedSecondaryExchangerOwner')) for s in national_states),
@@ -265,7 +266,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=232,energy_parity=81,monthly_service_parity=79,
+for metric, minimum in dict(published=232,energy_parity=94,monthly_service_parity=92,
         shared_boiler_states=56,shared_secondary_exchanger_states=32).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
@@ -279,6 +280,12 @@ for case in national:
                     not all(abs(v-b)<=1e-7 for v,b in zip(row['Current'],row['Baseline']))):
                     discrepancies.append(dict(status='BOILER_SERVICE_REGRESSION',configuration=case['configuration'],
                         scenario=state['Scenario'],service=row['Use']))
+        for month in network.get('SolarAllocation') or []:
+            if state['SourceClosed'] or abs(month['ResidualKwh'])>1e-8 or any(month[k]<0 for k in
+                ('RuntimeHours','GrossKwh','PipeLossKwh','RecoverablePipeKwh','AvailableKwh','HeatingNeedKwh',
+                 'WaterNeedKwh','HeatingKwh','WaterKwh','UnusedKwh')):
+                discrepancies.append(dict(status='SOLAR_SERVICE_BALANCE',configuration=case['configuration'],
+                    scenario=state['Scenario'],month=month['Month']))
         for month in network.get('SolarBackup') or []:
             if month['DisplacedHotReadinessKwh'] is not None and (state['SourceClosed'] or
                 not month['DeliveredSolarKwh']>0 or not month['DisplacedCalendarCyclingKwh']>=0 or not month['DisplacedHotReadinessKwh']>=0 or

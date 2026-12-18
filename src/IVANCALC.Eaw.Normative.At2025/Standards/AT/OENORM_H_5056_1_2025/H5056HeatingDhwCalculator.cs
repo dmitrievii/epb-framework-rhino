@@ -674,12 +674,45 @@ public sealed class H5056CoupledPlant
         return owner;
     }
 
+    // The existing authored heating buffer can serve both residual loads.
+    // It is distinct from a DHW cylinder; its explicit physical ID, if
+    // present in the graph, must be the same on both paths.
+    internal string? ResolveSolarBufferBoiler(H5056HeatingDhwDefinition definition)
+    {
+        if(definition.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedBoiler,
+                IsBoiler:true,Modulating:true,HasDhwStorage:false,SystemUnitCount:1,
+                Fuel:H5056BoilerFuel.Solid},
+            Dhw:{StorageType:H5056DhwStorageType.None,SystemUnitCount:1}} rows||
+           definition.GeneratorClassification is {IndependentProductionGenerator:true}||
+           definition.ActualHeatingServiceRating is not null||definition.ActualDhwServiceRating is not null||
+           definition.SolarStorageLossOwnership is not null||definition.PhysicalHeatPumpServices is not null||
+           definition.HeatingStorageAuthoring is not {HasSolarRegister:true,SolarRegisterConnectionsInsulated:true} buffer||
+           definition.DhwTopology is {GeneratorConnection:not H5056DhwGeneratorConnection.SharedHeatingGenerator}||
+           !H5056ActualReferenceMethod.IsSolarWoodchip(definition)||
+           space.Path.ZoneId!=definition.ZoneId||space.Candidates.Count!=1||water.Candidates.Count!=1)
+            return null;
+        rows.RequireProductionSourceRows(definition);
+        if(space.Path.StorageUnitIds.Count!=0||water.Path.StorageUnitIds.Count!=0)
+            return null; // Actual graph storage dispatch has its own independent solar posting.
+        var owner=space.RequireSingleGenerator();
+        if(water.RequireSingleGenerator()!=owner||
+           definition.DhwTopology is {} declared&&declared.GeneratorPhysicalId!=owner||
+           model.GeneratorUnits.Single(g=>g.Id==owner) is not {TechnologyId:"BOILER"} machine||
+           (machine.EquipmentMultiplicity??1)!=1||
+           !machine.Services.HasFlag(EawTechnicalService.SpaceHeating)||
+           !machine.Services.HasFlag(EawTechnicalService.DomesticHotWater))
+            return null;
+        return owner;
+    }
+
     public sealed record Inlets(string? FixedHeatingOwner,string WaterOwner,string? TankId,
         int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw)
     {
         // Runtime graph authority, not a normative source-closure claim.
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? SolarBoilerMonths {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056RenewableSpecialRoutes.CollectorServiceMonth>? SolarServiceMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? BoilerMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]

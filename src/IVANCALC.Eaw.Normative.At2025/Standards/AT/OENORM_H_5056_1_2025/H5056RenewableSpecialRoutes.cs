@@ -118,6 +118,36 @@ public static class H5056RenewableSpecialRoutes
         return heatedEquivalentPower * monthlyRuntime / 1000.0;
     }
 
+    // Previously validated REF5W collector-loop convention. Recoverable
+    // pipe heat and the net yield share the same operating hours and geometry.
+    // The collector-plane timebase and outdoor pipe temperature remain
+    // conditional source choices, separate from the printed horizontal route.
+    public readonly record struct CollectorLoopMonth(double RuntimeHours,double GrossKwh,double PipeLossKwh,double ConditionedPipeLossKwh)
+    {
+        public double AvailableKwh=>Math.Max(0,.95*GrossKwh-PipeLossKwh);
+    }
+    public static CollectorLoopMonth ComparisonCollectorLoop(ClimateResult climate,int month,
+        double referenceArea,double grossKwh)
+    {
+        var annual=Enumerable.Range(0,12).Sum(i=>South45Irradiation(climate,i));
+        var irradiation=South45Irradiation(climate,month);
+        if(!double.IsFinite(referenceArea)||referenceArea<=0||!double.IsFinite(grossKwh)||grossKwh<0||
+           !double.IsFinite(annual)||annual<=0||!double.IsFinite(irradiation)||irradiation<0)
+            throw new InvalidOperationException("Incomplete solar collector loop operating inputs.");
+        var hours=1500*irradiation/annual;
+        var conditioned=30*(10+.05*referenceArea)*.24*hours/1000;
+        var outside=(50-(20+climate.MonthlyOutdoorTemperatureCelsius[month])/2)*(2+.018*referenceArea)*.24*hours/1000;
+        if(!double.IsFinite(outside)||outside<0)throw new InvalidOperationException("Invalid collector pipe temperature boundary.");
+        return new(hours,grossKwh,conditioned+outside,conditioned);
+    }
+
+    public sealed record CollectorServiceMonth(int Month,double RuntimeHours,double GrossKwh,double PipeLossKwh,
+        double RecoverablePipeKwh,double AvailableKwh,double HeatingNeedKwh,double WaterNeedKwh,
+        double HeatingKwh,double WaterKwh,double UnusedKwh)
+    {
+        public double ResidualKwh=>AvailableKwh-HeatingKwh-WaterKwh-UnusedKwh;
+    }
+
     /// <summary>H 5056-1 Eq. (160), fixed solar-control efficiency eta_R=0.95.</summary>
     public static double SolarNetYield(ClimateResult climate, int month, double area, double referenceFloorAreaSquareMetres) =>
         global::IVANCALC.Epb.Core.TechnicalSystems.En15316Part43UnifiedRenewablePhysics.H5056SimplifiedCollectorNetToStorageKWh(
