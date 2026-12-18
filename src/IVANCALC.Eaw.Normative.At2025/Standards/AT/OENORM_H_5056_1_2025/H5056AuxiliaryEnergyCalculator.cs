@@ -319,7 +319,8 @@ internal static class H5056AuxiliaryEnergyCalculator
         bool diagnosticCombinedBoilerAuxiliaryOwnership = false,
         bool diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime = false, bool diagnosticMaximumReferenceCombinedRuntime = false,
         H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
-        H5056SharedReferenceEquipment.ReferenceHeatPumpRating? referenceCapacity=null)
+        H5056SharedReferenceEquipment.ReferenceHeatPumpRating? referenceCapacity=null,
+        string? solarBufferOwner=null)
     {
         if (heatingDays.Count != 12 || usageDays.Count != 12 || heatingFractions.Count != 12 || utilizationFactors.Count != 12 ||
             requiredHeating.Count != 12 || requiredDhw.Count != 12 || recoverableDhwLosses.Count != 12)
@@ -554,13 +555,14 @@ internal static class H5056AuxiliaryEnergyCalculator
                 }
             }
 
-            if (diagnosticSolarSharedBoilerAuxiliary)
+            if (diagnosticSolarSharedBoilerAuxiliary||solarBufferOwner is not null)
             {
                 // Conditional shared-device interpretation: one Table49 25 kW burner and screw,
                 // both use Eq249/252 duration, allocated by service heat-equivalent runtime.
                 // Eq235 remains the independent-DHW default elsewhere. No calendar clipping.
-                if (metadata.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip || units != 1 ||
-                    generationRow is not { IsCombined:true, IsBoiler:true, Modulating:true } || nominalPerSystem != 25 ||
+                if ((solarBufferOwner is null&&metadata.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip) || units != 1 ||
+                    generationRow is not { IsCombined:true, IsBoiler:true, Modulating:true } ||
+                    (solarBufferOwner is null&&nominalPerSystem != 25) || nominalPerSystem<=0 ||
                     row.BiomassFeedType != H5056AuxiliaryBiomassFeedType.Screw || row.BurnerFanType != H5056AuxiliaryBurnerFanType.SolidFuel || row.HasOilPump)
                     throw new InvalidOperationException("B12H: incompatible single shared wood-chip boiler");
                 var hHours=qh/nominalPerSystem; var twHours=qtw/nominalPerSystem;
@@ -693,6 +695,7 @@ internal static class H5056AuxiliaryEnergyCalculator
             || (metadata.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump && defaults.SourceInputsClosed && groundwaterAuxiliaryBasis is null); // COP test-boundary share is still open for the Table45 fixture.
         var solarThermalSourceClosed = H5056SolarThermalSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset);
         var diagnostics = new H5056AuxiliaryEnergyDiagnostics(
+            solarBufferOwner is not null ? row.Source+"; connected common solar buffer boiler fan and screw; Eq249/252 interpretation open" :
             solarFanOperatingDays is not null ? row.Source + "; REF5X conditional combined boiler runtime, separate screw/fan duration and reference ventilation calendar" : diagnosticTertiarySharedHydronicRuntime ? preAux.Source + "; B12G conditional shared Eq108 hydronic runtime" : !preAux.SourceClosed && preAux.Source.Contains("B12G conditional") ? preAux.Source :
             diagnosticBivalentJointTimebase ? row.Source + "; B11G validation-only A/W; no brine or groundwater pump; external auxiliaries and hydronic runtimes open" :
             referenceIntervalHeatingRuntime is not null ? row.Source + "; REF5M reference-only interval runtime; Eq243 normative applicability remains open" :
@@ -703,7 +706,7 @@ internal static class H5056AuxiliaryEnergyCalculator
             diagnosticSharedSecondaryExchangerPump ? row.Source + "; B7H validation-only shared-pump Eq.108 full runtime; no separate DHW exchanger pump" :
             diagnosticCombinedSecondaryExchangerRuntime ? row.Source + "; B7D validation-only Eq.108 runtime allocation" :
             actualHeatingRating is not null ? row.Source + "; declared actual P_H,KN: " + actualHeatingRating.SourceId : row.Source,
-            actualHeatingRating is null && solarFanOperatingDays is null && !sharedDrive && !diagnosticMaximumReferenceCombinedRuntime && !diagnosticCombinedSecondaryExchangerRuntime && row.SourceTranscribed && preAux.SourceClosed && conventionalGeneratorSourceClosed && heatPumpSourceClosed && solarThermalSourceClosed,
+            solarBufferOwner is null && actualHeatingRating is null && solarFanOperatingDays is null && !sharedDrive && !diagnosticMaximumReferenceCombinedRuntime && !diagnosticCombinedSecondaryExchangerRuntime && row.SourceTranscribed && preAux.SourceClosed && conventionalGeneratorSourceClosed && heatPumpSourceClosed && solarThermalSourceClosed,
             new(dhwWv), new(dhwWs), new(dhwWt), new(dhwGen), new(dhwTotal),
             new(hWa), new(hWvHw), new(hWvLh), new(hWs), new(hGen), new(hTotal),
             new(hpAux), new(solarAux), new(total), new(qTwWvCredit), new(qTwWtCredit), new(qHVp), new(qTwVp), months);

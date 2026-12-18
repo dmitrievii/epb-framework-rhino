@@ -774,6 +774,7 @@ internal sealed class H5056FullSystemCalculator
         var finalHydrogenTw = new double[12];
         var auxH = new double[12];
         var auxTw = new double[12];
+        var collectorAuxiliary=new List<H5056RenewableSpecialRoutes.CollectorAuxiliaryMonth>();
         var chpEl = new double[12];
         var qheb = new double[12];
         var qhebHeating = new double[12];
@@ -1112,7 +1113,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, executionContext.SolarFanOperatingDays is not null ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
+                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
             if(solarBufferOwner is not null)
             {
                 if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
@@ -1286,10 +1287,10 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime,
                 executionContext.DiagnosticMaximumReferenceCombinedRuntime,
                 genericGenerator is null && definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump
-                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,executionContext.HourlyDiagnosticSolar,executionContext.SolarFanOperatingDays, referenceCapacity is not null && heatPumpGeneration?.ReferenceHeatPumpCrossClassCells is {} referenceCells
+                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,comparisonCollector,executionContext.SolarFanOperatingDays, referenceCapacity is not null && heatPumpGeneration?.ReferenceHeatPumpCrossClassCells is {} referenceCells
                     ? Enumerable.Range(1,12).Select(m=>referenceCells.Where(x=>x.Month==m).Sum(x=>x.HeatingHours)).ToArray()
                     : executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
-                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty,referenceCapacity);
+                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty,referenceCapacity,solarBufferOwner);
             if (heatPumpGeneration?.HourlyDiagnosticMonths is { } wMonths)
                 exactAuxiliary=HourlyDiagnostic.ReconcileAuxiliary(exactAuxiliary,wMonths,pre.ReferenceFloorAreaSquareMetres,executionContext.LocalHeatPumpEquipment is not null);
             if(definition.PhysicalHeatPumpServices is {SourceAuxiliary:not null} physicalSource)
@@ -1424,18 +1425,26 @@ internal sealed class H5056FullSystemCalculator
                     + renewablePosting.HeatingAuxiliaryKWh[i];
                 auxTw[i] += renewablePosting.DhwAuxiliaryKWh[i];
             }
-            if (executionContext.DiagnosticSolarAuxiliaryServiceSplit || executionContext.SolarFanOperatingDays is not null)
+            if (executionContext.DiagnosticSolarAuxiliaryServiceSplit || executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null)
             {
                 // H5050-1 §9.3 Eq.(138)/(139): reclassify only the single, already
                 // calculated Eq.(257) solar auxiliary. Never add a second posting.
-                if (definition.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip || exactAuxiliary is null || renewablePosting is not null)
+                if ((solarBufferOwner is null&&definition.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip) || exactAuxiliary is null || renewablePosting is not null)
                     throw new InvalidOperationException("B12H: invalid solar auxiliary owner");
                 var solar = exactAuxiliary.Diagnostics.SolarAuxiliary[i];
                 var split = IVANCALC.Eaw.Normative.At2025.H5050_1.H5050SolarAuxiliaryServiceAllocation.Resolve(solar, solarHeating[i], solarDhw[i]);
                 if (auxH[i] + 1e-9 < solar)
                     throw new InvalidOperationException("B12H: solar auxiliary not contained in heating ledger");
+                var before=auxH[i]+auxTw[i];
                 auxH[i] -= split.DhwKilowattHours;
                 auxTw[i] += split.DhwKilowattHours;
+                if(solarBufferOwner is not null)
+                {
+                    if(Math.Abs(auxH[i]+auxTw[i]-before)>1e-8||split.DhwKilowattHours<0||
+                       split.DhwKilowattHours>solar+1e-8)
+                        throw new InvalidOperationException("Solar auxiliary settlement is not conservative.");
+                    collectorAuxiliary.Add(new(i+1,solar,solar-split.DhwKilowattHours,split.DhwKilowattHours));
+                }
             }
             if (executionContext.DiagnosticInfraredCorrectionFactor is double infraredFactor)
             {
@@ -1654,6 +1663,13 @@ internal sealed class H5056FullSystemCalculator
         bool conventional = sourceRoute == "Conventional", hp = sourceRoute == "HeatPump", en48 = sourceRoute == "EN48";
         void Receipt(string component, bool? observed, bool required, bool missingAllowed, string detail)
             => receipts.Add(new(component, observed, required, missingAllowed, detail));
+        if(connected?.SolarServiceMonths is not null)
+        {
+            if(collectorAuxiliary.Count!=12||collectorAuxiliary.Any(m=>Math.Abs(m.ResidualKwh)>1e-8))
+                throw new InvalidOperationException("Missing or nonconservative solar auxiliary ownership.");
+            connected=connected with {SolarAuxiliaryMonths=collectorAuxiliary.AsReadOnly()};
+            Receipt("SolarBufferAuxiliary",false,true,false,"Once-only collector auxiliary allocation, common boiler drive and shared buffer cycle; source interpretations open.");
+        }
         if(connected?.SolarServiceMonths is not null)
             Receipt("SolarBufferAllocation",false,true,false,"Connected shared boiler and authored heating buffer; REF5W collector loop and Eq169 service allocation convention. Source applicability open.");
         if(connected?.SolarBoilerMonths is not null)

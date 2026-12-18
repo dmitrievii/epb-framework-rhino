@@ -714,6 +714,8 @@ public sealed class H5056CoupledPlant
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056RenewableSpecialRoutes.CollectorServiceMonth>? SolarServiceMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056RenewableSpecialRoutes.CollectorAuxiliaryMonth>? SolarAuxiliaryMonths {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? BoilerMonths {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056AuxiliaryEnergyMonthDiagnostic>? BoilerAuxiliaries {get;internal init;}

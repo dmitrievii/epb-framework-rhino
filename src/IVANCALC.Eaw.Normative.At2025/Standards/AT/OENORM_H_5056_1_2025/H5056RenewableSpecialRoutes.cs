@@ -141,6 +141,10 @@ public static class H5056RenewableSpecialRoutes
         return new(hours,grossKwh,conditioned+outside,conditioned);
     }
 
+    public sealed record CollectorAuxiliaryMonth(int Month,double TotalKwh,double HeatingKwh,double WaterKwh)
+    {
+        public double ResidualKwh=>TotalKwh-HeatingKwh-WaterKwh;
+    }
     public sealed record CollectorServiceMonth(int Month,double RuntimeHours,double GrossKwh,double PipeLossKwh,
         double RecoverablePipeKwh,double AvailableKwh,double HeatingNeedKwh,double WaterNeedKwh,
         double HeatingKwh,double WaterKwh,double UnusedKwh)

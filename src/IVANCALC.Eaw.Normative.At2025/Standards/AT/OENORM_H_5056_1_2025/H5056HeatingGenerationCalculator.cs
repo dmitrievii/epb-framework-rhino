@@ -189,10 +189,12 @@ internal static class H5056HeatingGenerationCalculator
         }
         if (sharedBufferLitres is double buffer)
         {
-            if (!diagnosticSolarZeroDemandShutdown || row.Route!=H5056HeatingGenerationRoute.CombinedBoiler || !row.Modulating || row.HasDhwStorage || row.Fuel!=H5056BoilerFuel.Solid || units!=1 || nominalPerSystem!=25 || buffer<=0 || !double.IsFinite(buffer)) throw new InvalidOperationException("REF5X shared solar buffer scope");
+            if ((!diagnosticSolarZeroDemandShutdown&&solarDisplacement is null) || row.Route!=H5056HeatingGenerationRoute.CombinedBoiler || !row.Modulating || row.HasDhwStorage || row.Fuel!=H5056BoilerFuel.Solid || units!=1 || (solarDisplacement is null&&nominalPerSystem!=25) || buffer<=0 || !double.IsFinite(buffer)) throw new InvalidOperationException("REF5X shared solar buffer scope");
             dhwBridge=H5056NormativeEquationKernel.Eq53Or93StorageBridgeMinutes(buffer,nominalPerSystem);
             hFeh=twFeh=H5056NormativeEquationKernel.Table35HeatingCyclingFactor(bfPerSystem,dhwBridge);
-            dhwVolumeSource+="; REF5X shared heating buffer Table35 (diagnostic, no independent DHW vessel)";
+            dhwVolumeSource+=solarDisplacement is null
+                ?"; REF5X shared heating buffer Table35 (diagnostic, no independent DHW vessel)"
+                :"; connected solar buffer Table35 cycling bridge (source interpretation open)";
         }
         var dhwTransferPower = row.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary
             ? (row.HasDhwStorage

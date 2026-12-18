@@ -267,7 +267,7 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
 for metric, minimum in dict(published=232,energy_parity=94,monthly_service_parity=92,
-        shared_boiler_states=56,shared_secondary_exchanger_states=32).items():
+        shared_boiler_states=56,shared_secondary_exchanger_states=32,solar_service_allocation_states=6).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
 for case in national:
@@ -280,6 +280,10 @@ for case in national:
                     not all(abs(v-b)<=1e-7 for v,b in zip(row['Current'],row['Baseline']))):
                     discrepancies.append(dict(status='BOILER_SERVICE_REGRESSION',configuration=case['configuration'],
                         scenario=state['Scenario'],service=row['Use']))
+        if network.get('SolarAllocation') and (len(network.get('SolarAuxiliary') or [])!=12 or
+            any(abs(m['ResidualKwh'])>1e-8 or min(m['HeatingKwh'],m['WaterKwh'],m['TotalKwh'])<0
+                for m in network['SolarAuxiliary'])):
+            discrepancies.append(dict(status='SOLAR_AUXILIARY_BALANCE',configuration=case['configuration'],scenario=state['Scenario']))
         for month in network.get('SolarAllocation') or []:
             if state['SourceClosed'] or abs(month['ResidualKwh'])>1e-8 or any(month[k]<0 for k in
                 ('RuntimeHours','GrossKwh','PipeLossKwh','RecoverablePipeKwh','AvailableKwh','HeatingNeedKwh',
