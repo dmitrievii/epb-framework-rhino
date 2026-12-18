@@ -2278,6 +2278,16 @@ internal sealed class H5050ScenarioMaterializer
             var prepared=EawProjectPreparationService.Prepare(refProject,new IVANCALC.Eaw.Core.Validation.EawProjectValidationOptions(AllowNonResidentialMechanicalAirflowToBeResolvedByH5057: allowResolvedAirflow));
             if(!prepared.IsReadyForCalculation) throw new InvalidOperationException("Reference prepared project not ready.");
             var ht=Require<MonthlyHeatLossResult>(new B8110MonthlyHeatLossCalculator(profiles).Calculate(prepared,climate,transmission,ventilation,new MonthlyHeatLossCalculationOptions(request.Policies.HeatingTransmissionPolicy,true)),"REF6C heat transfer");
+            // Apply the same Annex A operator as the ordinary building balance,
+            // using the independently materialized reference emitter, not installed equipment.
+            if(request.NationalServices is not null)
+            {
+                var coupling=H5056AnnexASurfaceHeatingCoupling.Apply(ht,transmission,climate,new[]{def});
+                var errors=coupling.Diagnostics.Where(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error).ToArray();
+                if(errors.Length>0)
+                    throw new InvalidOperationException("Independent reference Annex-A coupling: "+string.Join(" | ",errors.Select(x=>x.Code+":"+x.Message)));
+                ht=coupling.HeatTransfer;
+            }
             var ig=Require<InternalHeatGainResult>(new B8110InternalHeatGainCalculator(profiles).Calculate(prepared,lightingInputs,new InternalHeatGainCalculationOptions(request.Policies.LightingRoomLoadFactorPolicy,true,true,request.Policies.InternalGainTimeBasis)),"REF6C internal gains");
             var sg=Require<SolarHeatGainResult>(new B8110SolarHeatGainCalculator().Calculate(prepared,climate,opaqueSolarInputs:request.OpaqueSolarInputs),"REF6C solar gains");
             var gains=Require<TotalHeatGainResult>(new B8110TotalHeatGainCalculator(profiles).Calculate(prepared,climate,transmission,ig,sg,new TotalHeatGainCalculationOptions(request.Policies.ReversedFlowGainPolicy,request.Policies.InternalGainBasis,true)),"REF6C gains");
