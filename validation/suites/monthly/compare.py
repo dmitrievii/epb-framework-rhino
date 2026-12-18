@@ -228,6 +228,11 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     mixed_age_studies=sum(bool(s['AgeAlternatives']) and all(a['Rows'] for a in s['AgeAlternatives']) for s in national_states),
     mixed_service_selections=sum(bool(s['SelectedServices']) for s in national_states),
     independent_heating_attempts=sum(bool(s['SeparateHeating']) for s in national_states),
+    local_operating_states=sum(bool((s['InstalledNetwork'] or {}).get('LocalHeatingDays')) for s in national_states),
+    local_infrared_states=sum((s['InstalledNetwork'] or {}).get('LocalInfraredFactor') is not None for s in national_states),
+    local_absorption_states=sum(bool((s['InstalledNetwork'] or {}).get('LocalCylinderBank')) for s in national_states),
+    groundwater_runtime_states=sum(any(m['HeatPumpActualRuntimeHours'] is not None
+        for m in ((s['InstalledNetwork'] or {}).get('LocalAuxiliaries') or [])) for s in national_states),
     independent_water_states=sum(s['InstalledNetwork'] is not None and s['InstalledNetwork']['WaterElectricity'] is not None for s in national_states),
     local_water_conversions=sum(r['LocalWater'] is not None for r in national),
     water_prebalances=sum(r['WaterDemand'] is not None and len(r['WaterDemand'])==len(r['WaterRecovery'])==12 for r in national),
@@ -269,9 +274,11 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=232,energy_parity=140,monthly_service_parity=138,
+for metric, minimum in dict(published=232,energy_parity=172,monthly_service_parity=170,
+        local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
+        physical_nwg_reference_heating_states=12,
         stored_reference_states=56,stored_reference_monthly_parity=46,
-        shared_boiler_states=56,shared_secondary_exchanger_states=32,solar_service_allocation_states=6).items():
+        shared_boiler_states=56,shared_secondary_exchanger_states=50,solar_service_allocation_states=6).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
 for case in national:

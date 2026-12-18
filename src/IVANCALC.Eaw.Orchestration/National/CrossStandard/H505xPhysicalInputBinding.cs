@@ -405,6 +405,7 @@ public sealed class MonthlyServiceGraph
     private readonly IReadOnlyList<H5058CoolingDefinition> installedCooling;
     public H505xTechnicalSystemBootstrapResult Projection {get;}
     internal H5056CoupledPlant? Plant {get;}
+    internal H5056LocalHeatPumpEquipment? LocalHeatPump {get;private set;}
     internal H5056CoupledPlant? ForInstalledRows(IReadOnlyList<H5056HeatingDhwDefinition> rows)
         =>rows.Count==1&&ReferenceEquals(rows[0],installedHeating)?Plant:null;
     public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
@@ -492,7 +493,6 @@ public sealed class MonthlyServiceGraph
             assessment?.SiteDesignOutdoorTemperatureCelsius??cell?.SiteDesignTemperatureCelsius,
             assessment?.SourceId??cell?.SourceId);
         _=Bind(declared,out var graph,plant,hp,releaseOwners:true);
-        if(hp is not null)_=graph.HeatPumpInputs(hp);
         // Keep the operating policy resolved during physical materialization.
         // Passing the pre-binding source here discarded the validated time basis.
         return graph.NationalRequest(declared,assessment);
@@ -504,6 +504,7 @@ public sealed class MonthlyServiceGraph
         // Transfer the resolved project policies, including a qualified gain
         // time basis. Historical climate-class and dispatch conventions are not inferred.
         var request=source with {InstalledPhysicalSelection=null,InstalledT59ApSelection=null,
+            Policies=EawReferenceCompatibleSettings.ResolveOperatingPolicies(source,installedHeating),
             HeatingDhwDefinitions=Array.AsReadOnly(new[]{installedHeating}),RltDefinitions=installedAir,
             CoolingDefinitions=installedCooling,InstalledServices=this,NationalServices=this};
         if(assessment?.ElectricityMonthlyFactors is {} factors)
@@ -566,6 +567,7 @@ public sealed class MonthlyServiceGraph
             :H505xTechnicalSystemBootstrap.MaterializeHeatPump(heating,heatPump,air,cooling);
         if(releaseOwners&&plant is not null)heating=plant.ReleaseWater(heating,projection.Model);
         graph=new MonthlyServiceGraph(projection,heating,air,cooling,releaseOwners);
+        if(releaseOwners && heatPump is not null)graph.LocalHeatPump=graph.HeatPumpInputs(heatPump);
         heating=graph.installedHeating;
         var paths=graph.Dispatch;
         var heat=paths.Where(b=>b.Path.Service==EawTechnicalService.SpaceHeating).ToArray();

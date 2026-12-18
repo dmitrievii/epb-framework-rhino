@@ -860,6 +860,25 @@ internal sealed class H5050ScenarioMaterializer
         var serviceVentilation=physicalHeat?physicalReferenceCoolingBasis!.Value.Ventilation:ventilation;
         var h5056Periods = new H5056HeatingPeriodCalculator().Calculate(project, h5056Pre, serviceDemand, climate);
         var periodSchedules = H5056H5057PeriodCoupling.BuildSchedules(project, h5056Periods, profiles, request.RltDefinitions);
+        // Heating-only residential fans use building demand before domestic
+        // water recovery. Preserve the heating and cylinder calendars.
+        if(request.NationalServices is {} localGraph && project.UseZones.Count==1 &&
+           project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding &&
+           kind is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate) &&
+           request.RltDefinitions.Count==1 && IsPassiveAirRenewal(request.RltDefinitions[0]) &&
+           request.RltDefinitions[0] is {DailyRltHoursOverride:24,ResidentialMechanicalNightVentilation:false,
+               ResidentialAnnualFanBoundaryConfirmed:false,DiagnosticEquipmentIndependentHeatingDays:false} &&
+           h5056Periods.ExecutableHeatingPeriodClosed && periodSchedules.Count==1 &&
+           localGraph.RequireHeating(request) is {} heater &&
+           H5056ActualReferenceMethod.IsInfrared(heater) &&
+           H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(heater)==H5056EnergyCarrier.Electricity)
+        {
+            var zone=project.UseZones.Single();
+            var operatingDays=h5056Periods.Zones.Single().Months.Select(H5056H5057PeriodCoupling.EquipmentIndependentHeatingDays).ToArray();
+            periodSchedules=new[]{new H5057OperatingPeriodSchedule(zone.Id,H5056HeatingPeriodCalculatorCalendar.CalendarDaysAsDouble,
+                zone.ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray(),operatingDays,true,
+                "Residential fan based on equipment-independent heating months; conditional.").Validate()};
+        }
 
         // Air renewal has its own operating calendar. For the released
         // residential heating-only fan convention, evaluate the same actual
@@ -962,7 +981,7 @@ internal sealed class H5050ScenarioMaterializer
         var h5050HeatingDefinitions = releasedHeating
              .Select(x => kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
                 ? x.WithoutInstalledBoilerOperation() : x)
-             .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = x.BoilerOperation is null,
+             .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = x.BoilerOperation is null && (request.NationalServices is null || !H5056ActualReferenceMethod.IsCoupledNwgSecondary(x)),
                 ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
                 ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
                 UseOibReferenceBoilerCoefficients = request.UseOibReferenceBoilerCoefficientsInAllowableScenarios &&
@@ -978,11 +997,16 @@ internal sealed class H5050ScenarioMaterializer
                 request.NativeEn48HeatingCandidates, kind,
                 h5050HeatingDefinitions, h5056Pre,
                 request, activeUnifiedStorage);
+            var servicePlant=request.NationalServices?.Plant;
+            if(servicePlant is not null && kind is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
+               && activeSolarPostings is not {Count:>0} && nativeEn48 is not {Count:>0} && request.RltDefinitions.All(IsPassiveAirRenewal))
+                servicePlant=servicePlant.ForInstalledServices(h5050HeatingDefinitions.Single(),project,h5056Periods,geometry.CharacteristicLengthMetres,
+                    request.RltDefinitions.Count==0 ? request.NationalServices!.LocalHeatPump : null);
             heatingNetwork = new H5056MonthlyServiceNetwork(
                 project, h5050HeatingDefinitions, h5056Pre, serviceDemand, climate, profiles,
                 h5056Periods, serviceTransmission, serviceVentilation, null, h5057, request.RltDefinitions,
                 postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48)
-                {Plant=request.NationalServices?.Plant};
+                {Plant=servicePlant};
             h5056 = heatingNetwork.Calculate();
             H5056En48Activation.VerifyH5056(h5056, nativeEn48);
             var h5056ProductionProfileReady = h5056.Zones.Count > 0

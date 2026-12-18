@@ -358,6 +358,35 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
         if(months.Count!=12 || string.IsNullOrWhiteSpace(branch)) throw new ArgumentException("Incomplete heating-period input.");
         return months.Select(m=>m with {HeatingFraction=m.HeatingDays>0?1d:0d,HeatingFractionBranch=branch}).ToArray();
     }
+    internal static H5056HeatingPeriodMonthResult[] ServiceMonths(H5056ZoneHeatingPeriodResult z,
+        bool local,bool independent,string source)
+    {
+        double BaseQh(H5056HeatingPeriodMonthResult m) {
+            var loss=m.HeatTransferHeatingKilowattHours;var gain=m.BaseHeatGainsHeatingKilowattHours;
+            if(loss<=0)return 0;if(gain<=0)return loss;var gamma=gain/loss;
+            return gamma>2?0:Math.Max(0,loss-gain*H5056NormativeEquationKernel.Eq17To18UtilizationFactor(gamma,m.NumericalParameterHeating!.Value));
+        }
+        if(local)
+            return FullActiveMonth(z.Months.Select(m=>m with {
+                HeatingDays=m.HeatTransferHeatingKilowattHours>0 &&
+                    m.BaseHeatGainsHeatingKilowattHours/m.HeatTransferHeatingKilowattHours<=2 ? m.CalendarDays : 0
+            }).ToArray(),source);
+        if(!independent)return FullActiveMonth(z.Months,source);
+        return FullActiveMonth(z.Months.Select(m=>{
+            var heat=BaseQh(m);
+            var active=heat>1e-12;
+            return m with {HeatingDays=active?m.CalendarDays:0,
+                CrossStandardHeatingMonthContradiction=active!=(m.HeatingFraction>1e-12),
+                UsefulHeatingProxyPositive=active,UsefulHeatingDemandForMonthStateKilowattHours=heat,
+                UsefulHeatingDemandBranch="REF7B independent base calendar"};
+        }).ToArray(),source);
+    }
+
+    // Table 38 first band only. No factor is inferred outside the verified domain.
+    public static double? LightInfraredFactor(bool light,double length,double? demand)
+        =>light && double.IsFinite(length) && length>0 && demand is double specificDemand && double.IsFinite(specificDemand) &&
+          specificDemand>=0 && specificDemand<=10*(1+3/length) ? 0.93 : null;
+
     public H5056HeatingPeriodResult ApplyPeriod(H5056HeatingPeriodResult periods,H5056HeatingDhwDefinition definition)
     {
         if (periods.Zones.Count != 1 || !periods.ExecutableHeatingPeriodClosed || periods.Zones.Any(z=>z.Months.Select((m,i)=>
@@ -365,13 +394,8 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
             throw new InvalidOperationException("REF7: binary full-calendar day input required.");
         var independent=UsesIndependentBaseCalendar(definition);
         var local=UsesLocalServiceCalendar(definition);
-        double BaseQh(H5056HeatingPeriodMonthResult m) {
-            var loss=m.HeatTransferHeatingKilowattHours;var gain=m.BaseHeatGainsHeatingKilowattHours;
-            if(loss<=0)return 0;if(gain<=0)return loss;var gamma=gain/loss;
-            return gamma>2?0:Math.Max(0,loss-gain*H5056NormativeEquationKernel.Eq17To18UtilizationFactor(gamma,m.NumericalParameterHeating!.Value));
-        }
         return periods with {Zones=periods.Zones.Select(z=>z with {
-            Months=FullActiveMonth(local?z.Months.Select(m=>m with {HeatingDays=m.HeatTransferHeatingKilowattHours>0 && m.BaseHeatGainsHeatingKilowattHours/m.HeatTransferHeatingKilowattHours<=2?m.CalendarDays:0}).ToArray():independent?z.Months.Select(m=>m with {HeatingDays=BaseQh(m)>1e-12?m.CalendarDays:0, CrossStandardHeatingMonthContradiction=(BaseQh(m)>1e-12)!=(m.HeatingFraction>1e-12),UsefulHeatingProxyPositive=BaseQh(m)>1e-12,UsefulHeatingDemandForMonthStateKilowattHours=BaseQh(m),UsefulHeatingDemandBranch="REF7B independent base calendar"}).ToArray():z.Months,ProfileId), HeatingDaysSourceClosed=!independent && !local, HeatingFractionSourceClosed=false, MappingState=PeriodMapping,
+            Months=ServiceMonths(z,local,independent,ProfileId), HeatingDaysSourceClosed=!independent && !local, HeatingFractionSourceClosed=false, MappingState=PeriodMapping,
             SourceNote="Reference-compatible fH; printed Eq.(62)-(63) not claimed; "+SourceId}).ToArray()};
     }
 }

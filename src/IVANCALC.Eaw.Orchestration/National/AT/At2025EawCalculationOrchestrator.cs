@@ -59,8 +59,8 @@ public sealed partial class At2025EawCalculationOrchestrator
         cancellationToken.ThrowIfCancellationRequested();
         MonthlyServiceGraph.RequireNationalInput(source);
         var bound=MonthlyServiceGraph.Bind(source,out var graph,plant,heatPump,releaseOwners:true);
-        if(heatPump is not null)_=graph.HeatPumpInputs(heatPump);
-        return Calculate(bound with {NationalServices=graph},cancellationToken,progress);
+        return Calculate(bound with {NationalServices=graph,
+            Policies=EawReferenceCompatibleSettings.ResolveOperatingPolicies(bound,graph.RequireHeating(bound))},cancellationToken,progress);
     }
 
     public EawOrchestrationResult Calculate(
@@ -1163,8 +1163,8 @@ public sealed partial class At2025EawCalculationOrchestrator
             {
                 var zone=project.UseZones.Single(); var lc=outcome.Geometry!.CharacteristicLengthMetres;
                 var annual=outcome.H5056HeatingPeriods!.Zones.Single().Months.Sum(m=>m.UsefulHeatingDemandForMonthStateKilowattHours)/project.Building.ConditionedGrossFloorAreaSquareMetres;
-                if(zone.ConstructionMassClass!=ConstructionMassClass.Light || lc<=0 || annual>10*(1+3/lc)) throw new InvalidOperationException("REF7B: Table38 first band/light construction required.");
-                actualReferenceContext=(actualReferenceContext with {DiagnosticInfraredCorrectionFactor=0.93}).Validate();
+                if(H5056ActualReferenceMethod.LightInfraredFactor(zone.ConstructionMassClass==ConstructionMassClass.Light,lc,annual) is not double factor) throw new InvalidOperationException("REF7B: Table38 first band/light construction required.");
+                actualReferenceContext=(actualReferenceContext with {DiagnosticInfraredCorrectionFactor=factor}).Validate();
             }
             H5056MonthlyServiceNetwork? heatingNetwork = null;
             if (!hasErrors && outcome.H5056DhwPreBalance is { Zones.Count: > 0 })

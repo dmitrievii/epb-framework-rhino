@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Thermal=IVANCALC.Eaw.Normative.At2025.H5056_1;
 using NationalEnergy=IVANCALC.Eaw.Normative.At2025.H5050_1;
 using Grasshopper.Kernel;
 using IVANCALC.Eaw.Grasshopper.Components;
@@ -197,6 +198,12 @@ public static class ReportCheck {
            Math.Abs(point.Electricity-1.005*point.Inlet)>1e-8).Any())
           throw new InvalidOperationException("Independent local cylinder dispatch lost ownership or balance: "+id);
   }
+  if(Thermal.H5056ActualReferenceMethod.LightInfraredFactor(true,3,20)!=.93 ||
+     Thermal.H5056ActualReferenceMethod.LightInfraredFactor(true,3,20.01)!=null ||
+     Thermal.H5056ActualReferenceMethod.LightInfraredFactor(false,3,10)!=null ||
+     Thermal.H5056ActualReferenceMethod.LightInfraredFactor(true,0,10)!=null ||
+     Thermal.H5056ActualReferenceMethod.LightInfraredFactor(true,3,null)!=null)
+      throw new InvalidOperationException("Table 38 light construction eligibility changed.");
   var nationalStates=native.States.Select(state=>{
       var result=state.PublishedEnergy;
       var expected=receipt.States.Single(s=>s.Scenario==state.Scenario).PublishedEnergy!;
@@ -324,6 +331,39 @@ public static class ReportCheck {
       if(iteration is not null)
       {
           var actualInlet=iteration.Inlets;
+          if(actualInlet.LocalHeatingDays is {} localDays)
+          {
+              if(state.SourceClosed || localDays.Count!=12 ||
+                 state.Scenario is NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate or NationalEnergy.H5050ScenarioKind.AllowableSiteClimate ||
+                 (actualInlet.LocalCylinderBank ? actualInlet.FixedHeatingOwner!=actualInlet.WaterOwner ||
+                     actualInlet.IndependentElectricWater : actualInlet.Conversion is null))
+                  throw new InvalidOperationException("Local calendar or generator ownership mismatch: "+id);
+              var localHeat=result!.SystemFlowMetrics["SYS.HEATING.GENERATOR_FINAL"];
+              var localDhw=result.SystemFlowMetrics["SYS.DHW.GENERATOR_FINAL"];
+              for(int m=0;m<12;m++)
+              {
+                  var days=localDays[m];
+                  if(days!=0 && days!=DateTime.DaysInMonth(2025,m+1))
+                      throw new InvalidOperationException("Invalid local service month: "+id);
+                  if(actualInlet.LocalInfraredFactor is double f &&
+                     (Math.Abs(localHeat[m]-(f+.005)*actualInlet.BuildingHeating[m])>1e-7 ||
+                      Math.Abs(localDhw[m]-1.005*actualInlet.BuildingDhw[m])>1e-7))
+                      throw new InvalidOperationException("Infrared correction crossed the DHW boundary: "+id);
+                  if(actualInlet.LocalCylinderBank &&
+                     (Math.Abs(localHeat[m]-.65*actualInlet.BuildingHeating[m])>1e-7 ||
+                      Math.Abs(localDhw[m]-.65*actualInlet.BuildingDhw[m])>1e-7))
+                      throw new InvalidOperationException("Absorption generator input or cylinder multiplicity mismatch: "+id);
+                  if(physical.InstalledPhysicalSelection?.ClimateAndAssessment.LocalHeatPumpEquipment is {BackupBoilerKilowatts:0} gw &&
+                     physical.RltDefinitions.Count==0)
+                  {
+                      var drive=actualInlet.LocalServiceAuxiliaries![m];
+                      if(drive.HeatPumpActualRuntimeHours is not double hours || !double.IsFinite(hours) ||
+                         hours!=drive.HydronicDistributionRuntimeHours || drive.HydronicDistributionRuntimeExceedsCalendar ||
+                         Math.Abs(drive.HeatingAirDistributionAuxiliaryKilowattHours-gw.FanPowerKilowatts*24*days)>1e-8)
+                          throw new InvalidOperationException("Groundwater pump runtime or fan ownership mismatch: "+id);
+                  }
+              }
+          }
           if(actualInlet.BoilerMonths is {} cycles)
           {
               if(state.SourceClosed||actualInlet.FixedHeatingOwner!=actualInlet.WaterOwner||
@@ -548,6 +588,10 @@ public static class ReportCheck {
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               iteration.Inlets.SharedSecondaryExchangerOwner,
+              iteration.Inlets.LocalHeatingDays,iteration.Inlets.LocalInfraredFactor,iteration.Inlets.LocalCylinderBank,
+              LocalAuxiliaries=iteration.Inlets.LocalServiceAuxiliaries?.Select(m=>new {m.Month,
+                  m.HeatPumpActualRuntimeHours,m.HydronicDistributionRuntimeHours,
+                  m.HeatingAirDistributionAuxiliaryKilowattHours,m.TotalSection13AuxiliaryKilowattHours}),
               SeparateExchangerHeatCredit=iteration.Inlets.SeparateExchangerHeatCredit?.ToArray(),
               SolarAllocation=iteration.Inlets.SolarServiceMonths,
               SolarAuxiliary=iteration.Inlets.SolarAuxiliaryMonths,

@@ -70,7 +70,7 @@ internal static class H5056HeatPumpGenerationCalculator
         return preset switch
         {
             H5056HeatingDhwPreset.MfhGasHeatPump => CalculateGasAbsorption(
-                requiredHeatingKilowattHours, requiredDhwKilowattHours, executionContext.DiagnosticGasAbsorptionDirectInput, executionContext.DiagnosticGasAbsorptionNetExpenditure),
+                requiredHeatingKilowattHours, requiredDhwKilowattHours, executionContext.DiagnosticGasAbsorptionDirectInput || connectedPlant?.Operation?.CylinderBank==true, executionContext.DiagnosticGasAbsorptionNetExpenditure),
             H5056HeatingDhwPreset.EfhGroundwaterHeatPump => CalculateMonovalentElectrical(
                 defaults, climate, requiredHeatingKilowattHours, requiredDhwKilowattHours,
                 distribution, temperatureFrequency
