@@ -79,6 +79,9 @@ internal sealed class H5050ScenarioMaterializer
             throw new InvalidOperationException("The H 5050 scenario set cannot be materialized because the effective project is not calculation-ready.");
 
         var lightingInputs = BuildLightingInputs(request, lighting);
+        // Preserve the installed lighting for Actual and the physical Ref cooling basis.
+        var zul = AllowableElectricity.Resolve(request, effectiveProject, profiles, physicalCoolingDefinitions);
+        var allowableLightingInputs = zul?.Gains ?? lightingInputs;
         var transmissionOptions = new TransmissionCalculationOptions(
             TransmissionCalculationPath.SimplifiedTemperatureCorrectionFactors,
             request.Policies.ThermalBridgeMethod,
@@ -193,7 +196,7 @@ internal sealed class H5050ScenarioMaterializer
                         cancellationToken.ThrowIfCancellationRequested();
                         var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis);
                         return IndependentReferencePlant(request,hpProject,allowableTransmission,referenceVentilationForAllowableState,
-                            basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,lightingInputs,profiles,new[]{servicePlan},
+                            basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,allowableLightingInputs,profiles,new[]{servicePlan},
                             basis==ClimateBasis.Reference?rkDenominator:null,stateCooling:physicalCoolingDefinitions,
                             cancellationToken:cancellationToken,serviceScope:scoped?kind+(space?".SPACE":".DHW"):null,
                             pairedCapacityFloor:floor);
@@ -294,7 +297,7 @@ internal sealed class H5050ScenarioMaterializer
             var allowableClimate=climateBasis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate;
             ExecuteState(allowableKind,allowableClimate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
-                referenceVentilationForAllowableState, allowableClimate, lightingInputs, lighting,
+                referenceVentilationForAllowableState, allowableClimate, allowableLightingInputs, zul is null ? lighting : null,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, allowableKind,
                 H5050ReferenceDemandConventions.CreateReferenceDemandView(effectiveProject) with
                 {
@@ -312,7 +315,7 @@ internal sealed class H5050ScenarioMaterializer
                 }, climateBasis == ClimateBasis.Reference ? allowableIteration.TargetAnnualHeatingDemand * effectiveProject.Building.ConditionedGrossFloorAreaSquareMetres : null,cancellationToken,convergence,
                 rkDesign:request.NationalServices is not null&&request.ClimateOverride is null&&climateBasis==ClimateBasis.Site
                     ?inputs.SingleOrDefault(x=>x.Scenario==H5050ScenarioKind.AllowableReferenceClimate)?.ReferenceRequirementBoundary:null,
-                pairedHpProject:pairedHpProject,preparedHpPlants:preparedHpPlants));
+                pairedHpProject:pairedHpProject,preparedHpPlants:preparedHpPlants, zul:zul));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -607,7 +610,7 @@ internal sealed class H5050ScenarioMaterializer
         (TransmissionConductanceResult Transmission,VentilationConductanceResult Ventilation,
             IReadOnlyList<ZoneAnnualLightingEnergyInput> Lighting)? physicalReferenceCoolingBasis=null,
         H5050ReferenceRequirementBoundary? rkDesign=null,EawProject? pairedHpProject=null,
-        IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null)
+        IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null, AllowableElectricity? zul=null)
     {
         // Select the state's equipment before executing any installed thermal
         // or generator operator. An admitted independent plant supplies both
@@ -644,7 +647,7 @@ internal sealed class H5050ScenarioMaterializer
                     ConditionalHeatingLedger:not null,Heb:{Length:12},IndependentHeatingTechnology:not null,
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
                     return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
-                        kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions);
+                        kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions,zul);
                 stateFirstHold="REFERENCE_PLANT: "+plant.Status+"; "+(plant.ConditionalHeatingLedgerHold??plant.Detail);
             }
             else
@@ -653,7 +656,7 @@ internal sealed class H5050ScenarioMaterializer
                 if(commonRecovery is double residual&&
                    preparedReference.IndependentPlant is {} waterPlant)
                     return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
-                        kind,demandView,preparedReference,waterPlant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions,residual);
+                        kind,demandView,preparedReference,waterPlant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions,zul,residual);
                 stateFirstHold="REFERENCE_SERVICE_ALLOCATION_OR_COMMON_RECOVERY: "+string.Join(", ",preparedReference.Plans.Select(p=>
                     $"{p.ZoneId}:{p.ReferenceGenerator}/{p.DirectHeatingExpenditure}/{p.DirectDhwExpenditure}"));
             }
@@ -1079,6 +1082,7 @@ internal sealed class H5050ScenarioMaterializer
                 " zone(s); distinct physical tank ownership and climate closure checked. " +
                 "No secondary solar posting. Legacy carrier rows remain authoritative unless the opt-in Stage6C8 source-exact atomic H5056/H5050 transaction subsequently succeeds."));
         var weights = project.UseZones.Count == 0 ? new double[12] : project.UseZones[0].ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray();
+        if (zul is not null) external = zul.Apply(external);
         var ledger = H5050MonthlyServiceSettlement.FromNative(project, h5056, lighting, external, weights, diagnostics);
         // Stage 6C.8: source-exact atomic H5056/H5050 physical storage rebase.
         // The entire candidate is built and independently replayed BEFORE either
@@ -1341,6 +1345,7 @@ internal sealed class H5050ScenarioMaterializer
         var cooling = h5058.TotalFinalEnergy;
         var coolingTechnology = cooling;
         var lightingEnergy = lighting is null ? MonthlyValues<EnergyKWh>.Zero : Sum(lighting.Zones.Select(x => x.MonthlyLightingEnergyKilowattHours));
+        if (zul is not null) lightingEnergy = zul.Lighting;
         var humidificationEnergy = Sum(ledger.Flows
             .Where(x => !x.IsExport && x.Use == H5050EnergyUse.Humidification)
             .Select(x => x.EnergyKilowattHours));
@@ -1760,7 +1765,7 @@ internal sealed class H5050ScenarioMaterializer
         BuildingGeometryResult geometry,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
         ClimateResult climate,H5059LightingResult? lighting,IUsageProfileService profiles,H5050ScenarioKind kind,
         H5050ReferenceDemandView demandView,H5050ReferenceRequirementBoundary boundary,H5050ReferencePlantReceipt plant,
-        IReadOnlyList<H5058CoolingDefinition> coolingDefinitions,double? mixedRecoveryResidual=null)
+        IReadOnlyList<H5058CoolingDefinition> coolingDefinitions,AllowableElectricity? zul,double? mixedRecoveryResidual=null)
     {
         var mixed=mixedRecoveryResidual.HasValue;
         var thermalLedger=mixed?boundary.SelectedThermalServices!:plant.ConditionalHeatingLedger!;
@@ -1797,6 +1802,11 @@ internal sealed class H5050ScenarioMaterializer
         external=coolingSolver.ToH5050Transfer(cooling,external);
         // H5050 uses the same service factory as Actual. No seed generator,
         // no duplicate heating/cooling or demand-dependent PV allocation.
+        if (zul is not null)
+        {
+            external = zul.Apply(external);
+            baseElectricity = external.HouseholdOrOperationalElectricity!;
+        }
         var ledger=H5050EnergyFlowFactory.Build(plant.IndependentProject!,mixed?null:plant.IndependentHeatingResult,lighting,external,
             zone.ResolveUsageProfile(profiles).MonthlyUsageDays.ToArray(),diagnostics);
         if(mixed)ledger=new H5050MonthlyServiceSettlement(thermalLedger.Flows.Concat(ledger.Flows)).Freeze(ledger);
@@ -1810,6 +1820,7 @@ internal sealed class H5050ScenarioMaterializer
         var zero=MonthlyValues<EnergyKWh>.Zero;
         var coolingEnergy=cooling.TotalFinalEnergy;
         var lightingEnergy=lighting is null?zero:Sum(lighting.Zones.Select(z=>z.MonthlyLightingEnergyKilowattHours));
+        if (zul is not null) lightingEnergy = zul.Lighting;
         var identity=H5050ScenarioIdentity.Describe(kind);
         var rawHwb=demand.AnnualHeatingDemandKilowattHours/area;
         var state=new H5050BuildingDemandStateResult(kind,demand.HeatingDemand,demand.CoolingDemand,
@@ -2693,6 +2704,59 @@ internal sealed class H5050ScenarioMaterializer
             MeanThermalTransmittanceCoolingWattsPerSquareMetreKelvin = t.MeanThermalTransmittanceCoolingWattsPerSquareMetreKelvin * factor,
             Zones = zones
         };
+    }
+
+    // Conditional NWG comparison convention. B8110 applies the heating half
+    // once to the cooling-case lighting input. Height normalization belongs
+    // only to the demand-only electricity comparison, never to room gains.
+    private sealed record AllowableElectricity(
+        IReadOnlyList<ZoneAnnualLightingEnergyInput> Gains, MonthlyValues<EnergyKWh> Lighting,
+        double ElectricityScale, bool ScaleProfileElectricity)
+    {
+        internal static AllowableElectricity? Resolve(EawCalculationRequest request, EawProject project,
+            IUsageProfileService profiles, IReadOnlyList<H5058CoolingDefinition> cooling)
+        {
+            if (request.NationalServices is null ||
+                project.RegulatoryContext.BuildingCategory != BuildingCategory.NonResidentialBuilding ||
+                request.LightingDefinitions.Count == 0 ||
+                request.NativeAcceptedLuminaireCandidates.Any(c => c.Scenario is
+                    H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))
+                return null;
+
+            var scale = request.RltDefinitions.Count == 0 && cooling.Count == 0 &&
+                request.PreBalanceTransfers.RltAirChangeTransfers.Count == 0
+                ? H5050ReferenceDemandConventions.AllowableBenchmarkHeightFactor(
+                    project.Building.ConditionedGrossFloorAreaSquareMetres,
+                    project.Building.ConditionedGrossVolumeCubicMetres) : 1.0;
+            var inputs = new List<ZoneAnnualLightingEnergyInput>();
+            var monthly = new double[12];
+            foreach (var zone in project.UseZones)
+            {
+                var profile = zone.ResolveUsageProfile(profiles);
+                if (!(profile.AnnualUsageDays > 0) || !double.IsFinite(profile.AnnualUsageDays))
+                    throw new InvalidOperationException("Allowable lighting requires a usage calendar.");
+                var density = OibRl6_2025Requirements.NonResidentialLightingRequirementFactor *
+                    H5059LightingCatalog.BenchmarkBelEb(profile.Id);
+                inputs.Add(new ZoneAnnualLightingEnergyInput(zone.Id, density, 1.0, "ZUL/H5059 benchmark"));
+                for (int m = 0; m < 12; m++)
+                    monthly[m] += density * zone.ConditionedGrossFloorAreaSquareMetres * scale *
+                        profile.MonthlyUsageDays[m] / profile.AnnualUsageDays;
+            }
+            return new(inputs.AsReadOnly(), new MonthlyValues<EnergyKWh>(monthly), scale,
+                request.ExternalSystemEnergy.HouseholdOrOperationalElectricity is null);
+        }
+
+        internal H5050ExternalSystemEnergy Apply(H5050ExternalSystemEnergy external)
+        {
+            var bsb = external.HouseholdOrOperationalElectricity;
+            if (ScaleProfileElectricity && ElectricityScale != 1 && bsb is not null)
+                bsb = new MonthlyValues<EnergyKWh>(bsb.ToArray().Select(v => v * ElectricityScale));
+            var flows = external.CarrierResolvedFlows ?? Array.Empty<H5050MonthlyEnergyFlow>();
+            // Preserve all other carriers and the factory's duplicate lighting guard.
+            return external with { HouseholdOrOperationalElectricity = bsb,
+                CarrierResolvedFlows = flows.Append(new H5050MonthlyEnergyFlow(H5050EnergyUse.Lighting,
+                    H5050EnergyCarrier.Electricity, Lighting, "ZUL/H5059 benchmark")).ToArray() };
+        }
     }
 
     private static IReadOnlyList<ZoneAnnualLightingEnergyInput> BuildLightingInputs(EawCalculationRequest request, H5059LightingResult? lighting)

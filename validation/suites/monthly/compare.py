@@ -273,6 +273,23 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     conditional_site_actual_cooling_states=sum(s.get('ConditionalCoolingCalendar',False) and s['Scenario']==3 for s in national_states),
     max_monthly_service_delta_kwh=max((s.get('MaxMonthlyServiceDeltaKwh',0) for s in national_states),default=0),
     fully_closed_models=sum(r['AllSixSourceClosed'] and r['SourceSurfaceClosed'] is True and not r['Errors'] and not r['Failure'] for r in national))
+# Check the national ledger at its own boundary even if thermal parity is open.
+for use in ('Lighting', 'OperationalElectricity'):
+    vectors = [(case['configuration'], state['Scenario'], row)
+               for case in national for state in case['States'] if state['Published']
+               for row in state['MonthlyServiceDeltas'] if row['Use'] == use and not row['IsExport']]
+    coverage = Counter(scenario for _, scenario, _ in vectors)
+    if any(coverage[i] < 6 for i in range(6)):
+        discrepancies.append(dict(status='NWG_ELECTRICITY_COVERAGE', use=use, coverage=dict(coverage)))
+    errors = 0
+    for model, scenario, row in vectors:
+        for month, delta in enumerate(row['Delta'], 1):
+            if abs(delta) > 1e-6:
+                errors += 1
+                discrepancies.append(dict(status='NWG_ELECTRICITY_MISMATCH', configuration=model,
+                    scenario=scenario, use=use, carrier=row['Carrier'], month=month,
+                    baseline=row['Baseline'][month-1], current=row['Current'][month-1], delta=delta))
+    print('NWG electricity', use, 'vectors', len(vectors), 'mismatched months', errors)
 # A successful historical replay must never conceal a loss of ordinary execution.
 for metric, minimum in dict(published=232,energy_parity=172,monthly_service_parity=170,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
