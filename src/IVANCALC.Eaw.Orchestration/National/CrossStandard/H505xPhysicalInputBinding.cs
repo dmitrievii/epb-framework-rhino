@@ -533,6 +533,25 @@ public sealed class MonthlyServiceGraph
             throw new InvalidOperationException("National local monthly execution requires exclusive physical service inputs.");
     }
 
+    internal H5050ReferenceEquipmentPlan ReferencePlan(H5056HeatingDhwDefinition actual,BuildingCategory category)
+    {
+        var plan=H5050ReferenceEquipmentPlanner.ResolveServicePlans(actual,category);
+        if(plan.ReferenceGenerator is not null || !ReferenceEquals(actual,installedHeating) ||
+           category!=BuildingCategory.SingleFamilyHouse || LocalHeatPump is not {BackupBoilerKilowatts:>0} hp ||
+           H5056ResolvedHeatingEquipment.GeneratorKind(actual)!=H5056GeneratorKind.BivalentHeatPump ||
+           actual.DhwTopology?.GeneratorConnection!=H5056DhwGeneratorConnection.SharedHeatingGenerator)
+            return plan;
+        var heat=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        var water=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
+        if(heat.Mode!=EawDispatchMode.BivalentAlternative || heat.Candidates.Count!=2 ||
+           heat.Path.ZoneId!=actual.ZoneId || water.Path.ZoneId!=actual.ZoneId ||
+           water.RequireSingleGenerator()!=heat.Candidates[0].GeneratorId ||
+           heat.Candidates[0].Priority>=heat.Candidates[1].Priority ||
+           heat.Constraints.Count!=1 || heat.Constraints[0].Kind!=EawDispatchConstraintKind.BalancePointTemperature)
+            return plan;
+        return H5050ReferenceEquipmentPlanner.ResolveAlternativePrimary(actual,category,HeatPumpInputs(hp));
+    }
+
     internal H5056LocalHeatPumpEquipment HeatPumpInputs(H5056LocalHeatPumpEquipment declared)
     {
         var heat=Dispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);

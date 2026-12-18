@@ -408,6 +408,19 @@ public static class ReportCheck {
           var sourceLedger=mixedPosted?selectedServices:independent?.ConditionalHeatingLedger;
           var expectedHeb=mixedPosted&&sourceLedger is not null?
               Enumerable.Range(0,12).Select(m=>sourceLedger.Flows.Sum(f=>f.EnergyKilowattHours[m])).ToArray():independent?.Heb;
+          if(independent?.IndependentFan is {} fanReceipt)
+          {
+              var ventilation=result!.Ledger.Flows.Where(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation).ToArray();
+              if(!independent.IndependentNaturalAirProjected||state.SourceClosed||expectedHeb is null||
+                 ventilation.Length!=2||fanReceipt.MonthlyFanReceipts.Count!=12||
+                 ventilation.Any(f=>f.IsExport||f.Carrier!=NationalEnergy.H5050EnergyCarrier.Electricity)||
+                 !ventilation[0].EnergyKilowattHours.ToArray().SequenceEqual(fanReceipt.FanFinalEnergyHeating.ToArray())||
+                 !ventilation[1].EnergyKilowattHours.ToArray().SequenceEqual(fanReceipt.FanFinalEnergyCooling.ToArray())||
+                 Enumerable.Range(0,12).Any(m=>Math.Abs(ventilation.Sum(f=>f.EnergyKilowattHours[m])-
+                     fanReceipt.MonthlyFanReceipts[m].SupplyEnergy-fanReceipt.MonthlyFanReceipts[m].ExtractEnergy)>1e-8))
+                  throw new InvalidOperationException("Independent H5057 fan receipt mismatch: "+id);
+              expectedHeb=expectedHeb.Zip(fanReceipt.FanFinalEnergyHeating.ToArray(),(q,h)=>q+h).ToArray();
+          }
           if(result is null||independent!.ConnectedInlets is not {} inlet||
              sourceLedger is null||expectedHeb is null||
              state.Scenario is not (NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate or NationalEnergy.H5050ScenarioKind.AllowableSiteClimate)||
@@ -522,7 +535,7 @@ public static class ReportCheck {
           airProject.VentilationDefinitions.Any(v=>v.Mode!=IVANCALC.Eaw.Core.Model.VentilationMode.Natural||
               v.MechanicalVentilatedVolumeFraction!=0||v.MechanicalAirFlowCubicMetresPerHour is not null||
               v.HeatRecoveryTemperatureEfficiency is not null) ||
-          result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
+          independent.IndependentFan is null&&result!.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation)))
           throw new InvalidOperationException("Independent natural reference air retained installed fan or heat recovery: "+id);
       // Compare physical flows, not their labels or their order in a legacy
       // receipt. Export polarity stays part of the key; monthly cancellation

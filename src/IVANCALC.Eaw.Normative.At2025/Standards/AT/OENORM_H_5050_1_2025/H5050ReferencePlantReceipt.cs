@@ -35,6 +35,10 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  [System.Text.Json.Serialization.JsonIgnore]
  public bool IndependentNaturalAirProjected {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
+ public H5056HeatingPeriodResult? IndependentPeriods {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ZoneResult? IndependentFan {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
  public H5056ReferenceAuxiliaryOwnership.AttributeAuthority? IndependentAuxiliaryAuthority {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public int IndependentRecoveryPasses {get;init;}
