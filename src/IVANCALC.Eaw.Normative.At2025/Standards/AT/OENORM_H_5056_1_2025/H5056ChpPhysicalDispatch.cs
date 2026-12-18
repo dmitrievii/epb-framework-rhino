@@ -24,6 +24,29 @@ public static class H5056ChpPhysicalDispatch
         Receipt Chp,double BackupHeat,double BackupGasHhv,double BackupConversionLoss,
         double BackupRuntimeHours,double BackupAuxiliary,double UnservedHeat,double HeatBalanceResidual);
 
+    public sealed record HeatingLoad(int MonthNumber,double RequiredHeat,double HeatingHours,double MeanCircuitCelsius);
+
+    /// <summary>One annual execution boundary for independently materialized CHP plants.
+    /// Each row must be the post-loss connected inlet of the current state; neither
+    /// reference energy nor an historical carrier receipt is an input.</summary>
+    public static IReadOnlyList<PriorityMonth> DispatchHeatingYear(Equipment equipment,BackupEquipment? backup,
+        bool hotStandby,IReadOnlyList<HeatingLoad> loads,CancellationToken token,
+        EawCanonicalGeneratorDispatch.Binding? binding=null)
+    {
+        ArgumentNullException.ThrowIfNull(loads);
+        var ordered=loads.ToArray();
+        if(!ordered.Select(m=>m.MonthNumber).SequenceEqual(Enumerable.Range(1,12)))
+            throw new InvalidOperationException("CHP execution requires exactly twelve ordered monthly service inlets.");
+        var rows=new List<PriorityMonth>(12);
+        foreach(var m in ordered)
+        {
+            token.ThrowIfCancellationRequested();
+            rows.Add(DispatchPriorityHeating(equipment,backup,hotStandby,m.MonthNumber,m.RequiredHeat,
+                m.HeatingHours,m.MeanCircuitCelsius,binding));
+        }
+        return rows.AsReadOnly();
+    }
+
     /// <summary>Heating-only CHP-first dispatch on an explicitly resolved common calendar.
     /// Full-load equivalent dispatch, not hourly adequacy. Preserve any capacity shortfall.</summary>
     public static PriorityMonth DispatchPriorityHeating(Equipment equipment,BackupEquipment? backup,

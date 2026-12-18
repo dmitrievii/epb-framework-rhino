@@ -339,6 +339,30 @@ Check(Near(priorityShort.UnservedHeat,30)&&Near(priorityShort.BackupHeat,100)&&N
     "canonical CHP-priority generator retains capacity shortfall");
 Hold(()=>H5056ChpPhysicalDispatch.DispatchPriorityHeating(priorityChp,priorityBackup with{OwnerId=priorityChp.GeneratorId},false,1,80,10,50),
     "canonical CHP-priority generator rejects competing physical identity");
+var annualChpLoads=Enumerable.Range(1,12)
+    .Select(m=>new H5056ChpPhysicalDispatch.HeatingLoad(m,m%2==0?80:0,10,50)).ToArray();
+var annualChp=H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup,false,annualChpLoads,CancellationToken.None);
+Check(annualChp.SequenceEqual(annualChpLoads.Select(m=>H5056ChpPhysicalDispatch.DispatchPriorityHeating(
+    priorityChp,priorityBackup,false,m.MonthNumber,m.RequiredHeat,m.HeatingHours,m.MeanCircuitCelsius)))&&
+    Near(annualChp.Sum(m=>m.Chp.FuelHhvKilowattHours),660)&&Near(annualChp.Sum(m=>m.BackupHeat),180),
+    "canonical CHP annual state uses the identical independent monthly dispatch and zero-load behaviour");
+Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup,false,
+    annualChpLoads.Reverse().ToArray(),CancellationToken.None),"canonical CHP annual state rejects reordered inlets");
+Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup,false,
+    annualChpLoads.Take(11).ToArray(),CancellationToken.None),"canonical CHP annual state rejects incomplete inlets");
+// Explicit graph class ownership can differ from the legacy inclusive
+// equality convention. Both dispatch and its balance must honor that owner.
+var graphJointMethod=typeof(H5056BivalentJointDiagnostic).GetMethod("CalculateClasses",
+    BindingFlags.Static|BindingFlags.NonPublic)??throw new InvalidOperationException("Missing joint class kernel");
+var graphJointCalendar=new Dictionary<(int Daily,int Hourly),int>{{(0,0),24},{(5,5),24}};
+var graphJointDays=new Dictionary<int,double>{{0,1},{5,1}};
+var graphJointHours=new Dictionary<int,double>{{0,24},{5,24}};
+var graphJoint=(IReadOnlyList<H5056BivalentJointCell>)graphJointMethod.Invoke(null,new object?[]{
+    1,graphJointCalendar,graphJointDays,graphJointHours,35d,0d,35d,55d,20d,.4d,10d,200d,0d,2d,24d,
+    H5056BivalenceClassOwner.HeatPump,
+    null,(Func<int,bool>)(temperature=>temperature>0)})!;
+Check(Near(graphJoint.Sum(m=>m.HeatingHeat),15)&&graphJoint.Where(m=>m.DailyClass==0).All(m=>Near(m.HeatingHeat,0)),
+    "joint bivalent physical class selector owns dispatch and heat-balance numerator");
 var noStandby=H5056PhysicalThermalOperation.BoilerLoss(true,10,10,.3,3,7,1.1,.95,.98,.01);
 Check(noStandby.Standby==0&&Near(noStandby.Total,H5056NormativeEquationKernel.Eq87Or88ModulatingBoilerLoss(10,10,.3,1.1,.95,.98,.01)),
     "modulating boiler posts principal conversion loss once");

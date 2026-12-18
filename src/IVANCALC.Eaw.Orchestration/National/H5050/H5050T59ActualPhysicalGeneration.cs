@@ -59,13 +59,11 @@ public sealed record H5050T59ActualPhysicalGeneration(string SourceId,string Con
     {
         if(loads.Count!=12||!loads.Select(m=>m.MonthNumber).SequenceEqual(Enumerable.Range(1,12)))
             throw new InvalidOperationException("Twelve ordered physical service loads required.");
-        var rows=new List<Month>(12);
-        foreach(var m in loads)
-        {
-            token.ThrowIfCancellationRequested();
-            var heat=H5050T59ReferenceGeneration.DispatchMonth(Chp,Backup,ChpHotStandbyDuringHeating,m.MonthNumber,m.RequiredHeating,m.HeatingHours,m.MeanCircuitCelsius,binding);
-            rows.Add(new(heat,m.DirectElectricDhw,K.Eq243HydronicHeatingPumpAuxiliary(DistributionPumpKilowatts,m.HeatingHours)));
-        }
-        return new(basis,this,rows.AsReadOnly());
+        var heating=H5056ChpPhysicalDispatch.DispatchHeatingYear(Chp,H5050T59ReferenceGeneration.PhysicalBackup(Backup),
+            ChpHotStandbyDuringHeating,loads.Select(m=>new H5056ChpPhysicalDispatch.HeatingLoad(
+                m.MonthNumber,m.RequiredHeating,m.HeatingHours,m.MeanCircuitCelsius)).ToArray(),token,binding);
+        var rows=loads.Select((m,i)=>new Month(H5050T59ReferenceGeneration.ProjectMonth(heating[i]),
+            m.DirectElectricDhw,K.Eq243HydronicHeatingPumpAuxiliary(DistributionPumpKilowatts,m.HeatingHours))).ToArray();
+        return new(basis,this,Array.AsReadOnly(rows));
     }
 }

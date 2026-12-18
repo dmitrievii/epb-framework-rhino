@@ -54,7 +54,13 @@ public static class H5056BivalentJointDiagnostic
             throw new InvalidOperationException("EAW-H5056-B11G: calendar margin mismatch.");
         var split=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(heatingDayCounts,indoor,bivalence);
         if(requiredH>0 && split.TotalHeatingDegreeDays<=0) throw new InvalidOperationException("EAW-H5056-B11G: missing heating degree days.");
-        var hpShare = exactClassOwner == H5056BivalenceClassOwner.HeatPump ? split.HeatPumpShare : split.TotalHeatingDegreeDays > 0 ? heatingDayCounts.Where(x=>IsHeatPumpClass(x.Key)).Sum(x=>Math.Max(0,indoor-x.Key)*x.Value)/split.TotalHeatingDegreeDays : 0;
+        // The same physical class selector must govern the numerator and the
+        // actual schedule, including graph-owned equality. Retain the original
+        // arithmetic for the legacy inclusive boundary when no override exists.
+        var hpShare = primaryOwns is null && exactClassOwner == H5056BivalenceClassOwner.HeatPump
+            ? split.HeatPumpShare
+            : split.TotalHeatingDegreeDays > 0
+                ? heatingDayCounts.Where(x=>IsHeatPumpClass(x.Key)).Sum(x=>Math.Max(0,indoor-x.Key)*x.Value)/split.TotalHeatingDegreeDays : 0;
         var totalHours=calendar.Values.Sum();
         double Capacity(double sink,int source)=>H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sink,source);
         double Sink(int source)=>heatingSinkByClass?.Invoke(source)??sinkH;
