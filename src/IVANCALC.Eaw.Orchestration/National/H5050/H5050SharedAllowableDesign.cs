@@ -20,6 +20,10 @@ namespace IVANCALC.Eaw.Orchestration;
 /// are materialized by REF9O with explicit reference pipe fractions; no statutory admission.</summary>
 public static class H5050SharedAllowableDesign
 {
+    // B9 comparison convention for a central stored reference network.
+    internal static bool StoredDhwCirculation(BuildingCategory category) =>
+        category != BuildingCategory.SingleFamilyHouse;
+
     public sealed record ZoneDemand(string ZoneId,IReadOnlyList<double> MonthlyHwbKilowattHours);
     public sealed record ClimateDemand(ClimateBasis Climate,IReadOnlyList<double> MonthlyHwbKilowattHours,IReadOnlyList<ZoneDemand> Zones)
     { public double AnnualHwbKilowattHours=>MonthlyHwbKilowattHours.Sum(); }
@@ -524,15 +528,16 @@ public static class H5050SharedAllowableDesign
             coefficients!.A,coefficients.B,coefficients.C,coefficients.D,coefficients.E,coefficients.F,0,true,false,H5056CombinedBoilerDhwTemperatureBasis.StorageMeanTemperatureTable16,source+"; "+coefficients.Source);
         double H(H5056PipeSection section)=>H5056HeatingDistributionCatalog.DefaultLengthMetres(bf,1,H5056EmitterType.RadiatorOrIndividualHeater,section,false);
         double W(H5056DhwPipeSection section)=>H5056DhwLossCatalog.DefaultLengthMetres(bf,section,commonMixed?H5056DhwUsageCategory.OfficeRestaurantEducationRetail:H5056DhwUsageCategory.ResidentialHospitalityHospitalCare);
+        var circulation=StoredDhwCirculation(project.RegulatoryContext.BuildingCategory);
         var dimensions=new ReferenceDimensions(H(H5056PipeSection.Distribution),H(H5056PipeSection.Riser),H(H5056PipeSection.Branch),
-            W(H5056DhwPipeSection.Distribution),W(H5056DhwPipeSection.Riser),W(H5056DhwPipeSection.Branch),efh?0:W(H5056DhwPipeSection.CirculationDistribution),efh?0:W(H5056DhwPipeSection.CirculationRiser),H5056DhwLossCatalog.StorageVolumeLitres(H5056DhwStorageType.IndirectPost1994,bf));
+            W(H5056DhwPipeSection.Distribution),W(H5056DhwPipeSection.Riser),W(H5056DhwPipeSection.Branch),circulation?W(H5056DhwPipeSection.CirculationDistribution):0,circulation?W(H5056DhwPipeSection.CirculationRiser):0,H5056DhwLossCatalog.StorageVolumeLitres(H5056DhwStorageType.IndirectPost1994,bf));
         ClimateDemand ScopedDemand(ClimateBasis climate,MonthlyDemandResult demand)
         {
             var zones=demand.Zones.Where(z=>scope!.Contains(z.ZoneId)).ToArray();
             return new(climate,Enumerable.Range(0,12).Select(m=>zones.Sum(z=>z.HeatingDemand[m])).ToArray(),
                 zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray());
         }
-        var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,!efh,
+        var result=new Receipt(benchmark,iteration,lv,bf,area,heating,dhw,generator,dimensions,efh?55:60,efh?45:35,circulation,
             scope is not null?ScopedDemand(ClimateBasis.Reference,thermal.Rd):realReference?new ClimateDemand(ClimateBasis.Reference,thermal.Rd.HeatingDemand.ToArray(),thermal.Rd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Reference,
             scope is not null?ScopedDemand(ClimateBasis.Site,thermal.Sd):realReference?new ClimateDemand(ClimateBasis.Site,thermal.Sd.HeatingDemand.ToArray(),thermal.Sd.Zones.Select(z=>new ZoneDemand(z.ZoneId.Value,z.HeatingDemand.ToArray())).ToArray()):design.Site,
             realReference?source+"; real LT and Ref LV (not allowable LT)":source)

@@ -2179,11 +2179,18 @@ internal sealed class H5050ScenarioMaterializer
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
         if(actualDhw is null && !H5056ResolvedHeatingEquipment.TryDhw(actual,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
-        bool circulation=plan.DirectElectricBenchmark?.Circulation ?? actualDhw.HasCirculation;
+        // Build the Allowable network before calculating pipe losses, pump energy
+        // and recovered heat. A split space-only plant does not own the DHW loop.
+        var categoryNetwork=request.NationalServices is not null && stateCooling is not null &&
+            serviceScope is null && !surface && plan.DirectElectricBenchmark is null;
+        bool circulation=plan.DirectElectricBenchmark?.Circulation ?? plan.DhwCirculation ??
+            (categoryNetwork ? H5050SharedAllowableDesign.StoredDhwCirculation(category) : actualDhw.HasCirculation);
         if(hp && circulation && !mfhHp) return new("TECHNOLOGY_HOLD","REF6D isolated joint-timebase scope excludes circulating DHW.");
         var district=technology==H5050ReferenceGenerator.DistrictExchanger;
         var pellet=technology==H5050ReferenceGenerator.Pellet;
-        H5050ReferencePlantReceipt receipt = new("INPUT", "OIB §8.1–8.3 pre-2025 pipe row interpretation; unspecified circulation/accounting inherited from actual equipment; no statutory posting.") {ReferenceTechnology=technology.ToString(),DhwCirculation=circulation,RatingAuthority=surface?"Eq43/76/103 candidate only; not HP rating authority":district?"§8.5.7 Pkom=PTW,WT, Eq43 stored-service candidate":"Eq43/76/103 stored combined boiler default; applicability to modulating reference under review"};
+        H5050ReferencePlantReceipt receipt = new("INPUT", categoryNetwork
+            ? "B9 stored reference network with category circulation and inherited accounting; pre-2025 pipe rows; no statutory posting."
+            : "OIB §8.1–8.3 pre-2025 pipe row interpretation; unspecified circulation/accounting inherited from actual equipment; no statutory posting.") {ReferenceTechnology=technology.ToString(),DhwCirculation=circulation,RatingAuthority=surface?"Eq43/76/103 candidate only; not HP rating authority":district?"§8.5.7 Pkom=PTW,WT, Eq43 stored-service candidate":"Eq43/76/103 stored combined boiler default; applicability to modulating reference under review"};
         try
         {
             var profile = zone.ResolveUsageProfile(profiles);

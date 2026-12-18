@@ -413,6 +413,21 @@ public static class ReportCheck {
                  Math.Abs(spaceDemand.CoolingDemand[m]-waterDemand.CoolingDemand[m])>1e-6))
               throw new InvalidOperationException("Mixed reference selected services do not share the verified thermal state: "+id);
       }
+      if(stateFirst && !mixedPosted && independent!.ReferenceTechnology is
+          (nameof(NationalEnergy.H5050ReferenceGenerator.GasCondensing) or
+           nameof(NationalEnergy.H5050ReferenceGenerator.Pellet) or
+           nameof(NationalEnergy.H5050ReferenceGenerator.DistrictExchanger)))
+      {
+          var circulating=independent.IndependentProject!.RegulatoryContext.BuildingCategory !=
+              IVANCALC.Eaw.Core.Model.BuildingCategory.SingleFamilyHouse;
+          var zoneResult=independent.IndependentHeatingResult!.Zones.Single();
+          if(independent.DhwCirculation!=circulating || zoneResult.DhwLosses is not {} pipes ||
+             (pipes.CirculationDistributionLengthPerSystemMetres+pipes.CirculationRiserLengthPerSystemMetres>0)!=circulating ||
+             zoneResult.AuxiliaryEnergy?.Months is not {Count:12} months ||
+             months.Any(m=>!double.IsFinite(m.DhwDistributionAuxiliaryKilowattHours) ||
+                 (circulating ? m.DhwDistributionAuxiliaryKilowattHours<=0 : m.DhwDistributionAuxiliaryKilowattHours!=0)))
+              throw new InvalidOperationException($"Reference DHW circulation, return pipes or pump inconsistent: {id}, {state.Scenario}");
+      }
       var attributeAuthority=stateFirst?independent!.IndependentAuxiliaryAuthority:null;
       if(attributeAuthority is not null&&(!string.Equals(attributeAuthority.ComponentAge.ToString(),independent!.AuxiliaryAge,StringComparison.Ordinal)||
           string.IsNullOrWhiteSpace(attributeAuthority.Source)||attributeAuthority.ActualSourceId==independent.ConnectedInlets!.FixedHeatingOwner))
