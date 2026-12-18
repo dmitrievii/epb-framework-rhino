@@ -216,6 +216,12 @@ try:
   summary['nationalMonthly']=national['summary']
   save()
   print('NATIONAL MONTHLY',national['summary'],flush=True)
+  divergence=read(OUT/'monthly-comparison/44-case-first-divergence.json')
+  print('FIRST OBSERVED THERMAL DIVERGENCE',divergence['counts'],flush=True)
+  print('USEFUL HEATING FIRST DIFFERENCE GROUPS',divergence['useful_heating_delta_groups'],flush=True)
+  for row in divergence['states']:
+   if not row['published'] or not row['monthly_parity'] or not row['annual_parity']:
+    print('FIRST DIVERGENCE STATE',json.dumps(row,sort_keys=True,allow_nan=False),flush=True)
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
         dispatch_paths=census['bound_dispatch_paths'],valid_graphs=census['valid_final_graph_projections'],
         complete_dhw=census['cases_with_complete_dhw_service_paths'],shared_dhw=census['cases_with_shared_heating_dhw_generator'],
