@@ -291,7 +291,7 @@ for use in ('Lighting', 'OperationalElectricity'):
                     baseline=row['Baseline'][month-1], current=row['Current'][month-1], delta=delta))
     print('NWG electricity', use, 'vectors', len(vectors), 'mismatched months', errors)
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=232,energy_parity=172,monthly_service_parity=170,
+for metric, minimum in dict(published=234,energy_parity=172,monthly_service_parity=170,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
         physical_nwg_reference_heating_states=12,
         stored_reference_states=56,stored_reference_monthly_parity=46,
@@ -300,6 +300,11 @@ for metric, minimum in dict(published=232,energy_parity=172,monthly_service_pari
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
 for case in national:
     for state in case['States']:
+        if state['Published'] and any(row['Use']=='Lighting' for row in state['MonthlyServiceDeltas']):
+            for row in state['MonthlyServiceDeltas']:
+                if row['Use']=='Ventilation' and not row['IsExport'] and max(map(abs,row['Delta']))>1e-6:
+                    discrepancies.append(dict(status='NWG_FAN_REGRESSION', configuration=case['configuration'],
+                        scenario=state['Scenario'], carrier=row['Carrier'], delta=row['Delta']))
         network=state.get('InstalledNetwork') or {}
         if network.get('BoilerCycles'):
             for row in state['MonthlyServiceDeltas']:

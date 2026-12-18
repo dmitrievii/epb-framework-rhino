@@ -648,6 +648,21 @@ public sealed class H5056CoupledPlant
     // stored plant only. A split benchmark must retain its own service basis.
     public bool CombinedStoredReference {get;init;}
 
+    // The RefVent thermal service uses calculated Eq.60–63 fractions on
+    // the coupled NWG air/cooling boundary. Preserve the installed graph
+    // and its full-active-month calendar for Actual.
+    internal bool ReferenceAirPeriod {get;private set;}
+    public H5056CoupledPlant ForReferenceAirPeriod(H5056HeatingDhwDefinition definition)
+    {
+        if(CombinedStoredReference || Operation is not null ||
+           !H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(definition) ||
+           ResolveSharedSecondaryExchanger(definition) is null)
+            throw new InvalidOperationException("Reference air period requires one shared NWG exchanger.");
+        var copy=(H5056CoupledPlant)MemberwiseClone();
+        copy.ReferenceAirPeriod=true;
+        return copy;
+    }
+
     internal sealed record LocalOperation(H5056HeatingDhwDefinition Definition,
         H5056ZoneHeatingPeriodResult Period,bool CylinderBank,double? InfraredFactor,H5056LocalHeatPumpEquipment? Groundwater);
     internal LocalOperation? Operation {get;private set;}

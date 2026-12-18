@@ -1005,6 +1005,11 @@ internal sealed class H5050ScenarioMaterializer
                && activeSolarPostings is not {Count:>0} && nativeEn48 is not {Count:>0} && request.RltDefinitions.All(IsPassiveAirRenewal))
                 servicePlant=servicePlant.ForInstalledServices(h5050HeatingDefinitions.Single(),project,h5056Periods,geometry.CharacteristicLengthMetres,
                     request.RltDefinitions.Count==0 ? request.NationalServices!.LocalHeatPump : null);
+            if (physicalHeat && servicePlant is not null &&
+                kind is (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate) &&
+                (coolingDefinitions.Count>0 || request.RltDefinitions.Count>0) &&
+                H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(h5050HeatingDefinitions.Single()))
+                servicePlant=servicePlant.ForReferenceAirPeriod(h5050HeatingDefinitions.Single());
             heatingNetwork = new H5056MonthlyServiceNetwork(
                 project, h5050HeatingDefinitions, h5056Pre, serviceDemand, climate, profiles,
                 h5056Periods, serviceTransmission, serviceVentilation, null, h5057, request.RltDefinitions,
@@ -1071,7 +1076,7 @@ internal sealed class H5050ScenarioMaterializer
             request.Project.RegulatoryContext.BuildingCategory != BuildingCategory.NonResidentialBuilding)
             external = external with { HouseholdOrOperationalElectricity = new H5050HouseholdElectricityCalculator().Calculate(project, profiles) };
         external = external with { H5057FinalEnergyIntegrated = h5057?.IsCalculated ?? true };
-        external = new H5058CoolingCalculator().ToH5050Transfer(h5058, external);
+        external=TransferCooling(h5058,external,HasUncooledFan(request,project,coolingDefinitions));
 
         var diagnostics = new List<IVANCALC.Eaw.Core.Diagnostics.Diagnostic>();
         if(activeUnifiedStorage is { Count: > 0 })
@@ -1777,6 +1782,17 @@ internal sealed class H5050ScenarioMaterializer
 
     // H5057 air renewal remains a technical service outside the heating
     // period even when no H5058 machine exists. Keep Eq.9 envelope air separate.
+    private static H5050ExternalSystemEnergy TransferCooling(H5058CoolingResult cooling,
+        H5050ExternalSystemEnergy external,bool uncooledFan)
+    {
+        // An empty H5058 result would create a fictitious zero cooling
+        // carrier via the generic H5050 fallback and invalidate fan scope.
+        if (uncooledFan && cooling.Zones.Count==0 && cooling.ResidentialFanOnly.Count==0 &&
+            cooling.TotalFinalEnergy.ToArray().All(v=>v==0))
+            return external with {H5058FinalEnergyIntegrated=cooling.FinalEnergyIntegrated};
+        return new H5058CoolingCalculator().ToH5050Transfer(cooling,external);
+    }
+
     private static bool HasUncooledFan(EawCalculationRequest request,EawProject project,
         IReadOnlyList<H5058CoolingDefinition> cooling) =>
         request.NationalServices is not null && cooling.Count==0 &&
@@ -1787,7 +1803,8 @@ internal sealed class H5050ScenarioMaterializer
         request.Project.VentilationDefinitions.Single() is {Mode:VentilationMode.Mechanical,NightVentilationAvailable:false} vent &&
         vent.Id==request.RltDefinitions.Single().VentilationId &&
         request.ExternalSystemEnergy.VentilationFinalEnergy is null &&
-        request.ExternalSystemEnergy.CarrierResolvedFlows?.Any(x=>x.Use==H5050EnergyUse.Ventilation)!=true;
+        request.ExternalSystemEnergy.CoolingFinalEnergy is null &&
+        request.ExternalSystemEnergy.CarrierResolvedFlows?.Any(x=>x.Use is H5050EnergyUse.Ventilation or H5050EnergyUse.Cooling)!=true;
 
     private static H5057ZoneResult RequireFan(H5057RltResult? air,H5057RltDefinition definition,ZoneId zone)
     {
@@ -1853,7 +1870,7 @@ internal sealed class H5050ScenarioMaterializer
                (z.Eq61To64.MonthlyAbsorptionMachineHeat.AnnualSum>0 && plant.IndependentAbsorption is not {Applies:true}) || z.Eq61To64.MonthlyDistrictCoolingEnergy.AnnualSum>0))
             throw new InvalidOperationException("State-first cooling has unresolved or competing physical services: "+
                 string.Join("; ",cooling.Diagnostics.Select(d=>d.Code+":"+d.Message)));
-        external=coolingSolver.ToH5050Transfer(cooling,external);
+        external=TransferCooling(cooling,external,HasUncooledFan(request,project,coolingDefinitions));
         // H5050 uses the same service factory as Actual. No seed generator,
         // no duplicate heating/cooling or demand-dependent PV allocation.
         if (zul is not null)

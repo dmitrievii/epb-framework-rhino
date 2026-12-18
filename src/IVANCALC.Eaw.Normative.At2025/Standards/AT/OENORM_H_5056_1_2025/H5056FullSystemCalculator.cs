@@ -230,8 +230,14 @@ internal sealed class H5056FullSystemCalculator
             heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,storedOperation);
         }
         var combinedReference=storedOwner is not null || executionContext.DiagnosticMaximumReferenceCombinedRuntime;
-        const string secondaryOperation="Connected common secondary drive and full active month for distribution and service losses; engineering convention only.";
-        if(boilerDuty is not null||sharedSecondaryOwner is not null)
+        var referenceAirPeriod=Plant?.ReferenceAirPeriod==true;
+        if(referenceAirPeriod && (sharedSecondaryOwner is null || boilerDuty is not null ||
+           heatingPeriod.MonthlyHeatingFractions is null || !heatingPeriod.HeatingFractionSourceClosed))
+            throw new InvalidOperationException("Reference air service requires closed heating fractions and exchanger ownership.");
+        var secondaryOperation=referenceAirPeriod
+            ? "Connected common secondary drive with calculated RefVent thermal fractions; engineering convention only."
+            : "Connected common secondary drive and full active month for distribution and service losses; engineering convention only.";
+        if(boilerDuty is not null || (sharedSecondaryOwner is not null && !referenceAirPeriod))
             heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,boilerDuty?.Source??secondaryOperation);
 
         if ((executionContext.DiagnosticStoredCombinedBoilerSharedCycling || executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime) &&
