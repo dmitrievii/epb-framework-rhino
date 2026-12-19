@@ -143,6 +143,24 @@ def check_national(actual, expected, group, stem):
             s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
             s['FirstObservedThermalDivergence']={service:first_thermal_divergence(stages,service)
                 for service in ('HEATING','DHW')}
+            # Diagnostic only: distinguish opposing component deltas from a
+            # genuine aggregate loss discrepancy. Never use baseline in execution.
+            loss_rows={r['Stage']:r for r in stages}
+            s['DhwLossCancellationProbe']=None
+            distribution=loss_rows.get('SYS.DHW.DISTRIBUTION_LOSS')
+            storage=loss_rows.get('SYS.DHW.STORAGE_LOSS')
+            if distribution and storage and distribution['Delta'] is not None and storage['Delta'] is not None:
+                d,t=distribution['Delta'],storage['Delta']
+                gross=sum(abs(x)+abs(y) for x,y in zip(d,t,strict=True))
+                net=[x+y for x,y in zip(d,t,strict=True)]
+                s['DhwLossCancellationProbe']=dict(
+                    distribution_delta_kwh=d,storage_delta_kwh=t,
+                    combined_delta_kwh=net,
+                    gross_absolute_delta_kwh=gross,
+                    combined_absolute_delta_kwh=sum(map(abs,net)),
+                    cancellation_fraction=None if gross==0 else 1-sum(map(abs,net))/gross,
+                    opposite_sign_months=[i+1 for i,(x,y) in enumerate(zip(d,t,strict=True)) if x*y<0],
+                    interpretation='Component cancellation is evidence, not proof of misclassification or physical equivalence')
             if s['InstalledNetwork'] is not None:
                 net=s['InstalledNetwork']
                 if net['UsesLocalBranches']:
