@@ -350,6 +350,73 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
     annualChpLoads.Reverse().ToArray(),CancellationToken.None),"canonical CHP annual state rejects reordered inlets");
 Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup,false,
     annualChpLoads.Take(11).ToArray(),CancellationToken.None),"canonical CHP annual state rejects incomplete inlets");
+// P04–P08: analytic controls use authored equipment inputs only, not
+// a validation-case carrier target.
+{
+    var policy=H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration;
+    var hpServices=new H5056PhysicalHeatPumpServices("P05-COMPRESSOR",
+        H5056HeatPumpIntervalEquations.SourceTemperatureKind.OutdoorAir){RuntimePolicy=policy};
+    // RH: 12 kWh / 2 kW, TW: 9 kWh / 3 kW. One twelve-hour
+    // compressor has .75 common modulation, not two independent full calendars.
+    var joint=H5056HeatPumpRuntimeCalculator.ResolveJoint(12,2,8,9,3,12,policy);
+    var common=hpServices.ResolveSharedRuntime(6,3,12);
+    Check(joint.Heating is not null&&joint.Dhw is not null&&Near(common.Degree,.75)&&
+        Near(joint.Heating.RuntimeHours,8)&&Near(joint.Dhw.RuntimeHours,4)&&
+        Near(joint.Heating.ModulationDegree,joint.Dhw.ModulationDegree)&&
+        Near(joint.Heating.ModulationDegree,common.Degree)&&
+        Near(joint.TotalRuntimeHours,12)&&Near(joint.CommonLoadFactor,1)&&
+        Near(2*joint.Heating.RuntimeHours*common.Degree,12)&&
+        Near(3*joint.Dhw.RuntimeHours*common.Degree,9)&&!joint.Heating.SourceClosed&&!joint.Dhw.SourceClosed,
+        "P05 shared modulating compressor uses one degree, actual runtime and two conserved heat deliveries");
+    var stopped=H5056HeatPumpRuntimeCalculator.ResolveJoint(0,0,0,0,0,12,policy);
+    Check(stopped.Heating is null&&stopped.Dhw is null&&stopped.TotalRuntimeHours==0,
+        "P05 absent loads do not fabricate runtime");
+    Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(20,2,12,9,3,12,policy),
+        "P05 shared capacity exhaustion rejects rather than clipping");
+    Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(8,2,6,3,3,20,policy),
+        "P05 common modulation must also respect the heating subcalendar");
+    var fixedJoint=H5056HeatPumpRuntimeCalculator.ResolveJoint(12,2,8,9,3,12,
+        H5056HeatPumpRuntimePolicy.SourceExactNonModulating);
+    Check(Near(fixedJoint.TotalRuntimeHours,9)&&Near(fixedJoint.CommonLoadFactor,.75),
+        "P05 source-exact nonmodulating schedule retains its original interval boundary");
+    var classes=new Dictionary<int,double>{{-5,1},{0,1},{5,1}};
+    var inclusive=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(classes,20,0);
+    var graph=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(classes,20,0,t=>t>0);
+    Check(Near(inclusive.TotalHeatingDegreeDays,60)&&Near(inclusive.HeatPumpHeatingDegreeDays,35)&&
+        Near(graph.TotalHeatingDegreeDays,60)&&Near(graph.HeatPumpHeatingDegreeDays,15)&&
+        Near(graph.AdditionalGeneratorHeatingDegreeDays,45)&&Near(graph.HeatPumpShare,.25)&&
+        Near(graph.HeatPumpShare+graph.AdditionalGeneratorShare,1)&&!graph.SourceClosed,
+        "P06 graph-owned exact bivalence class controls both complementary HGT shares");
+
+    var days=Enumerable.Range(1,12).Select(m=>(double)DateTime.DaysInMonth(2025,m)).ToArray();
+    var available=days.Select((d,m)=>m==0?0:d).ToArray();
+    var nightDays=new double[12];nightDays[6]=4;
+    var night=AirStandard.H5057NightCalendarBoundary.ResolveDeclaredOperation(nightDays,available,days,8,2);
+    Check(night.DailyHours==8&&night.AirChangesPerHour==2&&Near(nightDays[6]*night.DailyHours*night.AirChangesPerHour,64),
+        "P04 fan night runtime and air-change margin use one declared calendar");
+    Hold(()=>AirStandard.H5057NightCalendarBoundary.ResolveDeclaredOperation(nightDays,available,days,null,2),
+        "P04 positive night calendar without duty cannot silently become zero");
+    Hold(()=>AirStandard.H5057NightCalendarBoundary.ResolveDeclaredOperation(nightDays,available,days,8,null),
+        "P04 positive night calendar without air change cannot silently become zero");
+    var conflicting=(double[])nightDays.Clone();conflicting[0]=1;
+    Hold(()=>AirStandard.H5057NightCalendarBoundary.ResolveDeclaredOperation(conflicting,available,days,8,2),
+        "P04 night ventilation cannot overlap a fully heated month");
+    var off=AirStandard.H5057NightCalendarBoundary.ResolveDeclaredOperation(new double[12],available,days,null,null);
+    Check(off.DailyHours==0&&off.AirChangesPerHour==0,
+        "P04 explicitly absent night operation needs no artificial rating");
+
+    // Explicit partial-load characteristics only. These are engineering test
+    // inputs, not invented Table68 fuel-cell coefficients.
+    var mixedEquipment=priorityChp with {Half=new H5056ChpEfficiencyPoint(.75,.25,.5),StandbyFuelKilowatts=.1};
+    var declaredSchedule=new H5056ChpPhysicalDispatch.Schedule(12,4,4,2,20,10,0);
+    var mixedChp=H5056ChpPhysicalDispatch.Calculate(mixedEquipment,declaredSchedule);
+    Check(Near(mixedChp.HeatingKilowattHours,20)&&Near(mixedChp.DhwKilowattHours,10)&&
+        Near(mixedChp.FuelHhvKilowattHours,66.2)&&Near(mixedChp.GrossElectricityKilowattHours,17)&&
+        Near(mixedChp.AuxiliaryKilowattHours,.8)&&Near(mixedChp.BalanceResidual,0)&&!mixedChp.StatutoryAdmission,
+        "P07 CHP declared full, half and standby operation closes both thermal services and the coproduct");
+    Hold(()=>H5056ChpPhysicalDispatch.Calculate(priorityChp,declaredSchedule),
+        "P07 missing half-load characteristics remain blocked");
+}
 // Explicit graph class ownership can differ from the legacy inclusive
 // equality convention. Both dispatch and its balance must honor that owner.
 var graphJointMethod=typeof(H5056BivalentJointDiagnostic).GetMethod("CalculateClasses",

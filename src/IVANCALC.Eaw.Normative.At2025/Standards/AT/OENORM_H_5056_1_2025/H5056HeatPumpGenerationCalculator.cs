@@ -303,7 +303,8 @@ internal static class H5056HeatPumpGenerationCalculator
         }
 
         var backupReceipts=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.Calculate(backupMonths!,
-            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,physicalFloorArea,indoorTemperatureCelsius,defaults.DhwMeanTemperatureCelsius,heatingBufferVolumeLitres,physicalServices?.SecondaryBoiler);
+            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,physicalFloorArea,indoorTemperatureCelsius,defaults.DhwMeanTemperatureCelsius,
+            backup.SharedBufferId is null?0:heatingBufferVolumeLitres,physicalServices?.SecondaryBoiler);
         if(backupReceipts is not null) backupReceipts.Select(x=>x.HeatingLoss).ToArray().CopyTo(genH,0);
         return H5056HeatPumpGenerationCalculation.Create(
             genH, genTw, envH, envTw,
@@ -426,7 +427,7 @@ internal static class H5056HeatPumpGenerationCalculator
         var dispatchTrace = bivalentCells is null ? null : Enumerable.Range(0,12).Select(m =>
         {
             var bins = temperatureBins[m];
-            var split = H5056BivalentAlternativeHeatAllocationCalculator.Calculate(bins.HeatingDayCounts, indoorTemperatureCelsius, defaults.HeatPumpBivalenceTemperatureCelsius);
+            var split = H5056BivalentAlternativeHeatAllocationCalculator.Calculate(bins.HeatingDayCounts, indoorTemperatureCelsius, defaults.HeatPumpBivalenceTemperatureCelsius, PrimaryOwns);
             var cells = bivalentCells.Where(x => x.Month == m+1).ToArray();
             var exactClassHgt = bins.HeatingDayCounts.Where(x => x.Key == defaults.HeatPumpBivalenceTemperatureCelsius).Sum(x => Math.Max(0,indoorTemperatureCelsius-x.Key)*x.Value);
             return new H5056BivalentMonthlyDispatchReceipt(m+1,climate.Basis.ToString(),temperatureFrequency.InterpretationProfileId,temperatureFrequency.ClimateRegionCode,
@@ -639,7 +640,7 @@ internal static class H5056HeatPumpGenerationCalculator
         var hpHeatingDegreeDays = heatingWeights.Values.Sum();
         var hpHeatingFraction = bivalentAlternative
             ? H5056BivalentAlternativeHeatAllocationCalculator.Calculate(
-                temperatureBins.HeatingDayCounts, indoorTemperatureCelsius, bivalenceTemperatureCelsius).HeatPumpShare
+                temperatureBins.HeatingDayCounts, indoorTemperatureCelsius, bivalenceTemperatureCelsius, primaryOwns).HeatPumpShare
             : (totalHeatingDegreeDays <= 1e-12 ? 1.0 : Math.Clamp(hpHeatingDegreeDays / totalHeatingDegreeDays, 0.0, 1.0));
         var deliveredHeating = requiredHeating * hpHeatingFraction;
         var totalMonthHours = temperatureBins.HourCounts.Values.Sum();

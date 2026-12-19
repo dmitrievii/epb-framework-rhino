@@ -290,6 +290,80 @@ for use in ('Lighting', 'OperationalElectricity'):
                     scenario=scenario, use=use, carrier=row['Carrier'], month=month,
                     baseline=row['Baseline'][month-1], current=row['Current'][month-1], delta=delta))
     print('NWG electricity', use, 'vectors', len(vectors), 'mismatched months', errors)
+# State-identity regression lock from the supplied 2379fe74 / Actions 50393439693
+# national receipt. Validation only: never used to materialize equipment or
+# generate values. Masks are (published, annual parity, monthly parity), with
+# bit i = independent scenario i. Aggregate counts alone could conceal swaps.
+prior_state_masks = {
+    ('conventional', '1--base'): (63, 63, 63),
+    ('conventional', '10--base'): (63, 63, 63),
+    ('conventional', '11--base'): (63, 27, 27),
+    ('conventional', '12--base'): (63, 27, 27),
+    ('conventional', '13--base'): (63, 36, 36),
+    ('conventional', '14--base'): (63, 63, 63),
+    ('conventional', '15--base'): (63, 63, 63),
+    ('conventional', '16--base'): (63, 63, 63),
+    ('conventional', '17--base'): (63, 63, 63),
+    ('conventional', '18--base'): (36, 36, 36),
+    ('conventional', '19--base'): (63, 63, 63),
+    ('conventional', '2--base'): (63, 63, 63),
+    ('conventional', '21--base'): (63, 63, 63),
+    ('conventional', '22--base'): (63, 63, 63),
+    ('conventional', '23--base'): (63, 63, 63),
+    ('conventional', '24--base'): (36, 36, 36),
+    ('conventional', '25--base'): (63, 63, 63),
+    ('conventional', '27--base'): (63, 63, 63),
+    ('conventional', '28--base'): (63, 63, 63),
+    ('conventional', '29--base'): (63, 63, 63),
+    ('conventional', '3--base'): (63, 63, 63),
+    ('conventional', '30--base'): (63, 27, 27),
+    ('conventional', '31--base'): (63, 27, 27),
+    ('conventional', '4--base'): (63, 27, 27),
+    ('conventional', '5--base'): (63, 63, 63),
+    ('conventional', '6--base'): (63, 63, 63),
+    ('conventional', '7--base'): (63, 63, 63),
+    ('conventional', '9--base'): (63, 63, 63),
+    ('local', '20--base'): (63, 27, 27),
+    ('local', '26--base'): (63, 27, 27),
+    ('local', '32--base'): (63, 0, 0),
+    ('local', '33--base'): (36, 0, 0),
+    ('local', '34--base'): (63, 0, 0),
+    ('local', '35-monthly-conversion-factors--ap-monthly'): (63, 27, 27),
+    ('local', '35-with-storage--base'): (63, 27, 27),
+    ('local', '35-with-storage-and-solar-mandate--ap-pv'): (63, 27, 27),
+    ('local', '35-without-storage--base'): (63, 27, 27),
+    ('local', 'fuel-cell--full-physical'): (0, 0, 0),
+    ('nwg', '36--ordinary-editor'): (63, 63, 63),
+    ('nwg', '37--ordinary-editor'): (0, 0, 0),
+    ('nwg', '40--ordinary-editor'): (63, 0, 0),
+    ('nwg', '41--ordinary-editor'): (0, 0, 0),
+    ('nwg', '42--ordinary-editor'): (63, 0, 0),
+    ('nwg', '43--ordinary-editor'): (63, 0, 0),
+}
+
+def lost_prior_states(cases, required):
+    actual = {}
+    for case in cases:
+        for state in case['States']:
+            key = (case['group'],case['configuration'],state['Scenario'])
+            if key in actual:
+                raise ValueError('Duplicate national state identity')
+            actual[key] = state
+    for (group,configuration),masks in required.items():
+        for scenario in range(6):
+            state = actual.get((group,configuration,scenario),{})
+            for metric,mask in zip(('Published','EnergyParity','MonthlyServiceParity'),masks):
+                if mask & (1 << scenario) and state.get(metric) is not True:
+                    yield dict(status='NATIONAL_STATE_REGRESSION',group=group,
+                        configuration=configuration,scenario=scenario,metric=metric)
+
+# A newly passing state may never compensate for a lost previously passed state.
+_test_cases=[dict(group='control',configuration='swap',States=[
+    dict(Scenario=0,Published=True,EnergyParity=False,MonthlyServiceParity=False),
+    dict(Scenario=1,Published=True,EnergyParity=True,MonthlyServiceParity=True)])]
+assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) == 2
+discrepancies.extend(lost_prior_states(national,prior_state_masks))
+
 # A successful historical replay must never conceal a loss of ordinary execution.
 for metric, minimum in dict(published=234,energy_parity=172,monthly_service_parity=170,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,

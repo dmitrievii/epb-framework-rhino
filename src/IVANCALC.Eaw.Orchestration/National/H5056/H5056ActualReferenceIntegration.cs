@@ -164,6 +164,7 @@ internal static class MonthlyHeatRecovery
             postRltAuxiliary:false){Plant=plant}.Calculate();
         var result=seed??Evaluate();
         double[]? previousHeating=null;
+        double[]? previousCooling=null;
         for(int pass=1;pass<=PassLimit;pass++)
         {
             token.ThrowIfCancellationRequested();
@@ -174,11 +175,18 @@ internal static class MonthlyHeatRecovery
             if(z.ZoneId!=zone.Id||prior.ZoneId!=zone.Id||climate.Basis!=heatingClimate.Basis)
                 throw new InvalidOperationException(source+" changed zone or climate.");
             var recovered=z.RecoverableDhwLossesKilowattHours;
-            var heat=demand.Zones.Single().HeatingDemand.ToArray();
+            var thermal=demand.Zones.Single();
+            var heat=thermal.HeatingDemand.ToArray();
+            var cold=thermal.CoolingDemand.ToArray();
             var residual=MaximumChange(recovered.ToArray(),prior.RecoverableDhwLossesKilowattHours.ToArray());
             double? heatResidual=previousHeating is null?null:MaximumChange(heat,previousHeating);
+            double? coldResidual=previousCooling is null?null:MaximumChange(cold,previousCooling);
             trace?.Invoke(pass,residual,heatResidual);
-            if(residual<=ToleranceKwh&&(heatResidual<=ToleranceKwh||seed is null&&previousHeating is null))
+            // Do not accept unchanged heating while the same recovered water
+            // heat is still changing cooling demand. Preserve the seedless
+            // already-converged path, and both existing heating/recovery gates.
+            if(residual<=ToleranceKwh&&
+               (heatResidual<=ToleranceKwh&&coldResidual<=ToleranceKwh||seed is null&&previousHeating is null))
             {
                 run.EffectiveProject=project;run.Prepared=prepared;run.InternalGains=internalGains;run.TotalGains=gains;
                 run.MonthlyDemand=demand;run.H5056DhwPreBalance=pre;run.H5056HeatingPeriods=periods;
@@ -186,6 +194,7 @@ internal static class MonthlyHeatRecovery
             }
             if(pass==PassLimit)break;
             previousHeating=heat;
+            previousCooling=cold;
             var next=update(prior,z);
             if(next.ZoneId!=zone.Id||!next.RecoverableDhwLossesKilowattHours.ToArray().SequenceEqual(recovered.ToArray()))
                 throw new InvalidOperationException(source+" changed the physical recovery transfer.");

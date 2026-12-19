@@ -107,14 +107,8 @@ public sealed record H5056PhysicalHeatPumpServices(string SourceId, H5056HeatPum
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public H5056HeatPumpRuntimePolicy RuntimePolicy {get;init;}
     public (double HeatingHours,double DhwHours,double Degree,double Factor) ResolveSharedRuntime(double heatingFullPowerHours,double dhwFullPowerHours,double calendarHours)
-    {
-        if(!double.IsFinite(calendarHours)||calendarHours<=0||!Enum.IsDefined(RuntimePolicy))
-            throw new InvalidOperationException("REF7N invalid shared compressor interval.");
-        EawGeneratorDispatch.RequireCalendar(calendarHours,1e-9,heatingFullPowerHours,dhwFullPowerHours);
-        if(RuntimePolicy==H5056HeatPumpRuntimePolicy.SourceExactNonModulating) return (heatingFullPowerHours,dhwFullPowerHours,1,1);
-        var state=H5056HeatPumpRuntimeCalculator.Resolve(heatingFullPowerHours+dhwFullPowerHours,1,calendarHours,RuntimePolicy);
-        return (heatingFullPowerHours/state.ModulationDegree,dhwFullPowerHours/state.ModulationDegree,state.ModulationDegree,state.ModulationFactor);
-    }
+        => H5056HeatPumpRuntimeCalculator.ResolveSharedFullPowerHours(
+            heatingFullPowerHours,dhwFullPowerHours,calendarHours,RuntimePolicy);
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056PhysicalSourceAuxiliary? SourceAuxiliary {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

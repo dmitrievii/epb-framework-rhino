@@ -22,7 +22,9 @@ public static class H5057ApEquivalentVvs
         if(seed.Zones.Count!=1 || d.SystemKind!=H5057SystemKind.VariableVolumeProcess ||
             d.Conditioning!=H5057ConditioningKind.HeatingHumidificationCooling || d.MaximumVolumeFlowCubicMetresPerHour is not >0 ||
             !schedule.SourceInputsClosed || schedule.HeatingDays is null || schedule.HeatingDays.Count!=12 ||
-            !double.IsFinite(volume) || volume<=0 || effectiveRecovery<0 || effectiveRecovery>.90 || outdoor.Length!=12 ||
+            !double.IsFinite(volume) || volume<=0 || !double.IsFinite(effectiveRecovery) ||
+            effectiveRecovery<0 || effectiveRecovery>.90 || outdoor.Length!=12 ||
+            !double.IsFinite(d.MaximumVolumeFlowCubicMetresPerHour.Value) || outdoor.Any(x=>!double.IsFinite(x)) ||
             p.CoolingSetpointCelsius is not {} roomC || d.HeatingSupplyTemperatureLimitCelsius<=p.HeatingSetpointCelsius ||
             d.CoolingSupplyTemperatureLimitCelsius>=roomC)
             throw new InvalidOperationException("REF11F VVS comparison source unsupported.");
@@ -33,6 +35,15 @@ public static class H5057ApEquivalentVvs
             ??throw new InvalidOperationException("REF11F VVS effective-recovery catalog support unavailable.");
         var max=d.MaximumVolumeFlowCubicMetresPerHour.Value;
         var daily=d.DailyRltHoursOverride??p.DailyRltHours??p.DailyUsageHours;
+        if(!double.IsFinite(daily)||daily<0||daily>24)
+            throw new InvalidOperationException("REF11F VVS invalid daily duty.");
+        if(d.MonthlyNightVentilationDays is not null &&
+            (nightDays is null||!d.MonthlyNightVentilationDays.SequenceEqual(nightDays)))
+            throw new InvalidOperationException("REF11F VVS has competing night-calendar owners.");
+        var night=H5057NightCalendarBoundary.ResolveDeclaredOperation(nightDays,
+            schedule.CalendarDays.Zip(schedule.HeatingDays,(days,h)=>days-h).ToArray(),
+            schedule.CalendarDays,d.DailyNightVentilationHoursOverride??p.DailyNightVentilationHours,
+            d.NightVentilationAirChangePerHourOverride??p.NightAirChangePerHour);
         double Sfp(bool extract)=>(extract?d.ExtractSpecificFanPowerWattsPerCubicMetrePerSecond:d.SupplySpecificFanPowerWattsPerCubicMetrePerSecond)??
             H5057EquationKernel.Eq42To43SpecificFanPower((extract?d.ExtractPressureRisePascal:d.SupplyPressureRisePascal)??(extract?H5057NormativeDefaults.DefaultVvsExtractPressurePascal:H5057NormativeDefaults.DefaultVvsSupplyPressurePascal),
                 (extract?d.ExtractFanEfficiency:d.SupplyFanEfficiency)??H5057NormativeDefaults.DefaultFanTotalEfficiency);
@@ -42,8 +53,8 @@ public static class H5057ApEquivalentVvs
         {
             var days=schedule.CalendarDays[m];var usage=p.MonthlyUsageDays[m];var hd=H5057EquationKernel.Eq3UsageDaysHeating(usage,schedule.HeatingDays[m],days);
             var cd=H5057EquationKernel.Eq4UsageDaysCooling(usage,schedule.HeatingDays[m],days);
-            var hours=daily*usage;var nh=nightDays is null?0:nightDays[m]*(d.DailyNightVentilationHoursOverride??p.DailyNightVentilationHours??0);
-            var nv=nh*volume*(d.NightVentilationAirChangePerHourOverride??p.NightAirChangePerHour??0);
+            var hours=daily*usage;var nh=nightDays is null?0:nightDays[m]*night.DailyHours;
+            var nv=nh*volume*night.AirChangesPerHour;
             if(hours+nh>24*days+1e-8)throw new InvalidOperationException("REF11F VVS overlapping runtime.");
             var leSchedule=H5057NormativeDefaults.ResolveNearestDailySchedule(p.DailyUsageHours);
             var factor=p.HygienicAirChangePerHour*volume*usage/days/1000*(1-effectiveRecovery);
@@ -66,7 +77,7 @@ public static class H5057ApEquivalentVvs
                 var bounded=H5057VvsMonthlyDiagnostic.Evaluate(new H5057VvsMonthInput(days,usage,hd,cd,daily,p.DailyUsageHours,
                     volume,heating[m],cooling[m],leH[m],leC[m],p.HeatingSetpointCelsius,roomC,
                     d.HeatingSupplyTemperatureLimitCelsius,d.CoolingSupplyTemperatureLimitCelsius,p.HygienicAirChangePerHour,max,
-                    nh,volume*(d.NightVentilationAirChangePerHourOverride??p.NightAirChangePerHour??0),Sfp(false),Sfp(true),
+                    nh,volume*night.AirChangesPerHour,Sfp(false),Sfp(true),
                     d.ConstantPressureFractionSupply??H5057NormativeDefaults.DefaultVvsConstantPressureFraction,
                     d.ConstantPressureFractionExtract??H5057NormativeDefaults.DefaultVvsConstantPressureFraction));
                 // A hygienic minimum or duty schedule which the installation cannot meet
