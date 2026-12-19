@@ -354,12 +354,12 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
 // a validation-case carrier target.
 {
     var policy=H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration;
-    var hpServices=new H5056PhysicalHeatPumpServices("P05-COMPRESSOR",
+    var p04p08HpServices=new H5056PhysicalHeatPumpServices("P05-COMPRESSOR",
         H5056HeatPumpIntervalEquations.SourceTemperatureKind.OutdoorAir){RuntimePolicy=policy};
     // RH: 12 kWh / 2 kW, TW: 9 kWh / 3 kW. One twelve-hour
     // compressor has .75 common modulation, not two independent full calendars.
     var joint=H5056HeatPumpRuntimeCalculator.ResolveJoint(12,2,8,9,3,12,policy);
-    var common=hpServices.ResolveSharedRuntime(6,3,12);
+    var common=p04p08HpServices.ResolveSharedRuntime(6,3,12);
     Check(joint.Heating is not null&&joint.Dhw is not null&&Near(common.Degree,.75)&&
         Near(joint.Heating.RuntimeHours,8)&&Near(joint.Dhw.RuntimeHours,4)&&
         Near(joint.Heating.ModulationDegree,joint.Dhw.ModulationDegree)&&
@@ -368,8 +368,8 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         Near(2*joint.Heating.RuntimeHours*common.Degree,12)&&
         Near(3*joint.Dhw.RuntimeHours*common.Degree,9)&&!joint.Heating.SourceClosed&&!joint.Dhw.SourceClosed,
         "P05 shared modulating compressor uses one degree, actual runtime and two conserved heat deliveries");
-    var stopped=H5056HeatPumpRuntimeCalculator.ResolveJoint(0,0,0,0,0,12,policy);
-    Check(stopped.Heating is null&&stopped.Dhw is null&&stopped.TotalRuntimeHours==0,
+    var p04p08Stopped=H5056HeatPumpRuntimeCalculator.ResolveJoint(0,0,0,0,0,12,policy);
+    Check(p04p08Stopped.Heating is null&&p04p08Stopped.Dhw is null&&p04p08Stopped.TotalRuntimeHours==0,
         "P05 absent loads do not fabricate runtime");
     Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(20,2,12,9,3,12,policy),
         "P05 shared capacity exhaustion rejects rather than clipping");
