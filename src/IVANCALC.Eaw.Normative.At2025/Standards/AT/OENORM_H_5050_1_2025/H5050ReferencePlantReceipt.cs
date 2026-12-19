@@ -16,6 +16,8 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult? IndependentDemand {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public H5056HeatingDhwResult? IndependentHeatingResult {get;init;}
+ // Audit only: conditional equipment evidence must not imply ledger admission.
+ public H5056DhwLossDiagnostics? ConditionalDhwLossEvidence {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public IVANCALC.Eaw.Core.Model.EawProject? IndependentProject {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
