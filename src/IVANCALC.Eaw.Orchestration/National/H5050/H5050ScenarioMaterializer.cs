@@ -2495,6 +2495,9 @@ internal sealed class H5050ScenarioMaterializer
                     (pass,error,heatError)=>{passes=pass;residual=error;heatingResidual=heatError;},
                     owner+" state-owned coupled recovery",cancellationToken,referenceNetwork,lightingInputs);
                 refProject=stateRun.EffectiveProject;prepared=stateRun.Prepared!;
+                // Subsequent conversion witnesses must consume the converged thermal operands,
+                // not the initial pre-recovery transfer and ventilation snapshots.
+                transmission=stateRun.Transmission!;ventilation=stateRun.Ventilation!;
                 pre=stateRun.H5056DhwPreBalance!;zpre=pre.Zones.Single();
                 demand=stateRun.MonthlyDemand!;periods=stateRun.H5056HeatingPeriods!;
                 receipt=receipt with {UsefulHeating=demand.HeatingDemand.ToArray(),
