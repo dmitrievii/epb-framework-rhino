@@ -456,7 +456,8 @@ public sealed class H5057RltCalculator
                 if(!periodResult.SourceInputsClosed || schedule.HeatingDays is null)
                     throw new InvalidOperationException("REF9V: night transfer requires resolved heating calendar.");
                 var available=CalendarDays.Zip(schedule.HeatingDays,(days,h)=>days-h).ToArray();
-                H5057NightCalendarBoundary.ValidateDeclared(nightSchedule!,available,CalendarDays);
+                _=H5057NightCalendarBoundary.ResolveDeclaredOperation(nightSchedule!,available,CalendarDays,
+                    nightHoursResolved,nightAchResolved);
                 var calendar=H5057NightCalendarBoundary.Resolve(building.CoolingDemand.ToArray(),available,CalendarDays);
                 declaredNightCalendarSourceClosed=!d!.IsComparativeNightCalendar && calendar.State=="CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE" &&
                     calendar.CandidateDays!.Zip(nightSchedule!, (a,b)=>Math.Abs(a-b)).All(x=>x<=1e-8);

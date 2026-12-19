@@ -224,7 +224,10 @@ public static class H5056HeatPumpRuntimeCalculator
         {
             var hFull = heatingKilowattHours > 0 ? heatingKilowattHours / heatingPowerKilowatts : 0;
             var wFull = dhwKilowattHours > 0 ? dhwKilowattHours / dhwPowerKilowatts : 0;
-            var common = ResolveSharedFullPowerHours(hFull, wFull, intervalHours, policy);
+            if (hFull+wFull>intervalHours+1e-9)
+                throw new InvalidOperationException($"{SharedCapacityError}: combined full-power duty exceeds the compressor interval.");
+            var common = ResolveSharedFullPowerHours(hFull, wFull, intervalHours, policy,
+                heating is null ? null : heatingHours);
             if (heating is not null)
             {
                 if (common.HeatingHours > heatingHours + Tolerance)
@@ -250,7 +253,7 @@ public static class H5056HeatPumpRuntimeCalculator
     // are retained; this does not promote §9.3 to source closure.
     internal static (double HeatingHours,double DhwHours,double Degree,double Factor)
         ResolveSharedFullPowerHours(double heatingFullPowerHours,double dhwFullPowerHours,
-            double calendarHours,H5056HeatPumpRuntimePolicy policy)
+            double calendarHours,H5056HeatPumpRuntimePolicy policy,double? heatingCalendarHours=null)
     {
         if(!double.IsFinite(calendarHours)||calendarHours<=0||!Enum.IsDefined(policy))
             throw new InvalidOperationException("REF7N invalid shared compressor interval.");
@@ -258,8 +261,20 @@ public static class H5056HeatPumpRuntimeCalculator
         if(policy==H5056HeatPumpRuntimePolicy.SourceExactNonModulating)
             return (heatingFullPowerHours,dhwFullPowerHours,1,1);
         var state=Resolve(heatingFullPowerHours+dhwFullPowerHours,1,calendarHours,policy);
-        return (heatingFullPowerHours/state.ModulationDegree,dhwFullPowerHours/state.ModulationDegree,
-            state.ModulationDegree,state.ModulationFactor);
+        // The admissible common degree must meet BOTH calendar constraints.
+        // Reuse Eq129-139's existing degree function at the heating subcalendar
+        // rather than fail a physically feasible short-duty heating service.
+        // The tighter of the two capacity-derived degrees governs both sinks.
+        if(heatingCalendarHours is double heatingLimit && heatingFullPowerHours>0)
+        {
+            var heatingState=Resolve(heatingFullPowerHours,1,heatingLimit,policy);
+            if(heatingState.ModulationDegree>state.ModulationDegree)
+                state=heatingState;
+        }
+        var rh=heatingFullPowerHours/state.ModulationDegree;
+        var rw=dhwFullPowerHours/state.ModulationDegree;
+        EawGeneratorDispatch.RequireCalendar(calendarHours,1e-9,rh,rw);
+        return (rh,rw,state.ModulationDegree,state.ModulationFactor);
     }
 
     public static H5056HeatPumpRuntimeState Resolve(

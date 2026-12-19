@@ -373,8 +373,17 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         "P05 absent loads do not fabricate runtime");
     Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(20,2,12,9,3,12,policy),
         "P05 shared capacity exhaustion rejects rather than clipping");
-    Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(8,2,6,3,3,20,policy),
-        "P05 common modulation must also respect the heating subcalendar");
+    var shortHeat=H5056HeatPumpRuntimeCalculator.ResolveJoint(8,2,6,3,3,20,policy);
+    Check(shortHeat.Heating is not null&&shortHeat.Dhw is not null&&
+        Near(shortHeat.Heating.ModulationDegree,2d/3)&&Near(shortHeat.Dhw.ModulationDegree,2d/3)&&
+        Near(shortHeat.Heating.RuntimeHours,6)&&Near(shortHeat.Dhw.RuntimeHours,1.5)&&
+        Near(shortHeat.TotalRuntimeHours,7.5),
+        "P05 tighter heating subcalendar governs common modulation without artificial capacity hold");
+    var heatingOnly=H5056HeatPumpRuntimeCalculator.ResolveJoint(8,2,6,0,0,20,policy);
+    Check(heatingOnly.Heating==H5056HeatPumpRuntimeCalculator.Resolve(8,2,6,policy)&&heatingOnly.Dhw is null,
+        "P05 single service retains independently qualified duty when its calendar is shorter");
+    Hold(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(14,2,6,3,3,20,policy),
+        "P05 true heating subcalendar overload remains blocked");
     var fixedJoint=H5056HeatPumpRuntimeCalculator.ResolveJoint(12,2,8,9,3,12,
         H5056HeatPumpRuntimePolicy.SourceExactNonModulating);
     Check(Near(fixedJoint.TotalRuntimeHours,9)&&Near(fixedJoint.CommonLoadFactor,.75),
