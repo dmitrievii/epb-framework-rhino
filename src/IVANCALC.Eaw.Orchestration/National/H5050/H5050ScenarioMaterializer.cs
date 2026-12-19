@@ -2703,6 +2703,7 @@ internal sealed class H5050ScenarioMaterializer
             return receipt with {IndependentDemand=candidateLedger is null?null:demand,
                 IndependentPeriods=candidateLedger is null?null:periods,
                 IndependentHeatingResult=candidateLedger is null?null:result,
+                ConditionalDhwLossEvidence=z.DhwLosses,
                 IndependentProject=candidateLedger is null?null:refProject,
                 IndependentHeatingTechnology=candidateLedger is null?null:z.HeatingTechnologyEnergyDemandKilowattHours,
                 IndependentSystemFlows=candidateLedger is null?null:BuildSystemFlowMetrics(demand,result,null),
