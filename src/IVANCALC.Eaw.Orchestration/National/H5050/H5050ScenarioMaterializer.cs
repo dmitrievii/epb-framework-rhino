@@ -2475,9 +2475,10 @@ internal sealed class H5050ScenarioMaterializer
             }
             // All independently published states must close the same physical
             // recovery fixed point used by installed equipment. Diagnostic HP
-            // timebases and gas absorption variants are not source admission.
+            // timebases remain excluded; gas absorption recovery is conditional,
+            // and does not authorize its carrier ledger or statutory posting.
             if(selectedWaterRecovery is null&&stateCooling is not null && referenceNetwork is not null &&
-                (capacitySeed is not null||!receipt.CrossClassDiagnostic&&!mixedEfh&&!mfhHp&&!gasHp))
+                (capacitySeed is not null||!receipt.CrossClassDiagnostic&&!mixedEfh&&!mfhHp))
             {
                 var stateRequest=request with {Project=refProject,ClimateBasis=climate.Basis,
                     InstalledServices=null,NationalServices=null,HeatingDhwDefinitions=new[]{def},
