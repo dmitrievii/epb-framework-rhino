@@ -591,7 +591,7 @@ public static class ReportCheck {
       }
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           ThermalStageDeltas=thermalStages,
-          IndependentDhwPhysicalOperands=independent?.IndependentHeatingResult?.Zones.Select(z=>z.DhwLosses is {} d?new {
+          IndependentDhwPhysicalOperands=(independent?.IndependentHeatingResult?.Zones.Select(z=>z.DhwLosses) ?? new[]{independent?.ConditionalDhwLossEvidence}).Select(loss=>loss is {} d?new {
               d.Source,d.SourceClosed,d.SystemUnitCount,d.StorageUnitCount,
               d.GrossFloorAreaPerSystemSquareMetres,d.ReferenceFloorAreaPerSystemSquareMetres,
               d.TotalReferenceFloorAreaSquareMetres,d.DistributionLengthPerSystemMetres,
