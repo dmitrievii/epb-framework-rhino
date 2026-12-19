@@ -1,3 +1,5 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
+
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>
@@ -205,6 +207,7 @@ public static class H5056HeatPumpRuntimeCalculator
             double heatingHours, double dhwKilowattHours, double dhwPowerKilowatts,
             double intervalHours, H5056HeatPumpRuntimePolicy policy)
     {
+        if (!Enum.IsDefined(policy)) throw new ArgumentOutOfRangeException(nameof(policy));
         if (!(intervalHours > 0.0) || !double.IsFinite(intervalHours))
             throw new InvalidOperationException($"{SharedCapacityError}: interval hours must be finite and positive.");
         if (!double.IsFinite(heatingKilowattHours) || heatingKilowattHours < 0 ||
@@ -214,10 +217,64 @@ public static class H5056HeatPumpRuntimeCalculator
             ? Resolve(heatingKilowattHours, heatingPowerKilowatts, heatingHours, policy) : null;
         var dhw = dhwKilowattHours > 0
             ? Resolve(dhwKilowattHours, dhwPowerKilowatts, intervalHours, policy) : null;
+        // The separate calls above retain the individual service capacity
+        // checks. Modulating services sharing a compressor must then use one
+        // common degree, rather than each independently occupying the calendar.
+        if (policy == H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration)
+        {
+            var hFull = heatingKilowattHours > 0 ? heatingKilowattHours / heatingPowerKilowatts : 0;
+            var wFull = dhwKilowattHours > 0 ? dhwKilowattHours / dhwPowerKilowatts : 0;
+            if (hFull+wFull>intervalHours+1e-9)
+                throw new InvalidOperationException($"{SharedCapacityError}: combined full-power duty exceeds the compressor interval.");
+            var common = ResolveSharedFullPowerHours(hFull, wFull, intervalHours, policy,
+                heating is null ? null : heatingHours);
+            if (heating is not null)
+            {
+                if (common.HeatingHours > heatingHours + Tolerance)
+                    throw new InvalidOperationException($"{SharedCapacityError}: common modulation exceeds the heating service calendar.");
+                heating = heating with { RuntimeHours = common.HeatingHours,
+                    LoadFactor = common.HeatingHours / heatingHours,
+                    ModulationDegree = common.Degree, ModulationFactor = common.Factor };
+            }
+            if (dhw is not null)
+                dhw = dhw with { RuntimeHours = common.DhwHours,
+                    LoadFactor = common.DhwHours / intervalHours,
+                    ModulationDegree = common.Degree, ModulationFactor = common.Factor };
+        }
         var total = (heating?.RuntimeHours ?? 0.0) + (dhw?.RuntimeHours ?? 0.0);
         if (total > intervalHours + 1e-9)
             throw new InvalidOperationException($"{SharedCapacityError}: one compressor needs {total:R} hours for RH+DHW in a {intervalHours:R}-hour interval. The energy balance cannot discard an overload.");
         return (heating, dhw, Math.Clamp(total / intervalHours, 0.0, 1.0), total);
+    }
+
+    // One normalized full-power time basis for the graph-owned physical
+    // compressor and the combined-service interval operator. The existing
+    // shared-calendar tolerance and explicitly comparative modulation policy
+    // are retained; this does not promote §9.3 to source closure.
+    internal static (double HeatingHours,double DhwHours,double Degree,double Factor)
+        ResolveSharedFullPowerHours(double heatingFullPowerHours,double dhwFullPowerHours,
+            double calendarHours,H5056HeatPumpRuntimePolicy policy,double? heatingCalendarHours=null)
+    {
+        if(!double.IsFinite(calendarHours)||calendarHours<=0||!Enum.IsDefined(policy))
+            throw new InvalidOperationException("REF7N invalid shared compressor interval.");
+        EawGeneratorDispatch.RequireCalendar(calendarHours,1e-9,heatingFullPowerHours,dhwFullPowerHours);
+        if(policy==H5056HeatPumpRuntimePolicy.SourceExactNonModulating)
+            return (heatingFullPowerHours,dhwFullPowerHours,1,1);
+        var state=Resolve(heatingFullPowerHours+dhwFullPowerHours,1,calendarHours,policy);
+        // The admissible common degree must meet BOTH calendar constraints.
+        // Reuse Eq129-139's existing degree function at the heating subcalendar
+        // rather than fail a physically feasible short-duty heating service.
+        // The tighter of the two capacity-derived degrees governs both sinks.
+        if(heatingCalendarHours is double heatingLimit && heatingFullPowerHours>0)
+        {
+            var heatingState=Resolve(heatingFullPowerHours,1,heatingLimit,policy);
+            if(heatingState.ModulationDegree>state.ModulationDegree)
+                state=heatingState;
+        }
+        var rh=heatingFullPowerHours/state.ModulationDegree;
+        var rw=dhwFullPowerHours/state.ModulationDegree;
+        EawGeneratorDispatch.RequireCalendar(calendarHours,1e-9,rh,rw);
+        return (rh,rw,state.ModulationDegree,state.ModulationFactor);
     }
 
     public static H5056HeatPumpRuntimeState Resolve(
@@ -386,7 +443,7 @@ public static class H5056HeatPumpSourceSemantics
         if (validationOnlyContext) return;
         var blockers = ForPreset(preset).Where(x => !x.ProductionExecutionAllowed).ToArray();
         if (blockers.Length == 0) return;
-        throw new InvalidOperationException($"EAW-H5056-PH54-BLOCKED: preset '{preset}' is not eligible for generic production while {string.Join(", ", blockers.Select(x => x.FindingId + "/" + x.ErrorCode))} remain unresolved. Validation-only replay may exercise explicitly identified evidence policies, but cannot certify source closure.");
+        throw new H5056SourceUnavailableException($"EAW-H5056-PH54-BLOCKED: preset '{preset}' is not eligible for generic production while {string.Join(", ", blockers.Select(x => x.FindingId + "/" + x.ErrorCode))} remain unresolved. Validation-only replay may exercise explicitly identified evidence policies, but cannot certify source closure.");
     }
 
     public static bool SourceSemanticsClosedForPreset(H5056HeatingDhwPreset preset) =>
@@ -436,6 +493,16 @@ public static class H5056BivalentAlternativeHeatAllocationCalculator
         IReadOnlyDictionary<int, double> heatingDayCounts,
         double indoorTemperatureCelsius,
         double bivalenceTemperatureCelsius)
+        => Calculate(heatingDayCounts, indoorTemperatureCelsius, bivalenceTemperatureCelsius, null);
+
+    // Eq.149–151: use the same explicitly resolved control for the share,
+    // service allocation and trace. The legacy inclusive profile is retained
+    // when no graph control is supplied.
+    public static H5056BivalentAlternativeAllocation Calculate(
+        IReadOnlyDictionary<int, double> heatingDayCounts,
+        double indoorTemperatureCelsius,
+        double bivalenceTemperatureCelsius,
+        Func<int,bool>? primaryOwns)
     {
         H5056HeatPumpIntervalEquations.ValidateHeatingClasses(heatingDayCounts, indoorTemperatureCelsius, bivalenceTemperatureCelsius);
         var total = 0.0;
@@ -445,14 +512,15 @@ public static class H5056BivalentAlternativeHeatAllocationCalculator
             var days = daysRaw;
             var hgt = Math.Max(0.0, indoorTemperatureCelsius - temperature) * days;
             total += hgt;
-            if (temperature >= bivalenceTemperatureCelsius) hp += hgt; // exact Bp belongs once to HP
+            if (primaryOwns?.Invoke(temperature) ?? temperature >= bivalenceTemperatureCelsius) hp += hgt;
         }
         var additional = Math.Max(0.0, total - hp);
         return new H5056BivalentAlternativeAllocation(
             total, hp, additional,
             total <= 1e-12 ? 0.0 : hp / total,
             total <= 1e-12 ? 0.0 : additional / total,
-            H5056HeatPumpSourceSemantics.BivalenceHpInclusiveBoundaryProfile,
+            primaryOwns is null ? H5056HeatPumpSourceSemantics.BivalenceHpInclusiveBoundaryProfile
+                : "AT2025-H5056-HP-BIVALENCE-GRAPH-CLASS-OWNER-v1",
             SourceClosed: false);
     }
 }

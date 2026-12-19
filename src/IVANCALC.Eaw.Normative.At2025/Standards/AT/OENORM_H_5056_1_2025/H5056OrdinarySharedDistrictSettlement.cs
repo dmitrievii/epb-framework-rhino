@@ -1,6 +1,7 @@
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.Diagnostics;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using B=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056OrdinarySharedDistrictBoundary;
 using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 
@@ -122,8 +123,13 @@ public static class H5056OrdinarySharedDistrictSettlement
             }
             Need(Near(rows.Where(x=>x.Month==m+1).Sum(x=>x.CommonDistribution),main[m]+riser[m]),"common heating loss posting not conserved");
         }
-        var heat=V(m=>rows.Where(x=>x.Month==m+1).Sum(x=>x.RequiredHeating));
-        var water=V(m=>K.Eq38RequiredDhwEnergy(dw.Local.Sum(z=>z.Useful[m]),dw.Common.EmissionLosses[m],dw.Common.DistributionLosses[m],dw.Common.StorageLosses[m],0,0,dw.CirculationElectricity[m],dw.ExchangerElectricity[m]));
+        var waterRequired=V(m=>K.Eq38RequiredDhwEnergy(dw.Local.Sum(z=>z.Useful[m]),dw.Common.EmissionLosses[m],dw.Common.DistributionLosses[m],dw.Common.StorageLosses[m],0,0,dw.CirculationElectricity[m],dw.ExchangerElectricity[m]));
+        var contributions=b.Zones.Select(z=>new EawMonthlyGeneratorInlets.Contribution(b.GeneratorId,EawTechnicalService.SpaceHeating,
+            "zone:"+Uri.EscapeDataString(z.ZoneId.Value)+":Eq74",V(m=>rows.Single(x=>x.ZoneId==z.ZoneId&&x.Month==m+1).RequiredHeating)))
+            .Append(new(b.GeneratorId,EawTechnicalService.DomesticHotWater,"building:Eq38",waterRequired));
+        var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{b.GeneratorId},contributions).Single();
+        var heat=inlet.For(EawTechnicalService.SpaceHeating);
+        var water=inlet.For(EawTechnicalService.DomesticHotWater);
         var gen=H5056HeatingGenerationCalculator.Calculate(b.Generation,heat.ToArray(),water.ToArray(),heat.ToArray(),days,p.UsageDays,p.DailyHours,mean,p.Outdoor,b.ReferenceArea,p.DailyDhwWh,p.RoomCelsius,dw.Common.StorageMeanTemperatureCelsius,dw.Common.MeanPipeTemperatureCelsius.ToArray(),1,resolvedDhwStorageVolumePerSystemLitres:0);
         var pumpPower=K.Table56HydronicPumpPowerKilowatts(b.ReferenceArea,dist.DesignFlowTemperatureCelsius,dist.DesignReturnTemperatureCelsius,dist.EmitterType,null);
         // Match the existing H5056AuxiliaryEnergyCalculator fallback when no exchanger

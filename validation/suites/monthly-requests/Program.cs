@@ -52,6 +52,33 @@ var revRows=revLinks.Select((l,i)=>new R.Request(state,l,M(i+1),"rev-"+i,true));
 var rev=R.Bind(state,new[]{"REV"},revLinks,revRows);
 Check(rev.Groups.Count==1&&rev.Groups[0].ByService.Count==2,"reversible physical identity keeps hot/cold vectors separate (not dispatch)");
 Console.WriteLine($"RESULT {passed}/{passed} PASS");
+int startInlets=passed;
+// The same arithmetic implementation runs inside shared normative generation
+// and the graph-bound orchestration layer. These are input controls, not fixtures
+// supplying energy to an actual building.
+var contributions=new[]{
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"zone-a",M(1)),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"zone-b",M(2)),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.SpaceHeating,"common-network",M(3),"common"),
+    new EawMonthlyGeneratorInlets.Contribution("H1",T.DomesticHotWater,"dhw",M(4)),
+    new EawMonthlyGeneratorInlets.Contribution("C1",T.AirCooling,"air",M(5)),
+    new EawMonthlyGeneratorInlets.Contribution("C1",T.SpaceCooling,"static",M(6))};
+var aggregate=EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions);
+Check(aggregate.Count==2&&aggregate.Single(g=>g.GeneratorId=="H1").For(T.SpaceHeating).ToArray().SequenceEqual(M(6).ToArray()),"common physical losses added once to local contributions");
+Check(aggregate.Single(g=>g.GeneratorId=="H1").For(T.DomesticHotWater).ToArray().SequenceEqual(M(4).ToArray()),"separate DHW preserved");
+var cold=aggregate.Single(g=>g.GeneratorId=="C1");
+var combinedCold=M(11);
+Check(ReferenceEquals(combinedCold,EawMonthlyGeneratorInlets.VerifyCombined(combinedCold,cold.For(T.AirCooling),cold.For(T.SpaceCooling))),"combined cooling total checked but not reposted");
+Reject(()=>EawMonthlyGeneratorInlets.VerifyCombined(M(12),cold.For(T.AirCooling),cold.For(T.SpaceCooling)),"inconsistent combined cooling receipt");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(contributions[0])),"duplicate physical contribution");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1"},contributions),"foreign generator contribution");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74",M(7)))),"combined heating cannot compete with separate room heat");
+Reject(()=>EawMonthlyGeneratorInlets.Aggregate(new[]{"H1","C1"},contributions.Append(new("C1",EawMonthlyGeneratorInlets.CombinedCooling,"total",M(11)))),"combined cooling cannot be counted twice");
+var joint=EawMonthlyGeneratorInlets.Aggregate(new[]{"H1"},new EawMonthlyGeneratorInlets.Contribution[]{
+    new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-a",M(2)),new("H1",EawMonthlyGeneratorInlets.CombinedHeating,"eq74-b",M(3))}).Single();
+Check(joint.ByService.Count==1&&joint.For(EawMonthlyGeneratorInlets.CombinedHeating).ToArray().SequenceEqual(M(5).ToArray()),"one joint heating inlet, no inferred partition");
+Reject(()=>joint.For(T.AirHeating),"missing service is not invented as zero");
+Console.WriteLine($"GENERATOR INLETS {passed-startInlets}/{passed-startInlets} PASS");
 
 int startGraph=passed;
 const string src="alpha45-typed-topology-fixture";
@@ -89,3 +116,80 @@ Reject(()=>R.ResolveGraphConnections(graph with{Circuits=circuits.Select(c=>c.Id
 Reject(()=>R.ResolveGraphConnections(graph with{Connections=con.Where(c=>c.Id!="LINK:ahu1h").ToArray()},serviceRoster),"disconnected source rejected");
 Check(!R.BindGraph(state,graph,serviceRoster,graphRows.Select((x,i)=>i==0?x with{SourceInputsClosed=false}:x)).SourceInputsClosed,"open source status retained on graph-bound plan");
 Console.WriteLine($"GRAPH BINDING {passed-startGraph}/{passed-startGraph} PASS");
+
+int startDispatch=passed;
+// Core dispatch is the exact implementation consumed by T59, shared heating,
+// H5056 temperature-class scheduling and H5058 Eq20 machine allocation.
+var priorityRoster=new EawGeneratorDispatch.Capacity[]{new("primary",60),new("backup",30)};
+var priorityDispatch=EawGeneratorDispatch.AllocatePriority(75,priorityRoster);
+Check(priorityDispatch.DeliveredTo("primary")==60&&priorityDispatch.DeliveredTo("backup")==15&&priorityDispatch.UnservedEnergy==0,"primary before backup");
+var shortageDispatch=EawGeneratorDispatch.AllocatePriority(100,priorityRoster);
+Check(shortageDispatch.DeliveredTo("primary")==60&&shortageDispatch.DeliveredTo("backup")==30&&shortageDispatch.UnservedEnergy==10,"capacity shortfall retained");
+var idleDispatch=EawGeneratorDispatch.AllocatePriority(0,priorityRoster);
+Check(idleDispatch.Deliveries.All(x=>x.Energy==0)&&idleDispatch.UnservedEnergy==0,"zero demand no invented output");
+var isolatedDispatch=EawGeneratorDispatch.AllocatePriority(80,new EawGeneratorDispatch.Capacity[]{new("primary",60)});
+Check(isolatedDispatch.UnservedEnergy==20,"single installed source no implicit backup");
+Check(EawGeneratorDispatch.AllocatePriority(70,priorityRoster.Reverse()).DeliveredTo("backup")==30,"explicit priority order not inferred from technology");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(80,priorityRoster.Append(priorityRoster[0])),"duplicate generator availability");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(80,new EawGeneratorDispatch.Capacity[]{new("primary",-1)}),"negative available capacity");
+Reject(()=>EawGeneratorDispatch.AllocatePriority(double.NaN,priorityRoster),"nonfinite demand");
+Check(EawGeneratorDispatch.SecondaryOwnsTemperature(-3,-2,false)&&!EawGeneratorDispatch.SecondaryOwnsTemperature(-1,-2,true),"cold and warm temperature eligibility");
+Check(!EawGeneratorDispatch.SecondaryOwnsTemperature(-2,-2,false)&&EawGeneratorDispatch.SecondaryOwnsTemperature(-2,-2,true),"one explicitly selected owner at exact bivalence");
+Reject(()=>EawGeneratorDispatch.SecondaryOwnsTemperature(double.NaN,-2,false),"missing temperature authority");
+EawGeneratorDispatch.RequireCalendar(24,1e-9,10,12,2);
+Check(true,"one generator calendar shared by heat, DHW and standby");
+Reject(()=>EawGeneratorDispatch.RequireCalendar(24,1e-9,10,12,3),"shared generator calendar overload");
+Reject(()=>EawGeneratorDispatch.RequireCalendar(24,1e-9,10,-1),"invalid negative runtime");
+EawGeneratorDispatch.RequireBalance(80,5,1e-8,new[]{60d,15d});
+Check(true,"separate delivered and unserved energy conserved");
+Reject(()=>EawGeneratorDispatch.RequireBalance(80,0,1e-8,new[]{60d,15d}),"no silent unmet energy");
+var proportionalDispatch=EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.25),new("chiller-B",0.75)});
+Check(proportionalDispatch.DeliveredTo("chiller-A")==25&&proportionalDispatch.DeliveredTo("chiller-B")==75,"explicit normative capacity shares");
+Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.4),new("chiller-B",0.4)}),"incomplete share roster rejected");
+Reject(()=>EawGeneratorDispatch.AllocateProportional(100,new EawGeneratorDispatch.Share[]{new("chiller-A",0.5),new("chiller-A",0.5)}),"duplicate cooling machine rejected");
+Console.WriteLine($"GENERATOR DISPATCH {passed-startDispatch}/{passed-startDispatch} PASS");
+
+// Explicit physical controller fixture. Two connected generators belong to
+// one plant; a policy never fabricates the missing second connection.
+int startCanonicalDispatch=passed;
+var basePath=resolved.Paths.Single(x=>x.ZoneId.Value=="Z1"&&x.Service==T.SpaceHeating);
+var singleBinding=EawCanonicalGeneratorDispatch.Bind(resolved,basePath);
+Check(singleBinding.RequireSingleGenerator()=="H1"&&singleBinding.PolicyId is null,"single resolved physical path needs no invented controller");
+Check(singleBinding.AllocatePriority(120,new[]{new EawGeneratorDispatch.Capacity("H1",100)}).UnservedEnergy==20,"single graph source dispatch retains shortage");
+Reject(()=>singleBinding.AllocatePriority(120,new[]{new EawGeneratorDispatch.Capacity("H2",100)}),"foreign generator capacity rejected");
+singleBinding.VerifySingleRating("H1",100,true);
+Check(true,"nameplate agrees with numerical provider");
+Reject(()=>singleBinding.VerifySingleRating("H1",101,true),"conflicting provider nameplate rejected");
+var dispatchUnits=gen.Where(g=>g.Id is "H1" or "H2").ToArray();
+var dispatchCircuit=circuits.Single(c=>c.Id=="room1");
+var dispatchEmission=emits.Single(e=>e.Id=="room1:Z1");
+var dispatchConnections=con.Where(c=>c.Id is "LINK:room1" or "LINK:room1:Z1").Append(new EawSystemConnection("LINK:backup","H2:out","room1:in",T.SpaceHeating,src)).ToArray();
+var dispatchPlant=new EawPlant("plant-control","TEST.PLANT",T.SpaceHeating|T.AirHeating,new[]{"H1","H2"},[],new[]{"room1"},"controller",src);
+EawDispatchPolicy Policy(EawDispatchMode mode,double? firstShare=null,double? secondShare=null,IReadOnlyList<EawDispatchConstraint>? constraints=null)
+    =>new("controller",mode,[],new[]{new EawGeneratorDispatchPriority("H1",T.SpaceHeating,1,firstShare),new EawGeneratorDispatchPriority("H2",T.SpaceHeating,2,secondShare)},constraints??Array.Empty<EawDispatchConstraint>(),src);
+var controlGraph=new EawTechnicalSystemModel("1",new[]{dispatchEmission},assignments.Where(a=>a.EmissionId==dispatchEmission.Id).ToArray(),new[]{dispatchCircuit},dispatchUnits,[],new[]{dispatchPlant},dispatchConnections,new[]{Policy(EawDispatchMode.AlternatePriority)},src);
+EawCanonicalGeneratorDispatch.Binding Control(EawTechnicalSystemModel g)
+{
+    var t=EawTechnicalSystemTopologyResolver.Resolve(g);
+    return EawCanonicalGeneratorDispatch.Bind(t,t.Paths.Single());
+}
+var boundPriority=Control(controlGraph);
+var graphAllocation=boundPriority.AllocatePriority(150,new[]{new EawGeneratorDispatch.Capacity("H2",100),new EawGeneratorDispatch.Capacity("H1",100)});
+Check(graphAllocation.DeliveredTo("H1")==100&&graphAllocation.DeliveredTo("H2")==50,"authored priority governs connected generator dispatch");
+Reject(()=>boundPriority.RequireSingleGenerator(),"multiple connected generators cannot enter a single-source numerical operator");
+Reject(()=>boundPriority.AllocatePriority(150,new[]{new EawGeneratorDispatch.Capacity("H1",100)}),"incomplete graph availability roster rejected");
+Reject(()=>Control(controlGraph with{Plants=new[]{dispatchPlant with{DispatchPolicyId=null}},DispatchPolicies=[]}),"multiple connected generators without control policy rejected");
+var declared=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.ParallelDeclaredShare,.25,.75)}});
+Check(declared.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.25),new EawGeneratorDispatch.Share("H2",.75)}).DeliveredTo("H2")==75,"declared proportional policy");
+Reject(()=>declared.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.5),new EawGeneratorDispatch.Share("H2",.5)}),"changed authored shares rejected");
+var proportional=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.ParallelProportionalCapacity)}});
+Check(proportional.AllocatePrescribedShares(100,new[]{new EawGeneratorDispatch.Share("H1",.5),new EawGeneratorDispatch.Share("H2",.5)}).DeliveredTo("H1")==50,"capacity shares agree with graph nameplates");
+Reject(()=>proportional.AllocatePriority(100,new[]{new EawGeneratorDispatch.Capacity("H1",100),new EawGeneratorDispatch.Capacity("H2",100)}),"proportional accounting not priority dispatch");
+var threshold=new[]{new EawDispatchConstraint(EawDispatchConstraintKind.BalancePointTemperature,-2,"degC",src)};
+var alternative=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentAlternative,constraints:threshold)}});
+Check(alternative.EligibleTemperatureClass(-3,false).SequenceEqual(new[]{"H2"})&&alternative.EligibleTemperatureClass(-2,false).SequenceEqual(new[]{"H1"})&&alternative.EligibleTemperatureClass(-2,true).SequenceEqual(new[]{"H2"}),"alternative explicit exact-class ownership");
+var parallel=Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentParallel,constraints:threshold)}});
+Check(parallel.EligibleTemperatureClass(-3,false).SequenceEqual(new[]{"H1","H2"})&&parallel.EligibleTemperatureClass(0,false).SequenceEqual(new[]{"H1"}),"parallel temperature eligibility without invented load share");
+Reject(()=>parallel.EligibleTemperatureClass(-2,true),"parallel equality cannot create secondary degree-day allocation");
+Reject(()=>Control(controlGraph with{DispatchPolicies=new[]{Policy(EawDispatchMode.BivalentAlternative)}}).EligibleTemperatureClass(-3,false),"missing bivalence threshold rejected");
+Console.WriteLine($"CANONICAL DISPATCH {passed-startCanonicalDispatch}/{passed-startCanonicalDispatch} PASS");

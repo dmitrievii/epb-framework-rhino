@@ -2,6 +2,68 @@ using IVANCALC.Eaw.Normative.At2025.H5056_1;
 namespace IVANCALC.Eaw.Normative.At2025.H5050_1;
 public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
 {
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056CoupledPlant.Inlets? ConnectedInlets {get;init;}
+ // Runtime-only technical metrics of the same independently evaluated plant.
+ // Never populate the public wire receipt with a second additive energy ledger.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Core.Primitives.MonthlyValues<IVANCALC.Eaw.Core.Primitives.EnergyKWh>? IndependentHeatingTechnology {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IReadOnlyDictionary<string,IVANCALC.Eaw.Core.Primitives.MonthlyValues<IVANCALC.Eaw.Core.Primitives.EnergyKWh>>? IndependentSystemFlows {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentHeatingPosted {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult? IndependentDemand {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056HeatingDhwResult? IndependentHeatingResult {get;init;}
+ // Audit only: conditional equipment evidence must not imply ledger admission.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056DhwLossDiagnostics? ConditionalDhwLossEvidence {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Core.Model.EawProject? IndependentProject {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentCoolingExecuted {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Normative.At2025.H5058_1.H5058CoolingResult? IndependentCoolingResult {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056AnnexBAbsorptionFeedbackResult? IndependentAbsorption {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentPvExecuted {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool InstalledRenewablesExcluded {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056SharedReferenceEquipment.OwnedWaterRecovery? OwnedWaterRecovery {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056SharedReferenceEquipment.OwnedWaterRecovery? SelectedWaterRecovery {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool IndependentNaturalAirProjected {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056HeatingPeriodResult? IndependentPeriods {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public IVANCALC.Eaw.Normative.At2025.H5057_1.H5057ZoneResult? IndependentFan {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056ReferenceAuxiliaryOwnership.AttributeAuthority? IndependentAuxiliaryAuthority {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public int IndependentRecoveryPasses {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public double? IndependentRecoveryResidualKwh {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public double? IndependentHeatingResidualKwh {get;init;}
+ // Runtime evidence only; frozen historical receipts are unchanged.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool FixedRkDesignRating {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5056SharedReferenceEquipment.ReferenceHeatPumpCapacityDesign? HeatPumpCapacityDesign {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public string? HeatPumpCapacityDesignHold {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public bool CapacitySizedExecution {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public double? PairedHeatPumpCapacityKw {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public string? PairedHeatPumpCapacityHold {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
+ public string? CapacitySizedExecutionHold {get;init;}
  public double? HeatingRatingKw {get;init;}
  public double? DhwRatingKw {get;init;}
  public double? CombinedRatingKw {get;init;}

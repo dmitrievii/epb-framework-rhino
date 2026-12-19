@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>Alternative comparison-only Table44 interpretations, not a normative admission.</summary>
@@ -42,7 +43,7 @@ public sealed record H5056PhysicalLogwoodBackup(string GeneratorId, string Syste
             BivalenceCelsius < -35 || BivalenceCelsius > 20 || !double.IsFinite(ExternalDriveKw) || ExternalDriveKw<0 || !Enum.IsDefined(ExactClassOwner))
             throw new InvalidOperationException("REF7O: declared conditioned logwood backup (1995–2012), independent rating, cutoff and auxiliary required.");
     }
-    public bool OwnsHeatingClass(int dailyClass) => dailyClass<BivalenceCelsius || (dailyClass==BivalenceCelsius && ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+    public bool OwnsHeatingClass(int dailyClass) => EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
 }
 
 public enum H5056PhysicalBivalentDispatch { Alternative, ParallelDegreeDays }
@@ -63,7 +64,26 @@ public sealed record H5056PhysicalSecondaryBoiler(string GeneratorId,string Syst
     public double NominalThermalKw=>Selector.NominalPowerKilowatts;
     public H5056EnergyCarrier Carrier=>Selector.FuelClass==H5056Section18FuelClass.Gaseous?H5056EnergyCarrier.NaturalGas:
         Selector.BoilerFamily==H5056Section18BoilerFamily.SolidHandFed?H5056EnergyCarrier.LogWood:H5056EnergyCarrier.Biomass;
-    public bool OwnsHeatingClass(int dailyClass)=>dailyClass<BivalenceCelsius || (Dispatch==H5056PhysicalBivalentDispatch.Alternative && dailyClass==BivalenceCelsius && ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+    public bool OwnsHeatingClass(int dailyClass)=>EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,Dispatch==H5056PhysicalBivalentDispatch.Alternative&&ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
+
+    /// <summary>H5056-1 §9.4.2 Eq.152–159 secondary degree-day contribution on
+    /// the already resolved Eq.127 heating basis. Single and multi-circuit
+    /// execution consume this same allocation before calendar and carrier
+    /// conversion. This does not establish capacity or statutory admission.</summary>
+    public double AllocateHeatingClass(int dailyClass,double requiredHeating,double classWeight,
+        double totalWeight,double heatingClassDays,double indoorCelsius)
+    {
+        if(!double.IsFinite(requiredHeating)||requiredHeating<0||
+           !double.IsFinite(classWeight)||classWeight<0||
+           !double.IsFinite(totalWeight)||totalWeight<0||classWeight>totalWeight||
+           !double.IsFinite(heatingClassDays)||heatingClassDays<0||!double.IsFinite(indoorCelsius)||
+           requiredHeating>0&&totalWeight<=0)
+            throw new InvalidOperationException("Invalid bivalent degree-day heating allocation basis.");
+        if(requiredHeating==0||classWeight==0||!OwnsHeatingClass(dailyClass))return 0;
+        return requiredHeating*(Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays?
+            Math.Max(0,classWeight-Math.Max(0,indoorCelsius-BivalenceCelsius)*heatingClassDays):classWeight)/totalWeight;
+    }
+
     public void Validate()
     {
         if(Selector is null || string.IsNullOrWhiteSpace(GeneratorId)||string.IsNullOrWhiteSpace(SystemId)||!double.IsFinite(BivalenceCelsius)||BivalenceCelsius < -35||BivalenceCelsius>20||!double.IsFinite(ExternalDriveKw)||ExternalDriveKw<0||!Enum.IsDefined(Dispatch)||!Enum.IsDefined(ExactClassOwner)||Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays && ExactClassOwner!=H5056BivalenceClassOwner.HeatPump||
@@ -87,14 +107,8 @@ public sealed record H5056PhysicalHeatPumpServices(string SourceId, H5056HeatPum
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public H5056HeatPumpRuntimePolicy RuntimePolicy {get;init;}
     public (double HeatingHours,double DhwHours,double Degree,double Factor) ResolveSharedRuntime(double heatingFullPowerHours,double dhwFullPowerHours,double calendarHours)
-    {
-        if(!double.IsFinite(heatingFullPowerHours) || !double.IsFinite(dhwFullPowerHours) || !double.IsFinite(calendarHours) ||
-            heatingFullPowerHours<0 || dhwFullPowerHours<0 || calendarHours<=0 || heatingFullPowerHours+dhwFullPowerHours>calendarHours+1e-9 || !Enum.IsDefined(RuntimePolicy))
-            throw new InvalidOperationException("REF7N invalid shared compressor interval.");
-        if(RuntimePolicy==H5056HeatPumpRuntimePolicy.SourceExactNonModulating) return (heatingFullPowerHours,dhwFullPowerHours,1,1);
-        var state=H5056HeatPumpRuntimeCalculator.Resolve(heatingFullPowerHours+dhwFullPowerHours,1,calendarHours,RuntimePolicy);
-        return (heatingFullPowerHours/state.ModulationDegree,dhwFullPowerHours/state.ModulationDegree,state.ModulationDegree,state.ModulationFactor);
-    }
+        => H5056HeatPumpRuntimeCalculator.ResolveSharedFullPowerHours(
+            heatingFullPowerHours,dhwFullPowerHours,calendarHours,RuntimePolicy);
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056PhysicalSourceAuxiliary? SourceAuxiliary {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

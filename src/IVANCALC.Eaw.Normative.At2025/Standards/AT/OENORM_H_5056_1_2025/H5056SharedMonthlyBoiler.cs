@@ -107,8 +107,13 @@ public static class H5056SharedMonthlyBoiler
             Vector(m=>frozen.SelectMany(c=>c.Allocations).Where(a=>a.ZoneId==z.ZoneId).Sum(a=>a.AuxiliaryElectricity[m])))).ToArray();
         // Sum common source amounts directly, not the zone allocation values. The latter
         // are checked against the former and retained solely for reporting the inlet split.
-        var heat=Vector(m=>loads.Sum(z=>z.HeatingBeforeCommonLosses[m])+frozen.Where(c=>c.Service==Service.Heating).Sum(c=>c.NetThermalLoss[m]));
-        var dhw=Vector(m=>loads.Sum(z=>z.DhwBeforeCommonLosses[m])+frozen.Where(c=>c.Service==Service.Dhw).Sum(c=>c.NetThermalLoss[m]));
+        var contributions=loads.SelectMany(z=>new[]{
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.SpaceHeating,"zone:"+Uri.EscapeDataString(z.ZoneId.Value)+":heat",z.HeatingBeforeCommonLosses),
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.DomesticHotWater,"zone:"+Uri.EscapeDataString(z.ZoneId.Value)+":dhw",z.DhwBeforeCommonLosses)})
+            .Concat(frozen.Select(c=>new EawMonthlyGeneratorInlets.Contribution(generatorId,Flag(c.Service),"component:"+c.ComponentId,c.NetThermalLoss,"common")));
+        var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{generatorId},contributions).Single();
+        var heat=inlet.For(EawTechnicalService.SpaceHeating);
+        var dhw=inlet.For(EawTechnicalService.DomesticHotWater);
         var commonAux=Vector(m=>frozen.Sum(c=>c.AuxiliaryElectricity[m]));
         for(int m=0;m<12;m++) Require(Near(inlets.Sum(z=>z.Heating[m]),heat[m])&&Near(inlets.Sum(z=>z.Dhw[m]),dhw[m])&&Near(inlets.Sum(z=>z.AllocatedCommonAuxiliary[m]),commonAux[m]),"building inlet closure");
         var calculated=H5056HeatingGenerationCalculator.Calculate(generator,heat.ToArray(),dhw.ToArray(),heat.ToArray(),hDays,uDays,timebase.DailyHeatingHours,circuit,outdoor,timebase.ReferenceAreaSquareMetres,timebase.DailyDhwWhPerSquareMetre,timebase.ConditionedTemperatureCelsius,timebase.DhwStorageMeanCelsius,pipe,timebase.HigherToLowerHeatingValueFactor,resolvedDhwStorageVolumePerSystemLitres:timebase.DhwStorageLitres,diagnosticStoredCombinedBoilerSharedCycling:true);

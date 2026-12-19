@@ -56,11 +56,10 @@ public static class PhysicalAuthoringRuntime
                 }
             }
         }
-        var installed=Array.AsReadOnly(new[]{definition});
-        var partitions=model.RegulatoryPartitions.Select(p=>p with {HeatingDhwDefinitions=installed}).ToArray();
-        var bound=model with {InstalledPhysicalSelection=frozen,HeatingDhwDefinitions=installed,RegulatoryPartitions=Array.AsReadOnly(partitions),InstalledCatalogInputs=frozen.ClimateAndAssessment,
+        var bound=BindLocalHeatingPayload(model,definition) with {InstalledPhysicalSelection=frozen,InstalledCatalogInputs=null,
             ValueFingerprint=EawFingerprint.Of(new {model.ValueFingerprint,PhysicalEquipment=frozen,Definition=definition})};
-        RequirePartitionParity(bound);
+        var installed=bound.HeatingDhwDefinitions;
+        var partitions=bound.RegulatoryPartitions.ToArray();
         var finalDiagnostics=bound.AuthoringDiagnostics.Select(d=>d.Code switch
         {
             DiagnosticCodes.AustrianHeatingNotInstalledDemand=>d with {Message="Final saved physical equipment owns H5056 heating/DHW for the single zone; the earlier empty system-template state is superseded."},
@@ -69,6 +68,20 @@ public static class PhysicalAuthoringRuntime
         }).ToArray();
         return bound with {AuthoringDiagnostics=finalDiagnostics};
     }
+    // A single release mechanism for the local numerical provider, independent
+    // of catalog, fuel-cell or other installed generation technology. Existing
+    // owner-specific checks decide whether replacement of the prior row is legal.
+    internal static EawModel BindLocalHeatingPayload(EawModel model,IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwDefinition definition)
+    {
+        RequirePartitionParity(model);
+        if(model.CoreProject?.UseZones is not {Count:1} zones||zones[0].Id!=definition.ZoneId)
+            throw new InvalidOperationException("Local physical equipment does not match the model zone.");
+        var installed=Array.AsReadOnly(new[]{definition});
+        var bound=model with{HeatingDhwDefinitions=installed,RegulatoryPartitions=Array.AsReadOnly(model.RegulatoryPartitions.Select(p=>p with{HeatingDhwDefinitions=installed}).ToArray())};
+        RequirePartitionParity(bound);
+        return bound;
+    }
+
     /// <summary>One authoritative H5056 definition, represented identically in the
     /// model and its optional single regulatory partition. No calculations or oracle access.</summary>
     public static void RequirePartitionParity(EawModel model)

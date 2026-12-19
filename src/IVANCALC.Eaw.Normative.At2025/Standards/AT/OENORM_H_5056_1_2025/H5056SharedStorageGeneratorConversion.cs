@@ -1,3 +1,5 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
+
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 /// <summary>REF7S: national conversion for explicitly allocated charging duties. A mixed
@@ -45,7 +47,7 @@ public static class H5056SharedStorageGeneratorConversion
             var m=input.Months[i];var days=DateTime.DaysInMonth(input.Year,i+1);
             if(m is null||m.Calendar is null||m.Calendar.Count==0||m.Calendar.Values.Any(x=>x<=0)||
                m.Calendar.Values.Sum(x=>(long)x)!=days*24L||new[]{m.AcceptedHeatKwh,m.HeatingChargeKwh,m.DhwChargeKwh,m.HeatingDays}.Any(x=>!double.IsFinite(x)||x<0)||
-               !Close(m.AcceptedHeatKwh,m.HeatingChargeKwh+m.DhwChargeKwh)|| (m.HeatingDays!=0 && m.HeatingDays!=days)||
+               !EawThermalServiceBalance.PartitionCloses(m.AcceptedHeatKwh,new[]{m.HeatingChargeKwh,m.DhwChargeKwh},1e-8,1e-8)|| (m.HeatingDays!=0 && m.HeatingDays!=days)||
                (m.HeatingDays==0&&m.HeatingChargeKwh>0)||!double.IsFinite(m.HeatingSinkC)||!double.IsFinite(m.DhwSinkC))
                 throw new InvalidOperationException("REF7T-HP-ALLOCATION: complete monthly calendar and independently allocated charging duties required");
             if(m.HeatingSinkByDailyClass is {} sinks && (!sinks.Keys.ToHashSet().SetEquals(m.Calendar.Keys.Select(x=>x.Daily)) ||
@@ -77,7 +79,7 @@ public static class H5056SharedStorageGeneratorConversion
         for(int i=0;i<12;i++){
             var m=input.Months[i];var days=DateTime.DaysInMonth(input.Year,i+1);
             if(m is null||new[]{m.AcceptedHeatKwh,m.HeatingChargeKwh,m.DhwChargeKwh,m.HeatingDays,m.UsageDays}.Any(x=>!double.IsFinite(x)||x<0)||
-                !Close(m.AcceptedHeatKwh,m.HeatingChargeKwh+m.DhwChargeKwh)||m.HeatingDays>days||m.UsageDays>days||
+                !EawThermalServiceBalance.PartitionCloses(m.AcceptedHeatKwh,new[]{m.HeatingChargeKwh,m.DhwChargeKwh},1e-8,1e-8)||m.HeatingDays>days||m.UsageDays>days||
                 m.HeatingChargeKwh>m.HeatingDays*input.DailyHeatingHours*input.Selector.NominalPowerKilowatts+1e-8||
                 m.DhwChargeKwh>m.UsageDays*24*input.DhwRatedKw+1e-8||
                 m.AcceptedHeatKwh>days*24*input.Selector.NominalPowerKilowatts+1e-8||

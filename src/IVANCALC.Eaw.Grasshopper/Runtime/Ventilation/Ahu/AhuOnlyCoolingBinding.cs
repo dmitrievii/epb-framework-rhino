@@ -42,9 +42,9 @@ public static class AhuOnlyCoolingBinding
     internal static Source ResolveDeclared(EawCoolingSystemData d)
     {
         Need(d.RltOnlyCompressorEer is not null,"explicit compressor performance source required");
-        var g=d.Generator;var c=d.CoreDefinition;var eer=d.RltOnlyCompressorEer!.Value;var kw=g.RatedCapacityKilowatts;
+        var g=d.Generator;var c=d.CoreDefinition;var eer=d.RltOnlyCompressorEer!.Value;var kw=CanonicalEquipment.CoolingNameplate(d);
         Need(c.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&g.SystemKind==c.SystemKind&&c.CoolingTopology==H5058CoolingTopology.RltOnly&&c.StaticCoolingSystem==H5058StaticCoolingSystemKind.None&&c.StaticPumpCircuit is null&&c.StaticCoolingPumpEnergyRatio==0&&c.FinalEnergyCarrier==H5050EnergyCarrier.Electricity&&g.FinalEnergyCarrier==c.FinalEnergyCarrier&&c.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&c.GeneratorMachines is not {Count:>1}&&d.SharedHydronicCooling is null&&d.HydronicCooling is null&&d.DxCompressorEer is null&&d.DxIndoorFanWatts is null&&d.HydronicCompressorEer is null&&d.FrozenEn15316Part2Emission is null&&d.Storage is null,"explicit AHU-only topology without competing terminal/source required");
-        Need(double.IsFinite(eer)&&eer>0&&double.IsFinite(kw)&&kw>0&&kw==c.NominalCoolingCapacityKilowatts&&kw==g.Machine.NominalCoolingCapacityKilowatts&&!string.IsNullOrWhiteSpace(g.Machine.Id),"explicit matching rating, identity and EER required");
+        Need(double.IsFinite(eer)&&eer>0,"explicit matching rating, identity and EER required");
         var zones=d.ZoneIds.Select(z=>z.Value).ToArray();
         Need(zones.Length>0&&zones.Distinct(StringComparer.Ordinal).Count()==zones.Length&&d.ZoneIds.ToHashSet().SetEquals(c.ZoneIds),"exact served zone roster required");
         return new(g.Machine.Id,kw,eer,zones);

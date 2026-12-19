@@ -118,8 +118,19 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050T59ApSelection.Receipt? InstalledT59ApCompatibility {get;internal set;}
     public H5058CoolingResult? H5058Cooling { get; set; }
-    /// <summary>Unified six-state view; no new calculation or admission.</summary>
+    // Runtime evidence of the single H5050 commit, for every provider.
+    // Retain the previous internal property name for the cold-Calculate evidence reader.
     [System.Text.Json.Serialization.JsonIgnore]
+    internal MonthlyServiceGraph? InstalledServiceGraph {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Dictionary<H5050ScenarioKind,string> ServiceHolds {get;}=new();
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5050NationalAssessment? NationalAssessment {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal IReadOnlyList<MonthlyServiceConvergence> ConvergedServices {get;set;}=Array.Empty<MonthlyServiceConvergence>();
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;private set;}
+    /// <summary>Unified six-state view; no new calculation or admission.</summary>
     public H5050SixStateProductionReceipt SixStateProduction => H5050SixStateProductionReceipt.From(this);
     [System.Text.Json.Serialization.JsonInclude]
     public H5050Result? H5050FinalEnergy { get; private set; }
@@ -133,6 +144,37 @@ public sealed class EawOrchestrationResult
             throw new InvalidOperationException("REF16A: competing H5050 result owner or failed calculation.");
         if (candidate.Scenarios.Select(x => x.Scenario).Distinct().Count() != candidate.Scenarios.Count)
             throw new InvalidOperationException("REF16A: duplicate H5050 state identity.");
+        if(ServiceHolds.Count!=0&&(candidate.SourceSurfaceClosed||candidate.Requirements.Count!=0||
+           candidate.Scenarios.Any(s=>ServiceHolds.ContainsKey(s.Scenario))||
+           !Enum.GetValues<H5050ScenarioKind>().All(k=>ServiceHolds.ContainsKey(k)||candidate.Scenarios.Any(s=>s.Scenario==k))))
+            throw new InvalidOperationException("Incomplete, overlapping or promoted monthly service partition.");
+        // Every provider publishes through this boundary. Check the actual
+        // monthly vectors, including the individual primary energy components.
+        // Partial rosters are admissible, missing states are never synthesized.
+        var residuals=new Dictionary<H5050ScenarioKind,double>();
+        foreach(var state in candidate.Scenarios)
+        {
+            var area=state.GrossFloorAreaSquareMetres;
+            if(!Enum.IsDefined(state.Scenario)||!double.IsFinite(area)||area<=0||
+               !double.IsFinite(candidate.GrossFloorAreaSquareMetres)||
+               Math.Abs(area-candidate.GrossFloorAreaSquareMetres)>1e-8)
+                throw new InvalidOperationException("Invalid monthly scenario or inconsistent assessment area.");
+            void Verify(string service,double[] vector,double annual)
+            {
+                if(vector.Length!=12||vector.Any(x=>!double.IsFinite(x))||!double.IsFinite(annual)||
+                   Math.Abs(vector.Sum()/area-annual)>1e-8+1e-10*Math.Abs(annual))
+                    throw new InvalidOperationException($"Monthly and annual {service} disagree for {state.Scenario}.");
+            }
+            Verify("HEB",state.HeatingEnergyDemand.ToArray(),state.HeatingDemandKilowattHoursPerSquareMetreYear);
+            Verify("EEB",state.FinalEnergyDemand.ToArray(),state.FinalEnergyKilowattHoursPerSquareMetreYear);
+            Verify("PEB",state.PrimaryEnergyDemand.ToArray(),state.PrimaryEnergyKilowattHoursPerSquareMetreYear);
+            Verify("PEBnr",state.PrimaryEnergyNonRenewable.ToArray(),state.PrimaryEnergyNonRenewableKilowattHoursPerSquareMetreYear);
+            Verify("PEBr",state.PrimaryEnergyRenewable.ToArray(),state.PrimaryEnergyRenewableKilowattHoursPerSquareMetreYear);
+            Verify("CO2eq",state.CarbonDioxideEquivalentKilograms.ToArray(),state.CarbonDioxideEquivalentKilogramsPerSquareMetreYear);
+            residuals.Add(state.Scenario,H5050ScenarioCalculator.VerifyMonthlyCarrierBalance(state));
+        }
+        // Publish neither ledger nor evidence if any independent state fails.
+        LocalCarrierResiduals=new System.Collections.ObjectModel.ReadOnlyDictionary<H5050ScenarioKind,double>(residuals);
         H5050FinalEnergy = candidate;
     }
 

@@ -456,7 +456,8 @@ public sealed class H5057RltCalculator
                 if(!periodResult.SourceInputsClosed || schedule.HeatingDays is null)
                     throw new InvalidOperationException("REF9V: night transfer requires resolved heating calendar.");
                 var available=CalendarDays.Zip(schedule.HeatingDays,(days,h)=>days-h).ToArray();
-                H5057NightCalendarBoundary.ValidateDeclared(nightSchedule!,available,CalendarDays);
+                _=H5057NightCalendarBoundary.ResolveDeclaredOperation(nightSchedule!,available,CalendarDays,
+                    nightHoursResolved,nightAchResolved);
                 var calendar=H5057NightCalendarBoundary.Resolve(building.CoolingDemand.ToArray(),available,CalendarDays);
                 declaredNightCalendarSourceClosed=!d!.IsComparativeNightCalendar && calendar.State=="CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE" &&
                     calendar.CandidateDays!.Zip(nightSchedule!, (a,b)=>Math.Abs(a-b)).All(x=>x<=1e-8);
@@ -802,6 +803,22 @@ public sealed class H5057RltCalculator
         }
         return new H5057ZoneOperatingPeriodResult(schedule.ZoneId, months, schedule.SourceInputsClosed,
             schedule.SourceInputsClosed ? "H5056_DHEIZ_TYPED" : "DHEIZ_SOURCE_OPEN", schedule.SourceNote);
+    }
+
+    /// <summary>For a national climate pair, Table 4 process characteristics
+    /// need the site transformation of §8.3.4. Explicit site rows already
+    /// describe that climate. This never enables comparison temperatures
+    /// or supplies a missing fan, flow, humidity or operating calendar.</summary>
+    public static H5057RltDefinition BindNationalClimate(H5057RltDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if(definition.UseCatalogSiteClimateConversion||definition.UseAnnualProcessCharacteristic||
+           definition.MonthlyProcessCharacteristics is not null||definition.SharedFanOwner is not null||
+           definition.SystemKind is not (H5057SystemKind.ConstantVolumeProcess or H5057SystemKind.VariableVolumeProcess)||
+           definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
+           definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
+            return definition;
+        return definition with {UseCatalogSiteClimateConversion=true};
     }
 
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)

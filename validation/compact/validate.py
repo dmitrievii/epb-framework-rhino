@@ -3,7 +3,7 @@
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 from campaign_control import AttemptRunner
 ROOT=pathlib.Path(__file__).resolve().parents[2]; V=ROOT/'validation'; C=V/'compact'; BASE=V/'baselines/monthly'; S=V/'suites'; D=os.environ.get('DOTNET','dotnet')
-P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; excludes full HOURLY'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
+P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; annual hourly replay added for PRs affecting shared dispatch'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
 if args.restore_legacy or args.verify_legacy:
  cmd=[sys.executable,C/'restore_legacy.py']+(['--restore',args.restore_legacy] if args.restore_legacy else []);sys.exit(subprocess.run([str(x) for x in cmd]).returncode)
 if args.list:
@@ -18,7 +18,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-route-census.json','44-case-failure-matrix.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-national.json','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)
@@ -76,11 +76,34 @@ try:
   replay=build(S/'hourly/Replay.csproj','public','Replay.dll')
   t=run('rebind-probe',[D,replay,fixture,OUT,'--rebind-probe']);require('REBIND PROBE PASS 32/32' in t,'Rebind check count changed');stage('rebind',passed=32,new_since_hf3=12)
  campaign.execute("rebind",probe_rebind)
+ def probe_thermal_balance():
+  t=run('thermal-balance-probe',[D,replay,fixture,OUT,'--thermal-balance-probe'])
+  require('THERMAL BALANCE PROBE PASS 2/2' in t and 'PASS common storage first law: interval and aggregate parity' in t and 'PASS common storage service partition rejects duplicate, negative and nonfinite energy' in t,'Common thermal balance qualification failed')
+  stage('common_thermal_balance',passed=2)
+ campaign.execute("common-thermal-balance",probe_thermal_balance,("rebind",))
  def probe_independent_rebind():
   t=run('independent-rebind-probe',[D,replay,fixture,OUT,'--independent-rebind-probe']);require('ALPHA45 INDEPENDENT REBIND PASS 16/16' in t,'Independent source rebind regression');stage('independent_rebind',passed=16,ordinaryCalculateIntegrated=False)
  campaign.execute("independent-rebind",probe_independent_rebind,("rebind",))
  def probe_monthly_requests():
-  req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll');t=run('monthly-requests',[D,req]);require('RESULT 35/35 PASS' in t,'Monthly requests count changed');stage('monthly_request_module',passed=35,ordinaryCalculateIntegrated=False);require('GRAPH BINDING 15/15 PASS' in t,'Canonical graph binding regression');stage('monthly_graph_binding',passed=15,ordinaryCalculateIntegrated=False)
+  req=build(S/'monthly-requests/Requests.Tests.csproj','monthly-requests','Requests.Tests.dll')
+  t=run('monthly-requests',[D,req])
+  # Register independent assertion groups. Adding a group must not change
+  # the historical request/graph qualification counts or hide missing checks.
+  sections=(('RESULT',35,'monthly_request_module'),
+            ('GENERATOR INLETS',10,'monthly_generator_inlets'),
+            ('GRAPH BINDING',15,'monthly_graph_binding'),
+            ('GENERATOR DISPATCH',19,'monthly_generator_dispatch'),
+            ('CANONICAL DISPATCH',17,'canonical_generator_dispatch'))
+  lines=t.splitlines();cursor=0
+  for label,count,key in sections:
+   marker=f'{label} {count}/{count} PASS'
+   matches=[i for i,line in enumerate(lines) if line==marker]
+   require(len(matches)==1 and matches[0]>=cursor,f'{label}: missing, duplicate or out-of-order qualification summary')
+   end=matches[0]
+   require(sum(line.startswith('PASS ') for line in lines[cursor:end])==count,f'{label}: assertion count differs from registered checks')
+   cursor=end+1
+   stage(key,passed=count,scope='operator')
+  require(not any(line.startswith('PASS ') for line in lines[cursor:]),'Unregistered monthly request assertions after final summary')
  campaign.execute("monthly-requests",probe_monthly_requests)
  def probe_owner_handoff():
   global owner
@@ -97,7 +120,15 @@ try:
  campaign.execute("independent-graph",probe_independent_graph,("owner-handoff",))
  def probe_ordinary_monthly():
   clean=build(S/'ordinary-monthly/CleanProjectChecks.csproj','ordinary-monthly','CleanProjectChecks.dll');cleanout=OUT/'ordinary-monthly';cleanout.mkdir()
-  disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');require(a==b and len(b)==15 and t['Count']==155,'Ordinary MONTHLY comparison failed');stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'])
+  disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');frozen=read(cleanout/'comparison-final.json')
+  require(a==frozen and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY comparison failed')
+  changed=[(x['n'],x['profile']) for x,y in zip(b,a) if x!=y]
+  require(all(x['AllSix'] and x['States']==6 and
+          {k:v for k,v in x.items() if k not in ('Diagnostics','Energy')}=={k:v for k,v in y.items() if k not in ('Diagnostics','Energy')}
+          for x,y in zip(b,a)) and all(f'INDEPENDENT_REPLAY {n} {profile} ' in disabled for n,profile in changed),
+          'Ordinary outputs changed without independent monthly ledger verification')
+  stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'],
+        historicalExact=len(frozen),ordinaryDifferences=changed)
  campaign.execute("ordinary-monthly",probe_ordinary_monthly)
  def probe_equipment_build():
   global ui_assembly
@@ -118,21 +149,101 @@ try:
   assembly=build(S/'monthly'/group/'Replay.csproj','replay-'+group,'Replay.dll')
   flags=['--table42-physical','--major-renovation','--declared-nat','--historical-zero-opaque'] if group=='nwg' else []
   t=run('monthly-replay/'+group+'-run',[D,assembly,ROOT,target,*flags])
+  for line in t.splitlines():
+   if 'Physical check failed' in line or 'Exception:' in line or 'FAIL ' in line:print('Replay detail',group,line[:600],flush=True)
   if group=='guards':require('SUMMARY 24/24 PASS' in t,'Guard count changed');stage('guards',passed=24)
  for group in ('conventional','local','nwg','guards'):
   campaign.execute('monthly-'+group,lambda group=group:replay_group(group))
  def compare_monthly():
-  run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison']);m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
+  try:
+   run('monthly-compare',[sys.executable,S/'monthly/compare.py',BASE/'replay',E,'--output',OUT/'monthly-comparison'])
+  except Exception:
+   print('Comparison detail', (OUT/'monthly-compare.log').read_text(errors='replace')[-1800:],flush=True)
+   matrix=OUT/'monthly-comparison/44-case-failure-matrix.json'
+   if matrix.exists():
+    for item in read(matrix)['findings'][:16]:print('Comparison finding',str(item)[:500],flush=True)
+   raise
+  m=read(OUT/'monthly-comparison/managed-comparison.json');stage('monthly_historical',**m)
+  physical=read(OUT/'monthly-comparison/44-case-physical.json')
+  require(len(physical)==44 and len({(r['group'],r['configuration']) for r in physical})==44 and
+          all(r['states']==6 and not r['WasCacheHit'] and not r['CatalogueInput'] for r in physical),
+          'Physical Calculate evidence must contain 44 unique cold six-state results')
   census=read(OUT/'monthly-comparison/44-case-route-census.json')
   require(census['configuration_count']==44 and census['published_states']==264,'Ordinary monthly route census incomplete')
+  national=read(OUT/'monthly-comparison/44-case-national.json')
+  require(national['summary']==census['national'] and len(national['cases'])==44 and
+          national['summary']['ordinary_calculate_models']==44 and national['summary']['requested']==264,'National monthly execution evidence incomplete')
+  observed=census['ordinary_inlet_cases']
+  require(census['historical_inlet_cases']==len(physical) and all(len(r['FinalServiceGraph']['ConnectedInlets'])==1 for r in physical),
+          'Each historical replay must supply the actual post-recovery inlet dispatch once')
+  require(census['ordinary_routes']=={'Native':44} and all(
+          len(r['FinalServiceGraph']['NationalInlets'])==r['National']['OrdinaryInlets']<=1 and
+          (not r['National']['AllSixPublished'] or r['National']['OrdinaryInlets']==1) for r in physical),
+          'Ordinary Calculate returned a historical provider or lost a published generator dispatch')
+  require(national['summary']['installed_coupled_states']+national['summary']['state_first_coupled_recovery_states']==national['summary']['published'] and
+          national['summary']['max_service_residual_kwh']<=1e-6 and national['summary']['max_recovery_residual_kwh']<=1e-6,
+          'Each national energy state must have one converged thermal service owner')
+  require(national['summary']['fully_published_models']>=37 and national['summary']['published']+national['summary']['held_states']==264,
+          'Partial states cannot replace a complete six-state model')
+  require(national['summary']['water_prebalances']==44 and national['summary']['local_water_conversions']>=6,
+          'Each model needs a water prebalance and independent indoor cylinders must convert before heating admission')
+  require(national['summary']['published']>=226,'National execution regressed below the verified 226-state baseline')
+  require(national['summary']['state_first_heating_states']>=56,'State-first reference heating regressed below qualified 56-state baseline')
+  require(national['summary']['state_first_natural_air_states']>=24,'Independent natural reference air regressed below qualified 24-state baseline')
+  require(national['summary']['state_first_coupled_recovery_states']==national['summary']['state_first_heating_states'],'Each published state-first reference must converge its own physical recovery and demand')
+  require(national['summary']['state_first_physical_auxiliary_authority_states']>=50,'Physical auxiliary attribute authority regressed below qualified 50-state baseline')
+  require(national['summary']['state_first_cooling_states']>=4 and national['summary']['state_first_absorption_states']>=2 and any(
+          sum(s['StateFirstCooling'] and len(s['IndependentCoolingKwh'])==12 and sum(s['IndependentCoolingKwh'])>0
+              for s in r['States'])==2 for r in national['cases']),
+          'Independent reference cooling requires both monthly climate ledgers')
+  require(national['summary']['independent_water_dispatch_models']>=8,'Independent electric water conversion must retain every connected local heater and HP')
+  require(national['summary']['local_distribution_parity']>=16,'Local heating and water distribution regression')
+  require(national['summary']['energy_parity']>=6,'National energy parity regressed below the verified six-state baseline')
+  require(national['summary']['monthly_service_comparisons']==national['summary']['published'],'Every published state requires monthly service and carrier discrepancy evidence')
+  require(national['summary']['thermal_stage_evidence_states']==national['summary']['published'] and
+          national['summary']['native_thermal_stage_rows']>0 and national['summary']['mean_unit_graph_states']>0,
+          'Every published state requires thermal component evidence and live Annex D inlet aggregation')
+  require(national['summary']['monthly_service_parity']>=4,'Monthly carrier parity regressed below verified baseline')
+  require(national['summary']['generator_settlement_metric_states']==national['summary']['published'],
+          'Generator service metrics must reconcile to all settled carrier imports')
+  require(national['summary']['physical_nwg_reference_cooling_states']>=12,'NWG reference states must independently evaluate physical cooling instead of residential HWB cooling')
+  require(national['summary']['conditional_site_actual_cooling_states']>=2,'No positive conditional physical site cooling for the zero-period demand conflict')
+  require(len(national['summary']['independent_water_heating_technologies'])>=2,'Independent water conversion must execute across distinct heating technologies')
+  summary['stages']['canonical_generator_dispatch'].update(
+      ordinaryCalculateIntegrated=observed==len(physical) and census['ordinary_routes']=={'Native':44},
+      ordinaryNativeRoutes=census['ordinary_routes']['Native'],allInletsExecuted=observed==len(physical),ordinaryInletCases=observed,
+      ordinaryInletFamilies=census['ordinary_inlet_families'],ordinaryModelCount=len(physical))
+  summary['nationalMonthly']=national['summary']
+  save()
+  print('NATIONAL MONTHLY',national['summary'],flush=True)
+  divergence=read(OUT/'monthly-comparison/44-case-first-divergence.json')
+  print('FIRST OBSERVED THERMAL DIVERGENCE',divergence['counts'],flush=True)
+  print('USEFUL HEATING FIRST DIFFERENCE GROUPS',divergence['useful_heating_delta_groups'],flush=True)
+  for row in divergence['states']:
+   if not row['published'] or not row['monthly_parity'] or not row['annual_parity']:
+    print('FIRST DIVERGENCE STATE',json.dumps(row,sort_keys=True,allow_nan=False),flush=True)
   stage('monthly_route_census',configurations=census['configuration_count'],published_states=census['published_states'],
+        dispatch_paths=census['bound_dispatch_paths'],valid_graphs=census['valid_final_graph_projections'],
+        complete_dhw=census['cases_with_complete_dhw_service_paths'],shared_dhw=census['cases_with_shared_heating_dhw_generator'],
+        unconnected=census['cases_with_unconnected_generator_outputs'],
         source_closed_states=census['source_closed_states'],routes=census['routes'],canonical_qualification=census['canonical_qualification'])
  campaign.execute('monthly-comparison',compare_monthly)
- if not args.quick:
+ # Pull requests changing the cross-method dispatch contract exercise the
+ # annual fixture even when the remaining CI checks use the quick scope.
+ base=os.environ.get('EPB_PR_BASE')
+ hourly_sources=('HydronicCooling.cs','DirectCooling.cs','SharedCooling.cs','VentilationSourceBinding.cs','AhuOnlyCoolingBinding.cs','AhuSourceRegistry.cs',
+                 'ZoneAssignmentRuntime.cs','HourlyHeatingCircuitResolver.cs','HourlyStorageResolver.cs',
+                 'H5056ResolvedHeatingEquipment.cs','H5056FullSystemCalculator.cs','GeneratorCapacityEnvelopeResolver.cs',
+                 'HourlyHeatGenerationDispatcher.cs','HourlyHeatingCircuitRuntime.cs','GeneratorHourlyDispatcher.cs',
+                 'UniversalGenerationRuntime.cs','EawGeneratorDispatch.cs','CanonicalEquipment.cs','HourlySystemOwnershipAdapter.cs',
+                 'EawContractValues.cs','PhysicalDeviceEnergyMonthlyProjector.cs','EawThermalServiceBalance.cs','CoupledStorageResearchHour.cs','UnifiedStorageLedgerRuntime.cs','EawUnifiedStoragePhysicalEvidence.cs','H5056SharedStorageGeneratorConversion.cs')
+ changed=subprocess.check_output(['git','diff','--name-only',base,'HEAD'],cwd=ROOT,text=True).splitlines() if args.quick and base else []
+ if not args.quick or any(n.endswith(hourly_sources) or n.startswith('validation/suites/hourly/') for n in changed):
   def probe_hourly():
    env=dict(os.environ,REF18E_HF4_HF2_FIXED_EPW='1'); expected=read(C/'hourly-baseline.json'); checks=[]; audits=[]
    for mode,flag,count in [('baseline',[],92),('variable',['--variable-branches'],95),('three',['--three-owners'],93)]:
     dest=OUT/('public-'+mode);dest.mkdir();t=run('hourly-'+mode,[D,replay,fixture,dest,'--matrix','--fan-coils','--manager-probe','--warm','--component',*flag],env);require(f'MANAGER PROBE PASS {count}/{count}' in t,'HOURLY check count changed')
+    require('ENERGY_SERIES_MATCH ' in t,'Missing hourly output reconciliation')
     report=run('hourly-audit-'+mode,[sys.executable,S/'hourly/verify-balances.py',dest,'gas']);audit=json.loads(report);(dest/'independent-audit.json').write_text(json.dumps(audit,indent=2)+'\n');require(audit['status']=='PASS_EXPORTED_PUBLIC_PHYSICAL_BALANCES','Physical audit failed');audits.append(audit)
     for n,h in expected.items():
      if not n.startswith('public-'+mode+'/'):continue

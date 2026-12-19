@@ -4,6 +4,7 @@ using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5059_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
@@ -17,6 +18,73 @@ internal sealed class H5050MonthlyServiceSettlement
     internal H5050MonthlyServiceSettlement() { }
     internal H5050MonthlyServiceSettlement(IEnumerable<H5050MonthlyEnergyFlow> existing) => PostRange(existing);
     internal IReadOnlyList<H5050MonthlyEnergyFlow> Rows => rows.AsReadOnly();
+
+    // Each selected machine supplies a single service input. The auxiliary
+    // and charging rows keep their existing H5050 service classification.
+    // CHP generation and the building electrical load are settled afterwards.
+    internal static H5050MonthlyServiceSettlement SelectThermalServices(
+        IReadOnlyList<H5050MonthlyEnergyFlow> heat,H5050MonthlyEnergyFlow water,
+        IReadOnlyList<H5050MonthlyEnergyFlow> auxiliaries)
+    {
+        if(heat.Count==0||heat.Any(f=>f.Use!=H5050EnergyUse.SpaceHeating||f.IsExport)||
+           water.Use!=H5050EnergyUse.DomesticHotWater||water.Carrier!=H5050EnergyCarrier.Electricity||water.IsExport||
+           auxiliaries.Any(f=>f.IsExport||f.Carrier!=H5050EnergyCarrier.Electricity||
+               f.Use!=H5050EnergyUse.HeatingAuxiliary))
+            throw new InvalidOperationException("Invalid independent heating, water or auxiliary service.");
+        var selected=heat.Append(water).Concat(auxiliaries).ToArray();
+        if(selected.Any(f=>string.IsNullOrWhiteSpace(f.SourceId))||
+           heat.Append(water).Select(f=>f.SourceId).Distinct(StringComparer.Ordinal).Count()!=heat.Count+1||
+           auxiliaries.Select(f=>f.SourceId).Distinct(StringComparer.Ordinal).Count()!=auxiliaries.Count)
+            throw new InvalidOperationException("Missing or repeated independent thermal service owner.");
+        return new H5050MonthlyServiceSettlement(selected);
+    }
+
+    // Select columns only after both independently calculated plants have
+    // provided a physical generator and storage receipt. Never substitute HEB.
+    internal static H5050EnergyCarrierLedger? SelectReferencePair(H5050ReferenceEquipmentPlan plan,
+        H5050ReferencePlantReceipt space,H5050ReferencePlantReceipt water)
+    {
+        if(space.ConnectedInlets is not {FixedHeatingOwner:string h,TankId:string heatTank} ||
+           water.ConnectedInlets is not {WaterOwner:string w,TankId:string waterTank} ||
+           space.AuxiliaryHeating is not {} heatingAux||water.AuxiliaryDhw is not {} waterAux||
+           water.ElectricityDhw is not {} drive)return null;
+        if(h==w||heatTank==waterTank||space.ReferenceTechnology!=plan.ReferenceGenerator?.ToString()||
+           water.ReferenceTechnology!=nameof(H5050ReferenceGenerator.AirWaterHeatPump)||
+           plan.DirectElectricBenchmark is not {HeatingApplies:false,DhwApplies:true}||
+           space.StorageLitres is not >0||water.StorageLitres is not >0)
+            throw new InvalidOperationException("Reference service owner, topology or storage mismatch.");
+        var carrier=plan.ReferenceGenerator switch {
+            H5050ReferenceGenerator.AirWaterHeatPump=>H5050EnergyCarrier.Electricity,
+            H5050ReferenceGenerator.GasCondensing=>H5050EnergyCarrier.GaseousFossil,
+            H5050ReferenceGenerator.Pellet=>H5050EnergyCarrier.SolidBiogenic,
+            _=>(H5050EnergyCarrier?)null};
+        if(carrier is null)return null;
+        var heat=carrier==H5050EnergyCarrier.Electricity?space.ElectricityHeating:space.FuelHeating;
+        if(heat is null)return null;
+        // A physically capacity-sized benchmark supplies only the selected
+        // service. The other compressor column and its auxiliary energy
+        // cannot enter a mixed reference settlement.
+        RequireCapacityOwnedDrive(space,heat,true);
+        RequireCapacityOwnedDrive(water,drive,false);
+        return SelectThermalServices(new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.SpaceHeating,carrier.Value,new MonthlyValues<EnergyKWh>(heat),h)},
+            new(H5050EnergyUse.DomesticHotWater,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(drive),w),
+            new H5050MonthlyEnergyFlow[]{
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(heatingAux),h),
+                new(H5050EnergyUse.HeatingAuxiliary,H5050EnergyCarrier.Electricity,new MonthlyValues<EnergyKWh>(waterAux),w)
+            }).Freeze();
+    }
+
+    private static void RequireCapacityOwnedDrive(H5050ReferencePlantReceipt plant,double[] drive,bool heating)
+    {
+        if(!plant.CapacitySizedExecution)return;
+        if(plant.HeatPumpCapacityDesign is not {} design||
+           design.Sizing.ExecutedNominalKw!=plant.CombinedRatingKw||
+           drive.Length!=12||plant.PairedHeatPumpCapacityKw is double paired&&paired!=plant.CombinedRatingKw||
+           Enumerable.Range(1,12).Any(m=>!double.IsFinite(drive[m-1])||
+               Math.Abs(drive[m-1]-design.Intervals.Where(c=>c.Month==m).Sum(c=>heating?c.HeatingDrive:c.DhwDrive))>1e-6))
+            throw new InvalidOperationException("Mixed reference selected energy from a foreign compressor execution.");
+    }
 
     internal void Post(H5050MonthlyEnergyFlow flow)
     {
@@ -34,6 +102,27 @@ internal sealed class H5050MonthlyServiceSettlement
         var snapshot=flows.ToArray();
         foreach(var f in snapshot) ValidateFlow(f);
         rows.AddRange(snapshot);
+    }
+    /// <summary>One strict H5058/H5057-to-H5050 carrier boundary for independently
+    /// calculated physical cooling states. No aggregate fallback, duplicate cooling-fan
+    /// import or reinterpretation of useful cooling as purchased energy.</summary>
+    internal IReadOnlyList<H5058CoolingAllocationReceipt> PostPhysicalCooling(H5058CoolingResult cooling,
+        MonthlyValues<EnergyKWh> coolingFan,string provenancePrefix)
+    {
+        ArgumentNullException.ThrowIfNull(cooling);
+        if(cooling.Zones.Count==0||cooling.Zones.Select(z=>z.ZoneId).Distinct().Count()!=cooling.Zones.Count||
+            cooling.Zones.Any(z=>z.Eq61To64 is null)||cooling.ResidentialFanOnly.Count!=0)
+            throw new InvalidOperationException("Physical cooling requires unique complete component ledgers, not aggregate fallback.");
+        if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(coolingFan[m])||coolingFan[m]<0||
+            Math.Abs(cooling.Zones.Sum(z=>z.Eq61To64!.MonthlyAirTransportCoolingElectricity[m])-coolingFan[m])>1e-8))
+            throw new InvalidOperationException("Physical cooling fan ownership mismatch H5057/H5058.");
+        var carrierRows=new H5058CoolingCalculator().ToH5050Transfer(cooling).CarrierResolvedFlows??Array.Empty<H5050MonthlyEnergyFlow>();
+        if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(cooling.TotalFinalEnergy[m])||cooling.TotalFinalEnergy[m]<0||
+            Math.Abs(carrierRows.Sum(f=>f.EnergyKilowattHours[m])-cooling.TotalFinalEnergy[m])>1e-8))
+            throw new InvalidOperationException("Physical cooling carrier settlement does not equal QKEB.");
+        var allocations=cooling.Zones.Select(z=>H5058CoolingAllocationReceipt.Create(z)).ToArray();
+        PostRange(carrierRows.Select(f=>f with {SourceId=provenancePrefix+f.SourceId}));
+        return Array.AsReadOnly(allocations);
     }
     internal void AnnotateLast(Func<H5050MonthlyEnergyFlow,H5050MonthlyEnergyFlow> annotate)
     {

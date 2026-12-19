@@ -118,16 +118,22 @@ internal static class H5056AuxiliaryEnergyCalculator
         => bounded ? units * componentPower * Math.Min(1.5 * runtime,24.0 * Math.Max(usageDays,heatingDays))
             : units * H5056NormativeEquationKernel.Eq248Or249HeatingBoilerAuxiliary(componentPower,runtime,modulating);
 
+    internal static (double HoursHeating,double HoursWater,double Heating,double Water) SourceDriveMonth(
+        IReadOnlyList<H5056CrossClassReceipt> cells,int month,double power)
+    {
+        var h=cells.Where(c=>c.Month==month).Sum(c=>c.HeatingHours);
+        var w=cells.Where(c=>c.Month==month).Sum(c=>c.DhwHours);
+        return (h,w,H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(power,h),
+            H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(power,w));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplyPhysicalSourceDrive(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalHeatPumpServices services,IReadOnlyList<H5056CrossClassReceipt> cells)
     {
         var declared=services.SourceAuxiliary ?? throw new InvalidOperationException("REF7L missing explicit COP boundary");
         var p=declared.ResolvePower(services.SourceKind);
         var d=prior.Diagnostics;
         var months=d.Months.Select((m,i)=>{
-            var h=cells.Where(c=>c.Month==i+1).Sum(c=>c.HeatingHours);
-            var w=cells.Where(c=>c.Month==i+1).Sum(c=>c.DhwHours);
-            var eh=H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(p,h);
-            var ew=H5056NormativeEquationKernel.Eq256HeatPumpAuxiliary(p,w);
+            var (h,w,eh,ew)=SourceDriveMonth(cells,i+1,p);
             return m with { HeatPumpAuxiliaryKilowattHours=eh, PhysicalHeatPumpDhwSourceAuxiliaryKilowattHours=ew,
                 TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours-m.HeatPumpAuxiliaryKilowattHours+eh+ew,
                 HeatPumpActualRuntimeHours=h,PhysicalHeatPumpDhwRuntimeHours=w,HeatPumpNormPointElectricalPowerKilowatts=declared.NominalElectricalKw,HeatPumpSourcePumpPowerKilowatts=p };
@@ -139,12 +145,22 @@ internal static class H5056AuxiliaryEnergyCalculator
             HeatPumpAuxiliary=Values(m=>m.HeatPumpAuxiliaryKilowattHours),TotalSection13Auxiliary=Values(m=>m.TotalSection13AuxiliaryKilowattHours),Months=months});
     }
 
+    internal static MonthlyValues<EnergyKWh> PhysicalBackupDrive(H5056PhysicalSecondaryBoiler backup,
+        IReadOnlyList<H5056BivalentBoilerMonthReceipt> receipts)
+    {
+        if(receipts.Count!=12||!receipts.Select((r,i)=>r.Month==i+1&&double.IsFinite(r.RuntimeHours)&&
+            r.RuntimeHours>=0&&r.RuntimeHours<=r.AvailableHours+1e-8).All(x=>x))
+            throw new InvalidOperationException("Invalid secondary generation calendar.");
+        return new(receipts.Select(r=>r.RuntimeHours*backup.ExternalDriveKw));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplyPhysicalBackupDrive(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalSecondaryBoiler backup,IReadOnlyList<H5056BivalentBoilerMonthReceipt> receipts)
     {
         var d=prior.Diagnostics;
         if(receipts.Count!=12 || d.HeatingGenerationAuxiliary.AnnualSum!=0 || d.DhwGenerationAuxiliary.AnnualSum!=0) throw new InvalidOperationException("REF7O: competing generator auxiliary ownership.");
+        var drive=PhysicalBackupDrive(backup,receipts);
         var months=d.Months.Select((m,i)=>{
-            var e=receipts[i].RuntimeHours*backup.ExternalDriveKw;
+            var e=drive[i];
             return m with {HeatingBoilerAuxiliaryKilowattHours=e,HeatingTotalAuxiliaryKilowattHours=m.HeatingTotalAuxiliaryKilowattHours+e,
                 TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours+e,
                 PhysicalBackupRuntimeHours=receipts[i].RuntimeHours,PhysicalBackupAvailableHours=receipts[i].AvailableHours};
@@ -154,14 +170,29 @@ internal static class H5056AuxiliaryEnergyCalculator
             d with {Source=d.Source+"; REF7O explicitly declared backup drive; no DHW allocation",SourceClosed=false,HeatingGenerationAuxiliary=Values(m=>m.HeatingBoilerAuxiliaryKilowattHours),HeatingTotalAuxiliary=Values(m=>m.HeatingTotalAuxiliaryKilowattHours),TotalSection13Auxiliary=Values(m=>m.TotalSection13AuxiliaryKilowattHours),Months=months});
     }
 
+    // The local bivalent and graph-network operators use the same Eq245/246
+    // charging pump. The declared thermal rating is not compressor nameplate.
+    internal static MonthlyValues<EnergyKWh> SharedBufferDrive(IReadOnlyList<MonthlyValues<EnergyKWh>> heatingInlets,
+        double rating,double area,IReadOnlyList<double> heatingDays)
+    {
+        if(heatingInlets.Count==0||!double.IsFinite(rating)||rating<=0||
+            !double.IsFinite(area)||area<=0||heatingDays.Count!=12||
+            heatingDays.Any(d=>!double.IsFinite(d)||d<0)||heatingInlets.Any(v=>v.ToArray().Any(q=>!double.IsFinite(q)||q<0)))
+            throw new InvalidOperationException("Invalid shared buffer charging boundary.");
+        return new(Enumerable.Range(0,12).Select(i=>{
+            var runtime=H5056NormativeEquationKernel.Eq246HeatingStorageRuntime(heatingInlets.Sum(v=>v[i]),rating);
+            if(runtime>heatingDays[i]*24+1e-8)throw new InvalidOperationException("REF7P shared buffer charging capacity insufficient.");
+            return H5056NormativeEquationKernel.Eq245HeatingStoragePumpAuxiliary(area,runtime);
+        }));
+    }
+
     internal static H5056AuxiliaryEnergyCalculation ApplySharedPhysicalBuffer(H5056AuxiliaryEnergyCalculation prior,H5056PhysicalSecondaryBoiler secondary,IReadOnlyList<double> requiredH,double area,IReadOnlyList<double> heatingDays)
     {
         if(secondary.SharedBufferChargingKw is not double rating || requiredH.Count!=12 || heatingDays.Count!=12) throw new InvalidOperationException("REF7P missing shared buffer rating/calendar.");
         var d=prior.Diagnostics;
+        var charging=SharedBufferDrive(new[]{new MonthlyValues<EnergyKWh>(requiredH)},rating,area,heatingDays);
         var months=d.Months.Select((m,i)=>{
-            var runtime=H5056NormativeEquationKernel.Eq246HeatingStorageRuntime(requiredH[i],rating);
-            if(runtime>heatingDays[i]*24+1e-8) throw new InvalidOperationException("REF7P shared buffer charging capacity insufficient.");
-            var e=H5056NormativeEquationKernel.Eq245HeatingStoragePumpAuxiliary(area,runtime);
+            var e=charging[i];
             var delta=e-m.HeatingStorageAuxiliaryKilowattHours;
             return m with {HeatingStorageAuxiliaryKilowattHours=e,HeatingTotalAuxiliaryKilowattHours=m.HeatingTotalAuxiliaryKilowattHours+delta,TotalSection13AuxiliaryKilowattHours=m.TotalSection13AuxiliaryKilowattHours+delta};
         }).ToArray();
@@ -287,7 +318,9 @@ internal static class H5056AuxiliaryEnergyCalculator
         bool diagnosticOfficeMaximumExchangerRating = false,
         bool diagnosticCombinedBoilerAuxiliaryOwnership = false,
         bool diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime = false, bool diagnosticMaximumReferenceCombinedRuntime = false,
-        H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null)
+        H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
+        H5056SharedReferenceEquipment.ReferenceHeatPumpRating? referenceCapacity=null,
+        string? solarBufferOwner=null,H5056LocalHeatPumpEquipment? groundwaterEquipment=null)
     {
         if (heatingDays.Count != 12 || usageDays.Count != 12 || heatingFractions.Count != 12 || utilizationFactors.Count != 12 ||
             requiredHeating.Count != 12 || requiredDhw.Count != 12 || recoverableDhwLosses.Count != 12)
@@ -341,7 +374,13 @@ internal static class H5056AuxiliaryEnergyCalculator
                 throw new InvalidOperationException("EAW-H5056-B7I: maximum effective rating is office-only diagnostic.");
             heatingRuntimePowerTotal = Math.Max(heatingRuntimePowerTotal, defaultHeatingPowerTotal);
         }
-        if (diagnosticCombinedBoilerAuxiliaryOwnership && (generationRow?.Route != H5056HeatingGenerationRoute.CombinedBoiler ||
+        var sharedDrive=boilerDuty is not null||diagnosticCombinedBoilerAuxiliaryOwnership;
+        var boundedDrive=boilerDuty is {Stored:true}||diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime;
+        if(boilerDuty is not null&&(diagnosticCombinedBoilerAuxiliaryOwnership||diagnosticMaximumReferenceCombinedRuntime||
+            boilerDuty.RatedKw!=nominalPerSystem||generationRow?.HasDhwStorage!=boilerDuty.Stored||
+            boilerDuty.Stored&&preAux.AppliedDhwStorageChargingPowerPerSystemKilowatts!=nominalPerSystem))
+            throw new InvalidOperationException("Boiler drive and cylinder charging rating have different owners.");
+        if (sharedDrive && (generationRow?.Route != H5056HeatingGenerationRoute.CombinedBoiler ||
             !generationRow.Modulating || generationRow.SystemUnitCount != units || nominalPerSystem <= 0 ||
             nominalHeatingPowerOverrideKilowatts.HasValue || row.HasDhwHeatExchangerChargingPump || (row.HasHeatingStorageChargingPump && !ownedHeatingBuffer) ||
             row.HasOilPump || row.BiomassFeedType == H5056AuxiliaryBiomassFeedType.Blower))
@@ -405,7 +444,7 @@ internal static class H5056AuxiliaryEnergyCalculator
 
             hWa[i] = row.HasFanCoilEmission ? H5056NormativeEquationKernel.Eq241FanCoilAuxiliary(building.HeatingDemand[i]) : 0.0;
             // Eq.108 combined operation is retained only for existing diagnostic routes.
-            var combinedHydronic = diagnosticSharedSecondaryExchangerPump || diagnosticCombinedBoilerAuxiliaryOwnership ||
+            var combinedHydronic = diagnosticSharedSecondaryExchangerPump || sharedDrive ||
                 diagnosticMaximumReferenceCombinedRuntime || diagnosticTertiarySharedHydronicRuntime || preAux.SharedHydronicRatingTotalKw.HasValue || solarFanOperatingDays is not null;
             var combinedEquivalent = combinedHydronic ? (qh + qtw) / heatingRuntimePowerTotal : 0.0;
             if ((diagnosticTertiarySharedHydronicRuntime || preAux.SharedHydronicRatingTotalKw.HasValue) && (!double.IsFinite(combinedEquivalent) || combinedEquivalent > CalendarDays[i] * 24.0))
@@ -434,12 +473,23 @@ internal static class H5056AuxiliaryEnergyCalculator
             var hydronicPumpRuntime = annexCPlant is not null || row.DistrictDesignRuntime || row.DistrictHeatingExchangerRatingKw.HasValue ? hydronic.RuntimeHours : combinedHydronic ? combinedEquivalent : tH; // compatibility for historical groundwater receipt
             if(referenceIntervalHeatingRuntime is not null)
             {
-                if(!diagnosticAirWaterReferenceHeatPump || !diagnosticAirWaterCrossClassTimebase || referenceIntervalHeatingRuntime.Count!=12 || !row.HasHydronicHeatingDistributionPump || combinedHydronic) throw new InvalidOperationException("REF5M: unexpected auxiliary ownership");
+                if(!diagnosticAirWaterReferenceHeatPump || (!diagnosticAirWaterCrossClassTimebase&&referenceCapacity is null) || referenceIntervalHeatingRuntime.Count!=12 || !row.HasHydronicHeatingDistributionPump || combinedHydronic) throw new InvalidOperationException("REF5M: unexpected auxiliary ownership");
                 hydronic = H5056HydronicOperatingTime.Declared(heatingPumpPowerTotal,referenceIntervalHeatingRuntime[i],CalendarDays[i]*24.0) with { Basis=H5056HydronicRuntimeBasis.ReferenceHeatPumpIntervalDiagnostic };
                 hydronicPumpRuntime=hydronic.RuntimeHours;
             }
+            if(groundwaterEquipment is not null)
+            {
+                if(groundwaterAuxiliaryBasis is null || !row.HasHydronicHeatingDistributionPump ||
+                   units!=1 || groundwaterEquipment.NominalHeatPumpKilowatts!=groundwaterAuxiliaryBasis.NominalThermalPowerKilowatts ||
+                   combinedHydronic || referenceIntervalHeatingRuntime is not null || row.HasHeatingStorageChargingPump)
+                    throw new InvalidOperationException("Local groundwater runtime requires a single heating-only compressor.");
+                hydronicPumpRuntime=groundwaterAuxiliaryBasis.HeatingRuntimeHours[i];
+                hydronic=H5056HydronicOperatingTime.Declared(heatingPumpPowerTotal,hydronicPumpRuntime,CalendarDays[i]*24)
+                    with {Basis=H5056HydronicRuntimeBasis.CompressorAndBoilerRuntimeDiagnostic};
+            }
             hWvHw[i] = hydronic.ElectricityKilowattHours;
-            hWvLh[i] = 0.0; // Eq.244 is injected later through the typed H5057->H5056 coupling.
+            // Only a graph without an RLT owner can supply this declared local fan.
+            hWvLh[i] = groundwaterEquipment is null ? 0 : groundwaterEquipment.FanPowerKilowatts*heatingDays[i]*24;
 
             if (row.HasHeatingStorageChargingPump)
             {
@@ -475,18 +525,18 @@ internal static class H5056AuxiliaryEnergyCalculator
                     hBio = units * H5056NormativeEquationKernel.Eq253HeatingBiomassBlowerAuxiliary(feedPower, heatingDays[i], usageDays[i], isCombined);
                 }
 
-                if (diagnosticCombinedBoilerAuxiliaryOwnership || diagnosticMaximumReferenceCombinedRuntime)
+                if (sharedDrive || diagnosticMaximumReferenceCombinedRuntime)
                 {
                     var combinedRuntime = (qh + qtw) / heatingRuntimePowerTotal;
                     hBoiler = CombinedBoilerDrive(hComponentPower,combinedRuntime,units,generationRow.Modulating,
-                        diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime || diagnosticMaximumReferenceCombinedRuntime,usageDays[i],heatingDays[i]);
+                        boundedDrive || diagnosticMaximumReferenceCombinedRuntime,usageDays[i],heatingDays[i]);
                     if (row.BiomassFeedType == H5056AuxiliaryBiomassFeedType.Screw)
                     {
                         var feedPower = H5056NormativeEquationKernel.Table57BiomassFeedPowerKilowatts(nominalPerSystem, from2004, true);
                         // B8C negative-control reference interpretation: screw and burner
                         // have distinct runtime contracts; Eq.252 printed cross-reference remains open.
                         hBio = units * H5056NormativeEquationKernel.Eq252HeatingBiomassScrewAuxiliary(feedPower,
-                            (diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime || diagnosticMaximumReferenceCombinedRuntime) ? combinedRuntime : 1.5 * combinedRuntime);
+                            (boundedDrive || diagnosticMaximumReferenceCombinedRuntime) ? combinedRuntime : 1.5 * combinedRuntime);
                     }
                 }
                 else
@@ -516,13 +566,14 @@ internal static class H5056AuxiliaryEnergyCalculator
                 }
             }
 
-            if (diagnosticSolarSharedBoilerAuxiliary)
+            if (diagnosticSolarSharedBoilerAuxiliary||solarBufferOwner is not null)
             {
                 // Conditional shared-device interpretation: one Table49 25 kW burner and screw,
                 // both use Eq249/252 duration, allocated by service heat-equivalent runtime.
                 // Eq235 remains the independent-DHW default elsewhere. No calendar clipping.
-                if (metadata.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip || units != 1 ||
-                    generationRow is not { IsCombined:true, IsBoiler:true, Modulating:true } || nominalPerSystem != 25 ||
+                if ((solarBufferOwner is null&&metadata.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip) || units != 1 ||
+                    generationRow is not { IsCombined:true, IsBoiler:true, Modulating:true } ||
+                    (solarBufferOwner is null&&nominalPerSystem != 25) || nominalPerSystem<=0 ||
                     row.BiomassFeedType != H5056AuxiliaryBiomassFeedType.Screw || row.BurnerFanType != H5056AuxiliaryBurnerFanType.SolidFuel || row.HasOilPump)
                     throw new InvalidOperationException("B12H: incompatible single shared wood-chip boiler");
                 var hHours=qh/nominalPerSystem; var twHours=qtw/nominalPerSystem;
@@ -628,7 +679,7 @@ internal static class H5056AuxiliaryEnergyCalculator
                 i + 1, dhwWv[i], dhwWs[i], dhwWt[i], twBoiler, twOil, twBio, dhwTotal[i],
                 hWa[i], hWvHw[i], hWvLh[i], hWs[i], hBoiler, hOil, hBio, hTotal[i], hpAux[i], solarAux[i], total[i],
                 qTwWvCredit[i], qTwWtCredit[i], qHVp[i], qTwVp[i], tH, tTw, combinedGeneratorRuntime,
-                heatingRuntimePowerTotal, dhwNominalPowerTotal, heatingPumpPowerTotal, (preAux.SharedHydronicRatingTotalKw.HasValue ? preAux.SharedHydronicRatingTotalKw.Value/units : (diagnosticBivalentJointTimebase || referenceIntervalHeatingRuntime is not null) ? preAux.AppliedDhwStorageChargingPowerPerSystemKilowatts : diagnosticCombinedBoilerAuxiliaryOwnership && row.HasDhwStorageChargingPump ? nominalPerSystem : preAux.DhwChargingPowerPerSystemKilowatts) * units)
+                heatingRuntimePowerTotal, dhwNominalPowerTotal, heatingPumpPowerTotal, (preAux.SharedHydronicRatingTotalKw.HasValue ? preAux.SharedHydronicRatingTotalKw.Value/units : (diagnosticBivalentJointTimebase || referenceIntervalHeatingRuntime is not null) ? preAux.AppliedDhwStorageChargingPowerPerSystemKilowatts : sharedDrive && row.HasDhwStorageChargingPump ? nominalPerSystem : preAux.DhwChargingPowerPerSystemKilowatts) * units)
             {
                 HydronicDistributionRuntimeBasis = hydronic.Basis,
                 HydronicDistributionRuntimeHours = hydronic.RuntimeHours,
@@ -638,7 +689,7 @@ internal static class H5056AuxiliaryEnergyCalculator
                 DhwHeatingPeriodPumpRecoveryMinimumKilowattHours = dhwRecoveryBounds?.MinimumKilowattHours,
                 DhwHeatingPeriodPumpRecoveryMaximumKilowattHours = dhwRecoveryBounds?.MaximumKilowattHours,
                 GroundwaterHydronicPumpRuntimeHours = groundwaterAuxiliaryBasis is null ? null : hydronicPumpRuntime,
-                GroundwaterHydronicPumpRuntimeBasis = groundwaterAuxiliaryBasis is null ? null : (nominalPerSystem > 0.0 ? "INHERITED_NOMINAL_GENERATOR_EQUIVALENT_HOURS_NOT_HP_HYDRONIC_SCHEDULE" : "INHERITED_EQ76_BUILDING_DESIGN_POWER_EQUIVALENT_HOURS_NOT_HP_HYDRONIC_SCHEDULE"),
+                GroundwaterHydronicPumpRuntimeBasis = groundwaterEquipment is not null ? "Connected compressor runtime; comparative only" : groundwaterAuxiliaryBasis is null ? null : (nominalPerSystem > 0.0 ? "INHERITED_NOMINAL_GENERATOR_EQUIVALENT_HOURS_NOT_HP_HYDRONIC_SCHEDULE" : "INHERITED_EQ76_BUILDING_DESIGN_POWER_EQUIVALENT_HOURS_NOT_HP_HYDRONIC_SCHEDULE"),
                 GroundwaterHydronicPumpRuntimeSourceClosed = groundwaterAuxiliaryBasis is null ? null : false,
                 HeatPumpActualRuntimeHours = groundwaterAuxiliaryBasis?.HeatingRuntimeHours[i],
                 HeatPumpNormPointCop = groundwaterAuxiliaryBasis?.NominalCop,
@@ -655,16 +706,18 @@ internal static class H5056AuxiliaryEnergyCalculator
             || (metadata.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump && defaults.SourceInputsClosed && groundwaterAuxiliaryBasis is null); // COP test-boundary share is still open for the Table45 fixture.
         var solarThermalSourceClosed = H5056SolarThermalSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset);
         var diagnostics = new H5056AuxiliaryEnergyDiagnostics(
+            solarBufferOwner is not null ? row.Source+"; connected common solar buffer boiler fan and screw; Eq249/252 interpretation open" :
             solarFanOperatingDays is not null ? row.Source + "; REF5X conditional combined boiler runtime, separate screw/fan duration and reference ventilation calendar" : diagnosticTertiarySharedHydronicRuntime ? preAux.Source + "; B12G conditional shared Eq108 hydronic runtime" : !preAux.SourceClosed && preAux.Source.Contains("B12G conditional") ? preAux.Source :
             diagnosticBivalentJointTimebase ? row.Source + "; B11G validation-only A/W; no brine or groundwater pump; external auxiliaries and hydronic runtimes open" :
             referenceIntervalHeatingRuntime is not null ? row.Source + "; REF5M reference-only interval runtime; Eq243 normative applicability remains open" :
             diagnosticAirWaterCrossClassTimebase ? row.Source + "; B11E validation-only air/water reference; Eq23 period-qualified receipt, Eq243 pump-runtime boundary open" :
+            boilerDuty is not null ? row.Source+"; "+boilerDuty.Source :
             diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime ? row.Source + "; B8C validation-only burner calendar bound and distinct screw runtime" :
             diagnosticCombinedBoilerAuxiliaryOwnership ? row.Source + "; B8B validation-only shared boiler auxiliaries and combined charging rating" :
             diagnosticSharedSecondaryExchangerPump ? row.Source + "; B7H validation-only shared-pump Eq.108 full runtime; no separate DHW exchanger pump" :
             diagnosticCombinedSecondaryExchangerRuntime ? row.Source + "; B7D validation-only Eq.108 runtime allocation" :
             actualHeatingRating is not null ? row.Source + "; declared actual P_H,KN: " + actualHeatingRating.SourceId : row.Source,
-            actualHeatingRating is null && solarFanOperatingDays is null && !diagnosticCombinedBoilerAuxiliaryOwnership && !diagnosticMaximumReferenceCombinedRuntime && !diagnosticCombinedSecondaryExchangerRuntime && row.SourceTranscribed && preAux.SourceClosed && conventionalGeneratorSourceClosed && heatPumpSourceClosed && solarThermalSourceClosed,
+            groundwaterEquipment is null && solarBufferOwner is null && actualHeatingRating is null && solarFanOperatingDays is null && !sharedDrive && !diagnosticMaximumReferenceCombinedRuntime && !diagnosticCombinedSecondaryExchangerRuntime && row.SourceTranscribed && preAux.SourceClosed && conventionalGeneratorSourceClosed && heatPumpSourceClosed && solarThermalSourceClosed,
             new(dhwWv), new(dhwWs), new(dhwWt), new(dhwGen), new(dhwTotal),
             new(hWa), new(hWvHw), new(hWvLh), new(hWs), new(hGen), new(hTotal),
             new(hpAux), new(solarAux), new(total), new(qTwWvCredit), new(qTwWtCredit), new(qHVp), new(qTwVp), months);

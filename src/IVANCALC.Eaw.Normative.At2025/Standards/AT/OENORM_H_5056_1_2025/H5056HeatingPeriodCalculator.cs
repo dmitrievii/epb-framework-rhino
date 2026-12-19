@@ -96,7 +96,7 @@ public sealed class H5056HeatingPeriodCalculator
 
             for (var m = 0; m < 12; m++)
             {
-                recoverable[m] = pre?.RecoverableDhwLossesKilowattHours[m] ?? 0.0;
+                recoverable[m] = pre?.BuildingDhwRecovery[m] ?? 0.0;
                 baseGains[m] = demand.HeatGainsHeating[m] - recoverable[m];
                 var losses = demand.HeatTransferHeating[m];
                 var totalGains = baseGains[m] + recoverable[m];
@@ -263,7 +263,7 @@ public sealed class H5056HeatingPeriodCalculator
         for (var m = 0; m < 12; m++)
         {
             var losses = demand.HeatTransferHeating[m];
-            var recovered = pre.RecoverableDhwLossesKilowattHours[m];
+            var recovered = pre.BuildingDhwRecovery[m];
             var gains = (demand.HeatGainsHeating[m] - recovered) + recovered;
             if (!double.IsFinite(losses) || Math.Abs(losses) <= Epsilon || !double.IsFinite(gains))
                 throw new InvalidOperationException($"EAW-H5056-PERIOD-B10A: undefined Eq.61 in month {m+1}.");

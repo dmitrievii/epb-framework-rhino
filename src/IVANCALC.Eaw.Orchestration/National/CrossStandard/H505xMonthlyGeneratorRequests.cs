@@ -68,10 +68,17 @@ internal static class H505xMonthlyGeneratorRequests
     private static bool Valid(Connection c) => c is not null && Text(c.RequestId) && Text(c.OwnerId)
         && Text(c.GeneratorId) && Enum.IsDefined(c.Use);
 
-    internal sealed record GraphConnection(Connection Link, EawResolvedTechnicalServicePath Path);
-    /// <summary>Derive requests from resolved physical conditioning paths. Multiple
-    /// generators behind one branch require explicit dispatch before binding. Direct DHW
-    /// boundaries do not use zone emission paths and require separate source binding.</summary>
+    internal sealed record GraphConnection(Connection Link, EawResolvedTechnicalServicePath Path)
+    {
+        // Ephemeral adapter metadata: retain the existing request receipt wire
+        // contract and bind the actual graph policy rather than copying it.
+        [System.Text.Json.Serialization.JsonIgnore]
+        internal EawCanonicalGeneratorDispatch.Binding? Dispatch {get;init;}
+    }
+    /// <summary>Adapt resolved service paths to the existing single-machine
+    /// request receipt. Multi-machine paths are available through the common
+    /// EawCanonicalGeneratorDispatch.BindServices boundary, but must be
+    /// explicitly allocated before producing this single-owner receipt.</summary>
     internal static IReadOnlyList<GraphConnection> ResolveGraphConnections(EawTechnicalSystemModel graph,
         IReadOnlyCollection<EawTechnicalService> services)
     {
@@ -80,22 +87,29 @@ internal static class H505xMonthlyGeneratorRequests
         Service Map(EawTechnicalService s)=>s switch {
             EawTechnicalService.SpaceHeating=>Service.SpaceHeating,EawTechnicalService.AirHeating=>Service.AirHeating,
             EawTechnicalService.SpaceCooling=>Service.StaticCooling,EawTechnicalService.AirCooling=>Service.AirCooling,
+            EawTechnicalService.DomesticHotWater=>Service.DomesticHotWater,
             _=>throw new InvalidOperationException("Unsupported monthly emission-path service: "+s)};
         Need(services.Count>0&&services.Distinct().Count()==services.Count,"explicit distinct service roster required");
         foreach(var service in services)_=Map(service);
-        var paths=topology.Paths.Where(p=>services.Contains(p.Service)).ToArray();
-        Need(services.All(s=>paths.Any(p=>p.Service==s)),"missing requested service paths");
-        var rows=paths.Select(p=>{
-            Need(p.IsComplete&&p.GeneratorUnitIds.Count==1,"one resolved source per request; multi-generator dispatch allocation required");
+        var bindings=EawCanonicalGeneratorDispatch.BindServices(topology,services);
+        var rows=bindings.Select(dispatch=>{
+            var p=dispatch.Path;
+            var generatorId=dispatch.RequireSingleGenerator();
             var owner=p.ZoneId.Value;
             if(p.Service is EawTechnicalService.AirHeating or EawTechnicalService.AirCooling)
             {
-                var candidates=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId)).ToArray();
-                Need(candidates.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
-                owner=candidates[0].ScopeReferenceId!;
+                // The physical owner is an explicit scope identity, not a
+                // medium classification or a count of transfer components.
+                // A water/air coil can be the sole owner-bearing circuit;
+                // serial components of the same AHU may repeat that identity.
+                var owners=graph.Circuits.Where(c=>p.CircuitIds.Contains(c.Id)&&
+                    c.Services.HasFlag(p.Service)&&Text(c.ScopeReferenceId))
+                    .Select(c=>c.ScopeReferenceId!).Distinct(StringComparer.Ordinal).ToArray();
+                Need(owners.Length==1,"one explicit physical AHU circuit owner required: "+p.EmissionId);
+                owner=owners[0];
             }
             var key=Uri.EscapeDataString(p.ZoneId.Value)+":"+p.Service+":"+Uri.EscapeDataString(p.EmissionId);
-            return new GraphConnection(new(key,owner,p.GeneratorUnitIds[0],Map(p.Service)),p);
+            return new GraphConnection(new(key,owner,generatorId,Map(p.Service)),p){Dispatch=dispatch};
         }).OrderBy(x=>x.Link.RequestId,StringComparer.Ordinal).ToArray();
         Need(rows.Select(r=>r.Link.RequestId).Distinct(StringComparer.Ordinal).Count()==rows.Length,"ambiguous graph request identity");
         return Array.AsReadOnly(rows);
@@ -173,18 +187,21 @@ internal static class H505xMonthlyGeneratorRequests
         // use distinct receipt row IDs, not the common parent calculation receipt ID.
         Need(rows.Select(r => r.SourceReceiptId).Distinct(StringComparer.Ordinal).Count() == rows.Length,
             "same generator-inlet receipt row supplied twice");
-        var groups = rows.GroupBy(r => r.Link.GeneratorId, StringComparer.Ordinal)
-            .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g =>
-            {
-                var ordered = g.OrderBy(r => r.Link.RequestId, StringComparer.Ordinal).ToArray();
-                // Keep thermal heating and cooling services separate, including on
-                // a physical reversible machine; no summation of heat with cold.
-                var byService = ordered.GroupBy(r => r.Link.Use).OrderBy(s => s.Key)
-                    .ToDictionary(s => s.Key, s => new MonthlyValues<EnergyKWh>(
-                        Enumerable.Range(0, 12).Select(m => s.Sum(r => r.GeneratorInlet[m]))));
-                return new Group(g.Key, Array.AsReadOnly(ordered),
-                    new System.Collections.ObjectModel.ReadOnlyDictionary<Service, MonthlyValues<EnergyKWh>>(byService));
-            }).ToArray();
+        EawTechnicalService PhysicalService(Service service)=>service switch
+        {
+            Service.SpaceHeating=>EawTechnicalService.SpaceHeating,Service.AirHeating=>EawTechnicalService.AirHeating,
+            Service.DomesticHotWater=>EawTechnicalService.DomesticHotWater,Service.StaticCooling=>EawTechnicalService.SpaceCooling,
+            Service.AirCooling=>EawTechnicalService.AirCooling,_=>throw new InvalidOperationException("Unknown generator service.")
+        };
+        var orderedRows=rows.OrderBy(r=>r.Link.RequestId,StringComparer.Ordinal).ToArray();
+        var totals=EawMonthlyGeneratorInlets.Aggregate(generators,orderedRows.Select(r=>new EawMonthlyGeneratorInlets.Contribution(
+            r.Link.GeneratorId,PhysicalService(r.Link.Use),r.SourceReceiptId,r.GeneratorInlet)));
+        var groups=totals.Select(g=>{
+            var ordered=orderedRows.Where(r=>r.Link.GeneratorId==g.GeneratorId).ToArray();
+            var byService=ordered.Select(r=>r.Link.Use).Distinct().OrderBy(x=>x).ToDictionary(x=>x,x=>g.For(PhysicalService(x)));
+            return new Group(g.GeneratorId,Array.AsReadOnly(ordered),
+                new System.Collections.ObjectModel.ReadOnlyDictionary<Service,MonthlyValues<EnergyKWh>>(byService));
+        }).ToArray();
         return new Plan(state, Array.AsReadOnly(groups));
     }
 }

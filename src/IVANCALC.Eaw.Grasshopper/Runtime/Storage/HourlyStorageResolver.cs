@@ -3,7 +3,7 @@ using IVANCALC.Eaw.Grasshopper.Goo;
 
 namespace IVANCALC.Eaw.Grasshopper.Runtime;
 /// <summary>Resolve only in Zone Manager; never supply physical defaults from Calculate.
-/// H5056 monthly Storage authoring remains independent.</summary>
+/// Shared volume and identity come from the physical declaration. Dynamic properties remain hourly.</summary>
 public static class HourlyStorageResolver
 {
     public static EawResolvedHourlyStorage? Resolve(EawPhysicalServiceCustomization c,EawHeatingSystemData system)
@@ -27,7 +27,11 @@ public static class HourlyStorageResolver
             throw new InvalidOperationException("REPAIR93-ZM-003: HX parameters authored for direct mode; choose indirect or clear all HX values.");
         ArgumentNullException.ThrowIfNull(system);
         // Explicitly require an authored source storage. Never fabricate a tank from the normative monthly default.
-        var v=c.HeatingStorageLitres;
+        var declaration=system.Storage?.CoreDefinition;
+        var v=CanonicalEquipment.ResolvePhysicalValue("tank volume L",c.HeatingStorageLitres,declaration?.ExplicitVolumeLitres);
+        var id=string.IsNullOrWhiteSpace(c.HourlyPhysicalStorageId)?declaration?.PhysicalStorageId:c.HourlyPhysicalStorageId;
+        if(!string.IsNullOrWhiteSpace(declaration?.PhysicalStorageId)&&id!=declaration.PhysicalStorageId)
+            throw new InvalidOperationException("Conflicting physical storage identity.");
         if(v is null || system.Storage is null)
             throw new InvalidOperationException("REPAIR92-ZM-003: select a heating storage-equipped template AND declare its volume in Zone Manager.");
         double Need(double? x,string name) => x ?? throw new InvalidOperationException("REPAIR92-ZM-004: missing hourly storage parameter: "+name);
@@ -64,7 +68,7 @@ public static class HourlyStorageResolver
             Need(c.HourlyStorageChargeSourceTemperatureCelsius,"Tsource [C]"),
             c.HourlyStorageMode,c.Source)
         {
-            PhysicalStorageId=c.HourlyPhysicalStorageId ?? string.Empty,
+            PhysicalStorageId=id ?? string.Empty,
             DhwDemand=demand,
             TankInTank=c.HourlyStorageMode is EawResolvedHourlyStorage.TankInTankDirect or EawResolvedHourlyStorage.TankInTankIndirect
                 ? new TankInTankRuntime.InnerTank(

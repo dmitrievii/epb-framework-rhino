@@ -229,9 +229,9 @@ public static class H5056HeatingStorageCalculator
                 H5056PipeLocation.Unconditioned => H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(monthlyOutdoorTemperatureCelsius[i], conditionedHeatingSetpointCelsius),
                 _ => throw new InvalidOperationException("EAW-H5056-WS-032: heating-storage location must be conditioned or unconditioned."),
             };
-            var delta = H5056NormativeEquationKernel.Eq72HeatingStorageTemperatureDifference(storageT, roomT);
-            total[i] = H5056NormativeEquationKernel.Eq71MonthlyHeatingStorageLoss(qb, qAt, delta, heatingDays[i]);
-            if (input.Location == H5056PipeLocation.Conditioned) conditioned[i] = total[i]; else unconditioned[i] = total[i];
+            var loss=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.Heating,
+                qb,qAt,storageT,roomT,heatingDays[i],input.Location==H5056PipeLocation.Conditioned);
+            total[i]=loss.Total;conditioned[i]=loss.Conditioned;unconditioned[i]=loss.Unconditioned;
         }
         return new(volume, qb, qAt, new MonthlyValues<EnergyKWh>(total), new MonthlyValues<EnergyKWh>(conditioned), new MonthlyValues<EnergyKWh>(unconditioned), input.SourceTranscribed, input.Source);
     }

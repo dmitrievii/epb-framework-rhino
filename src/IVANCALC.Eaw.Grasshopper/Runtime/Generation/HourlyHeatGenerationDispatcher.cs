@@ -1,3 +1,4 @@
+using Dispatch = IVANCALC.Eaw.Core.TechnicalSystems.EawGeneratorDispatch;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Grasshopper.Runtime;
@@ -53,9 +54,9 @@ public static class HourlyHeatGenerationDispatcher
            input.HeatingSinkTemperatureCelsius>maxSink && input.DhwSinkTemperatureCelsius>maxSink)
             primaryAllowed=false;
         var backupAllowed=secondary is not null && (c.Mode=="Alternative" ? !primaryAllowed :
-            input.OutdoorTemperatureCelsius<c.BivalenceOutdoorTemperatureCelsius!.Value || !primaryAllowed);
+            Dispatch.SecondaryOwnsTemperature(input.OutdoorTemperatureCelsius,c.BivalenceOutdoorTemperatureCelsius!.Value,false) || !primaryAllowed);
         // Below a part-parallel HP cutout, the secondary must carry the whole load.
-        if(c.Mode=="PartParallel" && input.OutdoorTemperatureCelsius<=c.HeatPumpCutoutOutdoorTemperatureCelsius)
+        if(c.Mode=="PartParallel" && Dispatch.SecondaryOwnsTemperature(input.OutdoorTemperatureCelsius,c.HeatPumpCutoutOutdoorTemperatureCelsius!.Value,true))
         { primaryAllowed=false;backupAllowed=true; }
         var byId=plant.Generators.ToDictionary(g=>g.Id,g=>new MutableOutput(g),StringComparer.Ordinal);
         var budget=plant.Generators.ToDictionary(g=>g.Id,g=>1.0,StringComparer.Ordinal);
@@ -71,9 +72,8 @@ public static class HourlyHeatGenerationDispatcher
             Math.Max(0,demandD)*input.DurationHours,
             new EawHourlyGenerationState(primaryAllowed,condition.Elapsed),c.Mode,
             "PHYSICAL_GENERATOR_ONLY; not a normative H5056 monthly result; no fabricated cycling, exchanger or distribution losses");
-        if(Math.Abs(output.DeliveredHeatKilowattHours+output.UnmetHeatingKilowattHours+
-            output.UnmetDhwKilowattHours-output.HeatingDemandKilowattHours-output.DhwDemandKilowattHours)>1e-6)
-            throw new InvalidOperationException("REPAIR5-HOURLY-019: non-conservative demand/dispatch energy balance.");
+        new Dispatch.ServiceBalance(output.HeatingDemandKilowattHours,results.Sum(x=>x.HeatingHeatKilowattHours),output.UnmetHeatingKilowattHours).Verify(1e-6);
+        new Dispatch.ServiceBalance(output.DhwDemandKilowattHours,results.Sum(x=>x.DhwHeatKilowattHours),output.UnmetDhwKilowattHours).Verify(1e-6);
         return output;
 
         void Serve(ref double demand,bool dhw,double sink)

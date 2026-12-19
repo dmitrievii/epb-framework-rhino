@@ -21,6 +21,52 @@ public sealed record H5056HumidificationTable62Row(
     H5056HumidificationFinalEnergyCarrier Carrier,
     string Source);
 
+/// <summary>
+/// Physical monthly humidification energy: the same H5056 Eq.258/259/260
+/// evaluation for every execution method. Admission and carrier posting are
+/// the caller's responsibility. The process-flow vector is explicitly supplied
+/// by the resolved operating policy; useful steam demand is not a pump runtime.
+/// </summary>
+public static class H5056HumidificationEnergy
+{
+    public static MonthlyValues<EnergyKWh> Evaporative(double effectiveVolume,
+        IReadOnlyList<double> processFlow,IReadOnlyList<double> dailyRuntime,
+        IReadOnlyList<double> usageDays,H5056HumidificationTable61Row row)
+    {
+        ArgumentNullException.ThrowIfNull(processFlow);
+        ArgumentNullException.ThrowIfNull(dailyRuntime);
+        ArgumentNullException.ThrowIfNull(usageDays);
+        ArgumentNullException.ThrowIfNull(row);
+        if(!double.IsFinite(effectiveVolume)||effectiveVolume<=0 ||
+            processFlow.Count!=12||dailyRuntime.Count!=12||usageDays.Count!=12)
+            throw new InvalidOperationException("EAW-H5056-HUM-058: Eq. (258) requires a positive effective volume and twelve monthly physical operating values.");
+        var values=new double[12];
+        for(var m=0;m<12;m++)
+        {
+            var n=RequireNonNegative(processFlow[m],"operating outside-air flow")/effectiveVolume;
+            values[m]=H5056NormativeEquationKernel.Eq258EvaporativeHumidifierPumpEnergy(
+                effectiveVolume,n,row.ElectricalSpecificPowerWattsPerCubicMetrePerHour,
+                RequireNonNegative(dailyRuntime[m],"RLT daily runtime"),
+                RequireNonNegative(usageDays[m],"RLT usage days"),row.HumidificationFactor);
+        }
+        return new(values);
+    }
+
+    public static MonthlyValues<EnergyKWh> Steam(MonthlyValues<EnergyKWh> useful,
+        H5056HumidificationTable62Row row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return new(Enumerable.Range(0,12).Select(m=>
+            H5056NormativeEquationKernel.SteamHumidificationFinalEnergy(useful[m],row.EndEnergyFactor)));
+    }
+
+    private static double RequireNonNegative(double value,string name)
+    {
+        if(!double.IsFinite(value)||value<0)throw new InvalidOperationException($"{name} must be finite and non-negative.");
+        return value;
+    }
+}
+
 /// <summary>Source-exact H 5056-1 Tables 61/62 defaults at the H 5057 → H 5056 boundary.</summary>
 public static class H5056HumidificationCatalog
 {
@@ -168,20 +214,8 @@ public static class H5056RltCoupling
                             humidifier.EvaporativeType!.Value,
                             humidifier.EvaporativeControl!.Value,
                             humidifier.HumiditySetpointGramsPerKilogram!.Value);
-                        var values = new double[12];
-                        for (var m = 0; m < 12; m++)
-                        {
-                            var flow = RequireNonNegative(rltZone.HeatingOperatingVolumeFlowCubicMetresPerHour[m], "operating outside-air flow");
-                            var n = flow / rltZone.EffectiveAirVolumeCubicMetres;
-                            values[m] = H5056NormativeEquationKernel.Eq258EvaporativeHumidifierPumpEnergy(
-                                rltZone.EffectiveAirVolumeCubicMetres,
-                                n,
-                                row.ElectricalSpecificPowerWattsPerCubicMetrePerHour,
-                                RequireNonNegative(rltZone.DailyRltRuntimeHours[m], "RLT daily runtime"),
-                                RequireNonNegative(rltZone.MonthlyUsageDays[m], "RLT usage days"),
-                                row.HumidificationFactor);
-                        }
-                        var final = new MonthlyValues<EnergyKWh>(values); // Eq. (260): QBefEB = QBe.
+                        var final = H5056HumidificationEnergy.Evaporative(rltZone.EffectiveAirVolumeCubicMetres,
+                            rltZone.HeatingOperatingVolumeFlowCubicMetresPerHour,rltZone.DailyRltRuntimeHours,rltZone.MonthlyUsageDays,row);
                         ledger = ledger with
                         {
                             HumidificationFinalEnergy = Sum(ledger.HumidificationFinalEnergy, final),
@@ -197,9 +231,7 @@ public static class H5056RltCoupling
                         if (humidifier.SteamTechnology is null)
                             throw new InvalidOperationException($"EAW-H5056-HUM-052: steam humidifier technology is absent for zone '{zone.ZoneId.Value}'.");
                         var row = H5056HumidificationCatalog.ResolveTable62(humidifier.SteamTechnology.Value);
-                        var qst = rltZone.UsefulHumidification;
-                        var final = new MonthlyValues<EnergyKWh>(Enumerable.Range(0, 12).Select(i =>
-                            H5056NormativeEquationKernel.SteamHumidificationFinalEnergy(qst[i], row.EndEnergyFactor)));
+                        var final = H5056HumidificationEnergy.Steam(rltZone.UsefulHumidification,row);
                         ledger = ledger with
                         {
                             HumidificationFinalEnergy = Sum(ledger.HumidificationFinalEnergy, final),
@@ -227,12 +259,6 @@ public static class H5056RltCoupling
             };
         }).ToArray();
         return heating with { Zones = zones };
-    }
-
-    private static double RequireNonNegative(double value, string name)
-    {
-        if (!double.IsFinite(value) || value < 0.0) throw new InvalidOperationException($"{name} must be finite and non-negative.");
-        return value;
     }
 
     private static MonthlyValues<EnergyKWh> Sum(MonthlyValues<EnergyKWh> a, MonthlyValues<EnergyKWh> b) =>

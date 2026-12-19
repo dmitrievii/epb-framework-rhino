@@ -256,7 +256,7 @@ public static class AustrianEnergyAssessmentCoordinator
                 diagnostics.AddRange(prepared.Validation.Diagnostics.Select(x => PrefixPartitionDiagnostic(partition.PartitionId, EawDiagnosticsFactory.FromCore(x))));
                 foreach (var zone in partition.Project.UseZones)
                 {
-                    if (zone.IsHeated && partition.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.Groups.Sum(g=>g.Emissions.Count(x=>x.Id==zone.Id))!=1)
+                    if (zone.IsHeated && partition.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.ServedZones().Count(z=>z==zone.Id)!=1)
                     {
                         if (ExplicitlyNotInstalled(model.Systems, zone.Id.Value, "Heating"))
                             diagnostics.Add(EawDiagnosticsFactory.Info("EAW-GH-CALC-006", $"[{partition.PartitionId}] Zone '{zone.Id.Value}' retains useful heating need while Heating is explicitly NOT_INSTALLED; no H 5056 delivered-system definition is required.", zone.Id.Value));
@@ -264,7 +264,7 @@ public static class AustrianEnergyAssessmentCoordinator
                             diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GH-CALC-003", $"[{partition.PartitionId}] Heated zone '{zone.Id.Value}' has no H 5056 system assignment.", zone.Id.Value));
                     }
                     if (zone.IsCooled && partition.CoolingDefinitions.All(x => !x.ZoneIds.Contains(zone.Id)))
-                        diagnostics.Add(model.InstalledCatalogInputs is not null && model.CoolingDefinitions.Count==0 && partition.CoolingDefinitions.Count==0 && !model.InstalledCatalogInputs.IncludeActualOnlyServices
+                        diagnostics.Add(model.MonthlyAssessment is not null && model.CoolingDefinitions.Count==0 && partition.CoolingDefinitions.Count==0 && !model.MonthlyAssessment.IncludeActualOnlyServices
                             ? EawDiagnosticsFactory.Info(DiagnosticCodes.HeatingDhwOnlyScope,$"[{partition.PartitionId}] Cooled zone '{zone.Id.Value}': only heating/DHW is evaluated; H 5058 and statutory assessment remain unavailable.")
                             : EawDiagnosticsFactory.Error("EAW-GH-CALC-004", $"[{partition.PartitionId}] Cooled zone '{zone.Id.Value}' has no H 5058 system assignment.", zone.Id.Value));
                 }
@@ -278,7 +278,7 @@ public static class AustrianEnergyAssessmentCoordinator
             diagnostics.AddRange(prepared.Validation.Diagnostics.Select(EawDiagnosticsFactory.FromCore));
             foreach (var zone in project.UseZones)
             {
-                if (zone.IsHeated && model.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.Groups.Sum(g=>g.Emissions.Count(x=>x.Id==zone.Id))!=1)
+                if (zone.IsHeated && model.HeatingDhwDefinitions.All(x => x.ZoneId != zone.Id) && model.SharedMonthlyPlan?.Emissions.Count(x=>x.Id==zone.Id)!=1 && model.IndependentMonthlyPlantGroups?.ServedZones().Count(z=>z==zone.Id)!=1)
                 {
                     if (ExplicitlyNotInstalled(model.Systems, zone.Id.Value, "Heating"))
                         diagnostics.Add(EawDiagnosticsFactory.Info("EAW-GH-CALC-006", $"Zone '{zone.Id.Value}' retains useful heating need while Heating is explicitly NOT_INSTALLED; no H 5056 delivered-system definition is required.", zone.Id.Value));
@@ -286,7 +286,7 @@ public static class AustrianEnergyAssessmentCoordinator
                         diagnostics.Add(EawDiagnosticsFactory.Error("EAW-GH-CALC-003", $"Heated zone '{zone.Id.Value}' has no H 5056 system assignment.", zone.Id.Value));
                 }
                 if (zone.IsCooled && model.CoolingDefinitions.All(x => !x.ZoneIds.Contains(zone.Id)))
-                    diagnostics.Add(model.InstalledCatalogInputs is not null && model.CoolingDefinitions.Count==0
+                    diagnostics.Add(model.MonthlyAssessment is not null && model.CoolingDefinitions.Count==0
                         ? EawDiagnosticsFactory.Info(DiagnosticCodes.HeatingDhwOnlyScope,$"Cooled zone '{zone.Id.Value}': only heating/DHW is evaluated; H 5058 and statutory assessment remain unavailable.")
                         : EawDiagnosticsFactory.Error("EAW-GH-CALC-004", $"Cooled zone '{zone.Id.Value}' has no H 5058 system assignment."));
             }
@@ -1400,11 +1400,20 @@ public static class EnergyAssessmentWorker
         bool allowInstalledMigration=false) =>
         ExecuteAsync(model, cancellationToken, progress,allowInstalledMigration).GetAwaiter().GetResult();
 
-    public static async Task<EnergyAssessmentExecution> ExecuteAsync(
+    public static Task<EnergyAssessmentExecution> ExecuteAsync(
         EawModel model,
         CancellationToken cancellationToken = default,
         IProgress<EawCalculationProgress>? progress = null,
-        bool allowInstalledMigration=false)
+        bool allowInstalledMigration=false) =>
+        ExecuteCoreAsync(model,cancellationToken,progress,allowInstalledMigration,false);
+
+    public static EnergyAssessmentExecution ReplayHistoricalComparison(EawModel model,
+        CancellationToken cancellationToken=default) =>
+        ExecuteCoreAsync(model,cancellationToken,null,true,true).GetAwaiter().GetResult();
+
+    private static async Task<EnergyAssessmentExecution> ExecuteCoreAsync(EawModel model,
+        CancellationToken cancellationToken,IProgress<EawCalculationProgress>? progress,
+        bool allowInstalledMigration,bool historicalReplay)
     {
         ArgumentNullException.ThrowIfNull(model);
         if(model.Systems?.PassiveAhuCoupling==true)
@@ -1427,7 +1436,7 @@ public static class EnergyAssessmentWorker
             try { SharedAuthoringRuntime.RequireExclusiveModel(model,shared); model=model with {SharedMonthlyPlan=shared.Freeze()}; }
             catch(InvalidOperationException ex) { return AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,ex.Message); }
         }
-        if(model.InstalledCatalogInputs is {} input)
+        if(model.MonthlyAssessment is {} input)
         {
             if(!allowInstalledMigration || model.RegulatoryPartitions.Count>1 || model.HebStudy is not null)
                 return AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF9C catalog equipment requires native MONTHLY and one unambiguous owner.");
@@ -1436,7 +1445,14 @@ public static class EnergyAssessmentWorker
                     PhysicalAuthoringRuntime.RequirePartitionParity(model);
                 if(model.InstalledPhysicalSelection is not null)
                     CanonicalH505xCalculateRuntime.AssertCalculatePayload(model);
-                model=model with {InstalledCatalogInputs=input.Freeze()};
+                if(model.InstalledPhysicalSelection is {} physicalSource)
+                {
+                    if(model.InstalledCatalogInputs is {} projection &&
+                       EawFingerprint.Of(projection.Freeze())!=EawFingerprint.Of(input.Freeze()))
+                        throw new InvalidOperationException("Conflicting assessment definitions for the same physical installation.");
+                    model=model with{InstalledPhysicalSelection=physicalSource.Freeze(),InstalledCatalogInputs=null};
+                }
+                else model=model with {InstalledCatalogInputs=input.Freeze()};
             }
             catch(InvalidOperationException ex) { return AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,ex.Message); }
         }
@@ -1465,8 +1481,8 @@ public static class EnergyAssessmentWorker
             AustrianEnergyAssessmentCoordinator.CalculationProfileId,
             model.ClimateBasis,
         });
-        if(model.InstalledCatalogInputs is not null)
-            calculationFingerprint=EawFingerprint.Of(new {calculationFingerprint,model.InstalledCatalogInputs,model.HeatingDhwDefinitions,model.RltDefinitions,model.LightingDefinitions,model.CoreProject,model.OpaqueSolarInputs,model.ThermalBridgeMethod});
+        if(model.MonthlyAssessment is not null)
+            calculationFingerprint=EawFingerprint.Of(new {calculationFingerprint,InstalledCatalogInputs=model.MonthlyAssessment,model.HeatingDhwDefinitions,model.RltDefinitions,model.LightingDefinitions,model.CoreProject,model.OpaqueSolarInputs,model.ThermalBridgeMethod});
         if(model.SharedMonthlyPlan is not null || model.IndependentMonthlyPlantGroups is not null || model.InstalledT59ApSelection is not null || model.OrdinaryDistrictEvidence is not null)
             calculationFingerprint=EawFingerprint.Of(new {calculationFingerprint,model});
         if(allowInstalledMigration && model.RltDefinitions.Count+model.CoolingDefinitions.Count>0)
@@ -1474,6 +1490,7 @@ public static class EnergyAssessmentWorker
         // An internal native MONTHLY route must not share a cache entry with an
         // hourly downstream/temporary bridge request using the ordinary legacy worker.
         var cacheKey=allowInstalledMigration?EawFingerprint.Of(new {calculationFingerprint,Route="REF9B native monthly installed"}):calculationFingerprint;
+        if(historicalReplay)cacheKey+="|explicit-historical-comparison";
         var isolatedValidation=ValidationCacheIsolation.Value>0;
         if(isolatedValidation)cacheKey+="|validation|"+Guid.NewGuid().ToString("N");
         if (!isolatedValidation && Cache.TryGetValue(cacheKey, out var cached))
@@ -1497,7 +1514,7 @@ public static class EnergyAssessmentWorker
 
         EpbExecutionProfiler.Count("native.monthly_cache_miss");
         var active = Active.GetOrAdd(cacheKey, _ => new ActiveCalculation(token =>
-            Task.Run(() => Calculate(model, calculationFingerprint, progress, token,allowInstalledMigration), token)));
+            Task.Run(() => Calculate(model, calculationFingerprint, progress, token,allowInstalledMigration,historicalReplay), token)));
         Interlocked.Increment(ref active.Waiters);
         try
         {
@@ -1560,7 +1577,7 @@ public static class EnergyAssessmentWorker
         string fingerprint,
         IProgress<EawCalculationProgress>? progress,
         CancellationToken cancellationToken,
-        bool allowInstalledMigration)
+        bool allowInstalledMigration,bool historicalReplay)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (model.RegulatoryPartitions.Count > 1)
@@ -1601,6 +1618,41 @@ public static class EnergyAssessmentWorker
                         else scenarios.Add(new(kind.ToString(),kind,false,"Independent allowable HWB without equipment gains; energy HOLD.",thermal.GrossAreaSquareMetres,metrics,Array.Empty<EawCarrierLedgerRowData>(),Array.Empty<EawRequirementCheckData>(),false,"REF14B6-IndependentThermalDesign-v1"));
                     }
                 }
+                // The six-state publication is the sole authority. Reference
+                // ventilation runs retained for evidence must not override a
+                // materialized HP reference or silently fill a held Ref state.
+                if(model.IndependentMonthlyPlantGroups.UseServiceOwnedReferenceAllocation||
+                    model.IndependentMonthlyPlantGroups.HeatPumps is {Count:>0}&&model.IndependentMonthlyPlantGroups.Groups.Count==0)
+                {
+                    var independentStates=new[]{execution.ReferenceHeatPump?.Reference,execution.ReferenceHeatPump?.Site,
+                        execution.AllowableHeatPump?.Reference,execution.AllowableHeatPump?.Site}.Where(x=>x is not null).Select(x=>x!).ToArray();
+                    var allocatedStates=new[]{execution.AllocatedReference?.Reference,execution.AllocatedReference?.Site,
+                        execution.AllocatedAllowable?.Reference,execution.AllocatedAllowable?.Site}.Where(x=>x is not null).Select(x=>x!).ToArray();
+                    foreach(var state in execution.SixState.States.Where(s=>s.Scenario is not (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)))
+                    {
+                        var old=scenarios.FirstOrDefault(x=>x.CoreScenario==state.Scenario);
+                        var hpState=independentStates.SingleOrDefault(x=>x.Scenario.Scenario==state.Scenario);
+                        var allocatedState=allocatedStates.SingleOrDefault(x=>x.Scenario.Scenario==state.Scenario);
+                        var independentEnergy=allocatedState?.Scenario??hpState?.Scenario;
+                        var independentUseful=allocatedState?.UsefulHeating??hpState?.UsefulHeating;
+                        if(independentEnergy is null&&state.PublishedEnergy is not null)continue;
+                        scenarios.RemoveAll(x=>x.CoreScenario==state.Scenario);
+                        if(independentEnergy is not null&&independentUseful is not null)
+                        {
+                            var mapped=AustrianEnergyAssessmentCoordinator.ToScenario(independentEnergy,Array.Empty<EawRequirementCheckData>(),OibBuildingMeasure.NewBuilding);
+                            var metrics=mapped.Metrics.Where(m=>new[]{"HEB","EEB","PEB","PEBnr","PEBr","CO2eq","OperationalElectricity"}.Contains(m.Key,StringComparer.OrdinalIgnoreCase))
+                                .ToDictionary(m=>m.Key,m=>m.Value,StringComparer.OrdinalIgnoreCase);
+                            metrics["HWB"]=new("HWB",independentUseful.ToArray(),"kWh");
+                            scenarios.Add(mapped with{Metrics=metrics,IsComplete=false,AutomaticCompliance=false});
+                        }
+                        else if(old is not null)
+                        {
+                            var metrics=old.Metrics.Where(m=>m.Key=="HWB").ToDictionary(m=>m.Key,m=>m.Value,StringComparer.OrdinalIgnoreCase);
+                            scenarios.Add(new(state.Scenario.ToString(),state.Scenario,false,"Independent reference equipment HOLD.",request.Project.Building.ConditionedGrossFloorAreaSquareMetres,
+                                metrics,Array.Empty<EawCarrierLedgerRowData>(),Array.Empty<EawRequirementCheckData>(),false,"IndependentReferenceHold"));
+                        }
+                    }
+                }
                 foreach(var state in execution.SixState.States.Where(s=>s.Status=="HOLD"))
                     diagnostics.Add(EawDiagnosticsFactory.Warning(DiagnosticCodes.ComparativeScenarioHold,state.Scenario+": "+string.Join("; ",state.Holds)));
                 return new(selected with{Scenarios=scenarios.OrderBy(s=>s.CoreScenario).ToArray(),Diagnostics=diagnostics.ToArray(),Status="Partial",IsComplete=false,CalculationProfileId="REF14B6-IndependentMonthlyGroups-v1",SixStateProduction=execution.SixState,
@@ -1609,7 +1661,7 @@ public static class EnergyAssessmentWorker
             catch(InvalidOperationException ex){return new(AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,ex.Message).Result.Data!);}
         }
         if(request.SiteDesignTemperature is not null && (!allowInstalledMigration || !(H5050InstalledAirServiceSelection.CanAutoBind(request) || H5056InstalledCatalogMigration.SupportsDeclaredLocalGas(request)) ||
-            model.HebStudy is not null || model.InstalledCatalogInputs is not null || model.InstalledPhysicalSelection is not null || model.InstalledT59ApSelection is not null ||
+            model.HebStudy is not null || model.MonthlyAssessment is not null || model.InstalledPhysicalSelection is not null || model.InstalledT59ApSelection is not null ||
             model.SharedMonthlyPlan is not null || model.BatteryDefinitions.Count!=0 || model.ChpDefinitions.Count!=0 || model.SolarThermalDefinitions.Count!=0 ||
             model.Systems?.Battery.Count is >0 || model.Systems?.Chp.Count is >0 || model.Systems?.SolarThermal.Count is >0))
             throw new InvalidOperationException("Declared site design temperature requires a qualified ordinary monthly air-service or declared local instantaneous gas owner.");
@@ -1625,7 +1677,7 @@ public static class EnergyAssessmentWorker
                 var routedRequest = request;
                 if(model.InstalledT59ApSelection is {} t59)
                     routedRequest=request with {InstalledT59ApSelection=t59};
-                else if(model.InstalledCatalogInputs is {} catalog)
+                else if(model.MonthlyAssessment is {} catalog)
                 {
                     if(model.BatteryDefinitions.Count!=0 || model.ChpDefinitions.Count!=0 ||
                         model.Systems?.Battery.Count is >0 || model.Systems?.Chp.Count is >0 ||
@@ -1634,24 +1686,25 @@ public static class EnergyAssessmentWorker
                     // Preserve explicit comparison scope and typed physical ownership.
                     // A legacy catalogue-only model remains readable; ordinary authored equipment
                     // is routed through its frozen typed source, not a validation identifier.
-                    routedRequest=model.InstalledPhysicalSelection is {} selection &&
-                        !catalog.LegacyHebOnly && !catalog.IncludeComparativeEnergy && !catalog.IncludeReferenceVentilation && !catalog.IncludeAllClimateStates && !catalog.IncludeActualOnlyServices
+                    routedRequest=model.InstalledPhysicalSelection is {} selection
                         ? request with {InstalledPhysicalSelection=selection}
                         : request with {InstalledCatalogInputs=catalog};
                 }
-                else if (model.InstalledPhysicalSelection is not null)
-                    throw new InvalidOperationException("REF13A: typed physical selection lacks its verified model binding.");
                 // The old UI gates intentionally excluded independently owned assets from
                 // automatic comparative migration. Keep their native calculation; do not
                 // replace a building-owned generator/battery with a local comparison plant.
                 var hasIndependentAssets=model.BatteryDefinitions.Count!=0 || model.ChpDefinitions.Count!=0 || model.SolarThermalDefinitions.Count!=0 ||
                     model.Systems?.Battery.Count is >0 || model.Systems?.Chp.Count is >0 || model.Systems?.SolarThermal.Count is >0 || model.Systems?.Photovoltaic.Count is >0;
-                var explicitOwner=model.InstalledT59ApSelection is not null || model.InstalledCatalogInputs is not null;
+                var explicitOwner=model.InstalledT59ApSelection is not null || model.MonthlyAssessment is not null;
                 if(!hasIndependentAssets || explicitOwner)
                 {
-                    if(H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))
-                        CanonicalH505xCalculateRuntime.AssertCalculatePayload(model);
-                    var run=new At2025EawCalculationOrchestrator().Calculate(routedRequest,cancellationToken,progress);
+                    if(routedRequest.InstalledPhysicalSelection is not null||routedRequest.InstalledT59ApSelection is not null||
+                       H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))
+                        routedRequest=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,routedRequest);
+                    var engine=new At2025EawCalculationOrchestrator();
+                    var run=historicalReplay
+                        ?engine.CalculateHistoricalComparison(routedRequest,cancellationToken,progress)
+                        :engine.Calculate(routedRequest,cancellationToken,progress);
                     cancellationToken.ThrowIfCancellationRequested();
                     return MapProductionResult(model,run,routedRequest,fingerprint);
                 }
@@ -1661,7 +1714,7 @@ public static class EnergyAssessmentWorker
                 return new(AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,ex.Message).Result.Data!);
             }
         }
-        if (model.InstalledT59ApSelection is not null || model.InstalledCatalogInputs is not null || model.InstalledPhysicalSelection is not null)
+        if (model.InstalledT59ApSelection is not null || model.MonthlyAssessment is not null || model.InstalledPhysicalSelection is not null)
             return new(AustrianEnergyAssessmentCoordinator.UnsupportedCalculationExecution(model,"REF13A: installed equipment requires the ready native MONTHLY production route.").Result.Data!);
         if(model.SharedMonthlyPlan is {CalculateBothActualClimates:true})
         {
@@ -1810,7 +1863,40 @@ public static class EnergyAssessmentWorker
             return new(mapped.Result.Data! with {SixStateProduction=run.SixStateProduction},mapped.ReferenceCompatible,mapped.HebStudy);
         }
         var native=AustrianEnergyAssessmentCoordinator.MaterializeResult(model,run,fingerprint,false);
-        return new(run.Exception is null ? native with {SixStateProduction=run.SixStateProduction}:native);
+        return new(run.Exception is null || run.NationalAssessment is not null ? native with {SixStateProduction=run.SixStateProduction}:native);
+    }
+
+    /// <summary>Run national H5050 from the final EPB Model. Imported selections
+    /// provide declarations only. The national transaction has no comparison owner.</summary>
+    public static EawOrchestrationResult CalculateNationalMonthly(EawModel model,
+        CancellationToken cancellationToken=default,IProgress<EawCalculationProgress>? progress=null)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        cancellationToken.ThrowIfCancellationRequested();
+        if(model.CoreProject is null||model.AuthoringRoute!="AT_NORMATIVE"||model.IsPlaceholder||
+           !model.IsAuthoringReady||model.PhysicalResearchOnly||model.RegulatoryPartitions.Count>1||
+           model.HebStudy is not null||model.CanonicalH505xNumericalAdapter is null||
+           model.InstalledCatalogInputs is not null||model.Systems?.PassiveAhuCoupling==true)
+            throw new InvalidOperationException("National monthly execution requires a finalized Austrian model and physical equipment rows.");
+        if(model.InstalledT59ApSelection is not null)T59AuthoringRuntime.RequireModel(model);
+        var request=CanonicalH505xCalculateRuntime.ReleaseMonthlyServices(model,PrepareNativeRequest(model));
+        var physical=model.InstalledPhysicalSelection?.Freeze();
+        if(physical is not null)request=physical.BindNationalOperatingInputs(request);
+        var assessment=physical?.ClimateAndAssessment;
+        request=EawSiteDesignTemperature.BindImported(request,
+            assessment?.SiteDesignOutdoorTemperatureCelsius??model.InstalledT59ApSelection?.SiteDesignTemperatureCelsius,
+            assessment?.SourceId??model.InstalledT59ApSelection?.SourceId);
+        if(assessment?.ElectricityMonthlyFactors is {} factors)
+        {
+            if(request.ExternalMonthlyConversionFactors.Count!=0)
+                throw new InvalidOperationException("Competing monthly conversion factor owners.");
+            request=request with {ExternalMonthlyConversionFactors=new[]{factors}};
+        }
+        var plant=model.InstalledT59ApSelection?.InstalledPlant();
+        if(model.InstalledT59ApSelection is not null&&plant is null)
+            throw new InvalidOperationException("Missing physical fuel cell or DHW owner.");
+        return new At2025EawCalculationOrchestrator().CalculateNationalMonthly(request,plant,
+            assessment?.LocalHeatPumpEquipment,cancellationToken,progress);
     }
 
     /// <summary>Single source-materialization path shared with the explicit comparison input.</summary>

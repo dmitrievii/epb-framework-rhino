@@ -56,6 +56,23 @@ V.Input Exterior(string zone,int step)=>new(zone,"SITE",step,1.2,Prior((step-ini
 var j2=new J2(frozen,passports,ids.ToDictionary(z=>z,z=>.004),sources,init,annual);
 var bridge=new VentilationHourlyCouplingAdapter(networks,demand,ids.ToDictionary(z=>z,z=>(IReadOnlyList<V.Input>)Enumerable.Range(0,annual+init).Select(h=>Exterior(z,h)).ToArray()),ids,init,annual,j2);
 int checks=0;void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.WriteLine("PASS "+s);checks++;}
+
+ // Independent cross-timebase qualification must not change the assertion
+ // rosters of the rebind, transaction, manager or other hourly probes.
+ if(args.Contains("--thermal-balance-probe"))
+ {
+     var first=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(10,new[]{3d,7d},new[]{4d},1);
+     var second=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.BeforeFinalInventory(first,new[]{5d},new[]{6d,2d},2);
+     var residual=IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.StorageResidual(10,new[]{3d,7d,5d},new[]{4d,6d,2d},3,second);
+     Check(second==10&&residual==0,"common storage first law: interval and aggregate parity");
+     Check(IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{12d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{15d,3d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.PartitionCloses(15,new[]{16d,-1d},1e-8)&&
+         !IVANCALC.Eaw.Core.TechnicalSystems.EawThermalServiceBalance.WithinTolerance(double.NaN,1e-8),
+         "common storage service partition rejects duplicate, negative and nonfinite energy");
+     Console.WriteLine($"THERMAL BALANCE PROBE PASS {checks}/{checks}");return;
+ }
+
 void Hold(Action a,string s){bool failed=false;try{a();}catch(InvalidOperationException){failed=true;}Check(failed,s);}
 // Opt-in ledger projection: the identical accepted purchases retain their hash and count.
 if(args.Contains("--transaction-probe")){
@@ -396,8 +413,15 @@ if(args.Contains("--matrix"))
         var wrongRoute=BuildingEnergyCalculationCoordinator.Execute(publicModel! with{CanonicalHeating=false},null,null,null);
         Check(wrongRoute.Status.ToString()=="Failed","public missing canonical heating fails closed");
         var componentResult=data!;
-        var projection=componentResult.GroupPhysicalDeviceMonths??throw new Exception("missing group physical month projection");
-        Check(projection.AnnualHours==8760&&projection.InitializationHours==744&&projection.AcceptedDeviceHourReceipts==9504*deviceCount&&projection.Devices.Count==deviceCount,"complete accepted device month roster");
+        var sharedSeries=componentResult.EnergySeries(EawEnergyBasis.HourlyGroup);
+var projection=componentResult.GroupPhysicalDeviceMonths??throw new Exception("missing group physical month projection");
+        if(sharedSeries.Count!=projection.Devices.Count||sharedSeries.Where((row,index)=>{
+    var d=projection.Devices[index];
+    return row.DeviceId!=d.Device.DeviceId||row.Owner!=d.Device.Owner||row.Service!=d.Device.Service||
+        row.Carrier!=d.Device.Carrier||row.Scenario is not null||row.IsExport||!row.MonthsKwh.SequenceEqual(d.MonthsKwh);
+}).Any())throw new InvalidOperationException("Accepted device energy series changed.");
+Console.WriteLine("ENERGY_SERIES_MATCH "+sharedSeries.Count);
+Check(projection.AnnualHours==8760&&projection.InitializationHours==744&&projection.AcceptedDeviceHourReceipts==9504*deviceCount&&projection.Devices.Count==deviceCount,"complete accepted device month roster");
         Check(projection.PhysicalMonthConserved&&!projection.NationalPostingAdmitted&&componentResult.ActualPairValidatedProduction is null&&componentResult.SixStateProduction is null,"physical publication without national claims");
         Check(projection.Devices.All(x=>x.MonthsKwh.Count==12&&x.MonthsKwh.All(v=>double.IsFinite(v)&&v>=0)),"12 finite nonnegative accepted months per device");
         Check(projection.Devices.Count(x=>x.H5057Owner is not null)==2*ownerCount&&projection.Devices.Where(x=>x.H5057Owner is not null).All(x=>!x.H5057Owner!.NativeComponentBound&&byAhu[x.H5057Owner.AhuId].ToHashSet().SetEquals(x.H5057Owner.ZoneIds)),"exact H5057 physical fan owners without native component fabrication");

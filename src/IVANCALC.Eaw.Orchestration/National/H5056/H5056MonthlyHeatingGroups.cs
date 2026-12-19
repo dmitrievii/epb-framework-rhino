@@ -191,7 +191,11 @@ internal static class H5056MonthlyHeatingGroups
         foreach(var p in prepared)
         {
             var group=plan.Groups.Single(g=>g.GeneratorId==p.Source.GeneratorId);
-            var generation=p.Sliding?.NativeThermalAndAirInputsVerified==true?G.CalculateWithClosedAir(p.Source,p.Air):G.Calculate(p.Source,p.Air);
+            // The graph binder has already verified every room/air path; now
+            // pass its actual policy to the once-only numerical owner.
+            var dispatch=links.First(x=>x.Link.GeneratorId==group.GeneratorId&&x.Link.Use==R.Service.SpaceHeating).Dispatch
+                ??throw new InvalidOperationException("Missing canonical heating dispatch.");
+            var generation=G.CalculateBound(p.Source,p.Air,p.Sliding?.NativeThermalAndAirInputsVerified==true,dispatch);
             var pumpRecovery=V(m=>K.Eq22HeatingPumpRecoveredHeat(generation.LocalAuxiliary[m]));
             for(int m=0;m<12;m++)
             {

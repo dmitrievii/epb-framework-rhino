@@ -8,7 +8,8 @@ using IVANCALC.Eaw.Normative.At2025.H5058_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
-/// <summary>Owner-keyed H5058 numerical settlement for RLT-only shared compression.
+/// <summary>Owner-keyed H5058 numerical settlement for local or shared hydronic compression
+/// with RLT-only or combined RLT/static cooling.
 /// Reuses the existing nonposting operator; neither a carrier posting nor source admission.
 /// Each machine is executed once across all of its AHU branches.</summary>
 public static class H5058MonthlyOwnerCooling
@@ -68,14 +69,18 @@ public static class H5058MonthlyOwnerCooling
             var b=group.SelectMany(o=>o.Branches).ToArray();
             var zones=b.Select(x=>new ZoneId(x.ZoneId)).ToHashSet();
             var d=definitions.Single(x=>x.GeneratorMachines![0].Id==group.Key);
-            Need(zones.Count>=2 && d.ZoneIds.Count==zones.Count && d.ZoneIds.ToHashSet().SetEquals(zones) &&
-                d.CoolingTopology==H5058CoolingTopology.RltOnly && d.StaticCoolingSystem==H5058StaticCoolingSystemKind.None &&
-                d.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression &&
-                d.FinalEnergyCarrier==H5050EnergyCarrier.Electricity && d.RoomFanKind==H5058RoomFanKind.None &&
-                d.StaticPumpCircuit is null && d.StaticCoolingPumpEnergyRatio==0 &&
+            var combined=d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic;
+            Need(zones.Count>0 && d.ZoneIds.Count==zones.Count && d.ZoneIds.ToHashSet().SetEquals(zones) &&
+                (combined
+                    ? d.StaticCoolingSystem is not (H5058StaticCoolingSystemKind.None or H5058StaticCoolingSystemKind.DirectExpansion) &&
+                      (d.StaticPumpCircuit is not null||d.IndependentPumps is not null)
+                    : d.CoolingTopology==H5058CoolingTopology.RltOnly && d.StaticCoolingSystem==H5058StaticCoolingSystemKind.None &&
+                      d.RoomFanKind==H5058RoomFanKind.None && d.StaticPumpCircuit is null && d.StaticCoolingPumpEnergyRatio==0) &&
+                d.SystemKind is H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression &&
+                d.FinalEnergyCarrier==H5050EnergyCarrier.Electricity &&
                 d.AnnexBSharedHeatGeneratorId is null && d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound &&
                 d.HeatRejectionKind!=H5058HeatRejectionKind.None && (d.RltPumpCircuit is not null || d.IndependentPumps is not null),
-                "unsupported or incomplete RLT-only compression topology: "+group.Key);
+                "unsupported or incomplete owner-keyed hydronic compression topology: "+group.Key);
             var machineInput=d.GeneratorMachines![0];
             if (d.UseNormativeGenerationDefaults && machineInput.UseNormativeDefaults)
             {
@@ -133,15 +138,16 @@ public static class H5058MonthlyOwnerCooling
                     Close(machine.MonthlyFinalEnergy[m],f.MonthlyCompressionMachineElectricity[m]) &&
                     Close(f.MonthlyAirTransportCoolingElectricity[m],fan[m]) &&
                     Close(f.MonthlyCoolingEnergyDemand[m],vectors.Take(8).Sum(v=>v[m])) &&
-                    f.MonthlyStaticPumpElectricity[m]==0 && f.MonthlyRoomFanElectricity[m]==0 &&
+                    (combined || f.MonthlyStaticPumpElectricity[m]==0 && f.MonthlyRoomFanElectricity[m]==0) &&
                     f.MonthlyAbsorptionMachineHeat[m]==0 && f.MonthlyDistrictCoolingEnergy[m]==0,
                     "monthly generation, auxiliary or carrier identity failed: "+group.Key+"/"+(m+1));
                 foreach(var row in receipt.Branches)
-                    Need(row.Ledger.StaticGeneratorUsefulCooling[m]==0 &&
+                    Need((combined || row.Ledger.StaticGeneratorUsefulCooling[m]==0) &&
+                        Close(row.Ledger.TotalGeneratorUsefulCooling[m],row.Ledger.StaticGeneratorUsefulCooling[m]+row.Ledger.RltGeneratorUsefulCooling[m]) &&
                         Close(row.Ledger.RltCoolingAtSite[m],b.Single(x=>x.ZoneId==row.ZoneId.Value).UsefulCooling![m]) &&
                         Close(row.Ledger.RltGeneratorUsefulCooling[m],row.Ledger.RltTotalUsefulCooling[m]+
                             row.Ledger.RltWaterEmissionLoss[m]+row.Ledger.RltWaterDistributionLoss[m]+row.Ledger.RltStorageLoss[m]),
-                        "RLT-only upstream identity failed: "+row.ZoneId.Value+"/"+(m+1));
+                        "physical cooling upstream identity failed: "+row.ZoneId.Value+"/"+(m+1));
             }
             Need(Close(f.MonthlyCoolingEnergyDemand.AnnualSum,f.AnnualCoolingEnergyDemandKilowattHours),
                 "annual final energy mismatch: "+group.Key);

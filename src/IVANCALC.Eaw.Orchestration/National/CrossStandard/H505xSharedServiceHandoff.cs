@@ -26,10 +26,10 @@ public static class H505xSharedServiceHandoff
     {
         var owner=request.RltDefinitions.First().SharedFanOwner!.OwnerKey;
         var blockers=new List<string>{"H5057_SHARED_SOURCE_OPEN", "H5056_SHARED_HEATING_DHW_GENERATION_NOT_SETTLED", "H5050_INDEPENDENT_SIX_STATE_SOURCE_OPEN"};
-        var heat=new List<HeatingBranch>();var rows=new List<H5050MonthlyEnergyFlow>();
+        var heat=new List<HeatingBranch>();var postings=new H5050MonthlyServiceSettlement();
         H5056SharedHeatingGeneration.Receipt? sharedHeating=null;
         H5056SharedHeatingUpstream.Receipt? upstreamHeating=null;
-        Receipt Finish()=>new(owner,heat.ToArray(),rows.ToArray(),blockers.ToArray()){SharedHeating=sharedHeating,UpstreamHeating=upstreamHeating};
+        Receipt Finish()=>new(owner,heat.ToArray(),postings.Rows.ToArray(),blockers.ToArray()){SharedHeating=sharedHeating,UpstreamHeating=upstreamHeating};
         if(!vvs.Converged||vvs.TreatmentMonths is not {} treatment){blockers.Add("H5057_TREATMENT_UNAVAILABLE");return Finish();}
         if(!vvs.PeriodLoadsCompatible)blockers.Add("H5057_PERIOD_LOAD_CONFLICT");
         if(vvs.PeriodMonths.Any(m=>m.CapacityLimited))blockers.Add("H5057_BRANCH_CAPACITY_LIMITED");
@@ -40,8 +40,7 @@ public static class H505xSharedServiceHandoff
         MonthlyValues<EnergyKWh> M(Func<int,double> f)=>new(months.Select(f));
         void Add(H5050EnergyUse use,H5050EnergyCarrier carrier,MonthlyValues<EnergyKWh> values,string suffix)
         {
-            if(values.ToArray().Any(v=>!double.IsFinite(v)||v<0))throw new InvalidOperationException("HF2C invalid energy for "+suffix);
-            if(values.AnnualSum>0)rows.Add(new(use,carrier,values,"HF2C-NONPOSTING:"+owner+":"+suffix));
+            postings.Post(use,carrier,values,"HF2C-NONPOSTING:"+owner+":"+suffix);
         }
         var projected=template.Zones.Select(z=>{
             var t=treatment.Where(x=>x.ZoneId==z.ZoneId.Value&&x.VentilationId==z.VentilationId.Value).OrderBy(x=>x.Month).ToArray();
