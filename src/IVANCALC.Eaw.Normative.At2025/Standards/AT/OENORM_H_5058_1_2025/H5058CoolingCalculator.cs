@@ -87,14 +87,8 @@ public sealed partial class H5058CoolingCalculator
         return CalculateSharedCore(project,definition,demand,rlt,null,commonCoolingFan);
     }
 
-    /// <summary>Comparative common DX compressor: existing REF11F/REF12H12 positive-demand
-    /// calendar and DX loss treatment. No statutory admission. The caller must supply
-    /// the one resolved machine with its canonical owner ID and Annex-A/design rating.</summary>
-    public H5058SharedCoolingReceipt CalculateSharedDxComparison(EawProject project,
-        H5058CoolingDefinition definition, MonthlyDemandResult demand, H5056DhwPreBalanceResult dhw)
-    {
-        ArgumentNullException.ThrowIfNull(dhw);
-        if(definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
+    private static bool IsDirectRoomDx(EawProject project,H5058CoolingDefinition definition)
+        => !(definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
             definition.StaticCoolingSystem!=H5058StaticCoolingSystemKind.DirectExpansion ||
             definition.SystemKind!=H5058CoolingSystemKind.AirCooledRoomCompression ||
             definition.RltCoolingMedium!=H5058RltCoolingMediumKind.None ||
@@ -103,7 +97,16 @@ public sealed partial class H5058CoolingCalculator
             definition.StaticCoolingPumpEnergyRatio!=0 || definition.RltCoolingPumpEnergyRatio!=0 ||
             definition.FinalEnergyCarrier!=H5050EnergyCarrier.Electricity || !definition.UseNormativeGenerationDefaults ||
             definition.AnnexBSharedHeatGeneratorId is not null || definition.DeclaredMonthlyRatedEer is not null ||
-            project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural))
+            project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural));
+
+    /// <summary>Comparative common DX compressor: existing REF11F/REF12H12 positive-demand
+    /// calendar and DX loss treatment. No statutory admission. The caller must supply
+    /// the one resolved machine with its canonical owner ID and Annex-A/design rating.</summary>
+    public H5058SharedCoolingReceipt CalculateSharedDxComparison(EawProject project,
+        H5058CoolingDefinition definition, MonthlyDemandResult demand, H5056DhwPreBalanceResult dhw)
+    {
+        ArgumentNullException.ThrowIfNull(dhw);
+        if(!IsDirectRoomDx(project,definition))
             throw new ArgumentException("HF5: comparative shared DX requires a single direct-expansion electric source and no competing RLT, heat rejection or hydronic equipment.");
         return CalculateSharedCore(project,definition,demand,null,dhw,MonthlyValues<EnergyKWh>.Zero,dxComparison:true);
     }
@@ -406,6 +409,29 @@ public sealed partial class H5058CoolingCalculator
                 diagnostics.Add(new Diagnostic("EAW-H5058-CONDITIONAL-CALENDAR",DiagnosticSeverity.Warning,
                     "Printed Eq5–8 has zero cooling duration with positive demand. Explicit automatic equipment and available usage hours support only a conditional full-availability estimate; no source closure. Months="+
                     string.Join(",",conditionalMonths.Select(x=>x.Month)),building.ZoneId.Value));
+            // The conditional availability test above always uses the complete
+            // Table 4 load. Only after admission may a source-open comparison
+            // use the same room delivery boundary as the shared DX operator.
+            // Never omit a hydronic or air distribution stage on a mixed path.
+            var roomDxComparison=conditionalMonths.Count>0 && available is not null &&
+                rltZone is null && IsDirectRoomDx(project,d) &&
+                Enumerable.Range(0,12).All(m=>unallocated[m]<=1e-9 &&
+                    generatorUseful[m]<=nominalCapacity*available.OperatingHours[m]+1e-8);
+            if(roomDxComparison)
+            {
+                staticEfficiencies=(1.0,1.0,1.0);
+                for(int m=0;m<12;m++)AllocateMonth(m);
+                for(int i=0;i<conditionalMonths.Count;i++)
+                {
+                    var prior=conditionalMonths[i];
+                    conditionalMonths[i]=H5058ConditionalCoolingMonth.TryCreate(prior.Month,prior.SourceFraction,
+                        generatorUseful[prior.Month-1],prior.AvailableHours,prior.NominalCapacityKw)
+                        ??throw new InvalidOperationException("Conditional room DX lost its capacity receipt.");
+                }
+                diagnostics.Add(new Diagnostic("EAW-H5058-CONDITIONAL-ROOM-DX",DiagnosticSeverity.Warning,
+                    "REF11F direct room delivery without additional emission/distribution losses. Table 4 interpretation open. Comparative only.",
+                    building.ZoneId.Value));
+            }
             var eq1To18InputsClosed = conditionalMonths.Count==0 && d.SourceInputsClosed &&
                 (!hasRlt || (rltZone is not null && rltMedium != H5058RltCoolingMediumKind.None)) &&
                 // A materialized RLT vector is not proof of source closure, including
@@ -447,7 +473,7 @@ public sealed partial class H5058CoolingCalculator
                 new MonthlyValues<DimensionlessFraction>(coolingFractions),
                 new MonthlyValues<DaysPerMonth>(coolingDays),
                 eq1To18InputsClosed,
-                conditionalMonths.Count>0?H5058ConditionalCoolingMonth.ProfileId:Eq1To18InterpretationProfile,
+                roomDxComparison?H5058ConditionalCoolingMonth.ProfileId+"-REF11F-DX":conditionalMonths.Count>0?H5058ConditionalCoolingMonth.ProfileId:Eq1To18InterpretationProfile,
                 $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.")
                 {ConditionalCalendar=conditionalMonths.Count>0?conditionalMonths.AsReadOnly():null};
 
