@@ -677,7 +677,7 @@ internal sealed class H5050ScenarioMaterializer
                 profiles,boundary.Plans,denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken,
                 serviceScope:split?kind+".DHW":null,
                 fixedRkDesign:!split&&boundary.Plans.Count==1&&boundary.Plans[0].ReferenceGenerator is
-                    (H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.DistrictExchanger)
+                    (H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.DistrictExchanger or H5050ReferenceGenerator.GasHeatPumpSameTechnology)
                     &&rkDesign?.IndependentPlant is {IndependentHeatingPosted:true} executedRk?executedRk:null);
             var evaluated=boundary with {IndependentPlant=benchmark};
             if(!split||boundary.Plans[0] is not {ReferenceGenerator:not null} spacePlan)return evaluated;
@@ -2313,8 +2313,13 @@ internal sealed class H5050ScenarioMaterializer
         // and recovered heat. A split space-only plant does not own the DHW loop.
         var categoryNetwork=request.NationalServices is not null && stateCooling is not null &&
             serviceScope is null && !surface && plan.DirectElectricBenchmark is null;
+        // B12I shared design owns a central circulating store, independently
+        // of the installed local cylinders. Keep split and untyped cases held.
+        var absorptionDesign=gasHp && request.NationalServices is not null && stateCooling is {Count:0} &&
+            serviceScope is null && plan.DirectElectricBenchmark is null && request.ClimateOverride is null &&
+            (climate.Basis==ClimateBasis.Reference || fixedRkDesign is not null);
         bool circulation=plan.DirectElectricBenchmark?.Circulation ?? plan.DhwCirculation ??
-            (categoryNetwork ? H5050SharedAllowableDesign.StoredDhwCirculation(category) : actualDhw.HasCirculation);
+            (categoryNetwork || absorptionDesign ? H5050SharedAllowableDesign.StoredDhwCirculation(category) : actualDhw.HasCirculation);
         if(hp && circulation && !mfhHp) return new("TECHNOLOGY_HOLD","REF6D isolated joint-timebase scope excludes circulating DHW.");
         var district=technology==H5050ReferenceGenerator.DistrictExchanger;
         var pellet=technology==H5050ReferenceGenerator.Pellet;
@@ -2366,7 +2371,7 @@ internal sealed class H5050ScenarioMaterializer
                 // the fixed design rating. Recompute all SK monthly inputs and
                 // losses on a fresh graph, never carry RK energy or recovery.
                 if(request.NationalServices is null||request.ClimateOverride is not null||
-                   climate.Basis!=ClimateBasis.Site||surface||study is not null||
+                   climate.Basis!=ClimateBasis.Site||(surface&&!absorptionDesign)||study is not null||
                    serviceScope is not null||design.ReferenceTechnology!=technology.ToString()||
                    !design.IndependentHeatingPosted||design.ConditionalHeatingLedger is null||
                    design.IndependentProject?.UseZones.Single().Id!=zone.Id||
@@ -2381,7 +2386,8 @@ internal sealed class H5050ScenarioMaterializer
                     RatingAuthority=receipt.RatingAuthority+"; independently executed RK design rating retained for SK"};
             }
             if(!double.IsFinite(combined)||combined<=0||(hp&&combined>400)) throw new InvalidOperationException("Candidate rating outside supported HP range.");
-            def = def with { Overrides=def.Overrides! with {NominalHeatingPowerKilowatts=combined,NominalDhwPowerKilowatts=w},GeneratorClassification=def.GeneratorClassification is {} gc?gc with {NominalPowerKilowatts=combined}:null,
+            def = def with { Overrides=def.Overrides! with {NominalHeatingPowerKilowatts=combined,NominalDhwPowerKilowatts=absorptionDesign?null:w,
+                    DhwMeanTemperatureCelsius=absorptionDesign?60:def.Overrides!.DhwMeanTemperatureCelsius},GeneratorClassification=def.GeneratorClassification is {} gc?gc with {NominalPowerKilowatts=combined}:null,
                 ActualAuxiliaryPreset=surface||auxiliaryAuthority is not null||study is not null?null:actual.Preset,
                 ReferenceAgeStudy=study,
                 ReferenceAuxiliaryAuthority=auxiliaryAuthority };
@@ -2397,6 +2403,14 @@ internal sealed class H5050ScenarioMaterializer
                 AuxiliaryAge=(study?.Age ?? mixedPelletAge ?? auxiliaryAuthority?.ComponentAge ?? H5056AuxiliaryEnergyCatalog.Resolve(actual.Preset).ComponentAge).ToString(),
                 ActualUnitCount=actualDhw.SystemUnitCount,ReferenceUnitCount=1,IndependentAuxiliaryAuthority=auxiliaryAuthority};
             var conventionalContext=hp?H5056ExecutionContext.Production:gasHp?new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6G independent gas absorption reference") {DiagnosticGasReference=true}:new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,"REF6E independent stored reference") {DiagnosticStoredReference=true,DiagnosticReferenceOwnership=true,DiagnosticMixedPelletAge=mixedPelletAge};
+            if(absorptionDesign)
+            {
+                conventionalContext=conventionalContext with {
+                    DiagnosticGasReference=false,DiagnosticMaximumReferenceEquipment=true,
+                    DiagnosticGasAbsorptionReference=true,DiagnosticSharedRating=true,DiagnosticGasAbsorptionDirectInput=true};
+                receipt=receipt with {RatingAuthority="Combined RK design Eq43/76/103, shared charging rating; comparison only",
+                    Detail="Central circulating indirect storage and shared absorption generator. Statutory interpretation open."};
+            }
             if(capacitySeed is not null)
                 conventionalContext=new H5056ExecutionContext(H5056BuildingDemandBoundaryMode.ReconciledProductionPhysicalBalance,true,
                     "Capacity-sized independent reference HP; source-open") {DiagnosticJointTimebase=true,DiagnosticAirSourceOwnership=true,DiagnosticMfhHeatPump=mfhHp};
@@ -2431,7 +2445,16 @@ internal sealed class H5050ScenarioMaterializer
             var storage=Require<ThermalStorageResult>(new B8110ThermalStorageCalculator().Calculate(prepared,transmission,ventilation),"REF6C storage");
             var demand=Require<MonthlyDemandResult>(new B8110MonthlyDemandCalculator().Calculate(prepared,ht,gains,storage,new MonthlyDemandCalculationOptions(request.Policies.CoolingBalancePolicy,request.Policies.ZeroGainRatioPolicy,true,1e-12)),"REF6C demand");
             receipt=receipt with {Status="THERMAL_STATE_EXECUTED",UsefulHeating=demand.HeatingDemand.ToArray()};
-            var periods=new H5056HeatingPeriodCalculator().Calculate(refProject,pre,demand,climate);
+            H5056HeatingPeriodResult ServiceCalendar(H5056HeatingPeriodResult input)
+            {
+                if(!absorptionDesign)return input;
+                if(!input.ExecutableHeatingPeriodClosed || input.Zones.Count!=1 || input.Zones[0].Months.Count!=12)
+                    throw new InvalidOperationException("Absorption reference requires a complete heating calendar.");
+                return input with {Zones=input.Zones.Select(p=>p with {Months=p.Months.Select(m=>m with {
+                    HeatingFraction=m.HeatingDays>0?1d:0d,HeatingFractionBranch="Combined absorption service month (comparative)"
+                }).ToArray()}).ToArray()};
+            }
+            var periods=ServiceCalendar(new H5056HeatingPeriodCalculator().Calculate(refProject,pre,demand,climate));
             // Bind after sizing. The installed plant and its climate state
             // cannot supply either generator dispatch or a missing cylinder.
             H5056CoupledPlant? referenceNetwork=null;
@@ -2491,7 +2514,7 @@ internal sealed class H5050ScenarioMaterializer
                 int passes=0;double residual=double.NaN;double? heatingResidual=null;
                 result=MonthlyHeatRecovery.Solve(stateRun,profiles,conventionalContext,climate,periods,result,
                     (prior,output)=>prior with {RecoverableDhwLossesKilowattHours=output.RecoverableDhwLossesKilowattHours},
-                    (calendar,_)=>calendar,
+                    (calendar,_)=>ServiceCalendar(calendar),
                     (pass,error,heatError)=>{passes=pass;residual=error;heatingResidual=heatError;},
                     owner+" state-owned coupled recovery",cancellationToken,referenceNetwork,lightingInputs);
                 refProject=stateRun.EffectiveProject;prepared=stateRun.Prepared!;
@@ -2652,9 +2675,11 @@ internal sealed class H5050ScenarioMaterializer
                     var c=candidate.Zones.Single(); var cl=c.Ledger;
                     return new(mode,"CONDITIONAL",null,c.RequiredHeatingGeneratorInletKilowattHours?.ToArray(),c.FinalBalance?.ServiceBalanceMonths?.Select(m=>m.RequiredDhw).ToArray(),cl.GenerationFinalEnergyGaseousHeating.ToArray(),cl.GenerationFinalEnergyGaseousDhw.ToArray(),cl.HeatPumpEnvironmentalYieldHeating.ToArray(),cl.HeatPumpEnvironmentalYieldDhw.ToArray(),cl.HeatingGenerationLosses.ToArray(),cl.DhwGenerationLosses.ToArray(),cl.AuxiliaryEnergyHeating.ToArray(),cl.AuxiliaryEnergyDhw.ToArray(),c.HeatingEnergyDemandKilowattHours.ToArray());
                 }
-                var directResult=ExecuteReference(def,conventionalContext with {DiagnosticGasAbsorptionDirectInput=true});
-                var netResult=ExecuteReference(def,conventionalContext with {DiagnosticGasAbsorptionNetExpenditure=true});
-                var gasWitnesses=new[]{Witness("InheritedIncremental",result),Witness("DirectInput",directResult),Witness("NetIncremental",netResult)};
+                var incremental=conventionalContext with {DiagnosticGasAbsorptionDirectInput=false};
+                var inheritedResult=absorptionDesign?ExecuteReference(def,incremental):result;
+                var directResult=absorptionDesign?result:ExecuteReference(def,conventionalContext with {DiagnosticGasAbsorptionDirectInput=true});
+                var netResult=ExecuteReference(def,incremental with {DiagnosticGasAbsorptionNetExpenditure=true});
+                var gasWitnesses=new[]{Witness("InheritedIncremental",inheritedResult),Witness("DirectInput",directResult),Witness("NetIncremental",netResult)};
                 if(gasWitnesses.Any(v=>v.Status!="CONDITIONAL")) return receipt with {Status="GAS_WITNESS_HOLD",GasWitnesses=gasWitnesses};
                 receipt=receipt with {GasWitnesses=gasWitnesses,ReferenceServiceScope="Same technology gas absorption for H and TW; all §8.5.4 expenditure interpretations remain conditional."};
             }
@@ -2679,7 +2704,19 @@ internal sealed class H5050ScenarioMaterializer
             // not the actual equipment rows. Mixed-service witnesses are never promoted.
             H5050EnergyCarrierLedger? candidateLedger=null;
             string? candidateLedgerHold=null;
-            if(study is not null || mixedEfh || (mfhHp&&!receipt.CapacitySizedExecution) || receipt.CrossClassDiagnostic || gasHp||
+            // The common service ledger may consume only the converged direct
+            // conversion on the declared typed graph. Never select by residual.
+            bool DirectBalance(double inlet,double fuel,double environmental,double loss) =>
+                double.IsFinite(inlet) && inlet>=0 &&
+                fuel>=0 && environmental>=0 && loss>=0 &&
+                Math.Abs(fuel+environmental-inlet-loss)<=1e-6;
+            var absorptionClosed=absorptionDesign && circulation && receipt.ConnectedInlets is {CylinderCount:1,UnitWeight:1} supply &&
+                receipt.IndependentRecoveryPasses>=2 && receipt.IndependentRecoveryResidualKwh<=MonthlyHeatRecovery.ToleranceKwh &&
+                receipt.IndependentHeatingResidualKwh<=MonthlyHeatRecovery.ToleranceKwh &&
+                Enumerable.Range(0,12).All(i=>
+                    DirectBalance(supply.Heating[i],l.GenerationFinalEnergyGaseousHeating[i],l.HeatPumpEnvironmentalYieldHeating[i],l.HeatingGenerationLosses[i]) &&
+                    DirectBalance(supply.Dhw[i],l.GenerationFinalEnergyGaseousDhw[i],l.HeatPumpEnvironmentalYieldDhw[i],l.DhwGenerationLosses[i]));
+            if(study is not null || mixedEfh || (mfhHp&&!receipt.CapacitySizedExecution) || receipt.CrossClassDiagnostic || (gasHp&&!absorptionClosed)||
                hp&&capacitySeed is not null&&!receipt.CapacitySizedExecution)
                 candidateLedgerHold="Independent service allocation or diagnostic source authority remains unresolved.";
             else
