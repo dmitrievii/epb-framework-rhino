@@ -415,12 +415,25 @@ public sealed partial class H5058CoolingCalculator
             // Never omit a hydronic or air distribution stage on a mixed path.
             var roomDxComparison=conditionalMonths.Count>0 && available is not null &&
                 rltZone is null && IsDirectRoomDx(project,d) &&
-                Enumerable.Range(0,12).All(m=>unallocated[m]<=1e-9 &&
-                    generatorUseful[m]<=nominalCapacity*available.OperatingHours[m]+1e-8);
-            if(roomDxComparison)
+                unallocated.All(q=>q<=1e-9);
+            if(roomDxComparison && available is not null)
             {
                 staticEfficiencies=(1.0,1.0,1.0);
                 for(int m=0;m<12;m++)AllocateMonth(m);
+                // Equipment topology determines the required generator load.
+                // A shortfall in a printed operating month cannot add a pipe
+                // network. Report it separately and keep the result source-open.
+                // Zero-duration substitutions still require both capacity tests.
+                for(int m=0;m<12;m++)
+                {
+                    var capacity=nominalCapacity*available.OperatingHours[m];
+                    if(!double.IsFinite(capacity)||capacity<0)
+                        throw new InvalidOperationException("Invalid room DX monthly capacity.");
+                    if(generatorUseful[m]>capacity+1e-8)
+                        diagnostics.Add(new Diagnostic("EAW-H5058-ROOM-DX-CAPACITY",DiagnosticSeverity.Warning,
+                            $"Month {m+1}: required room cooling {generatorUseful[m]:R} kWh exceeds {capacity:R} kWh available. Demand comparison only, capacity unverified.",
+                            building.ZoneId.Value));
+                }
                 for(int i=0;i<conditionalMonths.Count;i++)
                 {
                     var prior=conditionalMonths[i];
