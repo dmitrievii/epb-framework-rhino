@@ -138,6 +138,22 @@ def check_national(actual, expected, group, stem):
             final_stages={r['Stage']:r for r in stages if r['Stage'] in ('SYS.HEATING.GENERATOR_FINAL','SYS.DHW.GENERATOR_FINAL')}
             if len(final_stages)!=2 or any(r['Delta'] is None for r in final_stages.values()):
                 raise ValueError('Missing settled generator service comparison')
+            owner=s.get('ReferenceHeatingOwner') or ''
+            if owner.startswith('B12I_REFERENCE_ONLY:') and s.get('StateFirstHeating'):
+                if (owner!=s.get('ReferenceWaterOwner') or s['SourceClosed'] or
+                    not s['StateFirstCoupledRecovery'] or s['RecoveryPasses']<2 or
+                    not all(0<=s[k]<=1e-6 for k in ('RecoveryResidualKwh','HeatingResidualKwh'))):
+                    raise ValueError('Absorption reference lost independent recovery or common generator ownership')
+                water,=s['IndependentDhwPhysicalOperands']
+                if (water['StorageUnitCount']!=1 or water['StorageMeanTemperatureCelsius']!=60 or
+                    water['CirculationDistributionLengthPerSystemMetres']+water['CirculationRiserLengthPerSystemMetres']<=0):
+                    raise ValueError('Absorption reference lost central circulating storage')
+                current={r['Stage']:r['Current'] for r in stages}
+                for service in ('SYS.HEATING.', 'SYS.DHW.'):
+                    for inlet,fuel,ambient,loss in zip(*(current[service+k] for k in
+                            ('GENERATOR_USEFUL','GENERATOR_FINAL','ENVIRONMENTAL_YIELD','GENERATION_LOSS')),strict=True):
+                        if max(abs(fuel-.65*inlet),abs(ambient-.40*inlet),abs(fuel+ambient-inlet-loss))>1e-6:
+                            raise ValueError('Absorption reference conversion or conservation failed')
             s['GeneratorSettlementMetrics']=True
             s['ComparableThermalStages']=sum(r['Delta'] is not None for r in stages)
             s['NativeThermalStages']=sum(r['Current'] is not None for r in stages)
@@ -312,6 +328,7 @@ for use in ('Lighting', 'OperationalElectricity'):
 # national receipt. Validation only: never used to materialize equipment or
 # generate values. Masks are (published, annual parity, monthly parity), with
 # bit i = independent scenario i. Aggregate counts alone could conceal swaps.
+# Extended with recovered independent states from Actions 50618813362 and room DX comparison.
 prior_state_masks = {
     ('conventional', '1--base'): (63, 63, 63),
     ('conventional', '10--base'): (63, 63, 63),
@@ -341,8 +358,8 @@ prior_state_masks = {
     ('conventional', '6--base'): (63, 63, 63),
     ('conventional', '7--base'): (63, 63, 63),
     ('conventional', '9--base'): (63, 63, 63),
-    ('local', '20--base'): (63, 27, 27),
-    ('local', '26--base'): (63, 27, 27),
+    ('local', '20--base'): (63, 63, 63),
+    ('local', '26--base'): (63, 63, 63),
     ('local', '32--base'): (63, 0, 0),
     ('local', '33--base'): (36, 0, 0),
     ('local', '34--base'): (63, 0, 0),
@@ -353,7 +370,7 @@ prior_state_masks = {
     ('local', 'fuel-cell--full-physical'): (0, 0, 0),
     ('nwg', '36--ordinary-editor'): (63, 63, 63),
     ('nwg', '37--ordinary-editor'): (0, 0, 0),
-    ('nwg', '40--ordinary-editor'): (63, 0, 0),
+    ('nwg', '40--ordinary-editor'): (63, 63, 63),
     ('nwg', '41--ordinary-editor'): (0, 0, 0),
     ('nwg', '42--ordinary-editor'): (63, 0, 0),
     ('nwg', '43--ordinary-editor'): (63, 0, 0),
@@ -383,7 +400,7 @@ assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) ==
 discrepancies.extend(lost_prior_states(national,prior_state_masks))
 
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=234,energy_parity=172,monthly_service_parity=170,
+for metric, minimum in dict(published=234,energy_parity=186,monthly_service_parity=186,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
         physical_nwg_reference_heating_states=12,
         stored_reference_states=56,stored_reference_monthly_parity=46,
