@@ -2329,7 +2329,7 @@ internal sealed class H5050ScenarioMaterializer
         try
         {
             var profile = zone.ResolveUsageProfile(profiles);
-            var owner = gasHp?"REF6G:GAS_ABSORPTION:OIB_8_2_11":hp?(mfhHp?"REF6F:MFH_AIR_WATER:OIB_2025_8_3":"REF6D:OIB_2025_COMBINED_AIR_WATER_CANDIDATE"):"REF6E:STORED_REFERENCE:"+technology;
+            var owner = absorptionDesign?"B12I_REFERENCE_ONLY:OIB_RL6_2025_SECTION8:INDEPENDENT":gasHp?"REF6G:GAS_ABSORPTION:OIB_8_2_11":hp?(mfhHp?"REF6F:MFH_AIR_WATER:OIB_2025_8_3":"REF6D:OIB_2025_COMBINED_AIR_WATER_CANDIDATE"):"REF6E:STORED_REFERENCE:"+technology;
             if(serviceScope is not null)owner+=":"+serviceScope;
             var flow=surface?40:efh?55:60; var ret=surface?30:efh?45:35;
             var dhw=H5056SharedReferenceEquipment.MaterializeStoredDhw(efh,circulation,actualDhw.AccountingType,actualDhw.UsageCategory,owner);
@@ -2421,7 +2421,7 @@ internal sealed class H5050ScenarioMaterializer
                 def=selectedWaterRecovery.Bind(def,climate);
             }
             pre=solver.CalculatePreBalance(project,new[]{def},profiles,conventionalContext);
-            if(pre.Zones.Count!=1 || pre.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)) throw new InvalidOperationException("Final reference pre-balance failed.");
+            if(pre.Zones.Count!=1 || pre.Diagnostics.Any(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error)) throw new InvalidOperationException("Final reference pre-balance failed. "+string.Join(" | ",pre.Diagnostics.Select(x=>x.Code+": "+x.Message)));
             zpre=pre.Zones.Single();
             var previous=project.ExternalBalanceTransfers.ZoneTransfers.SingleOrDefault(x=>x.ZoneId==zone.Id);
             var refProject=project with {ExternalBalanceTransfers=new ExternalBalanceTransfers(new[]{new ZoneExternalBalanceTransfer(zone.Id,zpre.BuildingDhwRecovery,previous?.LightingHeatGains??MonthlyValues<EnergyKWh>.Zero,owner)})};
@@ -2678,8 +2678,14 @@ internal sealed class H5050ScenarioMaterializer
                 var incremental=conventionalContext with {DiagnosticGasAbsorptionDirectInput=false};
                 var inheritedResult=absorptionDesign?ExecuteReference(def,incremental):result;
                 var directResult=absorptionDesign?result:ExecuteReference(def,conventionalContext with {DiagnosticGasAbsorptionDirectInput=true});
-                var netResult=ExecuteReference(def,incremental with {DiagnosticGasAbsorptionNetExpenditure=true});
-                var gasWitnesses=new[]{Witness("InheritedIncremental",inheritedResult),Witness("DirectInput",directResult),Witness("NetIncremental",netResult)};
+                // The B13B net sensitivity is explicitly incompatible with a
+                // maximum-reference design. Keep all three on the REF6G study.
+                var gasWitnesses=new[]{Witness("InheritedIncremental",inheritedResult),Witness("DirectInput",directResult)};
+                if(!absorptionDesign)
+                {
+                    var netResult=ExecuteReference(def,incremental with {DiagnosticGasAbsorptionNetExpenditure=true});
+                    gasWitnesses=gasWitnesses.Append(Witness("NetIncremental",netResult)).ToArray();
+                }
                 if(gasWitnesses.Any(v=>v.Status!="CONDITIONAL")) return receipt with {Status="GAS_WITNESS_HOLD",GasWitnesses=gasWitnesses};
                 receipt=receipt with {GasWitnesses=gasWitnesses,ReferenceServiceScope="Same technology gas absorption for H and TW; all §8.5.4 expenditure interpretations remain conditional."};
             }
