@@ -399,6 +399,11 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         var current=H5056HeatPumpRuntimeCalculator.ResolveJoint(input.H,input.PH,input.HH,input.W,input.PW,input.WH,policy);
         var newH=current.Heating!;
         var newW=current.Dhw!;
+        // Pre-consolidation joint load factor uses summed independent runtime.
+        // Overbooked legacy intervals are explicitly marked, not evaluated
+        // through Table 44 outside its admissible occupancy domain.
+        var oldOccupancy=(oldH.RuntimeHours+oldW.RuntimeHours)/input.WH;
+        var newOccupancy=current.CommonLoadFactor;
         foreach(var sourceCelsius in new[]{-5d,0d,10d})
         {
             var oldEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,sourceCelsius,1,oldH.ModulationFactor).DriveEnergyKilowattHours;
@@ -406,9 +411,33 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
             var oldEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,1,oldW.ModulationFactor).DriveEnergyKilowattHours;
             var newEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,1,newW.ModulationFactor).DriveEnergyKilowattHours;
             Console.WriteLine("HP_RUNTIME_DIFFERENTIAL "+System.Text.Json.JsonSerializer.Serialize(new {
-                input,sourceCelsius,HeatingSink=40,DhwSink=60,Quality=.36,PartLoad=1,
+                Input=new {input.H,input.PH,input.HH,input.W,input.PW,input.WH},sourceCelsius,HeatingSink=40,DhwSink=60,Quality=.36,PartLoad=1,
                 OldHeating=oldH,OldDhw=oldW,NewHeating=newH,NewDhw=newW,
                 OldHeatingDrive=oldEH,NewHeatingDrive=newEH,OldDhwDrive=oldEW,NewDhwDrive=newEW}));
+            foreach(var largeArea in new[]{false,true})
+            foreach(var storageLitres in new[]{0d,200d})
+            {
+                var nominalKw=3d;
+                double? oldPartLoad=oldOccupancy<=1
+                    ? H5056HeatPumpIntervalEquations.Table44PartLoadFactor(largeArea,oldOccupancy,storageLitres,nominalKw):null;
+                var newPartLoad=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(largeArea,newOccupancy,storageLitres,nominalKw);
+                var newEnergyH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,sourceCelsius,newPartLoad,newH.ModulationFactor);
+                var newEnergyW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,newPartLoad,newW.ModulationFactor);
+                double? oldDriveH=oldPartLoad is double oph?H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,sourceCelsius,oph,oldH.ModulationFactor).DriveEnergyKilowattHours:null;
+                double? oldDriveW=oldPartLoad is double opw?H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,opw,oldW.ModulationFactor).DriveEnergyKilowattHours:null;
+                Console.WriteLine("HP_TABLE44_DIFFERENTIAL "+System.Text.Json.JsonSerializer.Serialize(new {
+                    Input=new {input.H,input.PH,input.HH,input.W,input.PW,input.WH},
+                    sourceCelsius,HeatingSink=40,DhwSink=60,Quality=.36,largeArea,storageLitres,nominalKw,
+                    OldOccupancy=oldOccupancy,NewOccupancy=newOccupancy,OldCalendarAdmissible=oldOccupancy<=1,
+                    OldPartLoad=oldPartLoad,NewPartLoad=newPartLoad,OldDriveH=oldDriveH,OldDriveW=oldDriveW,
+                    NewDriveH=newEnergyH.DriveEnergyKilowattHours,NewDriveW=newEnergyW.DriveEnergyKilowattHours,
+                    OldHeatingRuntime=oldH.RuntimeHours,NewHeatingRuntime=newH.RuntimeHours,
+                    OldDhwRuntime=oldW.RuntimeHours,NewDhwRuntime=newW.RuntimeHours,
+                    AuxiliaryEnergyDeltaPerKw=newH.RuntimeHours+newW.RuntimeHours-oldH.RuntimeHours-oldW.RuntimeHours}));
+                Check(Near(newEnergyH.DriveEnergyKilowattHours+newEnergyH.EnvironmentalHeatKilowattHours,input.H)&&
+                    Near(newEnergyW.DriveEnergyKilowattHours+newEnergyW.EnvironmentalHeatKilowattHours,input.W),
+                    "HP Table44 differential conserves both service energy balances");
+            }
             Check(double.IsFinite(oldEH)&&double.IsFinite(newEH)&&double.IsFinite(oldEW)&&double.IsFinite(newEW)&&
                 Near(input.PH*newH.RuntimeHours*newH.ModulationDegree,input.H)&&
                 Near(input.PW*newW.RuntimeHours*newW.ModulationDegree,input.W)&&
