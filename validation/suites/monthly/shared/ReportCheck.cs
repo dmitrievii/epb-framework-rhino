@@ -591,6 +591,12 @@ public static class ReportCheck {
       }
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           ThermalStageDeltas=thermalStages,
+          // Export the final independent production zone receipts, not a second
+          // synthetic heat-pump calculation. Missing receipts remain null.
+          IndependentHeatPumpIntervalTrace=independent?.IndependentHeatingResult?.Zones.Select(z=>new {
+              Intervals=z.ReferenceHeatPumpIntervals,
+              CrossClassCells=z.ReferenceHeatPumpCrossClassCells
+          }).ToArray(),
           IndependentDhwPhysicalOperands=(independent?.IndependentHeatingResult?.Zones.Select(z=>z.DhwLosses) ?? new[]{independent?.ConditionalDhwLossEvidence}).Select(loss=>loss is {} d?new {
               d.Source,d.SourceClosed,d.SystemUnitCount,d.StorageUnitCount,
               d.GrossFloorAreaPerSystemSquareMetres,d.ReferenceFloorAreaPerSystemSquareMetres,
