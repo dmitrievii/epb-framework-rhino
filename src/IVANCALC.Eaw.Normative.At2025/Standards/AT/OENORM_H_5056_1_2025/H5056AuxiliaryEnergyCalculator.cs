@@ -445,7 +445,7 @@ internal static class H5056AuxiliaryEnergyCalculator
             hWa[i] = row.HasFanCoilEmission ? H5056NormativeEquationKernel.Eq241FanCoilAuxiliary(building.HeatingDemand[i]) : 0.0;
             // Eq.108 combined operation is retained only for existing diagnostic routes.
             var combinedHydronic = diagnosticSharedSecondaryExchangerPump || sharedDrive ||
-                diagnosticMaximumReferenceCombinedRuntime || diagnosticTertiarySharedHydronicRuntime || preAux.SharedHydronicRatingTotalKw.HasValue || solarFanOperatingDays is not null;
+                diagnosticMaximumReferenceCombinedRuntime || diagnosticTertiarySharedHydronicRuntime || preAux.SharedHydronicRatingTotalKw.HasValue || solarFanOperatingDays is not null || solarBufferOwner is not null;
             var combinedEquivalent = combinedHydronic ? (qh + qtw) / heatingRuntimePowerTotal : 0.0;
             if ((diagnosticTertiarySharedHydronicRuntime || preAux.SharedHydronicRatingTotalKw.HasValue) && (!double.IsFinite(combinedEquivalent) || combinedEquivalent > CalendarDays[i] * 24.0))
                 throw new InvalidOperationException("B12G Eq108 combined heat-equivalent runtime exceeds calendar");
@@ -566,7 +566,7 @@ internal static class H5056AuxiliaryEnergyCalculator
                 }
             }
 
-            if (diagnosticSolarSharedBoilerAuxiliary||solarBufferOwner is not null)
+            if (diagnosticSolarSharedBoilerAuxiliary && solarBufferOwner is null)
             {
                 // Conditional shared-device interpretation: one Table49 25 kW burner and screw,
                 // both use Eq249/252 duration, allocated by service heat-equivalent runtime.
@@ -587,15 +587,24 @@ internal static class H5056AuxiliaryEnergyCalculator
                 twBio=H5056NormativeEquationKernel.Eq252HeatingBiomassScrewAuxiliary(screw,1.5*twHours);
             }
 
-            if (solarFanOperatingDays is not null)
+            if (solarBufferOwner is not null || solarFanOperatingDays is not null)
             {
-                if (!hourlyDiagnosticSolar || metadata.Preset!=H5056HeatingDhwPreset.EfhSolarThermalWoodChip || units!=1 || generationRow is not {IsCombined:true,IsBoiler:true,Modulating:true} || nominalPerSystem!=25 || !row.HasHeatingStorageChargingPump || row.BiomassFeedType!=H5056AuxiliaryBiomassFeedType.Screw || row.BurnerFanType!=H5056AuxiliaryBurnerFanType.SolidFuel || row.HasOilPump) throw new InvalidOperationException("REF5X auxiliary ownership scope");
+                if(solarBufferOwner is not null && (solarFanOperatingDays is not null || diagnosticSolarSharedBoilerAuxiliary ||
+                    units!=1 || generationRow is not {IsCombined:true,IsBoiler:true,Modulating:true} ||
+                    !double.IsFinite(nominalPerSystem) || nominalPerSystem<=0 || !row.HasHeatingStorageChargingPump ||
+                    row.BiomassFeedType!=H5056AuxiliaryBiomassFeedType.Screw ||
+                    row.BurnerFanType!=H5056AuxiliaryBurnerFanType.SolidFuel || row.HasOilPump))
+                    throw new InvalidOperationException("Solar buffer requires one modulating solid-fuel boiler with one fan and screw.");
+                if (solarBufferOwner is null && (!hourlyDiagnosticSolar || metadata.Preset!=H5056HeatingDhwPreset.EfhSolarThermalWoodChip || units!=1 || generationRow is not {IsCombined:true,IsBoiler:true,Modulating:true} || nominalPerSystem!=25 || !row.HasHeatingStorageChargingPump || row.BiomassFeedType!=H5056AuxiliaryBiomassFeedType.Screw || row.BurnerFanType!=H5056AuxiliaryBurnerFanType.SolidFuel || row.HasOilPump)) throw new InvalidOperationException("REF5X auxiliary ownership scope");
                 var rt=(qh+qtw)/nominalPerSystem;
                 if(1.5*rt>24*CalendarDays[i]) throw new InvalidOperationException("REF5X runtime exceeds calendar");
                 hBoiler=H5056NormativeEquationKernel.Eq248Or249HeatingBoilerAuxiliary(H5056NormativeEquationKernel.Table57HeatingBurnerFanPowerKilowatts(nominalPerSystem,burnerFrom2004,true,true),rt,true);
                 hBio=H5056NormativeEquationKernel.Eq252HeatingBiomassScrewAuxiliary(H5056NormativeEquationKernel.Table57BiomassFeedPowerKilowatts(nominalPerSystem,from2004,true),rt);
                 twBoiler=twOil=twBio=0;
-                hWvLh[i]=bfPerSystem*2.6*.28*1500/3600/1000*solarFanOperatingDays[i]*24;
+                // The shared boiler owns the two drives once. Eq.249
+                // modulates the burner fan only. Eq.252 uses boiler hours.
+                // The air system keeps its own fan and calendar.
+                if(solarFanOperatingDays is not null) hWvLh[i]=bfPerSystem*2.6*.28*1500/3600/1000*solarFanOperatingDays[i]*24;
             }
             hGen[i] = H5056NormativeEquationKernel.Eq247HeatingGenerationAuxiliary(hBoiler, hOil, hBio);
             dhwGen[i] = H5056NormativeEquationKernel.Eq231DhwGenerationAuxiliary(twBoiler, twOil, twBio);

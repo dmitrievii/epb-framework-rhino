@@ -155,6 +155,18 @@ internal sealed class H5050ScenarioMaterializer
                 $"target HWB={allowableIteration.TargetAnnualHeatingDemand:G17}; achieved HWB={allowableIteration.AchievedAnnualHeatingDemand:G17}; " +
                 $"absolute residual={allowableIteration.AbsoluteDemandResidual:G17}; relative residual={allowableIteration.RelativeDemandResidual:G17}; " +
                 allowableIteration.FailureReason);
+        // The residential analogue owns LT,max only. For a heating-only
+        // non-residential building with declared natural ventilation, the
+        // HEB balance uses the physical monthly air conductances (REF5Y).
+        // Keep Eq.9 for RefVent, the HWB iteration and mechanical systems.
+        var naturalHeatingBoundary=request.NationalServices is not null &&
+            effectiveProject.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
+            effectiveProject.VentilationDefinitions.Count>0 &&
+            effectiveProject.VentilationDefinitions.All(v=>v.Mode==VentilationMode.Natural) &&
+            request.RltDefinitions.Count==0 && request.PreBalanceTransfers.RltAirChangeTransfers.Count==0 &&
+            physicalCoolingDefinitions.Count==0 && effectiveProject.UseZones.All(z=>!z.IsCooled);
+        var allowableServiceVentilation=naturalHeatingBoundary
+            ? realVentilationSeed : referenceVentilationForAllowableState;
         var allowableScale = allowableIteration.TransmissionConductanceWattsPerKelvin /
                              Math.Max(1e-12, realTransmission.TotalTransmissionConductanceHeatingWattsPerKelvin);
         var allowableTransmission = ScaleTransmission(realTransmission, allowableScale);
@@ -180,7 +192,7 @@ internal sealed class H5050ScenarioMaterializer
             var plan=request.NationalServices.ReferencePlan(request.HeatingDhwDefinitions.Single(),
                 effectiveProject.RegulatoryContext.BuildingCategory);
             if((plan.DirectElectricBenchmark is not null||plan.ReferenceGenerator==H5050ReferenceGenerator.AirWaterHeatPump)&&
-               MaterializeIndependentAirBoundary(effectiveProject,referenceVentilationForAllowableState,request.RltDefinitions,profiles) is {} hpProject)
+               MaterializeIndependentAirBoundary(effectiveProject,allowableServiceVentilation,request.RltDefinitions,profiles) is {} hpProject)
             {
                 pairedHpProject=hpProject;
 
@@ -195,7 +207,7 @@ internal sealed class H5050ScenarioMaterializer
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis);
-                        return IndependentReferencePlant(request,hpProject,allowableTransmission,referenceVentilationForAllowableState,
+                        return IndependentReferencePlant(request,hpProject,allowableTransmission,allowableServiceVentilation,
                             basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,allowableLightingInputs,profiles,new[]{servicePlan},
                             basis==ClimateBasis.Reference?rkDenominator:null,stateCooling:physicalCoolingDefinitions,
                             cancellationToken:cancellationToken,serviceScope:scoped?kind+(space?".SPACE":".DHW"):null,
@@ -297,7 +309,7 @@ internal sealed class H5050ScenarioMaterializer
             var allowableClimate=climateBasis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate;
             ExecuteState(allowableKind,allowableClimate,()=>CalculateState(
                 request, effectiveProject, prepared, geometry, allowableTransmission,
-                referenceVentilationForAllowableState, allowableClimate, allowableLightingInputs, zul is null ? lighting : null,
+                allowableServiceVentilation, allowableClimate, allowableLightingInputs, zul is null ? lighting : null,
                 h5056Pre, h5057Pre, profiles, physicalCoolingDefinitions, allowableKind,
                 H5050ReferenceDemandConventions.CreateReferenceDemandView(effectiveProject) with
                 {

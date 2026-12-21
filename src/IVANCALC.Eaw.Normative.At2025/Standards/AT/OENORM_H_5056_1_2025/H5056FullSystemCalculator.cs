@@ -218,6 +218,14 @@ internal sealed class H5056FullSystemCalculator
             heatingDays=months.Select(m=>m.HeatingDays!.Value).ToArray();
             heatingFractions=months.Select(m=>m.HeatingFraction!.Value).ToArray();
         }
+        if(solarBufferOwner is not null)
+        {
+            // The collector and its shared buffer operate on the local
+            // heating service calendar, including solar-only shoulder months.
+            var months=H5056ActualReferenceMethod.ServiceMonths(heatingPeriod,true,false,"Solar buffer service");
+            heatingDays=months.Select(m=>m.HeatingDays!.Value).ToArray();
+            heatingFractions=months.Select(m=>m.HeatingFraction!.Value).ToArray();
+        }
         var localOperation=Plant?.Operation;
         if(localOperation is not null)
         {
