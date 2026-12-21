@@ -514,7 +514,7 @@ internal static class H5056HeatPumpGenerationCalculator
     internal static SharedReferenceIntervalResult CalculateSharedReferenceIntervals(
         ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,IReadOnlyList<double> heatingDays,
         double dailyHeatingHours,double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
-        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null)
+        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
     {
         if(pairedRatingFloor is double floor&&(!double.IsFinite(floor)||floor<=0))
             throw new InvalidOperationException("Invalid independently calculated paired reference capacity.");
@@ -554,7 +554,7 @@ internal static class H5056HeatPumpGenerationCalculator
         {
             var cells=new List<H5056CrossClassReceipt>();
             _=CalculateCrossClassMonth(heating[m],dhw[m],bins[m],flow[m],dhwSink,room,.36,rating,heatingDays[m],m+1,cells,
-                serviceDailyHeatingHours:dailyHeatingHours);
+                serviceDailyHeatingHours:dailyHeatingHours,referenceCylinderLitres:cylinderLitres);
             foreach(var row in cells.GroupBy(c=>c.DailyClass))
             {
                 // H 5056-1 §9.2.1, Eq. 138–139. Positive runtime must be strictly
@@ -574,14 +574,14 @@ internal static class H5056HeatPumpGenerationCalculator
         H5056SharedReferenceEquipment.ReferenceHeatPumpRating rating,H5056SystemDefaultSet defaults,
         ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,
         IReadOnlyList<double> requiredH,IReadOnlyList<double> requiredTw,H5056HeatingDistributionDiagnostics distribution,
-        IReadOnlyList<double> heatingDays,double hours,double room)
+        IReadOnlyList<double> heatingDays,double hours,double room,double? cylinderLitres)
     {
         var flow=Enumerable.Range(0,12).Select(m=>ResolveFlowTemperature(distribution,m,defaults.HeatingFlowTemperatureCelsius)).ToArray();
         if(defaults.HeatPumpThermodynamicQualityFactor!=.36)
             throw new InvalidOperationException("Reference HP capacity requires the resolved reference quality factor.");
         var design=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(climate,frequency,rating.CandidateKw,room,hours,
             defaults.DhwMeanTemperatureCelsius,heatingDays,flow,new MonthlyValues<EnergyKWh>(requiredH),
-            new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw);
+            new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw,cylinderLitres);
         if(design.Sizing.ExecutedNominalKw!=rating.NominalKw)
             throw new InvalidOperationException("Reference HP physical rating insufficient for recalculated inlets; rematerialization required.");
         double[] Sum(Func<H5056CrossClassReceipt,double> selector)=>Enumerable.Range(1,12)
@@ -792,7 +792,7 @@ internal static class H5056HeatPumpGenerationCalculator
     }
 
     private static ElectricalHeatPumpMonth CalculateCrossClassMonth(double requiredH,double requiredTw,HeatPumpTemperatureBins bins,
-        double sinkH,double sinkTw,double indoor,double f0,double nominal,double heatingDays,int month,List<H5056CrossClassReceipt> receipts,Func<int,double>? heatingSinkByClass=null,H5056PhysicalHeatPumpServices? physicalServices=null,bool largeArea=true,double heatingBufferLitres=0,double dhwStorageLitres=0,double? serviceDailyHeatingHours=null)
+        double sinkH,double sinkTw,double indoor,double f0,double nominal,double heatingDays,int month,List<H5056CrossClassReceipt> receipts,Func<int,double>? heatingSinkByClass=null,H5056PhysicalHeatPumpServices? physicalServices=null,bool largeArea=true,double heatingBufferLitres=0,double dhwStorageLitres=0,double? serviceDailyHeatingHours=null,double? referenceCylinderLitres=null)
     {
         var calendar=bins.CrossClassHours ?? throw new InvalidOperationException("EAW-H5056-B11E: calendar missing");
         var allHours=calendar.Values.Sum();
@@ -855,7 +855,10 @@ internal static class H5056HeatPumpGenerationCalculator
             var heatingLoad=preserveRuntime && monoHr!.GetValueOrDefault(c.DailyClass)>0?hr.GetValueOrDefault(c.DailyClass)/monoHr![c.DailyClass]:1d;
             var fc=(heatingHours*heatingLoad+dhwHours)/c.CalendarHours;
             var pl=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fc,0,nominal);
-            var plTw=pl;
+            // The common compressor occupancy does not make the DHW
+            // cylinder a surface emitter. Apply the REF5M water row.
+            var plTw=referenceCylinderLitres is double litres
+                ? H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,fc,litres,nominal) : pl;
             if(physicalServices is not null) (pl,plTw)=physicalServices.PartLoad(fc,largeArea,heatingBufferLitres,dhwStorageLitres,nominal);
             var qh=c.HeatingHours>0?c.HeatingHours*Capacity(nominal,Sink(c.DailyClass),c.DailyClass)*heatingLoad:0;
             var qw=c.DhwHours>0?c.DhwHours*Capacity(nominal,sinkTw,c.HourlyClass):0;
@@ -864,7 +867,7 @@ internal static class H5056HeatPumpGenerationCalculator
             heat+=qh;water+=qw;driveH+=eh;driveTw+=ew;runtime+=heatingHours;
             double? secondaryHeat=backup is null?null:secondary.GetValueOrDefault(c.DailyClass)*c.CalendarHours/secondaryHours[c.DailyClass];
             receipts.Add(new H5056CrossClassReceipt(month,c.DailyClass,c.HourlyClass,c.CalendarHours,heatingHours,dhwHours,fc,pl,qh,qw,eh,ew,schedule.MinimumRatingForUniformPolicy)
-            { PhysicalSecondaryHeatKwh=secondaryHeat, PhysicalSecondaryGeneratorId=backup?.GeneratorId, PhysicalParallelHeatingLoadFraction=preserveRuntime?heatingLoad:null, PhysicalParallelActualOccupancy=preserveRuntime?(heatingHours+dhwHours)/c.CalendarHours:null, CrossClassNominalRatingKw=nominal, CrossClassHeatingSinkCelsius=qh>0?Sink(c.DailyClass):null, CrossClassDhwSinkCelsius=sinkTw, CrossClassQualityFactor=f0, PhysicalHeatingSourceCelsius=physicalServices is null?null:Source(c.DailyClass), PhysicalDhwSourceCelsius=physicalServices is null?null:Source(c.HourlyClass), PhysicalDhwPartLoad=physicalServices is null?null:plTw,PhysicalModulationDegree=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?degree:null,PhysicalModulationFactor=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?modulationFactor:null });
+            { PhysicalSecondaryHeatKwh=secondaryHeat, PhysicalSecondaryGeneratorId=backup?.GeneratorId, PhysicalParallelHeatingLoadFraction=preserveRuntime?heatingLoad:null, PhysicalParallelActualOccupancy=preserveRuntime?(heatingHours+dhwHours)/c.CalendarHours:null, CrossClassNominalRatingKw=nominal, CrossClassHeatingSinkCelsius=qh>0?Sink(c.DailyClass):null, CrossClassDhwSinkCelsius=sinkTw, CrossClassQualityFactor=f0, PhysicalHeatingSourceCelsius=physicalServices is null?null:Source(c.DailyClass), PhysicalDhwSourceCelsius=physicalServices is null?null:Source(c.HourlyClass), PhysicalDhwPartLoad=physicalServices is null && referenceCylinderLitres is null?null:plTw,PhysicalModulationDegree=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?degree:null,PhysicalModulationFactor=physicalServices?.RuntimePolicy==H5056HeatPumpRuntimePolicy.ReconciledModulatingAvailableDuration?modulationFactor:null });
         }
         // The established degree-day and compressor scheduling operators
         // retain their allocation semantics. Verify both delivered services,

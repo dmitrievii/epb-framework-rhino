@@ -556,6 +556,19 @@ internal sealed class H5056FullSystemCalculator
             if(executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition))
                 diagnosticStorageChargingRating=definition.GeneratorClassification!.NominalPowerKilowatts;
             if (combinedReference) diagnosticStorageChargingRating = definition.Overrides!.NominalHeatingPowerKilowatts;
+            // The single indirect cylinder is charged by the same independently
+            // sized compressor that supplies the heating circuit. Eq.228 uses
+            // its executed nameplate, not the separate Eq.43 design candidate.
+            if(referenceCapacity is not null && exactDhwRow.SingleFamilyHouse)
+            {
+                if(diagnosticStorageChargingRating.HasValue || actualDhwRating is not null ||
+                   resolvedAuxiliaryRow is not {SystemUnitCount:1,HasDhwStorageChargingPump:true,HasDhwHeatExchangerChargingPump:false} ||
+                   dhwDiagnostics is not {StorageUnitCount:1,StorageVolumePerSystemLitres:>0})
+                    throw new InvalidOperationException("Reference compressor requires one owned indirect charging loop.");
+                diagnosticStorageChargingRating=referenceCapacity.NominalKw;
+                preGenerationAuxiliaryRow=preGenerationAuxiliaryRow with {SourceTranscribed=false,
+                    Source=preGenerationAuxiliaryRow.Source+"; shared compressor charging rating, Eq.228 interpretation open"};
+            }
             // REF5L independent saved reference state identifies the installed shared charging rating.
             // Validation-only: literal Eq228 names P_TW,KN; normative interpretation remains open.
             if (executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
@@ -1205,7 +1218,10 @@ internal sealed class H5056FullSystemCalculator
                         throw new InvalidOperationException("Capacity-sized HP lost its connected design or climate.");
                     heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculateSizedReference(referenceCapacity,
                         heatPumpDefaults,climate,heatPumpTemperatureFrequency,generationRequiredH,heatingGeneratorWaterInlet,
-                        distribution.Diagnostics,heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius);
+                        distribution.Diagnostics,heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius,
+                        exactDhwRow?.SingleFamilyHouse==true
+                            ? dhwDiagnostics?.StorageVolumePerSystemLitres ?? throw new InvalidOperationException("Missing reference cylinder.")
+                            : null);
                 }
                 else if(definition.PhysicalHeatPumpServices is not null)
                 {

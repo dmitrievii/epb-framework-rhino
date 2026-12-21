@@ -220,7 +220,7 @@ public static class H5056SharedReferenceEquipment
     private static ReferenceHeatPumpSizingEvidence VerifyReferenceHeatPumpSizing(
         double candidate,double minimum,double rating,double room,double hours,double dhwSink,
         IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
-        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals,double? pairedRatingFloor=null)
+        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals,double? pairedRatingFloor=null,double? cylinderLitres=null)
     {
         bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
         Require(double.IsFinite(candidate)&&candidate>0&&candidate<=400&&double.IsFinite(rating)&&rating>0&&rating<=400&&
@@ -269,7 +269,12 @@ public static class H5056SharedReferenceEquipment
                 var qh=h>0?h*Cap(rating,flow[m],cell.DailyClass):0;
                 var qw=w>0?w*Cap(rating,dhwSink,cell.HourlyClass):0;
                 var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,flow[m],cell.DailyClass,part,1).DriveEnergyKilowattHours:0;
-                var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,cell.HourlyClass,part,1).DriveEnergyKilowattHours:0;
+                var waterPart=cylinderLitres is double volume
+                    ? H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,fraction,volume,rating) : part;
+                if(cylinderLitres.HasValue)
+                    Require(cell.PhysicalDhwPartLoad is double recorded && Near(recorded,waterPart),
+                        "reference HP cylinder Table44 factor differs from owned volume");
+                var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,cell.HourlyClass,waterPart,1).DriveEnergyKilowattHours:0;
                 Require(Near(cell.PartLoad,part)&&Near(cell.Heat,qh)&&Near(cell.Dhw,qw)&&
                     Near(cell.HeatingDrive,eh)&&Near(cell.DhwDrive,ew),
                     "reference HP cell Table43/44 and COP settlement differs");
@@ -334,19 +339,21 @@ public static class H5056SharedReferenceEquipment
 
     public static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(EawProject project,ClimateResult climate,
         double nominal,double room,double hours,double dhwSink,IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,
-        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null)
+        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
         =>ResolveReferenceHeatPumpCapacity(climate,H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate),
-            nominal,room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,pairedRatingFloor);
+            nominal,room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,pairedRatingFloor,cylinderLitres);
 
     internal static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(ClimateResult climate,
         H5056HeatPumpTemperatureFrequencyInput frequency,double nominal,double room,double hours,double dhwSink,
         IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
-        MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null)
+        MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
     {
+        if(cylinderLitres is double storage && (!double.IsFinite(storage)||storage<=0))
+            throw new InvalidOperationException("Invalid independent reference DHW cylinder volume.");
         var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(climate,frequency,heatingDays,hours,
-            room,nominal,dhwSink,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor);
+            room,nominal,dhwSink,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor,cylinderLitres);
         var sizing=VerifyReferenceHeatPumpSizing(execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw,
-            room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,execution.Intervals,pairedRatingFloor);
+            room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,execution.Intervals,pairedRatingFloor,cylinderLitres);
         return new(sizing,execution.Intervals);
     }
 

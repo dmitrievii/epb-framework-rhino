@@ -2560,7 +2560,7 @@ internal sealed class H5050ScenarioMaterializer
                         var hpCapacityDesign=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,
                             capacitySeed?.Sizing.DesignCandidateKw??combined,profile.HeatingSetpointCelsius,profile.DailyHeatingHours,
                             losses.StorageMeanTemperatureCelsius,operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw,
-                            capacitySeed is null?pairedCapacityFloor:combined);
+                            capacitySeed is null?pairedCapacityFloor:combined,efh?losses.StorageVolumePerSystemLitres:null);
                         receipt=receipt with {HeatPumpCapacityDesign=hpCapacityDesign};
                         if(capacitySeed is not null)
                         {
