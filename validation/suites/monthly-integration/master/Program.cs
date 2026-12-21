@@ -388,6 +388,34 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         H5056HeatPumpRuntimePolicy.SourceExactNonModulating);
     Check(Near(fixedJoint.TotalRuntimeHours,9)&&Near(fixedJoint.CommonLoadFactor,.75),
         "P05 source-exact nonmodulating schedule retains its original interval boundary");
+    // Differential probe: reproduce the pre-consolidation independent service
+    // runtime operands on identical authored interval inputs. Diagnostic only;
+    // no historical result is consumed by production.
+    foreach(var input in new[]{(H:12d,PH:2d,HH:8d,W:9d,PW:3d,WH:12d),
+        (H:8d,PH:2d,HH:6d,W:3d,PW:3d,WH:20d)})
+    {
+        var oldH=H5056HeatPumpRuntimeCalculator.Resolve(input.H,input.PH,input.HH,policy);
+        var oldW=H5056HeatPumpRuntimeCalculator.Resolve(input.W,input.PW,input.WH,policy);
+        var current=H5056HeatPumpRuntimeCalculator.ResolveJoint(input.H,input.PH,input.HH,input.W,input.PW,input.WH,policy);
+        var newH=current.Heating!;
+        var newW=current.Dhw!;
+        foreach(var source in new[]{-5d,0d,10d})
+        {
+            var oldEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,source,1,oldH.ModulationFactor).DriveEnergyKilowattHours;
+            var newEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,source,1,newH.ModulationFactor).DriveEnergyKilowattHours;
+            var oldEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,source,1,oldW.ModulationFactor).DriveEnergyKilowattHours;
+            var newEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,source,1,newW.ModulationFactor).DriveEnergyKilowattHours;
+            Console.WriteLine("HP_RUNTIME_DIFFERENTIAL "+System.Text.Json.JsonSerializer.Serialize(new {
+                input,source,HeatingSink=40,DhwSink=60,Quality=.36,PartLoad=1,
+                OldHeating=oldH,OldDhw=oldW,NewHeating=newH,NewDhw=newW,
+                OldHeatingDrive=oldEH,NewHeatingDrive=newEH,OldDhwDrive=oldEW,NewDhwDrive=newEW}));
+            Check(double.IsFinite(oldEH)&&double.IsFinite(newEH)&&double.IsFinite(oldEW)&&double.IsFinite(newEW)&&
+                Near(input.PH*newH.RuntimeHours*newH.ModulationDegree,input.H)&&
+                Near(input.PW*newW.RuntimeHours*newW.ModulationDegree,input.W)&&
+                current.TotalRuntimeHours<=input.WH+1e-8,
+                "HP differential identical inputs preserve heat and canonical calendar");
+        }
+    }
     var classes=new Dictionary<int,double>{{-5,1},{0,1},{5,1}};
     var inclusive=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(classes,20,0);
     var graph=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(classes,20,0,t=>t>0);
