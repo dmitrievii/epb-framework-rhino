@@ -361,6 +361,15 @@ public static class ReportCheck {
                          hours!=drive.HydronicDistributionRuntimeHours || drive.HydronicDistributionRuntimeExceedsCalendar ||
                          Math.Abs(drive.HeatingAirDistributionAuxiliaryKilowattHours-gw.FanPowerKilowatts*24*days)>1e-8)
                           throw new InvalidOperationException("Groundwater pump runtime or fan ownership mismatch: "+id);
+                      var intervals=actualInlet.GroundwaterIntervals?.Where(x=>x.Month==m+1).ToArray()
+                          ?? throw new InvalidOperationException("Missing connected groundwater intervals: "+id);
+                      if(Math.Abs(intervals.Sum(x=>x.HeatingHeat)-actualInlet.BuildingHeating[m])>1e-7 ||
+                         Math.Abs(intervals.Sum(x=>x.HeatingDrive)-localHeat[m])>1e-7 ||
+                         Math.Abs(intervals.Sum(x=>x.HeatingRuntime)-hours)>1e-8 ||
+                         intervals.Any(x=>x.DhwHeat!=0 || x.DhwRuntime!=0 || x.HeatingRuntime>x.HeatingHours+1e-8 ||
+                            Math.Abs(x.HeatingCapacity*x.HeatingRuntime-x.HeatingHeat)>1e-8 ||
+                            Math.Abs(x.HeatingHours*x.CommonLoadFactor-x.HeatingRuntime)>1e-8))
+                          throw new InvalidOperationException("Groundwater interval heat, drive or runtime differs from settlement: "+id);
                   }
               }
           }
@@ -626,7 +635,7 @@ public static class ReportCheck {
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,
               iteration.Inlets.FixedHeatingOwner,iteration.Inlets.WaterOwner,iteration.Inlets.TankId,
               iteration.Inlets.SharedSecondaryExchangerOwner,
-              iteration.Inlets.LocalHeatingDays,iteration.Inlets.LocalInfraredFactor,iteration.Inlets.LocalCylinderBank,
+              iteration.Inlets.GroundwaterIntervals,iteration.Inlets.LocalHeatingDays,iteration.Inlets.LocalInfraredFactor,iteration.Inlets.LocalCylinderBank,
               LocalAuxiliaries=iteration.Inlets.LocalServiceAuxiliaries?.Select(m=>new {m.Month,
                   m.HeatPumpActualRuntimeHours,m.HydronicDistributionRuntimeHours,
                   m.HeatingAirDistributionAuxiliaryKilowattHours,m.TotalSection13AuxiliaryKilowattHours}),

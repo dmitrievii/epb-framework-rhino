@@ -800,6 +800,8 @@ public sealed class H5056CoupledPlant
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056AuxiliaryEnergyMonthDiagnostic>? LocalServiceAuxiliaries {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056ReferenceHeatPumpIntervalReceipt>? GroundwaterIntervals {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<double>? LocalHeatingDays {get;internal init;}
         [System.Text.Json.Serialization.JsonIgnore]
         public double? LocalInfraredFactor {get;internal init;}
@@ -942,6 +944,35 @@ public sealed class H5056CoupledPlant
            space.EligibleTemperatureClass(balanceCelsius,false).Single()!=compressor.GeneratorId)
             throw new InvalidOperationException("Alternative heat pump, backup or cylinder owner mismatch.");
         return new(space,compressor.GeneratorId,backup.GeneratorId,backup.NominalKw);
+    }
+
+    // Annex D has already separated the dwelling weight from the equipment
+    // inventory. Only a branch-only, single-stage local transfer station can
+    // use the tertiary-only comparison boundary. A common two-pipe network
+    // or an independently declared exchanger pump must keep its own balance.
+    internal bool OwnsLocalTertiaryStation(H5056HeatingDhwDefinition d,double dwellings)
+    {
+        if(d.DirectEquipmentRows is not {GeneratorKind:H5056GeneratorKind.DistrictHeating,
+               Generation:{Route:H5056HeatingGenerationRoute.CombinedDistrictTertiary,HasDhwStorage:true},
+               Auxiliaries:{SourceTranscribed:false,HasHydronicHeatingDistributionPump:true,
+                   HasDhwStorageChargingPump:true,HasDhwCirculationPump:false,HasHeatingStorageChargingPump:false}} rows ||
+           d.GeneratorClassification is not null || d.Overrides is not null || d.HeatingStorageAuthoring is not null ||
+           H5056ActualReferenceMethod.IsTwoPipe(d) ||
+           d.HeatingDistributionAuthoring is not {DistributionLengthMetres:0,RiserLengthMetres:0} ||
+           d.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+               LossInput:{StorageType:H5056DhwStorageType.IndirectPost1994,DistributionAndRiserApplicable:false,
+                   HasCirculation:false,LocalStorageUnitCount:null}} connection ||
+           space.Path.ZoneId!=d.ZoneId || space.Candidates.Count!=1 || water.Candidates.Count!=1 ||
+           space.Path.StorageUnitIds.Count!=0 || water.Path.StorageUnitIds.Count!=1)
+            return false;
+        rows.RequireProductionSourceRows(d);
+        var count=H5056AnnexD.InstalledMultiplicity(d);
+        var owner=space.RequireSingleGenerator();
+        return count==dwellings && connection.LossInput.SystemUnitCount==count &&
+            owner==connection.GeneratorPhysicalId && owner==water.RequireSingleGenerator() &&
+            model.GeneratorUnits.Single(g=>g.Id==owner) is {TechnologyId:"DISTRICTHEATING"} unit &&
+            unit.EquipmentMultiplicity==count &&
+            model.StorageUnits.Single(t=>t.Id==water.Path.StorageUnitIds[0]).EquipmentMultiplicity==count;
     }
 
     public int RequireCylinderBank(H5056HeatingDhwDefinition definition,H5056DhwLossInput loss)

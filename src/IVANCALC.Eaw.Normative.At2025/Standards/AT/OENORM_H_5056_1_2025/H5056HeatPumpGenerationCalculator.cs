@@ -80,7 +80,9 @@ internal static class H5056HeatPumpGenerationCalculator
                 ResolvePositive(nominalPowerOverrideKilowatts, GroundwaterNominalThermalPowerKilowatts),
                 "H 5056-2 Table 45: 12 kW monovalent RH heat pump; separate direct-electric DHW storage per Eq.(54).",
                 largeAreaEmission: ResolveLargeAreaEmission(resolvedEmitterType, requiredHeatingKilowattHours),
-                heatingBufferVolumeLitres: resolvedHeatingBufferVolumeLitres ?? 0.0, sinkPolicy: executionContext.DiagnosticGroundwaterGeneratorSink ? executionContext.GeneratorSinkPolicy : H5056GeneratorSinkPolicy.LegacyMonthlyCircuit),
+                heatingBufferVolumeLitres: resolvedHeatingBufferVolumeLitres ?? 0.0, sinkPolicy: executionContext.DiagnosticGroundwaterGeneratorSink ? executionContext.GeneratorSinkPolicy : H5056GeneratorSinkPolicy.LegacyMonthlyCircuit,
+                installedCircuit:connectedPlant?.Operation?.Groundwater is null ? null :
+                    new H5056SharedReferenceEquipment.IntervalCircuit(distribution.Months,defaults.HeatingFlowTemperatureCelsius,resolvedEmitterType)),
             H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler => CalculateBivalentAlternative(
                 defaults, climate, requiredHeatingKilowattHours, requiredDhwKilowattHours,
                 distribution, temperatureFrequency
@@ -232,7 +234,8 @@ internal static class H5056HeatPumpGenerationCalculator
         double nominalPowerKilowatts,
         string topologyNote,
         bool sharedHeatingDhwGenerator = false, bool referenceSurfaceHeating = false, bool crossClassTimebase = false,
-        bool largeAreaEmission = false, double heatingBufferVolumeLitres = 0,H5056GeneratorSinkPolicy sinkPolicy=H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, H5056ComparisonClimateClasses? referenceClassesInput = null, double referenceDhwStorageLitres = 0,H5056PhysicalHeatPumpServices? physicalServices = null,double physicalFloorArea=0)
+        bool largeAreaEmission = false, double heatingBufferVolumeLitres = 0,H5056GeneratorSinkPolicy sinkPolicy=H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, H5056ComparisonClimateClasses? referenceClassesInput = null, double referenceDhwStorageLitres = 0,H5056PhysicalHeatPumpServices? physicalServices = null,double physicalFloorArea=0,
+        H5056SharedReferenceEquipment.IntervalCircuit? installedCircuit=null)
     {
         var genH = new double[12];
         var genTw = new double[12];
@@ -248,7 +251,7 @@ internal static class H5056HeatPumpGenerationCalculator
         if (directReference && (!crossClassTimebase || !referenceSurfaceHeating || !sharedHeatingDhwGenerator || !largeAreaEmission || heatingBufferVolumeLitres != 0 || referenceDhwStorageLitres <= 0 || family != H5056HeatPumpSourceSinkFamily.OutdoorAirToWater || dailyHeatingHours != 24))
             throw new InvalidOperationException("REF5M: incompatible reference topology");
         var referenceClasses = directReference ? ReadReferenceClasses(referenceClassesInput!) : null;
-        var referenceIntervals = referenceSurfaceHeating && (!crossClassTimebase || directReference) ? new List<H5056ReferenceHeatPumpIntervalReceipt>() : null;
+        var referenceIntervals = installedCircuit is not null || referenceSurfaceHeating && (!crossClassTimebase || directReference) ? new List<H5056ReferenceHeatPumpIntervalReceipt>() : null;
         var crossCells = (crossClassTimebase && !directReference || physicalServices is not null) ? new List<H5056CrossClassReceipt>() : null;
         if (crossClassTimebase && (!referenceSurfaceHeating || !sharedHeatingDhwGenerator || family != H5056HeatPumpSourceSinkFamily.OutdoorAirToWater || dailyHeatingHours != 24))
             throw new InvalidOperationException("EAW-H5056-B11E: full-day nonmodulating isolated reference only.");
@@ -266,7 +269,9 @@ internal static class H5056HeatPumpGenerationCalculator
                 storageVolumeLitres: heatingBufferVolumeLitres, modulating: false,
                 bivalentAlternative: false, defaults.HeatPumpBivalenceTemperatureCelsius,
                 validationOnlyCombinedSeparateService: false,
-                sharedHeatingDhwGenerator: sharedHeatingDhwGenerator, referenceIntervals: referenceIntervals, monthIndex: month, largeAreaEmission: largeAreaEmission, heatingSinkSelector: h>0 && sinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit ? H5056GeneratorSinkDiagnostic.Selector(sinkPolicy, distribution.Months[month], indoorTemperatureCelsius, defaults.HeatingFlowTemperatureCelsius) : null);
+                sharedHeatingDhwGenerator: sharedHeatingDhwGenerator, referenceIntervals: referenceIntervals, monthIndex: month, largeAreaEmission: largeAreaEmission, heatingSinkSelector: h>0 && installedCircuit is not null
+                    ? temperature=>installedCircuit.Sink(month,temperature,indoorTemperatureCelsius)
+                    : h>0 && sinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit ? H5056GeneratorSinkDiagnostic.Selector(sinkPolicy, distribution.Months[month], indoorTemperatureCelsius, defaults.HeatingFlowTemperatureCelsius) : null);
             electricH[month] = hp.ElectricityHeating;
             envH[month] = hp.EnvironmentalHeating;
             hpDeliveredH[month] = hp.DeliveredHeating;
@@ -514,7 +519,8 @@ internal static class H5056HeatPumpGenerationCalculator
     internal static SharedReferenceIntervalResult CalculateSharedReferenceIntervals(
         ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,IReadOnlyList<double> heatingDays,
         double dailyHeatingHours,double room,double nominal,double dhwSink,IReadOnlyList<double> flow,
-        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
+        IReadOnlyList<double> heating,IReadOnlyList<double> dhw,double? pairedRatingFloor=null,double? cylinderLitres=null,
+        H5056SharedReferenceEquipment.IntervalCircuit? circuit=null)
     {
         if(pairedRatingFloor is double floor&&(!double.IsFinite(floor)||floor<=0))
             throw new InvalidOperationException("Invalid independently calculated paired reference capacity.");
@@ -536,7 +542,7 @@ internal static class H5056HeatPumpGenerationCalculator
             if(heating[m]>0&&total<=0)throw new InvalidOperationException("Positive reference heating has no daily class.");
             double Capacity(double sink,int temperature)=>H5056HeatPumpTable43.ThermalCapacityKilowatts(
                 H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,1,sink,temperature);
-            var hr=hgt.Where(x=>x.Value>0&&heating[m]>0).ToDictionary(x=>x.Key,x=>heating[m]*x.Value/total/Capacity(flow[m],x.Key));
+            var hr=hgt.Where(x=>x.Value>0&&heating[m]>0).ToDictionary(x=>x.Key,x=>heating[m]*x.Value/total/Capacity(circuit?.Sink(m,x.Key,room)??flow[m],x.Key));
             var wr=b.HourCounts.Where(x=>x.Value>0&&dhw[m]>0).ToDictionary(x=>x.Key,x=>dhw[m]*x.Value/totalHours/Capacity(dhwSink,x.Key));
             minimum=Math.Max(minimum,H5056JointTimebaseDiagnostic.MinimumRating(calendar,hr,wr));
             foreach(var x in hr)
@@ -554,7 +560,7 @@ internal static class H5056HeatPumpGenerationCalculator
         {
             var cells=new List<H5056CrossClassReceipt>();
             _=CalculateCrossClassMonth(heating[m],dhw[m],bins[m],flow[m],dhwSink,room,.36,rating,heatingDays[m],m+1,cells,
-                serviceDailyHeatingHours:dailyHeatingHours,referenceCylinderLitres:cylinderLitres);
+                serviceDailyHeatingHours:dailyHeatingHours,referenceCylinderLitres:cylinderLitres,referenceCircuit:circuit);
             foreach(var row in cells.GroupBy(c=>c.DailyClass))
             {
                 // H 5056-1 §9.2.1, Eq. 138–139. Positive runtime must be strictly
@@ -581,7 +587,9 @@ internal static class H5056HeatPumpGenerationCalculator
             throw new InvalidOperationException("Reference HP capacity requires the resolved reference quality factor.");
         var design=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(climate,frequency,rating.CandidateKw,room,hours,
             defaults.DhwMeanTemperatureCelsius,heatingDays,flow,new MonthlyValues<EnergyKWh>(requiredH),
-            new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw,cylinderLitres);
+            new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw,cylinderLitres,
+            new H5056SharedReferenceEquipment.IntervalCircuit(distribution.Months,defaults.HeatingFlowTemperatureCelsius,
+                H5056EmitterType.SurfaceHeating));
         if(design.Sizing.ExecutedNominalKw!=rating.NominalKw)
             throw new InvalidOperationException("Reference HP physical rating insufficient for recalculated inlets; rematerialization required.");
         double[] Sum(Func<H5056CrossClassReceipt,double> selector)=>Enumerable.Range(1,12)
@@ -721,7 +729,7 @@ internal static class H5056HeatPumpGenerationCalculator
                 electricityDhw += energy.DriveEnergyKilowattHours;
                 environmentalDhw += energy.EnvironmentalHeatKilowattHours;
             }
-            referenceIntervals?.Add(new(monthIndex+1,interval,hours,availableHeatingHours,qH,qTw,capH,capTw,hRuntime?.RuntimeHours??0,twRuntime?.RuntimeHours??0,commonLoadFactor,sinkH,dhwSinkTemperatureCelsius,source,plH,plTw,driveH,driveTw));
+            referenceIntervals?.Add(new(monthIndex+1,interval,hours,availableHeatingHours,qH,qTw,capH,capTw,hRuntime?.RuntimeHours??0,twRuntime?.RuntimeHours??0,sharedHeatingDhwGenerator?commonLoadFactor:hRuntime?.LoadFactor??0,sinkH,dhwSinkTemperatureCelsius,source,plH,plTw,driveH,driveTw));
         }
 
         return new ElectricalHeatPumpMonth(
@@ -792,7 +800,8 @@ internal static class H5056HeatPumpGenerationCalculator
     }
 
     private static ElectricalHeatPumpMonth CalculateCrossClassMonth(double requiredH,double requiredTw,HeatPumpTemperatureBins bins,
-        double sinkH,double sinkTw,double indoor,double f0,double nominal,double heatingDays,int month,List<H5056CrossClassReceipt> receipts,Func<int,double>? heatingSinkByClass=null,H5056PhysicalHeatPumpServices? physicalServices=null,bool largeArea=true,double heatingBufferLitres=0,double dhwStorageLitres=0,double? serviceDailyHeatingHours=null,double? referenceCylinderLitres=null)
+        double sinkH,double sinkTw,double indoor,double f0,double nominal,double heatingDays,int month,List<H5056CrossClassReceipt> receipts,Func<int,double>? heatingSinkByClass=null,H5056PhysicalHeatPumpServices? physicalServices=null,bool largeArea=true,double heatingBufferLitres=0,double dhwStorageLitres=0,double? serviceDailyHeatingHours=null,double? referenceCylinderLitres=null,
+        H5056SharedReferenceEquipment.IntervalCircuit? referenceCircuit=null)
     {
         var calendar=bins.CrossClassHours ?? throw new InvalidOperationException("EAW-H5056-B11E: calendar missing");
         var allHours=calendar.Values.Sum();
@@ -810,7 +819,9 @@ internal static class H5056HeatPumpGenerationCalculator
         if(requiredH>0 && total<=0)throw new InvalidOperationException("EAW-H5056-B11E: no positive heating class");
         double Source(int source)=>physicalServices?.SourceTemperature(source)??source;
         double Capacity(double power,double sink,int source)=>physicalServices is null?H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,power,sink,source):H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(physicalServices.Family,power,sink,Source(source));
-        double Sink(int source)=>heatingSinkByClass?.Invoke(source)??sinkH;
+        if(referenceCircuit is not null && (physicalServices is not null || heatingSinkByClass is not null || serviceDailyHeatingHours is null))
+            throw new InvalidOperationException("Competing heat pump interval circuit authority.");
+        double Sink(int source)=>referenceCircuit?.Sink(month-1,source,indoor)??heatingSinkByClass?.Invoke(source)??sinkH;
         var backup=physicalServices?.EffectiveBackup;
         // §9.4.2 Eq.152–159: the primary receives the capped degree-day contribution;
         // the secondary receives its complementary cold-class excess on the same Eq.127 heat basis.

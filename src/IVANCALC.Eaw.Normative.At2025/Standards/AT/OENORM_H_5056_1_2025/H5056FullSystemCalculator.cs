@@ -207,6 +207,17 @@ internal sealed class H5056FullSystemCalculator
             annexDDwellingUnitCount is null&&renewablePosting is null&&en48Source is null&&
             capture is null&&annexCPlant is null&&boilerDuty is null
             ?Plant?.ResolveSolarBufferBoiler(definition):null;
+        var localTertiary=!executionContext.ValidationOnlyContext && annexDDwellingUnitCount is double dwellings &&
+            renewablePosting is null && en48Source is null && annexBAdditionalGenerationHeat is null &&
+            boilerDuty is null && Plant?.OwnsLocalTertiaryStation(definition,dwellings)==true;
+        if(localTertiary)
+        {
+            // Derive service months from pre-recovery losses and gains once.
+            // Recovered water heat still enters the coupled useful-load balance.
+            var months=H5056ActualReferenceMethod.ServiceMonths(heatingPeriod,false,true,"Local tertiary station");
+            heatingDays=months.Select(m=>m.HeatingDays!.Value).ToArray();
+            heatingFractions=months.Select(m=>m.HeatingFraction!.Value).ToArray();
+        }
         var localOperation=Plant?.Operation;
         if(localOperation is not null)
         {
@@ -410,7 +421,7 @@ internal sealed class H5056FullSystemCalculator
         // Candidate only: use a thermal design-equivalent service rating, separate from the installed generator and printed Pkom,WT.
         double? sharedRatingPerUnit = null;
         int localHydronicUnitCount = 1;
-        if (executionContext.DiagnosticSharedRating || localOperation?.CylinderBank==true)
+        if (executionContext.DiagnosticSharedRating || localOperation?.CylinderBank==true || localTertiary)
         {
             if (definition.Preset is not (H5056HeatingDhwPreset.MfhDistrictHeatingTertiary or H5056HeatingDhwPreset.MfhDistrictHeatingTertiaryTwoPipe or H5056HeatingDhwPreset.MfhGasHeatPump) || exactDhwRow is null || transmissionConductanceHeatingWattsPerKelvin is null || ventilationConductanceHeating is null || genericGenerator is not null || renewablePosting is not null || en48Source is not null)
                 throw new InvalidOperationException("REF5S shared rating: incompatible equipment boundary.");
@@ -848,14 +859,18 @@ internal sealed class H5056FullSystemCalculator
 
         // Eq. (74)/(38) are resolved before generator dispatch. This removes the former
         // building.HeatingDemand + percentage-loss proxy from all source-transcribed QH,WB routes.
+        // Keep the circuit calendar intact. The thermal balance and its
+        // recovery receipt must both use the same service-day fraction.
+        var referenceCalendarApplied=referenceCapacity is not null && exactDhwRow?.SingleFamilyHouse==true ||
+            executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
+            executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
+            exactDhwRow?.SingleFamilyHouse==true && executionContext.ReferenceComparisonClasses is not null;
         for (var i = 0; i < 12; i++)
         {
             baseBuildingGains[i] = Math.Max(0.0, building.HeatGainsHeating[i] - pre.BuildingDhwRecovery[i]);
             // REF5L isolated counterfactual: use calendar ratio of the resolved heating days
             // in the thermal balance only, not a reference-derived numerical coefficient.
-            var fH = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-                executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-                exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null
+            var fH = referenceCalendarApplied
                 ? Math.Clamp(heatingDays[i] / new double[] {31,28,31,30,31,30,31,31,30,31,30,31}[i], 0.0, 1.0)
                 : executionContext.ApProcessAirRecoveryCalendarComparison ? (double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays : heatingFractions[i];
             var qLossFH = H5056NormativeEquationKernel.HeatingPeriodServiceContribution(building.HeatTransferHeating[i],fH);
@@ -1172,7 +1187,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
+                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
             if(solarBufferOwner is not null)
             {
                 if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
@@ -1529,9 +1544,7 @@ internal sealed class H5056FullSystemCalculator
             var qTwSystemLosses = twEmit[i] + twDist[i] + twStore[i] + genTw[i];
             // REF5L isolated counterfactual: use calendar ratio of the resolved heating days
             // in the thermal balance only, not a reference-derived numerical coefficient.
-            var fH = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-                executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-                exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null
+            var fH = referenceCalendarApplied
                 ? Math.Clamp(heatingDays[i] / new double[] {31,28,31,30,31,30,31,31,30,31,30,31}[i], 0.0, 1.0)
                 : executionContext.ApProcessAirRecoveryCalendarComparison ? (double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays : heatingFractions[i];
             var qhebH = executionContext.BuildingDemandBoundaryMode == H5056BuildingDemandBoundaryMode.ValidationOnlyPublishedQhStar
@@ -1694,9 +1707,7 @@ internal sealed class H5056FullSystemCalculator
             "H 5056-1:2025 Eq.(322)-(324); explicit service-separated annual HTEB indicators with conditioned BGF provenance.");
 
         // REF5M: report the actual thermal-period factors; distribution retains its separate receipt.
-        var referenceCalendarApplied = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-            executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-            exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null;
+
         var thermalBalanceFractions = executionContext.ApProcessAirRecoveryCalendarComparison
             ? Enumerable.Range(0,12).Select(i=>(double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays).ToArray()
             : referenceCalendarApplied
@@ -1772,6 +1783,7 @@ internal sealed class H5056FullSystemCalculator
                (localOperation.Groundwater is not null && exactAuxiliary is null))
                 throw new InvalidOperationException("Local heating operation lost a physical service owner.");
             connected=connected with {LocalServiceAuxiliaries=exactAuxiliary?.Diagnostics.Months,
+                GroundwaterIntervals=localOperation.Groundwater is null ? null : heatPumpGeneration?.ReferenceHeatPumpIntervals,
                 LocalInfraredFactor=localOperation.InfraredFactor,LocalCylinderBank=localOperation.CylinderBank,
                 LocalHeatingDays=Array.AsReadOnly(heatingDays.ToArray())};
             Receipt("LocalServiceOperation",false,true,false,"Full active service months; comparative only."+

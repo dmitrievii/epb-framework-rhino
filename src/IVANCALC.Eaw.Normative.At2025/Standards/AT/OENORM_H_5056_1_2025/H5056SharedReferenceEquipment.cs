@@ -217,10 +217,31 @@ public static class H5056SharedReferenceEquipment
     /// <summary>Reconstruct the monthly bounds and each cell from the delivered heat,
     /// native daily/hourly calendar and Table43/44. In particular, never infer a verified
     /// sizing policy merely from executed rating >= design candidate.</summary>
+    // Table 43 needs the flow in the operating class. This comparison
+    // convention uses the validated emitter curve on the physical daily bins.
+    // It does not change the monthly pipe-loss or building temperature basis.
+    public sealed record IntervalCircuit(IReadOnlyList<H5056HeatingCircuitMonthDiagnostics> Months,
+        double DesignFlow,H5056EmitterType Emitter)
+    {
+        internal double Sink(int month,int temperature,double room)
+        {
+            if(Months.Count!=12 || Months[month].MonthNumber!=month+1 ||
+               !double.IsFinite(DesignFlow) || DesignFlow<=room)
+                throw new InvalidOperationException("Invalid interval circuit calendar or design flow.");
+            var c=Months[month];
+            if(c.CircuitControlMode=="Constant") return DesignFlow;
+            if(c.HeatingLimitTemperatureCelsius is not double limit)
+                throw new InvalidOperationException("Missing sliding circuit heating limit.");
+            return H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
+                H5056NormativeEquationKernel.Eq5HeatingCircuitLoad(limit,temperature,c.NormalOutdoorTemperatureCelsius),
+                H5056HeatingDistributionCatalog.EmitterExponent(Emitter),DesignFlow,room,room);
+        }
+    }
+
     private static ReferenceHeatPumpSizingEvidence VerifyReferenceHeatPumpSizing(
         double candidate,double minimum,double rating,double room,double hours,double dhwSink,
         IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
-        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals,double? pairedRatingFloor=null,double? cylinderLitres=null)
+        MonthlyValues<EnergyKWh> requiredDhw,IReadOnlyList<H5056CrossClassReceipt> intervals,double? pairedRatingFloor=null,double? cylinderLitres=null,IntervalCircuit? circuit=null)
     {
         bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
         Require(double.IsFinite(candidate)&&candidate>0&&candidate<=400&&double.IsFinite(rating)&&rating>0&&rating<=400&&
@@ -247,7 +268,8 @@ public static class H5056SharedReferenceEquipment
             Require(requiredHeating[m]==0||weightSum>0,"reference HP positive heat without heating degree days");
             var heatByClass=weights.ToDictionary(x=>x.Key,x=>requiredHeating[m]==0?0:requiredHeating[m]*x.Value/weightSum);
             var waterByClass=columns.ToDictionary(x=>x.Key,x=>requiredDhw[m]*x.Value/(Days[m]*24));
-            var heatRuntime=heatByClass.ToDictionary(x=>x.Key,x=>x.Value==0?0:x.Value/Cap(1,flow[m],x.Key));
+            double Sink(int temperature)=>circuit?.Sink(m,temperature,room)??flow[m];
+            var heatRuntime=heatByClass.ToDictionary(x=>x.Key,x=>x.Value==0?0:x.Value/Cap(1,Sink(x.Key),x.Key));
             var waterRuntime=waterByClass.ToDictionary(x=>x.Key,x=>x.Value==0?0:x.Value/Cap(1,dhwSink,x.Key));
             var rowOccupancy=rows.ToDictionary(x=>x.Key,x=>heatRuntime[x.Key]/x.Value);
             var columnHeating=cells.GroupBy(c=>c.HourlyClass).ToDictionary(g=>g.Key,g=>g.Sum(c=>c.CalendarHours*rowOccupancy[c.DailyClass]));
@@ -266,15 +288,18 @@ public static class H5056SharedReferenceEquipment
                 Require(h>=0&&w>=0&&fraction>=0&&fraction<=1&&Near(cell.HeatingHours,h)&&Near(cell.DhwHours,w)&&
                     Near(cell.Occupancy,fraction),"reference HP cell occupancy differs from joint schedule");
                 var part=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fraction,0,rating);
-                var qh=h>0?h*Cap(rating,flow[m],cell.DailyClass):0;
+                var qh=h>0?h*Cap(rating,Sink(cell.DailyClass),cell.DailyClass):0;
                 var qw=w>0?w*Cap(rating,dhwSink,cell.HourlyClass):0;
-                var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,flow[m],cell.DailyClass,part,1).DriveEnergyKilowattHours:0;
+                var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,Sink(cell.DailyClass),cell.DailyClass,part,1).DriveEnergyKilowattHours:0;
                 var waterPart=cylinderLitres is double volume
                     ? H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,fraction,volume,rating) : part;
                 if(cylinderLitres.HasValue)
                     Require(cell.PhysicalDhwPartLoad is double recorded && Near(recorded,waterPart),
                         "reference HP cylinder Table44 factor differs from owned volume");
                 var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,cell.HourlyClass,waterPart,1).DriveEnergyKilowattHours:0;
+                if(circuit is not null && qh>0)
+                    Require(cell.CrossClassHeatingSinkCelsius is double sink && Near(sink,Sink(cell.DailyClass)),
+                        "reference HP heating class sink does not match the circuit");
                 Require(Near(cell.PartLoad,part)&&Near(cell.Heat,qh)&&Near(cell.Dhw,qw)&&
                     Near(cell.HeatingDrive,eh)&&Near(cell.DhwDrive,ew),
                     "reference HP cell Table43/44 and COP settlement differs");
@@ -339,21 +364,21 @@ public static class H5056SharedReferenceEquipment
 
     public static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(EawProject project,ClimateResult climate,
         double nominal,double room,double hours,double dhwSink,IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,
-        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
+        MonthlyValues<EnergyKWh> requiredHeating,MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null,IntervalCircuit? circuit=null)
         =>ResolveReferenceHeatPumpCapacity(climate,H5056HeatingDhwCalculator.ResolveHeatPumpTemperatureFrequency(project,climate),
-            nominal,room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,pairedRatingFloor,cylinderLitres);
+            nominal,room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,pairedRatingFloor,cylinderLitres,circuit);
 
     internal static ReferenceHeatPumpCapacityDesign ResolveReferenceHeatPumpCapacity(ClimateResult climate,
         H5056HeatPumpTemperatureFrequencyInput frequency,double nominal,double room,double hours,double dhwSink,
         IReadOnlyList<double> heatingDays,IReadOnlyList<double> flow,MonthlyValues<EnergyKWh> requiredHeating,
-        MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null)
+        MonthlyValues<EnergyKWh> requiredDhw,double? pairedRatingFloor=null,double? cylinderLitres=null,IntervalCircuit? circuit=null)
     {
         if(cylinderLitres is double storage && (!double.IsFinite(storage)||storage<=0))
             throw new InvalidOperationException("Invalid independent reference DHW cylinder volume.");
         var execution=H5056HeatPumpGenerationCalculator.CalculateSharedReferenceIntervals(climate,frequency,heatingDays,hours,
-            room,nominal,dhwSink,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor,cylinderLitres);
+            room,nominal,dhwSink,flow,requiredHeating.ToArray(),requiredDhw.ToArray(),pairedRatingFloor,cylinderLitres,circuit);
         var sizing=VerifyReferenceHeatPumpSizing(execution.DesignRatingKw,execution.MinimumJointRatingKw,execution.ExecutedRatingKw,
-            room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,execution.Intervals,pairedRatingFloor,cylinderLitres);
+            room,hours,dhwSink,heatingDays,flow,requiredHeating,requiredDhw,execution.Intervals,pairedRatingFloor,cylinderLitres,circuit);
         return new(sizing,execution.Intervals);
     }
 
