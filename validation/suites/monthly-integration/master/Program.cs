@@ -399,14 +399,14 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         var current=H5056HeatPumpRuntimeCalculator.ResolveJoint(input.H,input.PH,input.HH,input.W,input.PW,input.WH,policy);
         var newH=current.Heating!;
         var newW=current.Dhw!;
-        foreach(var source in new[]{-5d,0d,10d})
+        foreach(var sourceCelsius in new[]{-5d,0d,10d})
         {
-            var oldEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,source,1,oldH.ModulationFactor).DriveEnergyKilowattHours;
-            var newEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,source,1,newH.ModulationFactor).DriveEnergyKilowattHours;
-            var oldEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,source,1,oldW.ModulationFactor).DriveEnergyKilowattHours;
-            var newEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,source,1,newW.ModulationFactor).DriveEnergyKilowattHours;
+            var oldEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,sourceCelsius,1,oldH.ModulationFactor).DriveEnergyKilowattHours;
+            var newEH=H5056HeatPumpIntervalEquations.CalculateEnergy(input.H,.36,40,sourceCelsius,1,newH.ModulationFactor).DriveEnergyKilowattHours;
+            var oldEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,1,oldW.ModulationFactor).DriveEnergyKilowattHours;
+            var newEW=H5056HeatPumpIntervalEquations.CalculateEnergy(input.W,.36,60,sourceCelsius,1,newW.ModulationFactor).DriveEnergyKilowattHours;
             Console.WriteLine("HP_RUNTIME_DIFFERENTIAL "+System.Text.Json.JsonSerializer.Serialize(new {
-                input,source,HeatingSink=40,DhwSink=60,Quality=.36,PartLoad=1,
+                input,sourceCelsius,HeatingSink=40,DhwSink=60,Quality=.36,PartLoad=1,
                 OldHeating=oldH,OldDhw=oldW,NewHeating=newH,NewDhw=newW,
                 OldHeatingDrive=oldEH,NewHeatingDrive=newEH,OldDhwDrive=oldEW,NewDhwDrive=newEW}));
             Check(double.IsFinite(oldEH)&&double.IsFinite(newEH)&&double.IsFinite(oldEW)&&double.IsFinite(newEW)&&
