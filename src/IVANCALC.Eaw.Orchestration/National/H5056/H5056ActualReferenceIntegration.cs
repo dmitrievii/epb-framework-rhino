@@ -140,7 +140,8 @@ internal static class MonthlyHeatRecovery
         Func<H5056HeatingPeriodResult,MonthlyValues<EnergyKWh>,H5056HeatingPeriodResult> calendar,
         Action<int,double,double?>? trace,string source,CancellationToken token,
         H5056CoupledPlant? independentPlant=null,
-        IReadOnlyList<ZoneAnnualLightingEnergyInput>? lightingInputs=null)
+        IReadOnlyList<ZoneAnnualLightingEnergyInput>? lightingInputs=null,
+        Func<MonthlyDemandResult,MonthlyDemandResult>? heatingBoundary=null)
     {
         token.ThrowIfCancellationRequested();
         var request=run.Request;
@@ -211,6 +212,7 @@ internal static class MonthlyHeatRecovery
             demand=new B8110MonthlyDemandCalculator().Calculate(prepared,run.HeatTransfer!,gains,run.ThermalStorage!,
                 new MonthlyDemandCalculationOptions(policy.CoolingBalancePolicy,policy.ZeroGainRatioPolicy,true,1e-12))
                 .Result??throw new InvalidOperationException(source+" missing demand");
+            if(heatingBoundary is not null)demand=heatingBoundary(demand);
             periods=calendar(new H5056HeatingPeriodCalculator().Calculate(project,pre,demand,climate),recovered);
             result=Evaluate();
         }

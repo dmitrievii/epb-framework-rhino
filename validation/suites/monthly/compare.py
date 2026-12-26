@@ -351,8 +351,8 @@ prior_state_masks = {
     ('conventional', '28--base'): (63, 63, 63),
     ('conventional', '29--base'): (63, 63, 63),
     ('conventional', '3--base'): (63, 63, 63),
-    ('conventional', '30--base'): (63, 27, 27),
-    ('conventional', '31--base'): (63, 27, 27),
+    ('conventional', '30--base'): (63, 63, 63),
+    ('conventional', '31--base'): (63, 63, 63),
     ('conventional', '4--base'): (63, 27, 27),
     ('conventional', '5--base'): (63, 63, 63),
     ('conventional', '6--base'): (63, 63, 63),
@@ -400,7 +400,7 @@ assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) ==
 discrepancies.extend(lost_prior_states(national,prior_state_masks))
 
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=234,energy_parity=190,monthly_service_parity=190,
+for metric, minimum in dict(published=234,energy_parity=194,monthly_service_parity=194,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
         physical_nwg_reference_heating_states=12,
         stored_reference_states=56,stored_reference_monthly_parity=46,
