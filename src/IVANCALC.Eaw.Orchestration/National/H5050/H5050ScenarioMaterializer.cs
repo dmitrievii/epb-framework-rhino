@@ -203,8 +203,8 @@ internal sealed class H5050ScenarioMaterializer
                 var boundaries=new Dictionary<ClimateBasis,Func<MonthlyDemandResult,MonthlyDemandResult>>();
                 Func<MonthlyDemandResult,MonthlyDemandResult>? Boundary(ClimateBasis basis)
                 {
-                    if(split||plan.DirectElectricBenchmark is not null||
-                       plan.ReferenceGenerator!=H5050ReferenceGenerator.AirWaterHeatPump||
+                    if((plan.DirectElectricBenchmark is not {HeatingApplies:true}&&
+                        plan.ReferenceGenerator!=H5050ReferenceGenerator.AirWaterHeatPump)||
                        effectiveProject.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||
                        effectiveProject.UseZones.Count!=1)return null;
                     if(boundaries.TryGetValue(basis,out var cached))return cached;
@@ -1050,6 +1050,19 @@ internal sealed class H5050ScenarioMaterializer
                && activeSolarPostings is not {Count:>0} && nativeEn48 is not {Count:>0} && request.RltDefinitions.All(IsPassiveAirRenewal))
                 servicePlant=servicePlant.ForInstalledServices(h5050HeatingDefinitions.Single(),project,h5056Periods,geometry.CharacteristicLengthMetres,
                     request.RltDefinitions.Count==0 ? request.NationalServices!.LocalHeatPump : null);
+            if(servicePlant is not null&&request.RltDefinitions.Count==0&&h5057 is null&&
+               kind is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)&&
+               activeSolarPostings is not {Count:>0}&&nativeEn48 is not {Count:>0}&&
+               project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse&&
+               project.UseZones.Count==1&&project.VentilationDefinitions.Count==1&&
+               project.VentilationDefinitions.Single() is {Mode:VentilationMode.Mechanical,MechanicalVentilatedVolumeFraction:1}&&
+               servicePlant.HasLocalSolarBuffer(h5050HeatingDefinitions.Single()))
+            {
+                var air=H5050ReferenceVentilationCalculator.Resolve(ventilation,project,profiles);
+                var balance=EvaluateAllowableDemand(request,prepared,transmission,air,climate,lightingInputs,profiles);
+                servicePlant=servicePlant.WithLocalAirRenewal(h5050HeatingDefinitions.Single(),project,profiles,balance);
+                fanCalendar=true;
+            }
             if (physicalHeat && servicePlant is not null &&
                 kind is (H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate) &&
                 (coolingDefinitions.Count>0 || request.RltDefinitions.Count>0) &&

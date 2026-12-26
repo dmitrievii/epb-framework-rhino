@@ -31,6 +31,8 @@ public sealed class H5056MonthlyServiceNetwork(
         IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additionalGenerationHeat=null,
         Func<H5056HeatingDhwResult,(H5056HeatingDhwResult Heating,H5057RltResult? FinalRlt)>? closeThermalRecovery=null)
     {
+        if(Plant?.LocalFanEnergy is not null&&(rlt is not null||rltDefinitions is {Count:>0}))
+            throw new InvalidOperationException("Local and RLT fan owners overlap.");
         if(additionalGenerationHeat is {Count:>0}&&en48GenerationSources is {Count:>0})
             throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
         var result=new H5056HeatingDhwCalculator {Plant=Plant}.CompleteSystemCalculation(
@@ -751,6 +753,41 @@ public sealed class H5056CoupledPlant
     // The existing authored heating buffer can serve both residual loads.
     // It is distinct from a DHW cylinder; its explicit physical ID, if
     // present in the graph, must be the same on both paths.
+    internal MonthlyValues<EnergyKWh>? LocalFanEnergy {get;private set;}
+
+    // Local monthly plant owns air renewal only when no separate RLT is posted.
+    // Eq.9 defines the comparison volume. Installed B8110 airflow stays untouched.
+    public H5056CoupledPlant WithLocalAirRenewal(H5056HeatingDhwDefinition definition,
+        EawProject project,IUsageProfileService profiles,MonthlyDemandResult fanBalance)
+    {
+        if(CombinedStoredReference||Operation is not null||LocalFanEnergy is not null||
+           ResolveSolarBufferBoiler(definition) is null||
+           project.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||
+           project.UseZones.Count!=1||project.VentilationDefinitions.Count!=1||
+           project.VentilationDefinitions[0] is not {Mode:VentilationMode.Mechanical,MechanicalVentilatedVolumeFraction:1})
+            throw new InvalidOperationException("Local air renewal requires a single full-coverage residential plant.");
+        var zone=project.UseZones.Single();
+        var demand=fanBalance.Zones.Single();
+        if(zone.Id!=definition.ZoneId||demand.ZoneId!=zone.Id||
+           !project.VentilationDefinitions[0].ZoneIds.SequenceEqual(new[]{zone.Id}))
+            throw new InvalidOperationException("Local fan zone mismatch.");
+        var volume=H5050_1.H5050ReferenceVentilationConventions.ReferenceEffectiveAirVolumeCubicMetres(
+            zone.ConditionedGrossFloorAreaSquareMetres);
+        var flow=volume*profiles.Resolve(zone.UsageProfileId).HygienicAirChangePerHour;
+        double Sfp(bool extract)=>H5057NormativeDefaults.DefaultSpecificFanPower(
+            H5057SfpUsageClass.SingleFamilyOrDecentralizedMultiFamily,false,extract)
+            ??throw new InvalidOperationException("Missing Table 2 air renewal SFP.");
+        var power=flow*(Sfp(false)+Sfp(true))/3600/1000;
+        if(!double.IsFinite(power)||power<=0||demand.HeatingDemand.ToArray().Any(q=>!double.IsFinite(q)||q<0))
+            throw new InvalidOperationException("Invalid local fan power or heating calendar.");
+        var copy=(H5056CoupledPlant)MemberwiseClone();
+        copy.LocalFanEnergy=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>
+            demand.HeatingDemand[m]>1e-12?power*24*DateTime.DaysInMonth(2025,m+1):0));
+        return copy;
+    }
+
+    public bool HasLocalSolarBuffer(H5056HeatingDhwDefinition definition)=>ResolveSolarBufferBoiler(definition) is not null;
+
     internal string? ResolveSolarBufferBoiler(H5056HeatingDhwDefinition definition)
     {
         if(definition.DirectEquipmentRows is not {Generation:{Route:H5056HeatingGenerationRoute.CombinedBoiler,

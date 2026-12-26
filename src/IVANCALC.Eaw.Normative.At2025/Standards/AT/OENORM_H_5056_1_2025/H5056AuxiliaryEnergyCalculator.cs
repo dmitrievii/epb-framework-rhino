@@ -320,7 +320,8 @@ internal static class H5056AuxiliaryEnergyCalculator
         bool diagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime = false, bool diagnosticMaximumReferenceCombinedRuntime = false,
         H5056GroundwaterHeatingOnlyAuxiliaryBasis? groundwaterAuxiliaryBasis = null, bool diagnosticAirWaterReferenceHeatPump = false, bool diagnosticAirWaterCrossClassTimebase = false, bool diagnosticBivalentJointTimebase = false,bool diagnosticB11JEq23=false, bool diagnosticTertiarySharedHydronicRuntime=false, bool diagnosticSolarSharedBoilerAuxiliary=false,bool hourlyDiagnosticSolar=false,double[]? solarFanOperatingDays=null, IReadOnlyList<double>? referenceIntervalHeatingRuntime = null, bool ownedHeatingBuffer = false, H5056AnnexCProjectPlant? annexCPlant = null, H5056ActualHeatingServiceRating? actualHeatingRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
         H5056SharedReferenceEquipment.ReferenceHeatPumpRating? referenceCapacity=null,
-        string? solarBufferOwner=null,H5056LocalHeatPumpEquipment? groundwaterEquipment=null)
+        string? solarBufferOwner=null,H5056LocalHeatPumpEquipment? groundwaterEquipment=null,
+        MonthlyValues<EnergyKWh>? localFanEnergy=null)
     {
         if (heatingDays.Count != 12 || usageDays.Count != 12 || heatingFractions.Count != 12 || utilizationFactors.Count != 12 ||
             requiredHeating.Count != 12 || requiredDhw.Count != 12 || recoverableDhwLosses.Count != 12)
@@ -489,7 +490,9 @@ internal static class H5056AuxiliaryEnergyCalculator
             }
             hWvHw[i] = hydronic.ElectricityKilowattHours;
             // Only a graph without an RLT owner can supply this declared local fan.
-            hWvLh[i] = groundwaterEquipment is null ? 0 : groundwaterEquipment.FanPowerKilowatts*heatingDays[i]*24;
+            if(localFanEnergy is not null&&(solarBufferOwner is null||solarFanOperatingDays is not null||groundwaterEquipment is not null))
+                throw new InvalidOperationException("Missing or competing local air renewal owner.");
+            hWvLh[i] = groundwaterEquipment is null ? (localFanEnergy?[i]??0) : groundwaterEquipment.FanPowerKilowatts*heatingDays[i]*24;
 
             if (row.HasHeatingStorageChargingPump)
             {
