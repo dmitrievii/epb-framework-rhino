@@ -192,6 +192,7 @@ public static class H5056SharedReferenceEquipment
     public sealed record ReferenceHeatPumpSizingEvidence(double DesignCandidateKw,double MinimumRequiredKw,
         double ExecutedNominalKw,IReadOnlyList<ReferenceHeatPumpMonthlyCapacity> Months)
     {
+        public bool HourlyComparison {get;internal init;}
         public bool UsesCapacityExtension=>ExecutedNominalKw>DesignCandidateKw;
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public double? PairedRatingFloorKw {get;init;}
@@ -223,6 +224,7 @@ public static class H5056SharedReferenceEquipment
     public sealed record IntervalCircuit(IReadOnlyList<H5056HeatingCircuitMonthDiagnostics> Months,
         double DesignFlow,H5056EmitterType Emitter)
     {
+        public bool HourlyComparison {get;init;}
         internal double Sink(int month,int temperature,double room)
         {
             if(Months.Count!=12 || Months[month].MonthNumber!=month+1 ||
@@ -248,8 +250,9 @@ public static class H5056SharedReferenceEquipment
             double.IsFinite(minimum)&&minimum>=0&&double.IsFinite(hours)&&hours>0&&hours<=24&&
             heatingDays.Count==12&&flow.Count==12&&intervals.Count>0&&intervals.All(c=>c.Month>=1&&c.Month<=12),
             "H5056 section 9.1 reference heat-pump rating or calendar outside calculation domain");
+        double Source(int k)=>circuit?.HourlyComparison==true?k+0.5:k;
         double Cap(double nominal,double sink,int source)=>H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(
-            H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sink,source);
+            H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sink,Source(source));
         var bounds=new List<ReferenceHeatPumpMonthlyCapacity>(12);
         for(int m=0;m<12;m++)
         {
@@ -290,13 +293,13 @@ public static class H5056SharedReferenceEquipment
                 var part=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(true,fraction,0,rating);
                 var qh=h>0?h*Cap(rating,Sink(cell.DailyClass),cell.DailyClass):0;
                 var qw=w>0?w*Cap(rating,dhwSink,cell.HourlyClass):0;
-                var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,Sink(cell.DailyClass),cell.DailyClass,part,1).DriveEnergyKilowattHours:0;
+                var eh=qh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qh,.36,Sink(cell.DailyClass),Source(cell.DailyClass),part,1).DriveEnergyKilowattHours:0;
                 var waterPart=cylinderLitres is double volume
                     ? H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,fraction,volume,rating) : part;
                 if(cylinderLitres.HasValue)
                     Require(cell.PhysicalDhwPartLoad is double recorded && Near(recorded,waterPart),
                         "reference HP cylinder Table44 factor differs from owned volume");
-                var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,cell.HourlyClass,waterPart,1).DriveEnergyKilowattHours:0;
+                var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,.36,dhwSink,Source(cell.HourlyClass),waterPart,1).DriveEnergyKilowattHours:0;
                 if(circuit is not null && qh>0)
                     Require(cell.CrossClassHeatingSinkCelsius is double sink && Near(sink,Sink(cell.DailyClass)),
                         "reference HP heating class sink does not match the circuit");
@@ -315,7 +318,7 @@ public static class H5056SharedReferenceEquipment
         // interval solver; it is not an equipment safety factor.
         Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(Math.Max(candidate,pairedRatingFloor??0),reconstructed*(1+1e-8)+1e-9)),
             "reference HP nominal capacity differs from independently reconstructed engineering policy");
-        return new(candidate,reconstructed,rating,bounds.AsReadOnly()){PairedRatingFloorKw=pairedRatingFloor};
+        return new(candidate,reconstructed,rating,bounds.AsReadOnly()){PairedRatingFloorKw=pairedRatingFloor,HourlyComparison=circuit?.HourlyComparison==true};
     }
 
     /// <summary>One capacity design on resolved generator inlets. No building
@@ -328,9 +331,10 @@ public static class H5056SharedReferenceEquipment
     public sealed class ReferenceHeatPumpRating
     {
         private ReferenceHeatPumpRating(H5056HeatingDhwDefinition definition,ReferenceHeatPumpSizingEvidence sizing)
-        { Zone=definition.ZoneId; Source=definition.SourceId; CandidateKw=sizing.DesignCandidateKw; NominalKw=sizing.ExecutedNominalKw; }
+        { Zone=definition.ZoneId; Source=definition.SourceId; HourlyComparison=sizing.HourlyComparison; CandidateKw=sizing.DesignCandidateKw; NominalKw=sizing.ExecutedNominalKw; }
         private ZoneId Zone {get;}
         private string Source {get;}
+        internal bool HourlyComparison {get;}
         public double CandidateKw {get;}
         public double NominalKw {get;}
         public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition definition,ReferenceHeatPumpCapacityDesign design)

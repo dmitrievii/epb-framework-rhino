@@ -2719,7 +2719,8 @@ internal sealed class H5050ScenarioMaterializer
                             capacitySeed?.Sizing.DesignCandidateKw??combined,profile.HeatingSetpointCelsius,profile.DailyHeatingHours,
                             losses.StorageMeanTemperatureCelsius,operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw,
                             capacitySeed is null?pairedCapacityFloor:combined,efh?losses.StorageVolumePerSystemLitres:null,
-                            new H5056SharedReferenceEquipment.IntervalCircuit(circuit.Months,flow,H5056EmitterType.SurfaceHeating));
+                            new H5056SharedReferenceEquipment.IntervalCircuit(circuit.Months,flow,H5056EmitterType.SurfaceHeating)
+                            {HourlyComparison=efh && stateCooling is not null && profile.DailyHeatingHours==24});
                         receipt=receipt with {HeatPumpCapacityDesign=hpCapacityDesign};
                         if(capacitySeed is not null)
                         {

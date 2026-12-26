@@ -279,6 +279,23 @@ public static class ReportCheck {
           if(independent.HeatPumpCapacityDesign is {} capacity)
           {
               var sizing=capacity.Sizing;
+              if(sizing.HourlyComparison)
+              {
+                  var inputs=physical.InstalledPhysicalSelection?.ClimateAndAssessment;
+                  var archived=state.Scenario==NationalEnergy.H5050ScenarioKind.AllowableReferenceClimate
+                      ?inputs?.ReferenceTemperatureClasses:inputs?.SiteTemperatureClasses;
+                  if(archived is not null)
+                  {
+                      var frequencies=archived.CopyHours();
+                      for(int month=1;month<=12;month++)
+                      {
+                          var observed=capacity.Intervals.Where(c=>c.Month==month).ToDictionary(c=>c.HourlyClass,c=>c.CalendarHours);
+                          if(frequencies[month-1].Where((v,k)=>observed.GetValueOrDefault(k-30)!=v).Any()||
+                             observed.Values.Sum()!=frequencies[month-1].Sum())
+                              throw new InvalidOperationException("Reconstructed monthly heat pump hours differ: "+id+" month "+month);
+                      }
+                  }
+              }
               var inlet=independent.ConnectedInlets;
               if((independent.CapacitySizedExecution?sizing.ExecutedNominalKw:sizing.DesignCandidateKw)!=independent.CombinedRatingKw||
                  sizing.Months.Count!=12||

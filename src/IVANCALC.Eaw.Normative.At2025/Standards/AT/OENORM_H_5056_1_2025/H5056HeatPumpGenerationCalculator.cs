@@ -255,7 +255,7 @@ internal static class H5056HeatPumpGenerationCalculator
         var crossCells = (crossClassTimebase && !directReference || physicalServices is not null) ? new List<H5056CrossClassReceipt>() : null;
         if (crossClassTimebase && (!referenceSurfaceHeating || !sharedHeatingDhwGenerator || family != H5056HeatPumpSourceSinkFamily.OutdoorAirToWater || dailyHeatingHours != 24))
             throw new InvalidOperationException("EAW-H5056-B11E: full-day nonmodulating isolated reference only.");
-        var temperatureBins = BuildTemperatureBins(climate, temperatureFrequency, heatingDays, crossClassTimebase || physicalServices is not null);
+        var temperatureBins = BuildTemperatureBins(climate, temperatureFrequency, heatingDays, crossClassTimebase || physicalServices is not null, hourlyComparison:installedCircuit is not null);
 
         for (var month = 0; month < 12; month++)
         {
@@ -530,7 +530,8 @@ internal static class H5056HeatPumpGenerationCalculator
             !double.IsFinite(room)||!double.IsFinite(dhwSink)||dhwSink<=room||
             flow.Any(v=>!double.IsFinite(v)||v<room)||heating.Concat(dhw).Any(v=>!double.IsFinite(v)||v<0))
             throw new InvalidOperationException("Invalid independent combined reference HP input.");
-        var bins=BuildTemperatureBins(climate,frequency,heatingDays,crossClass:true);
+        var hourly=circuit?.HourlyComparison==true;
+        var bins=BuildTemperatureBins(climate,frequency,heatingDays,crossClass:true,hourlyComparison:hourly);
         double minimum=0;
         for(int m=0;m<12;m++)
         {
@@ -541,7 +542,7 @@ internal static class H5056HeatPumpGenerationCalculator
             var total=hgt.Values.Sum();
             if(heating[m]>0&&total<=0)throw new InvalidOperationException("Positive reference heating has no daily class.");
             double Capacity(double sink,int temperature)=>H5056HeatPumpTable43.ThermalCapacityKilowatts(
-                H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,1,sink,temperature);
+                H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,1,sink,hourly?temperature+0.5:temperature);
             var hr=hgt.Where(x=>x.Value>0&&heating[m]>0).ToDictionary(x=>x.Key,x=>heating[m]*x.Value/total/Capacity(circuit?.Sink(m,x.Key,room)??flow[m],x.Key));
             var wr=b.HourCounts.Where(x=>x.Value>0&&dhw[m]>0).ToDictionary(x=>x.Key,x=>dhw[m]*x.Value/totalHours/Capacity(dhwSink,x.Key));
             minimum=Math.Max(minimum,H5056JointTimebaseDiagnostic.MinimumRating(calendar,hr,wr));
@@ -589,7 +590,7 @@ internal static class H5056HeatPumpGenerationCalculator
             defaults.DhwMeanTemperatureCelsius,heatingDays,flow,new MonthlyValues<EnergyKWh>(requiredH),
             new MonthlyValues<EnergyKWh>(requiredTw),rating.NominalKw,cylinderLitres,
             new H5056SharedReferenceEquipment.IntervalCircuit(distribution.Months,defaults.HeatingFlowTemperatureCelsius,
-                H5056EmitterType.SurfaceHeating));
+                H5056EmitterType.SurfaceHeating){HourlyComparison=rating.HourlyComparison});
         if(design.Sizing.ExecutedNominalKw!=rating.NominalKw)
             throw new InvalidOperationException("Reference HP physical rating insufficient for recalculated inlets; rematerialization required.");
         double[] Sum(Func<H5056CrossClassReceipt,double> selector)=>Enumerable.Range(1,12)
@@ -817,8 +818,9 @@ internal static class H5056HeatPumpGenerationCalculator
         var hgt=bins.HeatingDayCounts.ToDictionary(x=>x.Key,x=>Math.Max(0,indoor-x.Key)*x.Value);
         var total=hgt.Values.Sum();
         if(requiredH>0 && total<=0)throw new InvalidOperationException("EAW-H5056-B11E: no positive heating class");
-        double Source(int source)=>physicalServices?.SourceTemperature(source)??source;
-        double Capacity(double power,double sink,int source)=>physicalServices is null?H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,power,sink,source):H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(physicalServices.Family,power,sink,Source(source));
+        double Source(int source)=>physicalServices?.SourceTemperature(source)??
+            (referenceCircuit?.HourlyComparison==true?source+0.5:source);
+        double Capacity(double power,double sink,int source)=>physicalServices is null?H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,power,sink,Source(source)):H5056HeatPumpIntervalEquations.Table43CapacityKilowatts(physicalServices.Family,power,sink,Source(source));
         if(referenceCircuit is not null && (physicalServices is not null || heatingSinkByClass is not null || serviceDailyHeatingHours is null))
             throw new InvalidOperationException("Competing heat pump interval circuit authority.");
         double Sink(int source)=>referenceCircuit?.Sink(month-1,source,indoor)??heatingSinkByClass?.Invoke(source)??sinkH;
@@ -1018,13 +1020,31 @@ internal static class H5056HeatPumpGenerationCalculator
     private static IReadOnlyList<HeatPumpTemperatureBins> BuildTemperatureBins(
         ClimateResult climate,
         H5056HeatPumpTemperatureFrequencyInput temperatureFrequency,
-        IReadOnlyList<double> heatingDays, bool crossClass = false)
+        IReadOnlyList<double> heatingDays, bool crossClass = false, bool hourlyComparison=false)
     {
         var monthlyMeans = (temperatureFrequency.DiagnosticFrequencyMonthlyMeans ?? climate.MonthlyOutdoorTemperatureCelsius).ToArray();
         var dailyAmplitude = temperatureFrequency.MonthlyDailyTemperatureAmplitudeKelvin.ToArray();
         var monthlyAmplitude = temperatureFrequency.MonthlyTemperatureAmplitudeKelvin.ToArray();
         ValidateTwelve(dailyAmplitude, nameof(temperatureFrequency.MonthlyDailyTemperatureAmplitudeKelvin));
         ValidateTwelve(monthlyAmplitude, nameof(temperatureFrequency.MonthlyTemperatureAmplitudeKelvin));
+        // Conditional hourly comparison uses regional means for RK and
+        // physical site amplitudes for SK. No historical classes are read.
+        if(hourlyComparison)
+        {
+            if(temperatureFrequency.DiagnosticMeanCentered||temperatureFrequency.DiagnosticFrequencyMonthlyMeans is not null)
+                throw new InvalidOperationException("Competing heat pump climate authorities.");
+            if(climate.Basis==ClimateBasis.Reference)
+            {
+                var regions=new At2025ClimateDataRepository().ClimateAmplitudes.Regions;
+                if(regions.Count!=7||regions.Select(r=>r.Code).Distinct().Count()!=7)
+                    throw new InvalidOperationException("Incomplete reference climate amplitude dataset.");
+                for(int m=0;m<12;m++)
+                {
+                    dailyAmplitude[m]=regions.Average(r=>r.DailyAmplitudeKelvin[m]);
+                    monthlyAmplitude[m]=regions.Average(r=>r.MonthlyAmplitudeKelvin[m]);
+                }
+            }
+        }
         var year = temperatureFrequency.DiagnosticMeanCentered
             ? B8110_5SemiSyntheticTemperatureCalculator.MaterializeMeanCenteredDiagnostic(monthlyMeans, dailyAmplitude, monthlyAmplitude)
             : B8110_5SemiSyntheticTemperatureCalculator.Materialize(monthlyMeans, dailyAmplitude, monthlyAmplitude);
@@ -1036,23 +1056,36 @@ internal static class H5056HeatPumpGenerationCalculator
             var jointBins = crossClass ? new Dictionary<(int Daily,int Hourly),int>() : null;
             var dailyMeans = year.Months[m].DailyMeanOutdoorTemperatureCelsius;
             var heatingDayScale = dailyMeans.Count == 0 ? 0.0 : Math.Max(0.0, heatingDays[m]) / dailyMeans.Count;
+            var dayIndex=0;
             foreach (var dailyMean in dailyMeans)
             {
                 // Eq.(133)/(134)/(148)/(151) use daily-mean temperature classes d_Heiz,j.
                 var dailyInterval = (int)Math.Round(dailyMean, MidpointRounding.AwayFromZero);
-                dailyBins[dailyInterval] = dailyBins.TryGetValue(dailyInterval, out var dayCount)
+                if(!hourlyComparison) dailyBins[dailyInterval] = dailyBins.TryGetValue(dailyInterval, out var dayCount)
                     ? dayCount + heatingDayScale : heatingDayScale;
 
+                // Moving the amplitude anchor from day one to the monthly
+                // line intersection adds one absolute slope to the reduction.
+                // Keep the ordinary Annex C calendar unchanged.
+                dayIndex++;
+                var mean=hourlyComparison
+                    ?dailyMean-Math.Abs(year.Months[m].LinearSlopeKelvinPerDay)*
+                        Math.Sin(dayIndex/(double)dailyMeans.Count*2*Math.PI)
+                    :dailyMean;
                 // Eq.(144)/(145) use the duration h_j of the temperature interval over the month.
                 for (var hour = 1; hour <= 24; hour++)
                 {
                     var t = B8110_5SemiSyntheticTemperatureCalculator.HourlyMeanOutdoorTemperatureCelsius(
-                        dailyMean, dailyAmplitude[m], hour);
-                    var interval = (int)Math.Round(t, MidpointRounding.AwayFromZero);
+                        mean, dailyAmplitude[m], hour);
+                    var interval = hourlyComparison?checked((int)Math.Floor(t)):(int)Math.Round(t, MidpointRounding.AwayFromZero);
+                    if(hourlyComparison) dailyInterval=interval;
                     hourlyBins[interval] = hourlyBins.TryGetValue(interval, out var count) ? count + 1.0 : 1.0;
                     if(jointBins is not null) jointBins[(dailyInterval,interval)]=jointBins.GetValueOrDefault((dailyInterval,interval))+1;
                 }
             }
+            if(hourlyComparison)
+                foreach(var bin in hourlyBins)
+                    dailyBins[bin.Key]=bin.Value/24.0*heatingDayScale;
             result[m] = new HeatPumpTemperatureBins(dailyBins, hourlyBins, jointBins);
         }
         return result;
