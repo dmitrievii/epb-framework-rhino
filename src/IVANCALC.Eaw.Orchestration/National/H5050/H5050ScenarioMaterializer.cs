@@ -241,7 +241,7 @@ internal sealed class H5050ScenarioMaterializer
                     PreparePair(plan with {DirectElectricBenchmark=null,DirectDhwExpenditure=false},true,true);
                 void PreparePair(H5050ReferenceEquipmentPlan servicePlan,bool space,bool scoped)
                 {
-                    H5050ReferencePlantReceipt Run(ClimateBasis basis,double? floor=null)
+                    H5050ReferencePlantReceipt Run(ClimateBasis basis,double? floor=null,H5050ReferencePlantReceipt? design=null)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var kind=H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Allowable,basis);
@@ -249,29 +249,49 @@ internal sealed class H5050ScenarioMaterializer
                             basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,allowableLightingInputs,profiles,new[]{servicePlan},
                             basis==ClimateBasis.Reference?rkDenominator:null,stateCooling:physicalCoolingDefinitions,
                             cancellationToken:cancellationToken,serviceScope:scoped?kind+(space?".SPACE":".DHW"):null,
-                            pairedCapacityFloor:floor,heatingBoundary:Boundary(basis));
+                            pairedCapacityFloor:floor,heatingBoundary:Boundary(basis),hpDesignBasis:design is null?null:(hpProject.UseZones.Single().Id,design));
                     }
-                    var rk=Run(ClimateBasis.Reference);var sk=Run(ClimateBasis.Site);
                     bool Ready(H5050ReferencePlantReceipt plant)=>plant is {
                         Status:"CALCULATED_CONDITIONAL",ReferenceTechnology:"AirWaterHeatPump",CapacitySizedExecution:true,
                         ConnectedInlets:not null,HeatPumpCapacityDesign:not null,CombinedRatingKw:>0,
                         IndependentRecoveryPasses:>=2,IndependentRecoveryResidualKwh:<=1e-6,
                         IndependentHeatingResidualKwh:<=1e-6};
+                    // The RK plant owns the Eq43/76/103 design rating. SK
+                    // calculates its own inlets and interval duty at that same
+                    // design; only an actual operating-capacity requirement can
+                    // extend the common rating, never a second SK design load.
+                    var rk=Run(ClimateBasis.Reference);
+                    var sk=Run(ClimateBasis.Site,design:Ready(rk)?rk:null);
                     string? hold=null;
                     if(Ready(rk)&&Ready(sk))
                     {
-                        var floor=Math.Max(rk.CombinedRatingKw!.Value,sk.CombinedRatingKw!.Value);
-                        var sizedRk=rk.CombinedRatingKw==floor?rk:Run(ClimateBasis.Reference,floor);
-                        var sizedSk=sk.CombinedRatingKw==floor?sk:Run(ClimateBasis.Site,floor);
-                        if(Ready(sizedRk)&&Ready(sizedSk)&&sizedRk.CombinedRatingKw==floor&&sizedSk.CombinedRatingKw==floor&&
-                           sizedRk.ReferenceAreaM2==sizedSk.ReferenceAreaM2&&sizedRk.DhwCirculation==sizedSk.DhwCirculation&&
-                           !ReferenceEquals(sizedRk.ConnectedInlets,sizedSk.ConnectedInlets))
+                        var design=rk;
+                        // Re-materialize both independent service networks after
+                        // any capacity extension, including rating-dependent
+                        // losses. Accept only a common, verified physical rating.
+                        for(int attempt=0;attempt<64;attempt++)
                         {
-                            rk=sizedRk with {PairedHeatPumpCapacityKw=floor};
-                            sk=sizedSk with {PairedHeatPumpCapacityKw=floor};
+                            var floor=Math.Max(rk.CombinedRatingKw!.Value,sk.CombinedRatingKw!.Value);
+                            var sizedRk=rk.CombinedRatingKw==floor?rk:Run(ClimateBasis.Reference,floor,design);
+                            var sizedSk=sk.CombinedRatingKw==floor?sk:Run(ClimateBasis.Site,floor,design);
+                            if(Ready(sizedRk)&&Ready(sizedSk)&&sizedRk.CombinedRatingKw==floor&&sizedSk.CombinedRatingKw==floor&&
+                               sizedRk.ReferenceAreaM2==sizedSk.ReferenceAreaM2&&sizedRk.DhwCirculation==sizedSk.DhwCirculation&&
+                               sizedRk.HeatPumpCapacityDesign!.Sizing.DesignCandidateKw==sizedSk.HeatPumpCapacityDesign!.Sizing.DesignCandidateKw&&
+                               !ReferenceEquals(sizedRk.ConnectedInlets,sizedSk.ConnectedInlets))
+                            {
+                                rk=sizedRk with {PairedHeatPumpCapacityKw=floor};
+                                sk=sizedSk with {PairedHeatPumpCapacityKw=floor};
+                                break;
+                            }
+                            if(!Ready(sizedRk)||!Ready(sizedSk)||
+                               Math.Max(sizedRk.CombinedRatingKw!.Value,sizedSk.CombinedRatingKw!.Value)<=floor||attempt==63)
+                            {
+                                hold="Paired reference HP rematerialization incomplete: RK="+sizedRk.Status+"; SK="+sizedSk.Status+
+                                    "; "+sizedRk.Detail+" | "+sizedSk.Detail;
+                                break;
+                            }
+                            rk=sizedRk;sk=sizedSk;
                         }
-                        else hold="Paired reference HP rematerialization incomplete: RK="+sizedRk.Status+"; SK="+sizedSk.Status+
-                            "; "+sizedRk.Detail+" | "+sizedSk.Detail;
                     }
                     else hold="Paired reference HP preparation incomplete: RK="+rk.Status+"; SK="+sk.Status;
                     if(hold is not null)
@@ -782,7 +802,8 @@ internal sealed class H5050ScenarioMaterializer
                 var coupledSpace=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
                     profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,
                     cancellationToken:cancellationToken,serviceScope:kind+".SPACE",
-                    pairedCapacityFloor:space.PairedHeatPumpCapacityKw,selectedWaterRecovery:waterRecovery);
+                    pairedCapacityFloor:space.PairedHeatPumpCapacityKw,selectedWaterRecovery:waterRecovery,
+                    hpDesignBasis:space.PairedHeatPumpCapacityKw is not null?(basis.UseZones.Single().Id,space):null);
                 if(coupledSpace.SelectedWaterRecovery is not null&&coupledSpace.ConditionalHeatingLedger is not null&&
                    (space.PairedHeatPumpCapacityKw is null||coupledSpace.CombinedRatingKw==space.PairedHeatPumpCapacityKw))
                     space=coupledSpace with {PairedHeatPumpCapacityKw=space.PairedHeatPumpCapacityKw};
@@ -2384,7 +2405,8 @@ internal sealed class H5050ScenarioMaterializer
         H5056SharedReferenceEquipment.ReferenceHeatPumpCapacityDesign? capacitySeed=null,double? pairedCapacityFloor=null,
         H5056SharedReferenceEquipment.OwnedWaterRecovery? selectedWaterRecovery=null,
         CommonSpaceDesign? mixedDesign=null,
-        Func<MonthlyDemandResult,MonthlyDemandResult>? heatingBoundary=null)
+        Func<MonthlyDemandResult,MonthlyDemandResult>? heatingBoundary=null,
+        (ZoneId Zone,H5050ReferencePlantReceipt Receipt)? hpDesignBasis=null)
     {
         if (project.UseZones.Count != 1 || plans.Count != 1)
             return new("SCOPE_HOLD", "REF6E single-zone aggregate only; shared multi-zone plant requires independent allocation.");
@@ -2472,6 +2494,23 @@ internal sealed class H5050ScenarioMaterializer
             var h=H5056NormativeEquationKernel.Eq76DefaultHeatingBoilerNominalPowerKilowatts(transmission.TotalTransmissionConductanceHeatingWattsPerKelvin,ventilation.TotalConductanceHeating[0],profile.HeatingSetpointCelsius,climate.NormalOutdoorTemperatureCelsius);
             var w=H5056NormativeEquationKernel.Eq43DhwNominalPowerWithStorage(zpre.ReferenceFloorAreaSquareMetres,profile.DailyDhwHeatDemandWhPerSquareMetre);
             var combined=district&&!categoryNetwork?w:H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(h,w);
+            if(hpDesignBasis is {} designBasis)
+            {
+                var hpDesign=designBasis.Receipt;
+                if(!hp||request.NationalServices is null||request.ClimateOverride is not null||
+                   hpDesign.ReferenceTechnology!=technology.ToString()||!hpDesign.CapacitySizedExecution||
+                   designBasis.Zone!=zone.Id||hpDesign.ConnectedInlets is not {UnitWeight:1}||
+                   hpDesign.DhwCirculation!=circulation||
+                   hpDesign.ReferenceAreaM2 is not double designArea||Math.Abs(designArea-zpre.ReferenceFloorAreaSquareMetres)>1e-8||
+                   hpDesign.HeatingRatingKw is not double designH||!double.IsFinite(designH)||designH<0||
+                   hpDesign.DhwRatingKw is not double designW||!double.IsFinite(designW)||designW<=0||
+                   hpDesign.HeatPumpCapacityDesign?.Sizing.DesignCandidateKw is not double designRating||
+                   H5056NormativeEquationKernel.Eq103CombinedNominalPowerStorage(designH,designW)!=designRating)
+                    throw new InvalidOperationException("Independent HP requires a matching executed reference design basis.");
+                h=designH;w=designW;combined=designRating;
+                receipt=receipt with {RatingAuthority=receipt.RatingAuthority+
+                    "; common RK Eq43/76/103 design, climate-specific interval capacity verification"};
+            }
             if(mixedDesign is {} mixed)
             {
                 if(study is null||fixedRkDesign is not null||climate.Basis!=ClimateBasis.Site||
@@ -2700,7 +2739,7 @@ internal sealed class H5050ScenarioMaterializer
                     {
                         var sized=IndependentReferencePlant(request,project,transmission,ventilation,climate,lightingInputs,
                             profiles,plans,denominator,mixedPelletAge,allowResolvedAirflow,stateCooling,cancellationToken,serviceScope,studyAge,
-                            fixedRkDesign,initialDesign,pairedCapacityFloor,selectedWaterRecovery,heatingBoundary:heatingBoundary);
+                            fixedRkDesign,initialDesign,pairedCapacityFloor,selectedWaterRecovery,heatingBoundary:heatingBoundary,hpDesignBasis:hpDesignBasis);
                         if(sized.CapacitySizedExecution)return sized;
                         receipt=receipt with {CapacitySizedExecutionHold=sized.Detail};
                     }

@@ -306,7 +306,10 @@ public static class ReportCheck {
                  plant.HeatPumpCapacityDesign?.Sizing.ExecutedNominalKw!=common||
                  plant.PairedHeatPumpCapacityHold is not null||state.SourceClosed||
                  opposite is not null&&(!opposite.CapacitySizedExecution||opposite.PairedHeatPumpCapacityKw!=common||
-                     opposite.CombinedRatingKw!=common||ReferenceEquals(plant.ConnectedInlets,opposite.ConnectedInlets)||
+                     opposite.CombinedRatingKw!=common||
+                     plant.HeatPumpCapacityDesign?.Sizing.DesignCandidateKw!=opposite.HeatPumpCapacityDesign?.Sizing.DesignCandidateKw||
+                     plant.HeatingRatingKw!=opposite.HeatingRatingKw||plant.DhwRatingKw!=opposite.DhwRatingKw||
+                     ReferenceEquals(plant.ConnectedInlets,opposite.ConnectedInlets)||
                      ReferenceEquals(plant.HeatPumpCapacityDesign,opposite.HeatPumpCapacityDesign)))
                   throw new InvalidOperationException("RK/SK paired HP lost common physical design or independent execution: "+id);
           }
