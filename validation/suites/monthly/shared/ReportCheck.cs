@@ -279,6 +279,20 @@ public static class ReportCheck {
           if(independent.HeatPumpCapacityDesign is {} capacity)
           {
               var sizing=capacity.Sizing;
+              if(independent.CapacitySizedExecution)
+              {
+                  if(independent.ActualStorageLitres is not double litres||!double.IsFinite(litres)||litres<=0)
+                      throw new InvalidOperationException("Sized reference lost the DHW cylinder: "+id);
+                  foreach(var cell in capacity.Intervals.Where(c=>c.Dhw>0))
+                  {
+                      var occupation=(cell.HeatingHours+cell.DhwHours)/cell.CalendarHours;
+                      var factor=Thermal.H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,
+                          occupation,litres,sizing.ExecutedNominalKw);
+                      if(cell.PhysicalDhwPartLoad is not double actualFactor||!double.IsFinite(actualFactor)||
+                         Math.Abs(actualFactor-factor)>1e-12)
+                          throw new InvalidOperationException("Reference DHW lost Table 44 storage ownership: "+id);
+                  }
+              }
               if(sizing.HourlyComparison)
               {
                   var inputs=physical.InstalledPhysicalSelection?.ClimateAndAssessment;

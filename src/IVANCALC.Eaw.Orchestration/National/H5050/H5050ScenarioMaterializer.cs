@@ -65,7 +65,10 @@ internal sealed class H5050ScenarioMaterializer
         var physicalCoolingDefinitions = resolvedCoolingDefinitions ?? request.CoolingDefinitions;
 
         // REF11A: use the same airflow authority as the upstream physical preparation.
-        var physicalRltTransfers = h5057Pre?.AirChangeTransfers ?? request.PreBalanceTransfers.RltAirChangeTransfers;
+        var physicalRltTransfers = request.NationalServices is not null && h5057Pre is not null &&
+            request.PreBalanceTransfers.RltAirChangeTransfers.Count==0
+            ? H5057RltCalculator.BuildingHeatingTransfers(effectiveProject,request.RltDefinitions,profiles,h5057Pre)
+            : h5057Pre?.AirChangeTransfers ?? request.PreBalanceTransfers.RltAirChangeTransfers;
         var resolvedVentilationIds = physicalRltTransfers.Select(x => x.VentilationId).ToHashSet();
         var missingMechanicalAirflow = effectiveProject.VentilationDefinitions.Where(x =>
             x.Mode != VentilationMode.Natural && (!x.MechanicalAirFlowCubicMetresPerHour.HasValue ||
@@ -2734,9 +2737,9 @@ internal sealed class H5050ScenarioMaterializer
                         var hpCapacityDesign=H5056SharedReferenceEquipment.ResolveReferenceHeatPumpCapacity(refProject,climate,
                             capacitySeed?.Sizing.DesignCandidateKw??combined,profile.HeatingSetpointCelsius,profile.DailyHeatingHours,
                             losses.StorageMeanTemperatureCelsius,operatingDays.ToArray(),flowTemperatures,inlet.Heating,inlet.Dhw,
-                            capacitySeed is null?pairedCapacityFloor:combined,efh?losses.StorageVolumePerSystemLitres:null,
+                            capacitySeed is null?pairedCapacityFloor:combined,losses.StorageVolumePerSystemLitres,
                             new H5056SharedReferenceEquipment.IntervalCircuit(circuit.Months,flow,H5056EmitterType.SurfaceHeating)
-                            {HourlyComparison=efh && stateCooling is not null && profile.DailyHeatingHours==24});
+                            {HourlyComparison=(mfhHp || efh && stateCooling is not null) && profile.DailyHeatingHours==24});
                         receipt=receipt with {HeatPumpCapacityDesign=hpCapacityDesign};
                         if(capacitySeed is not null)
                         {

@@ -500,7 +500,11 @@ public sealed partial class H5058CoolingCalculator
             var runtime = H5058OperatingTimeBoundary.Resolve(d, usageProfile, calendarDays, ledger, rltZone);
             var auxiliaryLedger = BuildEq26To31AuxiliaryLedger(d, ledger, generationLedger, usageProfile, runtime, diagnostics, building.ZoneId);
             var pumpLedger = BuildEq32To60PumpLedger(d, ledger, generationLedger, runtime,
-                boundary?.UseReferenceFloorArea == true ? B8110ReferenceGeometryConventions.ResolveZoneReferenceFloorAreaSquareMetres(project,projectZone) : projectZone.ConditionedGrossFloorAreaSquareMetres, staticSystem, rltMedium, diagnostics, building.ZoneId, boundary);
+                // H 5058-1 Eq.40/41 use BF in both pressure drops. Gross area
+                // remains the denominator for specific final energy below.
+                boundary is {UseReferenceFloorArea:false} ? projectZone.ConditionedGrossFloorAreaSquareMetres
+                    : B8110ReferenceGeometryConventions.ResolveZoneReferenceFloorAreaSquareMetres(project,projectZone),
+                staticSystem, rltMedium, diagnostics, building.ZoneId, boundary);
             var finalLedger = BuildEq61To64FinalLedger(d, generationLedger, auxiliaryLedger, pumpLedger, fanC,
                 new MonthlyValues<EnergyKWh>(legacyAux), projectZone.ConditionedGrossFloorAreaSquareMetres, diagnostics, building.ZoneId);
             rejection = auxiliaryLedger.MonthlyHeatRejectionElectricity.ToArray();

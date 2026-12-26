@@ -1836,7 +1836,10 @@ public sealed partial class At2025EawCalculationOrchestrator
             applicable
                 ? $"H 5057-1 pre-balance materialized {pre.AirChangeTransfers.Count} RLT transfer(s); post-balance fan/conditioning energy follows after B 8110."
                 : "H 5057 RLT is not applicable to the current natural ventilation branch.");
-        return new EawPreBalanceTransfers(transfers.LightingInputs, pre.AirChangeTransfers, transfers.ExternalBalanceTransfers);
+        var buildingAir=request.NationalServices is not null && transfers.RltAirChangeTransfers.Count==0
+            ? H5057RltCalculator.BuildingHeatingTransfers(request.Project,request.RltDefinitions,profiles,pre)
+            : pre.AirChangeTransfers;
+        return new EawPreBalanceTransfers(transfers.LightingInputs, buildingAir, transfers.ExternalBalanceTransfers);
     }
 
     private static EawOrchestrationResult MarkLightingFailure(EawOrchestrationResult outcome)

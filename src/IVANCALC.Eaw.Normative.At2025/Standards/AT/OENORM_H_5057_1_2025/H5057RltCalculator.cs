@@ -18,6 +18,35 @@ public sealed class H5057RltCalculator
 {
     private static readonly double[] CalendarDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
+    // H 5057-1, text preceding Eq.104: HWB contains only hygienic renewal.
+    // The full process rate stays on the equipment pre-balance for fan, coil
+    // and excess-air correction. Do not change the cooling/night calendar.
+    public static IReadOnlyList<NonResidentialRltAirChangeTransfer> BuildingHeatingTransfers(
+        EawProject project, IReadOnlyList<H5057RltDefinition> definitions,
+        IUsageProfileService profiles, H5057RltResult pre)
+    {
+        var process=definitions.Where(d=>d.SystemKind is H5057SystemKind.ConstantVolumeProcess or
+            H5057SystemKind.VariableVolumeProcess).Where(d=>d.Conditioning!=H5057ConditioningKind.None)
+            .Select(d=>d.VentilationId).ToHashSet();
+        return pre.AirChangeTransfers.Select(t=>
+        {
+            if(!process.Contains(t.VentilationId))return t;
+            var branch=project.VentilationDefinitions.Single(v=>v.Id==t.VentilationId);
+            var zones=branch.ZoneIds.Select(id=>project.UseZones.Single(z=>z.Id==id))
+                .Select(z=>(Volume:B8110ReferenceGeometryConventions.ResolveZoneVentilationReferenceVolumeCubicMetres(project,z),
+                            Profile:z.ResolveUsageProfile(profiles))).ToArray();
+            var volume=zones.Sum(x=>x.Volume);
+            if(!double.IsFinite(volume)||volume<=0)
+                throw new InvalidOperationException("Process ventilation has no positive building volume.");
+            var renewal=Enumerable.Range(0,12).Select(m=>zones.Sum(x=>x.Volume*
+                H5057EquationKernel.Eq10AirRenewalMonthlyAirChange(x.Profile.HygienicAirChangePerHour,
+                    x.Profile.DailyUsageHours,x.Profile.MonthlyUsageDays[m],CalendarDays[m]))/volume).ToArray();
+            return new NonResidentialRltAirChangeTransfer(t.VentilationId,
+                new MonthlyValues<AirChangeRatePerHour>(renewal),t.CoolingAirChangeRates,
+                "H 5057-1 Eq.10/104 hygienic HWB transfer; process flow retained by RLT.");
+        }).ToArray();
+    }
+
     public H5057RltResult CalculatePreBalance(
         EawProject project,
         IReadOnlyList<H5057RltDefinition>? definitions,
@@ -818,7 +847,12 @@ public sealed class H5057RltCalculator
            definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
            definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
             return definition;
-        return definition with {UseCatalogSiteClimateConversion=true};
+        // A supply limit is not a monthly outlet temperature. For full
+        // constant-volume conditioning use the existing Eq.31/32 load balance.
+        return definition with {UseCatalogSiteClimateConversion=true,
+            UseLoadResolvedKvsCharacteristics=definition.UseLoadResolvedKvsCharacteristics ||
+                definition.SystemKind==H5057SystemKind.ConstantVolumeProcess &&
+                definition.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling};
     }
 
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)

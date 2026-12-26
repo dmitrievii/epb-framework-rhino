@@ -1242,9 +1242,8 @@ internal sealed class H5056FullSystemCalculator
                     heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculateSizedReference(referenceCapacity,
                         heatPumpDefaults,climate,heatPumpTemperatureFrequency,generationRequiredH,heatingGeneratorWaterInlet,
                         distribution.Diagnostics,heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius,
-                        exactDhwRow?.SingleFamilyHouse==true
-                            ? dhwDiagnostics?.StorageVolumePerSystemLitres ?? throw new InvalidOperationException("Missing reference cylinder.")
-                            : null);
+                        // The indirect cylinder owns the water Table 44 row in both building categories.
+                        dhwDiagnostics?.StorageVolumePerSystemLitres ?? throw new InvalidOperationException("Missing reference cylinder."));
                 }
                 else if(definition.PhysicalHeatPumpServices is not null)
                 {

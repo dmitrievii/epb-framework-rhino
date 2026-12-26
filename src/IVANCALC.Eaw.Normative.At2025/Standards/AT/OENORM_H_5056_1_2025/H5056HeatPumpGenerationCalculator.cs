@@ -581,7 +581,7 @@ internal static class H5056HeatPumpGenerationCalculator
         H5056SharedReferenceEquipment.ReferenceHeatPumpRating rating,H5056SystemDefaultSet defaults,
         ClimateResult climate,H5056HeatPumpTemperatureFrequencyInput frequency,
         IReadOnlyList<double> requiredH,IReadOnlyList<double> requiredTw,H5056HeatingDistributionDiagnostics distribution,
-        IReadOnlyList<double> heatingDays,double hours,double room,double? cylinderLitres)
+        IReadOnlyList<double> heatingDays,double hours,double room,double cylinderLitres)
     {
         var flow=Enumerable.Range(0,12).Select(m=>ResolveFlowTemperature(distribution,m,defaults.HeatingFlowTemperatureCelsius)).ToArray();
         if(defaults.HeatPumpThermodynamicQualityFactor!=.36)
