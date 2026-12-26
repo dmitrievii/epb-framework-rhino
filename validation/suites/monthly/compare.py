@@ -362,7 +362,7 @@ prior_state_masks = {
     ('local', '26--base'): (63, 63, 63),
     ('local', '32--base'): (63, 0, 0),
     ('local', '33--base'): (36, 0, 0),
-    ('local', '34--base'): (63, 0, 0),
+    ('local', '34--base'): (63, 27, 27),
     ('local', '35-monthly-conversion-factors--ap-monthly'): (63, 27, 27),
     ('local', '35-with-storage--base'): (63, 27, 27),
     ('local', '35-with-storage-and-solar-mandate--ap-pv'): (63, 27, 27),
@@ -400,7 +400,7 @@ assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) ==
 discrepancies.extend(lost_prior_states(national,prior_state_masks))
 
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=234,energy_parity=194,monthly_service_parity=194,
+for metric, minimum in dict(published=234,energy_parity=198,monthly_service_parity=198,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
         physical_nwg_reference_heating_states=12,reference_hp_capacity_executed_states=18,
         reference_hp_paired_capacity_states=18,mixed_space_hp_paired_capacity_states=2,
@@ -417,11 +417,12 @@ for case in national:
                     discrepancies.append(dict(status='HUMIDIFICATION_CALENDAR_REGRESSION',
                         configuration=case['configuration'],scenario=state['Scenario'],delta=row['Delta']))
             if case['group']=='local' and state.get('ReferenceHpCapacityExecuted'):
-                useful=next((x['Delta'] for x in state['ThermalStageDeltas']
-                             if x['Stage']=='SYS.HEATING.USEFUL'),None)
-                if not useful or max(map(abs,useful))>1e-6:
-                    discrepancies.append(dict(status='HP_REFERENCE_HEATING_BALANCE_REGRESSION',
-                        configuration=case['configuration'],scenario=state['Scenario'],delta=useful))
+                stages={x['Stage']:x['Delta'] for x in state['ThermalStageDeltas']}
+                for stage in ('SYS.HEATING.USEFUL','SYS.HEATING.GENERATOR_USEFUL','SYS.DHW.GENERATOR_USEFUL'):
+                    delta=stages.get(stage)
+                    if not delta or max(map(abs,delta))>1e-6:
+                        discrepancies.append(dict(status='HP_REFERENCE_HEATING_BALANCE_REGRESSION',
+                            configuration=case['configuration'],scenario=state['Scenario'],stage=stage,delta=delta))
         if state['Published'] and any(row['Use']=='Lighting' for row in state['MonthlyServiceDeltas']):
             for row in state['MonthlyServiceDeltas']:
                 if row['Use']=='Ventilation' and not row['IsExport'] and max(map(abs,row['Delta']))>1e-6:

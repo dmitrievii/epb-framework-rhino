@@ -1,7 +1,7 @@
 namespace IVANCALC.Eaw.Orchestration;
 
-// Isolated H5050-1 §7.4.3 Eq70–77 diagnostic: real and allowable gain ratios are distinct.
-// This is not a production or source-admitted policy; the gain inputs are compiled upstream receipts.
+// Shared H5050-1 §7.4.3 Eq70–77 arithmetic. The caller supplies independent
+// real and allowable operands and retains responsibility for source admission.
 public sealed record H5050B12LGainMonth(int Month,double RealLoss,double RealGains,double AllowableLoss,double AllowableGains,double A,double RealGamma,double AllowableGamma,double Utilization,double RequiredHeat,string Branch);
 public static class H5050B12LGainBoundary
 {

@@ -47,6 +47,9 @@ public sealed class H5056MonthlyServiceNetwork(
         var finalRlt=rlt;
         if(closeThermalRecovery is not null)
             (result,finalRlt)=closeThermalRecovery(result);
+        if(Plant?.LocalFanEnergy is not null&&finalRlt?.Zones.Any(z=>
+            z.FanFinalEnergyHeating.AnnualSum!=0||z.FanFinalEnergyCooling.AnnualSum!=0)==true)
+            throw new InvalidOperationException("Thermal recovery introduced a competing fan posting.");
         return postRltAuxiliary?H5056RltCoupling.Apply(result,finalRlt,rltDefinitions,InstalledProcessCalendar?project:null):result;
     }
 }
