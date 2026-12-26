@@ -148,7 +148,9 @@ public static class ReportCheck {
       if(!machines.TryGetValue(priority.GeneratorUnitId,out var unit) ||
           (unit.Services & priority.Services)!=priority.Services)
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
-  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets).Concat(national.ConvergedServices.Select(x=>x.Inlets)))
+  var solarComparisons=native.States.Select(s=>s.PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant?.InstalledSolarComparison)
+      .OfType<Lazy<Thermal.H5056CoupledPlant.Inlets>>().Select(l=>l.Value).ToArray();
+  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets).Concat(national.ConvergedServices.Select(x=>x.Inlets)).Concat(solarComparisons))
   {
       var heatingPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
       var waterPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
@@ -325,6 +327,14 @@ public static class ReportCheck {
                  ReferenceEquals(rkReference.ConditionalHeatingLedger,independent.ConditionalHeatingLedger))))
               throw new InvalidOperationException("SK fixed rating changed or reused monthly RK result: "+id);
       }
+      var solarAudit=independent?.InstalledSolarComparison?.Value;
+      if(solarAudit is not null&&(!stateFirst||mixedPosted||independent?.InstalledRenewablesExcluded!=true||
+          independent.ConnectedInlets is not {SolarServiceMonths:null,SolarAuxiliaryMonths:null,SolarBoilerMonths:null}||
+          solarAudit.SolarServiceMonths is not {Count:12}||solarAudit.SolarAuxiliaryMonths is not {Count:12}||
+          solarAudit.SolarBoilerMonths is not {Count:12}||result is null||
+          result.SystemFlowMetrics.Where(p=>p.Key.EndsWith(".SOLAR_YIELD",StringComparison.Ordinal))
+              .Any(p=>p.Value.ToArray().Any(q=>q!=0))))
+          throw new InvalidOperationException("Installed solar buffer crossed the independent reference boundary: "+id);
       var iteration=national.ConvergedServices.SingleOrDefault(x=>x.Scenario==state.Scenario);
       if((iteration is not null)!=(result is not null&&!stateFirst))
           throw new InvalidOperationException("Competing, missing or unpublished coupled state: "+id);
@@ -630,6 +640,13 @@ public static class ReportCheck {
           ResidentialFanCalendar=result?.CompletenessNote.Contains("Residential fan calendar uses reference ventilation",StringComparison.Ordinal)==true,
           PhysicalNwgReferenceCooling=result?.CompletenessNote.Contains("NWG_PHYSICAL_COOLING_BASIS:",StringComparison.Ordinal)==true,
           ConditionalCoolingCalendar=result?.CompletenessNote.Contains("H5058_CONDITIONAL_CALENDAR:",StringComparison.Ordinal)==true,
+          InstalledSolarComparison=solarAudit is null?null:new {
+              SolarAllocation=solarAudit.SolarServiceMonths,
+              SolarAuxiliary=solarAudit.SolarAuxiliaryMonths,
+              SolarBackup=solarAudit.SolarBoilerMonths?.Select(m=>new {m.Month,m.RequiredHeatingKilowattHours,
+                  m.RequiredDhwKilowattHours,m.RuntimeHours,m.StandbyHours,m.AvailableHours,
+                  m.BoilerOrHeatExchangerLossKilowattHours,m.CombinedCyclingLossKilowattHours,m.DhwCyclingStorageVolumePerSystemLitres,m.DhwStorageBridgeMinutes,m.DisplacedHotReadinessKwh,m.DisplacedCalendarCyclingKwh,m.DeliveredSolarKwh,m.Branch}).ToArray(),
+          },
           InstalledNetwork=iteration is null?null:new {iteration.Passes,iteration.CarrierRows,network.UsesLocalBranches,
               iteration.ServiceResidualKwh,iteration.RecoveryResidualKwh,iteration.ServiceRecovery,
               iteration.BuildingRecovery,iteration.CalculatedRecovery,iteration.ExcludedByReferenceView,

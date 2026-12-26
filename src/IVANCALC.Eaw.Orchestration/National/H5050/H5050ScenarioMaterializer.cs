@@ -660,7 +660,8 @@ internal sealed class H5050ScenarioMaterializer
         (TransmissionConductanceResult Transmission,VentilationConductanceResult Ventilation,
             IReadOnlyList<ZoneAnnualLightingEnergyInput> Lighting)? physicalReferenceCoolingBasis=null,
         H5050ReferenceRequirementBoundary? rkDesign=null,EawProject? pairedHpProject=null,
-        IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null, AllowableElectricity? zul=null)
+        IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null, AllowableElectricity? zul=null,
+        bool installedSolarComparison=false)
     {
         // Select the state's equipment before executing any installed thermal
         // or generator operator. An admitted independent plant supplies both
@@ -671,7 +672,8 @@ internal sealed class H5050ScenarioMaterializer
         if(request.NationalServices is not null &&
            kind is (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))
         {
-            stateFirstHold=StateFirstDependencyHold(request,project,coolingDefinitions);
+            stateFirstHold=installedSolarComparison?"INSTALLED_SOLAR_COMPARISON":
+                StateFirstDependencyHold(request,project,coolingDefinitions);
             if(stateFirstHold is null)
             {
                 if(request.RltDefinitions.Count!=0||request.PreBalanceTransfers.RltAirChangeTransfers.Count==0)
@@ -696,8 +698,34 @@ internal sealed class H5050ScenarioMaterializer
                 if(plant is {Status:"CALCULATED_CONDITIONAL",ConnectedInlets:not null,
                     ConditionalHeatingLedger:not null,Heb:{Length:12},IndependentHeatingTechnology:not null,
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
+                {
+                    if(ReplacesInstalledSolar(request,project))
+                    {
+                        // Only the validation consumer requests this separate run.
+                        // No installed recovery, collector credit or drive crosses
+                        // into the independent reference state or its convergence list.
+                        plant=plant with {InstalledSolarComparison=new Lazy<H5056CoupledPlant.Inlets>(()=>
+                        {
+                            var audit=new List<MonthlyServiceConvergence>();
+                            _=CalculateState(request,project,prepared,geometry,transmission,ventilation,climate,
+                                lightingInputs,lighting,h5056Pre,h5057Pre,profiles,coolingDefinitions,kind,
+                                demandView,denominator,cancellationToken,audit,physicalReferenceCoolingBasis,
+                                zul:zul,installedSolarComparison:true);
+                            var row=audit.Single();
+                            if(row.Scenario!=kind||row.Passes is <2 or >60||row.CarrierRows<=0||
+                               !double.IsFinite(row.ServiceResidualKwh+row.RecoveryResidualKwh)||
+                               row.ServiceResidualKwh is <0 or >1e-6||row.RecoveryResidualKwh is <0 or >1e-6||
+                               row.ServiceRecovery.Count!=12||row.CalculatedRecovery.Count!=12||row.BuildingRecovery.Count!=12||
+                               Enumerable.Range(0,12).Any(m=>!double.IsFinite(row.ServiceRecovery[m]+row.CalculatedRecovery[m])||
+                                   Math.Abs(row.ServiceRecovery[m]-row.CalculatedRecovery[m])>1e-6||
+                                   row.BuildingRecovery[m]!=(row.ExcludedByReferenceView?0:row.ServiceRecovery[m])))
+                                throw new InvalidOperationException("Installed solar comparison failed to converge.");
+                            return row.Inlets;
+                        })};
+                    }
                     return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
                         kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions,zul);
+                }
                 stateFirstHold="REFERENCE_PLANT: "+plant.Status+"; "+(plant.ConditionalHeatingLedgerHold??plant.Detail);
             }
             else
@@ -1651,7 +1679,7 @@ internal sealed class H5050ScenarioMaterializer
         if(!CanExecuteIndependentCooling(project,coolingDefinitions))return "COOLING_DEPENDENCY";
         if(request.HeatingDhwDefinitions.Any(d=>(H5056ResolvedHeatingEquipment.Services(d)&
             (H5056SystemFeature.Photovoltaics|H5056SystemFeature.ElectricalStorage|H5056SystemFeature.SolarThermal))!=0)
-            &&!ReplacesInstalledElectricalRenewables(request,project))
+            &&!ReplacesInstalledElectricalRenewables(request,project)&&!ReplacesInstalledSolar(request,project))
             return "RENEWABLE_OR_STORAGE_DEPENDENCY";
         if((request.ExternalSystemEnergy with {HouseholdOrOperationalElectricity=null})!=new H5050ExternalSystemEnergy())
             return "EXTERNAL_SERVICE_ENERGY_DEPENDENCY";
@@ -1669,6 +1697,21 @@ internal sealed class H5050ScenarioMaterializer
         if(request.NativeAhuElectricalPostings.Count!=0||request.UnifiedVentilationPostings.Count!=0)
             return "NATIVE_AIR_POSTING_DEPENDENCY";
         return null;
+    }
+
+    // A prescribed combined stored boiler replaces the installed thermal
+    // service train as a unit. Standalone postings remain guarded separately.
+    private static bool ReplacesInstalledSolar(EawCalculationRequest request,EawProject project)
+    {
+        if(request.NationalServices is null||request.HeatingDhwDefinitions.Count!=1||
+           request.PhotovoltaicDefinitions.Count!=0||project.UseZones.Count!=1)return false;
+        var installed=request.HeatingDhwDefinitions.Single();
+        var features=H5056ResolvedHeatingEquipment.Services(installed);
+        if(installed.ZoneId!=project.UseZones.Single().Id||!features.HasFlag(H5056SystemFeature.SolarThermal)||
+           (features&(H5056SystemFeature.Photovoltaics|H5056SystemFeature.ElectricalStorage|H5056SystemFeature.Chp))!=0)
+            return false;
+        return request.NationalServices.ReferencePlan(installed,project.RegulatoryContext.BuildingCategory) is
+            {DirectElectricBenchmark:null,ReferenceGenerator:H5050ReferenceGenerator.Pellet or H5050ReferenceGenerator.GasCondensing};
     }
 
     // The independently prescribed combined electric reference replaces both
@@ -1916,7 +1959,7 @@ internal sealed class H5050ScenarioMaterializer
             H5056NormativeEquationKernel.Eq320MonthlyHeatingTechnologyEnergyDemand(heating[m],demand.HeatingDemand[m],
                 plant.UsefulDhw![m],spaceEnergy.HeatPumpEnvironmentalYieldHeating[m],waterEnergy.HeatPumpEnvironmentalYieldDhw[m],
                 spaceEnergy.SolarThermalYieldHeating[m]+waterEnergy.SolarThermalYieldDhw[m]))):plant.IndependentHeatingTechnology!;
-        var excludeInstalledRenewables=ReplacesInstalledElectricalRenewables(request,project);
+        var excludeInstalledRenewables=ReplacesInstalledElectricalRenewables(request,project)||ReplacesInstalledSolar(request,project);
         var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
         var zone=project.UseZones.Single();
         var nwg=project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding;
@@ -1994,7 +2037,7 @@ internal sealed class H5050ScenarioMaterializer
         if(cooling.Zones.Any(z=>z.Eq1To18?.ConditionalCalendar is {Count:>0}))
             note+=" H5058_CONDITIONAL_CALENDAR: "+H5058ConditionalCoolingMonth.ProfileId+"; no normative admission.";
         if(mixed)note+=" Independent selected RH/TW owners on one verified common thermal state; unselected combined benchmark columns excluded.";
-        if(excludeInstalledRenewables)note+=" Installed-only PV and battery excluded by the independent combined-electric reference boundary; Actual/ReferenceVentilation equipment unchanged.";
+        if(excludeInstalledRenewables)note+=" Installed renewable equipment excluded by the independent combined reference plant; Actual/ReferenceVentilation equipment unchanged.";
         var metrics=BuildSystemFlowMetrics(demand,plant.IndependentHeatingResult,cooling);
         if(mixed)
         {

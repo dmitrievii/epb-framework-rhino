@@ -12,6 +12,10 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public IReadOnlyDictionary<string,IVANCALC.Eaw.Core.Primitives.MonthlyValues<IVANCALC.Eaw.Core.Primitives.EnergyKWh>>? IndependentSystemFlows {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public bool IndependentHeatingPosted {get;init;}
+ // Optional, non-posting counterfactual for qualification of the displaced
+ // installed collector, buffer and backup on the allowable envelope.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public Lazy<H5056CoupledPlant.Inlets>? InstalledSolarComparison {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult? IndependentDemand {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]

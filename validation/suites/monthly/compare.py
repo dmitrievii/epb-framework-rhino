@@ -253,7 +253,8 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     mixed_space_hp_pair_holds=sum(bool(s.get('MixedSpaceHpPairHold')) for s in national_states),
     physical_nwg_reference_heating_states=sum(bool(s.get('PhysicalNwgReferenceHeating')) for s in national_states),
     residential_fan_calendar_states=sum(bool(s.get('ResidentialFanCalendar')) for s in national_states),
-    solar_service_allocation_states=sum(bool((s['InstalledNetwork'] or {}).get('SolarAllocation')) for s in national_states),
+    solar_service_allocation_states=sum(bool((s['InstalledNetwork'] or s.get('InstalledSolarComparison') or {}).get('SolarAllocation')) for s in national_states),
+    independent_solar_replacement_states=sum(bool(s.get('InstalledSolarComparison')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
     shared_secondary_exchanger_states=sum(bool(s['InstalledNetwork'] and
         s['InstalledNetwork'].get('SharedSecondaryExchangerOwner')) for s in national_states),
@@ -405,7 +406,7 @@ for metric, minimum in dict(published=234,energy_parity=198,monthly_service_pari
         physical_nwg_reference_heating_states=12,reference_hp_capacity_executed_states=18,
         reference_hp_paired_capacity_states=18,mixed_space_hp_paired_capacity_states=2,
         stored_reference_states=56,stored_reference_monthly_parity=46,
-        shared_boiler_states=56,shared_secondary_exchanger_states=50,solar_service_allocation_states=6).items():
+        shared_boiler_states=56,shared_secondary_exchanger_states=50,solar_service_allocation_states=6,independent_solar_replacement_states=2).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
 for case in national:
@@ -436,6 +437,11 @@ for case in national:
                     not all(abs(v-b)<=1e-7 for v,b in zip(row['Current'],row['Baseline']))):
                     discrepancies.append(dict(status='BOILER_SERVICE_REGRESSION',configuration=case['configuration'],
                         scenario=state['Scenario'],service=row['Use']))
+        comparison=state.get('InstalledSolarComparison')
+        if comparison:
+            if network or not state['StateFirstHeating'] or not state['StateFirstCoupledRecovery'] or not state['InstalledRenewablesExcluded']:
+                discrepancies.append(dict(status='SOLAR_REFERENCE_OWNERSHIP',configuration=case['configuration'],scenario=state['Scenario']))
+            network=comparison
         if network.get('SolarAllocation') and (len(network.get('SolarAuxiliary') or [])!=12 or
             any(abs(m['ResidualKwh'])>1e-8 or min(m['HeatingKwh'],m['WaterKwh'],m['TotalKwh'])<0
                 for m in network['SolarAuxiliary'])):
