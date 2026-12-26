@@ -406,6 +406,7 @@ public sealed class MonthlyServiceGraph
     public H505xTechnicalSystemBootstrapResult Projection {get;}
     internal H5056CoupledPlant? Plant {get;}
     internal H5056LocalHeatPumpEquipment? LocalHeatPump {get;private set;}
+    internal H5050ConversionFactorProfile? InstalledElectricityFactors {get;private set;}
     internal H5056CoupledPlant? ForInstalledRows(IReadOnlyList<H5056HeatingDhwDefinition> rows)
         =>rows.Count==1&&ReferenceEquals(rows[0],installedHeating)?Plant:null;
     public IReadOnlyList<EawCanonicalGeneratorDispatch.Binding> Dispatch {get;}
@@ -511,6 +512,7 @@ public sealed class MonthlyServiceGraph
         {
             if(request.ExternalMonthlyConversionFactors.Count!=0)
                 throw new InvalidOperationException("Competing monthly conversion factor owners.");
+            InstalledElectricityFactors=factors;
             request=request with {ExternalMonthlyConversionFactors=new[]{factors}};
         }
         RequireNationalInput(request);

@@ -36,6 +36,8 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  [System.Text.Json.Serialization.JsonIgnore]
  public bool InstalledRenewablesExcluded {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
+ public bool InstalledElectricityFactorsExcluded {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore]
  public H5056SharedReferenceEquipment.OwnedWaterRecovery? OwnedWaterRecovery {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public H5056SharedReferenceEquipment.OwnedWaterRecovery? SelectedWaterRecovery {get;init;}

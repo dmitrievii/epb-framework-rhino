@@ -38,9 +38,12 @@ public sealed class H5050ScenarioCalculator
         else if (input.DistrictCoolingConversionApproval is not null)
             throw new InvalidOperationException("EN45-6E5R1-COOLING_AUTHORITY: no physical imported chilled-energy carrier to authorize");
         var providedResolver = factorResolver;
+        var independentElectricity=referenceBoundary?.IndependentPlant is
+            {IndependentHeatingPosted:true,InstalledRenewablesExcluded:true,InstalledElectricityFactorsExcluded:true};
         factorResolver = carrier => carrier == H5050EnergyCarrier.DistrictCoolingUnrated
             ? authorizedCold ?? throw new InvalidOperationException("EN45-6E5R1-COOLING_AUTHORITY: no approved factor")
-            : providedResolver?.Invoke(carrier) ?? H5050ConversionFactorProfile.Constant(
+            : (independentElectricity && carrier==H5050EnergyCarrier.Electricity
+                ? null : providedResolver?.Invoke(carrier)) ?? H5050ConversionFactorProfile.Constant(
                 carrier,H5050ConversionFactorCatalog.Resolve(carrier));
 
         if (!double.IsFinite(input.GrossFloorAreaSquareMetres) || input.GrossFloorAreaSquareMetres <= 0.0)

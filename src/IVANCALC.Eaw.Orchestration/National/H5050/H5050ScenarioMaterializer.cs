@@ -1981,6 +1981,13 @@ internal sealed class H5050ScenarioMaterializer
                 plant.UsefulDhw![m],spaceEnergy.HeatPumpEnvironmentalYieldHeating[m],waterEnergy.HeatPumpEnvironmentalYieldDhw[m],
                 spaceEnergy.SolarThermalYieldHeating[m]+waterEnergy.SolarThermalYieldDhw[m]))):plant.IndependentHeatingTechnology!;
         var excludeInstalledRenewables=ReplacesInstalledElectricalRenewables(request,project)||ReplacesInstalledSolar(request,project);
+        // Only a profile supplied by the displaced installation belongs to
+        // Actual / RefVent. Independently supplied project factors stay in force.
+        var installedFactors=request.NationalServices?.InstalledElectricityFactors;
+        var excludeInstalledFactors=excludeInstalledRenewables && installedFactors is not null &&
+            installedFactors.Carrier==H5050EnergyCarrier.Electricity &&
+            request.ExternalMonthlyConversionFactors.Count==1 &&
+            ReferenceEquals(installedFactors,request.ExternalMonthlyConversionFactors[0]);
         var area=project.Building.ConditionedGrossFloorAreaSquareMetres;
         var zone=project.UseZones.Single();
         var nwg=project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding;
@@ -2058,6 +2065,7 @@ internal sealed class H5050ScenarioMaterializer
         if(cooling.Zones.Any(z=>z.Eq1To18?.ConditionalCalendar is {Count:>0}))
             note+=" H5058_CONDITIONAL_CALENDAR: "+H5058ConditionalCoolingMonth.ProfileId+"; no normative admission.";
         if(mixed)note+=" Independent selected RH/TW owners on one verified common thermal state; unselected combined benchmark columns excluded.";
+        if(excludeInstalledFactors)note+=" Independent benchmark uses catalogue electricity factors. Installed monthly factors remain on installed services.";
         if(excludeInstalledRenewables)note+=" Installed renewable equipment excluded by the independent combined reference plant; Actual/ReferenceVentilation equipment unchanged.";
         var metrics=BuildSystemFlowMetrics(demand,plant.IndependentHeatingResult,cooling);
         if(mixed)
@@ -2077,6 +2085,7 @@ internal sealed class H5050ScenarioMaterializer
             ReferenceRequirementBoundary=boundary with {MixedServicesPosted=mixed,MixedCommonRecoveryResidualKwh=mixedRecoveryResidual,
                 IndependentPlant=plant with {IndependentHeatingPosted=!mixed,
                 InstalledRenewablesExcluded=excludeInstalledRenewables,
+                InstalledElectricityFactorsExcluded=excludeInstalledFactors,
                 IndependentCoolingExecuted=coolingDefinitions.Count>0,IndependentPvExecuted=request.PhotovoltaicDefinitions.Count>0,
                 Detail=plant.Detail+(mixed?" Selected water service posted on the verified common thermal state.":" State-first independent services posted; installed heating was not executed for this state.")+
                     " Explicit PV uses the existing climate-specific technical generation convention. No statutory admission."}}
