@@ -64,20 +64,44 @@ public static class H5050ReferenceEquipmentPlanner
     public static H5050ReferenceEquipmentPlan ResolveServicePlans(H5056HeatingDhwDefinition actual, BuildingCategory category,
         int? pipeInstallationYear = null) => ResolveCore(actual,category,pipeInstallationYear,true);
 
+    // A verified alternative plant may have one primary compressor serving
+    // both branches. Its heating-only backup does not own the reference DHW.
+    public static H5050ReferenceEquipmentPlan ResolveAlternativePrimary(H5056HeatingDhwDefinition actual,
+        BuildingCategory category, H5056LocalHeatPumpEquipment equipment)
+    {
+        equipment.Validate(false);
+        if (category != BuildingCategory.SingleFamilyHouse ||
+            H5056ResolvedHeatingEquipment.GeneratorKind(actual) != H5056GeneratorKind.BivalentHeatPump ||
+            actual.DhwTopology?.GeneratorConnection != H5056DhwGeneratorConnection.SharedHeatingGenerator)
+            throw new InvalidOperationException("Alternative HP reference requires a shared compressor and cylinder.");
+        return ResolveCore(actual,category,null,true,true);
+    }
+
     private static H5050ReferenceEquipmentPlan ResolveCore(H5056HeatingDhwDefinition actual, BuildingCategory category,
-        int? pipeInstallationYear,bool resolveSeparateServices)
+        int? pipeInstallationYear,bool resolveSeparateServices,bool alternativePrimary=false)
     {
         ArgumentNullException.ThrowIfNull(actual);
         if (!Enum.IsDefined(category) || !Enum.IsDefined(actual.Preset)) throw new ArgumentOutOfRangeException(nameof(category));
         if (pipeInstallationYear is <= 0) throw new ArgumentOutOfRangeException(nameof(pipeInstallationYear));
-        var meta = H5056HeatingDhwCatalog.Metadata(actual.Preset);
-        var kind = actual.GeneratorClassification is { IndependentProductionGenerator: true } g ? g.GeneratorKind : meta.GeneratorKind;
-        var fuel = actual.GeneratorClassification is { IndependentProductionGenerator: true } c ? c.Fuel : meta.EnergyCarrier;
+        var kind = actual.GeneratorClassification is { IndependentProductionGenerator: true } g ? g.GeneratorKind : H5056ResolvedHeatingEquipment.GeneratorKind(actual);
+        var fuel = actual.GeneratorClassification is { IndependentProductionGenerator: true } c ? c.Fuel : H5056ResolvedHeatingEquipment.Carrier(actual);
+        // Where direct water heating and local combustion have separate
+        // physical owners, select the heating technology from the released
+        // conversion row. The electric benchmark applies to water only.
         var directH = kind == H5056GeneratorKind.DirectElectric;
         var directW = actual.DhwTopology?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric ||
             (directH && (actual.DhwTopology is null || actual.DhwTopology.GeneratorConnection == H5056DhwGeneratorConnection.SharedHeatingGenerator)) || (actual.GeneratorClassification?.IndependentProductionGenerator != true && actual.Preset is H5056HeatingDhwPreset.EfhWorstCase or H5056HeatingDhwPreset.MfhGasRoomHeaterWithElectricBoiler or H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler);
         H5050ReferenceGenerator? generator = null; string clause = "8"; string? hold = null;
-        if ((directH && fuel != H5056EnergyCarrier.Electricity) || (kind == H5056GeneratorKind.HeatPump && fuel != H5056EnergyCarrier.Electricity) || kind is H5056GeneratorKind.BivalentHeatPump or H5056GeneratorKind.IndividualStove or H5056GeneratorKind.RoomHeater || fuel == H5056EnergyCarrier.Mixed || (directH != directW && !(resolveSeparateServices && directW && !directH)))
+        var localFuel=resolveSeparateServices&&actual.GeneratorClassification is null&&directW&&!directH
+            ?H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(actual):null;
+        if (alternativePrimary)
+            (generator,clause,hold)=(H5050ReferenceGenerator.AirWaterHeatPump,"8.2.6–10",
+                "Primary compressor comparison only. Bivalent allocation and statutory authority remain open.");
+        else if(localFuel==H5056EnergyCarrier.NaturalGas)
+            (generator,clause)=(H5050ReferenceGenerator.GasCondensing,"8.2.3");
+        else if(localFuel is H5056EnergyCarrier.Biomass or H5056EnergyCarrier.LogWood or H5056EnergyCarrier.WoodChips)
+            (generator,clause)=(H5050ReferenceGenerator.Pellet,"8.2.4");
+        else if ((directH && fuel != H5056EnergyCarrier.Electricity) || (kind == H5056GeneratorKind.HeatPump && fuel != H5056EnergyCarrier.Electricity) || kind is H5056GeneratorKind.BivalentHeatPump or H5056GeneratorKind.IndividualStove or H5056GeneratorKind.RoomHeater || fuel == H5056EnergyCarrier.Mixed || (directH != directW && !(resolveSeparateServices && directW && !directH)))
             hold = "Mixed service/technology allocation must be explicitly resolved; no combined reference generator inferred.";
         else if (directH) { generator = H5050ReferenceGenerator.AirWaterHeatPump; clause = "8.3"; }
         else if (kind == H5056GeneratorKind.HeatPump) { generator = H5050ReferenceGenerator.AirWaterHeatPump; clause = "8.2.6–10"; }

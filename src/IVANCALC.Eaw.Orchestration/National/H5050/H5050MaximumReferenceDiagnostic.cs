@@ -257,38 +257,46 @@ public static class H5050MaximumReferenceDiagnostic
         if((mode is "combined-planned" or "b9a-planned") && !district) combinedPower=H5056HeatingGenerationCatalog.Resolve(actual.Preset).NominalPowerPerSystemKilowatts;
         if(inheritedRating.HasValue) combinedPower=inheritedRating.Value;
         if(declaredReferenceRating is not null) combinedPower=declaredReferenceRating.NominalThermalKilowatts;
-        var input=H5056DhwLossCatalog.Resolve(physicalBoiler ? (physicalDistrict?H5056HeatingDhwPreset.EfhDistrictHeating70_55:physicalPellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.EfhGasCombination70_55) : actual.Preset) with {FittingType=H5056DhwFittingType.TwoHandle,DistributionLocation=H5056PipeLocation.Unconditioned,RiserLocation=H5056PipeLocation.Conditioned,DistributionInsulation=H5056PipeInsulationRatio.EqualDiameterPre2025,RiserInsulation=H5056PipeInsulationRatio.EqualDiameterPre2025,DistributionFittingsInsulated=true,RiserFittingsInsulated=true,HasCirculation=mode is "combined-category" or "combined-path2-category" or "b9a-category" or "b9a-hygienic" or "b9a-real-lt" or "b9a-planned" or "b9a-nwg-real" or "b9a-pellet-age" or "b9a-both" or "b9a-stop-001" or "b9a-stop-01" or "b9a-stop-relative" or "b9a-stop-01-modern" or "b9a-stop-01-real" or "b9a-stop-01-ledger" or "b9a-stop-01-light" or "b9a-stop-01-nwg-analogue" or "b9a-stop-01-nwg-calendar-light" or "b9a-stop-01-nwg-height-light" or "b9a-stop-01-nwg-ref-solar" or "b9a-stop-01-nwg-analogue-light" or "b9a-stop-01-nwg-real-benchmark-light" or "b9a-stop-01-nwg-real-benchmark-calendar" or "b9a-stop-01-nwg-fixed-light-month" or "b9a-stop-01-nwg-real-gamma" or "b9a-stop-01-nwg-actual-solar-benchmark" or "b9a-stop-01-nwg-inverse-height-light" or "b9a-stop-01-nwg-actual-gains"?!efh:H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation,BranchMaterial=H5056DhwBranchMaterial.Plastic,StorageType=H5056DhwStorageType.IndirectPost1994,StorageHasElectricImmersionHeater=false,StorageHasSolarRegister=false,StorageConnectionsInsulated=true,StorageLocation=H5056PipeLocation.Unconditioned,SystemUnitCount=1,GrossFloorAreaPerSystemSquareMetres=null,SingleFamilyHouse=efh,DistributionAndRiserApplicable=true,SourceTranscribed=false,ProjectDeclaredAndValidated=false,Source="B9 OIB §8 diagnostic projection"};
-        if(hpRef) {
-            input=input with { StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994, HasCirculation=physicalHpReference?false:mixedHp?!efh:H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation, Source=mixedHp?"B12K OIB §8.3.1, Table16 EFH/MFH temperature and category circulation; conditional rating":"B11D OIB §8.1/8.2.9; remaining topology/rating assumptions not admitted" };
-            // §8 inherits unspecified planned equipment. Retain the declared 12 kW thermal rating as a conditional fixture input, not a normative sizing rule.
-            if(!b12eDefaultRatingCandidate && !mixedHp) combinedPower=b11iConditionalReferenceRatingKw??(requestedMode=="b11d-air-water-capacity-control"?24:12);
-        }
-        if(gasRef) {
-            input=input with {StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,HasCirculation=sharedGasReferenceRating || H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation,Source="B12I OIB 8.1/8.2.11 gas absorption reference; inherited circulation; non-admitted"};
-            if(!sharedGasReferenceRating) combinedPower=220; // Table 20; OIB section 8 inheritance; REF5Y conditional Eq43/76 rating
-        }
+        // Compute the local design candidate for capacity diagnostics, but
+        // only materialize a new physical plant on the independent RK design.
+        // Fixed SK execution consumes the exact already resolved RK equipment.
+        if(hpRef && !b12eDefaultRatingCandidate && !mixedHp)
+            combinedPower=b11iConditionalReferenceRatingKw??(requestedMode=="b11d-air-water-capacity-control"?24:12);
+        if(gasRef && !sharedGasReferenceRating) combinedPower=220;
         var owner=gasRef?"B12I_REFERENCE_ONLY:OIB_RL6_2025_SECTION8":hpRef?(mixedHp?"B12K_REFERENCE_ONLY:OIB_RL6_2025_SECTION8_3":"B11D_REFERENCE_ONLY:OIB_RL6_2025_SECTION8"):"B9_REFERENCE_ONLY:OIB_RL6_2025_SECTION8";
-        var def=new H5056HeatingDhwDefinition(actual.ZoneId,preset,owner,new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower)) {
-            DhwTopology=new H5056DhwPhysicalTopology(input,H5056DhwGeneratorConnection.SharedHeatingGenerator,owner+":GEN",owner),
-            HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(H5056PipeLocation.Unconditioned,H5056PipeLocation.Conditioned,H5056PipeInsulationRatio.EqualDiameterPre2025,H5056PipeInsulationRatio.EqualDiameterPre2025,H5056PipeInsulationRatio.OneThird,true,true,true,SharedTwoPipeDistribution:false,SourceId:owner,DesignFlowTemperatureCelsius:efh?55:60,DesignReturnTemperatureCelsius:efh?45:35),
-            HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ZoneRoomThermostatWithTimeControl,H5056EmitterType.RadiatorOrIndividualHeater,SourceId:owner),
-            HeatingStorageAuthoring=pellet?new H5056HeatingStorageAuthoringDefinition(Location:H5056PipeLocation.Unconditioned,ConnectionsInsulated:true,AgeClass:H5056HeatingStorageAgeClass.From1994,SizingRoute:H5056HeatingStorageSizingRoute.OtherHeatingSystem,TemperatureRoute:H5056HeatingStorageTemperatureRoute.HeatingBoiler,SourceId:owner):null,
-            UseOibReferenceBoilerCoefficients=!district,ReconcilePositiveH5050DemandWithZeroHeatingFraction=true};
-        if(hpRef) def=def with {
-            Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:mixedHp&&!efh?60:45,HeatPumpThermodynamicQualityFactor:0.36),
-            GeneratorClassification=new H5056GeneratorClassification(H5056GeneratorKind.HeatPump,H5056EnergyCarrier.Electricity,"OIB_AIR_WATER_REFERENCE",null,combinedPower){ IndependentProductionGenerator=true, HeatPumpSourceSinkFamily=H5056HeatPumpSourceSinkFamily.OutdoorAirToWater },
-            HeatingDistributionAuthoring=def.HeatingDistributionAuthoring! with {DesignFlowTemperatureCelsius=40,DesignReturnTemperatureCelsius=30},
-            HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ElectronicRoomControlWithOptimization,H5056EmitterType.SurfaceHeating,SourceId:owner),
-            UseOibReferenceBoilerCoefficients=false, ReconcilePositiveH5050DemandWithZeroHeatingFraction=false
-        };
-        if(gasRef) def=def with {
-            Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:60),
-            HeatingDistributionAuthoring=def.HeatingDistributionAuthoring! with {DesignFlowTemperatureCelsius=40,DesignReturnTemperatureCelsius=30},
-            HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ElectronicRoomControlWithOptimization,H5056EmitterType.SurfaceHeating,SourceId:owner),
-            UseOibReferenceBoilerCoefficients=false, ReconcilePositiveH5050DemandWithZeroHeatingFraction=false
-        };
         var localDesignCandidate=combinedPower;
-        if(fixedReference is not null) {
+        H5056HeatingDhwDefinition def;
+        if(fixedReference is null)
+        {
+            var dhwBasis=H5056DhwLossCatalog.Resolve(physicalBoiler ? (physicalDistrict?H5056HeatingDhwPreset.EfhDistrictHeating70_55:physicalPellet?H5056HeatingDhwPreset.EfhPelletLowTemperature70_55:H5056HeatingDhwPreset.EfhGasCombination70_55) : actual.Preset);
+            var input=H5056SharedReferenceEquipment.MaterializeLocalStoredDhw(dhwBasis,efh,
+                mode is "combined-category" or "combined-path2-category" or "b9a-category" or "b9a-hygienic" or "b9a-real-lt" or "b9a-planned" or "b9a-nwg-real" or "b9a-pellet-age" or "b9a-both" or "b9a-stop-001" or "b9a-stop-01" or "b9a-stop-relative" or "b9a-stop-01-modern" or "b9a-stop-01-real" or "b9a-stop-01-ledger" or "b9a-stop-01-light" or "b9a-stop-01-nwg-analogue" or "b9a-stop-01-nwg-calendar-light" or "b9a-stop-01-nwg-height-light" or "b9a-stop-01-nwg-ref-solar" or "b9a-stop-01-nwg-analogue-light" or "b9a-stop-01-nwg-real-benchmark-light" or "b9a-stop-01-nwg-real-benchmark-calendar" or "b9a-stop-01-nwg-fixed-light-month" or "b9a-stop-01-nwg-real-gamma" or "b9a-stop-01-nwg-actual-solar-benchmark" or "b9a-stop-01-nwg-inverse-height-light" or "b9a-stop-01-nwg-actual-gains"?!efh:H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation,"B9 OIB §8 diagnostic projection");
+            if(hpRef)
+                input=input with { StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994, HasCirculation=physicalHpReference?false:mixedHp?!efh:H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation, Source=mixedHp?"B12K OIB §8.3.1, Table16 EFH/MFH temperature and category circulation; conditional rating":"B11D OIB §8.1/8.2.9; remaining topology/rating assumptions not admitted" };
+            if(gasRef)
+                input=input with {StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994,HasCirculation=sharedGasReferenceRating || H5056DhwLossCatalog.Resolve(actual.Preset).HasCirculation,Source="B12I OIB 8.1/8.2.11 gas absorption reference; inherited circulation; non-admitted"};
+            def=new H5056HeatingDhwDefinition(actual.ZoneId,preset,owner,new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower)) {
+                DhwTopology=new H5056DhwPhysicalTopology(input,H5056DhwGeneratorConnection.SharedHeatingGenerator,owner+":GEN",owner),
+                HeatingDistributionAuthoring=H5056SharedReferenceEquipment.MaterializeHeatingAuthoring(efh?55:60,efh?45:35,owner),
+                HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ZoneRoomThermostatWithTimeControl,H5056EmitterType.RadiatorOrIndividualHeater,SourceId:owner),
+                HeatingStorageAuthoring=pellet?new H5056HeatingStorageAuthoringDefinition(Location:H5056PipeLocation.Unconditioned,ConnectionsInsulated:true,AgeClass:H5056HeatingStorageAgeClass.From1994,SizingRoute:H5056HeatingStorageSizingRoute.OtherHeatingSystem,TemperatureRoute:H5056HeatingStorageTemperatureRoute.HeatingBoiler,SourceId:owner):null,
+                UseOibReferenceBoilerCoefficients=!district,ReconcilePositiveH5050DemandWithZeroHeatingFraction=true};
+            if(hpRef) def=def with {
+                Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:mixedHp&&!efh?60:45,HeatPumpThermodynamicQualityFactor:0.36),
+                GeneratorClassification=new H5056GeneratorClassification(H5056GeneratorKind.HeatPump,H5056EnergyCarrier.Electricity,"OIB_AIR_WATER_REFERENCE",null,combinedPower){ IndependentProductionGenerator=true, HeatPumpSourceSinkFamily=H5056HeatPumpSourceSinkFamily.OutdoorAirToWater },
+                HeatingDistributionAuthoring=def.HeatingDistributionAuthoring! with {DesignFlowTemperatureCelsius=40,DesignReturnTemperatureCelsius=30},
+                HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ElectronicRoomControlWithOptimization,H5056EmitterType.SurfaceHeating,SourceId:owner),
+                UseOibReferenceBoilerCoefficients=false, ReconcilePositiveH5050DemandWithZeroHeatingFraction=false
+            };
+            if(gasRef) def=def with {
+                Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:60),
+                HeatingDistributionAuthoring=def.HeatingDistributionAuthoring! with {DesignFlowTemperatureCelsius=40,DesignReturnTemperatureCelsius=30},
+                HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ElectronicRoomControlWithOptimization,H5056EmitterType.SurfaceHeating,SourceId:owner),
+                UseOibReferenceBoilerCoefficients=false, ReconcilePositiveH5050DemandWithZeroHeatingFraction=false
+            };
+        }
+        else
+        {
             def=fixedReference.Definition;heatPower=fixedReference.HeatingPowerKw;combinedPower=fixedReference.CombinedPowerKw;
             dhwPower=fixedReference.DhwPowerKw!.Value;designLt=fixedReference.DesignTransmissionWK!.Value;designLv=fixedReference.DesignVentilationWK!.Value;
         }

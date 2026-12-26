@@ -32,6 +32,7 @@ internal static class EawHourlySystemOwnershipAdapter
             systems.Rlt.Where(x=>!x.IsPlaceholder&&x.Data is not null).Select(x=>x.Data!),
             x=>x.ZoneIds.Select(z=>z.Value),"VENTILATION_RLT",diagnostics);
 
+        var sharedFlows=VentilationSourceBinding.SharedDesignFlows(systems);
         var ventByZone=new Dictionary<string,List<VentilationDefinition>>(StringComparer.Ordinal);
         foreach(var v in systems.Ventilation.Where(x=>!x.IsPlaceholder&&x.CoreVentilation is not null).Select(x=>x.CoreVentilation!))
         {
@@ -89,8 +90,10 @@ internal static class EawHourlySystemOwnershipAdapter
                 }
                 else
                 {
-                    qv=AllocateAirflowByVolume(ventilation.MechanicalAirFlowCubicMetresPerHour.Value,ventilation.ZoneIds.Select(z=>z.Value),zone,zoneMap,diagnostics,"VENTILATION");
-                    local.Add("Mechanical design airflow is authored by the connected custom Ventilation subsystem and allocated by served-zone volume.");
+                    qv=sharedFlows.TryGetValue(zone.ZoneId,out var sharedFlow)?sharedFlow:
+                    AllocateAirflowByVolume(ventilation.MechanicalAirFlowCubicMetresPerHour.Value,ventilation.ZoneIds.Select(z=>z.Value),zone,zoneMap,diagnostics,"VENTILATION");
+                    local.Add(sharedFlows.ContainsKey(zone.ZoneId)?"Physical AHU branch design flow from the shared ventilation roster.":
+                        "Mechanical design airflow is authored by the connected custom Ventilation subsystem and allocated by served-zone volume.");
                 }
                 eta=ventilation.HeatRecoveryTemperatureEfficiency;
             }
@@ -164,6 +167,8 @@ internal static class EawHourlySystemOwnershipAdapter
             if(terminalFlow?.TryGetValue(zone.ZoneId,out var assignedFlow)==true)
             {
                 if(!mechanical||qv is not >0d||!double.IsFinite(assignedFlow)||assignedFlow<=0)throw new InvalidOperationException("REF14C4 mechanical airflow owner unresolved: "+zone.ZoneId);
+                if(sharedFlows.TryGetValue(zone.ZoneId,out var branchFlow)&&Math.Abs(assignedFlow-branchFlow)>1e-10)
+                    throw new InvalidOperationException("Competing hourly and monthly terminal airflow for "+zone.ZoneId);
                 qv=assignedFlow;
                 local.Add("REF14C4 connected terminal design airflow allocation: "+assignedFlow.ToString("R")+" m3/s; common design total retained.");
             }
@@ -363,7 +368,7 @@ internal static class EawHourlySystemOwnershipAdapter
     }
 
     private static double? ResolveHeatingRatedPowerKilowatts(EawHeatingSystemData heating) =>
-        heating.Generator.RatedPowerKilowatts ?? heating.Generator.Overrides.NominalHeatingPowerKilowatts;
+        CanonicalEquipment.GeneratorRating(heating.Generator);
 
     private static double? AllocatedPowerWatts(double? totalKilowatts,IEnumerable<string> servedZoneIds,string zoneId,IReadOnlyDictionary<string,ZoneRecord> zoneMap)
     {

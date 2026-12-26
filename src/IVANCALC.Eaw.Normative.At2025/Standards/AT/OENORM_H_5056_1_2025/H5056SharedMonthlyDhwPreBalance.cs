@@ -21,6 +21,8 @@ public static class H5056SharedMonthlyDhwPreBalance
     public sealed record ZoneInput(ZoneId Id, UsageProfileId Profile, double GrossArea, double ReferenceArea);
     public sealed record Result(B.Topology Topology,H5056DhwLossDiagnostics Common,H5056DhwPreBalanceResult Transfer,
         IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>> LocalEmission);
+    internal sealed record NetworkReceipt(B.NetworkIdentity Identity,H5056DhwLossDiagnostics Common,
+        H5056DhwPreBalanceResult Transfer,IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>> LocalEmission);
     private static readonly double[] Days={31,28,31,30,31,30,31,31,30,31,30,31};
     private static void Require(bool ok,string detail){if(!ok)throw new InvalidOperationException("REF9L-HOLD: "+detail);}
     private static bool N(double x)=>double.IsFinite(x)&&x>=0;
@@ -32,15 +34,30 @@ public static class H5056SharedMonthlyDhwPreBalance
         IReadOnlyList<ZoneInput> zones,IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,
         double roomCelsius,IReadOnlyList<double> outdoor,IReadOnlyDictionary<ZoneId,Outlet>? outlets=null)
     {
-        var topology=B.ResolveTopology(owner,buildingId,zones.Select(z=>z.Id).ToArray());
+        var zoneIds=zones.Select(z=>z.Id).ToArray();
+        var topology=B.ResolveTopology(owner,buildingId,zoneIds);
+        var receipt=CalculateNetwork(B.Identify(topology,zoneIds),physical,zones,usageDays,dailyDhwWh,dailyHours,
+            roomCelsius,outdoor,H5056DhwStorageType.IndirectPost1994,outlets);
+        return new(topology,receipt.Common,receipt.Transfer,receipt.LocalEmission);
+    }
+
+    // DHW loss/recovery depends on the physical network and declared storage
+    // technology, not the equipment operator that will subsequently supply heat.
+    internal static NetworkReceipt CalculateNetwork(B.NetworkIdentity topology,B.CommonPhysical physical,
+        IReadOnlyList<ZoneInput> zones,IReadOnlyList<double> usageDays,double dailyDhwWh,double dailyHours,
+        double roomCelsius,IReadOnlyList<double> outdoor,H5056DhwStorageType storageType,
+        IReadOnlyDictionary<ZoneId,Outlet>? outlets=null)
+    {
         var ids=zones.Select(z=>z.Id).ToHashSet();
+        Require(ids.Count>0&&ids.Count==zones.Count&&topology.Zones.Count==ids.Count&&ids.SetEquals(topology.Zones),
+            "exact DHW physical zone roster required");
         Require(zones.All(z=>P(z.GrossArea)&&P(z.ReferenceArea)&&z.GrossArea>=z.ReferenceArea&&Text(z.Profile.Value)),"invalid zone area or usage identity");
         Require(usageDays.Count==12&&usageDays.Select((d,m)=>N(d)&&d<=Days[m]).All(x=>x)&&N(dailyDhwWh)&&P(dailyHours)&&dailyHours<=24&&double.IsFinite(roomCelsius)&&outdoor.Count==12&&outdoor.All(double.IsFinite),"invalid common DHW calendar or temperature");
         Require(outlets is null||outlets.Keys.All(ids.Contains),"unknown local DHW outlet zone");
         if(outlets is not null)foreach(var outlet in outlets.Values)outlet.Validate();
         var d=physical.DhwNetwork;
         bool Location(H5056PipeLocation l)=>l is H5056PipeLocation.Conditioned or H5056PipeLocation.Unconditioned;
-        Require(d.SystemUnitCount==1&&d.LocalStorageUnitCount is null&&d.GrossFloorAreaPerSystemSquareMetres is null&&d.StorageType==H5056DhwStorageType.IndirectPost1994&&!d.StorageHasElectricImmersionHeater&&!d.StorageHasSolarRegister&&d.DistributionAndRiserApplicable&&Location(d.DistributionLocation)&&Location(d.RiserLocation)&&Location(d.StorageLocation)&&d.BranchLengthMetres==0&&d.StorageVolumeLitres is double litres&&P(litres)&&Text(d.Source),"single common indirect tank with explicit dimensions; local branches excluded");
+        Require(d.SystemUnitCount==1&&d.LocalStorageUnitCount is null&&d.GrossFloorAreaPerSystemSquareMetres is null&&d.StorageType==storageType&&!d.StorageHasElectricImmersionHeater&&!d.StorageHasSolarRegister&&d.DistributionAndRiserApplicable&&Location(d.DistributionLocation)&&Location(d.RiserLocation)&&Location(d.StorageLocation)&&d.BranchLengthMetres==0&&d.StorageVolumeLitres is double litres&&P(litres)&&Text(d.Source),"single common indirect tank with explicit dimensions; local branches excluded");
         Require(new[]{d.DistributionLengthMetres,d.RiserLengthMetres,d.CirculationDistributionLengthMetres,d.CirculationRiserLengthMetres}.All(x=>x.HasValue&&N(x.Value)),"explicit common DHW lengths required");
         foreach(var c in new[]{physical.HeatingCircuit,physical.DhwCircuit,physical.DhwStorage})
         {
@@ -68,7 +85,7 @@ public static class H5056SharedMonthlyDhwPreBalance
             var ep=(fitting+accounting)*z.ReferenceArea;
             var breakdown=new H5056RecoverableDhwBreakdown(z.ReferenceArea,ep,0,Equivalent(network.AnnualSum),store.AnnualSum,ep+Equivalent(network.AnnualSum+store.AnnualSum),dd.StorageMeanTemperatureCelsius,dailyHours,$"distribution={d.DistributionInsulation}; riser={d.RiserInsulation}",d.BranchMaterial.ToString(),dd.BranchTemperatureChangeLossWattsPerMetre,dd.DistributionPipeHeatEmissionWattsPerMetreKelvin,dd.DistributionEquivalentLengthFactor)
                 {PipeSourceOwnership="REF9L shared physical DHW: conditioned network and tank losses posted once at explicit host; cost shares not used for heat"};
-            results.Add(new(z.Id,z.Profile,label,z.GrossArea,z.ReferenceArea,useful,recovery,breakdown,$"REF9L:{topology.DhwCircuit.Id}/{topology.Storage.Id}; {d.Source}"));
+            results.Add(new(z.Id,z.Profile,label,z.GrossArea,z.ReferenceArea,useful,recovery,breakdown,$"REF9L:{topology.DhwCircuitId}/{topology.DhwStorageId}; {d.Source}"));
         }
         if(outlets is {Count:>0})dd=WithLocalEmission(dd,V(m=>emit.Values.Sum(v=>v[m])));
         for(int m=0;m<12;m++)Require(Near(emit.Values.Sum(v=>v[m]),dd.EmissionLosses[m])&&Near(results.Sum(z=>z.RecoverableDhwLossesKilowattHours[m]),dd.RecoverableLosses[m]),"shared pre-balance conservation");
@@ -78,16 +95,25 @@ public static class H5056SharedMonthlyDhwPreBalance
     /// <summary>Final settlement must use exactly the same DHW boundary as the B8110 pre-balance.</summary>
     public static void VerifyFinal(Result pre,B.Result final)
     {
-        Require(pre.Topology.Generator.Id==final.Boundary.GeneratorId&&pre.Topology.DhwCircuit.Id==final.Boundary.Physical.DhwCircuit.Id&&pre.Topology.Storage.Id==final.Boundary.Physical.DhwStorage.Id,"pre/post equipment identity changed");
-        var dd=final.Components.DhwDiagnostics;
-        Require(final.Boundary.Zones.Count==pre.Transfer.Zones.Count&&final.Components.Zones.Count==pre.Transfer.Zones.Count,"pre/post zone roster changed");
+        VerifyNetwork(new(B.Identify(pre.Topology,pre.Transfer.Zones.Select(z=>z.ZoneId).ToArray()),
+            pre.Common,pre.Transfer,pre.LocalEmission),final.Boundary,final.Components.DhwDiagnostics,final.Components.Zones);
+    }
+
+    internal static void VerifyNetwork(NetworkReceipt pre,B.Bound boundary,H5056DhwLossDiagnostics dd,
+        IReadOnlyList<H5056SharedMonthlyMaterialization.ZoneBalance> balances)
+    {
+        Require(pre.Identity.PlantId==boundary.PlantId&&pre.Identity.GeneratorId==boundary.GeneratorId&&
+            pre.Identity.DhwCircuitId==boundary.Physical.DhwCircuit.Id&&pre.Identity.DhwStorageId==boundary.Physical.DhwStorage.Id&&
+            pre.Identity.HeatingCircuitId==boundary.Physical.HeatingCircuit.Id&&
+            pre.Identity.HeatingBufferId==boundary.Physical.Buffer?.Boundary.Id,"pre/post equipment identity changed");
+        Require(boundary.Zones.Count==pre.Transfer.Zones.Count&&balances.Count==pre.Transfer.Zones.Count,"pre/post zone roster changed");
         for(int m=0;m<12;m++)
         {
             Require(Near(pre.Common.DistributionLosses[m],dd.DistributionLosses[m])&&Near(pre.Common.StorageLosses[m],dd.StorageLosses[m])&&Near(pre.Common.EmissionLosses[m],dd.EmissionLosses[m]),"pre/post DHW physical boundary changed");
             foreach(var z in pre.Transfer.Zones)
             {
-                var b=final.Boundary.Zones.Single(x=>x.ZoneId==z.ZoneId);
-                var r=final.Components.Zones.Single(x=>x.ZoneId==z.ZoneId);
+                var b=boundary.Zones.Single(x=>x.ZoneId==z.ZoneId);
+                var r=balances.Single(x=>x.ZoneId==z.ZoneId);
                 Require(Near(b.UsefulDhw[m],z.UsefulDhwHeatDemandKilowattHours[m])&&Near(b.DhwEmission[m],pre.LocalEmission[z.ZoneId][m])&&Near(r.RecoverableDhw[m],z.RecoverableDhwLossesKilowattHours[m]),"pre/post zone DHW transfer changed");
             }
         }

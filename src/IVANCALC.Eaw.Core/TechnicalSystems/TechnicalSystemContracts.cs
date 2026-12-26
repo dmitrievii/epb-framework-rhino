@@ -141,7 +141,7 @@ public sealed record EawEnergyPort(
     }
 }
 
-/// <summary>Installed terminal/emission system. Zone ownership is represented by a separate assignment.</summary>
+/// <summary>Installed service terminal/emission system, including domestic hot water draw-off. Zone ownership is represented by a separate assignment; DHW does not imply space conditioning.</summary>
 public sealed record EawEmissionSystem(
     string Id,
     string TechnologyId,
@@ -154,8 +154,8 @@ public sealed record EawEmissionSystem(
     public EawEmissionSystem Validate()
     {
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "emission");
-        if ((Services & (EawTechnicalService.SpaceHeating | EawTechnicalService.SpaceCooling | EawTechnicalService.AirHeating | EawTechnicalService.AirCooling)) == 0)
-            throw new InvalidOperationException($"Emission '{Id}' does not expose a space-conditioning service.");
+        if ((Services & (EawTechnicalService.SpaceHeating | EawTechnicalService.SpaceCooling | EawTechnicalService.AirHeating | EawTechnicalService.AirCooling | EawTechnicalService.DomesticHotWater)) == 0)
+            throw new InvalidOperationException($"Emission '{Id}' does not expose a supported terminal service.");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         return this;
     }
@@ -177,8 +177,8 @@ public sealed record EawZoneEmissionAssignment(
     {
         if (string.IsNullOrWhiteSpace(ZoneId.Value)) throw new ArgumentException("Zone ID is required.", nameof(ZoneId));
         if (string.IsNullOrWhiteSpace(EmissionId)) throw new ArgumentException("Emission ID is required.", nameof(EmissionId));
-        if (Service is not (EawTechnicalService.SpaceHeating or EawTechnicalService.SpaceCooling or EawTechnicalService.AirHeating or EawTechnicalService.AirCooling))
-            throw new InvalidOperationException("Zone emission assignments must bind one heating/cooling service.");
+        if (Service is not (EawTechnicalService.SpaceHeating or EawTechnicalService.SpaceCooling or EawTechnicalService.AirHeating or EawTechnicalService.AirCooling or EawTechnicalService.DomesticHotWater))
+            throw new InvalidOperationException("Zone emission assignments must bind one supported terminal service (space conditioning or DHW).");
         if (LoadFraction.HasValue && (!double.IsFinite(LoadFraction.Value) || LoadFraction.Value < 0.0 || LoadFraction.Value > 1.0))
             throw new ArgumentOutOfRangeException(nameof(LoadFraction));
         if (AllocationMode == EawEmissionAllocationMode.Fraction && !LoadFraction.HasValue)
@@ -247,8 +247,14 @@ public sealed record EawGeneratorUnit(
     string SourceId,
     string SourceNote = "")
 {
+    /// <summary>Homogeneous group represented by this node. Null for individual devices.
+    /// This count is never a virtual dwelling weight or an interval capacity multiplier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? EquipmentMultiplicity {get;init;}
+
     public EawGeneratorUnit Validate()
     {
+        if(EquipmentMultiplicity is <=1)throw new InvalidOperationException("A grouped equipment node requires more than one unit.");
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "generator");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         foreach (var capability in Capabilities) capability.Validate();
@@ -270,8 +276,14 @@ public sealed record EawStorageUnit(
     string SourceId,
     string SourceNote = "")
 {
+    /// <summary>Homogeneous group represented by this node. Null for individual devices.
+    /// This count is never a virtual dwelling weight or an interval capacity multiplier.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? EquipmentMultiplicity {get;init;}
+
     public EawStorageUnit Validate()
     {
+        if(EquipmentMultiplicity is <=1)throw new InvalidOperationException("A grouped equipment node requires more than one unit.");
         EawTechnicalSystemValidator.ValidateIdentity(Id, TechnologyId, SourceId, "storage");
         EawTechnicalSystemValidator.ValidateOwnedPorts(Id, Ports);
         if (VolumeLitres.HasValue && (!double.IsFinite(VolumeLitres.Value) || VolumeLitres.Value <= 0.0))
@@ -321,7 +333,12 @@ public sealed record EawSystemConnection(
 
 public sealed record EawDispatchServicePriority(EawTechnicalService Service, int Priority);
 public sealed record EawGeneratorDispatchPriority(string GeneratorUnitId, EawTechnicalService Services, int Priority, double? DeclaredShare = null);
-public sealed record EawDispatchConstraint(EawDispatchConstraintKind Kind, double? Value, string? Unit, string SourceId, string Note = "");
+public sealed record EawDispatchConstraint(EawDispatchConstraintKind Kind, double? Value, string? Unit, string SourceId, string Note = "")
+{
+    /// <summary>Null preserves plant-wide control on existing declarations.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EawTechnicalService? AppliesToServices {get;init;}
+}
 
 /// <summary>Control/dispatch policy is deliberately separated from physical connections.</summary>
 public sealed record EawDispatchPolicy(
@@ -337,6 +354,13 @@ public sealed record EawDispatchPolicy(
     {
         if (string.IsNullOrWhiteSpace(Id)) throw new ArgumentException("Dispatch policy ID is required.", nameof(Id));
         if (string.IsNullOrWhiteSpace(SourceId)) throw new ArgumentException("Dispatch source ID is required.", nameof(SourceId));
+        foreach(var constraint in Constraints)
+            if(constraint.AppliesToServices is {} scope)
+            {
+                var services=GeneratorPriorities.Aggregate(EawTechnicalService.None,(mask,row)=>mask|row.Services);
+                if(scope==EawTechnicalService.None||(scope & services)!=scope)
+                    throw new InvalidOperationException($"Dispatch '{Id}' has a constraint outside its declared services.");
+            }
         foreach (var item in GeneratorPriorities)
         {
             if (string.IsNullOrWhiteSpace(item.GeneratorUnitId)) throw new InvalidOperationException($"Dispatch '{Id}' contains an empty generator ID.");

@@ -14,7 +14,7 @@ public static class GeneratorCapacityEnvelopeResolver
         ArgumentNullException.ThrowIfNull(generator);
         double? Capacity(EawHeatGeneratorData x, string name)
         {
-            if(x.RatedPowerKilowatts is { } rated && (!double.IsFinite(rated)||rated<=0))
+            if(CanonicalEquipment.GeneratorRating(x) is { } rated && (!double.IsFinite(rated)||rated<=0))
                 throw new InvalidOperationException($"{name} rated thermal power must be finite and >0 kW.");
             if(x.MaximumAvailableThermalPowerKilowatts is { } maximum &&
                 (!double.IsFinite(maximum)||maximum<=0))
@@ -33,7 +33,7 @@ public static class GeneratorCapacityEnvelopeResolver
         var primary=generator.Primary??generator;
         var pmax=Capacity(primary,"Primary");
         if(generator.Secondary is not { } secondary)
-            return new("Single",primary.RatedPowerKilowatts,null,pmax,null,pmax,null,
+            return new("Single",CanonicalEquipment.GeneratorRating(primary),null,pmax,null,pmax,null,
                 generator.SourceInputsClosed,"Single generator: declared maximum is not a temperature-dependent availability guarantee.");
         var smax=Capacity(secondary,"Secondary");
         if(generator.BivalencePointCelsius is not { } point || !double.IsFinite(point))
@@ -49,7 +49,7 @@ public static class GeneratorCapacityEnvelopeResolver
         var certified=generator.SourceInputsClosed && generator.PresetHint is
             IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler
             && mode=="Alternative";
-        return new(mode,primary.RatedPowerKilowatts,secondary.RatedPowerKilowatts,
+        return new(mode,CanonicalEquipment.GeneratorRating(primary),CanonicalEquipment.GeneratorRating(secondary),
             pmax,smax,combined,point,certified,
             certified?"Existing H5056 HP/logwood alternate route; additional source-closure checks still apply."
                      :"Typed bivalent authoring only; no certified HP + district heating monthly dispatch implementation. H5056 §9.4.1/§9.4.2 define alternative/parallel heat allocations, but generator-specific energy supply must be validated.");

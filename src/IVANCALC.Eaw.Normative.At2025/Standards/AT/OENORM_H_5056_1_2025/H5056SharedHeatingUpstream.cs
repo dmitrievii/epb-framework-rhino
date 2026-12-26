@@ -100,10 +100,13 @@ public static class H5056SharedHeatingUpstream
                 // Mirror existing H5056FullSystemCalculator Eq74 boundary: signed raw B8110 heat transfer is allowed.
                 var transfer=Math.Max(0,t.HeatTransferHeatingKilowattHours*f);var gains=Math.Max(0,t.BaseHeatGainsHeatingKilowattHours*f);
                 var emission=K.Eq64MonthlyHeatingEmissionLoss(specific,days,z.DailyHeatingHours,z.ReferenceArea);
-                var dist=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(mean,z.RoomCelsius),0,0,0,0,0,0,c.BranchLengthMetres,pipe,correction),0,days,z.DailyHeatingHours);
+                var dist=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(
+                    K.Eq69HeatingTemperatureDifferenceConditioned(mean,z.RoomCelsius),0,default,default,
+                    new(c.BranchLengthMetres,pipe,correction),default,default,days,z.DailyHeatingHours).Total;
                 var recovery=K.Eq20RecoverableHeatingLosses(emission,dist,0);
-                var eta=K.EvaluateSystemGainUtilization(transfer,gains,recovery,0,0,a.RecoverableLoss[m],t.NumericalParameterHeating!.Value).Eta;
-                var total=K.Eq74RequiredHeatingEnergy(transfer,emission,dist,0,0,0,eta,gains,recovery,0,0,a.RecoverableLoss[m],a.TotalLoss[m]);
+                var balance=H5056PhysicalThermalOperation.ResolveHeatingService(new(transfer,gains,t.NumericalParameterHeating!.Value,
+                    emission,dist,0,recovery,0,AirRecovery:a.RecoverableLoss[m],AirLoss:a.TotalLoss[m]));
+                var eta=balance.Utilization;var total=balance.RequiredHeat;
                 var ahu=a.IndirectSupply[m];
                 months.Add(new(m+1,days,f,transfer,gains,t.NumericalParameterHeating.Value,mean,specific,pipe,correction,emission,dist,recovery,a.RecoverableLoss[m],a.TotalLoss[m],eta,total,ahu,total-ahu,runtime,K.Eq243HydronicHeatingPumpAuxiliary(c.PumpRatedKw,runtime)));
             }

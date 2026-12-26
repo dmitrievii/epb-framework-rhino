@@ -1,3 +1,4 @@
+using Kernel = IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 using IVANCALC.Eaw.Grasshopper.Goo;
 
 namespace IVANCALC.Eaw.Grasshopper.Runtime;
@@ -30,20 +31,21 @@ public static class HourlyHeatingCircuitRuntime
         if(!double.IsFinite(outdoorCelsius)||!double.IsFinite(idealHeatingPowerKilowatts)||
            !double.IsFinite(durationHours)||idealHeatingPowerKilowatts<0||durationHours<=0)
             throw new InvalidOperationException("REPAIR7-CURVE-006: invalid hourly thermal input.");
-        var fraction=Math.Clamp((circuit.HeatingLimitOutdoorTemperatureCelsius-outdoorCelsius)/
-            (circuit.HeatingLimitOutdoorTemperatureCelsius-circuit.DesignOutdoorTemperatureCelsius),0,1);
-        // §5.3: emission design curve with emitter exponent; source-facing supply
-        // medium without the emitter exponent (linear in the normalized load).
-        var emitterFraction=Math.Pow(fraction,1/circuit.EmitterExponent);
+        // Same §5.3 operator as the monthly method. Hourly operation caps
+        // the design fraction and uses the design room temperature at zero load.
+        var fraction=Math.Min(1d,Kernel.Eq5HeatingCircuitLoad(circuit.HeatingLimitOutdoorTemperatureCelsius,
+            outdoorCelsius,circuit.DesignOutdoorTemperatureCelsius));
         var room=circuit.IndoorDesignTemperatureCelsius;
-        var emitterFlow=room+(circuit.DesignSupplyTemperatureCelsius-room)*emitterFraction;
-        var emitterReturn=room+(circuit.DesignReturnTemperatureCelsius-room)*emitterFraction;
+        double Temperature(double design,double exponent) =>
+            Kernel.Eq3Or4SlidingCircuitTemperature(fraction,exponent,design,room,room);
+        var emitterFlow=Temperature(circuit.DesignSupplyTemperatureCelsius,circuit.EmitterExponent);
+        var emitterReturn=Temperature(circuit.DesignReturnTemperatureCelsius,circuit.EmitterExponent);
         // Eq. (4) without emitter exponent provides the source-medium reference.
         // A physically connected source cannot supply a LOWER temperature than
         // the emitter requires. Without a resolved mixer/heat-exchanger, apply
         // the conservative emitter-side upper envelope instead.
-        var sourceReferenceFlow=room+(circuit.DesignSupplyTemperatureCelsius-room)*fraction;
-        var sourceReferenceReturn=room+(circuit.DesignReturnTemperatureCelsius-room)*fraction;
+        var sourceReferenceFlow=Temperature(circuit.DesignSupplyTemperatureCelsius,1);
+        var sourceReferenceReturn=Temperature(circuit.DesignReturnTemperatureCelsius,1);
         var generatorFlow=Math.Max(sourceReferenceFlow,emitterFlow);
         var generatorReturn=Math.Max(sourceReferenceReturn,emitterReturn);
         var zoneEnergy=idealHeatingPowerKilowatts*durationHours;

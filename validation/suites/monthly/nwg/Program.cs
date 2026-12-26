@@ -121,7 +121,7 @@ foreach(var id in new[]{36,37,40,41,42,43}){
  }
  model=model with{CoreProject=EnvelopeIntegration.WithResolvedEnvelope(project,resolved)};
  EnvelopeIntegration.AuditInputs(id.ToString(),resolved,model,output);
- var data=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(data);
+ var data=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");ReportCheck.Replay(model,data);
  var result=((EawResultGoo)data.Data[0]!).Value.Data!;var receipt=result.SixStateProduction??throw new Exception("No receipt");
  var opt=new JsonSerializerOptions{WriteIndented=true,NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};Directory.CreateDirectory(Path.Combine(output,"receipts"));
  File.WriteAllText(Path.Combine(output,"receipts",$"{id}--ordinary-editor.receipt.json"),JsonSerializer.Serialize(new{Case=id.ToString(),Receipt=receipt,Status=result.Status},opt));Console.WriteLine("CALCULATE RECEIPT "+id+" "+receipt.States.Count);

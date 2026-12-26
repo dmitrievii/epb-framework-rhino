@@ -28,7 +28,7 @@ var source=new EpbSourceReference("REF18D_HF4_CLEAN", "1", EvidenceStatus:EpbSou
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);
 var climate=climateDa.Data[0]!;
-var receipts=new List<object>();var targeted=new List<string>();var nwg=new List<object>();
+var historical=new List<object>();var receipts=new List<object>();var targeted=new List<string>();var nwg=new List<object>();
 void Check(bool ok,string label){if(!ok)throw new Exception(label);targeted.Add(label);Console.WriteLine("HF3 PASS "+label);}
 bool Near(double x,double y)=>Math.Abs(x-y)<1e-7;
 bool SameLedger(H5050ScenarioResult a,H5050ScenarioResult b)=>JsonSerializer.Serialize(a.Ledger.Flows)==JsonSerializer.Serialize(b.Ledger.Flows)&&a.HeatingEnergyDemand.ToArray().SequenceEqual(b.HeatingEnergyDemand.ToArray())&&a.FinalEnergyDemand.ToArray().SequenceEqual(b.FinalEnergyDemand.ToArray())&&a.PrimaryEnergyDemand.ToArray().SequenceEqual(b.PrimaryEnergyDemand.ToArray());
@@ -117,8 +117,29 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
       Check(blocked&&JsonSerializer.Serialize(BundleSolve(bundleManager))==beforeEdit,"Whole preset protects manual DHW length override");
     }
 
-    var receipt=new {n,profile,plan.IsPlaceholder,Profiles=plan.Rows.Select(x=>x.UseProfileId).Distinct(),Heating=plan.Systems?.Heating.Select(h=>new{h.Data!.Generator.PhysicalOwnerId,h.Data.Generator.CombinedDhw,h.Data.Generator.RatedPowerKilowatts,Presets=h.Data.CoreDefinitions.Select(d=>d.Preset.ToString()).Distinct(),Storage=h.Data.CoreDefinitions.Select(d=>d.StorageTopology.Count).Distinct(),h.Data.Generator.GeneratorKind}),Cooling=plan.Systems?.Cooling.Count,Dhw=plan.Systems?.Dhw.Count,ExplicitEvidence=plan.OrdinaryDistrictEvidence is not null,Model=model is not null,ModelDiagnostics=modelDiag,Definitions=model?.Value.HeatingDhwDefinitions.Select(d=>new{Zone=d.ZoneId.Value,Owner=d.DhwTopology?.GeneratorPhysicalId,NativeOwner=d.NativeGeneratorIdentity?.GeneratorId,Preset=d.Preset.ToString()}),CalculationStatus=data?.Status.ToString(),Complete=data?.IsComplete,States=data?.SixStateProduction?.States.Count,AllSix=data?.SixStateProduction?.AllSixPublished,Diagnostics=data?.Diagnostics,Energy=data?.SixStateProduction?.States.Select(x=>new{x.Scenario,x.PlantAuthority,x.Status,x.MonthlyResultAdmitted,x.SourceClosed,HEB=x.PublishedEnergy?.HeatingEnergyDemand.AnnualSum,EEB=x.PublishedEnergy?.FinalEnergyDemand.AnnualSum,PEB=x.PublishedEnergy?.PrimaryEnergyDemand.AnnualSum,Ledger=x.PublishedEnergy?.Ledger.Flows})};
+    object Capture(EawResultGoo value) {var observed=value.Value.Data;return new {n,profile,plan.IsPlaceholder,Profiles=plan.Rows.Select(x=>x.UseProfileId).Distinct(),Heating=plan.Systems?.Heating.Select(h=>new{h.Data!.Generator.PhysicalOwnerId,h.Data.Generator.CombinedDhw,h.Data.Generator.RatedPowerKilowatts,Presets=h.Data.CoreDefinitions.Select(d=>d.Preset.ToString()).Distinct(),Storage=h.Data.CoreDefinitions.Select(d=>d.StorageTopology.Count).Distinct(),h.Data.Generator.GeneratorKind}),Cooling=plan.Systems?.Cooling.Count,Dhw=plan.Systems?.Dhw.Count,ExplicitEvidence=plan.OrdinaryDistrictEvidence is not null,Model=model is not null,ModelDiagnostics=modelDiag,Definitions=model?.Value.HeatingDhwDefinitions.Select(d=>new{Zone=d.ZoneId.Value,Owner=d.DhwTopology?.GeneratorPhysicalId,NativeOwner=d.NativeGeneratorIdentity?.GeneratorId,Preset=d.Preset.ToString()}),CalculationStatus=observed?.Status.ToString(),Complete=observed?.IsComplete,States=observed?.SixStateProduction?.States.Count,AllSix=observed?.SixStateProduction?.AllSixPublished,Diagnostics=observed?.Diagnostics,Energy=observed?.SixStateProduction?.States.Select(x=>new{x.Scenario,x.PlantAuthority,x.Status,x.MonthlyResultAdmitted,x.SourceClosed,HEB=x.PublishedEnergy?.HeatingEnergyDemand.AnnualSum,EEB=x.PublishedEnergy?.FinalEnergyDemand.AnnualSum,PEB=x.PublishedEnergy?.PrimaryEnergyDemand.AnnualSum,Ledger=x.PublishedEnergy?.Ledger.Flows})}; }
+    var receipt=Capture((EawResultGoo)calcDa.Data[0]!);
     receipts.Add(receipt);Console.WriteLine(JsonSerializer.Serialize(receipt));
+    if(data?.SixStateProduction is not {AllSixPublished:true} current)
+        throw new Exception("Missing ordinary ledger");
+    if(current.NationalAssessment is not null)
+    {
+        if(current.Route!="Native")throw new Exception("Historical provider owns ordinary Calculate");
+        var independentRun=EnergyAssessmentWorker.CalculateNationalMonthly(model!.Value);
+        var independentStates=independentRun.SixStateProduction;
+        if(!independentStates.AllSixPublished||independentStates.Route!="Native"||
+           current.States.Any(s=>!SameLedger(s.PublishedEnergy!,independentStates.States.Single(y=>y.Scenario==s.Scenario).PublishedEnergy!)))
+            throw new Exception("Component output differs from direct national execution");
+        var comparisonResult=EnergyAssessmentWorker.ReplayHistoricalComparison(model.Value).Result;
+        var oracle=comparisonResult.Data;
+        if(oracle?.SixStateProduction is not {AllSixPublished:true,NationalAssessment:null} replay||
+           replay.Route is not ("InstalledCatalog" or "AirServices" or "T59"))
+            throw new Exception("Missing independent frozen comparison");
+        var snapshot=Capture(new EawResultGoo(comparisonResult));
+        historical.Add(snapshot);
+        Console.WriteLine($"INDEPENDENT_REPLAY {n} {profile} {replay.Route} -> {current.Route}");
+    }
+    else historical.Add(receipt);
     if(profile=="UNTOUCHED"&&n>1)
     {
       var m=model!.Value;
@@ -213,6 +234,7 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
 
 }
 File.WriteAllText(Path.Combine(Path.GetDirectoryName(args[0])!, "nwg-component.json"),JsonSerializer.Serialize(nwg,new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(Path.GetDirectoryName(args[0])!,"comparison-final.json"),JsonSerializer.Serialize(historical,new JsonSerializerOptions{WriteIndented=true}));
 File.WriteAllText(args[0],JsonSerializer.Serialize(receipts,new JsonSerializerOptions{WriteIndented=true}));
 File.WriteAllText(args[1],JsonSerializer.Serialize(new{Count=targeted.Count,Assertions=targeted},new JsonSerializerOptions{WriteIndented=true}));
 static EawConstructionAssignment BuildConstruction(BuildingModelSnapshot model, EpbSourceReference source)

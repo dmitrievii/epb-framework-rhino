@@ -176,20 +176,21 @@ public static class H5056SharedSlidingHeatingUpstream
                     P(t.NumericalParameterHeating??0)&&double.IsFinite(t.HeatTransferHeatingKilowattHours)&&
                     double.IsFinite(t.BaseHeatGainsHeatingKilowattHours)&&Near(t.RecoverableDhwLossesKilowattHours,b.DhwPreBalance.RecoverableDhwLossesKilowattHours[m])&&
                     P(b.TransmissionWattsPerKelvin+b.Ventilation[m]),"period must consume the exact climate and separate DHW recovery");
-                var limit=K.Eq6HeatingLimitTemperature(z.RoomCelsius,t.TimeConstantHeatingHours,Math.Max(0,t.BaseHeatGainsHeatingKilowattHours),
-                    t.RecoverableDhwLossesKilowattHours,b.TransmissionWattsPerKelvin+b.Ventilation[m],Calendar[m]);
-                var load=K.Eq5HeatingCircuitLoad(limit,outdoor[m],physical.NormalOutdoorCelsius);
-                var tm=K.Eq2MeanHeatingCircuitTemperature(
-                    K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignFlowTemperatureCelsius,z.RoomCelsius,z.RoomCelsius),
-                    K.Eq3Or4SlidingCircuitTemperature(load,exponent,d.DesignReturnTemperatureCelsius,z.RoomCelsius,z.RoomCelsius));
+                var tm=H5056PhysicalThermalOperation.ResolveSlidingCircuit(
+                    z.RoomCelsius,t.TimeConstantHeatingHours,Math.Max(0,t.BaseHeatGainsHeatingKilowattHours),
+                    t.RecoverableDhwLossesKilowattHours,b.TransmissionWattsPerKelvin+b.Ventilation[m],Calendar[m],
+                    outdoor[m],physical.NormalOutdoorCelsius,exponent,d.DesignFlowTemperatureCelsius,
+                    d.DesignReturnTemperatureCelsius,z.RoomCelsius).Mean;
                 Need((days is null||Near(days.Value,t.HeatingDays!.Value))&&(mean is null||Near(mean.Value,tm)),
                     "unequal zone calendars/curve temperatures require actual common control authority");
                 days=t.HeatingDays!.Value;mean=tm;
             }
             var runDays=days!.Value;var temperature=mean!.Value;
             var delta=K.Eq69HeatingTemperatureDifferenceConditioned(temperature,first.RoomCelsius);
-            var main=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,physical.MainLengthMetres,mainLinear,mainCorrection,0,0,0,0,0,0),0,runDays,first.DailyHeatingHours);
-            var riser=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,0,0,0,physical.RiserLengthMetres,riserLinear,riserCorrection,0,0,0),0,runDays,first.DailyHeatingHours);
+            var main=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,
+                new(physical.MainLengthMetres,mainLinear,mainCorrection),default,default,default,default,runDays,first.DailyHeatingHours).Total;
+            var riser=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,
+                default,new(physical.RiserLengthMetres,riserLinear,riserCorrection),default,default,default,runDays,first.DailyHeatingHours).Total;
             var runtime=runDays*first.DailyHeatingHours;var pump=K.Eq243HydronicHeatingPumpAuxiliary(physical.PumpRatedKw,runtime);
             common.Add(new(m+1,runDays,temperature,main,riser,runtime,pump,K.Eq22HeatingPumpRecoveredHeat(pump)));
             double mainShares=0,riserShares=0,pumpShares=0;
@@ -199,7 +200,8 @@ public static class H5056SharedSlidingHeatingUpstream
                 var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(b.Emission.RoomControlType, b.Emission.EmitterType, b.Emission.HeatingCostAccountingType);
                 var linear=Linear(H5056PipeSection.Branch,d.BranchInsulation,z.GrossArea);
                 var correction=Correction(H5056PipeSection.Branch,d.BranchInsulation,d.BranchFittingsInsulated);
-                var local=K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,0,0,0,0,0,0,b.LengthMetres,linear,correction),0,runDays,z.DailyHeatingHours);
+                var local=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(delta,0,default,default,
+                    new(b.LengthMetres,linear,correction),default,default,runDays,z.DailyHeatingHours).Total;
                 var mainShare=main*b.MainFraction;var riserShare=riser*b.RiserFraction;var aux=pump*b.PumpFraction;
                 mainShares+=mainShare;riserShares+=riserShare;pumpShares+=aux;
                 var dist=local+mainShare+riserShare;
@@ -207,8 +209,9 @@ public static class H5056SharedSlidingHeatingUpstream
                 var recovery=K.Eq20RecoverableHeatingLosses(emission,dist,0);
                 var frac=t.HeatingFraction!.Value;var transfer=Math.Max(0,t.HeatTransferHeatingKilowattHours*frac);
                 var gains=Math.Max(0,t.BaseHeatGainsHeatingKilowattHours*frac);var rd=b.DhwPreBalance.RecoverableDhwLossesKilowattHours[m];
-                var eta=K.EvaluateSystemGainUtilization(transfer,gains,recovery,rd,0,a.RecoverableLoss[m],t.NumericalParameterHeating!.Value).Eta;
-                var total=K.Eq74RequiredHeatingEnergy(transfer,emission,dist,0,0,0,eta,gains,recovery,rd,0,a.RecoverableLoss[m],a.TotalLoss[m]);
+                var balance=H5056PhysicalThermalOperation.ResolveHeatingService(new(transfer,gains,t.NumericalParameterHeating!.Value,
+                    emission,dist,0,recovery,rd,AirRecovery:a.RecoverableLoss[m],AirLoss:a.TotalLoss[m]));
+                var eta=balance.Utilization;var total=balance.RequiredHeat;
                 var ahu=a.IndirectSupply[m];
                 rows[b.Owner.ZoneId.Value].Add(new(m+1,runDays,frac,transfer,gains,t.NumericalParameterHeating.Value,temperature,specific,linear,correction,
                     emission,dist,recovery,a.RecoverableLoss[m],a.TotalLoss[m],eta,total,ahu,total-ahu,runtime,aux));

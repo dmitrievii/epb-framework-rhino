@@ -11,6 +11,7 @@ namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 /// </summary>
 internal sealed class H5056FullSystemCalculator
 {
+    internal H5056CoupledPlant? Plant {get;init;}
     public H5056FullSystemCalculation Calculate(
         H5056ZonePreBalanceResult pre,
         ZoneMonthlyDemandResult building,
@@ -71,6 +72,18 @@ internal sealed class H5056FullSystemCalculator
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(heatingPeriod);
         executionContext = (executionContext ?? H5056ExecutionContext.Production).Validate();
+        var selectedWater=definition.SelectedWaterRecovery;
+        if(selectedWater is not null)
+        {
+            selectedWater.RequireOwner(definition,climate);
+            if(!ReferenceEquals(selectedWater,pre.SelectedWaterRecovery)||Plant is null||
+               !executionContext.ValidationOnlyContext||annexDDwellingUnitCount.HasValue||
+               systemUnitCountOverride is >1||renewablePosting is not null||en48Source is not null||
+               annexBAdditionalGenerationHeat is not null||capture is not null)
+                throw new InvalidOperationException("Selected water recovery requires one independent connected space benchmark.");
+        }
+        else if(pre.SelectedWaterRecovery is not null)
+            throw new InvalidOperationException("Selected water recovery was lost before H5056 execution.");
         var annexCPlant=definition.AnnexCProjectPlant;
         if(annexCPlant is not null)
         {
@@ -115,10 +128,27 @@ internal sealed class H5056FullSystemCalculator
             (systemUnitCountOverride.HasValue && systemUnitCountOverride.Value != 1) || renewablePosting is not null ||
             en48Source is not null || annexBAdditionalGenerationHeat is not null))
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-009: actual rating requires the isolated actual single stored boiler route.");
-        if(definition.DirectEquipmentRows is not null && !executionContext.ValidationOnlyContext)
-            throw new InvalidOperationException("REF9E: direct equipment rows require the existing nonstatutory execution contract.");
+        if(definition.DirectEquipmentRows is {} directRows && !executionContext.ValidationOnlyContext)
+            directRows.RequireProductionSourceRows(definition);
+        var boilerDuty=definition.BoilerOperation;
+        if(boilerDuty is not null)
+        {
+            boilerDuty.RequireOwner(definition,annexDDwellingUnitCount);
+            if(executionContext.ValidationOnlyContext||annexBAdditionalGenerationHeat is not null||
+               renewablePosting is not null||en48Source is not null||systemUnitCountOverride is >1)
+                throw new InvalidOperationException("Competing heat input or operating authority on shared boiler.");
+        }
         executionContext.RequireB8DDefinition(definition, annexDDwellingUnitCount);
         executionContext.RequireB9Definition(definition, annexDDwellingUnitCount);
+        var referenceCapacity=definition.ReferenceCapacityRating;
+        if(referenceCapacity is not null)
+        {
+            referenceCapacity.RequireOwner(definition);
+            if(!executionContext.ValidationOnlyContext||!executionContext.DiagnosticJointTimebase||
+               !executionContext.DiagnosticAirSourceOwnership||Plant is null||annexDDwellingUnitCount.HasValue||
+               systemUnitCountOverride is >1||renewablePosting is not null||en48Source is not null||annexBAdditionalGenerationHeat is not null)
+                throw new InvalidOperationException("Capacity-sized reference HP requires its own independent connected graph.");
+        }
         executionContext.RequireB11GDefinition(definition, annexDDwellingUnitCount);
         if (executionContext.DiagnosticGasReference && (renewablePosting is not null || en48Source is not null || annexBAdditionalGenerationHeat is not null))
             throw new InvalidOperationException("REF6G gas reference excludes competing generation route.");
@@ -165,6 +195,69 @@ internal sealed class H5056FullSystemCalculator
             ?? throw new InvalidOperationException($"EAW-H5056-PERIOD-003: source-closed monthly dHeiz is unavailable ({heatingPeriod.MappingState}).");
         var heatingFractions = heatingPeriod.MonthlyHeatingFractions ?? (sharedRatingHeatingPeriod || referenceCompatiblePeriod || physicalReferencePeriod ? heatingPeriod.Months.Select(m=>m.HeatingFraction!.Value).ToArray() : null)
             ?? throw new InvalidOperationException($"EAW-H5056-PERIOD-004: source-closed monthly fH is unavailable ({heatingPeriod.MappingState}).");
+
+        // Use the existing common secondary-exchanger pump convention only
+        // on released rows with a single verified connected owner. No
+        // validation-only execution context or statutory admission is enabled.
+        var sharedSecondaryOwner=!executionContext.ValidationOnlyContext&&
+            annexDDwellingUnitCount is null&&renewablePosting is null&&en48Source is null&&
+            capture is null&&annexCPlant is null
+            ?Plant?.ResolveSharedSecondaryExchanger(definition):null;
+        var solarBufferOwner=!executionContext.ValidationOnlyContext&&
+            annexDDwellingUnitCount is null&&renewablePosting is null&&en48Source is null&&
+            capture is null&&annexCPlant is null&&boilerDuty is null
+            ?Plant?.ResolveSolarBufferBoiler(definition):null;
+        var localTertiary=!executionContext.ValidationOnlyContext && annexDDwellingUnitCount is double dwellings &&
+            renewablePosting is null && en48Source is null && annexBAdditionalGenerationHeat is null &&
+            boilerDuty is null && Plant?.OwnsLocalTertiaryStation(definition,dwellings)==true;
+        if(localTertiary)
+        {
+            // Derive service months from pre-recovery losses and gains once.
+            // Recovered water heat still enters the coupled useful-load balance.
+            var months=H5056ActualReferenceMethod.ServiceMonths(heatingPeriod,false,true,"Local tertiary station");
+            heatingDays=months.Select(m=>m.HeatingDays!.Value).ToArray();
+            heatingFractions=months.Select(m=>m.HeatingFraction!.Value).ToArray();
+        }
+        if(solarBufferOwner is not null)
+        {
+            // The collector and its shared buffer operate on the local
+            // heating service calendar, including solar-only shoulder months.
+            var months=H5056ActualReferenceMethod.ServiceMonths(heatingPeriod,true,false,"Solar buffer service");
+            heatingDays=months.Select(m=>m.HeatingDays!.Value).ToArray();
+            heatingFractions=months.Select(m=>m.HeatingFraction!.Value).ToArray();
+        }
+        var localOperation=Plant?.Operation;
+        if(localOperation is not null)
+        {
+            if(executionContext.ValidationOnlyContext || localOperation.Definition!=definition ||
+               localOperation.Period!=heatingPeriod || renewablePosting is not null || en48Source is not null ||
+               annexBAdditionalGenerationHeat is not null || boilerDuty is not null)
+                throw new InvalidOperationException("Competing or stale local heating service inputs.");
+            var serviceMonths=H5056ActualReferenceMethod.ServiceMonths(heatingPeriod,
+                H5056ActualReferenceMethod.IsElectricalHeatPump(definition),localOperation.CylinderBank,"Connected local service");
+            heatingDays=serviceMonths.Select(m=>m.HeatingDays!.Value).ToArray();
+            heatingFractions=serviceMonths.Select(m=>m.HeatingFraction!.Value).ToArray();
+        }
+        const string storedOperation="B9 stored comparison: full active service month, combined rating, common drive and charging pump. Comparative only.";
+        string? storedOwner=null;
+        if(Plant?.CombinedStoredReference==true)
+        {
+            if(!executionContext.DiagnosticReferenceOwnership || !executionContext.DiagnosticStoredReference ||
+               selectedWater is not null || capture is not null || boilerDuty is not null)
+                throw new InvalidOperationException("Combined reference operation requires independent stored equipment.");
+            storedOwner=Plant.RequireStoredReferenceOwner(definition);
+            heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,storedOperation);
+        }
+        var combinedReference=storedOwner is not null || executionContext.DiagnosticMaximumReferenceCombinedRuntime;
+        var referenceAirPeriod=Plant?.ReferenceAirPeriod==true;
+        if(referenceAirPeriod && (sharedSecondaryOwner is null || boilerDuty is not null ||
+           heatingPeriod.MonthlyHeatingFractions is null || !heatingPeriod.HeatingFractionSourceClosed))
+            throw new InvalidOperationException("Reference air service requires closed heating fractions and exchanger ownership.");
+        var secondaryOperation=referenceAirPeriod
+            ? "Connected common secondary drive with calculated RefVent thermal fractions; engineering convention only."
+            : "Connected common secondary drive and full active month for distribution and service losses; engineering convention only.";
+        if(boilerDuty is not null || (sharedSecondaryOwner is not null && !referenceAirPeriod))
+            heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,boilerDuty?.Source??secondaryOperation);
 
         if ((executionContext.DiagnosticStoredCombinedBoilerSharedCycling || executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime) &&
             (!H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && definition.Preset is not (H5056HeatingDhwPreset.MfhCondensingBoilerImprovedPost1999 or H5056HeatingDhwPreset.MfhPelletCondensing70_55 or H5056HeatingDhwPreset.EfhPelletLowTemperature70_55) ||
@@ -336,7 +429,7 @@ internal sealed class H5056FullSystemCalculator
         // Candidate only: use a thermal design-equivalent service rating, separate from the installed generator and printed Pkom,WT.
         double? sharedRatingPerUnit = null;
         int localHydronicUnitCount = 1;
-        if (executionContext.DiagnosticSharedRating)
+        if (executionContext.DiagnosticSharedRating || localOperation?.CylinderBank==true || localTertiary)
         {
             if (definition.Preset is not (H5056HeatingDhwPreset.MfhDistrictHeatingTertiary or H5056HeatingDhwPreset.MfhDistrictHeatingTertiaryTwoPipe or H5056HeatingDhwPreset.MfhGasHeatPump) || exactDhwRow is null || transmissionConductanceHeatingWattsPerKelvin is null || ventilationConductanceHeating is null || genericGenerator is not null || renewablePosting is not null || en48Source is not null)
                 throw new InvalidOperationException("REF5S shared rating: incompatible equipment boundary.");
@@ -399,8 +492,23 @@ internal sealed class H5056FullSystemCalculator
                     "REF6G gas absorption: hydronic and indirect DHW pumps; no unrelated electric-HP source pump; age and external auxiliaries conditional");
             if (executionContext.DiagnosticReferenceOwnership)
                 resolvedAuxiliaryRow = H5056ReferenceAuxiliaryOwnership.Resolve(definition.Preset,exactDhwRow.HasCirculation,
-                    executionContext.DiagnosticMixedPelletAge ?? H5056AuxiliaryEnergyCatalog.Resolve(definition.ActualAuxiliaryPreset!.Value).ComponentAge,executionContext.DiagnosticHistoricalEq236,
+                    definition.ReferenceAgeStudy?.Age ?? executionContext.DiagnosticMixedPelletAge ?? definition.ReferenceAuxiliaryAuthority?.ComponentAge ??
+                    H5056AuxiliaryEnergyCatalog.Resolve(definition.ActualAuxiliaryPreset!.Value).ComponentAge,executionContext.DiagnosticHistoricalEq236,
                     executionContext.DiagnosticDistrictDesignRuntime,executionContext.DiagnosticDistrictSeparateExchangerPump,executionContext.DiagnosticDistrictTopology,definition.DistrictHeatingExchangerRatingKw);
+            if(storedOwner is not null && definition.UseOibReferenceBoilerCoefficients)
+            {
+                // A replacement boiler owns its Table 57 fan and feed drive.
+                // Keep installed attributes on the input receipt for provenance.
+                var drives=H5056SharedReferenceEquipment.StoredBoilerAuxiliary(
+                    definition.HeatingStorageAuthoring is not null,exactDhwRow.HasCirculation,storedOperation);
+                resolvedAuxiliaryRow=resolvedAuxiliaryRow with {
+                    ComponentAge=drives.ComponentAge, BurnerFanAge=drives.BurnerFanAge,
+                    BurnerFanType=drives.BurnerFanType, BiomassFeedType=drives.BiomassFeedType,
+                    Source=storedOperation+" Reference boiler drive age: "+drives.ComponentAge };
+            }
+            if(definition.ReferenceAgeStudy is {} study)
+                resolvedAuxiliaryRow=resolvedAuxiliaryRow with {SourceTranscribed=false,
+                    Source=$"Conditional central reference auxiliary age {study.Age}. No installed pump age inherited."};
             if (executionContext.DiagnosticMixedPelletAge is {} mixedAge)
                 resolvedAuxiliaryRow=resolvedAuxiliaryRow with {Source=$"REF6G mixed biomass heating candidate; explicitly hypothesized auxiliary age {mixedAge}; no age inherited from actual non-hydronic stove; Eq253/Eq236 hold"};
             // Eq.241 must consume the same resolved emitter class as the emission-loss operator.
@@ -434,8 +542,21 @@ internal sealed class H5056FullSystemCalculator
                 preGenerationAuxiliaryRow = resolvedAuxiliaryRow with { HasDhwHeatExchangerChargingPump = false,
                     SourceTranscribed = false, Source = resolvedAuxiliaryRow.Source + "; B7H shared-pump diagnostic: separate exchanger pump absent" };
             }
+            if(sharedSecondaryOwner is not null)
+            {
+                if(exactDhwRow.StorageType!=H5056DhwStorageType.None||
+                   resolvedAuxiliaryRow is not {HasHydronicHeatingDistributionPump:true,
+                     HasDhwHeatExchangerChargingPump:true,HasDhwStorageChargingPump:false,HasHeatingStorageChargingPump:false}||
+                   !H5056ResolvedHeatingEquipment.TryGeneration(definition,out var sharedSecondaryRow)||
+                   sharedSecondaryRow is not {Route:H5056HeatingGenerationRoute.CombinedDistrictSecondary,HasDhwStorage:false,SystemUnitCount:1})
+                    throw new InvalidOperationException("Connected secondary exchanger no longer matches its released service and pump rows.");
+                // The common drive is evaluated once in post-generation.
+                // There is no separate charging-pump heat to deduct in Eq.38.
+                preGenerationAuxiliaryRow=resolvedAuxiliaryRow with {HasDhwHeatExchangerChargingPump=false,
+                    SourceTranscribed=false,Source=resolvedAuxiliaryRow.Source+"; connected common secondary-exchanger drive (engineering interpretation open)"};
+            }
             double? diagnosticStorageChargingRating = null;
-            if (executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && !H5056ActualReferenceMethod.IsPhysicalBoiler(definition))
+            if ((boilerDuty is not null||executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership) && !H5056ActualReferenceMethod.IsPhysicalBoiler(definition))
             {
                 if (genericGenerator is not null || definition.GeneratorClassification is not null ||
                     !H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(definition.Preset) ||
@@ -453,7 +574,20 @@ internal sealed class H5056FullSystemCalculator
             }
             if(executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition))
                 diagnosticStorageChargingRating=definition.GeneratorClassification!.NominalPowerKilowatts;
-            if (executionContext.DiagnosticMaximumReferenceCombinedRuntime) diagnosticStorageChargingRating = definition.Overrides!.NominalHeatingPowerKilowatts;
+            if (combinedReference) diagnosticStorageChargingRating = definition.Overrides!.NominalHeatingPowerKilowatts;
+            // The single indirect cylinder is charged by the same independently
+            // sized compressor that supplies the heating circuit. Eq.228 uses
+            // its executed nameplate, not the separate Eq.43 design candidate.
+            if(referenceCapacity is not null && exactDhwRow.SingleFamilyHouse)
+            {
+                if(diagnosticStorageChargingRating.HasValue || actualDhwRating is not null ||
+                   resolvedAuxiliaryRow is not {SystemUnitCount:1,HasDhwStorageChargingPump:true,HasDhwHeatExchangerChargingPump:false} ||
+                   dhwDiagnostics is not {StorageUnitCount:1,StorageVolumePerSystemLitres:>0})
+                    throw new InvalidOperationException("Reference compressor requires one owned indirect charging loop.");
+                diagnosticStorageChargingRating=referenceCapacity.NominalKw;
+                preGenerationAuxiliaryRow=preGenerationAuxiliaryRow with {SourceTranscribed=false,
+                    Source=preGenerationAuxiliaryRow.Source+"; shared compressor charging rating, Eq.228 interpretation open"};
+            }
             // REF5L independent saved reference state identifies the installed shared charging rating.
             // Validation-only: literal Eq228 names P_TW,KN; normative interpretation remains open.
             if (executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
@@ -475,7 +609,18 @@ internal sealed class H5056FullSystemCalculator
                 diagnosticStorageChargingRating = executionContext.LocalHeatPumpEquipment?.NominalHeatPumpKilowatts ?? H5056HeatPumpGenerationCalculator.BivalentNominalThermalPowerKilowatts;
                 preGenerationAuxiliaryRow = preGenerationAuxiliaryRow with { SourceTranscribed=false, Source=preGenerationAuxiliaryRow.Source+"; B11H declared HP nominal charging rating, source applicability open" };
             }
-            if (exactDhwRow.LocalStorageUnitCount.HasValue && !executionContext.ValidationOnlyContext) throw new InvalidOperationException("REF5S: mixed storage candidate not production-admitted.");
+            if(exactDhwRow.LocalStorageUnitCount.HasValue&&!executionContext.ValidationOnlyContext)
+            {
+                // One central unit supplies a bank of local indirect cylinders.
+                // Check the physical count before allowing the conditional
+                // design rating per local cylinder. Other banks retain Eq.43.
+                if(Plant is null||dhwDiagnostics is null||actualDhwRating is not null||
+                   resolvedAuxiliaryRow is not {SystemUnitCount:1,HasDhwStorageChargingPump:true,
+                       HasDhwHeatExchangerChargingPump:false,HasDhwCirculationPump:false}||
+                   Plant.RequireCylinderBank(definition,exactDhwRow)!=dhwDiagnostics.StorageUnitCount||
+                   dhwDiagnostics.SourceClosed||diagnosticStorageChargingRating.HasValue)
+                    throw new InvalidOperationException("Unresolved equipment or pump ownership for distributed storage.");
+            }
             if (sharedRatingPerUnit.HasValue)
             {
                 preGenerationAuxiliaryRow = preGenerationAuxiliaryRow with { HasDhwHeatExchangerChargingPump=false, SourceTranscribed=false, Source=preGenerationAuxiliaryRow.Source+"; REF5S conditional local charging pump and shared design-equivalent rating" };
@@ -492,12 +637,19 @@ internal sealed class H5056FullSystemCalculator
                 { AppliedDhwStorageChargingPowerPerSystemKilowatts=annexCPlant.InstalledDhwChargingKw,DhwCirculationUsesContinuousCalendar=true }
                 : H5056AuxiliaryEnergyCalculator.CalculatePreGenerationDhw(
                 preGenerationAuxiliaryRow, exactDhwRow, pre, profile, usageDays, diagnosticStorageChargingRating, sharedRatingPerUnit.HasValue?H5056B12GAuxiliaryPolicy.Inherited:executionContext.DiagnosticTertiaryAuxiliaryPolicy, annexDDwellingUnitCount, actualDhwRating);
+            if(storedOwner is not null)
+            {
+                if(auxiliaryPreGeneration.AppliedDhwStorageChargingPowerPerSystemKilowatts!=definition.Overrides!.NominalHeatingPowerKilowatts)
+                    throw new InvalidOperationException("Stored reference charging and generator ratings disagree.");
+                auxiliaryPreGeneration=auxiliaryPreGeneration with {
+                    DhwChargingPowerPerSystemKilowatts=auxiliaryPreGeneration.AppliedDhwStorageChargingPowerPerSystemKilowatts };
+            }
             if (sharedRatingPerUnit.HasValue) auxiliaryPreGeneration = auxiliaryPreGeneration with { LocalHydronicUnitCount=localHydronicUnitCount, SharedHydronicRatingTotalKw=sharedRatingPerUnit.Value*localHydronicUnitCount };
         }
 
         if (actualDhwRating is not null && auxiliaryPreGeneration is null)
             throw new InvalidOperationException("EAW-H5056-DHW-RATING-010: declared actual rating has no resolved charging pump.");
-        if (executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && auxiliaryPreGeneration is null)
+        if ((boilerDuty is not null||executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership) && auxiliaryPreGeneration is null)
             throw new InvalidOperationException("EAW-H5056-B8B: missing typed pre-generation auxiliary topology.");
         H5056CombinedHeatExchangerPowerResolution? combinedHeatExchangerPower = null;
         if (H5056ResolvedHeatingEquipment.TryGeneration(definition, out var transferGenerationRow) &&
@@ -521,7 +673,7 @@ internal sealed class H5056FullSystemCalculator
             dhwDiagnostics = H5056DhwLossCalculator.ApplyTwoPipeRuntimeWeighting(
                 dhwDiagnostics,
                 exactDhwRow,
-                executionContext.DiagnosticTwoPipeBaseQh ? Enumerable.Range(0,12).Select(i=>IVANCALC.Eaw.Normative.At2025.H5050_1.H5050EquationKernel.AllowableMonthlyUsefulHeating(building.HeatTransferHeating[i],building.HeatGainsHeating[i]-pre.RecoverableDhwLossesKilowattHours[i],building.NumericalParameterHeating[i])).ToArray() : building.HeatingDemand.ToArray(),
+                executionContext.DiagnosticTwoPipeBaseQh ? Enumerable.Range(0,12).Select(i=>IVANCALC.Eaw.Normative.At2025.H5050_1.H5050EquationKernel.AllowableMonthlyUsefulHeating(building.HeatTransferHeating[i],building.HeatGainsHeating[i]-pre.BuildingDhwRecovery[i],building.NumericalParameterHeating[i])).ToArray() : building.HeatingDemand.ToArray(),
                 pre.UsefulDhwHeatDemandKilowattHours.ToArray(),
                 distribution.MeanHeatingCircuitTemperatureCelsius.ToArray(),
                 usageDays,
@@ -611,18 +763,21 @@ internal sealed class H5056FullSystemCalculator
             }
         }
         if(executionContext.HourlyDiagnosticSolar && (!executionContext.ValidationOnlyContext || definition.Preset!=H5056HeatingDhwPreset.EfhSolarThermalWoodChip || renewablePosting is not null || Math.Abs(pre.ReferenceFloorAreaSquareMetres-153.6)>1e-8 || !executionContext.DiagnosticSolarAllocationBoundary || Math.Abs(defaults.SolarCollectorAreaSquareMetres-6.25)>1e-8)) throw new InvalidOperationException("REF5W isolated solar fixture only");
-        double WRuntime(int i)=>1500*H5056RenewableSpecialRoutes.South45Irradiation(climate,i)/Enumerable.Range(0,12).Sum(j=>H5056RenewableSpecialRoutes.South45Irradiation(climate,j));
-        double WRecovery(int i)=>30*(10+.05*pre.ReferenceFloorAreaSquareMetres)*.24*WRuntime(i)/1000;
-        double WPipeLoss(int i)=>WRecovery(i)+(50-(20+climate.MonthlyOutdoorTemperatureCelsius[i])/2)*(2+.018*pre.ReferenceFloorAreaSquareMetres)*.24*WRuntime(i)/1000;
+
         var solarGross = renewablePosting is null
             ? H5056NormativeEquationKernel.Vector(i => SolarGross(metadata, defaults, climate, i))
             : MonthlyValues<EnergyKWh>.Zero;
+        var comparisonCollector=executionContext.HourlyDiagnosticSolar||solarBufferOwner is not null;
+        var collectorLoop=comparisonCollector
+            ?Enumerable.Range(0,12).Select(i=>H5056RenewableSpecialRoutes.ComparisonCollectorLoop(
+                climate,i,pre.ReferenceFloorAreaSquareMetres,solarGross[i])).ToArray():null;
+        double WRecovery(int i)=>collectorLoop![i].ConditionedPipeLossKwh;
         var solarDhw = new double[12];
         var solarHeating = new double[12];
         var solarNet = new double[12];
         var solarAvailable = Enumerable.Range(0, 12).Select(i =>
             renewablePosting is not null ? renewablePosting.HeatingKWh[i]+renewablePosting.DhwKWh[i] :
-            executionContext.HourlyDiagnosticSolar ? Math.Max(0,.95*solarGross[i]-WPipeLoss(i)) :
+            comparisonCollector ? collectorLoop![i].AvailableKwh :
             (definition.DirectEquipmentRows is not null ? H5056ActualReferenceMethod.IsSolarWoodchip(definition) : definition.Preset == H5056HeatingDhwPreset.EfhSolarThermalWoodChip)
                 ? H5056RenewableSpecialRoutes.SolarNetYield(climate, i, defaults.SolarCollectorAreaSquareMetres, pre.ReferenceFloorAreaSquareMetres)
                 : Math.Max(0.0, solarGross[i] * (1.0 - defaults.SolarPipeLossFraction))).ToArray();
@@ -630,24 +785,24 @@ internal sealed class H5056FullSystemCalculator
         // B12G: Eq.(169) service boundary before solar, excluding recoverable collector-pipe heat
         // as permitted in §10.1. No target values and no change to the inherited yield model.
         var solarHeatingBasis = new double[12]; var solarDhwBasis = new double[12];
-        if (executionContext.DiagnosticSolarAllocationBoundary)
+        if (executionContext.DiagnosticSolarAllocationBoundary||solarBufferOwner is not null)
         {
             for(int i=0;i<12;i++)
             {
                 var f=heatingFractions[i];
                 var ql=Math.Max(0,building.HeatTransferHeating[i]*f);
-                var qg=Math.Max(0,building.HeatGainsHeating[i]-pre.RecoverableDhwLossesKilowattHours[i])*f;
+                var qg=Math.Max(0,building.HeatGainsHeating[i]-pre.BuildingDhwRecovery[i])*f;
                 var rh=H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(hEmit[i],distribution.ConditionedMonthlyLosses[i],heatingStorage?.ConditionedMonthlyLosses[i]??0);
-                var rd=(dhwDiagnostics?.RecoverableLosses??pre.RecoverableDhwLossesKilowattHours)[i];
-                var eta=H5056NormativeEquationKernel.EvaluateSystemGainUtilization(ql,qg,rh,rd,executionContext.HourlyDiagnosticSolar&&f>0?WRecovery(i):0,airHeating.RecoverableLoss[i],Math.Max(1e-12,building.NumericalParameterHeating[i])).Eta;
+                var rd=(selectedWater?.Values??dhwDiagnostics?.RecoverableLosses??pre.BuildingDhwRecovery)[i];
+                var eta=H5056NormativeEquationKernel.EvaluateSystemGainUtilization(ql,qg,rh,rd,comparisonCollector&&f>0?WRecovery(i):0,airHeating.RecoverableLoss[i],Math.Max(1e-12,building.NumericalParameterHeating[i])).Eta;
                 solarHeatingBasis[i]=Math.Max(0,ql+hEmit[i]+hDist[i]+hStore[i]-eta*(qg+rh+rd+airHeating.RecoverableLoss[i]));
-                if(executionContext.HourlyDiagnosticSolar) solarHeatingBasis[i]=f>0?.5*solarHeatingBasis[i]:0;
+                if(comparisonCollector) solarHeatingBasis[i]=f>0?.5*solarHeatingBasis[i]:0;
                 solarDhwBasis[i]=H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],0,0,auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
             }
         }
         // H 5056-1 section 10.1: the simplified combined DHW/space-heating method with a mixed
         // storage is admissible only up to a 20% solar share during the heating period for an EFH.
-        if (renewablePosting is null && H5056ActualReferenceMethod.IsSolarWoodchip(definition) && !executionContext.HourlyDiagnosticSolar)
+        if (renewablePosting is null && H5056ActualReferenceMethod.IsSolarWoodchip(definition) && !comparisonCollector)
         {
             var heatingMonths = Enumerable.Range(0, 12).Where(i => heatingFractions[i] > 1e-12).ToArray();
             var periodNeed = heatingMonths.Sum(i =>
@@ -673,7 +828,7 @@ internal sealed class H5056FullSystemCalculator
             else
             {
                 var allocated = (definition.DirectEquipmentRows is not null ? H5056ActualReferenceMethod.IsSolarWoodchip(definition) : definition.Preset == H5056HeatingDhwPreset.EfhSolarThermalWoodChip)
-                    ? H5056NormativeEquationKernel.Eq167To172AllocateSolarYield(solarAvailable[i], executionContext.DiagnosticSolarAllocationBoundary?solarHeatingBasis[i]:heatingNeed, executionContext.DiagnosticSolarAllocationBoundary?solarDhwBasis[i]:dhwNeed)
+                    ? H5056NormativeEquationKernel.Eq167To172AllocateSolarYield(solarAvailable[i], (executionContext.DiagnosticSolarAllocationBoundary||solarBufferOwner is not null)?solarHeatingBasis[i]:heatingNeed, (executionContext.DiagnosticSolarAllocationBoundary||solarBufferOwner is not null)?solarDhwBasis[i]:dhwNeed)
                     : H5056NormativeEquationKernel.Eq161To166AllocateSolarYield(solarAvailable[i], dhwNeed, heatingNeed);
                 solarDhw[i] = allocated.SolarDhw;
                 solarHeating[i] = allocated.SolarHeating;
@@ -697,6 +852,7 @@ internal sealed class H5056FullSystemCalculator
         var finalHydrogenTw = new double[12];
         var auxH = new double[12];
         var auxTw = new double[12];
+        var collectorAuxiliary=new List<H5056RenewableSpecialRoutes.CollectorAuxiliaryMonth>();
         var chpEl = new double[12];
         var qheb = new double[12];
         var qhebHeating = new double[12];
@@ -707,22 +863,26 @@ internal sealed class H5056FullSystemCalculator
         var utilizationFactors = new double[12];
         var recoverableHeating = new double[12];
         var recoverableSolar = new double[12];
-        var recoverableDhw = dhwDiagnostics?.RecoverableLosses ?? pre.RecoverableDhwLossesKilowattHours;
+        var recoverableDhw = selectedWater?.Values ?? dhwDiagnostics?.RecoverableLosses ?? pre.BuildingDhwRecovery;
 
         // Eq. (74)/(38) are resolved before generator dispatch. This removes the former
         // building.HeatingDemand + percentage-loss proxy from all source-transcribed QH,WB routes.
+        // Keep the circuit calendar intact. The thermal balance and its
+        // recovery receipt must both use the same service-day fraction.
+        var referenceCalendarApplied=referenceCapacity is not null && exactDhwRow?.SingleFamilyHouse==true ||
+            executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
+            executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
+            exactDhwRow?.SingleFamilyHouse==true && executionContext.ReferenceComparisonClasses is not null;
         for (var i = 0; i < 12; i++)
         {
-            baseBuildingGains[i] = Math.Max(0.0, building.HeatGainsHeating[i] - pre.RecoverableDhwLossesKilowattHours[i]);
+            baseBuildingGains[i] = Math.Max(0.0, building.HeatGainsHeating[i] - pre.BuildingDhwRecovery[i]);
             // REF5L isolated counterfactual: use calendar ratio of the resolved heating days
             // in the thermal balance only, not a reference-derived numerical coefficient.
-            var fH = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-                executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-                exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null
+            var fH = referenceCalendarApplied
                 ? Math.Clamp(heatingDays[i] / new double[] {31,28,31,30,31,30,31,31,30,31,30,31}[i], 0.0, 1.0)
                 : executionContext.ApProcessAirRecoveryCalendarComparison ? (double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays : heatingFractions[i];
-            var qLossFH = Math.Max(0.0, building.HeatTransferHeating[i] * fH);
-            var qGainFH = Math.Max(0.0, baseBuildingGains[i] * fH);
+            var qLossFH = H5056NormativeEquationKernel.HeatingPeriodServiceContribution(building.HeatTransferHeating[i],fH);
+            var qGainFH = H5056NormativeEquationKernel.HeatingPeriodServiceContribution(baseBuildingGains[i],fH);
             // H 5056-1 Eq. (20): storage heat is recoverable only in heated rooms.
             // Keep total storage losses in Eq. (74)/(15); location partitions the gain, not the loss.
             recoverableHeating[i] = H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(
@@ -730,43 +890,29 @@ internal sealed class H5056FullSystemCalculator
             recoverableSolar[i] = renewablePosting is not null ?
                 renewablePosting.RecoverableLoopHeatKWh[i]+renewablePosting.RecoverableStorageHeatKWh[i]
                 : H5056ActualReferenceMethod.IsSolarWoodchip(definition) && fH > 1e-12
-                ? executionContext.HourlyDiagnosticSolar ? WRecovery(i) : H5056RenewableSpecialRoutes.SolarRecoverableHeatedPipeLoss(
+                ? comparisonCollector ? WRecovery(i) : H5056RenewableSpecialRoutes.SolarRecoverableHeatedPipeLoss(
                     climate, i, pre.ReferenceFloorAreaSquareMetres,
                     H5056SolarThermalSourceSemantics.ReconciledCollectorPipeHeatEmissionWattsPerMetreKelvin)
                 : 0.0;
-            utilizationFactors[i] = H5056NormativeEquationKernel.EvaluateSystemGainUtilization(
-                qLossFH, qGainFH, recoverableHeating[i], recoverableDhw[i], recoverableSolar[i], airHeating.RecoverableLoss[i],
-                Math.Max(1e-12, building.NumericalParameterHeating[i])).Eta;
-            requiredH[i] = executionContext.BuildingDemandBoundaryMode == H5056BuildingDemandBoundaryMode.ValidationOnlyPublishedQhStar
-                ? Math.Max(0.0,
-                    building.HeatingDemand[i]
-                    + hEmit[i] + hDist[i] + hStore[i] + airHeating.TotalLoss[i]
-                    - solarHeating[i] - airHeating.DirectSupply[i]
-                    - utilizationFactors[i] * (recoverableHeating[i] + recoverableDhw[i] + recoverableSolar[i] + airHeating.RecoverableLoss[i]))
-                : (definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump && genericGenerator is null || executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticBivalentJointTimebase || executionContext.DiagnosticMfhHeatPump)
-                ? H5056NormativeEquationKernel.Eq127RequiredHeatPumpSpaceHeat(
-                    qLossFH, hEmit[i], hDist[i], hStore[i], solarHeating[i], utilizationFactors[i],
-                    qGainFH, recoverableHeating[i], recoverableDhw[i], recoverableSolar[i], airHeating.RecoverableLoss[i],
-                    airHeating.TotalLoss[i], airHeating.DirectSupply[i])
-                : H5056NormativeEquationKernel.Eq74RequiredHeatingEnergy(
-                    qLossFH, hEmit[i], hDist[i], hStore[i], solarHeating[i], 0.0, utilizationFactors[i],
-                    qGainFH, recoverableHeating[i], recoverableDhw[i], recoverableSolar[i], airHeating.RecoverableLoss[i],
-                    airHeating.TotalLoss[i], directAirHeatingSupply: airHeating.DirectSupply[i]);
-            requiredTw[i] = executionContext.DiagnosticAirWaterCrossClassTimebase || executionContext.DiagnosticBivalentJointTimebase || executionContext.DiagnosticMfhHeatPump
-                ? H5056NormativeEquationKernel.Eq143RequiredHeatPumpDhw(pre.UsefulDhwHeatDemandKilowattHours[i], twEmit[i], twDist[i], twStore[i], solarDhw[i],
-                    auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0.0, auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0.0)
-                : H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(
-                pre.UsefulDhwHeatDemandKilowattHours[i], twEmit[i], twDist[i], twStore[i], solarDhw[i], 0.0,
-                auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0.0,
-                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0.0);
-            if(physicalSolarOwnership is not null)
+            var waterInput=new H5056PhysicalThermalOperation.WaterInput(pre.UsefulDhwHeatDemandKilowattHours[i],
+                twEmit[i],twDist[i],twStore[i],solarDhw[i],auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,
+                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
+            var service=H5056PhysicalThermalOperation.ResolveServices(new(qLossFH,qGainFH,
+                Math.Max(1e-12,building.NumericalParameterHeating[i]),hEmit[i],hDist[i],hStore[i],
+                recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],
+                airHeating.TotalLoss[i],solarHeating[i],DirectAirSupply:airHeating.DirectSupply[i]),
+                waterInput,physicalSolarOwnership is not null||solarBufferOwner is not null);
+            utilizationFactors[i]=service.Heating.Utilization;
+            requiredH[i]=service.Heating.RequiredHeat;
+            requiredTw[i]=service.RequiredWater;
+            if(executionContext.BuildingDemandBoundaryMode == H5056BuildingDemandBoundaryMode.ValidationOnlyPublishedQhStar)
             {
-                // Reject rather than silently clamp an externally settled delivery that is
-                // larger than the actual post-recovery service requirement.
-                var beforeSolarH=H5056NormativeEquationKernel.Eq74RequiredHeatingEnergy(qLossFH,hEmit[i],hDist[i],hStore[i],0,0,utilizationFactors[i],qGainFH,recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],airHeating.TotalLoss[i],directAirHeatingSupply:airHeating.DirectSupply[i]);
-                var beforeSolarW=H5056NormativeEquationKernel.Eq143RequiredHeatPumpDhw(pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],0,auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0);
-                if(Math.Abs(requiredH[i]+solarHeating[i]-beforeSolarH)>1e-8 || Math.Abs(requiredTw[i]+solarDhw[i]-beforeSolarW)>1e-8)
-                    throw new InvalidOperationException("REF7Q: settled solar heat exceeds actual post-recovery service need; reconcile storage dispatch before H5056.");
+                // Retain the explicit historical published-Qh* diagnostic, never use it for the ordinary physical inlet.
+                requiredH[i]=Math.Max(0.0,building.HeatingDemand[i]+hEmit[i]+hDist[i]+hStore[i]+airHeating.TotalLoss[i]
+                    -solarHeating[i]-airHeating.DirectSupply[i]
+                    -utilizationFactors[i]*(recoverableHeating[i]+recoverableDhw[i]+recoverableSolar[i]+airHeating.RecoverableLoss[i]));
+                if(physicalSolarOwnership is not null&&Math.Abs(requiredH[i]-service.Heating.RequiredHeat)>1e-8)
+                    throw new InvalidOperationException("REF7Q: settled solar heat does not match the physical service balance.");
             }
         }
 
@@ -797,6 +943,65 @@ internal sealed class H5056FullSystemCalculator
             ? requiredH
             : Enumerable.Range(0, 12).Select(i => requiredH[i] + Math.Max(0.0, annexBAdditionalGenerationHeat[i])).ToArray();
 
+        // Dispatch post-recovery heat, including only the generation-side
+        // Annex B increment. Storage and auxiliary gains are already in the
+        // Eq.74/38 inlets and must never be posted a second time.
+        var connected=Plant?.Resolve(definition,new MonthlyValues<EnergyKWh>(generationRequiredH),
+            new MonthlyValues<EnergyKWh>(requiredTw),annexDDwellingUnitCount??1);
+        if(connected is not null)
+        {
+            generationRequiredH=connected.Heating.ToArray();
+            requiredTw=connected.Dhw.ToArray();
+        }
+        // Resolve independent service ownership before any generator rating or
+        // conversion. All proven heating-only operators consume the same water
+        // boundary, rather than calculating an unrelated resistance heater.
+        var independentDhwCarrier = !executionContext.ValidationOnlyContext &&
+            en48Source is null && genericGenerator is null && renewablePosting is null &&
+            annexBAdditionalGenerationHeat is null
+            ? H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(definition) : null;
+        bool independentWaterOwner=connected is {IndependentElectricWater:true,FixedHeatingOwner:not null} &&
+            !executionContext.ValidationOnlyContext&&en48Source is null&&renewablePosting is null&&
+            annexBAdditionalGenerationHeat is null&&actualDhwRating is null&&definition.PhysicalHeatPumpServices is null;
+        bool separateHpDispatch=independentWaterOwner&&
+            (genericGenerator?.GeneratorKind??H5056ResolvedHeatingEquipment.GeneratorKind(definition))==H5056GeneratorKind.HeatPump;
+        bool separateBoilerDispatch=independentWaterOwner&&genericGenerator is not null&&IsGenericBoiler(genericGenerator)&&
+            genericGenerator.GeneratorKind!=H5056GeneratorKind.CombinationBoiler&&
+            genericGenerator.Section18BoilerFamily!=H5056Section18BoilerFamily.CombinationInstantaneous&&
+            genericGenerator.BoilerInstallation is not null&&
+            definition.NativeGeneratorIdentity is {ServesHeating:true,ServesDhw:false} boilerOwner&&
+            boilerOwner.GeneratorId==connected!.FixedHeatingOwner&&
+            boilerOwner.Kind==genericGenerator.GeneratorKind&&boilerOwner.Carrier==genericGenerator.Fuel;
+        bool separateWaterDispatch=independentWaterOwner&&
+            (separateHpDispatch||separateBoilerDispatch||independentDhwCarrier.HasValue);
+        H5056PhysicalThermalOperation.DirectElectricDhwBalance ConvertWater(int m)
+            =>H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+                pre.UsefulDhwHeatDemandKilowattHours[m],twEmit[m],twDist[m],twStore[m],
+                auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0,
+                auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0,solarDhw[m]);
+        // Dispatch water as soon as its own inlet is resolved. Outdoor pipe
+        // and storage losses now use this climate; indoor rows reuse the
+        // conversion carried by prebalance. Neither needs a space-heat rating.
+        if(separateWaterDispatch)
+        {
+            var inlet=connected!;
+            if(pre.LocalWater is {} early&&(early.Owner!=inlet.WaterOwner||early.Tank!=inlet.TankId))
+                throw new InvalidOperationException("Prebalance water conversion belongs to another physical owner.");
+            // Reuse a local prebalance conversion only when the postbalance
+            // still has its original (zero solar / pump heat) operands.
+            var changedCredit=Enumerable.Range(0,12).Any(m=>solarDhw[m]!=0||
+                (auxiliaryPreGeneration?.DhwDistributionAuxiliary[m]??0)!=0||
+                (auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[m]??0)!=0);
+            var conversion=changedCredit||pre.LocalWater is null
+                ?new H5056CoupledPlant.WaterDispatch(inlet.WaterOwner,inlet.TankId!,ConvertWater)
+                :pre.LocalWater;
+            if(conversion.Owner!=inlet.WaterOwner||conversion.Tank!=inlet.TankId||
+               Enumerable.Range(0,12).Any(m=>
+                 Math.Abs(inlet.Dhw[m]-conversion.Months[m].Inlet)>1e-8*Math.Max(1,inlet.Dhw[m])))
+                throw new InvalidOperationException("Independent water conversion differs from the connected Eq.38 inlet.");
+            connected=inlet with {Conversion=conversion};
+        }
+        var heatingGeneratorWaterInlet=separateWaterDispatch?new double[12]:requiredTw;
         H5056HeatingGenerationCalculation? exactGeneration = null;
         H5056HeatingGenerationInput? exactGenerationRow = null;
         var generationHeatingValueFactor = defaults.HigherToLowerHeatingValueFactor;
@@ -805,9 +1010,18 @@ internal sealed class H5056FullSystemCalculator
         if (en48Source is null && genericGenerator is not null && IsGenericBoiler(genericGenerator))
         {
             var autoPower = ResolveAutomaticNominalPower(
-                generationRequiredH, requiredTw, heatingDays, usageDays, dailyHeatingHours,
+                generationRequiredH, heatingGeneratorWaterInlet, heatingDays, usageDays, dailyHeatingHours,
                 definition.Overrides?.NominalHeatingPowerKilowatts ?? genericGenerator.NominalPowerKilowatts);
             (resolvedGenerationRow, genericSection18) = BuildGenericBoilerGenerationRow(genericGenerator, autoPower);
+            if(separateBoilerDispatch)
+            {
+                definition.NativeGeneratorIdentity!.Validate();
+                resolvedGenerationRow=resolvedGenerationRow with {
+                    Route=H5056HeatingGenerationRoute.SeparateBoiler,
+                    HasDhwStorage=false,
+                    CombinedBoilerDhwTemperatureBasis=H5056CombinedBoilerDhwTemperatureBasis.NotApplicable,
+                    Source=resolvedGenerationRow.Source+"; graph-owned heating-only boiler, independent electric cylinder" };
+            }
             // Explicitly owned indirect cylinder: preserve the already resolved volume at
             // the Eq. (43)/(53)/(114) boundary. Legacy rows keep their existing interpretation.
             if (definition.NativeGeneratorIdentity is { ServesHeating: true, ServesDhw: true } installed &&
@@ -919,7 +1133,7 @@ internal sealed class H5056FullSystemCalculator
                 generationRow = generationRow with { HasDhwStorage=true, Placement=H5056BoilerPlacement.Unconditioned,
                     NominalPowerPerSystemKilowatts=definition.Overrides!.NominalHeatingPowerKilowatts!.Value,
                     CombinedBoilerDhwTemperatureBasis=generationRow.IsBoiler?H5056CombinedBoilerDhwTemperatureBasis.StorageMeanTemperatureTable16:H5056CombinedBoilerDhwTemperatureBasis.NotApplicable,
-                    Source=generationRow.Source+"; REF6D independently materialized stored reference; no combined runtime/cycling override." };
+                    Source=generationRow.Source+(storedOwner is null?"; REF6D independently materialized stored reference; no combined runtime/cycling override.":"; "+storedOperation) };
             }
             if (executionContext.DiagnosticMaximumReferenceEquipment && generationRow.Route == H5056HeatingGenerationRoute.CombinedDistrictSecondary)
                 generationRow = generationRow with { HasDhwStorage = true, Placement=H5056BoilerPlacement.Unconditioned, Source="B9 central stored district exchanger (non-admitted)" };
@@ -929,6 +1143,26 @@ internal sealed class H5056FullSystemCalculator
                 generationRow=generationRow with {HasDhwStorage=true, Source="REF8D declared central secondary exchanger; Eq.(120)-(121); " + annexCPlant.EquipmentEvidenceId};
                 for(int m=0;m<12;m++) annexCPlant.RequireCapacity(m,generationRequiredH[m],requiredTw[m]);
             }
+            if(separateWaterDispatch)
+            {
+                if(generationRow.Route is not (H5056HeatingGenerationRoute.RoomHeaterOrStove or H5056HeatingGenerationRoute.SeparateBoiler))
+                    throw new InvalidOperationException("EAW-H5056-DHW-OWNER-003: combined generation row conflicts with separate physical water owner.");
+                // A local room-heater source row may describe its paired water
+                // store as well. This conversion has no connected DHW storage.
+                generationRow=generationRow with {HasDhwStorage=false,
+                    CombinedBoilerDhwTemperatureBasis=H5056CombinedBoilerDhwTemperatureBasis.NotApplicable,
+                    Source=generationRow.Source+"; heating owner only, water conversion settled separately"};
+            }
+            // The validated cold shutdown convention applies only to a solar
+            // buffer serving one combined boiler. Zero demand on its own
+            // supplies no evidence that hot readiness can be cancelled.
+            var solarBackup=!executionContext.ValidationOnlyContext&&renewablePosting is null&&
+                annexDDwellingUnitCount is null&&genericGenerator is null&&annexCPlant is null&&
+                !separateWaterDispatch&&actualDhwRating is null&&boilerDuty is null&&
+                connected is {FixedHeatingOwner:not null}&&connected.FixedHeatingOwner==connected.WaterOwner&&
+                generationRow is {IsCombined:true,IsBoiler:true,SystemUnitCount:1}&&
+                definition.HeatingStorageAuthoring is {HasSolarRegister:true,SolarRegisterConnectionsInsulated:true}&&
+                H5056ActualReferenceMethod.IsSolarWoodchip(definition)&&solarNet.Any(v=>v>0);
             exactGenerationRow = generationRow;
             var roomHeaterQhStar = generationRow.Route == H5056HeatingGenerationRoute.RoomHeaterOrStove
                 ? H5056NormativeEquationKernel.Vector(i =>
@@ -939,9 +1173,9 @@ internal sealed class H5056FullSystemCalculator
                             building.HeatingDemand[i], heatingFractions[i]))
                 : building.HeatingDemand;
             exactGeneration = H5056HeatingGenerationCalculator.Calculate(
-                generationRow, generationRequiredH, requiredTw, roomHeaterQhStar.ToArray(), heatingDays, usageDays, dailyHeatingHours,
+                generationRow, generationRequiredH, heatingGeneratorWaterInlet, roomHeaterQhStar.ToArray(), heatingDays, usageDays, dailyHeatingHours,
                 distribution.MeanHeatingCircuitTemperatureCelsius.ToArray(), climate.MonthlyOutdoorTemperatureCelsius.ToArray(),
-                pre.ReferenceFloorAreaSquareMetres, profile.DailyDhwHeatDemandWhPerSquareMetre,
+                pre.ReferenceFloorAreaSquareMetres, separateWaterDispatch?0:profile.DailyDhwHeatDemandWhPerSquareMetre,
                 profile.HeatingSetpointCelsius, generationRow.HasDhwStorage && dhwDiagnostics is { StorageVolumePerSystemLitres: > 0 } &&
                     dhwDiagnostics.SystemUnitCount == generationRow.SystemUnitCount
                     ? dhwDiagnostics.StorageMeanTemperatureCelsius : defaults.DhwMeanTemperatureCelsius,
@@ -954,14 +1188,30 @@ internal sealed class H5056FullSystemCalculator
                 combinedHeatExchangerPower,
                 // Only a matching resolved topology is a valid Eq.(53) volume source.
                 // A legacy/generic mismatched service route is not silently reclassified here.
-                generationRow.IsBoiler && dhwDiagnostics is not null &&
+                !separateWaterDispatch && generationRow.IsBoiler && dhwDiagnostics is not null &&
                     dhwDiagnostics.SystemUnitCount == generationRow.SystemUnitCount &&
                     generationRow.HasDhwStorage == (dhwDiagnostics.StorageVolumePerSystemLitres > 0)
                     ? dhwDiagnostics.StorageVolumePerSystemLitres : null,
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly, executionContext.SolarFanOperatingDays is not null ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating);
+                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
+            if(solarBufferOwner is not null)
+            {
+                if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
+                   connected.WaterOwner!=solarBufferOwner||connected.TankId is not null||collectorLoop is null)
+                    throw new InvalidOperationException("Solar buffer service owner changed before generation.");
+                var months=Enumerable.Range(0,12).Select(i=>new H5056RenewableSpecialRoutes.CollectorServiceMonth(
+                    i+1,collectorLoop[i].RuntimeHours,collectorLoop[i].GrossKwh,collectorLoop[i].PipeLossKwh,
+                    recoverableSolar[i],solarAvailable[i],requiredH[i]+solarHeating[i],requiredTw[i]+solarDhw[i],
+                    solarHeating[i],solarDhw[i],Math.Max(0,solarAvailable[i]-solarNet[i]))).ToArray();
+                if(months.Any(m=>Math.Abs(m.ResidualKwh)>1e-8||m.HeatingKwh>m.HeatingNeedKwh+1e-8||
+                    m.WaterKwh>m.WaterNeedKwh+1e-8||m.RecoverablePipeKwh>m.PipeLossKwh+1e-8))
+                    throw new InvalidOperationException("Solar buffer service allocation failed conservation.");
+                connected=connected with {SolarServiceMonths=months};
+            }
+            if(solarBackup&&connected is not null)
+                connected=connected with {SolarBoilerMonths=exactGeneration.Diagnostics.Months};
             exactGeneration.HeatingGenerationLosses.ToArray().CopyTo(genH, 0);
             exactGeneration.DhwGenerationLosses.ToArray().CopyTo(genTw, 0);
         }
@@ -981,11 +1231,33 @@ internal sealed class H5056FullSystemCalculator
             if (genericGenerator is not null && genericGenerator.GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.GasHeatPump)
             {
                 var genericHpPower = ResolveAutomaticNominalPower(
-                    generationRequiredH, requiredTw, heatingDays, usageDays, dailyHeatingHours,
+                    generationRequiredH, heatingGeneratorWaterInlet, heatingDays, usageDays, dailyHeatingHours,
                     definition.Overrides?.NominalHeatingPowerKilowatts ?? genericGenerator.NominalPowerKilowatts,
                     safetyFactor: genericGenerator.GeneratorKind == H5056GeneratorKind.HeatPump ? 2.0 : 1.25);
-                heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculateGeneric(
-                    genericGenerator, heatPumpDefaults, climate, generationRequiredH, requiredTw,
+                if(referenceCapacity is not null)
+                {
+                    if(connected is null||connected.UnitWeight!=1||genericHpPower!=referenceCapacity.NominalKw||
+                       heatPumpTemperatureFrequency is null)
+                        throw new InvalidOperationException("Capacity-sized HP lost its connected design or climate.");
+                    heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculateSizedReference(referenceCapacity,
+                        heatPumpDefaults,climate,heatPumpTemperatureFrequency,generationRequiredH,heatingGeneratorWaterInlet,
+                        distribution.Diagnostics,heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius,
+                        // The indirect cylinder owns the water Table 44 row in both building categories.
+                        dhwDiagnostics?.StorageVolumePerSystemLitres ?? throw new InvalidOperationException("Missing reference cylinder."));
+                }
+                else if(definition.PhysicalHeatPumpServices is not null)
+                {
+                    var inlet=new H5056PhysicalHeatPumpPlant.ZoneInlet(definition.ZoneId,climate.Basis,
+                        new MonthlyValues<EnergyKWh>(generationRequiredH),new MonthlyValues<EnergyKWh>(requiredTw),
+                        heatingDays,dailyHeatingHours,profile.HeatingSetpointCelsius,exact.EmitterType,
+                        pre.ReferenceFloorAreaSquareMetres,definition.SourceId);
+                    var plant=H5056PhysicalHeatPumpPlant.BindLocal(definition,inlet,genericHpPower,
+                        heatingStorage?.VolumeLitres??0,dhwDiagnostics?.StorageVolumePerSystemLitres??0);
+                    heatPumpGeneration=H5056HeatPumpGenerationCalculator.CalculatePhysicalPlant(plant,genericGenerator,
+                        heatPumpDefaults,climate,distribution.Diagnostics,heatPumpTemperatureFrequency,executionContext.GeneratorSinkPolicy);
+                }
+                else heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculateGeneric(
+                    genericGenerator, heatPumpDefaults, climate, generationRequiredH, heatingGeneratorWaterInlet,
                     distribution.Diagnostics, heatPumpTemperatureFrequency, heatingDays, dailyHeatingHours,
                     profile.HeatingSetpointCelsius, genericHpPower,
                     exact.EmitterType, heatingStorage?.VolumeLitres ?? 0.0,
@@ -994,7 +1266,7 @@ internal sealed class H5056FullSystemCalculator
             else if (genericGenerator is null)
             {
                 heatPumpGeneration = H5056HeatPumpGenerationCalculator.TryCalculate(
-                    definition.Preset, heatPumpDefaults, climate, generationRequiredH, requiredTw,
+                    definition.Preset, heatPumpDefaults, climate, generationRequiredH, heatingGeneratorWaterInlet,
                     distribution.Diagnostics, heatPumpTemperatureFrequency,
                     heatingDays, usageDays, dailyHeatingHours,
                     profile.HeatingSetpointCelsius, pre.ReferenceFloorAreaSquareMetres,
@@ -1004,10 +1276,21 @@ internal sealed class H5056FullSystemCalculator
                     annexDDwellingUnitCount is > 0.0
                         ? definition.Overrides?.NominalHeatingPowerKilowatts / annexDDwellingUnitCount.Value
                         : definition.Overrides?.NominalHeatingPowerKilowatts,
-                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres);
+                    executionContext, exact.EmitterType, heatingStorage?.VolumeLitres,definition,Plant);
             }
         }
+        // Physical service execution, not a validation-context exception.
+        // The separate owner is resolved before any carrier posting; unsupported
+        // technologies and ambiguous fuel authority retain the existing HOLD.
+        if(independentDhwCarrier.HasValue && heatPumpGeneration is not null)
+            throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-002: independent direct or local heating source conflicts with a heat-pump operator.");
+        if (independentDhwCarrier.HasValue &&
+            ((independentDhwCarrier==H5056EnergyCarrier.Electricity && exactGeneration is not null) ||
+             (independentDhwCarrier!=H5056EnergyCarrier.Electricity &&
+              (exactGeneration is null || exactGenerationRow?.Route!=H5056HeatingGenerationRoute.RoomHeaterOrStove))))
+            throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-002: physical heating and water operators disagree.");
         if (en48Source is null && definition.DhwTopology?.GeneratorConnection == H5056DhwGeneratorConnection.IndependentDirectElectric &&
+            !independentDhwCarrier.HasValue && !separateBoilerDispatch &&
             genericGenerator?.GeneratorKind != H5056GeneratorKind.HeatPump &&
             definition.Preset != H5056HeatingDhwPreset.EfhGroundwaterHeatPump &&
             // B12C: the catalog direct-electric branch independently evaluates Eq.95 and Eq.54.
@@ -1039,7 +1322,13 @@ internal sealed class H5056FullSystemCalculator
             heatPumpGeneration.FinalEnergySolidBiogenicDhw.ToArray().CopyTo(finalSolidBiogenicTw, 0);
         }
 
-        if (executionContext.DiagnosticCombinedSecondaryExchangerRuntime &&
+        if(separateWaterDispatch && ((separateHpDispatch&&heatPumpGeneration is null)||
+            (separateBoilerDispatch&&exactGenerationRow?.Route!=H5056HeatingGenerationRoute.SeparateBoiler)||
+            Enumerable.Range(0,12).Any(m=>genTw[m]!=0||envTw[m]!=0||finalElectricityTw[m]!=0||
+                finalGaseousTw[m]!=0||finalLiquidTw[m]!=0||finalSolidBiogenicTw[m]!=0||finalHydrogenTw[m]!=0)))
+            throw new InvalidOperationException("EAW-H5056-DHW-OWNER-001: heating generator posted energy for an independent water generator.");
+
+        if ((executionContext.DiagnosticCombinedSecondaryExchangerRuntime||sharedSecondaryOwner is not null) &&
             (genericGenerator is not null || exactDhwRow?.StorageType != H5056DhwStorageType.None ||
              auxiliaryRow is null || auxiliaryRow.HasHeatingStorageChargingPump || auxiliaryPreGeneration is null))
             throw new InvalidOperationException("EAW-H5056-B7D: storage-free catalog-owned secondary-exchanger topology required.");
@@ -1068,21 +1357,24 @@ internal sealed class H5056FullSystemCalculator
             exactAuxiliary = H5056AuxiliaryEnergyCalculator.CalculatePostGeneration(
                 auxiliaryRow, auxiliaryPreGeneration, metadata, exactGenerationRow, auxiliaryDistributionRow,
                 pre, building, profile, climate, heatingDays, usageDays, heatingFractions.ToArray(), utilizationFactors,
-                requiredH, requiredTw, pre.RecoverableDhwLossesKilowattHours.ToArray(), defaults,
+                requiredH, requiredTw, pre.BuildingDhwRecovery.ToArray(), defaults,
                 transmissionConductanceHeatingWattsPerKelvin.Value, ventilationConductanceHeating[0],
                 executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalBoiler(definition) ? null :
                 annexDDwellingUnitCount is > 0.0
                     ? definition.Overrides?.NominalHeatingPowerKilowatts / annexDDwellingUnitCount.Value
                     : definition.Overrides?.NominalHeatingPowerKilowatts,
-                executionContext.DiagnosticCombinedSecondaryExchangerRuntime,
-                executionContext.DiagnosticSharedSecondaryExchangerPump,
-                executionContext.DiagnosticOfficeMaximumExchangerRating,
+                executionContext.DiagnosticCombinedSecondaryExchangerRuntime||sharedSecondaryOwner is not null,
+                executionContext.DiagnosticSharedSecondaryExchangerPump||sharedSecondaryOwner is not null,
+                executionContext.DiagnosticOfficeMaximumExchangerRating||
+                    sharedSecondaryOwner is not null&&metadata.Preset==H5056HeatingDhwPreset.NwgDistrictHeating60_35,
                 executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership,
                 executionContext.DiagnosticStoredCombinedBoilerBoundedAuxiliaryRuntime,
-                executionContext.DiagnosticMaximumReferenceCombinedRuntime,
+                combinedReference,
                 genericGenerator is null && definition.Preset == H5056HeatingDhwPreset.EfhGroundwaterHeatPump
-                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,executionContext.HourlyDiagnosticSolar,executionContext.SolarFanOperatingDays, executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
-                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating);
+                    ? heatPumpGeneration?.GroundwaterHeatingOnlyAuxiliaryBasis : null, executionContext.DiagnosticAirWaterReferenceHeatPump || executionContext.DiagnosticAirSourceOwnership, executionContext.DiagnosticAirWaterCrossClassTimebase, executionContext.DiagnosticBivalentJointTimebase, executionContext.DiagnosticBivalentJointTimebase && executionContext.GeneratorSinkPolicy != H5056GeneratorSinkPolicy.LegacyMonthlyCircuit, executionContext.DiagnosticTertiarySharedHydronicRuntime, executionContext.DiagnosticSolarSharedBoilerAuxiliary,comparisonCollector,executionContext.SolarFanOperatingDays, referenceCapacity is not null && heatPumpGeneration?.ReferenceHeatPumpCrossClassCells is {} referenceCells
+                    ? Enumerable.Range(1,12).Select(m=>referenceCells.Where(x=>x.Month==m).Sum(x=>x.HeatingHours)).ToArray()
+                    : executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment && executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase && exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null && heatPumpGeneration?.ReferenceHeatPumpIntervals is { } intervals ? Enumerable.Range(1,12).Select(m=>intervals.Where(x=>x.Month==m).Sum(x=>x.HeatingRuntime)).ToArray() : null,
+                executionContext.DiagnosticCombinedBoilerAuxiliaryOwnership && H5056ActualReferenceMethod.IsPhysicalStoredBoiler(definition) && H5056ActualReferenceMethod.HasOwnedHeatingBuffer(definition), annexCPlant, actualHeatingRating,boilerDuty,referenceCapacity,solarBufferOwner,localOperation?.Groundwater,Plant?.LocalFanEnergy);
             if (heatPumpGeneration?.HourlyDiagnosticMonths is { } wMonths)
                 exactAuxiliary=HourlyDiagnostic.ReconcileAuxiliary(exactAuxiliary,wMonths,pre.ReferenceFloorAreaSquareMetres,executionContext.LocalHeatPumpEquipment is not null);
             if(definition.PhysicalHeatPumpServices is {SourceAuxiliary:not null} physicalSource)
@@ -1162,9 +1454,14 @@ internal sealed class H5056FullSystemCalculator
             }
             else if (exactGeneration is null && heatPumpGeneration is null)
             {
-                var branch = genericGenerator?.GeneratorKind == H5056GeneratorKind.DirectElectric
-                    ? H5056GenerationBranch.Zero
-                    : CalculateGeneration(metadata, defaults, generationRequiredH[i], requiredTw[i], climate.MonthlyOutdoorTemperatureCelsius[i]);
+                var branch = independentDhwCarrier==H5056EnergyCarrier.Electricity
+                    ? new H5056GenerationBranch(
+                        H5056NormativeEquationKernel.Eq95DirectElectricGenerationLoss(generationRequiredH[i]),
+                        H5056NormativeEquationKernel.Eq54DirectElectricDhwGenerationLoss(heatingGeneratorWaterInlet[i]),
+                        0,0,0,0,0)
+                    : genericGenerator?.GeneratorKind == H5056GeneratorKind.DirectElectric
+                        ? H5056GenerationBranch.Zero
+                        : CalculateGeneration(metadata, defaults, generationRequiredH[i], requiredTw[i], climate.MonthlyOutdoorTemperatureCelsius[i]);
                 genH[i] = branch.GenerationLossHeating;
                 genTw[i] = branch.GenerationLossDhw;
                 envH[i] = branch.EnvironmentalYieldHeating;
@@ -1182,6 +1479,24 @@ internal sealed class H5056FullSystemCalculator
                 auxTw[i] = Math.Max(0.0, requiredTw[i] * defaults.AuxiliaryFractionDhw);
             }
 
+            if(independentDhwCarrier.HasValue||separateWaterDispatch)
+            {
+                var water=separateWaterDispatch?connected!.Conversion!.Months[i]:ConvertWater(i);
+                if(!double.IsFinite(water.Inlet)||!double.IsFinite(water.GenerationLoss)||!double.IsFinite(water.Electricity)||
+                   Math.Abs(requiredTw[i]-water.Inlet)>1e-8*Math.Max(1,Math.Abs(water.Inlet)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater inlet differs from common Eq.38.");
+                if(separateWaterDispatch)
+                {
+                    // Exactly one water conversion, owned by the connected
+                    // resistance generator, never by the heating machine.
+                    genTw[i]=water.GenerationLoss;
+                    finalElectricityTw[i]=water.Electricity;
+                }
+                else if(!double.IsFinite(genTw[i])||
+                    Math.Abs(genTw[i]-water.GenerationLoss)>1e-8*Math.Max(1,Math.Abs(water.GenerationLoss)))
+                    throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater loss differs from common Eq.54.");
+            }
+
             if (renewablePosting is not null)
             {
                 // H5056 §13 already counts the simplified collector pump for solar presets.
@@ -1194,18 +1509,33 @@ internal sealed class H5056FullSystemCalculator
                     + renewablePosting.HeatingAuxiliaryKWh[i];
                 auxTw[i] += renewablePosting.DhwAuxiliaryKWh[i];
             }
-            if (executionContext.DiagnosticSolarAuxiliaryServiceSplit || executionContext.SolarFanOperatingDays is not null)
+            if (executionContext.DiagnosticSolarAuxiliaryServiceSplit || executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null)
             {
                 // H5050-1 §9.3 Eq.(138)/(139): reclassify only the single, already
                 // calculated Eq.(257) solar auxiliary. Never add a second posting.
-                if (definition.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip || exactAuxiliary is null || renewablePosting is not null)
+                if ((solarBufferOwner is null&&definition.Preset != H5056HeatingDhwPreset.EfhSolarThermalWoodChip) || exactAuxiliary is null || renewablePosting is not null)
                     throw new InvalidOperationException("B12H: invalid solar auxiliary owner");
                 var solar = exactAuxiliary.Diagnostics.SolarAuxiliary[i];
                 var split = IVANCALC.Eaw.Normative.At2025.H5050_1.H5050SolarAuxiliaryServiceAllocation.Resolve(solar, solarHeating[i], solarDhw[i]);
                 if (auxH[i] + 1e-9 < solar)
                     throw new InvalidOperationException("B12H: solar auxiliary not contained in heating ledger");
+                var before=auxH[i]+auxTw[i];
                 auxH[i] -= split.DhwKilowattHours;
                 auxTw[i] += split.DhwKilowattHours;
+                if(solarBufferOwner is not null)
+                {
+                    if(Math.Abs(auxH[i]+auxTw[i]-before)>1e-8||split.DhwKilowattHours<0||
+                       split.DhwKilowattHours>solar+1e-8)
+                        throw new InvalidOperationException("Solar auxiliary settlement is not conservative.");
+                    collectorAuxiliary.Add(new(i+1,solar,solar-split.DhwKilowattHours,split.DhwKilowattHours));
+                }
+            }
+            if(localOperation?.InfraredFactor is double localFactor)
+            {
+                if(!separateWaterDispatch || independentDhwCarrier!=H5056EnergyCarrier.Electricity ||
+                   hEmit[i]!=0 || hDist[i]!=0 || hStore[i]!=0 || airHeating.TotalLoss[i]!=0 || solarHeating[i]!=0 || envH[i]!=0)
+                    throw new InvalidOperationException("Infrared correction requires direct room heating and a separate electric cylinder.");
+                genH[i]=H5056NormativeEquationKernel.Eq96InfraredGenerationLoss(generationRequiredH[i],localFactor);
             }
             if (executionContext.DiagnosticInfraredCorrectionFactor is double infraredFactor)
             {
@@ -1215,15 +1545,13 @@ internal sealed class H5056FullSystemCalculator
                     hEmit[i] != 0 || hDist[i] != 0 || hStore[i] != 0 || airHeating.TotalLoss[i] != 0 || solarHeating[i] != 0 || envH[i] != 0)
                     throw new InvalidOperationException("EAW-H5056-B12C: isolated direct electric Eq.96 boundary required.");
                 // Signed correction, not a physical negative heat loss. Preserve Eq.15 and the carrier total.
-                genH[i] = (infraredFactor - 1.0 + 0.005) * generationRequiredH[i];
+                genH[i] = H5056NormativeEquationKernel.Eq96InfraredGenerationLoss(generationRequiredH[i],infraredFactor);
             }
             var qHSystemLosses = hEmit[i] + hDist[i] + hStore[i] + genH[i];
             var qTwSystemLosses = twEmit[i] + twDist[i] + twStore[i] + genTw[i];
             // REF5L isolated counterfactual: use calendar ratio of the resolved heating days
             // in the thermal balance only, not a reference-derived numerical coefficient.
-            var fH = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-                executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-                exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null
+            var fH = referenceCalendarApplied
                 ? Math.Clamp(heatingDays[i] / new double[] {31,28,31,30,31,30,31,31,30,31,30,31}[i], 0.0, 1.0)
                 : executionContext.ApProcessAirRecoveryCalendarComparison ? (double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays : heatingFractions[i];
             var qhebH = executionContext.BuildingDemandBoundaryMode == H5056BuildingDemandBoundaryMode.ValidationOnlyPublishedQhStar
@@ -1261,6 +1589,23 @@ internal sealed class H5056FullSystemCalculator
                 default: throw new InvalidOperationException("EN48-6F4R2-UNSUPPORTED_FUEL");
             }
         }
+        else if (independentDhwCarrier is {} heatingCarrier)
+        {
+            // Eq.14 adds auxiliaries separately. Each generator owns exactly
+            // its own Eq.15/16 service; never post DHW to the heating fuel.
+            CopyGenericCarrier(heatingCarrier,qhebHeating,new double[12],
+                finalElectricityH,finalElectricityTw,finalGaseousH,finalGaseousTw,
+                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw,
+                heatingOnly:separateWaterDispatch);
+            if(!separateWaterDispatch)qhebDhw.CopyTo(finalElectricityTw,0);
+        }
+        else if(separateBoilerDispatch)
+        {
+            CopyGenericCarrier(genericGenerator!.Fuel,qhebHeating,new double[12],
+                finalElectricityH,finalElectricityTw,finalGaseousH,finalGaseousTw,
+                finalLiquidH,finalLiquidTw,finalSolidBiogenicH,finalSolidBiogenicTw,
+                heatingOnly:true);
+        }
         else if (genericGenerator is not null && exactGeneration is not null)
         {
             CopyGenericCarrier(genericGenerator.Fuel, qhebHeating, qhebDhw,
@@ -1289,6 +1634,15 @@ internal sealed class H5056FullSystemCalculator
         {
             qhebHeating.CopyTo(finalElectricityH, 0);
             qhebDhw.CopyTo(finalElectricityTw, 0);
+        }
+
+        if(separateWaterDispatch)
+        {
+            if(Enumerable.Range(0,12).Any(m=>!double.IsFinite(qhebDhw[m])||
+                Math.Abs(qhebDhw[m]-finalElectricityTw[m])>1e-8*Math.Max(1,Math.Abs(qhebDhw[m]))||
+                finalGaseousTw[m]!=0||finalLiquidTw[m]!=0||finalSolidBiogenicTw[m]!=0||finalHydrogenTw[m]!=0))
+                throw new InvalidOperationException("EAW-H5056-DHW-OWNER-002: independent water conversion and final carrier balance differ.");
+            connected=connected! with {IndependentWaterElectricity=new MonthlyValues<EnergyKWh>(finalElectricityTw)};
         }
 
         H5056PhotovoltaicSourceSemantics.PartitionResolution? pvPartitionResolution = null;
@@ -1360,9 +1714,7 @@ internal sealed class H5056FullSystemCalculator
             "H 5056-1:2025 Eq.(322)-(324); explicit service-separated annual HTEB indicators with conditioned BGF provenance.");
 
         // REF5M: report the actual thermal-period factors; distribution retains its separate receipt.
-        var referenceCalendarApplied = executionContext.ValidationOnlyContext && executionContext.DiagnosticMaximumReferenceEquipment &&
-            executionContext.DiagnosticAirWaterReferenceHeatPump && executionContext.DiagnosticAirWaterCrossClassTimebase &&
-            exactDhwRow?.SingleFamilyHouse == true && executionContext.ReferenceComparisonClasses is not null;
+
         var thermalBalanceFractions = executionContext.ApProcessAirRecoveryCalendarComparison
             ? Enumerable.Range(0,12).Select(i=>(double)heatingDays[i]/heatingPeriod.Months[i].CalendarDays).ToArray()
             : referenceCalendarApplied
@@ -1379,7 +1731,7 @@ internal sealed class H5056FullSystemCalculator
                 : "H 5056-1 Eq.(14)-(16), Eq.(25), Eq.(38), and section 13 Eq.(223)-(258); recoverable solar-pipe losses and prescribed DHW auxiliary recovery credits are explicit.")
         {
             ServiceBalanceMonths = Enumerable.Range(0,12).Select(i => new H5056ServiceBalanceMonth(
-                i+1, building.HeatTransferHeating[i], baseBuildingGains[i], pre.RecoverableDhwLossesKilowattHours[i],
+                i+1, building.HeatTransferHeating[i], baseBuildingGains[i], pre.BuildingDhwRecovery[i],
                 recoverableDhw[i], building.NumericalParameterHeating[i], thermalBalanceFractions[i], heatingDays[i], utilizationFactors[i],
                 pre.UsefulDhwHeatDemandKilowattHours[i], requiredH[i], requiredTw[i], airHeating.DirectSupply[i],
                 auxiliaryPreGeneration?.DhwDistributionAuxiliary[i] ?? 0, auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i] ?? 0,
@@ -1398,14 +1750,30 @@ internal sealed class H5056FullSystemCalculator
         bool conventional = sourceRoute == "Conventional", hp = sourceRoute == "HeatPump", en48 = sourceRoute == "EN48";
         void Receipt(string component, bool? observed, bool required, bool missingAllowed, string detail)
             => receipts.Add(new(component, observed, required, missingAllowed, detail));
+        if(connected?.SolarServiceMonths is not null)
+        {
+            if(collectorAuxiliary.Count!=12||collectorAuxiliary.Any(m=>Math.Abs(m.ResidualKwh)>1e-8))
+                throw new InvalidOperationException("Missing or nonconservative solar auxiliary ownership.");
+            connected=connected with {SolarAuxiliaryMonths=collectorAuxiliary.AsReadOnly()};
+            Receipt("SolarBufferAuxiliary",false,true,false,"Once-only collector auxiliary allocation, common boiler drive and shared buffer cycle; source interpretations open.");
+        }
+        if(connected?.SolarServiceMonths is not null)
+            Receipt("SolarBufferAllocation",false,true,false,"Connected shared boiler and authored heating buffer; REF5W collector loop and Eq169 service allocation convention. Source applicability open.");
+        if(connected?.SolarBoilerMonths is not null)
+            Receipt("SolarBackupOperation",false,true,false,
+                "Solar-buffer backup cold at zero residual service loads with delivered solar heat. Hot readiness retained as counterfactual; control authority open.");
+        if(boilerDuty is not null)Receipt("CombinedBoilerOperation",false,true,false,boilerDuty.Source);
         Receipt("CatalogDefaults", defaults.SourceInputsClosed, conventional, false, defaults.SourceNote);
         Receipt("ExactTableRows", exact.ExactTableRowsClosed, conventional, false, exact.SourceNote);
         Receipt("PreBalanceTranscription", metadata.PreBalanceInputTranscribed, false, false, "Input to ExactDefaultCatalog.Resolve; informational, not an additional gate.");
         Receipt("FullSystemTranscription", metadata.FullSystemInputTranscribed, false, false, "Input to ExactDefaultCatalog.Resolve; informational, not an additional gate.");
         var emissionEvidence = H5056ResolvedHeatingEquipment.Emission(definition);
         Receipt("EmissionCatalogRow", emissionEvidence.SourceTranscribed, false, false, emissionEvidence.Source);
-        Receipt("Distribution", distribution.SourceClosed, en48 || hp, false, distribution.SourceNote);
-        Receipt("DhwLosses", dhwDiagnostics?.SourceClosed, en48 || hp, en48, dhwDiagnostics?.Source ?? "No DHW loss diagnostic; missing evidence is not a source certificate.");
+        Receipt("Distribution", distribution.SourceClosed, en48 || hp || definition.OperatingBranches is not null, false, distribution.SourceNote);
+        Receipt("DhwLosses", dhwDiagnostics?.SourceClosed, en48 || hp || definition.OperatingBranches is not null, en48, dhwDiagnostics?.Source ?? "No DHW loss diagnostic; missing evidence is not a source certificate.");
+        if(exactDhwRow?.LocalStorageUnitCount is not null&&!executionContext.ValidationOnlyContext)
+            Receipt("DistributedStorage",dhwDiagnostics?.SourceClosed,true,false,
+                "Connected cylinder inventory and charging pumps. Independent source qualification required.");
         Receipt("ConventionalGeneration", exactGeneration?.SourceClosed, conventional, true, exactGeneration?.Diagnostics.Source ?? "No conventional generation diagnostic; optional legacy check.");
         Receipt("HeatPumpGeneration", heatPumpGeneration?.SourceClosed, hp, false, heatPumpGeneration?.Source ?? "No heat-pump generation receipt.");
         Receipt("AuxiliaryEnergy", exactAuxiliary?.Diagnostics.SourceClosed, true, !hp, exactAuxiliary?.Diagnostics.Source ?? "No auxiliary diagnostic; optional on conventional and EN48 routes.");
@@ -1416,10 +1784,53 @@ internal sealed class H5056FullSystemCalculator
         Receipt("AnnexCProjectQualification", annexCPlant is null, true, false, "Existing hold for physical Annex C plant; absence passes this hold only.");
         Receipt("IndependentHeatingRatingQualification", actualHeatingRating is null, true, false, "Existing hold for independent actual heating service rating.");
         Receipt("AirHeating", airHeating.SourceClosed, true, false, airHeating.Source);
+        if(localOperation is not null)
+        {
+            if(connected is null || (!localOperation.CylinderBank && connected.Conversion is null) ||
+               (localOperation.Groundwater is not null && exactAuxiliary is null))
+                throw new InvalidOperationException("Local heating operation lost a physical service owner.");
+            connected=connected with {LocalServiceAuxiliaries=exactAuxiliary?.Diagnostics.Months,
+                GroundwaterIntervals=localOperation.Groundwater is null ? null : heatPumpGeneration?.ReferenceHeatPumpIntervals,
+                LocalInfraredFactor=localOperation.InfraredFactor,LocalCylinderBank=localOperation.CylinderBank,
+                LocalHeatingDays=Array.AsReadOnly(heatingDays.ToArray())};
+            Receipt("LocalServiceOperation",false,true,false,"Full active service months; comparative only."+
+                (localOperation.InfraredFactor.HasValue?" Table 38 light infrared Eq.96.":"")+
+                (localOperation.CylinderBank?" Absorption direct input and local cylinder charging.":""));
+        }
         Receipt("InfraredDiagnosticExcluded", !executionContext.DiagnosticInfraredCorrectionFactor.HasValue, true, false, "Existing diagnostic exclusion.");
         Receipt("SolarDiagnosticExcluded", !executionContext.HourlyDiagnosticSolar, true, false, "Existing REF5W diagnostic exclusion.");
         Receipt("PvPartition", pvPartitionResolution?.SourceClosed, metadata.Features.HasFlag(H5056SystemFeature.Photovoltaics), false, "PV partition source predicate.");
-        var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly());
+        if(boilerDuty is not null&&connected is not null)
+        {
+            if(connected.FixedHeatingOwner!=connected.WaterOwner||
+               (connected.TankId is not null)!=boilerDuty.Stored||connected.CylinderCount!=(boilerDuty.Stored?1:0)||
+               exactGeneration is null||exactAuxiliary is null)
+                throw new InvalidOperationException("Combined boiler is missing its common heating, water or auxiliary owner.");
+            connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,
+                BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+        }
+        if(storedOwner is not null)
+        {
+            if(connected is null || connected.FixedHeatingOwner!=storedOwner || connected.WaterOwner!=storedOwner ||
+               connected.CylinderCount!=1 || connected.TankId is null || exactGeneration is null || exactAuxiliary is null)
+                throw new InvalidOperationException("Stored reference lost its generator, cylinder or auxiliary ledger.");
+            connected=connected with {BoilerMonths=exactGeneration.Diagnostics.Months,BoilerAuxiliaries=exactAuxiliary.Diagnostics.Months};
+            Receipt("CombinedStoredReferenceOperation",false,true,false,storedOperation);
+        }
+        if(sharedSecondaryOwner is not null)
+        {
+            if(connected is null||connected.FixedHeatingOwner!=sharedSecondaryOwner||
+               connected.WaterOwner!=sharedSecondaryOwner||connected.TankId is not null||
+               auxiliaryPreGeneration is null||exactAuxiliary is null||
+               auxiliaryPreGeneration.DhwHeatExchangerAuxiliary.ToArray().Any(v=>v!=0))
+                throw new InvalidOperationException("Shared secondary-exchanger credit or owner was changed after Eq.38.");
+            connected=connected with {SharedSecondaryExchangerOwner=sharedSecondaryOwner,
+                SeparateExchangerHeatCredit=auxiliaryPreGeneration.DhwHeatExchangerAuxiliary};
+            Receipt("SharedSecondaryExchangerOperation",false,true,false,
+                secondaryOperation);
+        }
+        var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly())
+            {ConnectedInlets=connected};
         var sourceInputsClosed = sourceEvidence.LocalGateSatisfied;
         // OIB RL6:2025 4.9.4 legal cap depends on battery presence, not physical dispatch.
         var heatPumpSourceNote = heatPumpGeneration is null ? string.Empty : $" {heatPumpGeneration.Source}";
@@ -1562,8 +1973,11 @@ internal sealed class H5056FullSystemCalculator
         double[] electricityH, double[] electricityTw,
         double[] gaseousH, double[] gaseousTw,
         double[] liquidH, double[] liquidTw,
-        double[] solidH, double[] solidTw)
+        double[] solidH, double[] solidTw, bool heatingOnly=false)
     {
+        // A carrier is not a service identity. In a separate-generator
+        // transaction RH and TW may both purchase electricity. A heating
+        // posting must not clear the already settled water generator row.
         double[] h; double[] tw;
         switch (carrier)
         {
@@ -1575,7 +1989,11 @@ internal sealed class H5056FullSystemCalculator
             case H5056EnergyCarrier.WoodChips: h = solidH; tw = solidTw; break;
             default: return;
         }
-        for (int i = 0; i < 12; i++) { h[i] = heating[i]; tw[i] = dhw[i]; }
+        for (int i = 0; i < 12; i++)
+        {
+            h[i] = heating[i];
+            if(!heatingOnly)tw[i] = dhw[i];
+        }
     }
 
     private static H5056HeatingDistributionCalculation CalculateHeatingDistribution(
@@ -1657,11 +2075,12 @@ internal sealed class H5056FullSystemCalculator
             throw new InvalidOperationException(
                 "EAW-H5056-WV-001: Eq. (6) requires the typed zone LT/LV conductance contract; no conductance proxy is permitted for a source-transcribed QH,WV row.");
 
-        row = H5056ResolvedHeatingEquipment.Distribution(definition, row);
-        var units = systemUnitCountOverride ?? row.SystemUnitCount;
-        var mainPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Distribution);
-        var riserPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Riser);
-        var branchPipe = H5056ResolvedHeatingEquipment.ResolvePipe(definition,row,pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,units,H5056PipeSection.Branch);
+        var network=H5056ResolvedHeatingEquipment.PrepareCircuit(definition,H5056ResolvedHeatingEquipment.Distribution(definition,row),
+            pre.ReferenceFloorAreaSquareMetres,pre.GrossFloorAreaSquareMetres,systemUnitCountOverride);
+        row=network.Design;
+        var mainPipe=network.Main;
+        var riserPipe=network.Riser;
+        var branchPipe=network.Branch;
         var lDistribution = mainPipe.LengthMetres;
         var lRiser = riserPipe.LengthMetres;
         if (diagnosticLocalInstantaneousBoiler) { lDistribution = 0.0; lRiser = 0.0; }
@@ -1679,7 +2098,7 @@ internal sealed class H5056FullSystemCalculator
         var fBranch = branchPipe.EquivalentLengthFactor;
         var flowDesign = row.DesignFlowTemperatureCelsius;
         var returnDesign = row.DesignReturnTemperatureCelsius;
-        var emitterExponent = H5056HeatingDistributionCatalog.EmitterExponent(row.EmitterType);
+        var emitterExponent = network.EmitterExponent;
         var calendarDays = new[] { 31.0, 28.0, 31.0, 30.0, 31.0, 30.0, 31.0, 31.0, 30.0, 31.0, 30.0, 31.0 };
         var total = new double[12];
         var conditioned = new double[12];
@@ -1707,18 +2126,18 @@ internal sealed class H5056FullSystemCalculator
             else
             {
                 var qgWithoutDhwRecovery = Math.Max(0.0,
-                    building.HeatGainsHeating[i] - pre.RecoverableDhwLossesKilowattHours[i]);
+                    building.HeatGainsHeating[i] - pre.BuildingDhwRecovery[i]);
                 var totalConductance = transmissionConductanceHeatingWattsPerKelvin.Value + ventilationConductanceHeating[i];
-                thetaLimit = H5056NormativeEquationKernel.Eq6HeatingLimitTemperature(
+                var circuit = H5056PhysicalThermalOperation.ResolveSlidingCircuit(
                     thetaI, building.TimeConstantHeatingHours[i], qgWithoutDhwRecovery,
-                    (diagnosticResolvedDhwRecovery ?? pre.RecoverableDhwLossesKilowattHours)[i], totalConductance, calendarDays[i]);
-                load = H5056NormativeEquationKernel.Eq5HeatingCircuitLoad(
-                    thetaLimit.Value, climate.MonthlyOutdoorTemperatureCelsius[i], climate.NormalOutdoorTemperatureCelsius);
-                thetaFlow = H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
-                    load.Value, emitterExponent, flowDesign, thetaI, thetaI);
-                thetaReturn = H5056NormativeEquationKernel.Eq3Or4SlidingCircuitTemperature(
-                    load.Value, emitterExponent, returnDesign, thetaI, thetaI);
-                thetaMean = H5056NormativeEquationKernel.Eq2MeanHeatingCircuitTemperature(thetaFlow.Value, thetaReturn.Value);
+                    (pre.SelectedWaterRecovery?.Values ?? diagnosticResolvedDhwRecovery ?? pre.BuildingDhwRecovery)[i],
+                    totalConductance, calendarDays[i], climate.MonthlyOutdoorTemperatureCelsius[i],
+                    climate.NormalOutdoorTemperatureCelsius, emitterExponent, flowDesign, returnDesign, thetaI);
+                thetaLimit = circuit.HeatingLimitCelsius;
+                load = circuit.LoadFactor;
+                thetaFlow = circuit.Flow;
+                thetaReturn = circuit.Return;
+                thetaMean = circuit.Mean;
                 var heatingPositive = building.HeatingDemand[i] > 1e-12;
                 sourceStatus = load.Value <= 1e-12 && heatingPositive
                     ? H5056HeatingCircuitMonthSourceStatus.SourceExactEq5ZeroWithPositiveH5050HeatingDemand
@@ -1730,19 +2149,17 @@ internal sealed class H5056FullSystemCalculator
 
             var deltaBeh = H5056NormativeEquationKernel.Eq69HeatingTemperatureDifferenceConditioned(thetaMean, thetaI);
             var deltaU = H5056NormativeEquationKernel.Eq70HeatingTemperatureDifferenceUnconditioned(thetaMean, thetaU);
-            var qBeh = H5056NormativeEquationKernel.Eq67ConditionedHeatingPipeEquivalentPower(
-                deltaBeh,
-                row.DistributionLocation == H5056PipeLocation.Conditioned ? lDistribution : 0.0, qDistribution, fDistribution,
-                row.RiserLocation == H5056PipeLocation.Conditioned ? lRiser : 0.0, qRiser, fRiser,
-                lBranch, qBranch, fBranch);
-            var qU = H5056NormativeEquationKernel.Eq68UnconditionedHeatingPipeEquivalentPower(
-                deltaU,
-                row.DistributionLocation == H5056PipeLocation.Unconditioned ? lDistribution : 0.0, qDistribution, fDistribution,
-                row.RiserLocation == H5056PipeLocation.Unconditioned ? lRiser : 0.0, qRiser, fRiser);
-            conditioned[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(
-                qBeh, 0.0, heatingDays[i], profile.DailyHeatingHours);
-            total[i] = H5056NormativeEquationKernel.Eq66MonthlyHeatingDistributionLoss(
-                qBeh, qU, heatingDays[i], profile.DailyHeatingHours);
+            var pipeLoss=H5056PhysicalThermalOperation.ResolveHeatingPipeLoss(deltaBeh,deltaU,
+                new(row.DistributionLocation==H5056PipeLocation.Conditioned?lDistribution:0,qDistribution,fDistribution),
+                new(row.RiserLocation==H5056PipeLocation.Conditioned?lRiser:0,qRiser,fRiser),
+                new(lBranch,qBranch,fBranch),
+                new(row.DistributionLocation==H5056PipeLocation.Unconditioned?lDistribution:0,qDistribution,fDistribution),
+                new(row.RiserLocation==H5056PipeLocation.Unconditioned?lRiser:0,qRiser,fRiser),
+                heatingDays[i],profile.DailyHeatingHours);
+            var qBeh=pipeLoss.ConditionedPower;
+            var qU=pipeLoss.UnconditionedPower;
+            conditioned[i]=pipeLoss.Conditioned;
+            total[i]=pipeLoss.Total;
             monthDiagnostics[i] = new H5056HeatingCircuitMonthDiagnostics(
                 i + 1, row.CircuitControlMode.ToString(), calendarDays[i], heatingDays[i], heatingFractions[i],
                 building.HeatingDemand[i] > 1e-12,
@@ -1771,8 +2188,9 @@ internal sealed class H5056FullSystemCalculator
         var interpretationProfile = nwgIdentifierCollision
             ? H5056HeatingCircuitInterpretationProfiles.NwgEq5Eq6ThetaEdPrintedAsThetaGrSemantic
             : H5056HeatingCircuitInterpretationProfiles.Eq5CalendarMonthMeanNoFhRescaling;
+        bool openGeometry=diagnosticLocalInstantaneousBoiler||definition.OperatingBranches is not null;
         var distributionDiagnostics = new H5056HeatingDistributionDiagnostics(
-            definition.Preset, monthDiagnostics, !diagnosticLocalInstantaneousBoiler,
+            definition.Preset, monthDiagnostics, !openGeometry,
             interpretationProfile,
             $"H 5056-1 Eq.(2)-(6): Eq.(5) uses calendar-month mean θe from B 8110-5 and the Eq.(6) heating-boundary result. " +
             (nwgIdentifierCollision
@@ -1784,8 +2202,9 @@ internal sealed class H5056FullSystemCalculator
             new MonthlyValues<EnergyKWh>(conditioned),
             new MonthlyValues<TemperatureCelsius>(meanTemperatures),
             distributionDiagnostics,
-            !diagnosticLocalInstantaneousBoiler,
-            (diagnosticLocalInstantaneousBoiler ? "B8D validation-only branch topology; source adjudication open. " : "") +
+            !openGeometry,
+            (definition.OperatingBranches is not null?"Local branch geometry, source interpretation open. ":
+             diagnosticLocalInstantaneousBoiler ? "B8D validation-only branch topology; source adjudication open. " : "") +
             $"Source-transcribed H 5056-2 topology and H 5056-1 Eq.(1)-(7),(66)-(70), Tables 2-3,25-28. {H5056HeatingCircuitInterpretationProfiles.Eq5CalendarMonthMeanNoFhRescaling}. {row.Source}")
         { ResolvedInput = row };
     }

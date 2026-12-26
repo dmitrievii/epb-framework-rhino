@@ -50,6 +50,115 @@ public static class CanonicalEquipment
         new("EawSolarThermalData.CollectorAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
         new("EawPhotovoltaicData.TotalAreaSquareMetres",Owner.Building,"m2",L,P,"Renewable common adapter pending."),
     });
+    // Single authority for a physical nameplate, never an available operating
+    // point, terminal capacity or meter. Old files may have only the override.
+    public static double? GeneratorRating(EawHeatGeneratorData source) =>
+        ResolvePhysicalValue("generator rated kW",source.RatedPowerKilowatts,source.Overrides.NominalHeatingPowerKilowatts);
+
+    public static double? ResolvePhysicalValue(string field,double? declared,double? projection)
+    {
+        if((declared is double a&&!double.IsFinite(a))||(projection is double b&&!double.IsFinite(b))||
+           (declared.HasValue&&projection.HasValue&&Math.Abs(declared.Value-projection.Value)>1e-8))
+            throw new InvalidOperationException("Conflicting or nonfinite equipment input: "+field);
+        return declared??projection;
+    }
+
+    // Apply authoring edits before freezing either method. A new explicit
+    // declaration replaces its old projection, while untouched fields survive.
+    internal static EawHeatingSystemData BindGenerator(EawHeatingSystemData system,EawHeatGeneratorData generator)
+    {
+        var plant=UniversalGenerationRuntime.Resolve(generator);
+        return system with {Generator=generator,ResolvedGenerationPlant=plant};
+    }
+
+    internal static EawHeatingSystemData BindOwner(EawHeatingSystemData system,string id)
+    {
+        if(string.IsNullOrWhiteSpace(id)||system.Generator.Primary is not null||system.Generator.Secondary is not null)
+            throw new InvalidOperationException("An individual physical generator ID is required.");
+        var generator=system.Generator with{PhysicalOwnerId=id};
+        return system.ResolvedGenerationPlant is null?system with{Generator=generator}:BindGenerator(system,generator);
+    }
+
+    // The same declared cylinder feeds both methods. Never convert a
+    // normative default into an hourly tank or replicate a shared tank.
+    internal static EawHeatingSystemData BindStorage(EawHeatingSystemData system,EawPhysicalServiceCustomization edit)
+    {
+        if(system.Storage is not {} tank||system.CoreDefinitions.Count!=1)return system;
+        var row=system.CoreDefinitions[0];
+        var ids=new[]{row.HeatingStorageAuthoring?.PhysicalStorageId,tank.CoreDefinition?.PhysicalStorageId,
+            string.IsNullOrWhiteSpace(edit.HourlyStorageMode)?null:edit.HourlyPhysicalStorageId}
+            .Where(s=>!string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.Ordinal).ToArray();
+        if(ids.Length>1)throw new InvalidOperationException("Conflicting heating storage identities.");
+        var declaration=row.HeatingStorageAuthoring??tank.CoreDefinition;
+        if(declaration is null)return system;
+        if(ids.Length==1)declaration=declaration with {PhysicalStorageId=ids[0]!};
+        if(edit.HeatingStorageLitres is double litres)
+            declaration=declaration with{ExplicitVolumeLitres=litres,
+                SizingRoute=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056HeatingStorageSizingRoute.ExplicitVolume};
+        declaration.Validate();
+        return system with{Storage=tank with{VolumeLitres=declaration.ExplicitVolumeLitres??tank.VolumeLitres,
+            CoreDefinition=declaration},CoreDefinitions=Array.AsReadOnly(new[]{row with{HeatingStorageAuthoring=declaration}})};
+    }
+
+    public static void ValidateHeating(EawHeatingSystemData heating)
+    {
+        var primary=heating.Generator.Primary??heating.Generator;
+        var rating=GeneratorRating(primary);
+        if(heating.ResolvedGenerationPlant is {} plant)
+        {
+            UniversalGenerationRuntime.Validate(plant);
+            void VerifyMachine(EawHeatGeneratorData machine,string id)
+            {
+                if(!string.IsNullOrWhiteSpace(machine.PhysicalOwnerId)&&machine.PhysicalOwnerId!=id)
+                    throw new InvalidOperationException("Frozen generator identity differs from its equipment owner.");
+                ResolvePhysicalValue("generator rated kW",GeneratorRating(machine),
+                    plant.Generators.Single(g=>g.Id==id).RatedThermalPowerKilowatts);
+            }
+            VerifyMachine(primary,plant.Control.PrimaryGeneratorId);
+            if((heating.Generator.Secondary is null)!=(plant.Control.SecondaryGeneratorId is null))
+                throw new InvalidOperationException("Frozen and declared secondary generator rosters differ.");
+            if(heating.Generator.Secondary is {} secondary)
+                VerifyMachine(secondary,plant.Control.SecondaryGeneratorId!);
+        }
+        if(heating.CoreDefinitions.Count==1&&heating.Generator.Secondary is null&&
+           heating.CoreDefinitions[0].GeneratorClassification is {IndependentProductionGenerator:true,AutomaticNominalPower:false} installed)
+        {
+            var monthly=ResolvePhysicalValue("monthly nameplate kW",installed.NominalPowerKilowatts,
+                heating.CoreDefinitions[0].Overrides?.NominalHeatingPowerKilowatts);
+            ResolvePhysicalValue("monthly and installed generator rating kW",rating,monthly);
+        }
+        if(heating.ResolvedHourlyHeatingCircuit is {} circuit && heating.Emission is {} emission)
+        {
+            ResolvePhysicalValue("emitter supply °C",emission.DesignSupplyTemperatureCelsius,circuit.DesignSupplyTemperatureCelsius);
+            ResolvePhysicalValue("emitter return °C",emission.DesignReturnTemperatureCelsius,circuit.DesignReturnTemperatureCelsius);
+        }
+        if(heating.ResolvedHourlyStorage is {} storage && heating.Storage is {} tank &&
+            !string.IsNullOrWhiteSpace(storage.PhysicalStorageId) && storage.PhysicalStorageId==tank.CoreDefinition?.PhysicalStorageId)
+            ResolvePhysicalValue("tank volume L",tank.VolumeLitres,storage.Physical.VolumeLitres);
+    }
+
+    // Only the installed rating and service roster are common to these
+    // projections. Whole-unit EER and hourly compressor EER are distinct.
+    public static double CoolingNameplate(EawCoolingSystemData system)
+    {
+        var g=system.Generator;
+        var monthly=system.CoreDefinition;
+        var kw=g.RatedCapacityKilowatts;
+        var zones=system.ZoneIds.ToHashSet();
+        if(zones.Count==0||zones.Count!=system.ZoneIds.Count||zones.Count!=monthly.ZoneIds.Count||
+            !zones.SetEquals(monthly.ZoneIds)||!double.IsFinite(kw)||kw<=0||
+            g.SystemKind!=monthly.SystemKind||g.FinalEnergyCarrier!=monthly.FinalEnergyCarrier||
+            string.IsNullOrWhiteSpace(g.Machine.Id)||kw!=g.Machine.NominalCoolingCapacityKilowatts||
+            kw!=monthly.NominalCoolingCapacityKilowatts||
+            (g.Machine.SystemKind.HasValue&&g.Machine.SystemKind!=g.SystemKind))
+            throw new InvalidOperationException("Cooling nameplate, service roster or carrier does not match the physical owner.");
+        if(monthly.GeneratorMachines is {Count:>0} machines&&
+            (machines.Count!=1||machines[0].Id!=g.Machine.Id||machines[0].NominalCoolingCapacityKilowatts!=kw||
+             (machines[0].SystemKind.HasValue&&machines[0].SystemKind!=g.SystemKind)))
+            throw new InvalidOperationException("Single-machine cooling execution requires the matching monthly machine.");
+        return kw;
+    }
+
     public static Property Lookup(string key)=>Registry.SingleOrDefault(x=>x.Key==key)
         ??throw new KeyNotFoundException("REF15B1 property not classified: "+key);
     public static Contract Resolve(EawZoneAssignmentPlan source)
@@ -80,6 +189,13 @@ public static class CanonicalEquipment
                     assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/owner/zoneEmitters","Declared physical ID"));
                     foreach(var plant in e.PlantIds)links.Add(new(e.ZoneId,e.Service.ToString(),plant,"Plant"));
                 }
+            if(source.IndependentMonthlyPlantGroups?.HeatPumps is {} hpGroups)
+                foreach(var h in hpGroups)
+                    foreach(var e in H5056IndependentMonthlyPlantGroups.ResolveHeatPumpOwnership(h).ZoneEmitters)
+                    {
+                        assets.Add(new(e.EmissionId,"Emitter",Owner.Zone,e.ZoneId,"/heatPumps/graph/zoneEmissionAssignments","Declared canonical graph ID"));
+                        foreach(var plant in e.PlantIds)links.Add(new(e.ZoneId,e.Service.ToString(),plant,"Plant"));
+                    }
         }
         else if(source.BuildingOwnershipView is {} old)
         {

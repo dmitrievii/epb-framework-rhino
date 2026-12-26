@@ -18,6 +18,35 @@ public sealed class H5057RltCalculator
 {
     private static readonly double[] CalendarDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
+    // H 5057-1, text preceding Eq.104: HWB contains only hygienic renewal.
+    // The full process rate stays on the equipment pre-balance for fan, coil
+    // and excess-air correction. Do not change the cooling/night calendar.
+    public static IReadOnlyList<NonResidentialRltAirChangeTransfer> BuildingHeatingTransfers(
+        EawProject project, IReadOnlyList<H5057RltDefinition> definitions,
+        IUsageProfileService profiles, H5057RltResult pre)
+    {
+        var process=definitions.Where(d=>d.SystemKind is H5057SystemKind.ConstantVolumeProcess or
+            H5057SystemKind.VariableVolumeProcess).Where(d=>d.Conditioning!=H5057ConditioningKind.None)
+            .Select(d=>d.VentilationId).ToHashSet();
+        return pre.AirChangeTransfers.Select(t=>
+        {
+            if(!process.Contains(t.VentilationId))return t;
+            var branch=project.VentilationDefinitions.Single(v=>v.Id==t.VentilationId);
+            var zones=branch.ZoneIds.Select(id=>project.UseZones.Single(z=>z.Id==id))
+                .Select(z=>(Volume:B8110ReferenceGeometryConventions.ResolveZoneVentilationReferenceVolumeCubicMetres(project,z),
+                            Profile:z.ResolveUsageProfile(profiles))).ToArray();
+            var volume=zones.Sum(x=>x.Volume);
+            if(!double.IsFinite(volume)||volume<=0)
+                throw new InvalidOperationException("Process ventilation has no positive building volume.");
+            var renewal=Enumerable.Range(0,12).Select(m=>zones.Sum(x=>x.Volume*
+                H5057EquationKernel.Eq10AirRenewalMonthlyAirChange(x.Profile.HygienicAirChangePerHour,
+                    x.Profile.DailyUsageHours,x.Profile.MonthlyUsageDays[m],CalendarDays[m]))/volume).ToArray();
+            return new NonResidentialRltAirChangeTransfer(t.VentilationId,
+                new MonthlyValues<AirChangeRatePerHour>(renewal),t.CoolingAirChangeRates,
+                "H 5057-1 Eq.10/104 hygienic HWB transfer; process flow retained by RLT.");
+        }).ToArray();
+    }
+
     public H5057RltResult CalculatePreBalance(
         EawProject project,
         IReadOnlyList<H5057RltDefinition>? definitions,
@@ -456,7 +485,8 @@ public sealed class H5057RltCalculator
                 if(!periodResult.SourceInputsClosed || schedule.HeatingDays is null)
                     throw new InvalidOperationException("REF9V: night transfer requires resolved heating calendar.");
                 var available=CalendarDays.Zip(schedule.HeatingDays,(days,h)=>days-h).ToArray();
-                H5057NightCalendarBoundary.ValidateDeclared(nightSchedule!,available,CalendarDays);
+                _=H5057NightCalendarBoundary.ResolveDeclaredOperation(nightSchedule!,available,CalendarDays,
+                    nightHoursResolved,nightAchResolved);
                 var calendar=H5057NightCalendarBoundary.Resolve(building.CoolingDemand.ToArray(),available,CalendarDays);
                 declaredNightCalendarSourceClosed=!d!.IsComparativeNightCalendar && calendar.State=="CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE" &&
                     calendar.CandidateDays!.Zip(nightSchedule!, (a,b)=>Math.Abs(a-b)).All(x=>x<=1e-8);
@@ -802,6 +832,24 @@ public sealed class H5057RltCalculator
         }
         return new H5057ZoneOperatingPeriodResult(schedule.ZoneId, months, schedule.SourceInputsClosed,
             schedule.SourceInputsClosed ? "H5056_DHEIZ_TYPED" : "DHEIZ_SOURCE_OPEN", schedule.SourceNote);
+    }
+
+    /// <summary>For a national climate pair, Table 4 process characteristics
+    /// need the site transformation of §8.3.4. Explicit site rows already
+    /// describe that climate. This never enables comparison temperatures
+    /// or supplies a missing fan, flow, humidity or operating calendar.</summary>
+    public static H5057RltDefinition BindNationalClimate(H5057RltDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if(definition.UseCatalogSiteClimateConversion||definition.UseAnnualProcessCharacteristic||
+           definition.MonthlyProcessCharacteristics is not null||definition.SharedFanOwner is not null||
+           definition.SystemKind is not (H5057SystemKind.ConstantVolumeProcess or H5057SystemKind.VariableVolumeProcess)||
+           definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
+           definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
+            return definition;
+        // A site conversion does not establish a valid load-resolved
+        // supply temperature or an admissible cooling characteristic.
+        return definition with {UseCatalogSiteClimateConversion=true};
     }
 
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)

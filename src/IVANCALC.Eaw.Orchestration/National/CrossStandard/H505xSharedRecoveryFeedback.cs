@@ -65,7 +65,8 @@ public static class H505xSharedRecoveryFeedback
             Need(handoff.UpstreamHeating is {PartitionCompatible:true},"existing H5056 upstream refused recovered state: "+string.Join(";",handoff.Blockers));
             var upstream=handoff.UpstreamHeating!;
             var updated=Recover(upstream);
-            var residual=applied.Max(z=>Enumerable.Range(0,12).Max(m=>Math.Abs(z.Value[m]-updated[z.Key][m])));
+            Need(updated.Count==applied.Count&&applied.Keys.All(updated.ContainsKey),"recovery owner roster changed");
+            var residual=applied.Max(z=>MonthlyHeatRecovery.MaximumChange(z.Value.ToArray(),updated[z.Key].ToArray()));
             iterations.Add(new(i,residual,vvs.Iterations.Count,applied.Values.Sum(x=>x.AnnualSum),vvs.CoupledDemand!.AnnualHeatingDemandKilowattHours));
             if(residual<=tolerance||i==max)
             {
