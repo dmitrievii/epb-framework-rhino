@@ -361,13 +361,13 @@ prior_state_masks = {
     ('conventional', '9--base'): (63, 63, 63),
     ('local', '20--base'): (63, 63, 63),
     ('local', '26--base'): (63, 63, 63),
-    ('local', '32--base'): (63, 59, 59),
-    ('local', '33--base'): (36, 32, 32),
+    ('local', '32--base'): (63, 63, 63),
+    ('local', '33--base'): (36, 36, 36),
     ('local', '34--base'): (63, 63, 63),
-    ('local', '35-monthly-conversion-factors--ap-monthly'): (63, 59, 59),
-    ('local', '35-with-storage--base'): (63, 59, 59),
-    ('local', '35-with-storage-and-solar-mandate--ap-pv'): (63, 59, 59),
-    ('local', '35-without-storage--base'): (63, 59, 59),
+    ('local', '35-monthly-conversion-factors--ap-monthly'): (63, 63, 63),
+    ('local', '35-with-storage--base'): (63, 63, 63),
+    ('local', '35-with-storage-and-solar-mandate--ap-pv'): (63, 63, 63),
+    ('local', '35-without-storage--base'): (63, 63, 63),
     ('local', 'fuel-cell--full-physical'): (0, 0, 0),
     ('nwg', '36--ordinary-editor'): (63, 63, 63),
     ('nwg', '37--ordinary-editor'): (0, 0, 0),
@@ -401,7 +401,7 @@ assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) ==
 discrepancies.extend(lost_prior_states(national,prior_state_masks))
 
 # A successful historical replay must never conceal a loss of ordinary execution.
-for metric, minimum in dict(published=234,energy_parity=210,monthly_service_parity=210,
+for metric, minimum in dict(published=234,energy_parity=216,monthly_service_parity=216,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
         physical_nwg_reference_heating_states=12,reference_hp_capacity_executed_states=18,
         reference_hp_paired_capacity_states=18,mixed_space_hp_paired_capacity_states=2,

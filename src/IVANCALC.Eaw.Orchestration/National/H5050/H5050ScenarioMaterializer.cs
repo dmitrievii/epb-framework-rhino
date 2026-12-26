@@ -262,6 +262,8 @@ internal sealed class H5050ScenarioMaterializer
                     // extend the common rating, never a second SK design load.
                     var rk=Run(ClimateBasis.Reference);
                     var sk=Run(ClimateBasis.Site,design:Ready(rk)?rk:null);
+                    var localRk=rk;
+                    var localSk=sk;
                     string? hold=null;
                     if(Ready(rk)&&Ready(sk))
                     {
@@ -279,8 +281,13 @@ internal sealed class H5050ScenarioMaterializer
                                sizedRk.HeatPumpCapacityDesign!.Sizing.DesignCandidateKw==sizedSk.HeatPumpCapacityDesign!.Sizing.DesignCandidateKw&&
                                !ReferenceEquals(sizedRk.ConnectedInlets,sizedSk.ConnectedInlets))
                             {
-                                rk=sizedRk with {PairedHeatPumpCapacityKw=floor};
-                                sk=sizedSk with {PairedHeatPumpCapacityKw=floor};
+                                // H 5050-1 §7.5.3 keeps the envelope and ventilation
+                                // basis. Each hypothetical plant starts at the same
+                                // RK design and grows only for its own interval duty.
+                                // Retain the fully executed common-size pair for
+                                // capacity verification, separate from settlement.
+                                rk=localRk with {CommonCapacityCheck=sizedRk with {PairedHeatPumpCapacityKw=floor}};
+                                sk=localSk with {CommonCapacityCheck=sizedSk with {PairedHeatPumpCapacityKw=floor}};
                                 break;
                             }
                             if(!Ready(sizedRk)||!Ready(sizedSk)||
@@ -802,11 +809,11 @@ internal sealed class H5050ScenarioMaterializer
                 var coupledSpace=IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
                     profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,
                     cancellationToken:cancellationToken,serviceScope:kind+".SPACE",
-                    pairedCapacityFloor:space.PairedHeatPumpCapacityKw,selectedWaterRecovery:waterRecovery,
-                    hpDesignBasis:space.PairedHeatPumpCapacityKw is not null?(basis.UseZones.Single().Id,space):null);
+                    pairedCapacityFloor:space.CommonCapacityCheck is null?null:space.CombinedRatingKw,selectedWaterRecovery:waterRecovery,
+                    hpDesignBasis:space.CommonCapacityCheck is not null?(basis.UseZones.Single().Id,space):null);
                 if(coupledSpace.SelectedWaterRecovery is not null&&coupledSpace.ConditionalHeatingLedger is not null&&
-                   (space.PairedHeatPumpCapacityKw is null||coupledSpace.CombinedRatingKw==space.PairedHeatPumpCapacityKw))
-                    space=coupledSpace with {PairedHeatPumpCapacityKw=space.PairedHeatPumpCapacityKw};
+                   (space.CommonCapacityCheck is null||coupledSpace.CombinedRatingKw==space.CombinedRatingKw))
+                    space=coupledSpace with {CommonCapacityCheck=space.CommonCapacityCheck};
                 else evaluated=evaluated with {MixedRecoveryHold="Selected water feedback re-execution: "+coupledSpace.Detail};
             }
             var selected=H5050MonthlyServiceSettlement.SelectReferencePair(spacePlan,space,benchmark);

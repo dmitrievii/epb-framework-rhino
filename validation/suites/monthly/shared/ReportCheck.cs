@@ -318,7 +318,20 @@ public static class ReportCheck {
           VerifyHpPair(spaceResult,other?.IndependentSpacePlant);
           void VerifyHpPair(NationalEnergy.H5050ReferencePlantReceipt? plant,NationalEnergy.H5050ReferencePlantReceipt? opposite)
           {
-              if(plant?.PairedHeatPumpCapacityKw is not double common)return;
+              if(plant?.CommonCapacityCheck is not {} check)return;
+              if(!plant.CapacitySizedExecution||plant.HeatPumpCapacityDesign is not {} local||
+                 plant.CombinedRatingKw!=local.Sizing.ExecutedNominalKw||
+                 local.Sizing.DesignCandidateKw!=check.HeatPumpCapacityDesign?.Sizing.DesignCandidateKw||
+                 local.Sizing.ExecutedNominalKw<=local.Sizing.MinimumRequiredKw||
+                 local.Sizing.ExecutedNominalKw>check.CombinedRatingKw||
+                 check.IndependentHeatingPosted||check.PairedHeatPumpCapacityKw is null||
+                 opposite?.CommonCapacityCheck is null||
+                 ReferenceEquals(plant.ConnectedInlets,opposite.ConnectedInlets)||
+                 ReferenceEquals(plant.IndependentDemand,opposite.IndependentDemand)&&plant.IndependentDemand is not null)
+                  throw new InvalidOperationException("Independent HP duty or shared sizing verification lost: "+id);
+              plant=check;
+              opposite=opposite.CommonCapacityCheck;
+              if(plant.PairedHeatPumpCapacityKw is not double common)throw new InvalidOperationException("Missing common rating.");
               if(!plant.CapacitySizedExecution||plant.CombinedRatingKw!=common||
                  plant.HeatPumpCapacityDesign?.Sizing.ExecutedNominalKw!=common||
                  plant.PairedHeatPumpCapacityHold is not null||state.SourceClosed||
@@ -723,9 +736,9 @@ public static class ReportCheck {
           ReferenceHpCapacityHold=independent?.HeatPumpCapacityDesignHold,
           ReferenceHpCapacityExecuted=independent?.CapacitySizedExecution==true,
           ReferenceHpCapacityExecutionHold=independent?.CapacitySizedExecutionHold,
-          ReferenceHpPairedCapacityKw=independent?.PairedHeatPumpCapacityKw,
+          ReferenceHpPairedCapacityKw=independent?.CommonCapacityCheck?.PairedHeatPumpCapacityKw,
           ReferenceHpPairHold=independent?.PairedHeatPumpCapacityHold,
-          MixedSpaceHpPairedCapacityKw=spaceResult?.PairedHeatPumpCapacityKw,
+          MixedSpaceHpPairedCapacityKw=spaceResult?.CommonCapacityCheck?.PairedHeatPumpCapacityKw,
           MixedSpaceHpPairHold=spaceResult?.PairedHeatPumpCapacityHold,
           ReferenceRating=independent?.CombinedRatingKw,
           StoredReference=independent?.ConnectedInlets is {BoilerAuxiliaries:{} driveMonths} combinedPlant ?

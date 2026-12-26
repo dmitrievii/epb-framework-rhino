@@ -66,6 +66,10 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  public bool CapacitySizedExecution {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public double? PairedHeatPumpCapacityKw {get;init;}
+ // Independent comparison of the same plant at the larger of the two
+ // duty requirements. This technical check never posts carrier energy.
+ [System.Text.Json.Serialization.JsonIgnore]
+ public H5050ReferencePlantReceipt? CommonCapacityCheck {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public string? PairedHeatPumpCapacityHold {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
