@@ -847,12 +847,9 @@ public sealed class H5057RltCalculator
            definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
            definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
             return definition;
-        // A supply limit is not a monthly outlet temperature. For full
-        // constant-volume conditioning use the existing Eq.31/32 load balance.
-        return definition with {UseCatalogSiteClimateConversion=true,
-            UseLoadResolvedKvsCharacteristics=definition.UseLoadResolvedKvsCharacteristics ||
-                definition.SystemKind==H5057SystemKind.ConstantVolumeProcess &&
-                definition.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling};
+        // A site conversion does not establish a valid load-resolved
+        // supply temperature or an admissible cooling characteristic.
+        return definition with {UseCatalogSiteClimateConversion=true};
     }
 
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)
