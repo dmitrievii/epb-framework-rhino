@@ -27,11 +27,13 @@ public sealed class H5056MonthlyServiceNetwork(
     IReadOnlyDictionary<ZoneId,H5056En48NativeGenerationSource>? en48GenerationSources=null)
 {
     public H5056CoupledPlant? Plant {get;init;}
+    public bool InstalledProcessCalendar {get;init;}
     public H5056HeatingDhwResult Calculate(
         IReadOnlyDictionary<ZoneId,MonthlyValues<EnergyKWh>>? additionalGenerationHeat=null,
         Func<H5056HeatingDhwResult,(H5056HeatingDhwResult Heating,H5057RltResult? FinalRlt)>? closeThermalRecovery=null)
     {
-        if(Plant?.LocalFanEnergy is not null&&(rlt is not null||rltDefinitions is {Count:>0}))
+        if(Plant?.LocalFanEnergy is not null&&(rlt?.Zones.Any(z=>z.FanFinalEnergyHeating.AnnualSum!=0||z.FanFinalEnergyCooling.AnnualSum!=0)==true||
+            rltDefinitions is {Count:>0}))
             throw new InvalidOperationException("Local and RLT fan owners overlap.");
         if(additionalGenerationHeat is {Count:>0}&&en48GenerationSources is {Count:>0})
             throw new InvalidOperationException("EN48-6F4R3-ABSORPTION_FEEDBACK_HOLD: must replay H5056 with the same source and complete cooling generation coupling");
@@ -45,7 +47,7 @@ public sealed class H5056MonthlyServiceNetwork(
         var finalRlt=rlt;
         if(closeThermalRecovery is not null)
             (result,finalRlt)=closeThermalRecovery(result);
-        return postRltAuxiliary?H5056RltCoupling.Apply(result,finalRlt,rltDefinitions):result;
+        return postRltAuxiliary?H5056RltCoupling.Apply(result,finalRlt,rltDefinitions,InstalledProcessCalendar?project:null):result;
     }
 }
 

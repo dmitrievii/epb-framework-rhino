@@ -402,13 +402,26 @@ discrepancies.extend(lost_prior_states(national,prior_state_masks))
 # A successful historical replay must never conceal a loss of ordinary execution.
 for metric, minimum in dict(published=234,energy_parity=194,monthly_service_parity=194,
         local_operating_states=40,local_infrared_states=16,local_absorption_states=8,groundwater_runtime_states=4,
-        physical_nwg_reference_heating_states=12,
+        physical_nwg_reference_heating_states=12,reference_hp_capacity_executed_states=18,
+        reference_hp_paired_capacity_states=18,mixed_space_hp_paired_capacity_states=2,
         stored_reference_states=56,stored_reference_monthly_parity=46,
         shared_boiler_states=56,shared_secondary_exchanger_states=50,solar_service_allocation_states=6).items():
     if national_summary[metric]<minimum:
         discrepancies.append(dict(status='NATIONAL_REGRESSION',metric=metric,minimum=minimum,actual=national_summary[metric]))
 for case in national:
     for state in case['States']:
+        # A service can regress even while other services keep the state divergent.
+        if state['Published']:
+            for row in state['MonthlyServiceDeltas']:
+                if row['Use']=='Humidification' and max(map(abs,row['Delta']))>1e-6:
+                    discrepancies.append(dict(status='HUMIDIFICATION_CALENDAR_REGRESSION',
+                        configuration=case['configuration'],scenario=state['Scenario'],delta=row['Delta']))
+            if case['group']=='local' and state.get('ReferenceHpCapacityExecuted'):
+                useful=next((x['Delta'] for x in state['ThermalStageDeltas']
+                             if x['Stage']=='SYS.HEATING.USEFUL'),None)
+                if not useful or max(map(abs,useful))>1e-6:
+                    discrepancies.append(dict(status='HP_REFERENCE_HEATING_BALANCE_REGRESSION',
+                        configuration=case['configuration'],scenario=state['Scenario'],delta=useful))
         if state['Published'] and any(row['Use']=='Lighting' for row in state['MonthlyServiceDeltas']):
             for row in state['MonthlyServiceDeltas']:
                 if row['Use']=='Ventilation' and not row['IsExport'] and max(map(abs,row['Delta']))>1e-6:

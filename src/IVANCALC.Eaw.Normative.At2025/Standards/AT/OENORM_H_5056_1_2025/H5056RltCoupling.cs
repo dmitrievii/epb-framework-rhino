@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 
@@ -126,6 +127,10 @@ public static class H5056RltCoupling
         H5056HeatingDhwResult heating,
         H5057RltResult? rlt,
         IReadOnlyList<H5057RltDefinition>? definitions = null)
+        => Apply(heating,rlt,definitions,null);
+
+    internal static H5056HeatingDhwResult Apply(H5056HeatingDhwResult heating,H5057RltResult? rlt,
+        IReadOnlyList<H5057RltDefinition>? definitions,EawProject? installedProcess)
     {
         ArgumentNullException.ThrowIfNull(heating);
         if (rlt is null || rlt.Zones.Count == 0) return heating;
@@ -214,14 +219,30 @@ public static class H5056RltCoupling
                             humidifier.EvaporativeType!.Value,
                             humidifier.EvaporativeControl!.Value,
                             humidifier.HumiditySetpointGramsPerKilogram!.Value);
+                        // Eq.258/260 already accounts for humidifier duty via Table 61.
+                        // A full-process CAV operates on ordinary use days even when the
+                        // heating coil is off. Night purge is a separate fan duty.
+                        IReadOnlyList<double> flow=rltZone.HeatingOperatingVolumeFlowCubicMetresPerHour;
+                        var fullProcess=installedProcess is not null &&
+                            definition is {SystemKind:H5057SystemKind.ConstantVolumeProcess,
+                                Conditioning:H5057ConditioningKind.HeatingHumidificationCooling,
+                                SharedFanOwner:null,Humidifier:{SourceInputsClosed:true}};
+                        if(fullProcess)
+                        {
+                            var air=installedProcess!.VentilationDefinitions.Single(v=>v.Id==definition.VentilationId);
+                            var rate=definition.MaximumVolumeFlowCubicMetresPerHour??air.MechanicalAirFlowCubicMetresPerHour;
+                            if(!air.ZoneIds.SequenceEqual(new[]{zone.ZoneId})||rate is not double q||!double.IsFinite(q)||q<=0)
+                                throw new InvalidOperationException("Eq.258 requires a unique installed CAV flow.");
+                            flow=Enumerable.Repeat(q,12).ToArray();
+                        }
                         var final = H5056HumidificationEnergy.Evaporative(rltZone.EffectiveAirVolumeCubicMetres,
-                            rltZone.HeatingOperatingVolumeFlowCubicMetresPerHour,rltZone.DailyRltRuntimeHours,rltZone.MonthlyUsageDays,row);
+                            flow,rltZone.DailyRltRuntimeHours,rltZone.MonthlyUsageDays,row);
                         ledger = ledger with
                         {
                             HumidificationFinalEnergy = Sum(ledger.HumidificationFinalEnergy, final),
                             HumidificationFinalEnergyElectricity = Sum(ledger.HumidificationFinalEnergyElectricity, final),
                             HumidificationSourceClosed = true,
-                            HumidificationSourceNote = row.Source + "; Eq. (258)/(260)"
+                            HumidificationSourceNote = row.Source + "; Eq. (258)/(260)" + (fullProcess?" installed CAV usage calendar":"")
                         };
                         note += " Evaporative humidification final energy calculated independently of QSt,RLT by H 5056 Eq. (258)/(260) and Table 61.";
                         break;

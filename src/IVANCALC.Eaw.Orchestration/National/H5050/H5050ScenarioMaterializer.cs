@@ -208,7 +208,12 @@ internal sealed class H5050ScenarioMaterializer
                        effectiveProject.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||
                        effectiveProject.UseZones.Count!=1)return null;
                     if(boundaries.TryGetValue(basis,out var cached))return cached;
-                    var real=EvaluateAllowableDemand(request,prepared,realTransmission,realVentilationSeed,
+                    // Use the real envelope with the independent plant's natural air boundary.
+                    // Installed heat recovery would suppress shoulder-season classes.
+                    var envelope=EawProjectPreparationService.Prepare(hpProject);
+                    var airBasis=Require<VentilationConductanceResult>(new B8110VentilationConductanceCalculator(profiles)
+                        .Calculate(envelope,geometry,new VentilationCalculationOptions()),"HP natural ventilation");
+                    var real=EvaluateAllowableDemand(request,envelope,realTransmission,airBasis,
                         basis==ClimateBasis.Reference?referenceClimate:allowableSiteClimate,lightingInputs,profiles,
                         applyInstalledEmitters:true).Zones.Single();
                     var water=h5056Pre?.Zones.Single(z=>z.ZoneId==real.ZoneId).RecoverableDhwLossesKilowattHours
@@ -1050,7 +1055,8 @@ internal sealed class H5050ScenarioMaterializer
                && activeSolarPostings is not {Count:>0} && nativeEn48 is not {Count:>0} && request.RltDefinitions.All(IsPassiveAirRenewal))
                 servicePlant=servicePlant.ForInstalledServices(h5050HeatingDefinitions.Single(),project,h5056Periods,geometry.CharacteristicLengthMetres,
                     request.RltDefinitions.Count==0 ? request.NationalServices!.LocalHeatPump : null);
-            if(servicePlant is not null&&request.RltDefinitions.Count==0&&h5057 is null&&
+            if(servicePlant is not null&&request.RltDefinitions.Count==0&&
+               h5057?.Zones.Any(z=>z.FanFinalEnergyHeating.AnnualSum!=0||z.FanFinalEnergyCooling.AnnualSum!=0)!=true&&
                kind is not (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)&&
                activeSolarPostings is not {Count:>0}&&nativeEn48 is not {Count:>0}&&
                project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse&&
@@ -1072,7 +1078,9 @@ internal sealed class H5050ScenarioMaterializer
                 project, h5050HeatingDefinitions, h5056Pre, serviceDemand, climate, profiles,
                 h5056Periods, serviceTransmission, serviceVentilation, null, h5057, request.RltDefinitions,
                 postRltAuxiliary:true, renewablePostings:activeSolarPostings,en48GenerationSources:nativeEn48)
-                {Plant=servicePlant};
+                {Plant=servicePlant,InstalledProcessCalendar=request.NationalServices is not null&&
+                    project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding&&
+                    kind is (H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate)};
             h5056 = heatingNetwork.Calculate();
             H5056En48Activation.VerifyH5056(h5056, nativeEn48);
             var h5056ProductionProfileReady = h5056.Zones.Count > 0
