@@ -93,7 +93,7 @@ public static class H5057HistoricalValidationRecovery
                 d.GroundHeatExchangerHeatingEfficiency==0 && d.GroundHeatExchangerCoolingEfficiency==0 && d.FrostProtection is null;
             var candidates=request.RltDefinitions.Where(d=>d.SharedFanOwner is null && d.SystemKind==H5057SystemKind.VariableVolumeProcess).ToArray();
             foreach(var d in candidates.Where(d=>!Eligible(d,project.VentilationDefinitions.Single(v=>v.Id==d.VentilationId))))
-                findings.Add("REF11_VARIANT4_SCOPE_MISMATCH:"+d.VentilationId.Value+": actual humidifier="+d.HumidifierKind+", requirement="+d.HumidityRequirement+", sensible="+d.HeatRecoveryFraction+", moisture="+d.MoistureRecoveryFraction);
+                findings.Add(FormattableString.Invariant($"REF11_VARIANT4_SCOPE_MISMATCH:{d.VentilationId.Value}: actual humidifier={d.HumidifierKind}, requirement={d.HumidityRequirement}, sensible={d.HeatRecoveryFraction}, moisture={d.MoistureRecoveryFraction}"));
             if(!candidates.Any(d=>Eligible(d,project.VentilationDefinitions.Single(v=>v.Id==d.VentilationId))))
             {
                 if(owners.Length>0)findings.Add("SHARED_FAN_AND_COIL_OWNERS_REQUIRE_COMMON_SETTLEMENT_NOT_LEGACY_BRANCH_SUM");

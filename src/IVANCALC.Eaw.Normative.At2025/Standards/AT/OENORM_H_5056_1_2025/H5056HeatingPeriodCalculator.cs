@@ -173,7 +173,7 @@ public sealed class H5056HeatingPeriodCalculator
                             diagnostics.Add(new Diagnostic(
                                 "EAW-H5056-PERIOD-010",
                                 DiagnosticSeverity.Warning,
-                                $"Month {m + 1} has H5050HeatingMonth={usefulHeatingProxyPositive} and H5056 fH={fH:R}. H 5056-1 §8.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance.",
+                                FormattableString.Invariant($"Month {m + 1} has H5050HeatingMonth={usefulHeatingProxyPositive} and H5056 fH={fH:R}. H 5056-1 §8.1/Eq.(59) uses the H 5050 month state for dHeiz; Eq.(60)-(63) independently supplies fH for the monthly balance."),
                                 zone.Id.Value));
                         }
                     }
