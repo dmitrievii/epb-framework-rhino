@@ -141,7 +141,8 @@ internal static class MonthlyHeatRecovery
         Action<int,double,double?>? trace,string source,CancellationToken token,
         H5056CoupledPlant? independentPlant=null,
         IReadOnlyList<ZoneAnnualLightingEnergyInput>? lightingInputs=null,
-        Func<MonthlyDemandResult,MonthlyDemandResult>? heatingBoundary=null)
+        Func<MonthlyDemandResult,MonthlyDemandResult>? heatingBoundary=null,
+        Func<EawProject,MonthlyDemandResult,H5056HeatingPeriodResult,H5057RltResult?>? processAir=null)
     {
         token.ThrowIfCancellationRequested();
         var request=run.Request;
@@ -161,8 +162,9 @@ internal static class MonthlyHeatRecovery
             throw new InvalidOperationException(source+" has competing installed and independent plant owners.");
         var plant=independentPlant??request.InstalledServices?.ForInstalledRows(request.HeatingDhwDefinitions);
         H5056HeatingDhwResult Evaluate()=>new H5056MonthlyServiceNetwork(project,request.HeatingDhwDefinitions,
-            pre,demand,heatingClimate,profiles,periods,run.Transmission,run.Ventilation,context,null,null,
-            postRltAuxiliary:false){Plant=plant}.Calculate();
+            pre,demand,heatingClimate,profiles,periods,run.Transmission,run.Ventilation,context,
+            processAir?.Invoke(project,demand,periods),processAir is null?null:request.RltDefinitions,
+            postRltAuxiliary:processAir is not null){Plant=plant}.Calculate();
         var result=seed??Evaluate();
         double[]? previousHeating=null;
         double[]? previousCooling=null;
