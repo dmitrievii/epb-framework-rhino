@@ -1,11 +1,24 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference='Stop'
+$localManifestBackup=$null
+if($env:EPB_LOCAL_SDK -eq '1') {
+    $localManifestBackup=@{}
+    foreach($manifestPath in @('PACKAGE_MANIFEST.json','build/native/source-lock.json')) {
+        $fullManifestPath=Join-Path (Get-Location) $manifestPath
+        $backupPath=Join-Path $env:TEMP ('epb-manifest-backup-'+[guid]::NewGuid().ToString('N'))
+        Copy-Item -LiteralPath $fullManifestPath -Destination $backupPath
+        $localManifestBackup[$fullManifestPath]=$backupPath
+    }
+    & python (Join-Path $PSScriptRoot '../package.py') --refresh
+    if($LASTEXITCODE -ne 0){throw "Local manifest refresh failed: $LASTEXITCODE"}
+}
 . (Join-Path $PSScriptRoot 'release.ps1')
 Set-Location -LiteralPath $root
 $env:VERSION=$null
 $env:IVANCALC_RELEASE_VERSION=$null
 $env:DOTNET_CLI_UI_LANGUAGE='en'
+if($env:EPB_LOCAL_SDK -eq '1') {$dotnet=Join-Path $root 'build/local_dotnet.py'} else {$dotnet='dotnet'}
 $run=Join-Path $root ('artifacts/native/runs/'+(Get-Date -Format 'yyyyMMdd_HHmmss_fff')+'_'+[string](New-Guid))
 New-Item -ItemType Directory -Path $run -Force | Out-Null
 $lockDir=Join-Path $root 'artifacts/.build-gha.lock'
@@ -15,7 +28,11 @@ function Hash([string]$p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.
 function Run([string]$name,[string[]]$argv){
     Write-Host "=== $name ==="
     # Capture both streams and preserve the actual native exit code.
-    & dotnet @argv 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $run ($name+'.log')) | Out-Host
+    if($env:EPB_LOCAL_SDK -eq '1') {
+        & python $dotnet @argv 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $run ($name+'.log')) | Out-Host
+    } else {
+        & $dotnet @argv 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath (Join-Path $run ($name+'.log')) | Out-Host
+    }
     if($LASTEXITCODE -ne 0){throw "$name failed: $LASTEXITCODE"}
 }
 try {
@@ -56,6 +73,7 @@ try {
 finally {
     @{stage=$releaseId;productVersion=$version;exitCode=$exit;failure=$failure;ghaSha256=$digest;nativeRuntimeQualified=$false} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $run 'summary.json') -Encoding UTF8
     if($owned){Remove-Item -LiteralPath $lockDir -Recurse -Force}
+    if($localManifestBackup) { foreach($item in $localManifestBackup.GetEnumerator()){Copy-Item -LiteralPath $item.Value -Destination $item.Key -Force;Remove-Item -LiteralPath $item.Value -Force} }
     Write-Host "Evidence: $run"
 }
 exit $exit

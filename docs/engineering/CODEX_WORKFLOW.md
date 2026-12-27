@@ -24,5 +24,9 @@ Record base/head SHA, changed files, commands and exit codes, exact test scope, 
 ## Local setup
 Windows, .NET 8 SDK, Python 3, Rhino 8/Grasshopper for native tasks. Check dotnet --info and python --version; inspect pinned SDK/package requirements before restoring. Do not install or modify Rhino without user approval. Existing README governs build and package locks. Never overwrite user work or upload restricted normative documents.
 
+## Dual SDK policy
+
+The compiler SDK lane and runtime target lane are separate contracts. A local SDK may compile the same `net8.0` and `net8.0-windows` targets with C# 12, but a local pass does not replace the .NET 8.0.423 CI result, exact numerical regression, native Rhino build, or Rhino runtime acceptance. Never change `global.json`, frozen manifests, tolerances, equations, fixtures or reference receipts to make a local SDK pass. Report local compatibility, authoritative qualification and native runtime status separately.
+
 ## Initial migration acceptance
 Verify local checkout and toolchain; reproduce existing managed baseline; discover and execute the current 264-state inventory; compare exact-HEAD CI; document remaining environment or physical blockers. Migration is not complete until these steps have executable evidence.

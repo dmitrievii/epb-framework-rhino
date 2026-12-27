@@ -18,3 +18,7 @@ Read `docs/engineering/START_HERE.md` and your assigned task only. Do not scan t
 ## Universal Physical Engine — Codex execution contract
 The alpha.45 description above is historical context, not a current qualification claim. At session start record git HEAD, branch, dirty status and latest available qualification evidence. Read docs/engineering/CODEX_WORKFLOW.md before implementation. Resolve conflicts between historical task descriptions and current evidence explicitly. The current program targets ordinary Calculate across 44 configurations × six independent states (264); verify the actual inventory and report blocked, failed, passed and unexecuted states separately.
 Master integration work may modify shared orchestration within the assigned scope. Preserve all frozen baselines and scientific assertions. Never substitute historical providers, fixture-specific coefficients, reference-output replay or diagnostic-only routes for physical execution. Do not merge without explicit approval.
+
+## Dual SDK execution lanes
+
+GitHub Actions and release qualification use the repository `global.json` with the validated .NET 8.0.423 CI SDK; this is the authoritative scientific lane. Local compatibility work may set `EPB_LOCAL_SDK=1`, which uses the exact SDK in `build/local-sdk.json` through `build/local_dotnet.py` without changing `global.json`, target frameworks, integrity manifests or qualification assertions. Local results are development compatibility evidence, never .NET 8 or native qualification.
