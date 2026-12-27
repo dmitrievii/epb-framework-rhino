@@ -600,9 +600,15 @@ public static class ReportCheck {
       if(stateFirst&&independent!.IndependentCoolingExecuted)
       {
           var coldRows=result!.Ledger.Flows.Where(f=>f.Use==NationalEnergy.H5050EnergyUse.Cooling).ToArray();
+          var fanC=independent.IndependentCoolingResult?.Zones.Single().Eq61To64?.MonthlyAirTransportCoolingElectricity;
+          if(fanC is not null&&fanC.AnnualSum>0&&
+             (processAudit is null||!result.Ledger.Flows.Any(f=>f.Use==NationalEnergy.H5050EnergyUse.Ventilation&&
+               !f.IsExport&&f.Carrier==NationalEnergy.H5050EnergyCarrier.Electricity&&
+               f.EnergyKilowattHours.ToArray().SequenceEqual(fanC.ToArray()))))
+              throw new InvalidOperationException("Missing cooling fan transfer: "+id);
           if(coldRows.Any(f=>f.IsExport)||Enumerable.Range(0,12).Any(m=>
               !double.IsFinite(result.CoolingEnergyDemand[m])||
-              Math.Abs(coldRows.Sum(f=>f.EnergyKilowattHours[m])-result.CoolingEnergyDemand[m])>1e-6))
+              Math.Abs(coldRows.Sum(f=>f.EnergyKilowattHours[m])+(fanC?[m]??0)-result.CoolingEnergyDemand[m])>1e-6))
               throw new InvalidOperationException("Independent cooling carrier attribution failed: "+id);
       }
       var absorption=stateFirst?independent!.IndependentAbsorption:null;

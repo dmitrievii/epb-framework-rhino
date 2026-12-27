@@ -2073,8 +2073,9 @@ internal sealed class H5050ScenarioMaterializer
         if(HasIndirectProcessPlant(request,project,coolingDefinitions))
         {
             var processHeat=plant.IndependentHeatingResult!;
-            var partition=ProcessThermalPartition(ledger,processHeat);
-            RequireIndependentServiceRows(partition.Ledger,thermalLedger,partition.Heating,cooling.TotalFinalEnergy);
+            var partition=ProcessThermalPartition(ledger,processHeat,cooling);
+            RequireIndependentServiceRows(partition.Ledger,thermalLedger,partition.Heating,new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>
+                cooling.TotalFinalEnergy[m]-cooling.Zones.Single().Eq61To64!.MonthlyAirTransportCoolingElectricity[m])));
             humidification=processHeat.Zones.Single().Ledger.HumidificationFinalEnergy;
         }
         else RequireIndependentServiceRows(ledger,thermalLedger,heating,cooling.TotalFinalEnergy);
@@ -2156,17 +2157,23 @@ internal sealed class H5050ScenarioMaterializer
     // owners before comparing the remaining thermal partition. The original
     // ledger, including both services, is retained for final settlement.
     private static (H5050EnergyCarrierLedger Ledger,MonthlyValues<EnergyKWh> Heating)
-        ProcessThermalPartition(H5050EnergyCarrierLedger ledger,H5056HeatingDhwResult heat)
+        ProcessThermalPartition(H5050EnergyCarrierLedger ledger,H5056HeatingDhwResult heat,H5058CoolingResult? cooling=null)
     {
         var zone=heat.Zones.Single();
         var fan=zone.Ledger.VentilationFanAuxiliaryElectricity;
         var humid=zone.Ledger.HumidificationFinalEnergy;
+        var coldFan=cooling is null?MonthlyValues<EnergyKWh>.Zero:
+            cooling.Zones.Single().Eq61To64!.MonthlyAirTransportCoolingElectricity;
+        var periods=new[]{fan,coldFan}.Where(v=>v.AnnualSum>0).ToArray();
         var rows=ledger.Flows.Where(f=>f.Use is H5050EnergyUse.Ventilation or H5050EnergyUse.Humidification).ToArray();
         if(rows.Any(f=>f.IsExport||f.Carrier!=H5050EnergyCarrier.Electricity||
              f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
-           rows.GroupBy(f=>f.Use).Any(g=>g.Count()!=1)||
+           rows.Count(f=>f.Use==H5050EnergyUse.Humidification)>1||
+           rows.Count(f=>f.Use==H5050EnergyUse.Ventilation)!=periods.Length||
+           rows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Where((f,i)=>
+               !f.EnergyKilowattHours.ToArray().SequenceEqual(periods[i].ToArray())).Any()||
            Enumerable.Range(0,12).Any(m=>!double.IsFinite(fan[m]+humid[m])||
-             Math.Abs(rows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[m])-fan[m])>1e-8||
+             Math.Abs(rows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[m])-fan[m]-coldFan[m])>1e-8||
              Math.Abs(rows.Where(f=>f.Use==H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m])-humid[m])>1e-8))
             throw new InvalidOperationException("Process fan or evaporative humidifier has a missing or competing owner.");
         var thermal=new H5050MonthlyServiceSettlement(ledger.Flows.Where(f=>
