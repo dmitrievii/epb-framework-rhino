@@ -19,6 +19,16 @@ Read `docs/engineering/START_HERE.md` and your assigned task only. Do not scan t
 The alpha.45 description above is historical context, not a current qualification claim. At session start record git HEAD, branch, dirty status and latest available qualification evidence. Read docs/engineering/CODEX_WORKFLOW.md before implementation. Resolve conflicts between historical task descriptions and current evidence explicitly. The current program targets ordinary Calculate across 44 configurations × six independent states (264); verify the actual inventory and report blocked, failed, passed and unexecuted states separately.
 Master integration work may modify shared orchestration within the assigned scope. Preserve all frozen baselines and scientific assertions. Never substitute historical providers, fixture-specific coefficients, reference-output replay or diagnostic-only routes for physical execution. Do not merge without explicit approval.
 
+## Normative source access
+
+The licensed normative PDF library is external to Git and must remain read-only. Set `EPB_NORMATIVE_LIBRARY` to its root. The default is `Documents/EPB_Normative_Library` under the current user's home directory. Run `python build/verify_normative_library.py` before physical qualification. The verifier checks manifest coverage, file sizes, SHA-256 and registered PDF paths. Never copy or commit normative PDFs.
+
+Before implementing or correcting a physical calculation operator, inspect the applicable PDF in `docs/engineering/normative-source-registry.json` directly. Record the exact edition, clause/section, annex, table or equation, and PDF page in the implementation contract or qualification evidence. Repository summaries and reconstructed equations are not normative authority. If the manifest or required source fails verification, stop physical implementation and report the source-closure blocker.
+
+## Worked-example qualification contract
+
+Before changing a physical operator, consult `docs/engineering/worked-example-registry.json` and use existing validated inputs, intermediate values and expected outputs before synthetic cases. Reproduce the reference sequence, record the first canonical divergence, correct the physical mechanism, and rerun all affected configurations and independent Actual/Reference/Allowable states. Preserve examples, intermediates, frozen receipts and baselines. Do not add configuration-specific corrections, offsets, calibration factors or provider fallbacks. If a worked example conflicts with the PDF, document and investigate both sources; silently overriding either is prohibited.
+
 ## Dual SDK execution lanes
 
 GitHub Actions and release qualification use the repository `global.json` with the validated .NET 8.0.423 CI SDK; this is the authoritative scientific lane. Local compatibility work may set `EPB_LOCAL_SDK=1`, which uses the exact SDK in `build/local-sdk.json` through `build/local_dotnet.py` without changing `global.json`, target frameworks, integrity manifests or qualification assertions. Local results are development compatibility evidence, never .NET 8 or native qualification.

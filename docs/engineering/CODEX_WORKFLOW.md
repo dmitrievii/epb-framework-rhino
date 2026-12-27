@@ -24,6 +24,16 @@ Record base/head SHA, changed files, commands and exit codes, exact test scope, 
 ## Local setup
 Windows, .NET 8 SDK, Python 3, Rhino 8/Grasshopper for native tasks. Check dotnet --info and python --version; inspect pinned SDK/package requirements before restoring. Do not install or modify Rhino without user approval. Existing README governs build and package locks. Never overwrite user work or upload restricted normative documents.
 
+## Normative PDF authority
+
+The licensed library is maintained outside the repository and is read-only. Configure `EPB_NORMATIVE_LIBRARY` if it is outside `Documents/EPB_Normative_Library` under the current user's home directory. Run `python build/verify_normative_library.py` to verify manifest coverage, byte sizes, SHA-256 and the paths used by both registries. The normative registry records source contracts without embedding PDF content. Normative PDFs must never be copied into Git, committed, or uploaded.
+
+Any implementation or correction to a physical calculation operator requires direct inspection of the applicable registry PDF before code changes. Evidence must name the applicable edition and exact clause/section, annex, table or equation plus PDF page. Do not rely on reconstructed equations, summaries, or previous chat context. A missing or hash-failing source is a qualification blocker.
+
+## Worked-example qualification contract
+
+Before changing a physical operator, use `docs/engineering/worked-example-registry.json` to locate existing validated inputs, intermediate quantities, expected outputs and qualification evidence. Reproduce that sequence from canonical execution, record the first numerical divergence, correct the underlying mechanism, and rerun every affected configuration and independent Actual/Reference/Allowable state. Preserve worked examples, intermediate results, frozen receipts and baselines. Do not introduce configuration-specific corrections, offsets, calibration factors, provider fallbacks or synthetic cases when an existing example applies. If the example and normative PDF disagree, record and investigate the conflict explicitly.
+
 ## Dual SDK policy
 
 The compiler SDK lane and runtime target lane are separate contracts. A local SDK may compile the same `net8.0` and `net8.0-windows` targets with C# 12, but a local pass does not replace the .NET 8.0.423 CI result, exact numerical regression, native Rhino build, or Rhino runtime acceptance. Never change `global.json`, frozen manifests, tolerances, equations, fixtures or reference receipts to make a local SDK pass. Report local compatibility, authoritative qualification and native runtime status separately.
