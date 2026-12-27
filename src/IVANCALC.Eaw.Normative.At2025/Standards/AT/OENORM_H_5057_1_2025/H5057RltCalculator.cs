@@ -507,8 +507,9 @@ public sealed class H5057RltCalculator
             for (var m=0;m<12;m++)
             {
                 var usageDays=profile.MonthlyUsageDays[m];
-                var dailyRlt=d?.DailyRltHoursOverride ?? profile.DailyRltHours ?? profile.DailyUsageHours;
                 var isAirRenewal=d?.SystemKind==H5057SystemKind.AirRenewal;
+                var authority = VentilationOperatingAuthority.Resolve(d, profile);
+                var dailyRlt = isAirRenewal ? authority.ResidentialHeatingFanDailyHours : authority.ProcessDailyHours;
                 // Eq. (10) monthly LE ACH is an averaged building-balance quantity based on usage time.
                 // Fan/process allocation follows H 5057-1 section 5.2 equations (1)-(4): dH,RLT=dHeiz,
                 // dC,RLT=d-dHeiz, dNutz,h=dNutz*dHeiz/d and dNutz,c=dNutz*(d-dHeiz)/d.

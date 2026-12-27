@@ -189,6 +189,24 @@ var catalogProbe = new H5057RltDefinition(new VentilationId("V"), H5057SystemKin
 Check("E5D4B unequal recovery catalog prohibited", !H5057NormativeDefaults.IsCatalogMoistureRecoveryCompatible(catalogProbe));
 Check("E5D4B equal recovery catalog allowed", H5057NormativeDefaults.IsCatalogMoistureRecoveryCompatible(catalogProbe with { MoistureRecoveryFraction=0.75 }));
 Check("E5D4B missing recovery fraction catalog prohibited", !H5057NormativeDefaults.IsCatalogMoistureRecoveryCompatible(catalogProbe with { MoistureRecoveryFraction=null }));
+
+// N1.2: runtime ownership is explicit; the residential fan contract must not become a
+// hygienic, night, or cooling schedule.
+var authorityProfiles = new At2025UsageProfileService(new At2025ClimateDataRepository());
+var authorityProfile = authorityProfiles.Resolve(authorityProfiles.List().First().Id);
+var residentialAuthority = VentilationOperatingAuthority.Resolve(
+    new H5057RltDefinition(new VentilationId("N1.2"), H5057SystemKind.AirRenewal,
+        H5057ConditioningKind.None, "N1.2", DailyRltHoursOverride:24.0,
+        DailyNightVentilationHoursOverride:8.0), authorityProfile);
+Check("N1.2 residential fan owns explicit 24h runtime", residentialAuthority.ResidentialHeatingFanDailyHours == 24.0);
+Check("N1.2 hygienic runtime is profile-owned", residentialAuthority.HygienicDailyHours == authorityProfile.DailyUsageHours);
+Check("N1.2 night runtime is independent", residentialAuthority.NightDailyHours == 8.0);
+Check("N1.2 cooling runtime is profile-owned", residentialAuthority.CoolingDailyHours == (authorityProfile.DailyRltHours ?? authorityProfile.DailyCoolingHours ?? authorityProfile.DailyUsageHours));
+var processAuthority = VentilationOperatingAuthority.Resolve(
+    new H5057RltDefinition(new VentilationId("N1.2-P"), H5057SystemKind.VariableVolumeProcess,
+        H5057ConditioningKind.Heating, "N1.2-P", DailyRltHoursOverride:12.0), authorityProfile);
+Check("N1.2 process runtime owns its explicit schedule", processAuthority.ProcessDailyHours == 12.0);
+Check("N1.2 process runtime does not alter hygiene", processAuthority.HygienicDailyHours == authorityProfile.DailyUsageHours);
 if (Environment.GetEnvironmentVariable("REF11C_TARGETED") == "1")
     Run("REF11C coupled night execution", RunRef11CTargeted);
 if (Environment.GetEnvironmentVariable("REF11B_TARGETED") == "1")
