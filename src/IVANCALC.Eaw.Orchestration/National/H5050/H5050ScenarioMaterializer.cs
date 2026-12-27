@@ -691,7 +691,7 @@ internal sealed class H5050ScenarioMaterializer
             IReadOnlyList<ZoneAnnualLightingEnergyInput> Lighting)? physicalReferenceCoolingBasis=null,
         H5050ReferenceRequirementBoundary? rkDesign=null,EawProject? pairedHpProject=null,
         IReadOnlyDictionary<(H5050ScenarioKind Kind,bool Space),H5050ReferencePlantReceipt>? preparedHpPlants=null, AllowableElectricity? zul=null,
-        bool installedSolarComparison=false)
+        bool installedComparison=false)
     {
         // Select the state's equipment before executing any installed thermal
         // or generator operator. An admitted independent plant supplies both
@@ -702,7 +702,7 @@ internal sealed class H5050ScenarioMaterializer
         if(request.NationalServices is not null &&
            kind is (H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate))
         {
-            stateFirstHold=installedSolarComparison?"INSTALLED_SOLAR_COMPARISON":
+            stateFirstHold=installedComparison?"INSTALLED_EQUIPMENT_COMPARISON":
                 StateFirstDependencyHold(request,project,coolingDefinitions);
             if(stateFirstHold is null)
             {
@@ -731,18 +731,18 @@ internal sealed class H5050ScenarioMaterializer
                     ConditionalHeatingLedger:not null,Heb:{Length:12},IndependentHeatingTechnology:not null,
                     IndependentSystemFlows:not null,IndependentDemand:not null,IndependentHeatingResult:not null,IndependentProject:not null})
                 {
-                    if(ReplacesInstalledSolar(request,project))
+                    if(ReplacesInstalledSolar(request,project)||HasIndirectProcessPlant(request,project,coolingDefinitions))
                     {
                         // Only the validation consumer requests this separate run.
                         // No installed recovery, collector credit or drive crosses
                         // into the independent reference state or its convergence list.
-                        plant=plant with {InstalledSolarComparison=new Lazy<H5056CoupledPlant.Inlets>(()=>
+                        var installedAudit=new Lazy<H5056CoupledPlant.Inlets>(()=>
                         {
                             var audit=new List<MonthlyServiceConvergence>();
                             _=CalculateState(request,project,prepared,geometry,transmission,ventilation,climate,
                                 lightingInputs,lighting,h5056Pre,h5057Pre,profiles,coolingDefinitions,kind,
                                 demandView,denominator,cancellationToken,audit,physicalReferenceCoolingBasis,
-                                zul:zul,installedSolarComparison:true);
+                                zul:zul,installedComparison:true);
                             var row=audit.Single();
                             if(row.Scenario!=kind||row.Passes is <2 or >60||row.CarrierRows<=0||
                                !double.IsFinite(row.ServiceResidualKwh+row.RecoveryResidualKwh)||
@@ -751,9 +751,12 @@ internal sealed class H5050ScenarioMaterializer
                                Enumerable.Range(0,12).Any(m=>!double.IsFinite(row.ServiceRecovery[m]+row.CalculatedRecovery[m])||
                                    Math.Abs(row.ServiceRecovery[m]-row.CalculatedRecovery[m])>1e-6||
                                    row.BuildingRecovery[m]!=(row.ExcludedByReferenceView?0:row.ServiceRecovery[m])))
-                                throw new InvalidOperationException("Installed solar comparison failed to converge.");
+                                throw new InvalidOperationException("Installed comparison failed to converge.");
                             return row.Inlets;
-                        })};
+                        });
+                        plant=HasIndirectProcessPlant(request,project,coolingDefinitions)
+                            ?plant with {InstalledProcessComparison=installedAudit}
+                            :plant with {InstalledSolarComparison=installedAudit};
                     }
                     return MaterializeStateFirst(request,stateProject,geometry,transmission,ventilation,climate,lighting,profiles,
                         kind,demandView,preparedReference,plant with {IndependentNaturalAirProjected=!HasIndirectProcessPlant(request,project,coolingDefinitions)&&project.VentilationDefinitions.Any(v=>v.Mode!=VentilationMode.Natural)},coolingDefinitions,zul);
@@ -1725,6 +1728,7 @@ internal sealed class H5050ScenarioMaterializer
             vent.MechanicalAirFlowCubicMetresPerHour is >0&&vent.ZoneIds.Count==1&&vent.ZoneIds.Single()==zone.Id&&
             air.VentilationId==vent.Id&&air is {SystemKind:H5057SystemKind.ConstantVolumeProcess,
                 Conditioning:H5057ConditioningKind.HeatingHumidificationCooling,SharedFanOwner:null,
+                Humidifier:{Kind:H5057HumidifierKind.Evaporative,SourceInputsClosed:true},
                 SourceInputsClosed:true,FrostProtection:null,MonthlyProcessCharacteristics:null,
                 AirHeating:{Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true}}&&
             machine is {CoolingTopology:H5058CoolingTopology.CombinedRltAndStatic,
@@ -2065,7 +2069,15 @@ internal sealed class H5050ScenarioMaterializer
         if(mixed)ledger=new H5050MonthlyServiceSettlement(thermalLedger.Flows.Concat(ledger.Flows)).Freeze(ledger);
         if(diagnostics.Any(d=>d.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error))
             throw new InvalidOperationException("Independent reference service ledger is invalid.");
-        RequireIndependentServiceRows(ledger,thermalLedger,heating,cooling.TotalFinalEnergy);
+        var humidification=MonthlyValues<EnergyKWh>.Zero;
+        if(HasIndirectProcessPlant(request,project,coolingDefinitions))
+        {
+            var processHeat=plant.IndependentHeatingResult!;
+            var partition=ProcessThermalPartition(ledger,processHeat);
+            RequireIndependentServiceRows(partition.Ledger,thermalLedger,partition.Heating,cooling.TotalFinalEnergy);
+            humidification=processHeat.Zones.Single().Ledger.HumidificationFinalEnergy;
+        }
+        else RequireIndependentServiceRows(ledger,thermalLedger,heating,cooling.TotalFinalEnergy);
         if(HasUncooledFan(request,project,coolingDefinitions))
         {
             var physical=plant.IndependentProject! with {VentilationDefinitions=request.Project.VentilationDefinitions};
@@ -2126,7 +2138,7 @@ internal sealed class H5050ScenarioMaterializer
             metrics=selectedMetrics;
         }
         return new H5050ScenarioInput(kind,ledger,heating,coolingEnergy,lightingEnergy,baseElectricity,area,false,note,state,
-            new H5050TechnicalEnergyStateResult(heating,technology,coolingEnergy,coolingEnergy,lightingEnergy,zero))
+            new H5050TechnicalEnergyStateResult(heating,technology,coolingEnergy,coolingEnergy,lightingEnergy,humidification))
         {
             SystemFlowMetrics=metrics,
             ReferenceRequirementBoundary=boundary with {MixedServicesPosted=mixed,MixedCommonRecoveryResidualKwh=mixedRecoveryResidual,
@@ -2137,6 +2149,30 @@ internal sealed class H5050ScenarioMaterializer
                 Detail=plant.Detail+(mixed?" Selected water service posted on the verified common thermal state.":" State-first independent services posted; installed heating was not executed for this state.")+
                     " Explicit PV uses the existing climate-specific technical generation convention. No statutory admission."}}
         };
+    }
+
+    // Eq.244 is included in HEB, but its electricity has a distinct
+    // ventilation row. Humidification is outside HEB. Validate both physical
+    // owners before comparing the remaining thermal partition. The original
+    // ledger, including both services, is retained for final settlement.
+    private static (H5050EnergyCarrierLedger Ledger,MonthlyValues<EnergyKWh> Heating)
+        ProcessThermalPartition(H5050EnergyCarrierLedger ledger,H5056HeatingDhwResult heat)
+    {
+        var zone=heat.Zones.Single();
+        var fan=zone.Ledger.VentilationFanAuxiliaryElectricity;
+        var humid=zone.Ledger.HumidificationFinalEnergy;
+        var rows=ledger.Flows.Where(f=>f.Use is H5050EnergyUse.Ventilation or H5050EnergyUse.Humidification).ToArray();
+        if(rows.Any(f=>f.IsExport||f.Carrier!=H5050EnergyCarrier.Electricity||
+             f.EnergyKilowattHours.ToArray().Any(v=>!double.IsFinite(v)||v<0))||
+           rows.GroupBy(f=>f.Use).Any(g=>g.Count()!=1)||
+           Enumerable.Range(0,12).Any(m=>!double.IsFinite(fan[m]+humid[m])||
+             Math.Abs(rows.Where(f=>f.Use==H5050EnergyUse.Ventilation).Sum(f=>f.EnergyKilowattHours[m])-fan[m])>1e-8||
+             Math.Abs(rows.Where(f=>f.Use==H5050EnergyUse.Humidification).Sum(f=>f.EnergyKilowattHours[m])-humid[m])>1e-8))
+            throw new InvalidOperationException("Process fan or evaporative humidifier has a missing or competing owner.");
+        var thermal=new H5050MonthlyServiceSettlement(ledger.Flows.Where(f=>
+            f.Use is not (H5050EnergyUse.Ventilation or H5050EnergyUse.Humidification))).Freeze(ledger);
+        return (thermal,new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12)
+            .Select(m=>zone.HeatingEnergyDemandKilowattHours[m]-fan[m])));
     }
 
     internal static void RequireIndependentServiceRows(H5050EnergyCarrierLedger ledger,
@@ -2995,9 +3031,11 @@ internal sealed class H5050ScenarioMaterializer
                     var candidate=H5050EnergyFlowFactory.Build(refProject,result,null,
                         new H5050ExternalSystemEnergy(HouseholdOrOperationalElectricity:MonthlyValues<EnergyKWh>.Zero),
                         profile.MonthlyUsageDays.ToArray(),errors);
+                    var expectedHeating=z.HeatingEnergyDemandKilowattHours;
+                    if(process)(candidate,expectedHeating)=ProcessThermalPartition(candidate,result);
                     var flows=candidate.Flows.Where(f=>f.Use is not (H5050EnergyUse.HouseholdElectricity or H5050EnergyUse.OperationalElectricity)).ToArray();
                     if(errors.Any(e=>e.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error) || flows.Any(f=>f.IsExport || f.Use is not (H5050EnergyUse.SpaceHeating or H5050EnergyUse.DomesticHotWater or H5050EnergyUse.HeatingAuxiliary)) ||
-                        Enumerable.Range(0,12).Any(m=>Math.Abs(flows.Sum(f=>f.EnergyKilowattHours[m])-z.HeatingEnergyDemandKilowattHours[m])>1e-6))
+                        Enumerable.Range(0,12).Any(m=>Math.Abs(flows.Sum(f=>f.EnergyKilowattHours[m])-expectedHeating[m])>1e-6))
                         candidateLedgerHold="Independent heating/DHW carrier decomposition is not closed.";
                     else candidateLedger=new H5050EnergyCarrierLedger(flows);
                 }

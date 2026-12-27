@@ -676,9 +676,27 @@ public sealed class H5057RltCalculator
                         }
                         nightDays = d.MonthlyNightVentilationDays[m];
                     }
-                    corr[m] = H5057EquationKernel.Eq104AirHeatingDemandCorrection(
-                        hFlow, hygienicFlow, nightFlow, nightDays, CalendarDays[m], dailyRlt, heatingUsageDays,
-                        profile.HeatingSetpointCelsius, climate.MonthlyOutdoorTemperatureCelsius[m], phiH);
+                    if(resolveHeating)
+                    {
+                        // H 5057-1 §6.1 Eqs.8,10,12,14,15 and §8.4 Eq.104.
+                        // Both v_RLT,ges and v_RLT,LE are monthly means.
+                        // dNutz counts use days. The heating calendar gates
+                        // active months above, not the two mean flow rates.
+                        var totalMean=receipt.IntegratedVolume/(24*CalendarDays[m]);
+                        var hygienicMean=ventilationReferenceVolume*H5057EquationKernel.Eq10AirRenewalMonthlyAirChange(
+                            profile.HygienicAirChangePerHour,profile.DailyUsageHours,usageDays,CalendarDays[m]);
+                        if(receipt.NightVolume!=0||nightDays!=0)
+                            throw new InvalidOperationException("Ordinary CAV flow has a competing night calendar.");
+                        corr[m]=H5057EquationKernel.Eq104AirHeatingDemandCorrection(
+                            totalMean,hygienicMean,0,0,CalendarDays[m],dailyRlt,usageDays,
+                            profile.HeatingSetpointCelsius,climate.MonthlyOutdoorTemperatureCelsius[m],phiH);
+                    }
+                    else
+                    {
+                        corr[m] = H5057EquationKernel.Eq104AirHeatingDemandCorrection(
+                            hFlow, hygienicFlow, nightFlow, nightDays, CalendarDays[m], dailyRlt, heatingUsageDays,
+                            profile.HeatingSetpointCelsius, climate.MonthlyOutdoorTemperatureCelsius[m], phiH);
+                    }
                 }
                 // Evaluate signed conversion only after the actual Eq.104 transfer is known.
                 if(characteristicCandidate&&signedScope)

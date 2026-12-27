@@ -256,8 +256,11 @@ national_summary=dict(models=len(national),ordinary_calculate_models=sum(r["From
     solar_service_allocation_states=sum(bool((s['InstalledNetwork'] or s.get('InstalledSolarComparison') or {}).get('SolarAllocation')) for s in national_states),
     independent_solar_replacement_states=sum(bool(s.get('InstalledSolarComparison')) for s in national_states),
     shared_boiler_states=sum(bool(s['InstalledNetwork'] and s['InstalledNetwork']['BoilerCycles']) for s in national_states),
-    shared_secondary_exchanger_states=sum(bool(s['InstalledNetwork'] and
-        s['InstalledNetwork'].get('SharedSecondaryExchangerOwner')) for s in national_states),
+    # Continue exercising the displaced, tankless exchanger on the same
+    # state in validation. Never count the reference cylinder as an exchanger.
+    shared_secondary_exchanger_states=sum(bool((s['InstalledNetwork'] or {}).get('SharedSecondaryExchangerOwner')
+        or s.get('InstalledProcessComparisonOwner')) for s in national_states),
+    installed_process_comparisons=sum(bool(s.get('InstalledProcessComparisonOwner')) for s in national_states),
     local_distribution_parity=sum(bool(s.get('LocalDistributionParity')) for s in national_states),
     mixed_plant_attempts=sum(bool(s['MixedStatus']) for s in national_states),
     mixed_age_studies=sum(bool(s['AgeAlternatives']) and all(a['Rows'] for a in s['AgeAlternatives']) for s in national_states),
@@ -399,6 +402,79 @@ _test_cases=[dict(group='control',configuration='swap',States=[
     dict(Scenario=1,Published=True,EnergyParity=True,MonthlyServiceParity=True)])]
 assert len(list(lost_prior_states(_test_cases,{('control','swap'):(3,1,1)}))) == 2
 discrepancies.extend(lost_prior_states(national,prior_state_masks))
+
+# Identity checks supplement the aggregate minima. All energy targets
+# still come exclusively from the frozen validation receipts.
+def required_states(roster):
+    return {(case,i) for case,indices in roster.items() for i in indices}
+qualified_before=required_states({'1--base': (0, 1, 2, 3, 4, 5),
+    '10--base': (0, 1, 2, 3, 4, 5),
+    '11--base': (0, 1, 3, 4, 5),
+    '12--base': (0, 1, 3, 4, 5),
+    '13--base': (0, 1, 2, 3, 4, 5),
+    '14--base': (0, 1, 2, 3, 4, 5),
+    '15--base': (0, 1, 2, 3, 4, 5),
+    '16--base': (0, 1, 2, 3, 4, 5),
+    '17--base': (0, 1, 2, 3, 4, 5),
+    '18--base': (2, 5),
+    '19--base': (0, 1, 2, 3, 4, 5),
+    '2--base': (0, 1, 2, 3, 4, 5),
+    '20--base': (0, 1, 2, 3, 4, 5),
+    '21--base': (0, 1, 2, 3, 4, 5),
+    '22--base': (0, 1, 2, 3, 4, 5),
+    '23--base': (0, 1, 2, 3, 4, 5),
+    '24--base': (2, 5),
+    '25--base': (0, 1, 2, 3, 4, 5),
+    '26--base': (0, 1, 2, 3, 4, 5),
+    '27--base': (0, 1, 2, 3, 4, 5),
+    '28--base': (0, 1, 2, 3, 4, 5),
+    '29--base': (0, 1, 2, 3, 4, 5),
+    '3--base': (0, 1, 2, 3, 4, 5),
+    '30--base': (0, 1, 2, 3, 4, 5),
+    '31--base': (0, 1, 2, 3, 4, 5),
+    '32--base': (0, 1, 2, 3, 4, 5),
+    '33--base': (2, 5),
+    '34--base': (0, 1, 2, 3, 4, 5),
+    '35-monthly-conversion-factors--ap-monthly': (0, 1, 2, 3, 4, 5),
+    '35-with-storage--base': (0, 1, 2, 3, 4, 5),
+    '35-with-storage-and-solar-mandate--ap-pv': (0, 1, 2, 3, 4, 5),
+    '35-without-storage--base': (0, 1, 2, 3, 4, 5),
+    '36--ordinary-editor': (0, 1, 2, 3, 4, 5),
+    '4--base': (0, 1, 2, 3, 4, 5),
+    '40--ordinary-editor': (0, 1, 2, 3, 4, 5),
+    '5--base': (0, 1, 2, 3, 4, 5),
+    '6--base': (0, 1, 2, 3, 4, 5),
+    '7--base': (0, 1, 2, 3, 4, 5),
+    '9--base': (0, 1, 2, 3, 4, 5)})
+secondary_before=required_states({'10--base': (0, 1, 3, 4),
+    '16--base': (0, 1, 3, 4),
+    '22--base': (0, 1, 3, 4),
+    '28--base': (0, 1, 3, 4),
+    '3--base': (0, 1, 3, 4),
+    '30--base': (0, 1, 3, 4),
+    '31--base': (0, 1, 3, 4),
+    '36--ordinary-editor': (0, 1, 3, 4),
+    '40--ordinary-editor': (0, 1, 3, 4),
+    '42--ordinary-editor': (0, 1, 2, 3, 4, 5),
+    '43--ordinary-editor': (0, 1, 3, 4),
+    '7--base': (0, 1, 3, 4)})
+qualified_now=set()
+secondary_now=set()
+for case in national:
+    for state in case['States']:
+        key=(case['configuration'],state['Scenario'])
+        if state['Published'] and state['EnergyParity'] and state['MonthlyServiceParity']:
+            qualified_now.add(key)
+        installed=(state['InstalledNetwork'] or {}).get('SharedSecondaryExchangerOwner')
+        comparison=state.get('InstalledProcessComparisonOwner')
+        if installed and comparison:
+            discrepancies.append(dict(status='DOUBLE_EXCHANGER_OWNER',identity=key))
+        if installed or (comparison and state['StateFirstHeating'] and state['StateFirstCooling']):
+            secondary_now.add(key)
+for key in sorted(qualified_before-qualified_now):
+    discrepancies.append(dict(status='PRIOR_NUMERICAL_STATE_LOST',identity=key))
+for key in sorted(secondary_before-secondary_now):
+    discrepancies.append(dict(status='PRIOR_EXCHANGER_EXECUTION_LOST',identity=key))
 
 # A successful historical replay must never conceal a loss of ordinary execution.
 for metric, minimum in dict(published=234,energy_parity=216,monthly_service_parity=216,

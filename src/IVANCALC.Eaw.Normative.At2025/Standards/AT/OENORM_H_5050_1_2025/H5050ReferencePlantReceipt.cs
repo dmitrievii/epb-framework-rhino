@@ -15,6 +15,7 @@ public sealed record H5050ReferencePlantReceipt(string Status, string Detail)
  // Optional, non-posting counterfactual for qualification of the displaced
  // installed collector, buffer and backup on the allowable envelope.
  [System.Text.Json.Serialization.JsonIgnore]
+ public Lazy<H5056CoupledPlant.Inlets>? InstalledProcessComparison {get;init;}
  public Lazy<H5056CoupledPlant.Inlets>? InstalledSolarComparison {get;init;}
  [System.Text.Json.Serialization.JsonIgnore]
  public IVANCALC.Eaw.Core.Calculation.Demand.MonthlyDemandResult? IndependentDemand {get;init;}

@@ -150,7 +150,9 @@ public static class ReportCheck {
           throw new InvalidOperationException("Dispatch requests a service outside a machine's capabilities: "+id);
   var solarComparisons=native.States.Select(s=>s.PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant?.InstalledSolarComparison)
       .OfType<Lazy<Thermal.H5056CoupledPlant.Inlets>>().Select(l=>l.Value).ToArray();
-  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets).Concat(national.ConvergedServices.Select(x=>x.Inlets)).Concat(solarComparisons))
+  var processComparisons=native.States.Select(s=>s.PublishedEnergy?.ReferenceRequirementBoundary?.IndependentPlant?.InstalledProcessComparison)
+      .OfType<Lazy<Thermal.H5056CoupledPlant.Inlets>>().Select(l=>l.Value).ToArray();
+  foreach(var inlet in receipt.ConnectedInlets.Concat(native.ConnectedInlets).Concat(processComparisons).Concat(national.ConvergedServices.Select(x=>x.Inlets)).Concat(solarComparisons))
   {
       var heatingPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
       var waterPath=bindings.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
@@ -388,6 +390,15 @@ public static class ReportCheck {
                  ReferenceEquals(rkReference.ConditionalHeatingLedger,independent.ConditionalHeatingLedger))))
               throw new InvalidOperationException("SK fixed rating changed or reused monthly RK result: "+id);
       }
+      var processAudit=independent?.InstalledProcessComparison?.Value;
+      if(processAudit is not null&&(!stateFirst||mixedPosted||state.SourceClosed||
+          processAudit.SharedSecondaryExchangerOwner is not {} original||
+          processAudit.FixedHeatingOwner!=original||processAudit.WaterOwner!=original||
+          processAudit.TankId is not null||processAudit.SeparateExchangerHeatCredit is not {} originalCredit||
+          originalCredit.ToArray().Any(v=>v!=0)||independent?.ConnectedInlets is not {TankId:not null} replacement||
+          replacement.FixedHeatingOwner==original||replacement.WaterOwner==original||
+          independent.IndependentCoolingExecuted!=true))
+          throw new InvalidOperationException("Installed shared exchanger and independent process store are not isolated: "+id);
       var solarAudit=independent?.InstalledSolarComparison?.Value;
       if(solarAudit is not null&&(!stateFirst||mixedPosted||independent?.InstalledRenewablesExcluded!=true||
           independent.ConnectedInlets is not {SolarServiceMonths:null,SolarAuxiliaryMonths:null,SolarBoilerMonths:null}||
@@ -701,6 +712,7 @@ public static class ReportCheck {
           ResidentialFanCalendar=result?.CompletenessNote.Contains("Residential fan calendar uses reference ventilation",StringComparison.Ordinal)==true,
           PhysicalNwgReferenceCooling=result?.CompletenessNote.Contains("NWG_PHYSICAL_COOLING_BASIS:",StringComparison.Ordinal)==true,
           ConditionalCoolingCalendar=result?.CompletenessNote.Contains("H5058_CONDITIONAL_CALENDAR:",StringComparison.Ordinal)==true,
+          InstalledProcessComparisonOwner=processAudit?.SharedSecondaryExchangerOwner,
           InstalledSolarComparison=solarAudit is null?null:new {
               SolarAllocation=solarAudit.SolarServiceMonths,
               SolarAuxiliary=solarAudit.SolarAuxiliaryMonths,
