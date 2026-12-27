@@ -1777,15 +1777,18 @@ void CheckSharedMultiCircuitDispatch()
 CheckSharedMultiCircuitDispatch();
 {
     var hybridFamily=H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler;
-    Check(H5056HeatingStorageCatalog.TryResolve(hybridFamily,null,out var bufferRow)&&
-        bufferRow.TemperatureRoute==H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
+    Check(H5056HeatingStorageCatalog.TryResolve(hybridFamily,null,out var storedRow),"registered heating equipment");
+    Hold(()=>H5056HeatingStorageCatalog.BindHeatPumpStores(storedRow,"shared","shared"),
+        "one physical tank cannot claim two independent identities");
+    var bufferRow=H5056HeatingStorageCatalog.BindHeatPumpStores(storedRow,"heating","dhw");
+    Check(bufferRow.TemperatureRoute==H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
         "Table 47 heating buffer is separate from the DHW cylinder");
     Hold(()=>H5056HeatingStorageCatalog.OperatingTemperatureCelsius(bufferRow,40),
         "do not substitute a boiler or combined tank temperature");
     var declaredBuffer=new H5056HeatingStorageAuthoringDefinition(ExplicitMeanStorageTemperatureCelsius:43,
         SourceId:"test project buffer"){PhysicalStorageId="independent-buffer"};
     Check(H5056HeatingStorageCatalog.TryResolve(hybridFamily,declaredBuffer,out var authoredBuffer)&&
-        !authoredBuffer.SourceTranscribed&&H5056HeatingStorageCatalog.OperatingTemperatureCelsius(authoredBuffer,40)==43,
+        !H5056HeatingStorageCatalog.BindHeatPumpStores(authoredBuffer,"heating","dhw").SourceTranscribed&&H5056HeatingStorageCatalog.OperatingTemperatureCelsius(authoredBuffer,40)==43,
         "explicit project temperature remains distinct from Table 33 authority");
 }
 {
