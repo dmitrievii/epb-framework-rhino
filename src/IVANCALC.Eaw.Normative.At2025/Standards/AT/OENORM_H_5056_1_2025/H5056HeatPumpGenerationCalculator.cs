@@ -554,7 +554,7 @@ internal static class H5056HeatPumpGenerationCalculator
             }
         }
         // A strict numerical margin is required by Allocate; do not clip loads.
-        var rating=Math.Max(Math.Max(nominal,pairedRatingFloor??0),minimum*(1+1e-8)+1e-9);
+        var rating=Math.Max(Math.Max(nominal,pairedRatingFloor??0),hourly?minimum*(1+1e-9)+1e-9:minimum*(1+1e-8)+1e-9);
         if(!double.IsFinite(rating))throw new InvalidOperationException("Reference joint rating is not finite.");
         var intervals=new List<H5056CrossClassReceipt>();
         for(int m=0;m<12;m++)

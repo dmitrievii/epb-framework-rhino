@@ -29,6 +29,26 @@ public static class H5056ReferenceAuxiliaryOwnership
         public H5056HeatingDhwPreset Reference {get;}
         public H5056AuxiliaryComponentAge ComponentAge {get;}
         public string Source {get;}
+        public bool ReplacementDrive {get;private init;}
+
+        // OIB §8.2.3/4 replaces a local heater with a central boiler. No
+        // installed fan or pump exists to inherit. Use the same comparative
+        // drive specification as the independently stored boiler operator.
+        public static AttributeAuthority? ForReplacement(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference)
+        {
+            if(!IsGas(reference)&&!IsPellet(reference)||string.IsNullOrWhiteSpace(actual.SourceId)||
+               actual.DirectEquipmentRows is not {Auxiliaries:{SourceTranscribed:true,HasHydronicHeatingDistributionPump:false},
+                   Generation:{Route:H5056HeatingGenerationRoute.RoomHeaterOrStove}}||
+               actual.NativeGeneratorIdentity is not null||actual.GeneratorClassification is not null||
+               actual.DhwTopology is not {GeneratorConnection:H5056DhwGeneratorConnection.IndependentDirectElectric} water||
+               water.LossInput.SingleFamilyHouse!=IsEfh(reference))return null;
+            var fuel=H5056ResolvedHeatingEquipment.IndependentElectricDhwHeatingCarrier(actual);
+            if(IsGas(reference)?fuel!=H5056EnergyCarrier.NaturalGas:
+               fuel is not (H5056EnergyCarrier.Biomass or H5056EnergyCarrier.LogWood or H5056EnergyCarrier.WoodChips))return null;
+            var row=H5056SharedReferenceEquipment.StoredBoilerAuxiliary(IsPellet(reference),!IsEfh(reference),
+                "Central replacement gas reference drive, Table 19 comparative equipment only");
+            return new AttributeAuthority(actual,reference,row){ReplacementDrive=true};
+        }
 
         public static AttributeAuthority? Resolve(H5056HeatingDhwDefinition actual,H5056HeatingDhwPreset reference)
         {

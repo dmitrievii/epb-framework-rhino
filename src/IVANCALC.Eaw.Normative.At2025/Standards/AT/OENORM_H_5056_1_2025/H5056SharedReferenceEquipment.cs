@@ -316,7 +316,7 @@ public static class H5056SharedReferenceEquipment
         var reconstructed=bounds.Max(b=>b.RequiredMinimumKw);
         // Same deterministic strict numerical margin as the existing joint
         // interval solver; it is not an equipment safety factor.
-        Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(Math.Max(candidate,pairedRatingFloor??0),reconstructed*(1+1e-8)+1e-9)),
+        Require(Near(minimum,reconstructed)&&Near(rating,Math.Max(Math.Max(candidate,pairedRatingFloor??0),circuit?.HourlyComparison==true?reconstructed*(1+1e-9)+1e-9:reconstructed*(1+1e-8)+1e-9)),
             "reference HP nominal capacity differs from independently reconstructed engineering policy");
         return new(candidate,reconstructed,rating,bounds.AsReadOnly()){PairedRatingFloorKw=pairedRatingFloor,HourlyComparison=circuit?.HourlyComparison==true};
     }
@@ -330,14 +330,15 @@ public static class H5056SharedReferenceEquipment
     // not an installed rating or a stored numerical result, owns the capacity.
     public sealed class ReferenceHeatPumpRating
     {
-        private ReferenceHeatPumpRating(H5056HeatingDhwDefinition definition,ReferenceHeatPumpSizingEvidence sizing)
-        { Zone=definition.ZoneId; Source=definition.SourceId; HourlyComparison=sizing.HourlyComparison; CandidateKw=sizing.DesignCandidateKw; NominalKw=sizing.ExecutedNominalKw; }
+        internal bool SeparateChargingDesign {get;}
+        private ReferenceHeatPumpRating(H5056HeatingDhwDefinition definition,ReferenceHeatPumpSizingEvidence sizing,bool separateChargingDesign)
+        { SeparateChargingDesign=separateChargingDesign; Zone=definition.ZoneId; Source=definition.SourceId; HourlyComparison=sizing.HourlyComparison; CandidateKw=sizing.DesignCandidateKw; NominalKw=sizing.ExecutedNominalKw; }
         private ZoneId Zone {get;}
         private string Source {get;}
         internal bool HourlyComparison {get;}
         public double CandidateKw {get;}
         public double NominalKw {get;}
-        public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition definition,ReferenceHeatPumpCapacityDesign design)
+        public static H5056HeatingDhwDefinition Bind(H5056HeatingDhwDefinition definition,ReferenceHeatPumpCapacityDesign design,bool separateChargingDesign=false)
         {
             ArgumentNullException.ThrowIfNull(design);
             var sizing=design.Sizing;
@@ -350,7 +351,7 @@ public static class H5056SharedReferenceEquipment
                 throw new InvalidOperationException("Reference HP capacity does not belong to the independently sized design.");
             var bound=definition with {Overrides=overrides with {NominalHeatingPowerKilowatts=sizing.ExecutedNominalKw},
                 GeneratorClassification=generator with {NominalPowerKilowatts=sizing.ExecutedNominalKw}};
-            return bound with {ReferenceCapacityRating=new ReferenceHeatPumpRating(bound,sizing)};
+            return bound with {ReferenceCapacityRating=new ReferenceHeatPumpRating(bound,sizing,separateChargingDesign)};
         }
         internal void RequireOwner(H5056HeatingDhwDefinition definition)
         {

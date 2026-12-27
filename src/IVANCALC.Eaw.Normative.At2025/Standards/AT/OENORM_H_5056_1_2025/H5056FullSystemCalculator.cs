@@ -584,15 +584,21 @@ internal sealed class H5056FullSystemCalculator
             // The single indirect cylinder is charged by the same independently
             // sized compressor that supplies the heating circuit. Eq.228 uses
             // its executed nameplate, not the separate Eq.43 design candidate.
-            if(referenceCapacity is not null && exactDhwRow.SingleFamilyHouse)
+            if(referenceCapacity is not null && (exactDhwRow.SingleFamilyHouse||referenceCapacity.SeparateChargingDesign))
             {
                 if(diagnosticStorageChargingRating.HasValue || actualDhwRating is not null ||
                    resolvedAuxiliaryRow is not {SystemUnitCount:1,HasDhwStorageChargingPump:true,HasDhwHeatExchangerChargingPump:false} ||
                    dhwDiagnostics is not {StorageUnitCount:1,StorageVolumePerSystemLitres:>0})
                     throw new InvalidOperationException("Reference compressor requires one owned indirect charging loop.");
-                diagnosticStorageChargingRating=referenceCapacity.NominalKw;
+                // An independently specified central charging circuit retains
+                // the combined design rating across climates. Compressor
+                // capacity extensions affect conversion duty only.
+                diagnosticStorageChargingRating=referenceCapacity.SeparateChargingDesign
+                    ?referenceCapacity.CandidateKw:referenceCapacity.NominalKw;
                 preGenerationAuxiliaryRow=preGenerationAuxiliaryRow with {SourceTranscribed=false,
-                    Source=preGenerationAuxiliaryRow.Source+"; shared compressor charging rating, Eq.228 interpretation open"};
+                    Source=preGenerationAuxiliaryRow.Source+(referenceCapacity.SeparateChargingDesign
+                        ? "; independent combined design charging rating, comparative Eq.228"
+                        : "; shared compressor charging rating, Eq.228 interpretation open")};
             }
             // REF5L independent saved reference state identifies the installed shared charging rating.
             // Validation-only: literal Eq228 names P_TW,KN; normative interpretation remains open.

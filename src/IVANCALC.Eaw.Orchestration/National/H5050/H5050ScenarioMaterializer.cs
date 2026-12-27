@@ -793,10 +793,13 @@ internal sealed class H5050ScenarioMaterializer
                 return evaluated with {IndependentSpacePlant=new("CHP_SOURCE_HOLD",
                     "CHP requires an independent controller, part-load authority and backup dispatch. No HP space-energy substitution.")};
             var heatingPlan=spacePlan with {DirectElectricBenchmark=null,DirectDhwExpenditure=false};
+            var replacement=spacePlan.ReferenceGenerator is H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet;
+            var priorSpace=rkDesign?.IndependentSpacePlant;
             var space=cold is not null&&preparedHpPlants is not null&&preparedHpPlants.TryGetValue((kind,true),out var pairedSpace)
                 ?pairedSpace:IndependentReferencePlant(request,basis,transmission,ventilation,climate,lightingInputs,
                 profiles,new[]{heatingPlan},denominator,allowResolvedAirflow:resolvedAir,stateCooling:cold,cancellationToken:cancellationToken,
-                serviceScope:kind+".SPACE");
+                serviceScope:kind+".SPACE",selectedWaterRecovery:replacement?benchmark.OwnedWaterRecovery:null,
+                fixedRkDesign:replacement&&priorSpace?.IndependentAuxiliaryAuthority?.ReplacementDrive==true?priorSpace:null);
             if(space.ConnectedInlets is {} h&&benchmark.ConnectedInlets is {} w&&
                (h.FixedHeatingOwner==w.WaterOwner||h.TankId==w.TankId))
                 throw new InvalidOperationException("Independent reference services share an equipment identity.");
@@ -805,7 +808,7 @@ internal sealed class H5050ScenarioMaterializer
             // space benchmark cylinder has different losses. Water remains
             // the sole feedback owner; no second DHW ledger is posted.
             var waterRecovery=benchmark.OwnedWaterRecovery;
-            if(cold is not null&&waterRecovery is not null&&space.ConnectedInlets is not null&&
+            if(cold is not null&&waterRecovery is not null&&space.SelectedWaterRecovery is null&&space.ConnectedInlets is not null&&
                space.RecoverableDhw is {Length:12} spaceOwnRecovery&&
                Enumerable.Range(0,12).Any(m=>Math.Abs(spaceOwnRecovery[m]-waterRecovery.Values[m])>MonthlyHeatRecovery.ToleranceKwh))
             {
@@ -2075,6 +2078,8 @@ internal sealed class H5050ScenarioMaterializer
              plant.IndependentNaturalAirProjected?" Eq.9 independent natural-air projection; installed air-renewal fan and recovery excluded from this conditional Zul candidate.":"");
         if(cooling.Zones.Any(z=>z.Eq1To18?.ConditionalCalendar is {Count:>0}))
             note+=" H5058_CONDITIONAL_CALENDAR: "+H5058ConditionalCoolingMonth.ProfileId+"; no normative admission.";
+        if(mixed&&space.IndependentAuxiliaryAuthority?.ReplacementDrive==true)
+            note+=" Comparative stored boiler drive and design-rated DHW charging circuit. No installed auxiliary age inferred. No statutory admission.";
         if(mixed)note+=" Independent selected RH/TW owners on one verified common thermal state; unselected combined benchmark columns excluded.";
         if(excludeInstalledFactors)note+=" Independent benchmark uses catalogue electricity factors. Installed monthly factors remain on installed services.";
         if(excludeInstalledRenewables)note+=" Installed renewable equipment excluded by the independent combined reference plant; Actual/ReferenceVentilation equipment unchanged.";
@@ -2465,6 +2470,12 @@ internal sealed class H5050ScenarioMaterializer
         if(studyAge.HasValue&&study is null)return new("TECHNOLOGY_HOLD","Unverified independent local heating or DHW owner.");
         var auxiliaryAuthority=study is null&&!surface&&request.NationalServices is not null&&!mixedPelletAge.HasValue
             ?H5056ReferenceAuxiliaryOwnership.AttributeAuthority.Resolve(actual,template.Value):null;
+        if(auxiliaryAuthority is null&&study is null&&!surface&&serviceScope is not null&&
+           selectedWaterRecovery is not null&&stateCooling is not null&&request.NationalServices is not null&&
+           plan is {DirectHeatingExpenditure:false,DirectDhwExpenditure:false,DirectElectricBenchmark:null}&&
+           request.ClimateOverride is null&&!mixedPelletAge.HasValue&&
+           (climate.Basis==ClimateBasis.Reference||fixedRkDesign is not null))
+            auxiliaryAuthority=H5056ReferenceAuxiliaryOwnership.AttributeAuthority.ForReplacement(actual,template.Value);
         if(study is null && !surface && auxiliaryAuthority is null && (!(mixedPelletAge.HasValue || H5056ReferenceAuxiliaryOwnership.CanMaterializeFrom(actual.Preset,template.Value)) || actual.GeneratorClassification is not null || !H5056ResolvedHeatingEquipment.TryAuxiliaries(actual,out _)))
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
@@ -2553,10 +2564,15 @@ internal sealed class H5050ScenarioMaterializer
                 // A successfully executed independent RK conventional plant owns
                 // the fixed design rating. Recompute all SK monthly inputs and
                 // losses on a fresh graph, never carry RK energy or recovery.
+                var selectedDesign=independentSpaceBenchmark&&auxiliaryAuthority?.ReplacementDrive==true&&
+                    design.IndependentAuxiliaryAuthority is {ReplacementDrive:true} priorDrive&&
+                    priorDrive.Reference==template.Value&&priorDrive.ZoneId==zone.Id.Value&&
+                    design.SelectedWaterRecovery is not null&&design.IndependentRecoveryPasses>=2&&
+                    design.ConnectedInlets is {CylinderCount:1,UnitWeight:1}&&design.Status=="CALCULATED_CONDITIONAL";
                 if(request.NationalServices is null||request.ClimateOverride is not null||
                    climate.Basis!=ClimateBasis.Site||(surface&&!absorptionDesign)||study is not null||
-                   serviceScope is not null||design.ReferenceTechnology!=technology.ToString()||
-                   !design.IndependentHeatingPosted||design.ConditionalHeatingLedger is null||
+                   (serviceScope is not null?!selectedDesign:!design.IndependentHeatingPosted)||design.ReferenceTechnology!=technology.ToString()||
+                   design.ConditionalHeatingLedger is null||
                    design.IndependentProject?.UseZones.Single().Id!=zone.Id||
                    design.DhwCirculation!=circulation||
                    design.ReferenceAreaM2 is not double area||Math.Abs(area-zpre.ReferenceFloorAreaSquareMetres)>1e-8||
@@ -2578,7 +2594,9 @@ internal sealed class H5050ScenarioMaterializer
             {
                 if(!hp||request.NationalServices is null||stateCooling is null)
                     throw new InvalidOperationException("Capacity design requires an independently executed reference service boundary.");
-                def=H5056SharedReferenceEquipment.ReferenceHeatPumpRating.Bind(def,capacitySeed);
+                def=H5056SharedReferenceEquipment.ReferenceHeatPumpRating.Bind(def,capacitySeed,
+                    serviceScope is not null&&plan.DirectElectricBenchmark is {HeatingApplies:false,DhwApplies:true}&&
+                    plan.ReferenceGenerator is (H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet));
                 combined=def.ReferenceCapacityRating!.NominalKw;
                 receipt=receipt with {RatingAuthority=receipt.RatingAuthority+"; capacity-sized independent physical graph"};
             }
@@ -2909,7 +2927,7 @@ internal sealed class H5050ScenarioMaterializer
                 Enumerable.Range(0,12).All(i=>
                     DirectBalance(supply.Heating[i],l.GenerationFinalEnergyGaseousHeating[i],l.HeatPumpEnvironmentalYieldHeating[i],l.HeatingGenerationLosses[i]) &&
                     DirectBalance(supply.Dhw[i],l.GenerationFinalEnergyGaseousDhw[i],l.HeatPumpEnvironmentalYieldDhw[i],l.DhwGenerationLosses[i]));
-            if(study is not null || mixedEfh || (mfhHp&&!receipt.CapacitySizedExecution) || receipt.CrossClassDiagnostic || (gasHp&&!absorptionClosed)||
+            if(study is not null || (mixedEfh&&(!receipt.CapacitySizedExecution||receipt.OwnedWaterRecovery is null&&receipt.IndependentRecoveryPasses<2)) || (mfhHp&&!receipt.CapacitySizedExecution) || receipt.CrossClassDiagnostic || (gasHp&&!absorptionClosed)||
                hp&&capacitySeed is not null&&!receipt.CapacitySizedExecution)
                 candidateLedgerHold="Independent service allocation or diagnostic source authority remains unresolved.";
             else
