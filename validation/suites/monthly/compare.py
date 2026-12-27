@@ -462,6 +462,16 @@ for case in national:
                     scenario=state['Scenario'],month=month['Month']))
 # Independently materialized age hypotheses must share a boiler, a tank,
 # a design and selected thermal loads. Only the space auxiliary can vary.
+# A comparison can retain an open statutory attribution while still
+# requiring both selected services to reach the ordinary monthly ledger.
+mixed_keys={(case['configuration'],s['Scenario']) for case in national for s in case['States']
+            if s.get('MixedServicesPosted') and s['Published'] and s.get('MixedWaterRecoveryOwner')
+            and s.get('MixedSpaceTank') and s.get('MixedWaterTank')
+            and s['MixedSpaceTank']!=s['MixedWaterTank']}
+for key in ('4--base','11--base','12--base','32--base'):
+    for scenario in (2,5):
+        if (key,scenario) not in mixed_keys:
+            discrepancies.append(dict(status='MIXED_SERVICE_PUBLICATION',configuration=key,scenario=scenario))
 paired_designs=0
 for case in national:
     designs=[]

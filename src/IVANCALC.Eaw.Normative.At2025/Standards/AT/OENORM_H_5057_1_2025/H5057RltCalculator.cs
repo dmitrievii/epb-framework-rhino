@@ -442,6 +442,15 @@ public sealed class H5057RltCalculator
             // Existing explicit catalog-conversion route now resolves KVS supply temperatures from demand.
             // RK is a climate state as well, not the Klagenfurt/Wien worst-case catalog.
             bool useLoadResolvedKvs=d is {SystemKind:H5057SystemKind.ConstantVolumeProcess,UseCatalogSiteClimateConversion:true,UseLoadResolvedKvsCharacteristics:true};
+            // A central indirect heating coil needs its load-dependent Eq.31
+            // outlet even when the cooling controller uses its declared setpoint.
+            // Neither Eq.32 nor a cooling gradient is inferred from heating.
+            bool resolveHeating=!useLoadResolvedKvs&&!apEquivalentKvsComparison&&
+                !ventilation.NightVentilationAvailable&&d is
+                {SystemKind:H5057SystemKind.ConstantVolumeProcess,UseCatalogSiteClimateConversion:true,
+                 Conditioning:H5057ConditioningKind.HeatingHumidificationCooling,
+                 MonthlyProcessCharacteristics:null,SharedFanOwner:null,SourceInputsClosed:true,
+                 AirHeating:{Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true}};
             bool useSiteConversion=(climate.Basis==ClimateBasis.Site || useLoadResolvedKvs) && d?.UseCatalogSiteClimateConversion==true;
             bool signedScope=!apEquivalentKvsComparison&&H5057SignedCoolingClimate.Supports(d)&&!ventilation.NightVentilationAvailable;
             var signedPeriod=signedScope?signedPeriods?.Zones.SingleOrDefault(x=>x.ZoneId==pre.ZoneId):null;
@@ -552,7 +561,7 @@ public sealed class H5057RltCalculator
                 {
                     var row=rows[m];
                     var th=d.HeatingSupplyTemperatureLimitCelsius; var tc=d.CoolingSupplyTemperatureLimitCelsius;
-                    if(useLoadResolvedKvs)
+                    if(useLoadResolvedKvs || (resolveHeating && heatingUsageDays>0))
                     {
                         // §8.2 Eq.70–75: hygienic-air conditioning, before Eq.31/32.
                         var sched=H5057NormativeDefaults.ResolveNearestDailySchedule(profile.DailyUsageHours);
@@ -577,13 +586,13 @@ public sealed class H5057RltCalculator
                         var ordinary=commonSteam?(receipt.IntegratedVolume-receipt.NightVolume)/(24*CalendarDays[m]):
                             fullFlow*dailyRlt*usageDays/(24*CalendarDays[m]);
                         var total=ordinary+receipt.NightVolume/(24*CalendarDays[m]);
-                        bool needsC=d.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && coolingUsageDays>0;
+                        bool needsC=useLoadResolvedKvs&&d.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && coolingUsageDays>0;
                         if(ordinary>0 && le.SiteHeatingEnergy.HasValue && (!needsC || le.SiteCoolingEnergy.HasValue) && profile.CoolingSetpointCelsius.HasValue)
                         {
                             var tr=H5057ProcessBoundaryDiagnostic.KvsTemperature(building.HeatingDemand[m],building.CoolingDemand[m],le.SiteHeatingEnergy.Value,le.SiteCoolingEnergy??0,ordinary,total,CalendarDays[m],profile.HeatingSetpointCelsius,profile.CoolingSetpointCelsius.Value,th,tc,receipt.SupplyHeatingEnergy,receipt.SupplyCoolingEnergy);
                             kvsTemperatures[m]=tr;
                             if((heatingUsageDays>0 && (tr.HeatingAhuOutlet<=10 || tr.HeatingAhuOutlet>50)) || (needsC && (tr.CoolingAhuOutlet<=10 || tr.CoolingAhuOutlet>28))) kvsTemperatureClosed=false;
-                            else { th=tr.HeatingAhuOutlet; tc=tr.CoolingAhuOutlet; }
+                            else { th=tr.HeatingAhuOutlet; if(useLoadResolvedKvs) tc=tr.CoolingAhuOutlet; }
                         }
                         else if(heatingUsageDays>0 || needsC) kvsTemperatureClosed=false;
                     }
@@ -598,6 +607,19 @@ public sealed class H5057RltCalculator
                         ? H5057EquationKernel.DenormalizeCharacteristicKilowattHours(ck,ach,ventilationReferenceVolume) : 0.0;
                     qst[m]=d.HumidifierKind == H5057HumidifierKind.Steam
                         ? H5057EquationKernel.DenormalizeCharacteristicKilowattHours(sk,ach,ventilationReferenceVolume) : 0.0;
+                    if(resolveHeating)
+                    {
+                        qh[m]=hk*hFlow/1000;
+                        // Site execution transforms the whole annual series below.
+                        // For reference weather only the heating coil changes basis.
+                        if(!useSiteConversion && qh[m]>0)
+                        {
+                            var coil=H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,
+                                climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],qh[m],0,0);
+                            if(coil.SiteHeatingEnergy is double converted) qh[m]=converted;
+                            else kvsTemperatureClosed=false;
+                        }
+                    }
                     if(useLoadResolvedKvs)
                     {
                         qh[m]=hk*hFlow/1000;
@@ -675,6 +697,7 @@ public sealed class H5057RltCalculator
             bool fanOnlyLe=d is {SystemKind:H5057SystemKind.AirRenewal,Conditioning:H5057ConditioningKind.None,
                 HumidifierKind:H5057HumidifierKind.None,AirHeating:null,FrostProtection:null};
             var climateRouteClosed=climate.Basis==ClimateBasis.Reference || fanOnlyLe;
+            if(resolveHeating&&!kvsTemperatureClosed) climateRouteClosed=false;
             if(useSiteConversion)
             {
                 // Commit the entire annual site transformation atomically. Steam is invariant per Eq.(101).
