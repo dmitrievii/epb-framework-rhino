@@ -343,7 +343,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                     var mixed=mixedRk.MixedServiceComparison!;
                     var overload=mixed.ClimateIntervals.Cells.Where(x=>x.OverCapacity).ToArray();
                     mixedCapacity=new(mixed.DhwBenchmark.CombinedPowerKw,overload.Length,overload.Max(x=>x.FC),mixedRk.ComparisonClimateSourceId);
-                    holds.Add($"Published historical accounting; required runtime exceeds rated interval (max FC={mixedCapacity.MaximumLoadFactor:R}); no physical capacity or statutory claim.");
+                    holds.Add(FormattableString.Invariant($"Published historical accounting; required runtime exceeds rated interval (max FC={mixedCapacity.MaximumLoadFactor:R}); no physical capacity or statutory claim."));
                 }
                 if(energy is null)
                 {
@@ -363,7 +363,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                         if(overload.Length>0)
                         {
                             mixedCapacity=new(mixed.DhwBenchmark.CombinedPowerKw,overload.Length,overload.Max(x=>x.FC),mixedReceipt.ComparisonClimateSourceId);
-                            if(rk)holds.Add($"Independent RK mixed reference plant exceeds declared capacity in {overload.Length} intervals (max FC={overload.Max(x=>x.FC):R}); carrier settlement held.");
+                            if(rk)holds.Add(FormattableString.Invariant($"Independent RK mixed reference plant exceeds declared capacity in {overload.Length} intervals (max FC={overload.Max(x=>x.FC):R}); carrier settlement held."));
                             else siteCapacity=new(mixedCapacity.DeclaredRatingKw,null,mixedCapacity.OverCapacityIntervals,mixedCapacity.MaximumLoadFactor,
                                 "Full existing mixed-service climate interval census",
                                 "Fixed independent Zul RK mixed HP rating; separate Zul SK rating authority not established",null);
