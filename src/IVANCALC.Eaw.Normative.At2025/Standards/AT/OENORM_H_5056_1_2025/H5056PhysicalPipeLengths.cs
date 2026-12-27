@@ -106,6 +106,21 @@ public static class H5056PhysicalPipeLengths
         var lBranch=D(row.BranchLengthMetres,true,H5056DhwPipeSection.Branch);
         return new(lDistribution,lRiser,lCirculationDistribution,lCirculationRiser,lBranch);
     }
+    /// <summary>Annex D mean unit with one shared building network.
+    /// The caller supplies building lengths for common sections and a local
+    /// draw-off branch. A virtual dwelling factor is not a pipe count.</summary>
+    public static DhwLengths ResolveSharedDhw(H5056DhwLossInput row,double unitReferenceArea,double weight)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (!double.IsFinite(weight) || weight < 1 || row.SystemUnitCount != 1 ||
+            !row.DistributionAndRiserApplicable)
+            throw new InvalidOperationException("Shared distribution requires a mean unit and a building network.");
+        var local=ResolveDhw(row,unitReferenceArea);
+        var building=ResolveDhw(row,unitReferenceArea*weight);
+        return new(building.Distribution/weight,building.Riser/weight,
+            building.CirculationDistribution/weight,building.CirculationRiser/weight,local.Branch);
+    }
+
     /// <summary>Freeze resolved lengths of one explicitly authored whole-building service unit.
     /// Does not change source status, nor use reference outputs; not an Annex D mean-unit materializer.</summary>
     public static H5056HeatingDhwDefinition MaterializeSingleUnit(H5056HeatingDhwDefinition definition,double bgf,double bf)

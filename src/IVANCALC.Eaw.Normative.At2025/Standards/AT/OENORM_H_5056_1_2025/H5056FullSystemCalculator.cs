@@ -357,6 +357,13 @@ internal sealed class H5056FullSystemCalculator
                 storageRow = new H5056HeatingStorageInput(H5056HeatingStorageAgeClass.From1994,H5056HeatingStorageSizingRoute.OtherHeatingSystem,H5056HeatingStorageTemperatureRoute.HeatingBoiler,referenceBuffer.Location ?? H5056PipeLocation.Unconditioned,true,false,true,false,true,null,null,false,"B9 OIB §8.2.4 load-balancing buffer; location hypothesis");
             else if (!H5056ResolvedHeatingEquipment.TryStorage(definition, out storageRow))
                 throw new InvalidOperationException($"EAW-H5056-WS-034: no source-transcribed Eq. (71) / Tables 29-34 heating-storage row is registered for preset '{definition.Preset}'.");
+            if (definition.StorageTopology.Count == 2 &&
+                H5056ResolvedHeatingEquipment.GeneratorKind(definition) is (H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump) &&
+                definition.DhwTopology is {GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                    LossInput.StorageType:H5056DhwStorageType.IndirectHeatPumpPost1994} &&
+                definition.StorageTopology.SingleOrDefault(x=>x.ServiceRole==H5056StorageServiceRole.SpaceHeating) is {} heatingBuffer &&
+                definition.StorageTopology.SingleOrDefault(x=>x.ServiceRole==H5056StorageServiceRole.DomesticHotWater) is {} hpCylinder)
+                storageRow=H5056HeatingStorageCatalog.BindHeatPumpStores(storageRow,heatingBuffer.PhysicalStorageId,hpCylinder.PhysicalStorageId);
             var storageNominalPower = definition.Overrides?.NominalHeatingPowerKilowatts;
             if (storageNominalPower.HasValue && annexDDwellingUnitCount is > 0.0)
                 storageNominalPower /= annexDDwellingUnitCount.Value;
