@@ -385,8 +385,12 @@ public static class H5056DhwLossCalculator
         var sharedN = operatingAuthority.SharedNetworkUnitCount;
         if (sharedN != 1)
         {
-            double Length(H5056DhwPipeSection section) => H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem*sharedN, section, row.UsageCategory)/sharedN;
-            baseline = baseline with { DistributionLengthPerSystemMetres=Length(H5056DhwPipeSection.Distribution), RiserLengthPerSystemMetres=Length(H5056DhwPipeSection.Riser), CirculationDistributionLengthPerSystemMetres=Length(H5056DhwPipeSection.CirculationDistribution), CirculationRiserLengthPerSystemMetres=Length(H5056DhwPipeSection.CirculationRiser) };
+            var geometry=H5056PhysicalPipeLengths.ResolveSharedDhw(row,bfPerSystem,sharedN);
+            baseline = baseline with {
+                DistributionLengthPerSystemMetres=geometry.Distribution,
+                RiserLengthPerSystemMetres=geometry.Riser,
+                CirculationDistributionLengthPerSystemMetres=geometry.CirculationDistribution,
+                CirculationRiserLengthPerSystemMetres=geometry.CirculationRiser };
             bgfPerSystem *= sharedN;
         }
         var dDistribution = H5056DhwLossCatalog.PipeOutsideDiameterMillimetres(bgfPerSystem, H5056DhwPipeSection.Distribution);

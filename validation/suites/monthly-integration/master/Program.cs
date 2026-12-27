@@ -269,6 +269,17 @@ void Hold(Action a,string label){bool rejected=false;try{a();}catch(InvalidOpera
     }
     foreach(var weight in new[]{1d,36d,2.4d})
     {
+        var sharedWater=H5056DhwLossCatalog.Resolve(H5056HeatingDhwPreset.MfhDistrictHeatingTertiaryTwoPipe)
+            with {SystemUnitCount=1,DistributionLengthMetres=48,RiserLengthMetres=0,
+                CirculationDistributionLengthMetres=null,CirculationRiserLengthMetres=12,BranchLengthMetres=7};
+        var meanGeometry=H5056PhysicalPipeLengths.ResolveSharedDhw(sharedWater,80,weight);
+        var buildingGeometry=H5056PhysicalPipeLengths.ResolveDhw(sharedWater,80*weight);
+        Check(Near(meanGeometry.Distribution*weight,48)&&meanGeometry.Riser==0&&
+            Near(meanGeometry.CirculationDistribution*weight,buildingGeometry.CirculationDistribution)&&
+            Near(meanGeometry.CirculationRiser*weight,12)&&meanGeometry.Branch==7,
+            "shared lengths allocated once while retaining local branches and explicit zero");
+        Hold(()=>H5056PhysicalPipeLengths.ResolveSharedDhw(sharedWater with {SystemUnitCount=2},80,weight),
+            "a second system multiplicity cannot be applied to an Annex D mean unit");
         var weighted=initialInlets with {UnitWeight=weight,IndependentWaterElectricity=UniformEnergy(5.025)};
         Check(weighted.BuildingHeating.ToArray().All(v=>Near(v,10*weight))&&
             weighted.BuildingDhw.ToArray().All(v=>Near(v,5*weight))&&
@@ -1764,6 +1775,19 @@ void CheckSharedMultiCircuitDispatch()
     }
 }
 CheckSharedMultiCircuitDispatch();
+{
+    var hybridFamily=H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler;
+    Check(H5056HeatingStorageCatalog.TryResolve(hybridFamily,null,out var bufferRow)&&
+        bufferRow.TemperatureRoute==H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
+        "Table 47 heating buffer is separate from the DHW cylinder");
+    Hold(()=>H5056HeatingStorageCatalog.OperatingTemperatureCelsius(bufferRow,40),
+        "do not substitute a boiler or combined tank temperature");
+    var declaredBuffer=new H5056HeatingStorageAuthoringDefinition(ExplicitMeanStorageTemperatureCelsius:43,
+        SourceId:"test project buffer"){PhysicalStorageId="independent-buffer"};
+    Check(H5056HeatingStorageCatalog.TryResolve(hybridFamily,declaredBuffer,out var authoredBuffer)&&
+        !authoredBuffer.SourceTranscribed&&H5056HeatingStorageCatalog.OperatingTemperatureCelsius(authoredBuffer,40)==43,
+        "explicit project temperature remains distinct from Table 33 authority");
+}
 {
     var sharedTemperature=H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(300,100,40);
     Check(sharedTemperature.HasValue&&Near(sharedTemperature.Value,45)&&

@@ -24,6 +24,7 @@ public enum H5056HeatingStorageTemperatureRoute
     HeatingBoiler,
     SolarWithoutDhw,
     CombinedDhwHeatingHigherTemperatureUnresolved,
+    SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
 }
 
 /// <summary>Physical authoring overrides. Null fields mean: retain the source-registered preset row.</summary>
@@ -127,7 +128,9 @@ public static class H5056HeatingStorageCatalog
             H5056HeatingStorageTemperatureRoute.HeatPumpWithoutDhw => 14.0 + 0.4 * meanHeatingCircuitTemperatureCelsius,
             H5056HeatingStorageTemperatureRoute.HeatingBoiler => 38.0,
             H5056HeatingStorageTemperatureRoute.SolarWithoutDhw => 55.0,
-            H5056HeatingStorageTemperatureRoute.CombinedDhwHeatingHigherTemperatureUnresolved => throw new InvalidOperationException("EAW-H5056-WS-033: Table 33 requires the higher DHW/heating storage temperature for a combined storage, but the source-registered bivalent Table-47 topology does not resolve that monthly state. No numerical guess is permitted."),
+            H5056HeatingStorageTemperatureRoute.CombinedDhwHeatingHigherTemperatureUnresolved => throw new InvalidOperationException("EAW-H5056-WS-033: A combined vessel requires the higher of two independently resolved operating temperatures."),
+            H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved =>
+                throw new InvalidOperationException("EAW-H5056-WS-033: separate heating buffer on a compressor serving DHW. Table 33 gives no explicit row for this duty. A boiler temperature or cylinder setpoint is not a buffer declaration."),
             _ => throw new ArgumentOutOfRangeException(nameof(input.TemperatureRoute), input.TemperatureRoute, null),
         };
     }
@@ -139,11 +142,11 @@ public static class H5056HeatingStorageCatalog
             H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler => new(
                 H5056HeatingStorageAgeClass.From1994,
                 H5056HeatingStorageSizingRoute.OtherHeatingSystem,
-                H5056HeatingStorageTemperatureRoute.CombinedDhwHeatingHigherTemperatureUnresolved,
+                H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
                 H5056PipeLocation.Conditioned,
                 true, false, true, false, true,
                 null, null, true,
-                "H 5056-2 Table 47: load-balancing heating storage, post-1994, insulated connections, conditioned room; H 5056-1 Eq.(71)-(72), Tables 29-34; Table-33 combined-storage temperature remains source-ambiguous"),
+                "H 5056-2 Table 47: load-balancing heating storage, post-1994, insulated connections, conditioned room; H 5056-1 Eq.(71)-(72), Tables 29-34; separate DHW cylinder and heating buffer, Table 33 heating buffer temperature unresolved"),
             H5056HeatingDhwPreset.EfhSolarThermalWoodChip => new(
                 H5056HeatingStorageAgeClass.From1994,
                 H5056HeatingStorageSizingRoute.OtherHeatingSystem,
@@ -183,6 +186,11 @@ public static class H5056HeatingStorageCatalog
             authored = authored.Validate();
             source = source with
             {
+                // A shared generator does not make the two vessels one store.
+                // Authoring a temperature cannot turn a project value into a
+                // transcribed Table 33 coefficient.
+                SourceTranscribed = source.SourceTranscribed &&
+                    source.TemperatureRoute != H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
                 AgeClass = authored.AgeClass ?? source.AgeClass,
                 SizingRoute = authored.ExplicitVolumeLitres.HasValue ? H5056HeatingStorageSizingRoute.ExplicitVolume : authored.SizingRoute ?? source.SizingRoute,
                 TemperatureRoute = authored.ExplicitMeanStorageTemperatureCelsius.HasValue ? H5056HeatingStorageTemperatureRoute.Explicit : authored.TemperatureRoute ?? source.TemperatureRoute,
