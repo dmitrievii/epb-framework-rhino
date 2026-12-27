@@ -393,9 +393,9 @@ public static class H5056DhwLossCalculator
         var fRiser = H5056DhwLossCatalog.EquivalentLengthFactor(
             H5056DhwPipeSection.Riser, row.RiserInsulation, row.RiserFittingsInsulated);
 
-        if (diagnosticContinuousDesignReturn.HasValue)
+        if (operatingAuthority.ContinuousDesignReturn.HasValue)
         {
-            if (sharedN<=1 || diagnosticAnnexCReturnTemperature is not null || !double.IsFinite(diagnosticContinuousDesignReturn.Value) || row.DistributionInsulation!=H5056PipeInsulationRatio.ThreeThirds || row.RiserInsulation!=H5056PipeInsulationRatio.ThreeThirds) throw new InvalidOperationException("REF5T continuous legacy network scope");
+            if (sharedN<=1 || operatingAuthority.AnnexCReturnTemperature is not null || !double.IsFinite(operatingAuthority.ContinuousDesignReturn.Value) || row.DistributionInsulation!=H5056PipeInsulationRatio.ThreeThirds || row.RiserInsulation!=H5056PipeInsulationRatio.ThreeThirds) throw new InvalidOperationException("REF5T continuous legacy network scope");
             // Old equal-diameter insulation, explicit alternative to modern ThreeThirds.
             qDistribution=qRiser=qCirculationDistribution=qCirculationRiser=H5056DhwLossCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.EqualDiameterPre2025,dDistribution);
         }
@@ -408,7 +408,7 @@ public static class H5056DhwLossCalculator
         var distribution = new double[12];
         var recoverable = new double[12];
         var pipeLedger = new List<H5056DhwPipeMonthReceipt>(12);
-        var grossReceipts = diagnosticGrossRuntimeDemand ? new List<H5056TwoPipeEquationAuthority.GrossServiceReceipt>(12) : null;
+        var grossReceipts = operatingAuthority.GrossRuntimeDemand ? new List<H5056TwoPipeEquationAuthority.GrossServiceReceipt>(12) : null;
         var baselineBranch = baseline.BranchTemperatureChangeLosses.ToArray();
         var emission = baseline.EmissionLosses.ToArray();
         var storage = baseline.StorageLosses.ToArray();
@@ -441,10 +441,10 @@ public static class H5056DhwLossCalculator
             // shared distribution/riser loss. Solve it analytically; do not iterate against targets.
             var qTwWithoutShared = Math.Max(0.0,
                 usefulDhwDemand[month] + emission[month] + baselineBranch[month] + storage[month]
-                - (diagnosticGrossRuntimeDemand?0:0.5 * (Math.Max(0.0, dhwDistributionAuxiliary[month]) + Math.Max(0.0, dhwHeatExchangerAuxiliary[month]))));
+                - (operatingAuthority.GrossRuntimeDemand?0:0.5 * (Math.Max(0.0, dhwDistributionAuxiliary[month]) + Math.Max(0.0, dhwHeatExchangerAuxiliary[month]))));
             var monthHours = CalendarDays[month] * 24.0;
             double fraction;
-            if (diagnosticContinuousDesignReturn.HasValue) fraction = 1.0;
+            if (operatingAuthority.ContinuousDesignReturn.HasValue) fraction = 1.0;
             else if (grossReceipts is not null)
             {
                 var receipt=H5056TwoPipeEquationAuthority.Part2GrossServiceBalance(usefulHeatingDemand[month], usefulDhwDemand[month],
@@ -475,8 +475,8 @@ public static class H5056DhwLossCalculator
         }
 
         var twoPipe = new H5056TwoPipeDhwDiagnostics(
-            diagnosticContinuousDesignReturn.HasValue ? "REF5T_CONTINUOUS_DESIGN_RETURN_DIAGNOSTIC" : TwoPipeRuntimeProfileId,
-            diagnosticContinuousDesignReturn.HasValue ? "NOT_USED_FOR_RUNTIME" : TwoPipePowerInterpretationId,
+            operatingAuthority.ContinuousDesignReturn.HasValue ? "REF5T_CONTINUOUS_DESIGN_RETURN_DIAGNOSTIC" : TwoPipeRuntimeProfileId,
+            operatingAuthority.ContinuousDesignReturn.HasValue ? "NOT_USED_FOR_RUNTIME" : TwoPipePowerInterpretationId,
             combinedHeatExchangerPower.HeatingTransferPowerPerSystemKilowatts,
             combinedHeatExchangerPower.DhwTransferPowerPerSystemKilowatts,
             transferPowerPerSystem,
@@ -501,11 +501,11 @@ public static class H5056DhwLossCalculator
             UnconditionedDistributionLosses = twoPipe.WeightedUnconditionedSharedLosses,
             DistributionLosses = new MonthlyValues<EnergyKWh>(distribution),
             RecoverableLosses = new MonthlyValues<EnergyKWh>(recoverable),
-            SourceClosed = grossReceipts is null && baseline.SourceClosed && sharedN == 1 && diagnosticAnnexCReturnTemperature is null && !diagnosticContinuousDesignReturn.HasValue,
+            SourceClosed = grossReceipts is null && baseline.SourceClosed && sharedN == 1 && operatingAuthority.AnnexCReturnTemperature is null && !operatingAuthority.ContinuousDesignReturn.HasValue,
             Source = baseline.Source + $"; {TwoPipeRuntimeProfileId}; {TwoPipePowerInterpretationId}"
                 + (grossReceipts is not null ? "; REF8B separate literal gross runtime, Eq38 net and Eq21 recovery; validation only" : "")
                 + (sharedN != 1 ? "; B12W whole-building shared geometry candidate" : "")
-                + (diagnosticAnnexCReturnTemperature is not null ? "; B12W Annex C weighted return-temperature candidate" : "") + (diagnosticContinuousDesignReturn.HasValue ? "; REF5T non-admitted continuous design-return network with legacy insulation" : ""),
+                + (operatingAuthority.AnnexCReturnTemperature is not null ? "; B12W Annex C weighted return-temperature candidate" : "") + (operatingAuthority.ContinuousDesignReturn.HasValue ? "; REF5T non-admitted continuous design-return network with legacy insulation" : ""),
             TwoPipe = twoPipe,
             PipeLedger = pipeLedger.AsReadOnly()
         };
