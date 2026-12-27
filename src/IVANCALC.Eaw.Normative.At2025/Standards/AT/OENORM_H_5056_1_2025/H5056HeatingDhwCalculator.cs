@@ -651,9 +651,12 @@ public sealed class H5056CoupledPlant
         water=Path(EawTechnicalService.DomesticHotWater);
     }
 
-    // The comparison calendar and shared drive belong to the combined
-    // stored plant only. A split benchmark must retain its own service basis.
+    // Combined operating duty belongs to each independently materialized
+    // stored plant, regardless of which of its service ledger rows are selected.
     public bool CombinedStoredReference {get;init;}
+    // Set only on the independently materialized §8.2 space benchmark. The
+    // checked selected-water receipt may own building feedback, not its duty.
+    public bool IndependentSpaceReference {get;init;}
 
     // The RefVent thermal service uses calculated Eq.60–63 fractions on
     // the coupled NWG air/cooling boundary. Preserve the installed graph

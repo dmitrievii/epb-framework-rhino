@@ -1788,7 +1788,8 @@ internal sealed class H5050ScenarioMaterializer
             IndependentHeatingResidualKwh:>=0 and <=MonthlyHeatRecovery.ToleranceKwh};
         var selectedRecovery=space.SelectedWaterRecovery;
         if(!Ready(space)||!Ready(water)||!Converged(water)||
-           (selectedRecovery is null?!Converged(space):!ReferenceEquals(selectedRecovery,water.OwnedWaterRecovery))||
+           (selectedRecovery is null?!Converged(space):!ReferenceEquals(selectedRecovery,water.OwnedWaterRecovery)||
+                (space.ReferenceTechnology is ("GasCondensing" or "Pellet")&&!Converged(space)))||
            space.ReferenceAreaM2!=water.ReferenceAreaM2||
            space.ConnectedInlets!.FixedHeatingOwner==water.ConnectedInlets!.WaterOwner||
            space.ConnectedInlets.TankId==water.ConnectedInlets.TankId||
@@ -2468,17 +2469,23 @@ internal sealed class H5050ScenarioMaterializer
             return new("TECHNOLOGY_HOLD", "Unspecified auxiliary attributes must be resolved from actual equipment, not another fixture.");
         var actualDhw=actual.DhwTopology?.LossInput;
         if(actualDhw is null && !H5056ResolvedHeatingEquipment.TryDhw(actual,out actualDhw)) return new("TECHNOLOGY_HOLD","Actual DHW attributes are not available.");
-        // Build the Allowable network before calculating pipe losses, pump energy
-        // and recovered heat. A split space-only plant does not own the DHW loop.
+        // OIB §8.1/8.2 and §8.3 describe combined reference benchmarks.
+        // A service-scoped conventional benchmark owns its own hypothetical
+        // cylinder and operating duty, but not the selected DHW expenditure or
+        // the selected water owner's building feedback.
         var categoryNetwork=request.NationalServices is not null && stateCooling is not null &&
             serviceScope is null && !surface && plan.DirectElectricBenchmark is null;
+        var independentSpaceBenchmark=request.NationalServices is not null && stateCooling is not null &&
+            serviceScope is not null && plan is {DirectElectricBenchmark:null,DirectDhwExpenditure:false} &&
+            technology is (H5050ReferenceGenerator.GasCondensing or H5050ReferenceGenerator.Pellet) &&
+            (study is not null||auxiliaryAuthority is not null);
         // B12I shared design owns a central circulating store, independently
         // of the installed local cylinders. Keep split and untyped cases held.
         var absorptionDesign=gasHp && request.NationalServices is not null && stateCooling is {Count:0} &&
             serviceScope is null && plan.DirectElectricBenchmark is null && request.ClimateOverride is null &&
             (climate.Basis==ClimateBasis.Reference || fixedRkDesign is not null);
         bool circulation=plan.DirectElectricBenchmark?.Circulation ?? plan.DhwCirculation ??
-            (categoryNetwork || absorptionDesign ? H5050SharedAllowableDesign.StoredDhwCirculation(category) : actualDhw.HasCirculation);
+            (categoryNetwork || independentSpaceBenchmark || absorptionDesign ? H5050SharedAllowableDesign.StoredDhwCirculation(category) : actualDhw.HasCirculation);
         if(hp && circulation && !mfhHp) return new("TECHNOLOGY_HOLD","REF6D isolated joint-timebase scope excludes circulating DHW.");
         var district=technology==H5050ReferenceGenerator.DistrictExchanger;
         var pellet=technology==H5050ReferenceGenerator.Pellet;
@@ -2641,7 +2648,8 @@ internal sealed class H5050ScenarioMaterializer
                     ?IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize(new[]{def},cooling:stateCooling)
                     :IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.MaterializeReference(def,serviceScope,stateCooling);
                 if(!projection.IsValid)throw new InvalidOperationException("Invalid independent reference service graph.");
-                referenceNetwork=new H5056CoupledPlant(projection.Model,zone.Id){CombinedStoredReference=categoryNetwork};
+                referenceNetwork=new H5056CoupledPlant(projection.Model,zone.Id){CombinedStoredReference=categoryNetwork||independentSpaceBenchmark,
+                    IndependentSpaceReference=independentSpaceBenchmark};
             }
             H5056HeatingDhwResult ExecuteReference(H5056HeatingDhwDefinition equipment,H5056ExecutionContext context)
                 =>new H5056MonthlyServiceNetwork(refProject,new[]{equipment},pre,demand,climate,profiles,
@@ -2677,7 +2685,7 @@ internal sealed class H5050ScenarioMaterializer
             // recovery fixed point used by installed equipment. Diagnostic HP
             // timebases remain excluded; gas absorption recovery is conditional,
             // and does not authorize its carrier ledger or statutory posting.
-            if(selectedWaterRecovery is null&&stateCooling is not null && referenceNetwork is not null &&
+            if((selectedWaterRecovery is null||independentSpaceBenchmark)&&stateCooling is not null && referenceNetwork is not null &&
                 (capacitySeed is not null||!receipt.CrossClassDiagnostic&&!mixedEfh&&!mfhHp))
             {
                 var stateRequest=request with {Project=refProject,ClimateBasis=climate.Basis,

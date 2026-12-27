@@ -242,9 +242,15 @@ internal sealed class H5056FullSystemCalculator
         string? storedOwner=null;
         if(Plant?.CombinedStoredReference==true)
         {
+            // The independently settled space benchmark still uses its own
+            // combined generator operation. Its selected water receipt only
+            // substitutes building recovery; it never replaces generator inlets.
+            var scopedSpace=Plant.IndependentSpaceReference;
             if(!executionContext.DiagnosticReferenceOwnership || !executionContext.DiagnosticStoredReference ||
-               selectedWater is not null || capture is not null || boilerDuty is not null)
-                throw new InvalidOperationException("Combined reference operation requires independent stored equipment.");
+               (selectedWater is not null&&!scopedSpace) || capture is not null || boilerDuty is not null ||
+               (scopedSpace&&(!definition.UseOibReferenceBoilerCoefficients||
+                   (definition.ReferenceAgeStudy is null&&definition.ReferenceAuxiliaryAuthority is null))))
+                throw new InvalidOperationException("Combined reference operation requires independent stored equipment and verified attribute ownership.");
             storedOwner=Plant.RequireStoredReferenceOwner(definition);
             heatingFractions=H5056CombinedServiceCalendar.ServiceFractions(heatingPeriod,storedOperation);
         }
@@ -495,7 +501,7 @@ internal sealed class H5056FullSystemCalculator
                     definition.ReferenceAgeStudy?.Age ?? executionContext.DiagnosticMixedPelletAge ?? definition.ReferenceAuxiliaryAuthority?.ComponentAge ??
                     H5056AuxiliaryEnergyCatalog.Resolve(definition.ActualAuxiliaryPreset!.Value).ComponentAge,executionContext.DiagnosticHistoricalEq236,
                     executionContext.DiagnosticDistrictDesignRuntime,executionContext.DiagnosticDistrictSeparateExchangerPump,executionContext.DiagnosticDistrictTopology,definition.DistrictHeatingExchangerRatingKw);
-            if(storedOwner is not null && definition.UseOibReferenceBoilerCoefficients)
+            if(storedOwner is not null && definition.UseOibReferenceBoilerCoefficients && Plant?.IndependentSpaceReference!=true)
             {
                 // A replacement boiler owns its Table 57 fan and feed drive.
                 // Keep installed attributes on the input receipt for provenance.

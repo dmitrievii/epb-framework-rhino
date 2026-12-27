@@ -241,6 +241,20 @@ public static class ReportCheck {
               if(independent?.OwnedWaterRecovery is not null&&
                  !ReferenceEquals(plant.SelectedWaterRecovery,independent.OwnedWaterRecovery))
                   throw new InvalidOperationException("Alternative space benchmark lost selected water thermal feedback: "+id);
+              if(plant.IndependentRecoveryPasses<2||plant.IndependentRecoveryResidualKwh is not (>=0 and <=1e-6)||
+                 plant.IndependentHeatingResidualKwh is not (>=0 and <=1e-6))
+                  throw new InvalidOperationException("Independent space age study did not converge with the selected water owner: "+id);
+              if(plant.ConnectedInlets is not {BoilerMonths:{Count:12},BoilerAuxiliaries:{Count:12}} combined ||
+                 combined.FixedHeatingOwner!=combined.WaterOwner||combined.CylinderCount!=1||
+                 plant.CombinedRatingKw is not double combinedRating||!double.IsFinite(combinedRating)||combinedRating<=0||
+                 Enumerable.Range(0,12).Any(m=>
+                    combined.BoilerMonths[m].RequiredHeatingKilowattHours!=combined.Heating[m]||
+                    combined.BoilerMonths[m].RequiredDhwKilowattHours!=combined.Dhw[m]||
+                    combined.BoilerAuxiliaries[m].HeatingRuntimePowerTotalKilowatts!=combinedRating||
+                    combined.BoilerAuxiliaries[m].DhwChargingPowerKilowatts!=combinedRating||
+                    combined.BoilerAuxiliaries[m].DhwBoilerAuxiliaryKilowattHours!=0||
+                    combined.BoilerAuxiliaries[m].DhwBiomassFeedAuxiliaryKilowattHours!=0))
+                  throw new InvalidOperationException("Independent space age study lost combined generator duty or duplicated shared drive: "+id);
               if(plant.IndependentHeatingPosted||plant.ConditionalHeatingLedger is not null||
                  plant.IndependentAuxiliaryAuthority is not null||plant.AuxiliaryAge!=alternative.Age.ToString()||
                  plant.ConnectedInlets?.TankId==independent?.ConnectedInlets?.TankId||flows.Count!=4||
