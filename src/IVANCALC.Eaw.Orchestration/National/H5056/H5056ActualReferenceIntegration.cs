@@ -85,9 +85,10 @@ internal static class H5056ActualReferenceIntegration
             SourceNote="REF7B comparison, shared network service recovery; no statutory claim"}).ToArray()};
         var firstRecovery=initial.Zones.Single().RecoverableDhwLossesKilowattHours;
         var periods=Period(run.H5056HeatingPeriods!,firstRecovery);
-        var result=MonthlyHeatRecovery.Solve(run,profiles,context,climate,periods,initial,
-            (pre,output)=>MonthlyHeatRecovery.WithPipeRecovery(pre,output,"REF7B shared network"),
+        var result=MonthlyHeatRecovery.Solve(run,profiles,context,climate,periods,null,
+            (pre,output)=>pre with {RecoverableDhwLossesKilowattHours=output.RecoverableDhwLossesKilowattHours},
             Period,null,"REF7B shared network recovery",cancellation);
+        MonthlyHeatRecovery.VerifyPipeRecovery(result.Zones.Single(),"REF7B shared network");
         var current=result.Zones.Single().RecoverableDhwLossesKilowattHours;
         var effective=run.EffectiveProject;
         // The independent ventilation-reference state excludes the equipment gains;
@@ -136,6 +137,21 @@ internal static class MonthlyHeatRecovery
     internal static H5056ZonePreBalanceResult WithPipeRecovery(H5056ZonePreBalanceResult prior,
         H5056ZoneHeatingDhwSystemResult output,string source)
     {
+        var hours=VerifyPipeRecovery(output,source);
+        var losses=output.DhwLosses!;
+        var recovered=output.RecoverableDhwLossesKilowattHours;
+        var breakdown=prior.RecoverableDhwBreakdown with {
+            EmissionControlEquivalentPowerWatts=1000*losses.EmissionLosses.AnnualSum/hours,
+            BranchLineEquivalentPowerWatts=1000*losses.BranchTemperatureChangeLosses.AnnualSum/hours,
+            ConditionedDistributionAndRiserEquivalentPowerWatts=1000*losses.ConditionedDistributionLosses.AnnualSum/hours,
+            StorageRecoverableAnnualKilowattHours=losses.ConditionedStorageLosses.AnnualSum,
+            TotalRecoverableEquivalentPowerWatts=1000*recovered.AnnualSum/hours,
+            PipeSourceOwnership=source+" prior iteration pipe receipt, final monthly data in DhwLosses"};
+        return prior with {RecoverableDhwLossesKilowattHours=recovered,RecoverableDhwBreakdown=breakdown};
+    }
+
+    internal static double VerifyPipeRecovery(H5056ZoneHeatingDhwSystemResult output,string source)
+    {
         var losses=output.DhwLosses ?? throw new InvalidOperationException(source+" missing DHW losses.");
         var recovered=output.RecoverableDhwLossesKilowattHours;
         var pipes=losses.PipeLedger;
@@ -157,14 +173,7 @@ internal static class MonthlyHeatRecovery
         }
         if(!double.IsFinite(hours)||hours<=0)
             throw new InvalidOperationException(source+" missing shared network calendar.");
-        var breakdown=prior.RecoverableDhwBreakdown with {
-            EmissionControlEquivalentPowerWatts=1000*losses.EmissionLosses.AnnualSum/hours,
-            BranchLineEquivalentPowerWatts=1000*losses.BranchTemperatureChangeLosses.AnnualSum/hours,
-            ConditionedDistributionAndRiserEquivalentPowerWatts=1000*losses.ConditionedDistributionLosses.AnnualSum/hours,
-            StorageRecoverableAnnualKilowattHours=losses.ConditionedStorageLosses.AnnualSum,
-            TotalRecoverableEquivalentPowerWatts=1000*recovered.AnnualSum/hours,
-            PipeSourceOwnership=source+" prior iteration pipe receipt, final monthly data in DhwLosses"};
-        return prior with {RecoverableDhwLossesKilowattHours=recovered,RecoverableDhwBreakdown=breakdown};
+        return hours;
     }
 
     internal static H5056HeatingDhwResult Solve(EawOrchestrationResult run,IUsageProfileService profiles,

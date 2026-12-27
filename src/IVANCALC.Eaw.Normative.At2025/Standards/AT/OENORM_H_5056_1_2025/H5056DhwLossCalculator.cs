@@ -264,7 +264,9 @@ public static class H5056DhwLossCalculator
 
             // Shared mains have their own calendar. Draw-off, branches and
             // storage retain the independent use and standby calendars below.
-            var networkHours = sharedOperation?[month].Hours ?? usageDays*dailyOperatingHours;
+            var networkDays = sharedOperation is null ? usageDays : sharedOperation[month].Hours / 24;
+            var networkDailyHours = sharedOperation is null ? dailyOperatingHours : 24;
+            var networkHours = networkDays*networkDailyHours;
             pipeLedger.Add(H5056DhwPipeMonthReceipt.Create(month+1, units, networkHours, 1,
                 deltaBeh, deltaU, row.DistributionLocation, row.RiserLocation,
                 lDistribution, lRiser, lCirculationDistribution, lCirculationRiser,
@@ -275,12 +277,11 @@ public static class H5056DhwLossCalculator
                 totalBf, usageDays, dailyOperatingHours);
             branch[month] = units * H5056NormativeEquationKernel.Eq34MonthlyDhwBranchTemperatureChangeLoss(
                 lBranch, qBranch, usageDays, dailyOperatingHours);
-            conditionedDistribution[month] = qBehPerSystem * units * networkHours / 1000.0;
-            unconditionedDistribution[month] = qUPerSystem * units * networkHours / 1000.0;
+            conditionedDistribution[month] = qBehPerSystem * units * networkDays * networkDailyHours / 1000.0;
+            unconditionedDistribution[month] = qUPerSystem * units * networkDays * networkDailyHours / 1000.0;
             distribution[month] = H5056NormativeEquationKernel.Eq29MonthlyDhwDistributionLoss(
                 qBehPerSystem * units, qUPerSystem * units,
-                sharedOperation is null ? usageDays : networkHours / 24,
-                sharedOperation is null ? dailyOperatingHours : 24, branch[month]);
+                networkDays, networkDailyHours, branch[month]);
 
             if (row.StorageType != H5056DhwStorageType.None)
             {
@@ -442,9 +443,11 @@ public static class H5056DhwLossCalculator
 
             // Gross Eq.3 returns runtime divided by month hours. Multiplying
             // that fraction by service hours would apply availability twice.
-            var networkHours = grossReceipts is null ? usageDays*dailyOperatingHours : CalendarDays[month]*24;
-            fullConditioned[month] = qBehPerSystem * units * networkHours / 1000.0;
-            fullUnconditioned[month] = qUPerSystem * units * networkHours / 1000.0;
+            var networkDays = grossReceipts is null ? usageDays : CalendarDays[month];
+            var networkDailyHours = grossReceipts is null ? dailyOperatingHours : 24;
+            var networkHours = networkDays*networkDailyHours;
+            fullConditioned[month] = qBehPerSystem * units * networkDays * networkDailyHours / 1000.0;
+            fullUnconditioned[month] = qUPerSystem * units * networkDays * networkDailyHours / 1000.0;
             var fullShared = fullConditioned[month] + fullUnconditioned[month];
 
             // Eq.(3) and Eq.(38) form a linear fixed point because QTW* contains the weighted
@@ -500,9 +503,7 @@ public static class H5056DhwLossCalculator
             new MonthlyValues<EnergyKWh>(weightedConditioned),
             new MonthlyValues<EnergyKWh>(weightedUnconditioned),
             grossReceipts is not null ? "H 5056-2:2025 section 5.2.17 Eq.(1)-(3), gross runtime; H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT; no Annex C temperature authority, validation only." :
-            operatingAuthority.ContinuousDesignReturn.HasValue ? "Continuous design-return comparison only, pre-2025 insulation. No Part 2 runtime or Annex C weighting." :
-            operatingAuthority.AnnexCReturnTemperature is not null ? "Annex C temperature with Part 2 net runtime sensitivity only." :
-            "H 5056-2:2025 section 5.2.17 Eq.(1)-(3), net runtime comparison. H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT.") { GrossServiceMonths=grossReceipts?.AsReadOnly() };
+            "H 5056-2:2025 section 5.2.17 Eq.(1)-(3); H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT, Annex C.") { GrossServiceMonths=grossReceipts?.AsReadOnly() };
 
         return baseline with
         {
@@ -515,7 +516,7 @@ public static class H5056DhwLossCalculator
             DistributionLosses = new MonthlyValues<EnergyKWh>(distribution),
             RecoverableLosses = new MonthlyValues<EnergyKWh>(recoverable),
             SourceClosed = grossReceipts is null && baseline.SourceClosed && sharedN == 1 && operatingAuthority.AnnexCReturnTemperature is null && !operatingAuthority.ContinuousDesignReturn.HasValue,
-            Source = baseline.Source + $"; {twoPipe.RuntimeProfileId}; {twoPipe.PowerInterpretationId}"
+            Source = baseline.Source + $"; {TwoPipeRuntimeProfileId}; {TwoPipePowerInterpretationId}"
                 + (grossReceipts is not null ? "; REF8B separate literal gross runtime, Eq38 net and Eq21 recovery; validation only" : "")
                 + (sharedN != 1 ? "; B12W whole-building shared geometry candidate" : "")
                 + (operatingAuthority.AnnexCReturnTemperature is not null ? "; B12W Annex C weighted return-temperature candidate" : "") + (operatingAuthority.ContinuousDesignReturn.HasValue ? "; REF5T non-admitted continuous design-return network with legacy insulation" : ""),

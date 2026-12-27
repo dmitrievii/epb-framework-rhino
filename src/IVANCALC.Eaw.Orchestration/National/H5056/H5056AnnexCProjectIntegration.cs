@@ -51,6 +51,7 @@ internal static class H5056AnnexCProjectIntegration
         result=MonthlyHeatRecovery.Solve(run,profiles,context,run.Climate!,run.H5056HeatingPeriods!,result,
             (prior,output)=>MonthlyHeatRecovery.WithPipeRecovery(prior,output,"REF8D Annex C"),(calendar,_)=>calendar,(pass,recovery,heat)=>history.Add(new(pass,recovery,heat)),
             "REF8D Annex C Eq.21 project recovery",cancellation);
+        MonthlyHeatRecovery.VerifyPipeRecovery(result.Zones.Single(),"REF8D Annex C");
         run.AnnexCProjectClosure=new(history.ToArray(),plant.ExchangerId,plant.StoreId,
             new[]{plant.HeatingPump.PhysicalId,plant.CirculationPump.PhysicalId,plant.StorageChargingPump.PhysicalId},
             plant.InstalledExchangerKw,plant.InstalledDhwChargingKw,
