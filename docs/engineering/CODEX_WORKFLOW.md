@@ -1,0 +1,28 @@
+# Universal Physical Engine — Codex workflow
+
+## Session entry
+Record git status --short, git branch --show-current and git rev-parse HEAD. Preserve user changes. Read AGENTS.md, ENERGY_CONTRACTS.md and relevant operator catalog entries. Historical alpha.45 task files are context, not proof of current status. Locate latest committed qualification evidence and CI for the exact HEAD; do not infer current pass counts from chat history.
+
+## Physical target
+Ordinary Austrian MONTHLY Zone Manager → EPB Model → Calculate must execute independent Actual/Reference/Zul × RK/SK states through a common physical graph. Target inventory: 44 configurations × six states = 264; reconcile against executable inventory before reporting. Materialize independent equipment and operating calendars, coupled heating/DHW/cooling/ventilation, distribution, storage, solar, CHP and bivalent dispatch. Bind Annex C two-pipe operating inputs and return temperatures to physical topology; recover heat only through documented service boundaries. These are targets, not claims of implementation.
+
+## Scientific invariants
+One physical owner and one energy settlement; preserve units, signs, monthly periods, energy carrier and service ownership. Missing authority is a typed blocker, never zero or guessed input. Use source-exact equations with provenance and applicability. No fixture-specific rules, replay of expected values, hidden historical provider fallback, tolerance relaxation or guard bypass. Preserve frozen fixtures and baseline locks. Record first divergent monthly operand and trace upstream before modifying a solver.
+
+## Execution loop
+1. Inspect relevant implementation, tests and normative authority; identify smallest causal defect.
+2. Run baseline and targeted regression; record command, exit code and evidence path.
+3. Implement generalized physical correction and positive/negative tests.
+4. Run python build/dev_validate.py --quick; inspect script and use its supported full mode for integration. On Windows DEV_VALIDATE.bat is an interactive wrapper; prefer direct Python in automation. Use python build/managed.py --solution for managed build checks where applicable. Use existing AUDIT and VALIDATE scripts according to README and package/development distinction.
+5. Iterate on failures locally; distinguish environment failures from physical failures. Never change scientific assertions to make CI green.
+6. Run full ordinary Calculate inventory using existing registered harness; discover exact invocation from current source and CI rather than inventing a command. Report monthly vectors, residuals, state identity, source authority and first divergence. Native Rhino acceptance is separate; START.bat --build-only is a native build, not host acceptance.
+7. Review git diff and commit scoped source/tests/documentation only. Do not commit generated outputs or credentials. Follow branch ownership; no force push or merge without approval. Verify CI against exact commit if accessible.
+
+## Completion receipt
+Record base/head SHA, changed files, commands and exit codes, exact test scope, passed/failed/blocked/unexecuted counts, evidence paths, remaining blockers with source locations, and next executable task. If a command cannot run, report NOT RUN and reason. A green managed suite alone is not native or statutory qualification.
+
+## Local setup
+Windows, .NET 8 SDK, Python 3, Rhino 8/Grasshopper for native tasks. Check dotnet --info and python --version; inspect pinned SDK/package requirements before restoring. Do not install or modify Rhino without user approval. Existing README governs build and package locks. Never overwrite user work or upload restricted normative documents.
+
+## Initial migration acceptance
+Verify local checkout and toolchain; reproduce existing managed baseline; discover and execute the current 264-state inventory; compare exact-HEAD CI; document remaining environment or physical blockers. Migration is not complete until these steps have executable evidence.
