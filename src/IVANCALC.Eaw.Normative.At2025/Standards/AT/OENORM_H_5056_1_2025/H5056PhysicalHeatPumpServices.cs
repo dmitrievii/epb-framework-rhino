@@ -66,6 +66,24 @@ public sealed record H5056PhysicalSecondaryBoiler(string GeneratorId,string Syst
         Selector.BoilerFamily==H5056Section18BoilerFamily.SolidHandFed?H5056EnergyCarrier.LogWood:H5056EnergyCarrier.Biomass;
     public bool OwnsHeatingClass(int dailyClass)=>EawGeneratorDispatch.SecondaryOwnsTemperature(dailyClass,BivalenceCelsius,Dispatch==H5056PhysicalBivalentDispatch.Alternative&&ExactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
 
+    /// <summary>Resolve heat before conversion and check the circuit's own
+    /// availability before pooling several circuits on one backup boiler.</summary>
+    public (double Primary,double Secondary) DispatchHeatingClass(int dailyClass,double requiredHeating,
+        double totalWeight,double heatingClassDays,double indoorCelsius,double dailyHours)
+    {
+        if(!double.IsFinite(dailyHours)||dailyHours<=0||dailyHours>24||
+            !double.IsFinite(NominalThermalKw)||NominalThermalKw<=0)
+            throw new InvalidOperationException("Missing circuit duty or secondary rating.");
+        var weight=Math.Max(0,indoorCelsius-dailyClass)*heatingClassDays;
+        var secondary=AllocateHeatingClass(dailyClass,requiredHeating,weight,totalWeight,heatingClassDays,indoorCelsius);
+        var heat=requiredHeating==0?0:requiredHeating*weight/totalWeight;
+        var primary=heat-secondary;
+        if(!double.IsFinite(primary)||primary<0||!double.IsFinite(secondary)||secondary<0)
+            throw new InvalidOperationException("Invalid bivalent thermal split.");
+        EawGeneratorDispatch.RequireCalendar(heatingClassDays*dailyHours,1e-9,secondary/NominalThermalKw);
+        return (primary,secondary);
+    }
+
     /// <summary>H5056-1 §9.4.2 Eq.152–159 secondary degree-day contribution on
     /// the already resolved Eq.127 heating basis. Single and multi-circuit
     /// execution consume this same allocation before calendar and carrier

@@ -48,22 +48,8 @@ internal static class H5056AnnexCProjectIntegration
         Validate(run.Request);
         var d=run.Request.HeatingDhwDefinitions.Single();var plant=d.AnnexCProjectPlant!;
         var history=new List<H5056AnnexCProjectIteration>();
-        H5056ZonePreBalanceResult Update(H5056ZonePreBalanceResult p,H5056ZoneHeatingDhwSystemResult z)
-        {
-            var recovered=z.RecoverableDhwLossesKilowattHours;
-            var losses=z.DhwLosses??throw new InvalidOperationException("REF8D no project loss receipt");
-            var operatingHours=plant.CirculationPump.MonthlyHours.Sum();
-            var br=p.RecoverableDhwBreakdown with {
-                EmissionControlEquivalentPowerWatts=1000*losses.EmissionLosses.AnnualSum/operatingHours,
-                BranchLineEquivalentPowerWatts=1000*losses.BranchTemperatureChangeLosses.AnnualSum/operatingHours,
-                ConditionedDistributionAndRiserEquivalentPowerWatts=1000*losses.ConditionedDistributionLosses.AnnualSum/operatingHours,
-                StorageRecoverableAnnualKilowattHours=losses.ConditionedStorageLosses.AnnualSum,
-                TotalRecoverableEquivalentPowerWatts=1000*recovered.AnnualSum/operatingHours,
-                PipeSourceOwnership="REF8D prior iteration project pipe receipt; converged final monthly data in DhwLosses"};
-            return p with {RecoverableDhwLossesKilowattHours=recovered,RecoverableDhwBreakdown=br};
-        }
         result=MonthlyHeatRecovery.Solve(run,profiles,context,run.Climate!,run.H5056HeatingPeriods!,result,
-            Update,(calendar,_)=>calendar,(pass,recovery,heat)=>history.Add(new(pass,recovery,heat)),
+            (prior,output)=>MonthlyHeatRecovery.WithPipeRecovery(prior,output,"REF8D Annex C"),(calendar,_)=>calendar,(pass,recovery,heat)=>history.Add(new(pass,recovery,heat)),
             "REF8D Annex C Eq.21 project recovery",cancellation);
         run.AnnexCProjectClosure=new(history.ToArray(),plant.ExchangerId,plant.StoreId,
             new[]{plant.HeatingPump.PhysicalId,plant.CirculationPump.PhysicalId,plant.StorageChargingPump.PhysicalId},

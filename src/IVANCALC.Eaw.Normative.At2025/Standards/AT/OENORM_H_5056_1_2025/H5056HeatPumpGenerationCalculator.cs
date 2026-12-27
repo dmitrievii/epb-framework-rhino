@@ -829,7 +829,7 @@ internal static class H5056HeatPumpGenerationCalculator
         // the secondary receives its complementary cold-class excess on the same Eq.127 heat basis.
         // The printed runtime statement is NOT established by the joint service allocation below.
         var parallel=backup?.Dispatch==H5056PhysicalBivalentDispatch.ParallelDegreeDays;
-        var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>backup.AllocateHeatingClass(x.Key,requiredH,x.Value,total,bins.HeatingDayCounts[x.Key],indoor));
+        var secondary=backup is null?new Dictionary<int,double>():hgt.Where(x=>x.Value>0 && requiredH>0 && backup.OwnsHeatingClass(x.Key)).ToDictionary(x=>x.Key,x=>backup.DispatchHeatingClass(x.Key,requiredH,total,bins.HeatingDayCounts[x.Key],indoor,serviceDailyHeatingHours??24).Secondary);
         var secondaryHours=calendar.GroupBy(x=>x.Key.Daily).ToDictionary(g=>g.Key,g=>(double)g.Sum(x=>x.Value));
         if(backup is not null)
             foreach(var x in secondary)
@@ -930,13 +930,14 @@ internal static class H5056HeatPumpGenerationCalculator
                 foreach(var weight in weights.Where(x=>heat>0&&x.Value>0))
                 {
                     var q=heat*weight.Value/total;
-                    double secondaryHeat=0;
+                    var primary=q;
                     if(heating&&backup is not null&&backup.OwnsHeatingClass(weight.Key))
                     {
-                        secondaryHeat=backup.AllocateHeatingClass(weight.Key,heat,weight.Value,total,b.HeatingDayCounts[weight.Key],inlet.IndoorCelsius);
-                        secondaryClasses.Add(new(m+1,weight.Key,inlet.CircuitId,secondaryHeat));
+                        var split=backup.DispatchHeatingClass(weight.Key,heat,total,b.HeatingDayCounts[weight.Key],
+                            inlet.IndoorCelsius,inlet.DailyHeatingHours);
+                        primary=split.Primary;
+                        secondaryClasses.Add(new(m+1,weight.Key,inlet.CircuitId,split.Secondary));
                     }
-                    var primary=q-secondaryHeat;
                     if(preserve&&heating&&primary<=0)throw new InvalidOperationException("Positive monovalent duration with zero HP heat requires a resolved standby policy.");
                     var reserved=preserve&&heating?q:primary;
                     if(reserved>0)

@@ -1765,6 +1765,18 @@ void CheckSharedMultiCircuitDispatch()
 }
 CheckSharedMultiCircuitDispatch();
 {
+    var sharedTemperature=H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(300,100,40);
+    Check(sharedTemperature.HasValue&&Near(sharedTemperature.Value,45)&&
+        H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(0,100,35)==60&&
+        H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(0,0,35) is null,
+        "Annex C uses resolved return and useful demands, zero demand supplies no temperature");
+    var duty=H5056TwoPipeEquationAuthority.Part2Runtime(300,100,100,1,720);
+    Check(Near(duty.RuntimeHours,720*400d/620)&&Near(duty.EquationResidualKWh,0),
+        "Part 2 shared loss is weighted once on the monthly exchanger calendar");
+    Hold(()=>H5056TwoPipeEquationAuthority.RequirePhysicalCalendar(
+        H5056TwoPipeEquationAuthority.Part2Runtime(600,100,100,1,720)),"reject shared exchanger overrun");
+}
+{
     var backupDispatch=new H5056PhysicalSecondaryBoiler("DISPATCH-BACKUP","DISPATCH-BACKUP",new(H5056Section18FuelClass.Gaseous,
         H5056Section18BoilerFamily.Condensing,2015,12),-2,.03,H5056BivalenceClassOwner.AdditionalGenerator,true,H5056PhysicalBivalentDispatch.Alternative);
     // Shared normative bivalent allocation: 25 degree-days at -5 C,
@@ -1773,10 +1785,16 @@ CheckSharedMultiCircuitDispatch();
         Near(backupDispatch.AllocateHeatingClass(-2,400,22,100,1,20),88)&&
         backupDispatch.AllocateHeatingClass(5,400,15,100,1,20)==0,
         "shared alternative degree-day allocation and exact secondary equality");
+    var alternativeSplit=backupDispatch.DispatchHeatingClass(-5,400,100,1,20,10);
+    Check(alternativeSplit.Primary==0&&Near(alternativeSplit.Secondary,100),"alternative heating class belongs to the boiler");
+    Hold(()=>backupDispatch.DispatchHeatingClass(-5,400,100,1,20,8),
+        "a common boiler calendar cannot extend an eight-hour circuit at 12 kW to deliver 100 kWh");
     var primaryEquality=backupDispatch with{ExactClassOwner=H5056BivalenceClassOwner.HeatPump};
     Check(primaryEquality.AllocateHeatingClass(-2,400,22,100,1,20)==0,
         "shared alternative degree-day allocation preserves primary equality");
     var parallelAllocation=primaryEquality with{Dispatch=H5056PhysicalBivalentDispatch.ParallelDegreeDays};
+    var split=parallelAllocation.DispatchHeatingClass(-5,400,100,1,20,8);
+    Check(Near(split.Primary,88)&&Near(split.Secondary,12),"parallel heat conserved before conversion");
     Check(Near(parallelAllocation.AllocateHeatingClass(-5,400,25,100,1,20),12)&&
         parallelAllocation.AllocateHeatingClass(-2,400,22,100,1,20)==0&&
         Near(parallelAllocation.AllocateHeatingClass(-5,200,25,100,1,20)+

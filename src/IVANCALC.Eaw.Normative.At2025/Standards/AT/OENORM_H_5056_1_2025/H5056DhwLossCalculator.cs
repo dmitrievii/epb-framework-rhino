@@ -116,21 +116,23 @@ public static class H5056DhwLossCalculator
             !double.IsFinite(conditionedRoomCelsius) || !double.IsFinite(referenceFloorAreaSquareMetres) ||
             !double.IsFinite(grossFloorAreaSquareMetres) || referenceFloorAreaSquareMetres <= 0 || referenceFloorAreaSquareMetres > grossFloorAreaSquareMetres)
             throw new ArgumentException("EAW-H5056-ANNEXC-PROJECT-INPUT: twelve finite monthly project inputs and positive consistent areas required.");
-        var mean = new double[12];
+        var operation = new TwoPipeOperatingAuthority.AnnexCMonth[12];
         for (var m = 0; m < 12; m++)
         {
             if (documentedSharedOperatingHours[m] != 24 * CalendarDays[m] || usefulHeatingKWh[m] < 0 || usefulDhwKWh[m] <= 0 ||
                 monthlyReturnCelsius[m] < conditionedRoomCelsius || monthlyReturnCelsius[m] > heating.DesignReturnTemperatureCelsius.Value)
                 throw new InvalidOperationException("EAW-H5056-ANNEXC-PROJECT-CALENDAR: continuous non-leap residential calendar, positive DHW and resolved heating returns required; do not infer Part 2 runtime.");
-            mean[m] = H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(usefulHeatingKWh[m], usefulDhwKWh[m], monthlyReturnCelsius[m])!.Value;
+            operation[m] = TwoPipeOperatingAuthority.BindAnnexC(m, heating, usefulHeatingKWh[m],
+                usefulDhwKWh[m], monthlyReturnCelsius[m], documentedSharedOperatingHours[m]);
+            var mean = operation[m].TemperatureCelsius;
             // Avoid silent clipping of negative pipe heat transfer in the existing loss kernel.
-            if (mean[m] < conditionedRoomCelsius || mean[m] < H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(monthlyOutdoorCelsius[m], conditionedRoomCelsius))
+            if (mean < conditionedRoomCelsius || mean < H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(monthlyOutdoorCelsius[m], conditionedRoomCelsius))
                 throw new InvalidOperationException("EAW-H5056-ANNEXC-PROJECT-DELTA: signed pipe heat gains are outside this component scope.");
         }
         // The preset labels the service family only; every length, pipe/fitment and storage
         // parameter is supplied by the actual project row. Do not select any Part 2 table row.
         return CalculateCore(H5056HeatingDhwPreset.MfhDistrictHeating, row, grossFloorAreaSquareMetres,
-            referenceFloorAreaSquareMetres, CalendarDays, 24, monthlyOutdoorCelsius, conditionedRoomCelsius, mean) with
+            referenceFloorAreaSquareMetres, CalendarDays, 24, monthlyOutdoorCelsius, conditionedRoomCelsius, operation) with
         {
             Source = row.Source + "; " + H5056TwoPipeEquationAuthority.AnnexCSource + "; §8.3; Eq.(21),(28)-(36); continuous project calendar: " + operationEvidenceId +
                 "; COMPONENT_ONLY, no whole-system admission; project topology: " + dhw.SourceId + "; heating: " + heating.SourceId
@@ -184,7 +186,7 @@ public static class H5056DhwLossCalculator
         double totalGrossFloorAreaSquareMetres, double totalReferenceFloorAreaSquareMetres,
         IReadOnlyList<double> monthlyUsageDays, double dailyOperatingHours,
         IReadOnlyList<double> monthlyOutdoorTemperatureCelsius, double conditionedRoomTemperatureCelsius,
-        IReadOnlyList<double>? annexCMeanTemperature)
+        IReadOnlyList<TwoPipeOperatingAuthority.AnnexCMonth>? sharedOperation)
     {
         ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(monthlyUsageDays);
@@ -243,7 +245,7 @@ public static class H5056DhwLossCalculator
         var unconditionedStorage = new double[12];
         var storage = new double[12];
         var recoverable = new double[12];
-        var meanPipe = annexCMeanTemperature?.ToArray() ?? Enumerable.Repeat(meanPipeTemperature, 12).ToArray();
+        var meanPipe = sharedOperation?.Select(x=>x.TemperatureCelsius).ToArray() ?? Enumerable.Repeat(meanPipeTemperature, 12).ToArray();
         var pipeLedger = new List<H5056DhwPipeMonthReceipt>(12);
 
         for (var month = 0; month < 12; month++)
@@ -260,7 +262,10 @@ public static class H5056DhwLossCalculator
             var qBehPerSystem = pipePower.ConditionedWatts;
             var qUPerSystem = pipePower.UnconditionedWatts;
 
-            pipeLedger.Add(H5056DhwPipeMonthReceipt.Create(month+1, units, usageDays*dailyOperatingHours, 1,
+            // Shared mains have their own calendar. Draw-off, branches and
+            // storage retain the independent use and standby calendars below.
+            var networkHours = sharedOperation?[month].Hours ?? usageDays*dailyOperatingHours;
+            pipeLedger.Add(H5056DhwPipeMonthReceipt.Create(month+1, units, networkHours, 1,
                 deltaBeh, deltaU, row.DistributionLocation, row.RiserLocation,
                 lDistribution, lRiser, lCirculationDistribution, lCirculationRiser,
                 qDistribution, qRiser, qCirculationDistribution, qCirculationRiser, fDistribution, fRiser));
@@ -270,10 +275,12 @@ public static class H5056DhwLossCalculator
                 totalBf, usageDays, dailyOperatingHours);
             branch[month] = units * H5056NormativeEquationKernel.Eq34MonthlyDhwBranchTemperatureChangeLoss(
                 lBranch, qBranch, usageDays, dailyOperatingHours);
-            conditionedDistribution[month] = qBehPerSystem * units * usageDays * dailyOperatingHours / 1000.0;
-            unconditionedDistribution[month] = qUPerSystem * units * usageDays * dailyOperatingHours / 1000.0;
+            conditionedDistribution[month] = qBehPerSystem * units * networkHours / 1000.0;
+            unconditionedDistribution[month] = qUPerSystem * units * networkHours / 1000.0;
             distribution[month] = H5056NormativeEquationKernel.Eq29MonthlyDhwDistributionLoss(
-                qBehPerSystem * units, qUPerSystem * units, usageDays, dailyOperatingHours, branch[month]);
+                qBehPerSystem * units, qUPerSystem * units,
+                sharedOperation is null ? usageDays : networkHours / 24,
+                sharedOperation is null ? dailyOperatingHours : 24, branch[month]);
 
             if (row.StorageType != H5056DhwStorageType.None)
             {
@@ -433,8 +440,11 @@ public static class H5056DhwLossCalculator
             var qBehPerSystem = pipePower.ConditionedWatts;
             var qUPerSystem = pipePower.UnconditionedWatts;
 
-            fullConditioned[month] = qBehPerSystem * units * usageDays * dailyOperatingHours / 1000.0;
-            fullUnconditioned[month] = qUPerSystem * units * usageDays * dailyOperatingHours / 1000.0;
+            // Gross Eq.3 returns runtime divided by month hours. Multiplying
+            // that fraction by service hours would apply availability twice.
+            var networkHours = grossReceipts is null ? usageDays*dailyOperatingHours : CalendarDays[month]*24;
+            fullConditioned[month] = qBehPerSystem * units * networkHours / 1000.0;
+            fullUnconditioned[month] = qUPerSystem * units * networkHours / 1000.0;
             var fullShared = fullConditioned[month] + fullUnconditioned[month];
 
             // Eq.(3) and Eq.(38) form a linear fixed point because QTW* contains the weighted
@@ -452,6 +462,7 @@ public static class H5056DhwLossCalculator
                     dhwDistributionAuxiliary[month],dhwHeatExchangerAuxiliary[month],transferPowerPerSystem*units,monthHours);
                 grossReceipts.Add(receipt);
                 fraction=receipt.Runtime.Fraction;
+
             }
             else
             {
@@ -462,7 +473,7 @@ public static class H5056DhwLossCalculator
             // Legacy validation replay only: preserve the historical clip here. The equation
             // receipt never clips and the unresolved Annex-C production gate remains closed.
             runtimeFractions[month] = grossReceipts is not null ? fraction : Math.Clamp(fraction, 0.0, 1.0);
-            pipeLedger.Add(H5056DhwPipeMonthReceipt.Create(month+1, units, usageDays*dailyOperatingHours, runtimeFractions[month],
+            pipeLedger.Add(H5056DhwPipeMonthReceipt.Create(month+1, units, networkHours, runtimeFractions[month],
                 deltaBeh, deltaU, row.DistributionLocation, row.RiserLocation,
                 baseline.DistributionLengthPerSystemMetres, baseline.RiserLengthPerSystemMetres,
                 baseline.CirculationDistributionLengthPerSystemMetres, baseline.CirculationRiserLengthPerSystemMetres,
@@ -489,7 +500,9 @@ public static class H5056DhwLossCalculator
             new MonthlyValues<EnergyKWh>(weightedConditioned),
             new MonthlyValues<EnergyKWh>(weightedUnconditioned),
             grossReceipts is not null ? "H 5056-2:2025 section 5.2.17 Eq.(1)-(3), gross runtime; H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT; no Annex C temperature authority, validation only." :
-            "H 5056-2:2025 section 5.2.17 Eq.(1)-(3); H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT, Annex C.") { GrossServiceMonths=grossReceipts?.AsReadOnly() };
+            operatingAuthority.ContinuousDesignReturn.HasValue ? "Continuous design-return comparison only, pre-2025 insulation. No Part 2 runtime or Annex C weighting." :
+            operatingAuthority.AnnexCReturnTemperature is not null ? "Annex C temperature with Part 2 net runtime sensitivity only." :
+            "H 5056-2:2025 section 5.2.17 Eq.(1)-(3), net runtime comparison. H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT.") { GrossServiceMonths=grossReceipts?.AsReadOnly() };
 
         return baseline with
         {
@@ -502,7 +515,7 @@ public static class H5056DhwLossCalculator
             DistributionLosses = new MonthlyValues<EnergyKWh>(distribution),
             RecoverableLosses = new MonthlyValues<EnergyKWh>(recoverable),
             SourceClosed = grossReceipts is null && baseline.SourceClosed && sharedN == 1 && operatingAuthority.AnnexCReturnTemperature is null && !operatingAuthority.ContinuousDesignReturn.HasValue,
-            Source = baseline.Source + $"; {TwoPipeRuntimeProfileId}; {TwoPipePowerInterpretationId}"
+            Source = baseline.Source + $"; {twoPipe.RuntimeProfileId}; {twoPipe.PowerInterpretationId}"
                 + (grossReceipts is not null ? "; REF8B separate literal gross runtime, Eq38 net and Eq21 recovery; validation only" : "")
                 + (sharedN != 1 ? "; B12W whole-building shared geometry candidate" : "")
                 + (operatingAuthority.AnnexCReturnTemperature is not null ? "; B12W Annex C weighted return-temperature candidate" : "") + (operatingAuthority.ContinuousDesignReturn.HasValue ? "; REF5T non-admitted continuous design-return network with legacy insulation" : ""),
@@ -522,6 +535,21 @@ internal sealed record TwoPipeOperatingAuthority(
     double? ContinuousDesignReturn,
     bool GrossRuntimeDemand)
 {
+    internal readonly record struct AnnexCMonth(double TemperatureCelsius, double Hours);
+
+    // Independent of the Part 2 exchanger rating and Eq.3 runtime.
+    internal static AnnexCMonth BindAnnexC(int month, H5056HeatingDistributionAuthoringDefinition heating,
+        double heatingKWh, double dhwKWh, double returnCelsius, double hours)
+    {
+        if (heating.SharedTwoPipeDistribution != true || heating.DistributionLengthMetres != 0 ||
+            heating.RiserLengthMetres != 0 || !double.IsFinite(hours) || hours <= 0 ||
+            hours > 24 * DateTime.DaysInMonth(2025, month+1))
+            throw new InvalidOperationException("Annex C requires one shared network and a physical monthly calendar.");
+        var temperature = H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(heatingKWh,dhwKWh,returnCelsius)
+            ?? throw new InvalidOperationException("No Annex C temperature authority at zero combined demand.");
+        return new(temperature,hours);
+    }
+
     internal double ResolveTemperature(int month, double heating, double dhw,
         double dhwPipeTemperature, double heatingCircuitTemperature)
     {
