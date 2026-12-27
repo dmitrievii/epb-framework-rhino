@@ -371,7 +371,10 @@ public static class H5056DhwLossCalculator
             throw new ArgumentException("B12W invalid geometry or return-temperature input");
         if (diagnosticGrossRuntimeDemand && (diagnosticAnnexCReturnTemperature is not null || diagnosticContinuousDesignReturn.HasValue))
             throw new InvalidOperationException("EAW-H5056-TWOPIPE-MIXED-AUTHORITY: Part 2 gross runtime cannot be labelled as Annex C or continuous replay.");
-        var sharedN = diagnosticSharedNetworkUnitCount;
+        var operatingAuthority = new TwoPipeOperatingAuthority(
+            diagnosticSharedNetworkUnitCount, diagnosticAnnexCReturnTemperature,
+            diagnosticContinuousDesignReturn, diagnosticGrossRuntimeDemand);
+        var sharedN = operatingAuthority.SharedNetworkUnitCount;
         if (sharedN != 1)
         {
             double Length(H5056DhwPipeSection section) => H5056DhwLossCatalog.DefaultLengthMetres(bfPerSystem*sharedN, section, row.UsageCategory)/sharedN;
@@ -414,16 +417,9 @@ public static class H5056DhwLossCalculator
         for (var month = 0; month < 12; month++)
         {
             var usageDays = monthlyUsageDays[month];
-            var thetaShared = H5056TwoPipeEquationAuthority.Part2Temperature(baseline.MeanPipeTemperatureCelsius[month], meanHeatingCircuitTemperatureCelsius[month]);
-            // Annex C candidate: demand-weighted service temperature using the monthly
-            // heating return and 60 C DHW. The validation-specific max rule remains default.
-            if (diagnosticAnnexCReturnTemperature is not null)
-            {
-                var qh = Math.Max(0,usefulHeatingDemand[month]); var qt = Math.Max(0,usefulDhwDemand[month]);
-                // Historical comparison explicitly retains its 60 C idle convention; Annex C itself does not identify an idle temperature.
-                thetaShared = H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(qh,qt,diagnosticAnnexCReturnTemperature[month]) ?? 60;
-            }
-            if(diagnosticContinuousDesignReturn.HasValue) thetaShared=0.5*(60+diagnosticContinuousDesignReturn.Value);
+            var thetaShared = operatingAuthority.ResolveTemperature(month,
+                usefulHeatingDemand[month], usefulDhwDemand[month],
+                baseline.MeanPipeTemperatureCelsius[month], meanHeatingCircuitTemperatureCelsius[month]);
             meanShared[month] = thetaShared;
             var thetaU = H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(
                 monthlyOutdoorTemperatureCelsius[month], conditionedRoomTemperatureCelsius);
@@ -515,4 +511,26 @@ public static class H5056DhwLossCalculator
         };
     }
 
+}
+
+
+/// <summary>Explicit two-pipe operating inputs. The existing diagnostic caller is a
+/// comparative adapter only; this record does not grant statutory admission.</summary>
+internal sealed record TwoPipeOperatingAuthority(
+    double SharedNetworkUnitCount,
+    IReadOnlyList<double>? AnnexCReturnTemperature,
+    double? ContinuousDesignReturn,
+    bool GrossRuntimeDemand)
+{
+    internal double ResolveTemperature(int month, double heating, double dhw,
+        double dhwPipeTemperature, double heatingCircuitTemperature)
+    {
+        if (ContinuousDesignReturn.HasValue)
+            return 0.5 * (60 + ContinuousDesignReturn.Value);
+        if (AnnexCReturnTemperature is not null)
+            return H5056TwoPipeEquationAuthority.AnnexCMeanTemperature(
+                Math.Max(0, heating), Math.Max(0, dhw), AnnexCReturnTemperature[month]) ?? 60;
+        return H5056TwoPipeEquationAuthority.Part2Temperature(
+            dhwPipeTemperature, heatingCircuitTemperature);
+    }
 }
