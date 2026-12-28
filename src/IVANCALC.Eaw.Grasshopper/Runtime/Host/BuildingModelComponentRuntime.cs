@@ -1553,6 +1553,11 @@ public static class BuildingModelComponentRuntime
         }
         if (solar is not null && (!solar.H5056ExecutionRouteSupported || !solar.SourceInputsClosed))
         {
+            if (solar.ServedService == "DHW_ONLY" &&
+                !definitions.Any(x => (string.IsNullOrWhiteSpace(solar.ServedZoneId) || x.ZoneId.Value == solar.ServedZoneId)
+                    && x.DhwTopology?.LossInput is { StorageHasSolarRegister: true }))
+                diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold,
+                    "DHW solar delivery requires a declared solar register on the served cylinder. The zone connection and cylinder volume do not establish that physical connection."));
             diagnostics.Add(EawDiagnosticsFactory.Error(
                 DiagnosticCodes.SolarThermalExecutionHold,
                 $"Solar Thermal collector '{solar.CollectorTypeId}' / service '{solar.ServedService}' is source-backed for authoring but is not supported by the current certified H 5056 execution route. No Table-49 fixture substitution is permitted."));

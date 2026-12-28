@@ -84,13 +84,23 @@ var negatives = new[]
     Execute(cases[8] with { Name = "negative-undersized-heat-pump", Rating = 16 })
 };
 var qualification = new Qualification();
+var solarWrongOwner = Execute(cases.Single(c => c.Name == "solar-dhw-small") with
+    { Name = "negative-solar-wrong-owner", SolarZoneOverride = "unconnected-zone" });
+qualification.Check(solarWrongOwner.States.All(s => s.Energy is null)
+    && solarWrongOwner.Diagnostics.Contains("EAW-STAGED-ST-432", StringComparison.Ordinal),
+    "Solar collector cannot charge a cylinder in a zone outside its authored connection");
 qualification.Check(results.Count == 32, "32 distinct independently authored models");
 qualification.Check(results.Values.Count(r => r.States.Count(s => s.Energy is not null) == 6) >= 25,
     "At least 25 models retain six ordinary comparative energy states");
 foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue))
+{
     qualification.Check(result.Diagnostics.Contains("EAW-STAGED-ST-100", StringComparison.Ordinal)
         && !result.Diagnostics.Contains("EAW-STAGED-ST-005", StringComparison.Ordinal),
         result.Input.Name + ": physical collector geometry and catalog input reach authoring");
+    qualification.Check(result.States.All(s => s.Energy is null)
+        && result.Diagnostics.Contains("requires a declared solar register", StringComparison.Ordinal),
+        result.Input.Name + ": a cylinder volume does not declare a solar connection");
+}
 foreach (var result in results.Values.Where(r => r.Input.ChpThermal.HasValue))
     qualification.Check(result.Stage == "EPB Model" && result.States.Length == 0
         && result.Diagnostics.Contains("EAW-STATIC-CHP-902", StringComparison.Ordinal),
@@ -99,6 +109,11 @@ foreach (var result in results.Values)
     qualification.Verify(result);
 qualification.Compare(results);
 qualification.VerifySharedDistrict(results["district-dual-pavilion"]);
+var mixedDistrict = results["mixed-district-cooling"];
+qualification.Check(mixedDistrict.Stage == "Calculate" && mixedDistrict.States.Length == 6
+    && mixedDistrict.States.All(s => s.Energy is null && !s.SourceClosed)
+    && mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
+    "A district plant with unresolved common ownership cannot publish an exclusive-zone or reclassified cooling ledger");
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
 var solarControls = qualification.VerifySolarCollectors(results.Values);
 qualification.Check(negatives[0].States.All(s => s.Energy is null)
@@ -118,7 +133,7 @@ var options = new JsonSerializerOptions
 File.WriteAllText(Path.Combine(evidence, "blind-generalization.json"),
     JsonSerializer.Serialize(new
     {
-        Configurations = results.Values.Select(ProjectEvidence), NegativeControls = negatives.Select(ProjectEvidence),
+        Configurations = results.Values.Select(ProjectEvidence), NegativeControls = negatives.Append(solarWrongOwner).Select(ProjectEvidence),
         EquipmentControls = equipmentControls, SolarCollectorControls = solarControls,
         qualification.Checks, qualification.Failures, qualification.MaxEnergyResidualKwh
     }, options));
@@ -169,7 +184,8 @@ static Observation Execute(BuildingCase input)
             var surface = new CollectorSurface(area, 0, -Math.Sin(38 * Math.PI / 180), Math.Cos(38 * Math.PI / 180),
                 source.StandardId + ":collector");
             var solarData = new GH_TestDataAccess().WithInput(0, new object[] { surface }).WithInput(1, "HIGH_SELECTIVE")
-                .WithInput(2, "DHW_ONLY").WithInput(3, 0d).WithInput(4, 15d).WithInput(5, building.Zones[0].ZoneId);
+                .WithInput(2, "DHW_ONLY").WithInput(3, 0d).WithInput(4, 15d)
+                .WithInput(5, input.SolarZoneOverride ?? building.Zones[0].ZoneId);
             new SolarThermalComponent().TestSolve(solarData);
             sourceMessages = Diagnostics(solarData);
             solar = solarData.Data.GetValueOrDefault(0) as EawSolarThermalSystemGoo
@@ -389,7 +405,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     string Ventilation = "NATURAL", double Altitude = 810, double WallInsulation = .13, double Rating = 28,
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
-    double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false)
+    double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {
