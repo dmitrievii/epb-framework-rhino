@@ -12,6 +12,7 @@ using IVANCALC.Eaw.Grasshopper.Runtime;
 using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Orchestration;
 using IVANCALC.Epb.Core.Building;
 using IVANCALC.Epb.Core.Provenance;
 using IVANCALC.Epb.Iso52016;
@@ -84,8 +85,8 @@ var negatives = new[]
 };
 var qualification = new Qualification();
 qualification.Check(results.Count == 32, "32 distinct independently authored models");
-qualification.Check(results.Values.Count(r => r.States.Count(s => s.Energy is not null) == 6) >= 24,
-    "At least 24 models retain six ordinary comparative energy states");
+qualification.Check(results.Values.Count(r => r.States.Count(s => s.Energy is not null) == 6) >= 25,
+    "At least 25 models retain six ordinary comparative energy states");
 foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue))
     qualification.Check(result.Diagnostics.Contains("EAW-STAGED-ST-100", StringComparison.Ordinal)
         && !result.Diagnostics.Contains("EAW-STAGED-ST-005", StringComparison.Ordinal),
@@ -93,6 +94,7 @@ foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue)
 foreach (var result in results.Values)
     qualification.Verify(result);
 qualification.Compare(results);
+qualification.VerifySharedDistrict(results["district-dual-pavilion"]);
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
 qualification.Check(negatives[0].States.All(s => s.Energy is null)
     && negatives[0].Stage == "EPB Model", "Disconnected circulation fails model admission");
@@ -123,6 +125,11 @@ return qualification.Failures.Count == 0 ? 0 : 1;
 static object ProjectEvidence(Observation result) => new
 {
     result.Input, result.Stage, result.Diagnostics, result.Paths, result.OpaqueUa, result.Route, result.CacheHit, result.HasNormativeRequirement,
+    District = result.District is { } district ? new
+    {
+        district.UsefulWater, district.TransmissionWattsPerKelvin, district.PublishedLedgerMatches,
+        States = district.States.Select(s => new { s.Scenario, s.Settlement.GeneratorId, s.Settlement.Zones, s.Settlement.Months })
+    } : null,
     States = result.States.Select(s => new
     {
         s.Scenario, s.Status, s.SourceClosed, s.PlantAuthority, s.Holds,
@@ -250,15 +257,40 @@ static Observation Execute(BuildingCase input)
             s.PlantAuthority, s.SourceClosed, s.Holds, s.PublishedEnergy)).ToArray() ?? [];
         var paths = plan.CanonicalTechnicalSystems?.Topology.Paths.Select(p => new OwnerPath(p.ZoneId.Value, p.Service.ToString(),
             p.EmissionId, p.CircuitIds, p.StorageUnitIds, p.GeneratorUnitIds)).ToArray() ?? [];
+        var district = result?.SixStateProduction is { AllSixPublished: true }
+            && input.Heating == "DISTRICT_HEATING" && input.Zones > 1
+            ? InspectDistrict(model.Value, states) : null;
         var resultMessages = result is null ? "" : string.Join(" | ", result.Diagnostics.Select(d => d.Code + ": " + d.Message));
         return new(input, stage, JoinMessages(Diagnostics(modelData), Diagnostics(calculate), sourceMessages, resultMessages),
             states, ua, paths, result?.SixStateProduction?.Route, result?.WasCacheHit,
-            result?.SixStateProduction?.RkRequirement?.NormativeLimitAvailable == true);
+            result?.SixStateProduction?.RkRequirement?.NormativeLimitAvailable == true, district);
     }
     catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or TargetInvocationException)
     {
         return new(input, stage, JoinMessages((ex.InnerException ?? ex).Message, sourceMessages, planMessages), [], opaqueUa, []);
     }
+}
+
+// Supplement the component result with the managed district operator's own
+// receipts from the same materialized model. The two executions must agree.
+static DistrictObservation InspectDistrict(EawModel model, IReadOnlyList<ScenarioObservation> states)
+{
+    var request = new EawCalculationRequest(model.CoreProject!, model.ClimateBasis, model.OpaqueSolarInputs, null,
+        model.LightingDefinitions, model.HeatingDhwDefinitions, EawCalculationPolicies.Production(model.ThermalBridgeMethod),
+        12, null, model.RltDefinitions, model.CoolingDefinitions, null, model.CalculationClimateOverride, model.MonthlyEnergyNeedOverride)
+    { OrdinaryDistrictEvidence = model.OrdinaryDistrictEvidence };
+    var run = new At2025EawCalculationOrchestrator().Calculate(request);
+    if (run.Exception is { } error)
+        throw new InvalidOperationException("District operator receipt unavailable.", error);
+    var water = run.H5056DhwPreBalance!.Zones;
+    return new(run.OrdinaryDistrictStates ?? [],
+        Enumerable.Range(0, 12).Select(m => water.Sum(z => z.UsefulDhwHeatDemandKilowattHours[m])).ToArray(),
+        run.Transmission!.TotalTransmissionConductanceHeatingWattsPerKelvin,
+        states.All(s => s.Energy is { } e && run.SixStateProduction.States.Single(r => r.Scenario == s.Scenario).PublishedEnergy is { } direct
+            && e.Ledger.Flows.Count == direct.Ledger.Flows.Count
+            && e.Ledger.Flows.Zip(direct.Ledger.Flows).All(p => p.First.Use == p.Second.Use
+                && p.First.Carrier == p.Second.Carrier && p.First.IsExport == p.Second.IsExport
+                && p.First.EnergyKilowattHours.ToArray().SequenceEqual(p.Second.EnergyKilowattHours.ToArray()))));
 }
 
 static string Diagnostics(GH_TestDataAccess data) => string.Join(" | ", data.Data.Values
@@ -383,4 +415,8 @@ internal sealed record OwnerPath(string Zone, string Service, string Emitter, IR
 }
 
 internal sealed record Observation(BuildingCase Input, string Stage, string Diagnostics, ScenarioObservation[] States,
-    double OpaqueUa, OwnerPath[] Paths, string? Route = null, bool? CacheHit = null, bool? HasNormativeRequirement = null);
+    double OpaqueUa, OwnerPath[] Paths, string? Route = null, bool? CacheHit = null, bool? HasNormativeRequirement = null,
+    DistrictObservation? District = null);
+
+internal sealed record DistrictObservation(IReadOnlyList<H5050OrdinaryDistrictProduction.StateReceipt> States,
+    IReadOnlyList<double> UsefulWater, double TransmissionWattsPerKelvin, bool PublishedLedgerMatches);

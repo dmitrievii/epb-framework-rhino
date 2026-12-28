@@ -148,8 +148,17 @@ public static class H5056OrdinarySharedDistrictSettlement
             var transfer=localRows.Sum(z=>z.TransferTimesFraction);
             var losses=localRows.Sum(z=>z.Emission+z.LocalDistribution)+main[m]+riser[m];
             var utilized=localRows.Sum(z=>z.Utilization*(z.BaseGainsTimesFraction+z.HeatingRecovery+z.DhwRecovery));
-            Need(Near(transfer+losses-utilized,heat[m]),"clipped heating inlet cannot establish Eq15 equivalence");
             var h=K.Eq15MonthlyHeatingEnergyDemand(transfer,losses+gh,0,0,0,1,utilized,0,0,0,0);
+            var unclipped = transfer + losses - utilized;
+            // H 5056-1:2025-10 p. 32 Eq. (15) floors the final service at zero.
+            // A zero-duty month is equivalent only if every zone independently
+            // has zero inlet and a nonpositive net balance, without heat or
+            // generation losses carried over from another zone or service.
+            bool zeroDuty = heat[m] == 0 && gh == 0 && h == 0 && localRows.All(z =>
+                z.RequiredHeating == 0 && z.TransferTimesFraction + z.Emission + z.LocalDistribution + z.CommonDistribution
+                    <= z.Utilization * (z.BaseGainsTimesFraction + z.HeatingRecovery + z.DhwRecovery));
+            Need(Near(unclipped,heat[m]) || zeroDuty,
+                $"clipped heating inlet cannot establish Eq15 equivalence (month={m+1}, unclipped={unclipped:R}, inlet={heat[m]:R}, generation loss={gh:R})");
             var useful=dw.Local.Sum(z=>z.Useful[m]);var wLoss=dw.Common.EmissionLosses[m]+dw.Common.DistributionLosses[m]+dw.Common.StorageLosses[m];
             Need(Near(useful+wLoss-.5*(dw.CirculationElectricity[m]+wa),water[m]),"clipped DHW inlet cannot establish Eq16 equivalence");
             var w=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,wLoss+gw,0,0,dw.CirculationElectricity[m],wa);

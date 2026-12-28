@@ -17,11 +17,13 @@ The managed runner uses the same Zone Manager, EPB Model, and Calculate componen
 
 | Scope | Managed result |
 |---|---|
-| 24 building models | 144 published comparative states across Actual, Reference Ventilation and Allowable in RK and SK. The campaign establishes no statutory admission. |
-| Two shared district systems | The symmetric residential pavilions reach the Eq. (15) clipping guard. The office with district heating and district cooling reaches the shared-generator ownership guard. Both combinations need a source-supported common settlement. |
+| 25 building models | 150 published comparative states across Actual, Reference Ventilation and Allowable in RK and SK. The campaign establishes no statutory admission. |
+| Shared district with district cooling | The office reaches the shared-generator ownership guard. This combination needs a source-supported common settlement. |
 | Two solar DHW systems | Collector geometry and product resolve through Solar Thermal. The new collector and service combinations are outside the current execution contract. EPB Model stops before Calculate. |
 | Two bivalent systems | The editor materializes the explicit two-generator draft and EPB Model rejects the unqualified ordinary monthly route. Independent equipment controls execute both strategies. |
 | Two CHP systems | The ordinary attempt yields no six-state result for the authored CHP installation. The nameplate contract lacks a production binding for the independent monthly dispatch and service allocation. Separate physical CHP controls use explicit efficiencies and a complete dispatch schedule. |
+
+The symmetric district pavilions exercise the zero floor in H 5056-1:2025-10, Eq. (15), PDF p. 32. The prior check rejected Actual RK in July because the unfloored balance was approximately −128.842 kWh. Each pavilion has zero inlet in this month. The corrected calculation verifies zero heating energy, zero heating generation loss and zero heating pump electricity, with the DHW purchase retained. In Actual SK the same month has positive heating demand. The checks independently reconstruct both services and compare ordinary Calculate with the shared district operator's four installed-state receipts.
 
 The comparative Allowable heat-pump outputs respond to the installed heat pump's declared quality factor. RK/SK and demand-state independence are exercised, but the campaign does not establish independent normative equipment selection for that route. Several district publications also return a zero generator-final metric while the carrier ledger contains positive district purchases. The campaign checks those purchases independently and records both quantities so the reporting gap stays visible.
 

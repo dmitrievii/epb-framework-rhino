@@ -35,7 +35,8 @@ internal sealed class Qualification
         if (published.Length == 0)
             return;
 
-        Check(observation.Route == "Native" && observation.CacheHit == false, input.Name + ": cold ordinary result");
+        var expectedRoute = observation.District is null ? "Native" : "OrdinarySharedDistrict";
+        Check(observation.Route == expectedRoute && observation.CacheHit == false, input.Name + ": cold ordinary result");
         Check(states.Length == 6 && states.Select(s => s.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>()),
             input.Name + ": six distinct requested states");
         Check(observation.Paths.All(p => p.EmittablePath) &&
@@ -52,12 +53,15 @@ internal sealed class Qualification
         // B 8110-6-1:2025-10 p. 24 Eq. (12), temporary allowance for thermal bridges.
         var transmission = observation.OpaqueUa *
             (1 + Math.Max(.10, .20 * (.75 - observation.OpaqueUa / exposedArea)));
+        if (observation.District is { } district)
+            Near(district.TransmissionWattsPerKelvin, transmission, input.Name + ": shared district envelope and bridges", energy: false);
         foreach (var state in published)
         {
             var energy = state.Energy!;
             var label = $"{input.Name}/{state.Scenario}";
             Check(energy.Scenario == state.Scenario, label + ": result belongs to requested state");
-            Check(energy.BuildingDemandState?.Scenario == state.Scenario, label + ": independent demand state");
+            if (observation.District is null || energy.BuildingDemandState is not null)
+                Check(energy.BuildingDemandState?.Scenario == state.Scenario, label + ": independent demand state");
             Near(energy.GrossFloorAreaSquareMetres, area, label + ": building area", energy: false);
             var actual = state.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate;
             if (actual && energy.BuildingDemandState is { } demand)
@@ -85,7 +89,8 @@ internal sealed class Qualification
                 {
                     // H 5056-1 p. 31 Eq. (8); B 8110-5 p. 13 Table 9.
                     var usefulWater = area * .021 * DateTime.DaysInMonth(2001, month + 1);
-                    Near(energy.SystemFlowMetrics["SYS.DHW.USEFUL"][month], usefulWater, $"{label}/{month + 1}: useful DHW");
+                    if (observation.District is null)
+                        Near(energy.SystemFlowMetrics["SYS.DHW.USEFUL"][month], usefulWater, $"{label}/{month + 1}: useful DHW");
                 }
 
                 if (actual && input.Quality is not null)
@@ -105,6 +110,54 @@ internal sealed class Qualification
                     && flows.Where(f => f.Use == H5050EnergyUse.Cooling).All(f => f.EnergyKilowattHours.AnnualSum == 0),
                     label + ": no cooling energy without a cooling machine");
         }
+    }
+
+    public void VerifySharedDistrict(Observation observation)
+    {
+        Check(observation.States.Length == 6 && observation.States.All(s => s.Energy is not null && !s.SourceClosed),
+            "Shared district publishes six comparative states");
+        if (observation.District is not { } district)
+        {
+            Check(false, "Shared district supplies first-law receipts");
+            return;
+        }
+        Check(district.PublishedLedgerMatches, "Shared district operator and ordinary Calculate carrier ledgers agree");
+        Check(district.States.Count == 4 && district.States.Select(s => s.Scenario).Distinct().Count() == 4
+            && district.States.Select(s => s.Settlement.GeneratorId).Distinct(StringComparer.Ordinal).Count() == 1,
+            "Shared district keeps one exchanger across four independently executed installed states");
+
+        var area = observation.Input.Width * observation.Input.Depth * observation.Input.Zones;
+        for (int month = 1; month <= 12; month++)
+            Near(district.UsefulWater[month - 1], area * .021 * DateTime.DaysInMonth(2001, month), $"District DHW month {month}");
+
+        bool observedZeroFloor = false;
+        foreach (var state in district.States)
+        foreach (var month in state.Settlement.Months)
+        {
+            var zones = state.Settlement.Zones.Where(z => z.Month == month.MonthNumber).ToArray();
+            var localNet = zones.Select(z => z.TransferTimesFraction + z.Emission + z.LocalDistribution + z.CommonDistribution
+                - z.Utilization * (z.BaseGainsTimesFraction + z.HeatingRecovery + z.DhwRecovery)).ToArray();
+            var required = localNet.Sum(q => Math.Max(0, q));
+            var final = Math.Max(0, localNet.Sum() + month.HeatingGenerationLoss);
+            var label = $"{state.Scenario}/{month.MonthNumber}: district";
+            Near(month.RequiredHeating, required, label + " inlet from individual zones");
+            Near(month.HeatingEnergy, final, label + " final heating Eq. (15)");
+            Near(month.DhwEnergy, month.RequiredDhw + month.DhwGenerationLoss, label + " final DHW Eq. (16)");
+            Near(month.Heb, final + month.DhwEnergy + month.HeatingPumpElectricity + month.DhwExchangerElectricity,
+                label + " heating energy balance");
+            if (localNet.All(q => q < 0))
+            {
+                observedZeroFloor = true;
+                Check(month.RequiredHeating == 0 && month.HeatingEnergy == 0 && month.HeatingGenerationLoss == 0
+                    && month.HeatingPumpElectricity == 0 && month.DhwEnergy > 0,
+                    label + " zero heating demand with independently settled DHW");
+            }
+        }
+        Check(observedZeroFloor, "Shared district exercises the nonzero-gains zero-heating floor");
+        var julyRk = district.States.Single(s => s.Scenario == H5050ScenarioKind.RealReferenceClimate).Settlement.Months[6];
+        var julySk = district.States.Single(s => s.Scenario == H5050ScenarioKind.RealSiteClimate).Settlement.Months[6];
+        Check(julyRk.HeatingEnergy == 0 && julySk.HeatingEnergy > 0, "Shared district July thermal duty is independent for RK and SK");
+        Near(julyRk.DhwEnergy, julySk.DhwEnergy, "Shared district constant July DHW demand survives the RK heating floor");
     }
 
     public void Compare(IReadOnlyDictionary<string, Observation> results)
