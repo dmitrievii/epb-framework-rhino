@@ -1,0 +1,386 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Grasshopper.Kernel;
+using IVANCALC.Analysis.Contracts;
+using IVANCALC.BuildingCreator.Core;
+using IVANCALC.Eaw.BuildingIntegration;
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using IVANCALC.Eaw.Grasshopper.Components;
+using IVANCALC.Eaw.Grasshopper.Goo;
+using IVANCALC.Eaw.Grasshopper.Runtime;
+using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Epb.Core.Building;
+using IVANCALC.Epb.Core.Provenance;
+using IVANCALC.Epb.Iso52016;
+
+if (args.Length != 1)
+    throw new ArgumentException("Supply an evidence output directory.");
+
+const string gas = "GAS_CONDENSING_BOILER";
+const string electric = "DIRECT_ELECTRIC";
+const string district = "DISTRICT_HEATING";
+const string airHp = "AIR_WATER_HEAT_PUMP";
+const string waterHp = "GROUNDWATER_HEAT_PUMP";
+const string dx = "AIR_COOLED_ROOM_COMPRESSION";
+const string hr = "MECHANICAL_AIR_RENEWAL";
+const string noHr = "MECHANICAL_AIR_RENEWAL_NO_HR";
+
+// Each pair has a defined physical comparison. Inputs below are synthetic design
+// declarations or public equipment selector values. No validation corpus is read.
+BuildingCase[] cases =
+[
+    new("boiler-light", gas, 10, 9, 2.8, WallInsulation: .08),
+    new("boiler-insulated", gas, 10, 9, 2.8, WallInsulation: .18),
+    new("boiler-local", gas, 13, 9, 3.1, HeatingMain: 0),
+    new("boiler-long-main", gas, 13, 9, 3.1, HeatingMain: 28),
+    new("electric-compact", electric, 7, 9, 2.65),
+    new("electric-deep", electric, 7, 16, 2.65),
+    new("oil-radiator", "OIL_CONDENSING_BOILER", 11, 12, 2.9),
+    new("pellet-radiator", "PELLET_BOILER", 12, 11, 2.9),
+    new("air-source", airHp, 9, 11, 2.75, Rating: 32, Quality: .36),
+    new("air-source-improved", airHp, 9, 11, 2.75, Rating: 32, Quality: .42),
+    new("groundwater", waterHp, 10, 11, 2.85, Rating: 30, Quality: .43),
+    new("groundwater-altitude", waterHp, 10, 11, 2.85, Altitude: 990, Rating: 30, Quality: .43),
+    new("district-local", district, 11, 14, 2.9),
+    new("district-dual-pavilion", district, 11, 14, 2.9, Zones: 2),
+    new("district-dhw-dead-leg", district, 15, 9, 2.85, DhwMain: 12),
+    new("district-dhw-loop", district, 15, 9, 2.85, DhwMain: 12, Circulation: true),
+    new("hygienic-natural", gas, 12, 9, 2.7),
+    new("hygienic-extract", gas, 12, 9, 2.7, Ventilation: noHr),
+    new("hygienic-recovery", gas, 12, 9, 2.7, Ventilation: hr),
+    new("hygienic-recovery-cold", gas, 12, 9, 2.7, Altitude: 1010, Ventilation: hr),
+    new("cooling-dx", district, 14, 11, 3.2, Profile: "OFFICE", Cooling: dx, CoolingRating: 32),
+    new("cooling-dx-ventilated", district, 14, 11, 3.2, Profile: "OFFICE", Cooling: dx, CoolingRating: 32, Ventilation: hr),
+    new("mixed-central-cooling", gas, 16, 13, 3.5, Zones: 2, Profile: "OFFICE", Cooling: "WATER_COOLED_CENTRAL_COMPRESSION", CoolingRating: 48, Ventilation: hr),
+    new("mixed-district-cooling", district, 15, 12, 3.35, Zones: 2, Profile: "OFFICE", Cooling: "DISTRICT_COOLING", CoolingRating: 52, Ventilation: noHr),
+    new("solar-dhw-small", gas, 10, 12, 2.85, Cylinder: 260, CollectorArea: 4.5),
+    new("solar-dhw-large", gas, 10, 12, 2.85, Cylinder: 260, CollectorArea: 8.5),
+    new("storage-compact", gas, 13, 10, 2.8, Cylinder: 180),
+    new("storage-large", gas, 13, 10, 2.8, Cylinder: 380),
+    new("bivalent-alternative", gas, 14, 10, 2.95, Rating: 26, Bivalence: -4),
+    new("bivalent-parallel", gas, 14, 10, 2.95, Rating: 26, Bivalence: -1, Parallel: true),
+    new("chp-dhw", gas, 15, 13, 3.1, Rating: 36, Cylinder: 420, ChpThermal: 10),
+    new("chp-mixed", gas, 17, 14, 3.3, Profile: "OFFICE", Rating: 48, Cylinder: 580, ChpThermal: 15, Cooling: dx, CoolingRating: 24, Ventilation: hr),
+];
+
+var evidence = Path.GetFullPath(args[0]);
+Directory.CreateDirectory(evidence);
+var results = new Dictionary<string, Observation>(StringComparer.Ordinal);
+foreach (var input in cases)
+{
+    var observation = Execute(input);
+    results.Add(input.Name, observation);
+    Console.WriteLine($"{input.Name} {observation.Stage}: {observation.States.Count(s => s.Energy is not null)}/6");
+}
+
+var negatives = new[]
+{
+    Execute(cases[14] with { Name = "negative-disconnected-circulation", InvalidCirculation = true }),
+    Execute(cases[28] with { Name = "negative-absent-bivalence-threshold", MissingBivalence = true }),
+    Execute(cases[8] with { Name = "negative-undersized-heat-pump", Rating = 16 })
+};
+var qualification = new Qualification();
+qualification.Check(results.Count == 32, "32 distinct independently authored models");
+qualification.Check(results.Values.Count(r => r.States.Count(s => s.Energy is not null) == 6) >= 24,
+    "At least 24 models retain six ordinary comparative energy states");
+foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue))
+    qualification.Check(result.Diagnostics.Contains("EAW-STAGED-ST-100", StringComparison.Ordinal)
+        && !result.Diagnostics.Contains("EAW-STAGED-ST-005", StringComparison.Ordinal),
+        result.Input.Name + ": physical collector geometry and catalog input reach authoring");
+foreach (var result in results.Values)
+    qualification.Verify(result);
+qualification.Compare(results);
+var equipmentControls = qualification.VerifyEquipmentControls(cases);
+qualification.Check(negatives[0].States.All(s => s.Energy is null)
+    && negatives[0].Stage == "EPB Model", "Disconnected circulation fails model admission");
+qualification.Check(negatives[1].States.All(s => s.Energy is null)
+    && negatives[1].Diagnostics.Contains("R7C-018", StringComparison.Ordinal), "Missing bivalence threshold rejected");
+qualification.Check(negatives[2].States is { Length: 6 }
+    && negatives[2].States.Where(s => s.Energy is null).Select(s => s.Scenario).ToHashSet().SetEquals(
+        [H5050ScenarioKind.RealSiteClimate, H5050ScenarioKind.ReferenceVentilationSiteClimate])
+    && negatives[2].States.Where(s => s.Energy is null).All(s => s.Holds.Any(h => h.Contains("EAW-H5056-HP-", StringComparison.Ordinal)))
+    && negatives[2].HasNormativeRequirement == false && negatives[2].States.All(s => !s.SourceClosed),
+    "An undersized heat pump holds the affected state while retaining valid sibling states");
+var options = new JsonSerializerOptions
+{
+    Converters = { new JsonStringEnumConverter() }
+};
+File.WriteAllText(Path.Combine(evidence, "blind-generalization.json"),
+    JsonSerializer.Serialize(new
+    {
+        Configurations = results.Values.Select(ProjectEvidence), NegativeControls = negatives.Select(ProjectEvidence),
+        EquipmentControls = equipmentControls, qualification.Checks, qualification.Failures, qualification.MaxEnergyResidualKwh
+    }, options));
+var published = results.Values.Sum(r => r.States.Count(s => s.Energy is not null));
+Console.WriteLine($"BLIND configurations={results.Count} published={published} requested={results.Count * 6} checks={qualification.Checks} failed={qualification.Failures.Count}");
+foreach (var failure in qualification.Failures.Take(35))
+    Console.Error.WriteLine(failure);
+return qualification.Failures.Count == 0 ? 0 : 1;
+
+static object ProjectEvidence(Observation result) => new
+{
+    result.Input, result.Stage, result.Diagnostics, result.Paths, result.OpaqueUa, result.Route, result.CacheHit, result.HasNormativeRequirement,
+    States = result.States.Select(s => new
+    {
+        s.Scenario, s.Status, s.SourceClosed, s.PlantAuthority, s.Holds,
+        Energy = s.Energy is { } e ? new
+        {
+            e.StateIdentity, e.FinalEnergyDemand, e.PrimaryEnergyDemand, e.CarbonDioxideEquivalentKilograms,
+            e.HeatingEnergyDemand, e.CoolingEnergyDemand, e.BuildingDemandState, e.SystemFlowMetrics,
+            Flows = e.Ledger.Flows.Select(f => new { f.Use, f.Carrier, f.EnergyKilowattHours, f.SourceId, f.IsExport })
+        } : null
+    })
+};
+
+static Observation Execute(BuildingCase input)
+{
+    var stage = "Authoring";
+    var sourceMessages = "";
+    var planMessages = "";
+    var opaqueUa = 0d;
+    try
+    {
+        var source = new EpbSourceReference("BLIND:" + input.Name, "1",
+            EvidenceStatus: EpbSourceEvidenceStatus.ValidationFixture, Note: "Independent synthetic physical design");
+        var (building, construction, ua) = Envelope(input, source);
+        opaqueUa = ua;
+        var climateData = new GH_TestDataAccess().WithInput(0, "AT_NORMATIVE").WithInput(2, 67612).WithInput(3, input.Altitude);
+        new ClimateComponent().TestSolve(climateData);
+        var manager = new ZoneManagerComponent();
+        EawSolarThermalSystemGoo? solar = null;
+        if (input.CollectorArea is double area)
+        {
+            var surface = new CollectorSurface(area, 0, -Math.Sin(38 * Math.PI / 180), Math.Cos(38 * Math.PI / 180),
+                source.StandardId + ":collector");
+            var solarData = new GH_TestDataAccess().WithInput(0, new object[] { surface }).WithInput(1, "HIGH_SELECTIVE")
+                .WithInput(2, "DHW_ONLY").WithInput(3, 0d).WithInput(4, 15d).WithInput(5, building.Zones[0].ZoneId);
+            new SolarThermalComponent().TestSolve(solarData);
+            sourceMessages = Diagnostics(solarData);
+            solar = solarData.Data.GetValueOrDefault(0) as EawSolarThermalSystemGoo
+                ?? throw new InvalidOperationException("Solar authoring returned no collector contract. " + sourceMessages);
+        }
+        EawZoneAssignmentPlan Solve(bool connectSolar = false)
+        {
+            var data = new GH_TestDataAccess().WithInput(0, building);
+            if (connectSolar && solar is not null)
+                data.WithInput(1, new[] { solar });
+            manager.TestSolve(data);
+            planMessages = Diagnostics(data);
+            return data.Data.GetValueOrDefault(0) as EawZoneAssignmentPlan
+                ?? throw new InvalidOperationException("Zone Manager returned no plan. " + Diagnostics(data));
+        }
+
+        _ = Solve();
+        void Edit(string command, params object?[] values)
+        {
+            var method = typeof(ZoneManagerComponent).GetMethod(command, BindingFlags.Instance | BindingFlags.NonPublic)
+                ?? throw new MissingMethodException(command);
+            method.Invoke(manager, values);
+        }
+
+        Edit("ActivateSet", "Default");
+        Edit("SetProfile", input.Profile);
+        Edit("SetMode", "Systems");
+        Edit("ActivateSet", "Default");
+        Edit("SetSystemService", "Heating", input.Heating);
+        Edit("SetSystemService", "Cooling", input.Cooling);
+        Edit("SetSystemService", "Ventilation", input.Ventilation);
+        Edit("SetDefaultDhw", "SAME_AS_HEATING");
+        if (input.Quality is double quality)
+            Edit("SetHeatingNumeric", "HeatingHeatPumpF0", quality);
+        else if (input.Zones == 1)
+            Edit("SetHeatingNumeric", "HeatingGeneratorMaxAvailable", input.Rating);
+        if (input.HeatingMain is double length)
+            Edit("SetHeatingCircuitNumeric", "HeatingDistributionLength", length);
+        if (input.DhwMain is double dhwMain)
+        {
+            Edit("SetDhwDimension", "DhwDistributionLength", dhwMain);
+            Edit("SetDhwDimension", "DhwRiserLength", 0d);
+            Edit("SetDhwOption", "DhwCirculation", input.Circulation ? "True" : "False");
+            Edit("SetDhwDimension", "DhwCirculationDistributionLength", input.Circulation || input.InvalidCirculation ? dhwMain : 0d);
+            Edit("SetDhwDimension", "DhwCirculationRiserLength", 0d);
+        }
+        if (input.Cylinder is double volume)
+        {
+            Edit("SetDhwOption", "DhwStorageType", "IndirectPost1994");
+            Edit("SetDhwOption", "DhwStorageLocation", "Unconditioned");
+            Edit("SetDhwOption", "DhwConnectionsInsulated", "True");
+            Edit("SetDhwDimension", "DhwStorageVolume", volume);
+        }
+        if (input.CoolingRating is double coolingRating)
+            Edit("SetCoolingPhysicalEquipment", new EawCoolingPhysicalEquipment(coolingRating));
+
+        var plan = Solve(connectSolar: true);
+        if (input.Quality.HasValue)
+        {
+            Edit("EditEquipmentProperty", "Generation", "HeatingGeneratorNominal", input.Rating);
+            plan = Solve();
+        }
+        if (input.Bivalence.HasValue)
+        {
+            var circuit = plan.CanonicalTechnicalSystems?.Topology.Paths
+                .Single(x => x.Service == EawTechnicalService.SpaceHeating).CircuitIds.Single()
+                ?? throw new InvalidOperationException("Heating circuit identity missing.");
+            Edit("ApplyGenerationPlant", input.CreateBivalentPlant(circuit));
+            plan = Solve();
+        }
+        if (input.ChpThermal is double thermal && plan.Systems is { } systems)
+        {
+            var chp = new EawChpData("OttoEngine", H5056EnergyCarrier.NaturalGas, thermal, thermal * .45,
+                null, "Fixed", "HeatLed", false, "Declared nameplate, indirect DHW cylinder and boiler retained");
+            plan = plan with { Systems = systems with { Chp = [new("Declared CHP", source.StandardId, false) { Data = chp }] } };
+        }
+
+        stage = "EPB Model";
+        var modelData = new GH_TestDataAccess().WithInput(0, climateData.Data[0]!)
+            .WithInput(1, building).WithInput(2, construction).WithInput(3, plan);
+        new EpbModelComponent().TestSolve(modelData);
+        var model = modelData.Data.GetValueOrDefault(0) as EawModelGoo;
+        if (model is null || model.Value.IsPlaceholder)
+            return new(input, stage, JoinMessages(Diagnostics(modelData), planMessages, sourceMessages), [], ua, []);
+
+        stage = "Calculate";
+        var calculate = new GH_TestDataAccess().WithInput(0, model).WithInput(1, true).WithInput(2, "MONTHLY");
+        new EawCalculateCompleteComponent().TestSolve(calculate);
+        var result = (calculate.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+        var states = result?.SixStateProduction?.States.Select(s => new ScenarioObservation(s.Scenario, s.Status,
+            s.PlantAuthority, s.SourceClosed, s.Holds, s.PublishedEnergy)).ToArray() ?? [];
+        var paths = plan.CanonicalTechnicalSystems?.Topology.Paths.Select(p => new OwnerPath(p.ZoneId.Value, p.Service.ToString(),
+            p.EmissionId, p.CircuitIds, p.StorageUnitIds, p.GeneratorUnitIds)).ToArray() ?? [];
+        var resultMessages = result is null ? "" : string.Join(" | ", result.Diagnostics.Select(d => d.Code + ": " + d.Message));
+        return new(input, stage, JoinMessages(Diagnostics(modelData), Diagnostics(calculate), sourceMessages, resultMessages),
+            states, ua, paths, result?.SixStateProduction?.Route, result?.WasCacheHit,
+            result?.SixStateProduction?.RkRequirement?.NormativeLimitAvailable == true);
+    }
+    catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or TargetInvocationException)
+    {
+        return new(input, stage, JoinMessages((ex.InnerException ?? ex).Message, sourceMessages, planMessages), [], opaqueUa, []);
+    }
+}
+
+static string Diagnostics(GH_TestDataAccess data) => string.Join(" | ", data.Data.Values
+    .OfType<EawDiagnosticsGoo>().SelectMany(d => d.Value.Entries).Select(d => d.Code + ": " + d.Message));
+
+static string JoinMessages(params string[] sources) => string.Join(" | ", sources
+    .SelectMany(s => s.Split(" | ", StringSplitOptions.RemoveEmptyEntries)).Distinct(StringComparer.Ordinal));
+
+static (BuildingModelSnapshot, EawConstructionAssignment, double) Envelope(BuildingCase input, EpbSourceReference source)
+{
+    var zoneIds = Enumerable.Range(1, input.Zones).Select(i => $"{input.Name}:Z{i}").ToArray();
+    var floorArea = input.Width * input.Depth;
+    var zoneVolume = floorArea * input.Height;
+    var faces = new[]
+    {
+        ("N", BoundaryRole.Wall, SurfaceElementKind.OpaqueWall, input.Width * input.Height, 90d, 0d),
+        ("E", BoundaryRole.Wall, SurfaceElementKind.OpaqueWall, input.Depth * input.Height, 90d, 90d),
+        ("S", BoundaryRole.Wall, SurfaceElementKind.OpaqueWall, input.Width * input.Height, 90d, 180d),
+        ("W", BoundaryRole.Wall, SurfaceElementKind.OpaqueWall, input.Depth * input.Height, 90d, 270d),
+        ("R", BoundaryRole.Roof, SurfaceElementKind.OpaqueRoof, floorArea, 0d, 0d),
+        ("F", BoundaryRole.Floor, SurfaceElementKind.OpaqueFloor, floorArea, 180d, 0d)
+    };
+    var boundaries = zoneIds.SelectMany(z => faces.Select(f => new BoundaryRecord
+    {
+        BoundaryId = z + ":" + f.Item1, BuildingId = input.Name, StoreyId = "S", ZoneId = z, GeometryRevision = z + ":" + f.Item1,
+        Role = f.Item2, Condition = BoundaryConditionKind.Outdoors, ThermalTreatment = ThermalBoundaryTreatment.External,
+        GrossAreaM2 = f.Item4, NetOpaqueAreaM2 = f.Item4, TiltDegrees = f.Item5, AzimuthDegrees = f.Item6,
+        MinimumElevationM = f.Item2 == BoundaryRole.Roof ? input.Height : 0,
+        MaximumElevationM = f.Item2 == BoundaryRole.Floor ? 0 : input.Height
+    })).ToArray();
+    var building = new BuildingModelSnapshot
+    {
+        ModelId = input.Name, IsValid = true, GroundElevationM = 0,
+        Buildings = [new() { BuildingId = input.Name, GeometryRevision = input.Name, VolumeM3 = zoneVolume * input.Zones, ZoneIds = zoneIds }],
+        Storeys = [new() { StoreyId = "S", BuildingId = input.Name, LevelIndex = 0, BottomElevationM = 0, TopElevationM = input.Height, ZoneIds = zoneIds }],
+        Zones = zoneIds.Select((z, i) => new ZoneRecord
+        {
+            ZoneId = z, BuildingId = input.Name, StoreyId = "S", GeometryRevision = z, ComponentIndex = i,
+            LevelIndex = 0, ExternalKey = z, VolumeM3 = zoneVolume, FloorAreaM2 = floorArea
+        }).ToArray(),
+        Boundaries = boundaries,
+        SurfaceElements = boundaries.Select((b, i) => new SurfaceElementRecord
+        {
+            SurfaceElementId = b.BoundaryId + ":opaque", ParentBoundaryId = b.BoundaryId, BuildingId = b.BuildingId,
+            StoreyId = b.StoreyId, ZoneId = b.ZoneId, GeometryRevision = b.GeometryRevision, SurfaceDomainId = b.BoundaryId,
+            Kind = faces[i % faces.Length].Item3, Condition = b.Condition, AreaM2 = b.GrossAreaM2,
+            TiltDegrees = b.TiltDegrees, AzimuthDegrees = b.AzimuthDegrees
+        }).ToArray(),
+        Openings = [], Validation = []
+    };
+
+    const double masonryResistance = .18 / .60;
+    const double insulationConductivity = .040;
+    const double outsideResistance = .04;
+    var wallU = 1 / (.13 + masonryResistance + input.WallInsulation / insulationConductivity + outsideResistance);
+    var roofU = 1 / (.10 + masonryResistance + .22 / insulationConductivity + outsideResistance);
+    var floorU = 1 / (.17 + masonryResistance + .16 / insulationConductivity + outsideResistance);
+    var ua = input.Zones * (2 * (input.Width + input.Depth) * input.Height * wallU + floorArea * (roofU + floorU));
+
+    EawAssignedOpaqueConstruction Assembly(EawConstructionRole role, double insulation)
+    {
+        var masonry = new EpbMaterialLayer("masonry", "Masonry", .18, new EpbMaterialThermalProperty(.60, null, source), source)
+            { DynamicProperty = new EpbMaterialDynamicProperty(1650, 880, source) };
+        var outer = new EpbMaterialLayer("insulation", "Insulation", insulation,
+            new EpbMaterialThermalProperty(insulationConductivity, null, source), source)
+            { DynamicProperty = new EpbMaterialDynamicProperty(35, 1000, source) };
+        var construction = new EpbOpaqueConstruction(role.ToString(), role.ToString(), [outer, masonry], source);
+        EpbDirectionalThermalPerformance Direction(EpbHeatFlowDirection direction, double inside)
+        {
+            var layers = masonryResistance + insulation / insulationConductivity;
+            var total = inside + layers + outsideResistance;
+            return new(direction, inside, outsideResistance, layers, total, 1 / total, 0, 1 / total);
+        }
+        var performance = new EpbConstructionThermalPerformance("EN_ISO_6946",
+            Direction(EpbHeatFlowDirection.Upward, .10), Direction(EpbHeatFlowDirection.Horizontal, .13),
+            Direction(EpbHeatFlowDirection.Downward, .17), EpbThermalTransmittanceSourceKind.CalculatedByStandard, source, []);
+        return new(role, role.ToString(), construction, performance, Iso52016MassDistributionClass.D,
+            EawLayerAuthoringDirection.ExteriorToInterior, EawSurfaceColourClass.Intermediate, .6, "Outdoors", source,
+            .18 * 1650 * 880 + insulation * 35 * 1000, "DECLARED_LAYERS");
+    }
+    return (building, ConstructionAssignmentMaterializer.Create(building,
+        [Assembly(EawConstructionRole.ExternalWall, input.WallInsulation), Assembly(EawConstructionRole.Roof, .22),
+            Assembly(EawConstructionRole.FloorOverOutdoorAir, .16)]), ua);
+}
+
+internal sealed record BuildingCase(string Name, string Heating, double Width, double Depth, double Height,
+    int Zones = 1, string Profile = "WG_1_2", string Cooling = "NOT_INSTALLED", double? CoolingRating = null,
+    string Ventilation = "NATURAL", double Altitude = 810, double WallInsulation = .13, double Rating = 28,
+    double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
+    double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
+    double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false)
+{
+    public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
+    {
+        var primary = new PhysicalGenerator(Name + ":HP", GeneratorTechnology.HeatPump, GeneratorService.Heating,
+            new(GeneratorPerformanceMethod.Constant, 12, 3.4, null,
+                GeneratorEnergyBoundary.WholeUnitIncludingAuxiliaries, "Declared performance"), null)
+            { HeatingCircuitId = circuit };
+        var backup = new PhysicalGenerator(Name + ":BOILER", GeneratorTechnology.Boiler, GeneratorService.Heating,
+            new(GeneratorPerformanceMethod.Constant, Rating, .91, null,
+                GeneratorEnergyBoundary.FuelLowerHeatingValue, "Declared performance"), null)
+            { HeatingCircuitId = circuit };
+        return new PhysicalGenerationPlant([primary, backup],
+            Parallel ? GeneratorArrangement.BivalentParallel : GeneratorArrangement.BivalentAlternative,
+            Parallel ? GeneratorDispatchStrategy.MinimiseCarrierInput : GeneratorDispatchStrategy.CapacityBased,
+            "Declared outdoor-temperature changeover")
+        { PrimaryGeneratorId = primary.Id, BivalenceOutdoorCelsius = MissingBivalence ? null : Bivalence };
+    }
+}
+
+internal sealed record CollectorSurface(double AreaDocumentUnitsSquared, double NormalX, double NormalY, double NormalZ,
+    string GeometrySignature) : IEawSurfaceGeometryProxy;
+
+internal sealed record ScenarioObservation(H5050ScenarioKind Scenario, string Status, string? PlantAuthority,
+    bool SourceClosed, IReadOnlyList<string> Holds, H5050ScenarioResult? Energy);
+
+internal sealed record OwnerPath(string Zone, string Service, string Emitter, IReadOnlyList<string> Circuits,
+    IReadOnlyList<string> Storage, IReadOnlyList<string> Generators)
+{
+    public bool EmittablePath => !string.IsNullOrWhiteSpace(Emitter) && Generators.Count > 0
+        && Generators.Distinct(StringComparer.Ordinal).Count() == Generators.Count;
+}
+
+internal sealed record Observation(BuildingCase Input, string Stage, string Diagnostics, ScenarioObservation[] States,
+    double OpaqueUa, OwnerPath[] Paths, string? Route = null, bool? CacheHit = null, bool? HasNormativeRequirement = null);

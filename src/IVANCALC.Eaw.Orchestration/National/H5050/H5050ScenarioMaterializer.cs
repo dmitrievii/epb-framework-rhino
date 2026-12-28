@@ -335,8 +335,8 @@ internal sealed class H5050ScenarioMaterializer
                 }
                 inputs.Add(result);
             }
-            catch(H5050ServiceHoldException hold) when(request.NationalServices is not null &&
-                serviceHolds is not null && hold.Scenario==kind)
+            catch(H5050ServiceHoldException hold) when(serviceHolds is not null && hold.Scenario==kind &&
+                (request.NationalServices is not null || hold is H5050ServiceCapacityHoldException))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if(convergence?.Any(c=>c.Scenario==kind)==true)
@@ -1168,6 +1168,8 @@ internal sealed class H5050ScenarioMaterializer
                 var failed=h5056.Diagnostics.Where(x=>x.Severity==IVANCALC.Eaw.Core.Diagnostics.DiagnosticSeverity.Error).ToArray();
                 if(h5057 is {SourceSurfaceClosed:false} && failed.Length==1 && failed[0].Code=="EAW-H5056-POST-003" && failed[0].Message.Contains("EAW-H5057-XSTD-015",StringComparison.Ordinal))
                     throw new H5050AirServiceHandoffException(message,kind);
+                if(h5056.Zones.Count==0 && failed.Length==1 && h5056.ServiceCapacityHeld)
+                    throw new H5050ServiceCapacityHoldException(message,kind);
                 if(request.NationalServices is not null&&h5056.Zones.Count==0&&
                    failed.Length==1&&failed[0].Code=="EAW-H5056-POST-003"&&h5056.ServiceSourceHeld)
                     throw new H5050ServiceHoldException(message,kind);
@@ -3335,3 +3337,6 @@ internal class H5050ServiceHoldException(string message,H5050ScenarioKind scenar
 {
     public H5050ScenarioKind Scenario {get;}=scenario;
 }
+
+internal sealed class H5050ServiceCapacityHoldException(string message, H5050ScenarioKind scenario)
+    : H5050ServiceHoldException(message, scenario);

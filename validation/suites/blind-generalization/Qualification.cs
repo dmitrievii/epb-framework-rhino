@@ -1,0 +1,206 @@
+using IVANCALC.Eaw.Normative.At2025.H5050_1;
+using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
+
+internal sealed class Qualification
+{
+    private readonly List<string> failures = [];
+    public IReadOnlyList<string> Failures => failures;
+    public int Checks { get; private set; }
+    public double MaxEnergyResidualKwh { get; private set; }
+
+    public void Check(bool condition, string message)
+    {
+        Checks++;
+        if (!condition)
+            failures.Add(message);
+    }
+
+    // Test-only budget for comparing independently ordered sums. Frozen receipt
+    // comparisons run unchanged in the separate historical qualification.
+    private void Near(double actual, double expected, string message, bool energy = true)
+    {
+        var residual = Math.Abs(actual - expected);
+        if (energy && double.IsFinite(residual))
+            MaxEnergyResidualKwh = Math.Max(MaxEnergyResidualKwh, residual);
+        Check(double.IsFinite(residual) && residual <= 1e-8 + 1e-12 * Math.Abs(expected),
+            $"{message}: expected {expected:R}, received {actual:R}");
+    }
+
+    public void Verify(Observation observation)
+    {
+        var input = observation.Input;
+        var states = observation.States;
+        var published = states.Where(s => s.Energy is not null).ToArray();
+        if (published.Length == 0)
+            return;
+
+        Check(observation.Route == "Native" && observation.CacheHit == false, input.Name + ": cold ordinary result");
+        Check(states.Length == 6 && states.Select(s => s.Scenario).ToHashSet().SetEquals(Enum.GetValues<H5050ScenarioKind>()),
+            input.Name + ": six distinct requested states");
+        Check(observation.Paths.All(p => p.EmittablePath) &&
+            observation.Paths.Select(p => (p.Zone, p.Service, p.Emitter)).Distinct().Count() == observation.Paths.Length,
+            input.Name + ": unique service paths with physical source identifiers");
+
+        var heatingOwners = observation.Paths.Where(p => p.Service == "SpaceHeating").SelectMany(p => p.Generators).ToHashSet();
+        var coolingOwners = observation.Paths.Where(p => p.Service == "SpaceCooling").SelectMany(p => p.Generators).ToHashSet();
+        Check(heatingOwners.Count > 0 && !heatingOwners.Overlaps(coolingOwners),
+            input.Name + ": separate heating and cooling equipment");
+
+        var area = input.Width * input.Depth * input.Zones;
+        var exposedArea = 2 * input.Zones * (input.Width * input.Depth + (input.Width + input.Depth) * input.Height);
+        // B 8110-6-1:2025-10 p. 24 Eq. (12), temporary allowance for thermal bridges.
+        var transmission = observation.OpaqueUa *
+            (1 + Math.Max(.10, .20 * (.75 - observation.OpaqueUa / exposedArea)));
+        foreach (var state in published)
+        {
+            var energy = state.Energy!;
+            var label = $"{input.Name}/{state.Scenario}";
+            Check(energy.Scenario == state.Scenario, label + ": result belongs to requested state");
+            Check(energy.BuildingDemandState?.Scenario == state.Scenario, label + ": independent demand state");
+            Near(energy.GrossFloorAreaSquareMetres, area, label + ": building area", energy: false);
+            var actual = state.Scenario is H5050ScenarioKind.RealReferenceClimate or H5050ScenarioKind.RealSiteClimate;
+            if (actual && energy.BuildingDemandState is { } demand)
+                Near(demand.TransmissionConductanceHeatingWattsPerKelvin, transmission, label + ": opaque envelope and bridges", energy: false);
+
+            var flows = energy.Ledger.Flows;
+            Check(flows.Count > 0 && flows.All(f => !f.IsExport && !string.IsNullOrWhiteSpace(f.SourceId)
+                && f.EnergyKilowattHours.ToArray() is { Length: 12 } months && months.All(x => double.IsFinite(x) && x >= 0)),
+                label + ": finite monthly imports with service provenance");
+            var scoped = flows.Where(f => !f.IsExport && !f.ResidentialCoolingFanOutsideNormativeScope && !f.UncooledNwgFanOutsideCertificateScope).ToArray();
+            double annualFinal = 0;
+            double annualPrimary = 0;
+            for (var month = 0; month < 12; month++)
+            {
+                var final = scoped.Where(f => f.Use != H5050EnergyUse.Humidification).Sum(f => f.EnergyKilowattHours[month]);
+                var primary = scoped.Sum(f => f.EnergyKilowattHours[month] * Factors(f.Carrier).Primary);
+                var carbon = scoped.Sum(f => f.EnergyKilowattHours[month] * Factors(f.Carrier).Carbon / 1000);
+                Near(energy.FinalEnergyDemand[month], final, $"{label}/{month + 1}: energy ledger");
+                Near(energy.PrimaryEnergyDemand[month], primary, $"{label}/{month + 1}: primary conversion");
+                Near(energy.CarbonDioxideEquivalentKilograms[month], carbon, $"{label}/{month + 1}: CO2 conversion", energy: false);
+                annualFinal += final;
+                annualPrimary += primary;
+
+                if (actual && input.Profile == "WG_1_2")
+                {
+                    // H 5056-1 p. 31 Eq. (8); B 8110-5 p. 13 Table 9.
+                    var usefulWater = area * .021 * DateTime.DaysInMonth(2001, month + 1);
+                    Near(energy.SystemFlowMetrics["SYS.DHW.USEFUL"][month], usefulWater, $"{label}/{month + 1}: useful DHW");
+                }
+
+                if (actual && input.Quality is not null)
+                {
+                    foreach (var service in new[] { "HEATING", "DHW" })
+                    {
+                        var metrics = energy.SystemFlowMetrics;
+                        Near(metrics[$"SYS.{service}.GENERATOR_FINAL"][month] + metrics[$"SYS.{service}.ENVIRONMENTAL_YIELD"][month],
+                            metrics[$"SYS.{service}.GENERATOR_USEFUL"][month], $"{label}/{month + 1}: {service} heat-pump first law");
+                    }
+                }
+            }
+            Near(energy.FinalEnergyKilowattHoursPerSquareMetreYear * area, annualFinal, label + ": annual final energy");
+            Near(energy.PrimaryEnergyKilowattHoursPerSquareMetreYear * area, annualPrimary, label + ": annual primary energy");
+            if (actual && input.Cooling == "NOT_INSTALLED")
+                Check(energy.CoolingEnergyDemand.ToArray().All(v => v == 0)
+                    && flows.Where(f => f.Use == H5050EnergyUse.Cooling).All(f => f.EnergyKilowattHours.AnnualSum == 0),
+                    label + ": no cooling energy without a cooling machine");
+        }
+    }
+
+    public void Compare(IReadOnlyDictionary<string, Observation> results)
+    {
+        H5050ScenarioResult Energy(string name, H5050ScenarioKind state) =>
+            results[name].States.Single(s => s.Scenario == state).Energy
+            ?? throw new InvalidOperationException(name + ": missing paired state");
+        const H5050ScenarioKind rk = H5050ScenarioKind.RealReferenceClimate;
+        const H5050ScenarioKind sk = H5050ScenarioKind.RealSiteClimate;
+        double Metric(string name, string metric, H5050ScenarioKind state = rk) =>
+            Energy(name, state).SystemFlowMetrics[metric].AnnualSum;
+        Check(Energy("boiler-insulated", rk).BuildingDemandState!.RawHeatingDemand.AnnualSum <
+            Energy("boiler-light", rk).BuildingDemandState!.RawHeatingDemand.AnnualSum, "Insulation lowers useful heating");
+        Check(Metric("boiler-long-main", "SYS.HEATING.DISTRIBUTION_LOSS") > Metric("boiler-local", "SYS.HEATING.DISTRIBUTION_LOSS"),
+            "Longer main increases distribution losses");
+        Check(Metric("electric-compact", "SYS.HEATING.DISTRIBUTION_LOSS") == 0, "Direct electric has no heated-water distribution loss");
+        Check(Metric("district-dhw-loop", "SYS.DHW.DISTRIBUTION_LOSS") > Metric("district-dhw-dead-leg", "SYS.DHW.DISTRIBUTION_LOSS"),
+            "Installed DHW circulation increases distribution losses");
+        Check(Metric("storage-large", "SYS.DHW.STORAGE_LOSS") > Metric("storage-compact", "SYS.DHW.STORAGE_LOSS"),
+            "Larger otherwise identical cylinder increases standby losses");
+        Check(Energy("hygienic-recovery", rk).BuildingDemandState!.RawHeatingDemand.AnnualSum <
+            Energy("hygienic-extract", rk).BuildingDemandState!.RawHeatingDemand.AnnualSum, "Heat recovery reduces useful heating");
+        Check(Energy("cooling-dx", rk).CoolingEnergyDemand.AnnualSum > 0, "Active DX consumes energy under a positive cooling load");
+        foreach (var state in new[] { rk, sk })
+            Near(Metric("air-source-improved", "SYS.HEATING.GENERATOR_FINAL", state) * .42,
+                Metric("air-source", "SYS.HEATING.GENERATOR_FINAL", state) * .36,
+                state + ": Table 41 quality factor sensitivity at fixed thermal duty");
+
+        // Altering site elevation alone changes all three SK results. The RK
+        // results retain their reference climate. Test month vectors, not only labels.
+        foreach (var (reference, site) in new[]
+        {
+            (rk, sk),
+            (H5050ScenarioKind.ReferenceVentilationReferenceClimate, H5050ScenarioKind.ReferenceVentilationSiteClimate),
+            (H5050ScenarioKind.AllowableReferenceClimate, H5050ScenarioKind.AllowableSiteClimate)
+        })
+        {
+            Check(Energy("groundwater", reference).FinalEnergyDemand.ToArray().SequenceEqual(
+                Energy("groundwater-altitude", reference).FinalEnergyDemand.ToArray()), reference + ": unaffected by elevation change");
+            Check(!Energy("groundwater", site).FinalEnergyDemand.ToArray().SequenceEqual(
+                Energy("groundwater-altitude", site).FinalEnergyDemand.ToArray()), site + ": responds to elevation change");
+        }
+    }
+
+    // The following controls execute isolated equipment operators. They do
+    // not contribute a published result to the ordinary campaign.
+    public IReadOnlyList<object> VerifyEquipmentControls(IEnumerable<BuildingCase> cases)
+    {
+        var evidence = new List<object>();
+        foreach (var input in cases.Where(c => c.ChpThermal.HasValue))
+        {
+            double rating = input.ChpThermal!.Value;
+            const double runtime = 3;
+            double heat = rating * runtime;
+            double h = heat * .6;
+            double w = heat - h;
+            var receipt = H5056ChpPhysicalDispatch.Calculate(
+                new(input.Name + ":CHP", "Declared LHV performance", rating, new(.783, .243, .54), null, 1.10, .2, .15),
+                new(24, runtime, 0, 4, h, w, 0));
+            Near(receipt.FuelHhvKilowattHours, heat / .54 * 1.10 + .8, input.Name + ": CHP fuel");
+            Near(receipt.GrossElectricityKilowattHours, heat * .45, input.Name + ": CHP coproduct");
+            Near(receipt.AuxiliaryKilowattHours, .45, input.Name + ": CHP auxiliary");
+            Near(receipt.HeatingKilowattHours + receipt.DhwKilowattHours, heat, input.Name + ": CHP service allocation");
+            Near(receipt.BalanceResidual, 0, input.Name + ": CHP first law");
+            evidence.Add(new { input.Name, Scope = "EquipmentControl", Receipt = receipt });
+        }
+        foreach (var input in cases.Where(c => c.Bivalence.HasValue))
+        {
+            var plant = input.CreateBivalentPlant("heating");
+            var threshold = input.Bivalence!.Value;
+            var mild = GeneratorHourlyDispatcher.Step(plant, new(1, threshold + 2, 8, 0, 0, 40, 0, 0));
+            var cold = GeneratorHourlyDispatcher.Step(plant, new(1, threshold - 2, 15, 0, 0, 40, 0, 0));
+            Near(mild.HeatingDeliveredKwh, 8, input.Name + ": mild heat balance");
+            Near(mild.Units.Single(u => u.Technology == GeneratorTechnology.HeatPump).CarrierInputKwh,
+                8 / 3.4, input.Name + ": mild drive");
+            Near(cold.HeatingDeliveredKwh, 15, input.Name + ": cold heat balance");
+            Near(cold.Units.Single(u => u.Technology == GeneratorTechnology.Boiler).CarrierInputKwh,
+                (input.Parallel ? 3 : 15) / .91, input.Name + ": cold backup fuel");
+            foreach (var unit in mild.Units.Concat(cold.Units))
+                Near(unit.CarrierInputKwh + unit.EnvironmentalHeatKwh, unit.HeatingKwh + unit.ConversionLossKwh,
+                    input.Name + ": generator first law");
+            evidence.Add(new { input.Name, Scope = "EquipmentControl", Mild = mild, Cold = cold });
+        }
+        return evidence;
+    }
+
+    // Independent transcription of the rows exercised here, OIB RL 6
+    // September 2025, section 7, PDF page 17. No production table lookup.
+    private static (double Primary, double Carbon) Factors(H5050EnergyCarrier carrier) => carrier switch
+    {
+        H5050EnergyCarrier.Electricity => (1.43, 74),
+        H5050EnergyCarrier.GaseousFossil => (1.10, 201),
+        H5050EnergyCarrier.LiquidFossil => (1.20, 271),
+        H5050EnergyCarrier.SolidBiogenic => (1.13, 9),
+        H5050EnergyCarrier.DistrictHeatNonRenewable => (1.19, 118),
+        H5050EnergyCarrier.DistrictHeatChp => (.71, 22),
+        _ => throw new InvalidOperationException("Independent factor required for " + carrier)
+    };
+}

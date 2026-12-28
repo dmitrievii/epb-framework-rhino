@@ -225,13 +225,13 @@ public static class H5056HeatPumpRuntimeCalculator
             var hFull = heatingKilowattHours > 0 ? heatingKilowattHours / heatingPowerKilowatts : 0;
             var wFull = dhwKilowattHours > 0 ? dhwKilowattHours / dhwPowerKilowatts : 0;
             if (hFull+wFull>intervalHours+1e-9)
-                throw new InvalidOperationException($"{SharedCapacityError}: combined full-power duty exceeds the compressor interval.");
+                throw new H5056HeatPumpCapacityException($"{SharedCapacityError}: combined full-power duty exceeds the compressor interval.");
             var common = ResolveSharedFullPowerHours(hFull, wFull, intervalHours, policy,
                 heating is null ? null : heatingHours);
             if (heating is not null)
             {
                 if (common.HeatingHours > heatingHours + Tolerance)
-                    throw new InvalidOperationException($"{SharedCapacityError}: common modulation exceeds the heating service calendar.");
+                    throw new H5056HeatPumpCapacityException($"{SharedCapacityError}: common modulation exceeds the heating service calendar.");
                 heating = heating with { RuntimeHours = common.HeatingHours,
                     LoadFactor = common.HeatingHours / heatingHours,
                     ModulationDegree = common.Degree, ModulationFactor = common.Factor };
@@ -243,7 +243,7 @@ public static class H5056HeatPumpRuntimeCalculator
         }
         var total = (heating?.RuntimeHours ?? 0.0) + (dhw?.RuntimeHours ?? 0.0);
         if (total > intervalHours + 1e-9)
-            throw new InvalidOperationException($"{SharedCapacityError}: one compressor needs {total:R} hours for RH+DHW in a {intervalHours:R}-hour interval. The energy balance cannot discard an overload.");
+            throw new H5056HeatPumpCapacityException($"{SharedCapacityError}: one compressor needs {total:R} hours for RH+DHW in a {intervalHours:R}-hour interval. The energy balance cannot discard an overload.");
         return (heating, dhw, Math.Clamp(total / intervalHours, 0.0, 1.0), total);
     }
 
@@ -308,7 +308,7 @@ public static class H5056HeatPumpRuntimeCalculator
             ? runtimeHours > availableHours + Tolerance
             : runtimeHours >= availableHours - Tolerance;
         if (infeasible)
-            throw new InvalidOperationException($"{RuntimeCapacityError}: required runtime {runtimeHours:R} h exceeds the admitted Phase-5.4 runtime boundary for available duration {availableHours:R} h (Q={intervalHeatKilowattHours:R} kWh, P={intervalThermalPowerKilowatts:R} kW, policy={policy}). No FC clipping or energy disappearance is permitted.");
+            throw new H5056HeatPumpCapacityException($"{RuntimeCapacityError}: required runtime {runtimeHours:R} h exceeds the admitted Phase-5.4 runtime boundary for available duration {availableHours:R} h (Q={intervalHeatKilowattHours:R} kWh, P={intervalThermalPowerKilowatts:R} kW, policy={policy}). No FC clipping or energy disappearance is permitted.");
 
         var loadFactor = runtimeHours / availableHours;
         var modulationFactor = reconciledModulating ? ModulationFactorFromDegree(modulationDegree) : 1.0;
@@ -325,6 +325,8 @@ public static class H5056HeatPumpRuntimeCalculator
         return 1.0 + (mg - 1.0) * (maximumModulationFactor - 1.0) / (minimumModulationDegree - 1.0);
     }
 }
+
+internal sealed class H5056HeatPumpCapacityException(string message) : InvalidOperationException(message);
 
 public enum H5056HeatPumpSemanticState
 {

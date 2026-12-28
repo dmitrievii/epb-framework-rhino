@@ -1141,6 +1141,9 @@ public sealed record H5056HeatingDhwResult(
     public H5056HeatingPeriodResult? HeatingPeriods { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool ServiceSourceHeld {get;internal init;}
+    /// <summary>Physical capacity was exceeded by an otherwise calculable service demand.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ServiceCapacityHeld {get;internal init;}
     public bool PreBalanceCalculated => PreBalance.IsCalculated;
     public bool CompleteHeatingEnergyDemandCalculated => Zones.Count > 0 && Zones.All(x => x.CompleteHeatingEnergyDemandCalculated);
     public bool H5056_2NumericallyAccepted => Zones.Count > 0 && Zones.All(x => x.ValidationCaseNumericallyAccepted);

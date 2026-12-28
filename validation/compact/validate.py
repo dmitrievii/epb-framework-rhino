@@ -18,7 +18,7 @@ def evidence():
    if not p.is_file():continue
    rel=p.relative_to(OUT); n=p.name
    if rel.parts[0]=='build':continue
-   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-national.json','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json'):
+   if n=='SUMMARY.json' or n.endswith('.log') or n in ('independent-audit.json','hourly-comparison.json','managed-comparison.json','44-case-component-chain.csv','44-case-national.json','44-case-route-census.json','44-case-failure-matrix.json','44-case-physical.json','targeted-final.json','owner-handoff.json','native-reference-mixed.json','blind-generalization.json'):
     z.write(p,rel.as_posix())
 def require(c,msg):
  if not c:raise RuntimeError(msg)
@@ -130,6 +130,17 @@ try:
   stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'],
         historicalExact=len(frozen),ordinaryDifferences=changed)
  campaign.execute("ordinary-monthly",probe_ordinary_monthly)
+ def probe_blind_generalization():
+  suite=build(S/'blind-generalization/BlindGeneralization.csproj','blind-generalization','BlindGeneralization.dll')
+  dest=OUT/'blind-generalization'
+  run('blind-generalization',[D,suite,dest])
+  report=read(dest/'blind-generalization.json')
+  cases=report['Configurations']
+  published=sum(s['Energy'] is not None for c in cases for s in c['States'])
+  require(len(cases)==32 and not report['Failures'],'Blind building qualification failed')
+  stage('blind_generalization',configurations=len(cases),requested=len(cases)*6,published=published,
+        rejectedOrHeld=len(cases)*6-published,checks=report['Checks'],maxEnergyResidualKwh=report['MaxEnergyResidualKwh'])
+ campaign.execute("blind-generalization",probe_blind_generalization)
  def probe_equipment_build():
   global ui_assembly
   ui_proj=ROOT/'tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests/IVANCALC.Eaw.Grasshopper.REF7F.Tests.csproj'

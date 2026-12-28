@@ -387,6 +387,7 @@ public sealed class H5056HeatingDhwCalculator
         var rltDefsByVentilation = (rltDefinitions ?? Array.Empty<H5057RltDefinition>()).ToDictionary(x => x.VentilationId);
         var diagnostics = preBalance.Diagnostics.Concat(heatingPeriods.Diagnostics).ToList();
         bool serviceSourceHeld=false;
+        bool serviceCapacityHeld=false;
         var zones = new List<H5056ZoneHeatingDhwSystemResult>();
         var fullCalculator = new H5056FullSystemCalculator {Plant=Plant};
         var requiresHeatPumpFrequency = defs.Values.Any(x =>
@@ -544,6 +545,7 @@ public sealed class H5056HeatingDhwCalculator
             catch (Exception ex)
             {
                 serviceSourceHeld=ex is H5056SourceUnavailableException or H5056UnallocatedCombinedGenerationLossException;
+                serviceCapacityHeld |= ex is H5056HeatPumpCapacityException;
                 diagnostics.Add(Error("EAW-H5056-POST-003", $"H 5056-1 full system calculation failed: {ex.Message}", pre.ZoneId));
             }
         }
@@ -551,7 +553,8 @@ public sealed class H5056HeatingDhwCalculator
         return new H5056HeatingDhwResult(preBalance, zones, Order(diagnostics))
         {
             HeatingPeriods = heatingPeriods,
-            ServiceSourceHeld=serviceSourceHeld
+            ServiceSourceHeld=serviceSourceHeld,
+            ServiceCapacityHeld=serviceCapacityHeld
         };
     }
 
