@@ -1,6 +1,10 @@
+using IVANCALC.Eaw.Core.Model;
+using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
+using IVANCALC.Epb.Core.TechnicalSystems;
 
 internal sealed class Qualification
 {
@@ -186,6 +190,22 @@ internal sealed class Qualification
                 Metric("air-source", "SYS.HEATING.GENERATOR_FINAL", state) * .36,
                 state + ": Table 41 quality factor sensitivity at fixed thermal duty");
 
+        foreach (var state in new[] { H5050ScenarioKind.AllowableReferenceClimate, H5050ScenarioKind.AllowableSiteClimate })
+        {
+            var baseline = Energy("air-source", state);
+            var higherInstalledQuality = Energy("air-source-improved", state);
+            Check(baseline.FinalEnergyDemand.ToArray().SequenceEqual(higherInstalledQuality.FinalEnergyDemand.ToArray()),
+                state + ": installed f0 cannot affect comparative final energy");
+            Check(!baseline.IsComplete && !higherInstalledQuality.IsComplete,
+                state + ": reference f0 does not close the equipment and service boundary");
+            foreach (var service in new[] { "HEATING", "DHW" })
+            {
+                var name = $"SYS.{service}.GENERATOR_FINAL";
+                Check(baseline.SystemFlowMetrics[name].ToArray().SequenceEqual(higherInstalledQuality.SystemFlowMetrics[name].ToArray()),
+                    $"{state}: installed f0 cannot affect {service} compressor energy");
+            }
+        }
+
         // Altering site elevation alone changes all three SK results. The RK
         // results retain their reference climate. Test month vectors, not only labels.
         foreach (var (reference, site) in new[]
@@ -222,7 +242,15 @@ internal sealed class Qualification
             Near(receipt.AuxiliaryKilowattHours, .45, input.Name + ": CHP auxiliary");
             Near(receipt.HeatingKilowattHours + receipt.DhwKilowattHours, heat, input.Name + ": CHP service allocation");
             Near(receipt.BalanceResidual, 0, input.Name + ": CHP first law");
-            evidence.Add(new { input.Name, Scope = "EquipmentControl", Receipt = receipt });
+            // H 5056-1:2025-10, Table 68 and Eqs. (328), (330), (332), (334), PDF pp. 99–100.
+            var source = H5056ChpCombinedDiagnostic.Table68(H5056ChpCombinedDiagnostic.Technology.Otto, false, rating);
+            double overall = (78 + 3 * Math.Log10(rating)) / 100;
+            double thermal = overall * (1 - .278);
+            Near(source.Full.ElectricalEfficiency, overall * .278, input.Name + ": Table 68 full-load electrical efficiency");
+            Near(source.Full.ThermalEfficiency, thermal, input.Name + ": Table 68 full-load thermal efficiency");
+            Near(source.TestStandbyFactor, (.036 - .005 * Math.Log10(rating / thermal)), input.Name + ": Table 68 standby factor");
+            Check(source.Half is null, input.Name + ": fixed-speed default has no half-load row");
+            evidence.Add(new { input.Name, Scope = "EquipmentControl", Receipt = receipt, NormativeRatingOnly = source });
         }
         foreach (var input in cases.Where(c => c.Bivalence.HasValue))
         {
@@ -240,6 +268,45 @@ internal sealed class Qualification
                 Near(unit.CarrierInputKwh + unit.EnvironmentalHeatKwh, unit.HeatingKwh + unit.ConversionLossKwh,
                     input.Name + ": generator first law");
             evidence.Add(new { input.Name, Scope = "EquipmentControl", Mild = mild, Cold = cold });
+        }
+        return evidence;
+    }
+
+    public IReadOnlyList<object> VerifySolarCollectors(IEnumerable<Observation> cases)
+    {
+        var evidence = new List<object>();
+        var climate = new At2025ClimateService(new At2025ClimateDataRepository());
+        double[] x = [.140, .130, .115, .105, .100, .095, .090, .090, .095, .110, .125, .140];
+        foreach (var result in cases.Where(r => r.Input.CollectorArea.HasValue))
+        {
+            var collector = result.SolarCollector;
+            if (collector is not { CollectorTypeId: "HIGH_SELECTIVE", HorizonAngleDegrees: 0, CollectorSurfaces.Count: 1 })
+            {
+                Check(false, result.Input.Name + ": expected the unshaded high-selective collector declaration");
+                continue;
+            }
+            var surface = collector.CollectorSurfaces.Single();
+            Near(collector.CollectorAreaSquareMetres, result.Input.CollectorArea!.Value, result.Input.Name + ": aperture");
+            var plane = new SurfaceOrientation(new ElementId(surface.GeometrySignature), surface.AzimuthDegrees, surface.TiltDegrees);
+            foreach (var basis in new[] { ClimateBasis.Reference, ClimateBasis.Site })
+            {
+                var irradiation = climate.Resolve(new(basis, 67612, result.Input.Altitude, [plane]))
+                    .GetSurface(plane.SurfaceId).MonthlyIrradiationKWhPerSquareMetre.ToArray();
+                var gross = new double[12];
+                for (int month = 0; month < gross.Length; month++)
+                {
+                    // H 5056-1:2025-10, Eqs. (176)–(177), Tables 50–51, PDF pp. 71–72.
+                    // This is optical potential on the declared unshaded aperture, before any storage area cap.
+                    gross[month] = En15316Part43UnifiedRenewablePhysics.H5056SimplifiedCollectorGrossKWh(
+                        collector.CollectorAreaSquareMetres, irradiation[month], 1,
+                        collector.CollectorConversionRateEta0, collector.CollectorLinearLossFactorA1WattsPerSquareMetreKelvin,
+                        H5056RenewableSpecialRoutes.MonthlySolarOperatingPointX[month]);
+                    Near(gross[month], result.Input.CollectorArea.Value * irradiation[month] * (.80 - 3.5 * x[month]),
+                        $"{result.Input.Name}/{basis}/{month + 1}: unshaded aperture gross potential");
+                }
+                evidence.Add(new { result.Input.Name, Scope = "UncappedCollectorPotential", ClimateBasis = basis,
+                    surface, IrradiationKwhPerSquareMetre = irradiation, GrossKwh = gross });
+            }
         }
         return evidence;
     }

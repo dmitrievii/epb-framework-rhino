@@ -282,7 +282,7 @@ public static class H5050MaximumReferenceDiagnostic
                 HeatingStorageAuthoring=pellet?new H5056HeatingStorageAuthoringDefinition(Location:H5056PipeLocation.Unconditioned,ConnectionsInsulated:true,AgeClass:H5056HeatingStorageAgeClass.From1994,SizingRoute:H5056HeatingStorageSizingRoute.OtherHeatingSystem,TemperatureRoute:H5056HeatingStorageTemperatureRoute.HeatingBoiler,SourceId:owner):null,
                 UseOibReferenceBoilerCoefficients=!district,ReconcilePositiveH5050DemandWithZeroHeatingFraction=true};
             if(hpRef) def=def with {
-                Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:mixedHp&&!efh?60:45,HeatPumpThermodynamicQualityFactor:0.36),
+                Overrides=new H5056SystemOverrides(NominalHeatingPowerKilowatts:combinedPower,HeatingFlowTemperatureCelsius:40,HeatingReturnTemperatureCelsius:30,DhwMeanTemperatureCelsius:mixedHp&&!efh?60:45,HeatPumpThermodynamicQualityFactor:OibRl6_2025Requirements.AirWaterReferenceHeatPumpQualityFactor),
                 GeneratorClassification=new H5056GeneratorClassification(H5056GeneratorKind.HeatPump,H5056EnergyCarrier.Electricity,"OIB_AIR_WATER_REFERENCE",null,combinedPower){ IndependentProductionGenerator=true, HeatPumpSourceSinkFamily=H5056HeatPumpSourceSinkFamily.OutdoorAirToWater },
                 HeatingDistributionAuthoring=def.HeatingDistributionAuthoring! with {DesignFlowTemperatureCelsius=40,DesignReturnTemperatureCelsius=30},
                 HeatingEmissionAuthoring=new H5056HeatingEmissionAuthoringDefinition(H5056RoomControlType.ElectronicRoomControlWithOptimization,H5056EmitterType.SurfaceHeating,SourceId:owner),

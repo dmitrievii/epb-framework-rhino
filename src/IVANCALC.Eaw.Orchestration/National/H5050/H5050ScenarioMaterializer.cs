@@ -1098,9 +1098,27 @@ internal sealed class H5050ScenarioMaterializer
         var releasedHeating=request.NationalServices is {} localServices
             ? (IReadOnlyList<H5056HeatingDhwDefinition>)new[]{localServices.RequireHeating(request)}
             : request.HeatingDhwDefinitions;
+        var isAllowable = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
+        // The native comparative projection retains the existing service and sizing
+        // boundary. For an air/water unit its reference f0 has independent authority.
+        // Do not transplant this factor into another source family or an installed run.
+        bool UsesComparativeAirWaterQuality(H5056HeatingDhwDefinition definition) =>
+            isAllowable && !installedComparison && request.NationalServices is null &&
+            definition.PhysicalHeatPumpServices is null &&
+            definition.GeneratorClassification is { IndependentProductionGenerator: true,
+                GeneratorKind: H5056GeneratorKind.HeatPump, Fuel: H5056EnergyCarrier.Electricity,
+                HeatPumpSourceSinkFamily: H5056HeatPumpSourceSinkFamily.OutdoorAirToWater };
+
         var h5050HeatingDefinitions = releasedHeating
-             .Select(x => kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+             .Select(x => isAllowable
                 ? x.WithoutInstalledBoilerOperation() : x)
+             .Select(x => UsesComparativeAirWaterQuality(x) ? x with
+             {
+                 Overrides = (x.Overrides ?? new H5056SystemOverrides()) with
+                 {
+                     HeatPumpThermodynamicQualityFactor = OibRl6_2025Requirements.AirWaterReferenceHeatPumpQualityFactor
+                 }
+             } : x)
              .Select(x => x with { ReconcilePositiveH5050DemandWithZeroHeatingFraction = x.BoilerOperation is null && (request.NationalServices is null || !H5056ActualReferenceMethod.IsCoupledNwgSecondary(x)),
                 ActualDhwServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualDhwServiceRating,
                 ActualHeatingServiceRating = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate ? null : x.ActualHeatingServiceRating,
@@ -1581,7 +1599,6 @@ internal sealed class H5050ScenarioMaterializer
             request.HeatingDhwDefinitions.Any(x => H5056HeatingGenerationCatalog.SupportsOibReferenceCoefficients(x.Preset));
         // The current allowable scenario does not yet materialize the complete OIB §8 equipment
         // projection. Do not mark the scenario source-closed just because calculators execute.
-        var isAllowable = kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
         var referenceBoundary = isAllowable ? preparedReference ?? H5050ReferenceRequirementBoundary.Evaluate(request.HeatingDhwDefinitions
             .Select(x => request.NationalServices is null
                 ? H5050ReferenceEquipmentPlanner.Resolve(x,project.RegulatoryContext.BuildingCategory)
@@ -1595,7 +1612,9 @@ internal sealed class H5050ScenarioMaterializer
             if(referenceBoundary.IndependentPlant is null)
                 referenceBoundary=PrepareReferenceServices(referenceBoundary,project,allowResolvedAirflow,null);
         }
-        var allowableHeatingEquipmentOpen = isAllowable && referenceBoundary?.NormativeLimitAvailable != true;
+        var comparativeAirWaterQuality = releasedHeating.Any(UsesComparativeAirWaterQuality);
+        var allowableHeatingEquipmentOpen = isAllowable &&
+            (comparativeAirWaterQuality || referenceBoundary?.NormativeLimitAvailable != true);
         var sourceClosed = !ledger.Flows.Any(f=>f.UncooledNwgFanOutsideCertificateScope) &&
             !allowableHeatingEquipmentOpen && !referenceCoefficientDiagnostic && h5056Closed && h5057Closed && h5058Closed && bsbClosed && independentPvClosed
             && ledger.PhotovoltaicAllocationSourceClosed
@@ -1622,6 +1641,8 @@ internal sealed class H5050ScenarioMaterializer
             ? $"{kind}: all executable H 5056/H 5057/H 5058/BSB production stages are closed."
             : $"{kind}: all production stages executed, but at least one upstream source-closure gate remains open; numerical acceptance is not promoted.";
         if(fanCalendar)sourceNote+=" Residential fan calendar uses reference ventilation with actual gains; applicability remains open.";
+        if (comparativeAirWaterQuality)
+            sourceNote += " Allowable comparative air/water heat-pump quality uses OIB RL6:2025 §8. Service topology and rating remain comparison inputs.";
         if (classifiedDependencyNote.Length > 0) sourceNote += " Classified source dependency: " + classifiedDependencyNote;
         // Stage5F.1: report the actual failing provenance gate for each materialized
         // scenario. A generic source-open flag cannot identify which upstream model
@@ -2588,7 +2609,7 @@ internal sealed class H5050ScenarioMaterializer
             var dhw=H5056SharedReferenceEquipment.MaterializeStoredDhw(efh,circulation,actualDhw.AccountingType,actualDhw.UsageCategory,owner);
             if(surface)dhw=dhw with {StorageType=H5056DhwStorageType.IndirectHeatPumpPost1994};
             var def = new H5056HeatingDhwDefinition(zone.Id,template.Value,owner,new H5056SystemOverrides(
-                HeatingFlowTemperatureCelsius:flow,HeatingReturnTemperatureCelsius:ret,HeatPumpThermodynamicQualityFactor:hp ? .36 : null))
+                HeatingFlowTemperatureCelsius:flow,HeatingReturnTemperatureCelsius:ret,HeatPumpThermodynamicQualityFactor:hp ? OibRl6_2025Requirements.AirWaterReferenceHeatPumpQualityFactor : null))
             {
                 DhwTopology = new H5056DhwPhysicalTopology(dhw,H5056DhwGeneratorConnection.SharedHeatingGenerator,owner+":GEN",owner),
                 HeatingDistributionAuthoring = H5056SharedReferenceEquipment.MaterializeHeatingAuthoring(flow,ret,owner),

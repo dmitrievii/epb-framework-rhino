@@ -87,6 +87,9 @@ public static class BuildingModelComponentRuntime
             var contextSignature = StaticContextSignature(systems, ventilationDefinitions, zones, mixedRegulatoryUse);
             if (!string.Equals(contextSignature, systems.ZoneManagerFinalDefinitionsSignature, StringComparison.Ordinal))
                 throw new InvalidOperationException("EAW-STATIC-FINAL-901: StageC/Calculate context differs from Zone Manager's immutable static definitions; no late fallback or rematerialization is permitted.");
+            var declaredChp = systems.Chp.Where(x => !x.IsPlaceholder && x.Data is not null).Select(x => x.Data!);
+            if (!declaredChp.SequenceEqual(frozen.Chp))
+                throw new InvalidOperationException("EAW-STATIC-CHP-902: The CHP declaration differs from Zone Manager's frozen monthly service definitions. Bind it to heating/DHW, storage and backup dispatch before assembling EPB Model.");
             return frozen;
         }
         var heatingSystems = systems.Heating.Where(x => !x.IsPlaceholder && x.Data is not null).ToArray();

@@ -7,6 +7,8 @@ public static class OibRl6_2025Requirements
 {
     public const double ResidentialHouseholdElectricityKilowattHoursPerSquareMetreYear = 13.89;
     public const double NonResidentialLightingRequirementFactor = 0.50;
+    // OIB-Richtlinie 6, September 2025, §8 (PDF p. 17) and §8.2.6 (PDF p. 19).
+    public const double AirWaterReferenceHeatPumpQualityFactor = 0.36;
 
     public static double AllowableReferenceHeatingDemand(
         BuildingCategory category,

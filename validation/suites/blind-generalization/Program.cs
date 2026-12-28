@@ -91,11 +91,16 @@ foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue)
     qualification.Check(result.Diagnostics.Contains("EAW-STAGED-ST-100", StringComparison.Ordinal)
         && !result.Diagnostics.Contains("EAW-STAGED-ST-005", StringComparison.Ordinal),
         result.Input.Name + ": physical collector geometry and catalog input reach authoring");
+foreach (var result in results.Values.Where(r => r.Input.ChpThermal.HasValue))
+    qualification.Check(result.Stage == "EPB Model" && result.States.Length == 0
+        && result.Diagnostics.Contains("EAW-STATIC-CHP-902", StringComparison.Ordinal),
+        result.Input.Name + ": a CHP declaration outside the frozen service graph is rejected at EPB Model");
 foreach (var result in results.Values)
     qualification.Verify(result);
 qualification.Compare(results);
 qualification.VerifySharedDistrict(results["district-dual-pavilion"]);
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
+var solarControls = qualification.VerifySolarCollectors(results.Values);
 qualification.Check(negatives[0].States.All(s => s.Energy is null)
     && negatives[0].Stage == "EPB Model", "Disconnected circulation fails model admission");
 qualification.Check(negatives[1].States.All(s => s.Energy is null)
@@ -114,7 +119,8 @@ File.WriteAllText(Path.Combine(evidence, "blind-generalization.json"),
     JsonSerializer.Serialize(new
     {
         Configurations = results.Values.Select(ProjectEvidence), NegativeControls = negatives.Select(ProjectEvidence),
-        EquipmentControls = equipmentControls, qualification.Checks, qualification.Failures, qualification.MaxEnergyResidualKwh
+        EquipmentControls = equipmentControls, SolarCollectorControls = solarControls,
+        qualification.Checks, qualification.Failures, qualification.MaxEnergyResidualKwh
     }, options));
 var published = results.Values.Sum(r => r.States.Count(s => s.Energy is not null));
 Console.WriteLine($"BLIND configurations={results.Count} published={published} requested={results.Count * 6} checks={qualification.Checks} failed={qualification.Failures.Count}");
@@ -148,6 +154,7 @@ static Observation Execute(BuildingCase input)
     var sourceMessages = "";
     var planMessages = "";
     var opaqueUa = 0d;
+    EawSolarThermalSystemGoo? solar = null;
     try
     {
         var source = new EpbSourceReference("BLIND:" + input.Name, "1",
@@ -157,7 +164,6 @@ static Observation Execute(BuildingCase input)
         var climateData = new GH_TestDataAccess().WithInput(0, "AT_NORMATIVE").WithInput(2, 67612).WithInput(3, input.Altitude);
         new ClimateComponent().TestSolve(climateData);
         var manager = new ZoneManagerComponent();
-        EawSolarThermalSystemGoo? solar = null;
         if (input.CollectorArea is double area)
         {
             var surface = new CollectorSurface(area, 0, -Math.Sin(38 * Math.PI / 180), Math.Cos(38 * Math.PI / 180),
@@ -247,7 +253,8 @@ static Observation Execute(BuildingCase input)
         new EpbModelComponent().TestSolve(modelData);
         var model = modelData.Data.GetValueOrDefault(0) as EawModelGoo;
         if (model is null || model.Value.IsPlaceholder)
-            return new(input, stage, JoinMessages(Diagnostics(modelData), planMessages, sourceMessages), [], ua, []);
+            return new(input, stage, JoinMessages(Diagnostics(modelData), planMessages, sourceMessages), [], ua, [],
+                SolarCollector: solar?.Value.Data);
 
         stage = "Calculate";
         var calculate = new GH_TestDataAccess().WithInput(0, model).WithInput(1, true).WithInput(2, "MONTHLY");
@@ -263,11 +270,12 @@ static Observation Execute(BuildingCase input)
         var resultMessages = result is null ? "" : string.Join(" | ", result.Diagnostics.Select(d => d.Code + ": " + d.Message));
         return new(input, stage, JoinMessages(Diagnostics(modelData), Diagnostics(calculate), sourceMessages, resultMessages),
             states, ua, paths, result?.SixStateProduction?.Route, result?.WasCacheHit,
-            result?.SixStateProduction?.RkRequirement?.NormativeLimitAvailable == true, district);
+            result?.SixStateProduction?.RkRequirement?.NormativeLimitAvailable == true, district, solar?.Value.Data);
     }
     catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or TargetInvocationException)
     {
-        return new(input, stage, JoinMessages((ex.InnerException ?? ex).Message, sourceMessages, planMessages), [], opaqueUa, []);
+        return new(input, stage, JoinMessages((ex.InnerException ?? ex).Message, sourceMessages, planMessages), [], opaqueUa, [],
+            SolarCollector: solar?.Value.Data);
     }
 }
 
@@ -416,7 +424,7 @@ internal sealed record OwnerPath(string Zone, string Service, string Emitter, IR
 
 internal sealed record Observation(BuildingCase Input, string Stage, string Diagnostics, ScenarioObservation[] States,
     double OpaqueUa, OwnerPath[] Paths, string? Route = null, bool? CacheHit = null, bool? HasNormativeRequirement = null,
-    DistrictObservation? District = null);
+    DistrictObservation? District = null, EawSolarThermalData? SolarCollector = null);
 
 internal sealed record DistrictObservation(IReadOnlyList<H5050OrdinaryDistrictProduction.StateReceipt> States,
     IReadOnlyList<double> UsefulWater, double TransmissionWattsPerKelvin, bool PublishedLedgerMatches);
