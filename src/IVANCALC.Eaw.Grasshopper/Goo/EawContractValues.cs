@@ -568,7 +568,17 @@ public sealed record EawSolarThermalData(
     double CollectorConversionRateEta0 = 0.77,
     double CollectorLinearLossFactorA1WattsPerSquareMetreKelvin = 1.9,
     bool H5056ExecutionRouteSupported = false,
-    string? ServedZoneId = null);
+    string? ServedZoneId = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EawSolarDhwLoop? DhwChargingLoop { get; init; }
+}
+
+public sealed record EawSolarDhwLoop(string ZoneId, string CylinderId, string? RegisterId,
+    string? CollectorReturnRegisterId, double CylinderLitres, double ConditionedPipeMetres,
+    double UnconditionedPipeMetres, double PipeHeatLossWattsPerMetreKelvin,
+    double RegisterConductanceWattsPerKelvin, double DesignFlowLitresPerHour, double PumpWatts,
+    double PumpStartDifferenceKelvin, double PumpStopDifferenceKelvin);
 
 public sealed record EawPhotovoltaicData(
     IReadOnlyList<EawSurfaceGeometryDescriptor> PvSurfaces,

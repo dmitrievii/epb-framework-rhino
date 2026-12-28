@@ -1553,7 +1553,16 @@ public static class BuildingModelComponentRuntime
         }
         if (solar is not null && (!solar.H5056ExecutionRouteSupported || !solar.SourceInputsClosed))
         {
-            if (solar.ServedService == "DHW_ONLY" &&
+            if (solar.DhwChargingLoop is { } loop)
+            {
+                var dhw = definitions.SingleOrDefault(d => d.ZoneId.Value == loop.ZoneId &&
+                    d.ZoneId.Value == solar.ServedZoneId)?.DhwTopology;
+                var message = dhw?.LossInput.StorageVolumeLitres == loop.CylinderLitres
+                    ? $"Solar charging loop for cylinder '{loop.CylinderId}' matches the authored DHW volume. The monthly storage inlet and backup DHW settlement have no executable binding for this circuit."
+                    : $"Solar charging loop cylinder '{loop.CylinderId}' does not match the served zone's installed DHW storage volume.";
+                diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold, message));
+            }
+            else if (solar.ServedService == "DHW_ONLY" &&
                 !definitions.Any(x => (string.IsNullOrWhiteSpace(solar.ServedZoneId) || x.ZoneId.Value == solar.ServedZoneId)
                     && x.DhwTopology?.LossInput is { StorageHasSolarRegister: true }))
                 diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold,
