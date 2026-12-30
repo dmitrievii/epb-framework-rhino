@@ -1245,7 +1245,7 @@ public sealed class ZoneManagerComponent : GH_Component
         i=p.AddTextParameter("Preview View","Preview View","Rhino preview colouring/legend mode. None is the default and draws no Zone Manager preview. An automatic Grasshopper Value List is created when Zone Manager is added to a document.",GH_ParamAccess.item);p[i].Optional=true;
         i=p.AddGenericParameter("District Energy Networks","District Networks","Explicit frozen EN15316-4-5 supplier/network/meter contracts, from District Energy Network Authoring. Static Zone Manager input; monthly receipts belong to EPB Model, never Calculate authoring.",GH_ParamAccess.list);p[i].Optional=true;
         i=p.AddGenericParameter("HEB Study","HEB Study","Optional typed HEB Study; no JSON. Carried in Assignment Plan to EPB Model and Calculate.",GH_ParamAccess.item);p[i].Optional=true;
-        i=p.AddGenericParameter("Installed Physical Equipment","Equipment","Optional typed physical equipment contract. Exclusive of saved monthly equipment in Zone Manager. No fixture ID, study or result target.",GH_ParamAccess.item);p[i].Optional=true;
+        i=p.AddGenericParameter("Installed Physical Equipment","Equipment","Optional typed physical equipment contract or heat-led CHP. Exclusive of saved monthly equipment in Zone Manager. No fixture ID, study or result target.",GH_ParamAccess.item);p[i].Optional=true;
         i=p.AddGenericParameter("Shared Monthly Equipment","Shared Equipment","Optional exclusive typed building-level monthly physical plan. Paired reference ventilation enables REF9N allowable building design for new buildings/major renovation. REF9O can also compute comparative Zul energy for EFH new buildings with independently authored reference pipe fractions. No statutory admission or fixture selector.",GH_ParamAccess.item);p[i].Optional=true;
         i=p.AddBooleanParameter("Automatic Reference Topology","Auto Ref Topology","Override the comparative zone-local reference pipe length model from existing BF defaults. Saved paired equipment defaults to automatic unless a manual allocation is supplied. Not an as-built pipe survey or statutory allocation. Requires a shared monthly plan; conflicts with manually authored reference pipe fractions.",GH_ParamAccess.item);p[i].Optional=true;
     }
@@ -1399,13 +1399,25 @@ public sealed class ZoneManagerComponent : GH_Component
         // meter ID must be globally unique; do NOT reject repeated network IDs.
         if(districtNetworks.GroupBy(x=>x.Authoring.BuildingDeliveryMeterId,StringComparer.Ordinal).Any(g=>g.Count()>1))
             throw new InvalidOperationException("EN45-6E4-DUPLICATE_METER: every physical building meter has one frozen Zone Manager owner");
+        var installed=Params.Input.Count>6?ZoneAssignmentComponentHelpers.Unwrap(EawDataAccess.Object(da,6)):null;
+        IReadOnlyList<EawChpSystem> cogeneration=installed switch
+        {
+            EawChpSystemGoo wrapper=>[wrapper.Value],
+            EawChpSystem system=>[system],
+            _=>[]
+        };
+        if(cogeneration.Any(x=>x.IsPlaceholder || x.Data?.Plant is null))
+            throw new InvalidOperationException("Installed CHP requires a complete heat-led operating declaration.");
         var defaultSystems=BuildDefaultSystems(solarThermal,photovoltaic) with {
+            Chp=cogeneration,
             FrozenDistrictEnergyNetworks=Array.AsReadOnly(districtNetworks)
         };
         defaultSystems=defaultSystems with {
             ValueFingerprint=EawFingerprint.Of(new{Base=defaultSystems.ValueFingerprint,
                 DistrictNetworks=districtNetworks.Select(n=>n.Authoring).ToArray()})
         };
+        if(cogeneration.Count>0)
+            defaultSystems=defaultSystems with {ValueFingerprint=EawFingerprint.Of(new {defaultSystems.ValueFingerprint,cogeneration})};
         if(defaultAhuProjectionInvalid)defaultSystems=defaultSystems with{IsPlaceholder=true};
         if(defaultState.HourlyAhuSections is not null)
         {
@@ -1526,14 +1538,16 @@ public sealed class ZoneManagerComponent : GH_Component
         var authoredHebStudy=HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.EawHebStudy>(da,5);
         if(authoredHebStudy is null && Params.Input[5].Sources.Count>0)throw new InvalidOperationException("Connected HEB Study produced no typed data.");
         _plan=HebAuthoringRuntime.Attach(_plan,authoredHebStudy);
-        var equipment=Params.Input.Count>6?HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.H5056InstalledPhysicalSelection>(da,6):null;
+        var equipment=installed as IVANCALC.Eaw.Orchestration.H5056InstalledPhysicalSelection;
+        if(installed is not null && equipment is null && cogeneration.Count==0)
+            throw new InvalidOperationException("Expected a typed installed physical selection or heat-led CHP.");
         var shared=Params.Input.Count>7?HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.H5056SharedMonthlyPlan>(da,7):null;
         bool externalEquipment=Params.Input.Count>6&&Params.Input[6].Sources.Count>0;
         bool externalShared=Params.Input.Count>7&&Params.Input[7].Sources.Count>0;
-        if(equipment is null&&externalEquipment)throw new InvalidOperationException("Connected Installed Physical Equipment produced no typed data.");
+        if(equipment is null&&externalEquipment&&cogeneration.Count==0)throw new InvalidOperationException("Connected Installed Physical Equipment produced no typed data.");
         if(shared is null&&externalShared)throw new InvalidOperationException("Connected Shared Monthly Equipment produced no typed data.");
         bool saved=!string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson);
-        if((saved&&(equipment is not null||shared is not null||externalEquipment||externalShared))||(equipment is not null&&shared is not null))throw new InvalidOperationException("Competing monthly equipment owners; clear one explicitly.");
+        if((cogeneration.Count>0&&(saved||shared is not null))||(saved&&(equipment is not null||shared is not null||externalEquipment||externalShared))||(equipment is not null&&shared is not null))throw new InvalidOperationException("Competing monthly equipment owners; clear one explicitly.");
         bool automatic=false;
         bool hasAutomatic=Params.Input.Count>8&&da.GetData(8,ref automatic);
         if(!hasAutomatic&&Params.Input.Count>8&&Params.Input[8].Sources.Count>0)throw new InvalidOperationException("Connected Automatic Reference Topology produced no boolean data.");

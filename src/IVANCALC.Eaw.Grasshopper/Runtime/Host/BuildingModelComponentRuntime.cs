@@ -1551,6 +1551,19 @@ public static class BuildingModelComponentRuntime
                 solar = null;
             }
         }
+        if(chp is {Technology:"OttoEngine",OperatingMode:"HeatLed",LoadControl:"Fixed",
+            Fuel:H5056EnergyCarrier.NaturalGas,Plant:{} plant} && definitions.Count==1 &&
+            !mixedRegulatoryUse && solarItems.Length+pvItems.Length+batteryItems.Length==0 &&
+            definitions[0] is {DhwTopology:{GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                LossInput.StorageType:H5056DhwStorageType.IndirectPost1994} waterOwner} local &&
+            local.ZoneId.Value==plant.ZoneId && waterOwner.LossInput.StorageVolumeLitres==plant.CylinderLitres &&
+            waterOwner.GeneratorPhysicalId!=plant.Unit.GeneratorId && plant.Unit.NominalThermalKilowatts==chp.ThermalPowerKilowatts &&
+            Math.Abs(plant.Unit.Full.ElectricalEfficiency*chp.ThermalPowerKilowatts-
+                plant.Unit.Full.ThermalEfficiency*chp.ElectricalPowerKilowatts)<1e-9)
+        {
+            definitions[0]=local with {Cogeneration=plant};
+            chp=null;
+        }
         if (solar is { SourceInputsClosed:true, ServedService:"DHW_ONLY", CollectorTypeId:"HIGH_SELECTIVE",
                 HorizonAngleDegrees:0, CollectorSurfaces.Count:1, DhwChargingLoop: { StorageDesignCoveragePercent: 20 or 30 or 40 or 50 } circuit }
             && !mixedRegulatoryUse && chpItems.Length==0 && pvItems.Length==0 && batteryItems.Length==0

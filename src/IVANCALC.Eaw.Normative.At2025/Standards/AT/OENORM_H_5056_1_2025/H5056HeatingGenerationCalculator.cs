@@ -111,8 +111,13 @@ internal static class H5056HeatingGenerationCalculator
         bool diagnosticStoredCombinedBoilerSharedCycling = false,
         bool diagnosticLocalInstantaneousBoiler = false,
         bool singleFamilyHouse = false, bool diagnosticMaximumReferenceCombinedRuntime = false, bool diagnosticSolarZeroDemandShutdown = false, double? standbyRatingPerUnit = null, bool diagnosticTertiaryOnly = false, double? sharedBufferLitres = null, H5056ActualDhwServiceRating? actualDhwServiceRating = null,H5056CombinedBoilerOperation? boilerDuty=null,
-        IReadOnlyList<double>? solarDisplacement=null)
+        IReadOnlyList<double>? solarDisplacement=null,
+        IReadOnlyList<H5056ChpPhysicalDispatch.Receipt>? heatLedShutdown=null)
     {
+        if(heatLedShutdown is not null && (solarDisplacement is not null || diagnosticSolarZeroDemandShutdown ||
+            heatLedShutdown.Count!=12 || !row.IsCombined || !row.IsBoiler || row.SystemUnitCount!=1 ||
+            row.Fuel!=H5056BoilerFuel.Gas))
+            throw new InvalidOperationException("Competing or inconsistent heat-led backup control.");
         if(solarDisplacement is not null &&
            (solarDisplacement.Count!=12||solarDisplacement.Any(v=>!double.IsFinite(v)||v<0)||
             !row.IsCombined||!row.IsBoiler||row.SystemUnitCount!=1||diagnosticSolarZeroDemandShutdown))
@@ -333,19 +338,23 @@ internal static class H5056HeatingGenerationCalculator
                     {
                         cycCombined = 0.60 * (cycH + cycTw); // Eq. (118)
                         var total = principal + cycCombined;
+                        var displaced=heatLedShutdown is null ? solarDisplacement?[i] :
+                            heatLedShutdown[i].HeatingKilowattHours+heatLedShutdown[i].DhwKilowattHours;
                         if (qh == 0.0 && qt == 0.0 && (diagnosticSolarZeroDemandShutdown ||
-                            (solarDisplacement is not null && solarDisplacement[i]>0 &&
+                            (displaced is >0 &&
                              runtime==0 && cycH>=0 && cycTw==0 && principal>=0 && double.IsFinite(total))))
                         {
                             // Conditional cold shutdown, not a deletion of operating losses. Retain the rejected hot-readiness counterfactual.
-                            if(solarDisplacement is not null)
+                            if(displaced is not null)
                             {
                                 // Eq.92 distributes an annual heating term over heating days.
                                 // It is not evidence that the displaced burner actually cycled.
                                 displacedReadiness=principal;
                                 displacedCycling=cycCombined;
                             }
-                            branch += solarDisplacement is null
+                            branch += heatLedShutdown is not null
+                                ? FormattableString.Invariant($"; CHP-displaced backup cold shutdown; delivered={displaced:R} kWh")
+                                : solarDisplacement is null
                                 ? FormattableString.Invariant($"; B12F cold shutdown hypothesis; hot-readiness counterfactual={total:R} kWh")
                                 : FormattableString.Invariant($"; solar-displaced cold shutdown (conditional); delivered={solarDisplacement[i]:R} kWh; hot-readiness={principal:R} kWh; calendar cycling={cycCombined:R} kWh (counterfactual)");
                             available = standby = principal = cycH = cycTw = cycCombined = total = 0.0;

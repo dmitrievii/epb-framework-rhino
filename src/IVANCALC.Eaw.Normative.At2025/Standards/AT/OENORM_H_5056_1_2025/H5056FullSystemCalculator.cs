@@ -1038,6 +1038,7 @@ internal sealed class H5056FullSystemCalculator
             connected=inlet with {Conversion=conversion};
         }
         var heatingGeneratorWaterInlet=separateWaterDispatch?new double[12]:requiredTw;
+        H5056ChpPhysicalDispatch.Receipt[]? cogeneration=null;
         H5056HeatingGenerationCalculation? exactGeneration = null;
         H5056HeatingGenerationInput? exactGenerationRow = null;
         var generationHeatingValueFactor = defaults.HigherToLowerHeatingValueFactor;
@@ -1208,8 +1209,20 @@ internal sealed class H5056FullSystemCalculator
                         : H5056NormativeEquationKernel.Eq94RoomHeaterQhStar(
                             building.HeatingDemand[i], heatingFractions[i]))
                 : building.HeatingDemand;
+            var backupSpace=generationRequiredH;
+            var backupWater=heatingGeneratorWaterInlet;
+            if(definition.Cogeneration is {} engine)
+            {
+                if(!generationRow.IsCombined || !generationRow.IsBoiler || generationRow.Fuel!=H5056BoilerFuel.Gas ||
+                   generationRow.SystemUnitCount!=1 || separateWaterDispatch || circuit is not null || renewablePosting is not null ||
+                   engine.ZoneId!=definition.ZoneId.Value || definition.DhwTopology?.LossInput.StorageVolumeLitres!=engine.CylinderLitres)
+                    throw new InvalidOperationException("Heat-led dispatch requires one combined gas backup with its own connected cylinder.");
+                cogeneration=Enumerable.Range(0,12).Select(i=>engine.Dispatch(generationRequiredH[i],heatingGeneratorWaterInlet[i],usageDays[i])).ToArray();
+                backupSpace=cogeneration.Select((m,i)=>Math.Max(0,generationRequiredH[i]-m.HeatingKilowattHours)).ToArray();
+                backupWater=cogeneration.Select((m,i)=>Math.Max(0,heatingGeneratorWaterInlet[i]-m.DhwKilowattHours)).ToArray();
+            }
             exactGeneration = H5056HeatingGenerationCalculator.Calculate(
-                generationRow, generationRequiredH, heatingGeneratorWaterInlet, roomHeaterQhStar.ToArray(), heatingDays, usageDays, dailyHeatingHours,
+                generationRow, backupSpace, backupWater, roomHeaterQhStar.ToArray(), heatingDays, usageDays, dailyHeatingHours,
                 distribution.MeanHeatingCircuitTemperatureCelsius.ToArray(), climate.MonthlyOutdoorTemperatureCelsius.ToArray(),
                 pre.ReferenceFloorAreaSquareMetres, separateWaterDispatch?0:profile.DailyDhwHeatDemandWhPerSquareMetre,
                 profile.HeatingSetpointCelsius, generationRow.HasDhwStorage && dhwDiagnostics is { StorageVolumePerSystemLitres: > 0 } &&
@@ -1231,7 +1244,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,(solarBackup || circuit?.ColdShutdownOnFullDisplacement==true)?solarNet:null);
+                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,(solarBackup || circuit?.ColdShutdownOnFullDisplacement==true)?solarNet:null,cogeneration);
             if(solarBufferOwner is not null)
             {
                 if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
@@ -1609,6 +1622,21 @@ internal sealed class H5056FullSystemCalculator
                 pre.UsefulDhwHeatDemandKilowattHours[i], qTwSystemLosses, solarDhw[i], envTw[i],
                 exactAuxiliary?.Diagnostics.DhwDistributionAuxiliary[i] ?? 0.0,
                 exactAuxiliary?.Diagnostics.DhwHeatExchangerAuxiliary[i] ?? 0.0);
+            if(cogeneration is not null)
+            {
+                // Replace delivered heat with its gross gas input once. Keep electrical
+                // output separate from both thermal losses and automatic own-use credits.
+                var m=cogeneration[i];
+                var supplied=m.HeatingKilowattHours+m.DhwKilowattHours;
+                if(supplied>0)
+                {
+                    var share=m.HeatingKilowattHours/supplied;
+                    qhebH+=share*m.FuelHhvKilowattHours-m.HeatingKilowattHours;
+                    qhebTw+=(1-share)*m.FuelHhvKilowattHours-m.DhwKilowattHours;
+                    auxH[i]+=share*m.AuxiliaryKilowattHours;
+                    auxTw[i]+=(1-share)*m.AuxiliaryKilowattHours;
+                }
+            }
             if(en48Source is not null && Math.Abs(qhebH-en48Source.FuelInput[i])>
                 1e-7*Math.Max(1,Math.Max(Math.Abs(qhebH),en48Source.FuelInput[i])))
                 throw new InvalidOperationException("EN48-6F4R2-H5056_EQ15_PHYSICAL_CONFLICT");
@@ -1727,6 +1755,7 @@ internal sealed class H5056FullSystemCalculator
             new MonthlyValues<EnergyKWh>(auxH), new MonthlyValues<EnergyKWh>(auxTw),
             pvGross, pvUsable, new MonthlyValues<EnergyKWh>(chpEl), MonthlyValues<EnergyKWh>.Zero)
         {
+            HeatLedMonths=cogeneration,
             AirHeatingLosses = airHeating.TotalLoss,
             AirHeatingRecoverableLosses = airHeating.RecoverableLoss,
             AirHeatingDirectSupply = airHeating.DirectSupply,
@@ -1823,6 +1852,11 @@ internal sealed class H5056FullSystemCalculator
         Receipt("ConventionalPresetSemantics", conventional && genericGenerator is null ? H5056ConventionalGeneratorSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset) : null, conventional && genericGenerator is null, false, "Legacy preset check bypassed for an independently typed generator; not a certification of that generator.");
         if (solarYear is not null) Receipt("ConnectedSolarDhw",false,true,false,"Monthly DHW charging circuit, comparative only.");
         Receipt("SolarPresetSemantics", conventional && renewablePosting is null ? H5056SolarThermalSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset) : null, conventional && renewablePosting is null, false, "Legacy solar preset check; explicit renewable posting is evaluated elsewhere.");
+        if(definition.Cogeneration is not null)
+        {
+            if(cogeneration is null)throw new InvalidOperationException("Missing heat-led backup settlement.");
+            Receipt("HeatLedCHP",false,true,false,"Declared proportional heat-led controller, gross electricity uncredited.");
+        }
         Receipt("ChpPresetSemantics", conventional && genericGenerator is null ? H5056ChpSourceSemantics.ProductionExecutionAllowedForPreset(metadata.Preset) : null, conventional && genericGenerator is null, false, "Legacy CHP preset execution check.");
         Receipt("AnnexCProjectQualification", annexCPlant is null, true, false, "Existing hold for physical Annex C plant; absence passes this hold only.");
         Receipt("IndependentHeatingRatingQualification", actualHeatingRating is null, true, false, "Existing hold for independent actual heating service rating.");

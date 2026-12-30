@@ -17,6 +17,23 @@ public static class H5056ChpPhysicalDispatch
         public bool StatutoryAdmission=>false;
         public double BalanceResidual=>FuelHhvKilowattHours-HeatingKilowattHours-DhwKilowattHours-RejectedHeatKilowattHours-GrossElectricityKilowattHours-ConversionAndStandbyLossKilowattHours;
     }
+    // Fixed-output heat-led controller. The project specifies availability and a
+    // proportional service split at the combined inlet. Cold off outside operation.
+    public sealed record HeatLed(Equipment Unit,string ZoneId,double CylinderLitres,double HoursPerUsageDay)
+    {
+        public Receipt Dispatch(double heating,double water,double days)
+        {
+            if(string.IsNullOrWhiteSpace(ZoneId)||!double.IsFinite(CylinderLitres)||CylinderLitres<=0||
+               !double.IsFinite(HoursPerUsageDay)||HoursPerUsageDay is <=0 or >24||
+               new[]{heating,water,days}.Any(x=>!double.IsFinite(x)||x<0)||days>31)
+                throw new ArgumentException("Invalid heat-led schedule or service inlet.");
+            var total=heating+water;
+            var heat=Math.Min(total,Unit.NominalThermalKilowatts*days*HoursPerUsageDay);
+            var space=total>0?heat*(heating/total):0;
+            return Calculate(Unit,new(24*days,heat/Unit.NominalThermalKilowatts,0,0,space,heat-space,0));
+        }
+    }
+
     public sealed record BackupEquipment(string OwnerId,string SourceId,double ThermalRatingKw,
         double HigherToLowerRatio,double Eta100,double Eta30,double TestStandbyFraction,
         double AmbientCelsius,double AuxiliaryKw);

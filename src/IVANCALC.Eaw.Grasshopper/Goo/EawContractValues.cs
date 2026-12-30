@@ -619,7 +619,11 @@ public sealed record EawChpData(
     string LoadControl,
     string OperatingMode,
     bool SourceInputsClosed,
-    string SourceNote);
+    string SourceNote)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5056ChpPhysicalDispatch.HeatLed? Plant {get;init;}
+}
 
 public sealed record EawProjectMetadata(
     string Summary = "",

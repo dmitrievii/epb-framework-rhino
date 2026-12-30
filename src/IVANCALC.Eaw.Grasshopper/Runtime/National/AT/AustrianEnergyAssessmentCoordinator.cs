@@ -1700,7 +1700,11 @@ public static class EnergyAssessmentWorker
                     model.Systems?.SolarThermal.Count==1 && model.Systems.Photovoltaic.Count==0 &&
                     model.BatteryDefinitions.Count==0 && model.ChpDefinitions.Count==0 &&
                     model.Systems.Battery.Count==0 && model.Systems.Chp.Count==0;
-                if(!hasIndependentAssets || explicitOwner || solarOwner)
+                var chpOwner=model.HeatingDhwDefinitions.Count(d=>d.Cogeneration is not null)==1 &&
+                    model.Systems?.Chp.Count==1 && model.Systems.Photovoltaic.Count==0 &&
+                    model.BatteryDefinitions.Count==0 && model.SolarThermalDefinitions.Count==0 &&
+                    model.Systems.Battery.Count==0 && model.Systems.SolarThermal.Count==0;
+                if(!hasIndependentAssets || explicitOwner || solarOwner || chpOwner)
                 {
                     if(routedRequest.InstalledPhysicalSelection is not null||routedRequest.InstalledT59ApSelection is not null||
                        H5050InstalledAirServiceSelection.CanAutoBind(routedRequest))

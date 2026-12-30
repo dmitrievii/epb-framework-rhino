@@ -116,7 +116,37 @@ foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue)
             && result.States.Length==6 && result.States.All(s=>s.Energy is not null && !s.SourceClosed),
         result.Input.Name + ": solar loop authoring and execution are independently classified");
 }
-foreach (var result in results.Values.Where(r => r.Input.ChpThermal.HasValue))
+foreach (var run in results.Values.Where(r=>r.Input.ChpThermal.HasValue))
+{
+    qualification.Check(run.States.Length==6 && run.States.All(s=>s.Energy is not null && !s.SourceClosed),run.Input.Name+": comparative CHP");
+    foreach(var state in run.States.Where(s=>s.Energy is not null))
+    {
+        var metrics=state.Energy!.SystemFlowMetrics;
+        if(state.Scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate)
+        {
+            qualification.Check(!metrics.ContainsKey("SYS.CHP.FUEL_HHV"),run.Input.Name+": no installed CHP in Allowable");
+            continue;
+        }
+        for(int i=0;i<12;i++)
+        {
+            double Q(string name)=>metrics["SYS.CHP."+name][i];
+            var heat=Q("SPACE")+Q("DHW");
+            foreach(var (service,quantity) in new[]{("HEATING","SPACE"),("DHW","DHW")})
+            {
+                double Service(string name)=>metrics["SYS."+service+"."+name][i];
+                qualification.Check(Math.Abs(Service("GENERATOR_FINAL")-Service("GENERATOR_USEFUL")
+                    -Service("GENERATION_LOSS")-Q(quantity)*(1.11/.60-1))<1e-8,
+                    run.Input.Name+"/"+state.Scenario+"/"+i+": "+service+" backup plus HHV fuel");
+            }
+            qualification.Check(Math.Abs(Q("FUEL_HHV")-heat/.60*1.11)<1e-8 &&
+                Math.Abs(Q("GROSS_ELECTRICITY")-.45*heat)<1e-8 &&
+                Math.Abs(Q("AUXILIARY")-.12*heat/run.Input.ChpThermal!.Value)<1e-8 &&
+                Math.Abs(Q("FUEL_HHV")-heat-Q("LOSS")-Q("GROSS_ELECTRICITY"))<1e-8,
+                run.Input.Name+"/"+state.Scenario+"/"+i+": CHP HHV and gross coproduct");
+        }
+    }
+}
+foreach (var result in cases.Where(c=>c.ChpThermal.HasValue).Select(c=>Execute(c with {LateChp=true})))
     qualification.Check(result.Stage == "EPB Model" && result.States.Length == 0
         && result.Diagnostics.Contains("EAW-STATIC-CHP-902", StringComparison.Ordinal),
         result.Input.Name + ": a CHP declaration outside the frozen service graph is rejected at EPB Model");
@@ -249,11 +279,13 @@ static Observation Execute(BuildingCase input)
             solar = solarData.Data.GetValueOrDefault(0) as EawSolarThermalSystemGoo
                 ?? throw new InvalidOperationException("Solar authoring returned no collector contract. " + sourceMessages);
         }
+        EawChpSystemGoo? engine=null;
         EawZoneAssignmentPlan Solve(bool connectSolar = false)
         {
             var data = new GH_TestDataAccess().WithInput(0, building);
             if (connectSolar && solar is not null)
                 data.WithInput(1, new[] { solar });
+            if(engine is not null)data.WithInput(6,engine);
             manager.TestSolve(data);
             planMessages = Diagnostics(data);
             return data.Data.GetValueOrDefault(0) as EawZoneAssignmentPlan
@@ -323,7 +355,18 @@ static Observation Execute(BuildingCase input)
         {
             var chp = new EawChpData("OttoEngine", H5056EnergyCarrier.NaturalGas, thermal, thermal * .45,
                 null, "Fixed", "HeatLed", false, "Declared nameplate, indirect DHW cylinder and boiler retained");
-            plan = plan with { Systems = systems with { Chp = [new("Declared CHP", source.StandardId, false) { Data = chp }] } };
+            if(input.LateChp)
+                plan = plan with { Systems = systems with { Chp = [new("Declared CHP", source.StandardId, false) { Data = chp }] } };
+            else
+            {
+                // Synthetic engineering nameplate on LHV basis. Fixed full load,
+                // cold shutdown, 1 h/day available. No half-load point inferred.
+                var unit=new H5056ChpPhysicalDispatch.Equipment(input.Name+":otto","Engineering declaration",thermal,
+                    new(.87,.27,.60),null,1.11,0,.12);
+                engine=new(new EawChpSystem("Heat-led Otto",source.StandardId,false)
+                    {Data=chp with {Plant=new(unit,building.Zones[0].ZoneId,input.Cylinder!.Value,1)}});
+                plan=Solve();
+            }
         }
 
         stage = "EPB Model";
@@ -469,7 +512,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
     double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null,
-    string? SolarLoop = null, double SolarPumpWatts = 25)
+    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {

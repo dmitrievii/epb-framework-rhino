@@ -1111,7 +1111,7 @@ internal sealed class H5050ScenarioMaterializer
 
         var h5050HeatingDefinitions = releasedHeating
              .Select(x => isAllowable
-                ? x.WithoutInstalledBoilerOperation() with { SolarDhwCircuit=null } : x)
+                ? x.WithoutInstalledBoilerOperation() with { SolarDhwCircuit=null, Cogeneration=null } : x)
              .Select(x => UsesComparativeAirWaterQuality(x) ? x with
              {
                  Overrides = (x.Overrides ?? new H5056SystemOverrides()) with
@@ -2285,6 +2285,17 @@ internal sealed class H5050ScenarioMaterializer
                 x.Ledger.GenerationFinalEnergyLiquidFossilDhw)));
             result["SYS.DHW.AUXILIARY"] = SumRows(z.Select(x=>x.Ledger.AuxiliaryEnergyDhw));
             result["SYS.DHW.ENVIRONMENTAL_YIELD"] = SumRows(z.Select(x=>x.Ledger.HeatPumpEnvironmentalYieldDhw));
+            if(z.Any(x=>x.Ledger.HeatLedMonths is not null))
+            {
+                MonthlyValues<EnergyKWh> Chp(Func<H5056ChpPhysicalDispatch.Receipt,double> select)=>
+                    SumRows(z.Where(x=>x.Ledger.HeatLedMonths is not null).Select(x=>new MonthlyValues<EnergyKWh>(x.Ledger.HeatLedMonths!.Select(select))));
+                result["SYS.CHP.GROSS_ELECTRICITY"]=Chp(m=>m.GrossElectricityKilowattHours);
+                result["SYS.CHP.FUEL_HHV"]=Chp(m=>m.FuelHhvKilowattHours);
+                result["SYS.CHP.AUXILIARY"]=Chp(m=>m.AuxiliaryKilowattHours);
+                result["SYS.CHP.SPACE"]=Chp(m=>m.HeatingKilowattHours);
+                result["SYS.CHP.DHW"]=Chp(m=>m.DhwKilowattHours);
+                result["SYS.CHP.LOSS"]=Chp(m=>m.ConversionAndStandbyLossKilowattHours);
+            }
             result["SYS.DHW.SOLAR_YIELD"] = SumRows(z.Select(x=>x.Ledger.SolarThermalYieldDhw));
             if(z.All(x=>x.FinalBalance?.ServiceBalanceMonths is {Count:12}))
                 result["SYS.DHW.GENERATOR_USEFUL"]=SumRows(z.Select(x=>new MonthlyValues<EnergyKWh>(x.FinalBalance!.ServiceBalanceMonths!.Select(m=>m.RequiredDhw))));

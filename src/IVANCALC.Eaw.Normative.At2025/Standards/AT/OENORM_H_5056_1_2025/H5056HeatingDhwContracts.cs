@@ -728,6 +728,8 @@ public sealed record H5056HeatingDhwDefinition(
     public H5056SharedReferenceEquipment.OwnedWaterRecovery? SelectedWaterRecovery {get;internal init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056SolarDhwCircuit? SolarDhwCircuit { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5056ChpPhysicalDispatch.HeatLed? Cogeneration {get;init;}
 
     public H5056HeatingDhwDefinition WithoutInstalledBoilerOperation()
         =>BoilerOperation is null?this:this with {BoilerOperation=null};
@@ -861,6 +863,8 @@ public sealed record H5056MonthlySystemLedger(
     MonthlyValues<EnergyKWh> ChpElectricalYield,
     MonthlyValues<EnergyKWh> HumidificationFinalEnergy)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5056ChpPhysicalDispatch.Receipt>? HeatLedMonths {get;init;}
     /// <summary>
     /// Provenance-preserving subset of AuxiliaryEnergyHeating originating from H 5057 Eq. (244)
     /// fan electricity. It remains part of QHEB/HTEB, but H 5050 can present it under the
