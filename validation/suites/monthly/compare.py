@@ -17,6 +17,24 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[3]))
 from build.receipt_qualification import differences
 exact_receipts = set()
 exact_states = 0
+
+
+def record_receipt(key, expected, actual):
+    # Scan even equal receipts for non-finite values. Keep all categories,
+    # including failures after the first 24 samples, in the exact gate.
+    kinds = Counter()
+    sample = []
+    for row in differences(expected, actual):
+        kinds[row['kind']] += 1
+        if len(sample) < 24:
+            sample.append(row)
+    if kinds:
+        discrepancies.append({**key, 'status': 'RECEIPT_DIFFERENCE',
+                              'difference_count': sum(kinds.values()),
+                              'difference_kinds': dict(kinds), 'first_differences': sample})
+    return not kinds
+
+
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')}
@@ -27,16 +45,9 @@ for group in ('conventional','local','nwg'):
                 discrepancies.append({**key,'status':'MISSING_OR_EXTRA_RECEIPT'});continue
             try:
                 prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(new[name].read_text())['Receipt']
-                # Scan even equal receipts for non-finite values. No tolerance is applied here.
-                count=0;sample=[];kinds=Counter()
-                for d in differences(prev,cur):
-                    count+=1;kinds[d.get('kind','STRUCTURAL_OR_EXACT_VALUE')]+=1
-                    if len(sample)<24:sample.append(d)
-                if not count:
+                if record_receipt(key,prev,cur):
                     exact_receipts.add((group,mode,name))
                 exact_states += sum(not any(differences(x,y)) for x,y in zip(prev["States"],cur["States"]))
-                if count:
-                    discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'difference_kinds':dict(kinds),'first_differences':sample})
                 if mode=='direct':
                     stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports'
                     rep=json.loads((d/(stem+'.json')).read_text())
@@ -215,10 +226,7 @@ for group in ('conventional','local','nwg'):
                 raise ValueError('Final numerical adapter did not release physical heating rows')
             if (actual['PhysicalSelection'] or actual['FuelCell']) and actual.get('GraphBindingStatus')!='FINAL_IMPORTED_PHYSICAL_HEATING_OWNER_VALIDATED':
                 raise ValueError('Imported heating final numerical ownership missing')
-            if any(differences(expected,receipt)):
-                import itertools
-                discrepancies.append({**key,'status':'PHYSICAL_DIFFERENCE',
-                    'first_differences':list(itertools.islice(differences(expected,receipt),24))})
+            record_receipt(key,expected,receipt)
             for suffix in ('.json','-states.csv','-requirements.csv'):
                 if (folder/'reports'/(stem+suffix)).read_bytes()!=(a.replay/group/'reports'/(stem+suffix)).read_bytes():
                     raise ValueError('Changed report '+suffix)
@@ -689,10 +697,11 @@ census={'national':national_summary,'configuration_count':len(route_rows),'publi
     'native_rhino':'NOT_RUN','cases':route_rows}
 (a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')
 kinds=Counter()
+physical_kinds=Counter()
 for finding in discrepancies:
-    kinds.update(finding.get('difference_kinds',{}))
+    (physical_kinds if finding.get('mode')=='physical' else kinds).update(finding.get('difference_kinds',{}))
 qualification=dict(exactReceipts=len(exact_receipts),exactStates=exact_states,
-    differenceKinds=dict(kinds), published=sum(bool(s['Published']) for s in national_states),
+    differenceKinds=dict(kinds), physicalReceiptKinds=dict(physical_kinds), published=sum(bool(s['Published']) for s in national_states),
     monthlyEquivalent=sum(s.get('MonthlyServiceParity') is True for s in national_states),
     annualEquivalent=sum(s.get('EnergyParity') is True for s in national_states),
     sourceClosed=sum(s.get('SourceClosed') is True for s in national_states))
@@ -700,4 +709,4 @@ qualification=dict(exactReceipts=len(exact_receipts),exactStates=exact_states,
 print(json.dumps(qualification))
 print(json.dumps(result,indent=2))
 if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
-    raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
+    raise RuntimeError(f"Strict replay failed: {len(physical)} physical cases inspected, {len(discrepancies)} findings")
