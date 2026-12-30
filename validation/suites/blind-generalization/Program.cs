@@ -130,6 +130,26 @@ qualification.Check(mixedDistrict.Stage == "Calculate" && mixedDistrict.States.L
     && mixedDistrict.Diagnostics.Contains("DISTRICT-COOLING-UNRATED", StringComparison.Ordinal)
     && !mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
     "A district plant with unresolved common ownership cannot publish an exclusive-zone or reclassified cooling ledger");
+// Independent joint-interval rig. Capacities at the water and heating sinks
+// are 8 and 12 kW. The common interval is one hour, with DHW priority.
+foreach(var design in cases.Where(c=>c.Bivalence.HasValue))
+{
+    var t=design.Bivalence!.Value;
+    var rig=new H5056HeatingDhwDefinition(new("joint"),H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler,
+        "Joint interval engineering control",new H5056SystemOverrides(HeatPumpBivalenceTemperatureCelsius:t));
+    var graph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap.Materialize([rig]).Model;
+    var policy=graph.DispatchPolicies.Single();
+    var topology=EawTechnicalSystemTopologyResolver.Resolve(graph with {DispatchPolicies=[policy with
+        {Mode=design.Parallel?EawDispatchMode.BivalentParallel:EawDispatchMode.BivalentAlternative}]});
+    H5056BivalentInterval.Settlement Step(double temperature,double water,double heat)=>
+        H5056BivalentInterval.WaterFirst(topology,temperature,false,1,water,heat,8,12,design.Rating);
+    var cold=Step(t-1,4,15);
+    qualification.Check(cold.WaterKwh==4 && cold.CompressorHeatKwh==(design.Parallel?6:0)
+        && cold.BoilerHeatKwh==(design.Parallel?9:15) && cold.CompressorLoad<=1,design.Name+": joint cold dispatch");
+    qualification.Check(Step(t,4,7) is {CompressorHours:1,BoilerHours:0,UnservedHeatingKwh:1}
+        && Step(t+1,0,0) is {CompressorHours:0,BoilerHours:0}
+        && Step(t+1,9,2) is {UnservedWaterKwh:1,UnservedHeatingKwh:2}, design.Name+": equality, idle and saturation");
+}
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
 foreach (var design in cases.Where(c=>c.CollectorArea.HasValue))
 {
@@ -460,7 +480,8 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
         var backup = new PhysicalGenerator(Name + ":BOILER", GeneratorTechnology.Boiler, GeneratorService.Heating,
             new(GeneratorPerformanceMethod.Constant, Rating, .91, null,
                 GeneratorEnergyBoundary.FuelLowerHeatingValue, "Declared performance"), null)
-            { HeatingCircuitId = circuit };
+            { HeatingCircuitId = circuit, InstalledBoilerSource = new("Gaseous","Condensing",2025,Rating,null,"Declared condensing gas backup")
+                { ExactFuelCarrierId="NaturalGas" } };
         return new PhysicalGenerationPlant([primary, backup],
             Parallel ? GeneratorArrangement.BivalentParallel : GeneratorArrangement.BivalentAlternative,
             Parallel ? GeneratorDispatchStrategy.MinimiseCarrierInput : GeneratorDispatchStrategy.CapacityBased,
