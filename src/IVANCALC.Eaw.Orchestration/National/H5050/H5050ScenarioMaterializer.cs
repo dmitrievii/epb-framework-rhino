@@ -1699,6 +1699,8 @@ internal sealed class H5050ScenarioMaterializer
                 string.Join(",",conditionalCalendar.Select(m=>m.Month))+".";
         }
         var systemFlows=BuildSystemFlowMetrics(coolingDemand,h5056,h5058);
+        if(request.NationalServices is not null && h5056?.Zones.Any(z=>z.Ledger.VentilationFanAuxiliaryElectricity.AnnualSum>0)==true)
+            systemFlows=ProjectHeatingOwnership(systemFlows,h5056,ledger);
         if(physicalReferenceCoolingBasis.HasValue)
         {
             if(physicalHeat)sourceNote+=" NWG_PHYSICAL_HEATING_BASIS: H5056 shares the physical reference-air balance with H5058. The HWB indicator retains the residential analogue.";
@@ -2233,6 +2235,27 @@ internal sealed class H5050ScenarioMaterializer
                Math.Abs(actual.Sum(f=>f.EnergyKilowattHours[m])-expectedHeating[m])>1e-6||
                Math.Abs(ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Cooling).Sum(f=>f.EnergyKilowattHours[m])-expectedCooling[m])>1e-6)
                 throw new InvalidOperationException("Independent reference monthly heating/cooling carrier partition does not close.");
+    }
+
+    // H 5056-1:2025-10 p.84 includes air transport in aggregate auxiliaries.
+    // H 5050 posts the same fan under ventilation. Project the settled service boundary.
+    private static IReadOnlyDictionary<string, MonthlyValues<EnergyKWh>> ProjectHeatingOwnership(
+        IReadOnlyDictionary<string, MonthlyValues<EnergyKWh>> metrics, H5056HeatingDhwResult heat,
+        H5050EnergyCarrierLedger ledger)
+    {
+        var fan = Enumerable.Range(0,12).Select(i=>heat.Zones.Sum(z=>z.Ledger.VentilationFanAuxiliaryElectricity[i])).ToArray();
+        var owned = metrics.ToDictionary(pair=>pair.Key,pair=>pair.Value);
+        for(int i=0;i<12;i++)
+        {
+            var ventilation=ledger.Flows.Where(f=>f.Use==H5050EnergyUse.Ventilation && !f.IsExport &&
+                f.Carrier==H5050EnergyCarrier.Electricity).Sum(f=>f.EnergyKilowattHours[i]);
+            if(!double.IsFinite(fan[i]) || fan[i]<0 || fan[i]>ventilation+1e-8 ||
+                fan[i]>metrics["SYS.HEATING.AUXILIARY"][i]+1e-8)
+                throw new InvalidOperationException("Inconsistent ventilation fan ownership in heating settlement.");
+        }
+        foreach(var key in new[]{"SYS.HEATING.AUXILIARY","SYS.HEATING.HEB","SYS.HEATING.HTEB"})
+            owned[key]=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(i=>metrics[key][i]-fan[i]));
+        return owned;
     }
 
     internal static IReadOnlyDictionary<string, MonthlyValues<EnergyKWh>> BuildSystemFlowMetrics(
