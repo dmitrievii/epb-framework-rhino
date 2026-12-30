@@ -1551,6 +1551,37 @@ public static class BuildingModelComponentRuntime
                 solar = null;
             }
         }
+        if (solar is { SourceInputsClosed:true, ServedService:"DHW_ONLY", CollectorTypeId:"HIGH_SELECTIVE",
+                HorizonAngleDegrees:0, CollectorSurfaces.Count:1, DhwChargingLoop: { StorageDesignCoveragePercent: 20 or 30 or 40 or 50 } circuit }
+            && !mixedRegulatoryUse && chpItems.Length==0 && pvItems.Length==0 && batteryItems.Length==0
+            && circuit.ZoneId==solar.ServedZoneId && circuit.RegisterId is not null
+            && circuit.RegisterId==circuit.CollectorReturnRegisterId && circuit.RegisterId!=circuit.CylinderId
+            && solar.PipeLengthMetres==circuit.ConditionedPipeMetres+circuit.UnconditionedPipeMetres)
+        {
+            var index = definitions.FindIndex(d => d.ZoneId.Value==circuit.ZoneId);
+            if (index>=0 && definitions[index] is { DhwTopology: { LossInput.StorageType:H5056DhwStorageType.IndirectPost1994 } water } owner
+                && water.LossInput.StorageVolumeLitres==circuit.CylinderLitres)
+            {
+                var tanks = owner.StorageTopology.Where(t=>t.ServiceRole==H5056StorageServiceRole.DomesticHotWater).ToArray();
+                var id = tanks.SingleOrDefault()?.PhysicalStorageId;
+                if (string.IsNullOrEmpty(id)) id=H5056SolarDhwCircuit.CylinderFor(owner.ZoneId.Value);
+                if (id==circuit.CylinderId && tanks.All(t=>t.VolumeLitres==circuit.CylinderLitres))
+                {
+                    var plane=solar.CollectorSurfaces[0];
+                    definitions[index]=owner with
+                    {
+                        StorageTopology=owner.StorageTopology.Select(t=>t.ServiceRole==H5056StorageServiceRole.DomesticHotWater
+                            ? t with {PhysicalStorageId=id} : t).ToArray(),
+                        DhwTopology=water with { LossInput=water.LossInput with {StorageHasSolarRegister=true} },
+                        SolarDhwCircuit=new(id,circuit.RegisterId,new(new ElementId("solar:"+circuit.ZoneId),
+                            plane.AzimuthDegrees,plane.TiltDegrees),solar.CollectorAreaSquareMetres,circuit.CylinderLitres,
+                            circuit.StorageDesignCoveragePercent.Value,circuit.ConditionedPipeMetres,circuit.UnconditionedPipeMetres,
+                            circuit.PipeHeatLossWattsPerMetreKelvin,circuit.PumpWatts,circuit.ColdShutdownOnFullDisplacement)
+                    };
+                    solar=null;
+                }
+            }
+        }
         if (solar is not null && (!solar.H5056ExecutionRouteSupported || !solar.SourceInputsClosed))
         {
             if (solar.DhwChargingLoop is { } loop)
@@ -1558,7 +1589,7 @@ public static class BuildingModelComponentRuntime
                 var dhw = definitions.SingleOrDefault(d => d.ZoneId.Value == loop.ZoneId &&
                     d.ZoneId.Value == solar.ServedZoneId)?.DhwTopology;
                 var message = dhw?.LossInput.StorageVolumeLitres == loop.CylinderLitres
-                    ? $"Solar charging loop for cylinder '{loop.CylinderId}' matches the authored DHW volume. The monthly storage inlet and backup DHW settlement have no executable binding for this circuit."
+                    ? $"Solar charging loop for cylinder '{loop.CylinderId}' matches volume but lacks a unique compatible cylinder, register, pipe or design binding."
                     : $"Solar charging loop cylinder '{loop.CylinderId}' does not match the served zone's installed DHW storage volume.";
                 diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold, message));
             }

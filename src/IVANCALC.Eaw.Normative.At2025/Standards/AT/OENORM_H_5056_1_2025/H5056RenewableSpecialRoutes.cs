@@ -3,6 +3,28 @@ using IVANCALC.Eaw.Core.Primitives;
 
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
+public sealed record H5056SolarDhwCircuit(string CylinderId, string RegisterId, SurfaceOrientation Plane,
+    double Aperture, double Litres, int Coverage, double Inside, double Outside, double LinearLoss, double PumpWatts, bool ColdShutdownOnFullDisplacement)
+{
+    public static string CylinderFor(string zone) => zone + ":solar-dhw-cylinder";
+
+    public H5056RenewableAllocationDiagnostic.SolarYear Resolve(ClimateResult climate, Func<int,double> inlet)
+    {
+        var horizontal = climate.MonthlyHorizontalGlobalIrradiationKWhPerSquareMetre;
+        if (!(horizontal.AnnualSum > 0)) throw new InvalidOperationException("Solar pump calendar requires annual irradiation.");
+        var plane = climate.GetSurface(Plane.SurfaceId).MonthlyIrradiationKWhPerSquareMetre;
+        // H 5056-1 Tables 46, 50, 51, 60. DHW only has no heating-period allocation.
+        return H5056RenewableAllocationDiagnostic.Solar(new(Plane.SurfaceId.Value,CylinderId,RegisterId,
+            H5056RenewableAllocationDiagnostic.Collector.Selective,Aperture,Litres,
+            H5056RenewableAllocationDiagnostic.SolarService.DhwOnly,
+            H5056RenewableAllocationDiagnostic.SolarBuilding.SmallOrDecentralizedRow,
+            H5056RenewableAllocationDiagnostic.SolarTank.Mixed,null,null,Coverage),
+            Enumerable.Range(0,12).Select(i => new H5056RenewableAllocationDiagnostic.SolarMonth(
+                i+1,false,plane[i],1,H5056RenewableAllocationDiagnostic.IrradiationBasis.UnshadedPlane,
+                0,inlet(i),LinearLoss*(30*Inside+37*Outside)*horizontal[i]/horizontal.AnnualSum)).ToArray());
+    }
+}
+
 /// <summary>
 /// Source-transcribed constants and deterministic calculation helpers for the H 5056-2:2025
 /// special renewable/fuel-cell validation equipment. No H 5056-2 output target is consumed here.
@@ -43,6 +65,9 @@ public static class H5056RenewableSpecialRoutes
         ArgumentNullException.ThrowIfNull(existing);
         ArgumentNullException.ThrowIfNull(definitions);
         var result = existing.ToList();
+        foreach (var d in definitions)
+            if (d.SolarDhwCircuit is { } circuit && result.All(x => x.SurfaceId != circuit.Plane.SurfaceId))
+                result.Add(circuit.Plane);
         if (definitions.Any(x => RequiresSouth45Surface(x.Preset)) &&
             result.All(x => x.SurfaceId != South45SurfaceId))
             result.Add(South45Surface);

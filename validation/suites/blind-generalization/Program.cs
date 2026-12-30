@@ -58,7 +58,7 @@ BuildingCase[] cases =
     new("mixed-central-cooling", gas, 16, 13, 3.5, Zones: 2, Profile: "OFFICE", Cooling: "WATER_COOLED_CENTRAL_COMPRESSION", CoolingRating: 48, Ventilation: hr),
     new("mixed-district-cooling", district, 15, 12, 3.35, Zones: 2, Profile: "OFFICE", Cooling: "DISTRICT_COOLING", CoolingRating: 52, Ventilation: noHr),
     new("solar-dhw-small", gas, 10, 12, 2.85, Cylinder: 260, CollectorArea: 4.5, SolarLoop: "Connected"),
-    new("solar-dhw-large", gas, 10, 12, 2.85, Cylinder: 260, CollectorArea: 8.5),
+    new("solar-dhw-large", gas, 10, 12, 2.85, Cylinder: 500, CollectorArea: 8.5, SolarLoop: "Connected"),
     new("storage-compact", gas, 13, 10, 2.8, Cylinder: 180),
     new("storage-large", gas, 13, 10, 2.8, Cylinder: 380),
     new("bivalent-alternative", gas, 14, 10, 2.95, Rating: 26, Bivalence: -4),
@@ -87,6 +87,12 @@ var qualification = new Qualification();
 var solarWrongOwner = Execute(cases.Single(c => c.Name == "solar-dhw-small") with
     { Name = "negative-solar-wrong-owner", SolarZoneOverride = "unconnected-zone", SolarLoop = null });
 var smallSolar = cases.Single(c => c.Name == "solar-dhw-small");
+foreach(var invalid in new[]{smallSolar with {SolarLoop="Wrong cylinder"}, cases.Single(c=>c.Name=="solar-dhw-large") with {Cylinder=260,SolarLoop=null}})
+{
+    var held=Execute(invalid);
+    qualification.Check(held.Diagnostics.Contains("EAW-STAGED-ST-431") && held.States.All(s=>s.Energy is null),
+        invalid.Name+": wrong cylinder or absent circuit rejected");
+}
 var solarLoopNegatives = new[] { "Absent register", "Disconnected return" }
     .Select(mode => Execute(smallSolar with { Name = "negative-solar-" + mode.Replace(' ', '-'), SolarLoop = mode })).ToArray();
 foreach (var negative in solarLoopNegatives)
@@ -107,7 +113,7 @@ foreach (var result in results.Values.Where(r => r.Input.CollectorArea.HasValue)
     qualification.Check(result.Input.SolarLoop is null
         ? result.Diagnostics.Contains("requires a declared solar register", StringComparison.Ordinal)
         : result.SolarCollector?.DhwChargingLoop is { RegisterId: not null }
-            && result.Diagnostics.Contains("EAW-STAGED-ST-431", StringComparison.Ordinal),
+            && result.States.Length==6 && result.States.All(s=>s.Energy is not null && !s.SourceClosed),
         result.Input.Name + ": solar loop authoring and execution are independently classified");
 }
 foreach (var result in results.Values.Where(r => r.Input.ChpThermal.HasValue))
@@ -124,6 +130,18 @@ qualification.Check(mixedDistrict.Stage == "Calculate" && mixedDistrict.States.L
     && mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
     "A district plant with unresolved common ownership cannot publish an exclusive-zone or reclassified cooling ledger");
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
+foreach (var design in cases.Where(c=>c.CollectorArea.HasValue))
+{
+    var higherPump=Execute(design with {SolarPumpWatts=35});
+    foreach (var state in results[design.Name].States)
+    {
+        var changed=higherPump.States.Single(s=>s.Scenario==state.Scenario);
+        var delta=changed.Energy!.SystemFlowMetrics["SYS.DHW.AUXILIARY"].AnnualSum-
+            state.Energy!.SystemFlowMetrics["SYS.DHW.AUXILIARY"].AnnualSum;
+        var allowable=state.Scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
+        qualification.Check(Math.Abs(delta-(allowable?0:10))<1e-8,design.Name+"/"+state.Scenario+": 10 W pump increment posted once");
+    }
+}
 var solarControls = qualification.VerifySolarCollectors(results.Values);
 qualification.Check(negatives[0].States.All(s => s.Energy is null)
     && negatives[0].Stage == "EPB Model", "Disconnected circulation fails model admission");
@@ -201,9 +219,9 @@ static Observation Execute(BuildingCase input)
             {
                 string zone = building.Zones[0].ZoneId;
                 string? register = topology == "Absent register" ? null : zone + ":solar-register";
-                solarData.WithInput(6, new EawSolarDhwLoop(zone, zone + ":solar-dhw-cylinder", register,
+                solarData.WithInput(6, new EawSolarDhwLoop(zone, topology=="Wrong cylinder" ? "another-tank" : H5056SolarDhwCircuit.CylinderFor(zone), register,
                     topology == "Disconnected return" ? null : register, input.Cylinder!.Value,
-                    5, 10, .22, 380, 150, 25, 8, 4));
+                    5, 10, .22, 380, 150, input.SolarPumpWatts, 8, 4, 20, ColdShutdownOnFullDisplacement:true));
             }
             new SolarThermalComponent().TestSolve(solarData);
             sourceMessages = Diagnostics(solarData);
@@ -430,7 +448,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
     double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null,
-    string? SolarLoop = null)
+    string? SolarLoop = null, double SolarPumpWatts = 25)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {

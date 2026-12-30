@@ -1111,7 +1111,7 @@ internal sealed class H5050ScenarioMaterializer
 
         var h5050HeatingDefinitions = releasedHeating
              .Select(x => isAllowable
-                ? x.WithoutInstalledBoilerOperation() : x)
+                ? x.WithoutInstalledBoilerOperation() with { SolarDhwCircuit=null } : x)
              .Select(x => UsesComparativeAirWaterQuality(x) ? x with
              {
                  Overrides = (x.Overrides ?? new H5056SystemOverrides()) with

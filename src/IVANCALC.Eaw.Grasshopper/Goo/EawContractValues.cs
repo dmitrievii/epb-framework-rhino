@@ -578,7 +578,7 @@ public sealed record EawSolarDhwLoop(string ZoneId, string CylinderId, string? R
     string? CollectorReturnRegisterId, double CylinderLitres, double ConditionedPipeMetres,
     double UnconditionedPipeMetres, double PipeHeatLossWattsPerMetreKelvin,
     double RegisterConductanceWattsPerKelvin, double DesignFlowLitresPerHour, double PumpWatts,
-    double PumpStartDifferenceKelvin, double PumpStopDifferenceKelvin);
+    double PumpStartDifferenceKelvin, double PumpStopDifferenceKelvin, int? StorageDesignCoveragePercent = null, bool ColdShutdownOnFullDisplacement = false);
 
 public sealed record EawPhotovoltaicData(
     IReadOnlyList<EawSurfaceGeometryDescriptor> PvSurfaces,

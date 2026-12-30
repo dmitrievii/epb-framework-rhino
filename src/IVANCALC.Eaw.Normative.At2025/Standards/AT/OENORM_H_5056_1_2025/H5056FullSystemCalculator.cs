@@ -801,6 +801,16 @@ internal sealed class H5056FullSystemCalculator
                 ? H5056RenewableSpecialRoutes.SolarNetYield(climate, i, defaults.SolarCollectorAreaSquareMetres, pre.ReferenceFloorAreaSquareMetres)
                 : Math.Max(0.0, solarGross[i] * (1.0 - defaults.SolarPipeLossFraction))).ToArray();
 
+        var circuit = definition.SolarDhwCircuit;
+        if (circuit is not null && (renewablePosting is not null || comparisonCollector ||
+            metadata.Features.HasFlag(H5056SystemFeature.SolarThermal) ||
+            definition.DhwTopology?.LossInput is not { StorageHasSolarRegister:true } tank ||
+            tank.StorageVolumeLitres!=circuit.Litres))
+            throw new InvalidOperationException("Solar DHW requires exclusive collector and register ownership.");
+        var solarYear = circuit?.Resolve(climate,i=>H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(
+            pre.UsefulDhwHeatDemandKilowattHours[i],twEmit[i],twDist[i],twStore[i],0,0,
+            auxiliaryPreGeneration?.DhwDistributionAuxiliary[i]??0,auxiliaryPreGeneration?.DhwHeatExchangerAuxiliary[i]??0));
+
         // B12G: Eq.(169) service boundary before solar, excluding recoverable collector-pipe heat
         // as permitted in §10.1. No target values and no change to the inherited yield model.
         var solarHeatingBasis = new double[12]; var solarDhwBasis = new double[12];
@@ -837,7 +847,12 @@ internal sealed class H5056FullSystemCalculator
         {
             var dhwNeed = pre.UsefulDhwHeatDemandKilowattHours[i] + twEmit[i] + twDist[i] + twStore[i];
             var heatingNeed = building.HeatingDemand[i] + hEmit[i] + hDist[i] + hStore[i];
-            if (renewablePosting is not null)
+            if (solarYear is not null)
+            {
+                solarAvailable[i]=solarYear.Months[i].Net;
+                solarDhw[i]=solarYear.Months[i].Dhw;
+            }
+            else if (renewablePosting is not null)
             {
                 solarDhw[i] = renewablePosting.DhwKWh[i];
                 solarHeating[i] = renewablePosting.HeatingKWh[i];
@@ -906,7 +921,9 @@ internal sealed class H5056FullSystemCalculator
             // Keep total storage losses in Eq. (74)/(15); location partitions the gain, not the loss.
             recoverableHeating[i] = H5056NormativeEquationKernel.Eq20RecoverableHeatingLosses(
                 hEmit[i], distribution.ConditionedMonthlyLosses[i], heatingStorage?.ConditionedMonthlyLosses[i] ?? 0.0);
-            recoverableSolar[i] = renewablePosting is not null ?
+            recoverableSolar[i] = solarYear is not null && circuit is not null
+                ? (fH>0 && circuit.Inside>0 ? solarYear.Months[i].AppliedPipeLoss * (30*circuit.Inside)/(30*circuit.Inside+37*circuit.Outside) : 0)
+                : renewablePosting is not null ?
                 renewablePosting.RecoverableLoopHeatKWh[i]+renewablePosting.RecoverableStorageHeatKWh[i]
                 : H5056ActualReferenceMethod.IsSolarWoodchip(definition) && fH > 1e-12
                 ? comparisonCollector ? WRecovery(i) : H5056RenewableSpecialRoutes.SolarRecoverableHeatedPipeLoss(
@@ -920,7 +937,7 @@ internal sealed class H5056FullSystemCalculator
                 Math.Max(1e-12,building.NumericalParameterHeating[i]),hEmit[i],hDist[i],hStore[i],
                 recoverableHeating[i],recoverableDhw[i],recoverableSolar[i],airHeating.RecoverableLoss[i],
                 airHeating.TotalLoss[i],solarHeating[i],DirectAirSupply:airHeating.DirectSupply[i]),
-                waterInput,physicalSolarOwnership is not null||solarBufferOwner is not null);
+                waterInput,solarYear is not null||physicalSolarOwnership is not null||solarBufferOwner is not null);
             utilizationFactors[i]=service.Heating.Utilization;
             requiredH[i]=service.Heating.RequiredHeat;
             requiredTw[i]=service.RequiredWater;
@@ -1214,7 +1231,7 @@ internal sealed class H5056FullSystemCalculator
                 executionContext.DiagnosticStoredCombinedBoilerSharedCycling,
                 executionContext.DiagnosticInstantaneousCombinedBoilerLocalTopology,
                 exactDhwRow?.SingleFamilyHouse ?? false,
-                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,solarBackup?solarNet:null);
+                combinedReference, executionContext.DiagnosticSolarZeroDemandShutdown, generationRow.Route==H5056HeatingGenerationRoute.CombinedDistrictTertiary?sharedRatingPerUnit:null, executionContext.DiagnosticTertiaryOnly || localTertiary, (executionContext.SolarFanOperatingDays is not null||solarBufferOwner is not null) ? heatingStorage?.VolumeLitres ?? throw new InvalidOperationException("REF5X shared buffer missing") : null, actualDhwRating,boilerDuty,(solarBackup || circuit?.ColdShutdownOnFullDisplacement==true)?solarNet:null);
             if(solarBufferOwner is not null)
             {
                 if(!solarBackup||connected is null||connected.FixedHeatingOwner!=solarBufferOwner||
@@ -1516,6 +1533,12 @@ internal sealed class H5056FullSystemCalculator
                     throw new InvalidOperationException("EAW-H5056-DHW-SPLIT-003: water heater loss differs from common Eq.54.");
             }
 
+            if (circuit is not null)
+            {
+                var horizontal=climate.MonthlyHorizontalGlobalIrradiationKWhPerSquareMetre;
+                auxTw[i]+=H5056NormativeEquationKernel.Eq257SolarAuxiliaryEnergy(3,usageDays[i],circuit.PumpWatts,
+                    1000,7,4500,horizontal[i],horizontal.AnnualSum);
+            }
             if (renewablePosting is not null)
             {
                 // H5056 §13 already counts the simplified collector pump for solar presets.
@@ -1798,6 +1821,7 @@ internal sealed class H5056FullSystemCalculator
         Receipt("AuxiliaryEnergy", exactAuxiliary?.Diagnostics.SourceClosed, true, !hp, exactAuxiliary?.Diagnostics.Source ?? "No auxiliary diagnostic; optional on conventional and EN48 routes.");
         Receipt("HeatingStorage", heatingStorage?.SourceClosed, conventional || en48, true, heatingStorage?.Source ?? "No heating storage diagnostic; optional legacy check.");
         Receipt("ConventionalPresetSemantics", conventional && genericGenerator is null ? H5056ConventionalGeneratorSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset) : null, conventional && genericGenerator is null, false, "Legacy preset check bypassed for an independently typed generator; not a certification of that generator.");
+        if (solarYear is not null) Receipt("ConnectedSolarDhw",false,true,false,"Monthly DHW charging circuit, comparative only.");
         Receipt("SolarPresetSemantics", conventional && renewablePosting is null ? H5056SolarThermalSourceSemantics.SourceSemanticsClosedForPreset(metadata.Preset) : null, conventional && renewablePosting is null, false, "Legacy solar preset check; explicit renewable posting is evaluated elsewhere.");
         Receipt("ChpPresetSemantics", conventional && genericGenerator is null ? H5056ChpSourceSemantics.ProductionExecutionAllowedForPreset(metadata.Preset) : null, conventional && genericGenerator is null, false, "Legacy CHP preset execution check.");
         Receipt("AnnexCProjectQualification", annexCPlant is null, true, false, "Existing hold for physical Annex C plant; absence passes this hold only.");

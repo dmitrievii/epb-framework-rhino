@@ -292,6 +292,7 @@ internal sealed class Qualification
             {
                 var irradiation = climate.Resolve(new(basis, 67612, result.Input.Altitude, [plane]))
                     .GetSurface(plane.SurfaceId).MonthlyIrradiationKWhPerSquareMetre.ToArray();
+                var horizontal=climate.Resolve(new(basis,67612,result.Input.Altitude,[plane])).MonthlyHorizontalGlobalIrradiationKWhPerSquareMetre;
                 var gross = new double[12];
                 for (int month = 0; month < gross.Length; month++)
                 {
@@ -303,6 +304,20 @@ internal sealed class Qualification
                         H5056RenewableSpecialRoutes.MonthlySolarOperatingPointX[month]);
                     Near(gross[month], result.Input.CollectorArea.Value * irradiation[month] * (.80 - 3.5 * x[month]),
                         $"{result.Input.Name}/{basis}/{month + 1}: unshaded aperture gross potential");
+                }
+                foreach(var state in result.States.Where(s=>s.Scenario.ToString().EndsWith(basis+"Climate",StringComparison.Ordinal)))
+                {
+                    var metrics=state.Energy!.SystemFlowMetrics;
+                    var allowable=state.Scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
+                    for(int i=0;i<12;i++)
+                    {
+                        double Month(string key)=>metrics["SYS.DHW."+key][i];
+                        var available=Math.Max(0,.95*gross[i]-.22*(5*30+10*37)*horizontal[i]/horizontal.AnnualSum);
+                        var backup=Month("GENERATOR_USEFUL");
+                        var delivered=Month("SOLAR_YIELD");
+                        Near(delivered,allowable?0:Math.Min(available,backup+delivered),result.Input.Name+"/"+state.Scenario+"/"+i+": DHW cap and loop loss");
+                        Near(Month("GENERATOR_FINAL"),backup+Month("GENERATION_LOSS"),result.Input.Name+"/"+state.Scenario+"/"+i+": backup settlement");
+                    }
                 }
                 evidence.Add(new { result.Input.Name, Scope = "UncappedCollectorPotential", ClimateBasis = basis,
                     surface, IrradiationKwhPerSquareMetre = irradiation, GrossKwh = gross });
