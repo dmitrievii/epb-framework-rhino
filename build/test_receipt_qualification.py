@@ -1,0 +1,30 @@
+import math
+import unittest
+from build.receipt_qualification import differences
+
+
+class ReceiptTests(unittest.TestCase):
+    def kind(self, old, new):
+        return next(differences(old, new))["kind"]
+
+    def test_energy_boundaries(self):
+        for field, limit in (("MonthlyKilowattHours", 1e-6), ("PublishedEnergy", .01)):
+            key = "January" if field == "MonthlyKilowattHours" else "FinalEnergyKilowattHoursPerSquareMetreYear"
+            def receipt(value):
+                return {field: {key: value}}
+            for value in (1e-12, 1e-9, limit):
+                self.assertEqual(self.kind(receipt(0.), receipt(value)), "ENGINEERING_EQUIVALENT")
+            self.assertEqual(self.kind(receipt(0.), receipt(math.nextafter(limit, math.inf))), "MATERIAL")
+
+    def test_structure(self):
+        for key in ("Carrier", "Scenario", "SourceClosed", "EquipmentId", "Service", "Topology"):
+            self.assertEqual(self.kind({key: 1}, {key: True}), "STRUCTURAL_OR_EXACT_VALUE")
+            self.assertEqual(self.kind({key: "A"}, {key: "B"}), "STRUCTURAL_OR_EXACT_VALUE")
+        self.assertEqual(self.kind({"Evidence": []}, {}), "MISSING_OR_EXTRA_FIELD")
+        self.assertEqual(self.kind({"Rating": 1.}, {"Rating": 1.+1e-12}), "EXACT_QUANTITY_MISMATCH")
+
+    def test_invalid_and_equal(self):
+        self.assertFalse(list(differences([1.], [1.])))
+        for value in (math.inf, -math.inf, math.nan):
+            self.assertEqual(self.kind([value], [value]), "NON_FINITE")
+

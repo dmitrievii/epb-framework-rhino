@@ -13,26 +13,10 @@ route_rows=[]; routes=Counter(); closed_states=0
 # in one configuration must not conceal discrepancies in the remaining 43.
 a.output.mkdir(parents=True,exist_ok=True)
 discrepancies=[]
-def differences(old,new,path=''):
-    if type(old)!=type(new):
-        yield {'path':path,'expected':str(type(old).__name__),'actual':str(type(new).__name__)};return
-    if isinstance(old,dict):
-        for k in sorted(old.keys()|new.keys()):
-            p=path+'/'+k
-            if k not in old or k not in new:yield {'path':p,'expected':'present' if k in old else 'absent','actual':'present' if k in new else 'absent'}
-            else:yield from differences(old[k],new[k],p)
-    elif isinstance(old,list):
-        if len(old)!=len(new):yield {'path':path+'/length','expected':len(old),'actual':len(new)}
-        for i,(x,y) in enumerate(zip(old,new)):yield from differences(x,y,path+'/'+str(i))
-    elif isinstance(old,float) and (not math.isfinite(old) or not math.isfinite(new)):
-        yield {'path':path,'expected':str(old),'actual':str(new),'kind':'NON_FINITE'}
-    elif old!=new:
-        row={'path':path,'expected':old,'actual':new}
-        if isinstance(old,float):
-            row.update(kind='NUMERIC_FLOAT',absolute=abs(old-new))
-        else:
-            row['kind']='STRUCTURAL_OR_EXACT_VALUE'
-        yield row
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[3]))
+from build.receipt_qualification import differences
+exact_receipts = set()
+exact_states = 0
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')}
@@ -48,6 +32,9 @@ for group in ('conventional','local','nwg'):
                 for d in differences(prev,cur):
                     count+=1;kinds[d.get('kind','STRUCTURAL_OR_EXACT_VALUE')]+=1
                     if len(sample)<24:sample.append(d)
+                if not count:
+                    exact_receipts.add((group,mode,name))
+                exact_states += sum(not any(differences(x,y)) for x,y in zip(prev["States"],cur["States"]))
                 if count:
                     discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'difference_kinds':dict(kinds),'first_differences':sample})
                 if mode=='direct':
@@ -228,11 +215,10 @@ for group in ('conventional','local','nwg'):
                 raise ValueError('Final numerical adapter did not release physical heating rows')
             if (actual['PhysicalSelection'] or actual['FuelCell']) and actual.get('GraphBindingStatus')!='FINAL_IMPORTED_PHYSICAL_HEATING_OWNER_VALIDATED':
                 raise ValueError('Imported heating final numerical ownership missing')
-            if receipt!=expected:
+            if any(differences(expected,receipt)):
                 import itertools
                 discrepancies.append({**key,'status':'PHYSICAL_DIFFERENCE',
                     'first_differences':list(itertools.islice(differences(expected,receipt),24))})
-                continue
             for suffix in ('.json','-states.csv','-requirements.csv'):
                 if (folder/'reports'/(stem+suffix)).read_bytes()!=(a.replay/group/'reports'/(stem+suffix)).read_bytes():
                     raise ValueError('Changed report '+suffix)
@@ -628,7 +614,7 @@ for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()
         for name,f in sorted(new.items()):
-            prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(f.read_text())['Receipt'];receipt_exact=prev==cur;assert cur['AllSixPublished'] and len(cur['States'])==6 and cur['RkRequirement'] is not None
+            prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(f.read_text())['Receipt'];receipt_exact=(group,mode,name) in exact_receipts;assert cur['AllSixPublished'] and len(cur['States'])==6 and cur['RkRequirement'] is not None
             state_records+=6
             if mode!='direct':continue
             stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports';rep=json.loads((d/(stem+'.json')).read_text());assert len(rep['States'])==6 and rep['RkRequirement']==cur['RkRequirement'];assert len(list(csv.DictReader((d/(stem+'-states.csv')).open())))>=6;assert len(list(csv.DictReader((d/(stem+'-requirements.csv')).open())))==1
@@ -646,21 +632,22 @@ for group in ('conventional','local','nwg'):
                     'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
                     'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
             rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':receipt_exact,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
-if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
-    raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
 assert len(rows)==44 and state_records==528 and report_states==264
 assert categories=={'COMPARATIVE_METHOD_RESULT':241,'HISTORICALLY_VALIDATED_ACCOUNTING':2,'ENGINEERING_SITE_SIZING_EXTENSION':9,'EQUIPMENT_ENERGY_WITH_SHORTFALL':6,'DECLARED_PHYSICAL_ENGINEERING':6}
 a.output.mkdir(parents=True,exist_ok=True)
 with (a.output/'44-case-component-chain.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
 result={'monthly_carrier_checks':sum(12*len(r['CarrierResiduals']) for r in physical),
-        'max_carrier_residual_kwh':max(max(r['CarrierResiduals'].values()) for r in physical),'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':88,'exact_state_records_both_paths':state_records,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':closed_states}
+        'max_carrier_residual_kwh':max(max(r['CarrierResiduals'].values()) for r in physical),'fresh_physical_cases':len(physical),'fresh_physical_states':sum(r['states'] for r in physical),'managed_configurations':44,'exact_full_receipts':len(exact_receipts),'exact_state_records_both_paths':exact_states,'direct_report_states':report_states,'direct_report_annual_indicator_comparisons':report_states*6,'rk_requirement_exports':44,'equipment_chunk_roundtrips':38,'methodology_admission':dict(categories),'native_original_cases':0,'native_manual_ui':'NOT_RUN','statutory_source_closed_states':closed_states}
 (a.output/'managed-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
 # Distinguish typed external owners from graph-authored service rows.
 # The adapter can validate an external owner even when it does not own its
 # numerical inputs. Neither presence nor row counts prove numerical dispatch.
 physical_by_key={(r['group'],r['configuration']):r for r in physical}
 for row in route_rows:
-    witness=physical_by_key[(row['group'],row['configuration'])]
+    witness=physical_by_key.get((row['group'],row['configuration']))
+    if witness is None:
+        row['physical_evidence_missing']=True
+        continue
     row['final_service_graph']=witness['FinalServiceGraph']
     row['ordinary_route']=witness['National']['Route']
     row['ordinary_published_states']=sum(s['Published'] for s in witness['National']['States'])
@@ -701,4 +688,16 @@ census={'national':national_summary,'configuration_count':len(route_rows),'publi
     'cases_with_unconnected_generator_outputs':sum(any(g['ConnectedOutputs']==0 for g in r['FinalServiceGraph']['Generators']) for r in physical),
     'native_rhino':'NOT_RUN','cases':route_rows}
 (a.output/'44-case-route-census.json').write_text(json.dumps(census,indent=2)+'\n')
+kinds=Counter()
+for finding in discrepancies:
+    kinds.update(finding.get('difference_kinds',{}))
+qualification=dict(exactReceipts=len(exact_receipts),exactStates=exact_states,
+    differenceKinds=dict(kinds), published=sum(bool(s['Published']) for s in national_states),
+    monthlyEquivalent=sum(s.get('MonthlyServiceParity') is True for s in national_states),
+    annualEquivalent=sum(s.get('EnergyParity') is True for s in national_states),
+    sourceClosed=sum(s.get('SourceClosed') is True for s in national_states))
+(a.output/'receipt-qualification.json').write_text(json.dumps(qualification,indent=2,allow_nan=False))
+print(json.dumps(qualification))
 print(json.dumps(result,indent=2))
+if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
+    raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
