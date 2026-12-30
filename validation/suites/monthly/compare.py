@@ -2,7 +2,7 @@
 """Compare current managed Calculate receipts and report projection to REF16B evidence.
 The native UI/geometry/archive remains a separate gate. Run replay.sh first.
 """
-import argparse, csv, json, pathlib, sys
+import argparse, csv, json, pathlib, sys, math
 from collections import Counter
 p=argparse.ArgumentParser();p.add_argument('baseline',type=pathlib.Path);p.add_argument('replay',type=pathlib.Path);p.add_argument('--output',type=pathlib.Path,required=True);a=p.parse_args()
 rows=[]; categories=Counter(); state_records=0; report_states=0
@@ -24,8 +24,15 @@ def differences(old,new,path=''):
     elif isinstance(old,list):
         if len(old)!=len(new):yield {'path':path+'/length','expected':len(old),'actual':len(new)}
         for i,(x,y) in enumerate(zip(old,new)):yield from differences(x,y,path+'/'+str(i))
+    elif isinstance(old,float) and (not math.isfinite(old) or not math.isfinite(new)):
+        yield {'path':path,'expected':str(old),'actual':str(new),'kind':'NON_FINITE'}
     elif old!=new:
-        yield {'path':path,'expected':old,'actual':new}
+        row={'path':path,'expected':old,'actual':new}
+        if isinstance(old,float):
+            row.update(kind='NUMERIC_FLOAT',absolute=abs(old-new))
+        else:
+            row['kind']='STRUCTURAL_OR_EXACT_VALUE'
+        yield row
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')}
@@ -36,13 +43,13 @@ for group in ('conventional','local','nwg'):
                 discrepancies.append({**key,'status':'MISSING_OR_EXTRA_RECEIPT'});continue
             try:
                 prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(new[name].read_text())['Receipt']
-                if prev!=cur:
-                    # Bound stored detail, not the number of cases scanned.
-                    count=0;sample=[]
-                    for d in differences(prev,cur):
-                        count+=1
-                        if len(sample)<24:sample.append(d)
-                    discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'first_differences':sample})
+                # Scan even equal receipts for non-finite values. No tolerance is applied here.
+                count=0;sample=[];kinds=Counter()
+                for d in differences(prev,cur):
+                    count+=1;kinds[d.get('kind','STRUCTURAL_OR_EXACT_VALUE')]+=1
+                    if len(sample)<24:sample.append(d)
+                if count:
+                    discrepancies.append({**key,'status':'RECEIPT_DIFFERENCE','difference_count':count,'difference_kinds':dict(kinds),'first_differences':sample})
                 if mode=='direct':
                     stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports'
                     rep=json.loads((d/(stem+'.json')).read_text())
@@ -615,12 +622,13 @@ print('USEFUL HEATING FIRST DIFFERENCE GROUPS',useful_groups)
 (a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\n')
 (a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
-# Exact oracle below is intentionally unchanged.
+# Exact oracle remains mandatory via the accumulated discrepancy gate below.
+# Continue downstream contract checks even when receipt equality fails.
 for group in ('conventional','local','nwg'):
     for mode in ('receipts','direct'):
         old={f.name:f for f in (a.baseline/group/mode).glob('*.receipt.json')};new={f.name:f for f in (a.replay/group/mode).glob('*.receipt.json')};assert old and old.keys()==new.keys()
         for name,f in sorted(new.items()):
-            prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(f.read_text())['Receipt'];assert prev==cur,(group,mode,name,'changed receipt');assert cur['AllSixPublished'] and len(cur['States'])==6 and cur['RkRequirement'] is not None
+            prev=json.loads(old[name].read_text())['Receipt'];cur=json.loads(f.read_text())['Receipt'];receipt_exact=prev==cur;assert cur['AllSixPublished'] and len(cur['States'])==6 and cur['RkRequirement'] is not None
             state_records+=6
             if mode!='direct':continue
             stem=name.removesuffix('.receipt.json');d=a.replay/group/'reports';rep=json.loads((d/(stem+'.json')).read_text());assert len(rep['States'])==6 and rep['RkRequirement']==cur['RkRequirement'];assert len(list(csv.DictReader((d/(stem+'-states.csv')).open())))>=6;assert len(list(csv.DictReader((d/(stem+'-requirements.csv')).open())))==1
@@ -637,7 +645,7 @@ for group in ('conventional','local','nwg'):
                 'states':[{'scenario':s['Scenario'],'status':s['Status'],
                     'methodology':s.get('MethodologyAdmission'),'plant_authority':s.get('PlantAuthority'),
                     'source_closed':s.get('SourceClosed',False),'holds':s.get('Holds',[])} for s in cur['States']]})
-            rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':True,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
+            rows.append({'configuration':stem,'group':group,'published_states':6,'report_states':6,'receipt_exact':receipt_exact,'requirement_boundary':True,'managed_equipment_chunk_roundtrip':'PASS' if group!='nwg' else 'NOT_RUN','native_manual_ui':'NOT_RUN','native_populated_document':'NOT_RUN','report_path':f'{group}/reports/{stem}-states.csv'})
 if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
     raise RuntimeError(f"Physical or historical comparison failed: {len(physical)} exact physical cases, {len(discrepancies)} findings")
 assert len(rows)==44 and state_records==528 and report_states==264
