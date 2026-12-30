@@ -127,7 +127,8 @@ qualification.VerifySharedDistrict(results["district-dual-pavilion"]);
 var mixedDistrict = results["mixed-district-cooling"];
 qualification.Check(mixedDistrict.Stage == "Calculate" && mixedDistrict.States.Length == 6
     && mixedDistrict.States.All(s => s.Energy is null && !s.SourceClosed)
-    && mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
+    && mixedDistrict.Diagnostics.Contains("DISTRICT-COOLING-UNRATED", StringComparison.Ordinal)
+    && !mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
     "A district plant with unresolved common ownership cannot publish an exclusive-zone or reclassified cooling ledger");
 var equipmentControls = qualification.VerifyEquipmentControls(cases);
 foreach (var design in cases.Where(c=>c.CollectorArea.HasValue))

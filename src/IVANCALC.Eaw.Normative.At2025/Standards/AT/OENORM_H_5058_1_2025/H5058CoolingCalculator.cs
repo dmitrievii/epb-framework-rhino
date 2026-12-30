@@ -111,16 +111,26 @@ public sealed partial class H5058CoolingCalculator
         return CalculateSharedCore(project,definition,demand,null,dhw,MonthlyValues<EnergyKWh>.Zero,dxComparison:true);
     }
 
+    public H5058SharedCoolingReceipt CalculateSharedDistrictInlet(EawProject project,H5058CoolingDefinition definition,
+        MonthlyDemandResult demand,H5056DhwPreBalanceResult dhw)
+    {
+        if(definition.SystemKind!=H5058CoolingSystemKind.DistrictCooling ||
+           definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
+           definition.RltCoolingMedium!=H5058RltCoolingMediumKind.None)
+            throw new ArgumentException("Expected static district cooling without air cooling.");
+        return CalculateSharedCore(project,definition,demand,null,dhw,null,district:true);
+    }
+
     private H5058SharedCoolingReceipt CalculateSharedCore(EawProject project,
         H5058CoolingDefinition definition, MonthlyDemandResult demand, H5057RltResult? rlt,
-        H5056DhwPreBalanceResult? dhw, MonthlyValues<EnergyKWh>? commonCoolingFan, bool dxComparison=false)
+        H5056DhwPreBalanceResult? dhw, MonthlyValues<EnergyKWh>? commonCoolingFan, bool dxComparison=false,bool district=false)
     {
         var zoneIds=demand.Zones.Select(z=>z.ZoneId).ToArray();
         if(zoneIds.Length==0||zoneIds.Distinct().Count()!=zoneIds.Length||
             definition.ZoneIds.Count!=zoneIds.Length||!definition.ZoneIds.ToHashSet().SetEquals(zoneIds)||
-            (!dxComparison&&(rlt is null||rlt.Zones.Count!=zoneIds.Length||!rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
+            (!district&&!dxComparison&&(rlt is null||rlt.Zones.Count!=zoneIds.Length||!rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
             (dhw is not null&&(!dhw.IsCalculated||dhw.Zones.Count!=zoneIds.Length||!dhw.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
-            (!dxComparison&&(definition.CoolingTopology is not (H5058CoolingTopology.CombinedRltAndStatic or H5058CoolingTopology.RltOnly)||
+            (!district&&!dxComparison&&(definition.CoolingTopology is not (H5058CoolingTopology.CombinedRltAndStatic or H5058CoolingTopology.RltOnly)||
             definition.RltCoolingMedium is H5058RltCoolingMediumKind.None or H5058RltCoolingMediumKind.DirectExpansion or H5058RltCoolingMediumKind.FreeCoolingTower||
             definition.SystemKind is not (H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression)))||
             definition.CapacityResolutionMode!=H5058CoolingCapacityResolutionMode.Declared||
@@ -154,6 +164,9 @@ public sealed partial class H5058CoolingCalculator
             b.Ledger.UnallocatedCorrectedCooling[m]))).ToArray();
         var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,totalCooling[m],
             d.NominalCoolingCapacityKilowatts*24*days[m])).ToArray();
+        if(district)
+            return new(generatorId,rows.ToArray(),generation,diagnostics.ToArray())
+                {PeriodChecks=periods,CapacityChecks=limits,AuxiliaryHold="District cooling distribution and conversion remain independent."};
         H5058SharedAuxiliaryReceipt? auxiliary=null;
         H5058IndependentPumpReceipt? independent=null;
         H5058Eq61To64FinalLedger? independentFinal=null;

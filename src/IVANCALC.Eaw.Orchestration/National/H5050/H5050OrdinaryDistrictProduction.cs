@@ -44,7 +44,7 @@ public static class H5050OrdinaryDistrictProduction
         // Limit to the carrier convention already supported by the audited final ledger check.
         Need(e.Carrier==H5050EnergyCarrier.DistrictHeatNonRenewable,"other district carrier classes not yet qualified in this lane");
         bool residential=r.Project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse&&r.Project.UseZones.Count>1&&r.Project.UseZones.All(z=>z.IsHeated&&!z.IsCooled)&&r.Project.VentilationDefinitions.All(x=>x.Mode==VentilationMode.Natural)&&r.LightingDefinitions.Count==0&&r.RltDefinitions.Count==0&&r.CoolingDefinitions.Count==0&&r.PhotovoltaicDefinitions.Count==0;
-        Need(residential||IsDefaultNwgDx(r),"residential natural ventilation heating/DHW only or scoped symmetric HOTEL DX default");
+        Need(residential||IsDefaultNwgDx(r)||IsSharedDistrictCooling(r),"residential natural ventilation heating/DHW only or scoped symmetric HOTEL DX default");
         Need(r.StopAfterBuildingDemandStage==12&&r.ClimateOverride is null&&r.SiteDesignTemperature is null&&r.MonthlyEnergyNeedOverride is null&&r.SharedMonthlyPlan is null&&r.IndependentMonthlyPlantGroups is null&&r.InstalledCatalogInputs is null&&r.InstalledPhysicalSelection is null&&r.InstalledAirServiceSelection is null&&r.InstalledT59ApSelection is null&&r.InstalledChpSelection is null&&r.ActualReferenceMethod is null&&r.ReferenceComparisonMethod is null&&r.ComparativeAllowablePlant is null&&r.ComparativeReferencePlant is null&&r.SharedHeatingPhysicalSource is null&&r.SharedHeatingInletSource is null&&r.SharedHeatingUpstreamSource is null&&r.GroupedNwgNetworkEvidence is null&&!r.EnableApEquivalentH5050Settlement&&!r.EnableApEquivalentRltCoolingComparison&&r.CoupledNightCalendar==H5057NightCalendarMode.Disabled&&!r.ApNaturalReferenceVentilation&&!r.CatalogActualServicesOnly,"exclusive complete native monthly owner required");
         Need(r.ExternalSystemEnergy==new H5050ExternalSystemEnergy()&&r.ExternalMonthlyConversionFactors.Count==0&&!r.UseOibReferenceBoilerCoefficientsInAllowableScenarios&&r.DistrictCoolingConversionApproval is null&&r.NativeSolarThermalPostingsByClimate.Count==0&&!r.ActivateNativeEn48InNationalCalculate&&r.NativeBoilerCandidates.Count==0&&r.NativeHeatPumpCandidates.Count==0&&r.NativeAcceptedHydronicPumpCandidates.Count==0&&r.NativeAcceptedLuminaireCandidates.Count==0&&r.NativeSharedHeatPumpPlantEvidence.Count==0&&r.NativeEn48HeatingCandidates.Count==0&&r.NativeChpCandidates.Count==0&&r.NativeDistrictEnergyCandidates.Count==0&&r.NativeSharedThermalServicePlansByClimate.Count==0&&r.NativeR13HvacGraph is null&&r.NativeR13HvacSourceYears.Count==0&&r.NativeR14DirectGenerationStatus is null&&r.NativeR15SharedStorageDispatchStatus is null,"competing native or external energy authority");
         Need(r.NativeFrozenPumps.Count==0&&r.NativePumpHourlySources.Count==0&&r.NativeWindElectricalCandidates.Count==0&&r.NativeElectricalBusEvidence.Count==0&&r.NativeHourlyElectricalBusEvidence.Count==0&&r.NativeAhuElectricalPostings.Count==0&&r.NativeHourlyCircuitSourceYears.Count==0&&r.NativeHourlyPumpThermalRoutings.Count==0&&r.NativeHourlyPumpOperatingPoints.Count==0&&r.NativePumpHydraulicControls.Count==0&&r.NativeCircuitHydraulicControls.Count==0&&r.NativePumpH5050Bindings.Count==0&&r.NativeElectricDeviceBindings.Count==0&&r.NativeUnifiedStorageEvidenceByClimate.Count==0&&r.NativeUnifiedStorageAtomicBindingsByClimate.Count==0&&r.NativeUnifiedSharedPlantBindingsByClimate.Count==0&&r.UnifiedVentilationPostings.Count==0,"competing pump, storage or ventilation authorities");
@@ -55,6 +55,15 @@ public static class H5050OrdinaryDistrictProduction
     }
     // Exact default definition, not an inferred technology selection. Explicit authoring
     // changes stay on their original production routes until independently qualified.
+    private static bool IsSharedDistrictCooling(EawCalculationRequest r) =>
+        r.OrdinaryDistrictEvidence?.Physical.AutomaticSymmetricDefault==true &&
+        r.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
+        r.Project.UseZones.All(z=>z.IsHeated && z.IsCooled) && r.PhotovoltaicDefinitions.Count==0 &&
+        r.CoolingDefinitions is [{SystemKind:H5058CoolingSystemKind.DistrictCooling,
+            CoolingTopology:H5058CoolingTopology.StaticOrDecentralOnly,
+            CapacityResolutionMode:H5058CoolingCapacityResolutionMode.Declared} cooling] &&
+        cooling.ZoneIds.ToHashSet().SetEquals(r.Project.UseZones.Select(z=>z.Id));
+
     internal static bool IsDefaultNwgDx(EawCalculationRequest r)
     {
         if(r.OrdinaryDistrictEvidence?.Physical.AutomaticSymmetricDefault!=true||
@@ -74,13 +83,31 @@ public static class H5050OrdinaryDistrictProduction
         return c==expected;
     }
 
-    internal static StateReceipt Complete(EawOrchestrationResult run,H5056OrdinarySharedDistrictSettlement.Prepared prepared,IUsageProfileService profiles,VentilationConductanceResult? installedVentilation=null,IVANCALC.Eaw.Core.Calculation.ThermalStorage.ThermalStorageResult? installedStorage=null)
+    public sealed record DistrictInlets(H5050ScenarioKind Scenario,H5056OrdinarySharedDistrictSettlement.Receipt Heat,
+        H5058SharedCoolingReceipt Cooling);
+    internal static StateReceipt? Complete(EawOrchestrationResult run,H5056OrdinarySharedDistrictSettlement.Prepared prepared,IUsageProfileService profiles,VentilationConductanceResult? installedVentilation=null,IVANCALC.Eaw.Core.Calculation.ThermalStorage.ThermalStorageResult? installedStorage=null)
     {
         var e=run.Request.OrdinaryDistrictEvidence!;
         var inputs=run.Transmission!.Zones.Select(z=>new H5056OrdinarySharedDistrictSettlement.ThermalInput(z.ZoneId,z.TotalTransmissionConductanceHeatingWattsPerKelvin,run.Ventilation!.Zones.Single(v=>v.ZoneId==z.ZoneId).TotalConductanceHeating)).ToArray();
         var s=H5056OrdinarySharedDistrictSettlement.Complete(prepared,run.H5056HeatingPeriods!,inputs);
         var scenario=run.Request.ComparisonReferenceVentilation?(run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.ReferenceVentilationReferenceClimate:H5050ScenarioKind.ReferenceVentilationSiteClimate):(run.Request.ClimateBasis==ClimateBasis.Reference?H5050ScenarioKind.RealReferenceClimate:H5050ScenarioKind.RealSiteClimate);
         MonthlyValues<EnergyKWh> V(Func<H5056OrdinarySharedDistrictSettlement.Month,double> f)=>new(s.Months.Select(f));
+        if(IsSharedDistrictCooling(run.Request))
+        {
+            var c=run.Request.CoolingDefinitions.Single();
+            var owner=H505xTechnicalSystemBootstrap.Materialize(cooling:run.Request.CoolingDefinitions).Model.GeneratorUnits.Single();
+            Need(owner.Id!=s.GeneratorId && c.GeneratorMachines is null or {Count:0},"independent district cooling machine required");
+            var cold=new H5058CoolingCalculator().CalculateSharedDistrictInlet(run.EffectiveProject,
+                c with {GeneratorMachines=[new(owner.Id,c.NominalCoolingCapacityKilowatts,c.SystemKind)]},
+                run.MonthlyDemand!,prepared.Transfer);
+            var g=cold.Generation;
+            Need(Math.Abs(g.AnnualGenerationFinalEnergyKilowattHours-1.04*g.AnnualTotalGeneratorUsefulCoolingKilowattHours)<1e-8,
+                "district cooling Eq25 balance");
+            run.DistrictInlet=new(scenario,s,cold);
+            run.Diagnostics.Add(new("DISTRICT-COOLING-UNRATED",DiagnosticSeverity.Warning,FormattableString.Invariant(
+                $"{scenario} shared HEB={s.Months.Sum(m=>m.Heb):R} kWh, separate Eq25 purchases={g.AnnualGenerationFinalEnergyKilowattHours:R} kWh, unallocated={cold.PeriodChecks.Sum(x=>x.UnallocatedKwh):R} kWh. Cooling calendar, auxiliary settlement and conversion require independent authority.")));
+            return null;
+        }
         if(IsDefaultNwgDx(run.Request))return CompleteNwg(run,prepared,profiles,s,scenario,installedVentilation,installedStorage);
         var household=new H5050HouseholdElectricityCalculator().Calculate(run.EffectiveProject,profiles);
         var ledger=new H5050MonthlyServiceSettlement(new H5050MonthlyEnergyFlow[]{

@@ -311,10 +311,19 @@ public sealed partial class At2025EawCalculationOrchestrator
             request=request with{OrdinaryDistrictEvidence=districtEvidence.Freeze()};
             H5050OrdinaryDistrictProduction.Validate(request);
             var districtPlan=NativeInstalledPhysicalStatePlan(request,H5050MonthlyStateSchedule.InstalledStates(true).Select(x=>x.Scenario).ToArray(),
-                new H5050MonthlyStateSchedule.Batch(),r=>r.OrdinaryDistrictStates is {Count:1} states?states[0].Energy.Scenario:null,
+                new H5050MonthlyStateSchedule.Batch(),r=>r.OrdinaryDistrictStates is {Count:1} states?states[0].Energy.Scenario:r.DistrictInlet?.Scenario,
                 false,cancellationToken,progress);
             foreach(var work in districtPlan.Work())yield return work;
             var runs=districtPlan.Read().Select(r=>r.Run!).ToList();
+            if(runs.Count==4 && runs.All(r=>r.Exception is null && r.DistrictInlet is not null))
+            {
+                var actual=runs.Single(r=>r.Request.ClimateBasis==request.ClimateBasis&&!r.Request.ComparisonReferenceVentilation);
+                foreach(var sibling in runs.Where(r=>r!=actual))
+                    actual.Diagnostics.AddRange(sibling.Diagnostics.Where(d=>d.Code=="DISTRICT-COOLING-UNRATED"));
+                actual.SetModuleStatus(EawNormativeModule.H5050FinalEnergy,EawModuleExecutionState.Partial,
+                    "Unrated district cooling. No final ledger or Allowable projection.");
+                output.Complete(actual);yield break;
+            }
             var failedDistrict=runs.FirstOrDefault(r=>r.Exception is not null||r.OrdinaryDistrictStates is not {Count:1});
             if(failedDistrict is not null){output.Complete(failedDistrict);yield break;}
             var selected=runs.Single(r=>r.Request.ClimateBasis==request.ClimateBasis&&!r.Request.ComparisonReferenceVentilation);
@@ -873,7 +882,8 @@ public sealed partial class At2025EawCalculationOrchestrator
                     if(sizeStorage.Result is null||sizeStorage.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error))throw new InvalidOperationException("HF5: installed thermal storage basis unresolved");
                     installedStorage=sizeStorage.Result;
                 }
-                outcome.OrdinaryDistrictStates=Array.AsReadOnly(new[]{H5050OrdinaryDistrictProduction.Complete(outcome,ordinaryDistrict,profiles,installedVentilation,installedStorage)});
+                if(H5050OrdinaryDistrictProduction.Complete(outcome,ordinaryDistrict,profiles,installedVentilation,installedStorage) is {} settled)
+                    outcome.OrdinaryDistrictStates=Array.AsReadOnly(new[]{settled});
                 outcome.SetModuleStatus(EawNormativeModule.H5056HeatingAndDhw,EawModuleExecutionState.Partial,"REF18B HF3: shared generator, distribution and auxiliaries settled once; explicit physical evidence.");
                 return outcome;
             }

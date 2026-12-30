@@ -43,6 +43,8 @@ public sealed class EawOrchestrationResult
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5056IndependentMonthlyPlantGroups.Receipt? IndependentMonthlyPlantSettlement {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5050OrdinaryDistrictProduction.DistrictInlets? DistrictInlet {get;internal set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<H5050OrdinaryDistrictProduction.StateReceipt>? OrdinaryDistrictStates {get;internal set;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050SharedAllowableDesign.Receipt? OrdinaryDistrictAllowable {get;internal set;}
