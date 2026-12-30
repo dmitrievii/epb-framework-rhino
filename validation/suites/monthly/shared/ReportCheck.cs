@@ -686,8 +686,39 @@ public static class ReportCheck {
                  Math.Abs(inlet.BuildingDhw[m]-inlet.Dhw[m]*inlet.UnitWeight)>1e-8))
               throw new InvalidOperationException("Inconsistent physical generator energy basis "+id);
       }
+      var thermalOwner=iteration?.Inlets??independent?.ConnectedInlets;
+      // Re-evaluate the measured service boundary. The alternate recovery is
+      // audit-only. H 5056-1:2025-10 p.33 Eq.26 excludes p.74 Eq.184.
+      var calendarProbe=thermalOwner is {ServiceLedger:{} ledgerTrace,ServiceMonths:{} serviceMonths,
+          HeatingRecovery:{} recoveredHeat,TransferLoss:{} transferLoss} && ledgerTrace.AirHeatingIndirectSupply.AnnualSum>0
+          ? serviceMonths.Select((month,index)=>{
+              double Inlet(double fraction,double extraRecovery)
+              {
+                  var heat=new Thermal.H5056PhysicalThermalOperation.HeatingInput(
+                      Math.Max(0,month.SignedHeatTransfer*fraction),Math.Max(0,month.BaseGains*fraction),
+                      Math.Max(1e-12,month.NumericalParameter),ledgerTrace.HeatingEmissionLosses[index],
+                      ledgerTrace.HeatingDistributionLosses[index],ledgerTrace.HeatingStorageLosses[index],
+                      recoveredHeat[index],month.FinalDhwRecovery,AirRecovery:ledgerTrace.AirHeatingRecoverableLosses[index]+extraRecovery,
+                      AirLoss:ledgerTrace.AirHeatingLosses[index],DirectAirSupply:month.DirectAirHeatingSupply);
+                  return Thermal.H5056PhysicalThermalOperation.ResolveHeatingService(heat).RequiredHeat;
+              }
+              var days=month.HeatingDays/DateTime.DaysInMonth(2025,index+1);
+              var actual=Inlet(month.HeatingFraction,0);
+              if(!double.IsFinite(actual)||Math.Abs(actual-month.RequiredHeating)>1e-6)
+                  throw new InvalidOperationException("Indirect heating inlet reconstruction failed "+id);
+              return new {actual,CalendarOnly=Inlet(days,0),TransferOnly=Inlet(month.HeatingFraction,transferLoss[index]),
+                  Both=Inlet(days,transferLoss[index])};
+          }).ToArray():null;
       return new {state.Scenario,ServiceHolds=result is null?state.Holds:null,Published=result is not null,state.SourceClosed,Residual=residual,StateFirstHeating=stateFirst,
           ThermalStageDeltas=thermalStages,
+          HeatingBoundary=thermalOwner?.ServiceLedger is {} serviceLedger ? new {
+              thermalOwner.ProcessRecoveryCalendar,thermalOwner.ServiceMonths,thermalOwner.ServiceFractions,
+              thermalOwner.HeatingRecovery,thermalOwner.TransferLoss,
+              CalendarProbe=calendarProbe,
+              Direct=serviceLedger.AirHeatingDirectSupply.ToArray(),Indirect=serviceLedger.AirHeatingIndirectSupply.ToArray(),
+              Loss=serviceLedger.AirHeatingLosses.ToArray(),Recovery=serviceLedger.AirHeatingRecoverableLosses.ToArray(),
+              Fan=serviceLedger.VentilationFanAuxiliaryElectricity.ToArray()
+          }:null,
           // Export the final independent production zone receipts, not a second
           // synthetic heat-pump calculation. Missing receipts remain null.
           IndependentHeatPumpIntervalTrace=independent?.IndependentHeatingResult?.Zones.Select(z=>new {

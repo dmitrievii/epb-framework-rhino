@@ -1906,6 +1906,11 @@ internal sealed class H5056FullSystemCalculator
             Receipt("SharedSecondaryExchangerOperation",false,true,false,
                 secondaryOperation);
         }
+        if(connected is not null)
+            connected=connected with {ServiceMonths=finalBalance.ServiceBalanceMonths,
+                ProcessRecoveryCalendar=executionContext.ApProcessAirRecoveryCalendarComparison,
+                HeatingRecovery=Array.AsReadOnly(recoverableHeating.ToArray()),TransferLoss=Array.AsReadOnly(airHeating.TransferLoss.ToArray()),
+                ServiceFractions=Array.AsReadOnly(heatingFractions.ToArray()),ServiceLedger=ledger};
         var sourceEvidence = new H5056RuntimeSourceEvidence(sourceRoute, executionContext.ValidationOnlyContext, receipts.AsReadOnly())
             {ConnectedInlets=connected};
         var sourceInputsClosed = sourceEvidence.LocalGateSatisfied;

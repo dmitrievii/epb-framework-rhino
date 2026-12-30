@@ -830,6 +830,18 @@ public sealed class H5056CoupledPlant
     public sealed record Inlets(string? FixedHeatingOwner,string WaterOwner,string? TankId,
         int CylinderCount,double UnitWeight,MonthlyValues<EnergyKWh> Heating,MonthlyValues<EnergyKWh> Dhw)
     {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<H5056ServiceBalanceMonth>? ServiceMonths {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool ProcessRecoveryCalendar {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<double>? ServiceFractions {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public H5056MonthlySystemLedger? ServiceLedger {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<double>? HeatingRecovery {get;internal init;}
+        [System.Text.Json.Serialization.JsonIgnore]
+        public IReadOnlyList<double>? TransferLoss {get;internal init;}
         // Runtime graph authority, not a normative source-closure claim.
         [System.Text.Json.Serialization.JsonIgnore]
         public IReadOnlyList<H5056HeatingGenerationMonthDiagnostic>? SolarBoilerMonths {get;internal init;}
