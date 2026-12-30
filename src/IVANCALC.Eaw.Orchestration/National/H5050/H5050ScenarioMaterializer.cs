@@ -1699,7 +1699,11 @@ internal sealed class H5050ScenarioMaterializer
                 string.Join(",",conditionalCalendar.Select(m=>m.Month))+".";
         }
         var systemFlows=BuildSystemFlowMetrics(coolingDemand,h5056,h5058);
-        if(request.NationalServices is not null && h5056?.Zones.Any(z=>z.Ledger.VentilationFanAuxiliaryElectricity.AnnualSum>0)==true)
+        // Residential heating charts retain the H 5056 aggregate (including Eq. 244).
+        // NWG charts follow the separate RLT service partition.
+        if(request.NationalServices is not null &&
+           project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
+           h5056?.Zones.Any(z=>z.Ledger.VentilationFanAuxiliaryElectricity.AnnualSum>0)==true)
             systemFlows=ProjectHeatingOwnership(systemFlows,h5056,ledger);
         if(physicalReferenceCoolingBasis.HasValue)
         {

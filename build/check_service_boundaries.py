@@ -30,6 +30,35 @@ def verify(cases):
         drive = [math.fsum(c["DhwDrive"] for c in cells if c["Month"] == m) for m in range(1, 13)]
         balance(stage(state, "SYS.DHW.GENERATOR_FINAL")["Current"], drive)
 
+        # Reconstruct the frozen rating sensitivity only. Extrapolating Table 44
+        # past full occupancy is diagnostic and cannot be used for settlement.
+        rating = state["ReferenceHpCapacity"]["DesignCandidateKw"]
+        volume = state["IndependentDhwPhysicalOperands"][0]["StorageVolumePerSystemLitres"]
+        if not (rating > 0 and volume >= 30 * rating):
+            raise ValueError("Unexpected Table 44 storage row")
+        projected = [0.0] * 12
+        overload = False
+        for cell in cells:
+            duty = (cell["HeatingHours"] + cell["DhwHours"]) / cell["CalendarHours"]
+            fraction = duty * cell["Ref6qNominalRatingKw"] / rating
+            if not 0 <= duty <= 1 or not math.isfinite(fraction):
+                raise ValueError("Invalid joint heat pump duty")
+            overload |= fraction > 1
+            factor = 0.888 + 0.222 * max(0, fraction - 0.5)
+            projected[cell["Month"] - 1] += cell["DhwDrive"] * cell["PhysicalDhwPartLoad"] / factor
+        if not overload:
+            raise ValueError("Missing infeasible design interval")
+        balance(projected, stage(state, "SYS.DHW.GENERATOR_FINAL")["Baseline"])
+
+    # Residential heating charts include the Eq. 244 fan even when its
+    # purchased electricity is reported under the ventilation service.
+    for case in cases:
+        for s in case["States"]:
+            if s.get("ResidentialFanCalendar"):
+                for key in ("AUXILIARY", "HEB", "HTEB"):
+                    row = stage(s, "SYS.HEATING." + key)
+                    balance(row["Current"], row["Baseline"])
+
     for s in states("36--ordinary-editor"):
         row = stage(s, "SYS.HEATING.AUXILIARY")
         balance(row["Current"], row["Baseline"])
