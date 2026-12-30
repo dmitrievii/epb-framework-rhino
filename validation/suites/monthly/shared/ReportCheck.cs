@@ -653,7 +653,8 @@ public static class ReportCheck {
       // Upstream stage evidence is audit-only. Do not equate an omitted
       // historical component with a zero flow; mark it unavailable.
       var thermalStages=result is null?null:result.SystemFlowMetrics.Keys.Concat(expected.SystemFlowMetrics.Keys)
-          .Where(k=>k.StartsWith("SYS.HEATING.",StringComparison.Ordinal)||k.StartsWith("SYS.DHW.",StringComparison.Ordinal))
+          .Where(k=>k.StartsWith("SYS.HEATING.",StringComparison.Ordinal)||k.StartsWith("SYS.DHW.",StringComparison.Ordinal)||
+              k.StartsWith("SYS.COOLING.",StringComparison.Ordinal)||k.StartsWith("SYS.RLT.",StringComparison.Ordinal))
           .Distinct(StringComparer.Ordinal).OrderBy(k=>k,StringComparer.Ordinal).Select(k=>{
               var current=result.SystemFlowMetrics.TryGetValue(k,out var v)?v.ToArray():null;
               var historical=expected.SystemFlowMetrics.TryGetValue(k,out var h)?h.ToArray():null;
