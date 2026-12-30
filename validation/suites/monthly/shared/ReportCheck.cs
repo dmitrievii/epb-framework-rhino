@@ -813,6 +813,8 @@ public static class ReportCheck {
           ReferenceHpCapacityHold=independent?.HeatPumpCapacityDesignHold,
           ReferenceHpCapacityExecuted=independent?.CapacitySizedExecution==true,
           ReferenceHpCapacityExecutionHold=independent?.CapacitySizedExecutionHold,
+          CommonSizeDhw=independent?.CommonCapacityCheck?.ConditionalHeatingLedger is {} commonLedger
+              ? NationalEnergy.H5050EnergyFlowFactory.GeneratorServiceEnergy(commonLedger,NationalEnergy.H5050EnergyUse.DomesticHotWater).ToArray():null,
           ReferenceHpPairedCapacityKw=independent?.CommonCapacityCheck?.PairedHeatPumpCapacityKw,
           ReferenceHpPairHold=independent?.PairedHeatPumpCapacityHold,
           MixedSpaceHpPairedCapacityKw=spaceResult?.CommonCapacityCheck?.PairedHeatPumpCapacityKw,
