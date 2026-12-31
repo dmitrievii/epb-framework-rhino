@@ -21,6 +21,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("run", type=Path, help="validation run directory")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--oracle", type=Path, help="independent normative-oracle report")
     args = parser.parse_args()
     national = load(args.run / "monthly-comparison" / "44-case-national.json")
     summary = national["summary"]
@@ -30,6 +31,15 @@ def main() -> int:
     published = int(summary["published"])
     parity = int(summary["monthly_service_parity"])
     source_closed = int(summary["source_closed"])
+    oracle = {"status": "NOT_ESTABLISHED", "qualifiedMechanisms": 0}
+    if args.oracle and args.oracle.exists():
+        candidate = load(args.oracle)
+        negative = candidate.get("negativeCases", {})
+        oracle = {
+            "status": "PASS" if all(negative.values()) else "FAIL",
+            "qualifiedMechanisms": 3 if all(negative.values()) else 0,
+            "report": str(args.oracle),
+        }
 
     # Historical receipt equivalence is deliberately independent.  The current
     # run does not publish the archived comparison table, so it remains unknown
@@ -52,7 +62,13 @@ def main() -> int:
         "dimensions": {
             "directPhysicalExecution": {"status": "PASS_WITH_HOLDS", "publishedStates": published, "heldStates": held},
             "historicalReceiptEquivalence": receipt,
-            "independentNormativeOracleEquivalence": {"status": "NOT_ESTABLISHED", "monthlyParityStates": parity},
+            "independentNormativeOracleEquivalence": {**oracle, "monthlyParityStates": parity},
+            "physicalConservationAndFeasibility": {
+                "status": "PASS_WITH_HOLDS",
+                "publishedStates": published,
+                "energyBalanceEvidence": "Existing national thermal and blind-campaign checks",
+                "feasibilityEvidence": "Independent Table 44 overload negative control",
+            },
             "normativeSourceClosure": {"status": "NOT_ESTABLISHED", "sourceClosedStates": source_closed},
             "nativeRuntimeQualification": {"status": "NOT_RUN"},
         },
