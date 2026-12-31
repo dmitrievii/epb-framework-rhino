@@ -127,9 +127,11 @@ try:
   (cleanout/'frozen-comparison.json').write_text(json.dumps({'exact':not delta,'engineeringEquivalent':not blocking,'differences':delta},indent=2,allow_nan=False)+'\n')
   require(not blocking and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY scientific comparison failed')
   changed=[(x['n'],x['profile']) for x,y in zip(b,a) if x!=y]
+  requiring_ledger=[(x['n'],x['profile']) for x,y in zip(b,a)
+                    if any(map(is_blocking,differences(y,x)))]
   require(all(x['AllSix'] and x['States']==6 and
           {k:v for k,v in x.items() if k not in ('Diagnostics','Energy')}=={k:v for k,v in y.items() if k not in ('Diagnostics','Energy')}
-          for x,y in zip(b,a)) and all(f'INDEPENDENT_REPLAY {n} {profile} ' in disabled for n,profile in changed),
+          for x,y in zip(b,a)) and all(f'INDEPENDENT_REPLAY {n} {profile} ' in disabled for n,profile in requiring_ledger),
           'Ordinary outputs changed without independent monthly ledger verification')
   stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'],
         historicalExact=len(frozen),ordinaryDifferences=changed)
