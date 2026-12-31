@@ -5,9 +5,19 @@ import zipfile
 from pathlib import Path
 
 from build.extract_external_evidence import geq_record
+from build.compare_archiphysik_heating import compare
 
 
 class ExternalEvidenceTests(unittest.TestCase):
+    def test_heating_replay_rejects_missing_calculate_evidence(self):
+        database = {'records': [{'qualification': 'EXTRACTED_NATIVE_VALIDATION_EXPORT'}]}
+        # A report with the right configuration name still needs route evidence.
+        database['records'][0]['records'] = []
+        report = {'cases': [{'group': 'conventional', 'configuration': '1--base',
+                             'FromCalculate': False}]}
+        with self.assertRaisesRegex(ValueError, 'missing ordinary Calculate evidence'):
+            compare(database, report)
+
     def test_geq_container_extracts_member_hash_and_tokens(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "sample.geqx"
