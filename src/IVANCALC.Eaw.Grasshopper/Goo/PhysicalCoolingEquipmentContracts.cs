@@ -49,6 +49,8 @@ public sealed record EawCoolingPhysicalEquipment(
     public double? DxIndoorFanWatts { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Runtime.HydronicAuthoring.Input? HydronicHourly {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public H5058CoolingOperatingTimeKind? DistrictTransferPumpOperatingTime {get;init;}
     public EawCoolingPhysicalEquipment Validate()
     {
         if(NominalCapacityKilowatts is {} n && (!double.IsFinite(n)||n<=0))
@@ -70,10 +72,16 @@ public sealed record EawCoolingPhysicalEquipment(
         {
             if(!Enum.IsDefined(p.GeneratorHeatExchanger)||!Enum.IsDefined(p.ControlValve)||!Enum.IsDefined(p.ConsumerHeatExchanger)||!Enum.IsDefined(p.Adaptation)||!Enum.IsDefined(p.PumpControl))
                 throw new ArgumentException("Unknown physical cooling pump component.");
-            foreach(var value in new[]{p.DeclaredNominalElectricalPowerKilowatts,p.DeclaredDesignPressurePascal,p.DeclaredDesignVolumeFlowCubicMetresPerSecond})
+            foreach(var value in new[]{p.DeclaredNominalElectricalPowerKilowatts,p.DeclaredDesignPressurePascal,p.DeclaredDesignVolumeFlowCubicMetresPerSecond,p.DistrictTransferDesignCoolingKilowatts})
                 if(value is {} v && (!double.IsFinite(v)||v<=0))throw new ArgumentException("Cooling pump power, pressure and flow must be positive when declared.");
             if(p.MinimumFlowCubicMetresPerSecond is {} min && (!double.IsFinite(min)||min<0||p.DeclaredDesignVolumeFlowCubicMetresPerSecond is {} max && min>max))throw new ArgumentException("Invalid minimum cooling flow.");
         }
+        if(RltPump?.DistrictTransferDesignCoolingKilowatts is not null ||
+            RltOnlyBranch?.Pump.DistrictTransferDesignCoolingKilowatts is not null ||
+            (DistrictTransferPumpOperatingTime is not null || StaticPump?.DistrictTransferDesignCoolingKilowatts is not null) &&
+            (DistrictTransferPumpOperatingTime!=H5058CoolingOperatingTimeKind.YearRound ||
+                StaticPump?.DistrictTransferDesignCoolingKilowatts is null || string.IsNullOrWhiteSpace(StaticPump.SourceNote)))
+            throw new ArgumentException("A district transfer pump requires a source-backed static circuit and explicit common year-round operation.");
         return this;
     }
     public H5058CoolingDefinition Apply(H5058CoolingDefinition core)
@@ -106,12 +114,19 @@ public sealed record EawCoolingPhysicalEquipment(
                 RltHeatRecoveryPresent=branch.HeatRecoveryPresent,RltPumpCircuit=branch.Pump,
                 GeneratorMachines=core.GeneratorMachines?.Select(m=>m with{RltHeatRecoveryPresent=branch.HeatRecoveryPresent}).ToArray()};
         }
-        if(StaticPump is not null && core.StaticPumpCircuit is null || RltPump is not null && core.RltPumpCircuit is null)
+        var districtTransfer=DistrictTransferPumpOperatingTime is not null;
+        if(districtTransfer && (core.SystemKind!=H5058CoolingSystemKind.DistrictCooling ||
+            core.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
+            core.StaticCoolingSystem is H5058StaticCoolingSystemKind.None or H5058StaticCoolingSystemKind.DirectExpansion))
+            throw new InvalidOperationException("District transfer pump requires purchased chilled water and an existing static hydronic distribution topology.");
+        if(StaticPump is not null && core.StaticPumpCircuit is null && !districtTransfer || RltPump is not null && core.RltPumpCircuit is null)
             throw new InvalidOperationException("Cooling pump override requires an existing corresponding hydronic circuit.");
         if(StaticPump is {} s && core.StaticPumpCircuit is {} os && (s.GeneratorHeatExchanger!=os.GeneratorHeatExchanger||s.ConsumerHeatExchanger!=os.ConsumerHeatExchanger) ||
             RltPump is {} r && core.RltPumpCircuit is {} orp && (r.GeneratorHeatExchanger!=orp.GeneratorHeatExchanger||r.ConsumerHeatExchanger!=orp.ConsumerHeatExchanger))
             throw new InvalidOperationException("Cooling pump override cannot change the existing exchanger ownership.");
         core=core with {StaticPumpCircuit=StaticPump??core.StaticPumpCircuit,RltPumpCircuit=RltPump??core.RltPumpCircuit};
+        if(districtTransfer)core=core with {CoolingOperatingTimeKind=DistrictTransferPumpOperatingTime!.Value,
+            UseNormativeGenerationDefaults=true};
         if(NominalCapacityKilowatts is {} capacity)
             core=core with {NominalCoolingCapacityKilowatts=capacity,CapacityResolutionMode=H5058CoolingCapacityResolutionMode.Declared,
                 CapacityResolutionSource="ZONE_MANAGER_DECLARED_PHYSICAL_CAPACITY",

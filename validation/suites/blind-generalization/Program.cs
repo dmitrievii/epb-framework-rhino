@@ -12,6 +12,7 @@ using IVANCALC.Eaw.Grasshopper.Runtime;
 using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
+using IVANCALC.Eaw.Normative.At2025.H5058_1;
 using IVANCALC.Eaw.Orchestration;
 using IVANCALC.Epb.Core.Building;
 using IVANCALC.Epb.Core.Provenance;
@@ -160,6 +161,12 @@ qualification.Check(mixedDistrict.Stage == "Calculate" && mixedDistrict.States.L
     && mixedDistrict.Diagnostics.Contains("DISTRICT-COOLING-UNRATED", StringComparison.Ordinal)
     && !mixedDistrict.Diagnostics.Contains("EAW-H5056-REF9I-OWNER", StringComparison.Ordinal),
     "A district plant with unresolved common ownership cannot publish an exclusive-zone or reclassified cooling ledger");
+var districtTransfer = Execute(mixedDistrict.Input with {DistrictTransferPump=true});
+qualification.Check(districtTransfer.Stage=="Calculate" && districtTransfer.States.Length==6 &&
+    districtTransfer.States.All(s=>s.Energy is null && !s.SourceClosed) &&
+    districtTransfer.Diagnostics.Contains("Building-side Eq61 static pump=",StringComparison.Ordinal) &&
+    districtTransfer.Diagnostics.Contains("Conversion requires independent authority",StringComparison.Ordinal),
+    "Declared common district transfer pump executes through Calculate while national conversion remains held");
 // Independent joint-interval rig. Capacities at the water and heating sinks
 // are 8 and 12 kW. The common interval is one hour, with DHW priority.
 foreach(var design in cases.Where(c=>c.Bivalence.HasValue))
@@ -330,7 +337,18 @@ static Observation Execute(BuildingCase input)
             Edit("SetDhwDimension", "DhwStorageVolume", volume);
         }
         if (input.CoolingRating is double coolingRating)
-            Edit("SetCoolingPhysicalEquipment", new EawCoolingPhysicalEquipment(coolingRating));
+        {
+            var coolingEquipment=new EawCoolingPhysicalEquipment(coolingRating);
+            if(input.DistrictTransferPump)
+                coolingEquipment=coolingEquipment with {
+                    StaticPump=new(H5058PumpComponent.WaterWaterHeatExchanger,H5058PumpValveKind.ContinuousThrottleAuthority04,
+                        H5058PumpComponent.CoolingCeilingOrConvector,DeclaredNominalElectricalPowerKilowatts:.35,
+                        DeclaredDesignPressurePascal:26000,DeclaredDesignVolumeFlowCubicMetresPerSecond:.002,
+                        SourceNote:"Declared engineering building-side transfer duty and pump nameplate")
+                        {DistrictTransferDesignCoolingKilowatts=50},
+                    DistrictTransferPumpOperatingTime=H5058CoolingOperatingTimeKind.YearRound};
+            Edit("SetCoolingPhysicalEquipment",coolingEquipment);
+        }
 
         var plan = Solve();
         if (input.CollectorArea is double area)
@@ -512,7 +530,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
     double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null,
-    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false)
+    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false, bool DistrictTransferPump=false)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {

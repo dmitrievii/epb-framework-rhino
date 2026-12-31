@@ -63,7 +63,14 @@ public sealed record H5058PumpCircuitDefinition(
     double? DeclaredDesignVolumeFlowCubicMetresPerSecond = null,
     double? OverflowLoadFactor = null,
     double? MinimumFlowCubicMetresPerSecond = null,
-    string SourceNote = "Project-specific H 5058 pump circuit");
+    string SourceNote = "Project-specific H 5058 pump circuit")
+{
+    /// <summary>Building-side design cooling duty for a purchased-chilled-water static circuit.
+    /// H 5058-1:2025-10 p. 31 Eq. (51) needs this duty. The machine formulas on p. 30
+    /// Eq. (45)-(48) do not size the building-side district transfer circuit.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? DistrictTransferDesignCoolingKilowatts { get; init; }
+}
 
 /// <summary>Annual operating-hour distribution in ten 10 %-load bins for normative PLVav.</summary>
 public sealed record H5058PartLoadHistogram(IReadOnlyList<double> OperatingHoursByTenPercentBin);

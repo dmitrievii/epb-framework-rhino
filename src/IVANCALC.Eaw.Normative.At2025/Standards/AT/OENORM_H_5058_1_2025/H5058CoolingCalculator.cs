@@ -164,9 +164,19 @@ public sealed partial class H5058CoolingCalculator
             b.Ledger.UnallocatedCorrectedCooling[m]))).ToArray();
         var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,totalCooling[m],
             d.NominalCoolingCapacityKilowatts*24*days[m])).ToArray();
-        if(district)
+        // A declared common year-round building pump has a single calendar.
+        // Purchased chilled water never supplies a local compressor or rejection duty.
+        var districtPump = district && d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound &&
+            d.StaticPumpCircuit is {} pump && ValidPhysicalPump(pump) &&
+            pump.DistrictTransferDesignCoolingKilowatts is double design && double.IsFinite(design) && design>0 &&
+            ResolveStaticSystem(d,true) is not (H5058StaticCoolingSystemKind.None or H5058StaticCoolingSystemKind.DirectExpansion) &&
+            d.IndependentPumps is null && d.RltPumpCircuit is null && d.HeatRejectionKind==H5058HeatRejectionKind.None &&
+            d.UseNormativeGenerationDefaults && d.StaticCoolingPumpEnergyRatio==0 && d.RltCoolingPumpEnergyRatio==0;
+        if(district&&!districtPump)
             return new(generatorId,rows.ToArray(),generation,diagnostics.ToArray())
                 {PeriodChecks=periods,CapacityChecks=limits,AuxiliaryHold="District cooling distribution and conversion remain independent."};
+        if(districtPump)
+            commonCoolingFan=MonthlyValues<EnergyKWh>.Zero;
         H5058SharedAuxiliaryReceipt? auxiliary=null;
         H5058IndependentPumpReceipt? independent=null;
         H5058Eq61To64FinalLedger? independentFinal=null;
@@ -203,7 +213,7 @@ public sealed partial class H5058CoolingCalculator
             hold="Common seasonal/demand-controlled operating calendar unresolved; branch hours cannot be summed.";
         else if(commonCoolingFan is null||commonCoolingFan.ToArray().Any(v=>!double.IsFinite(v)||v<0))
             hold="Missing valid common H5057 cooling fan allocation.";
-        else if(!dxComparison&&(d.HeatRejectionKind==H5058HeatRejectionKind.None||(independent is null&&(d.RltPumpCircuit is null||
+        else if(!district&&!dxComparison&&(d.HeatRejectionKind==H5058HeatRejectionKind.None||(independent is null&&(d.RltPumpCircuit is null||
             (d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic&&d.StaticPumpCircuit is null)))))
             hold="Explicit heat rejection and required pump circuits missing.";
         else if(d.CoolingTopology==H5058CoolingTopology.RltOnly&&d.RoomFanKind!=H5058RoomFanKind.None)
@@ -249,7 +259,13 @@ public sealed partial class H5058CoolingCalculator
             }
             else
             {
-                var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,ResolveStaticSystem(d,dxComparison||d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic),ResolveRltMedium(d,!dxComparison),diagnostics,zoneIds[0]);
+                var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,ResolveStaticSystem(d,district||dxComparison||d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic),ResolveRltMedium(d,!district&&!dxComparison),diagnostics,zoneIds[0]);
+                if(districtPump && (limits.Any(m=>m.MinimumShortfallKwh>1e-8) ||
+                    Enumerable.Range(0,12).Any(m=>staticCooling[m]>
+                        d.StaticPumpCircuit!.DistrictTransferDesignCoolingKilowatts!.Value*runtime.OperatingHours[m]+1e-8) ||
+                    pumps.StaticCircuit.MonthlyPumpElectricity.ToArray().Any(v=>!double.IsFinite(v)||v<0) ||
+                    diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)))
+                    throw new InvalidOperationException("District cooling transfer capacity or building-side pump operating boundary is invalid.");
                 var final=BuildEq61To64FinalLedger(d,generation,aux,pumps,commonCoolingFan,legacy,area,diagnostics,zoneIds[0]);
                 auxiliary=new H5058SharedAuxiliaryReceipt(aux,pumps,final,fans);
             }
@@ -997,6 +1013,9 @@ public sealed partial class H5058CoolingCalculator
         }
         var monthlyUseful = circuitKind == H5058PumpCircuitKind.Static ? eq1To18.StaticGeneratorUsefulCooling : eq1To18.RltGeneratorUsefulCooling;
         var annualBranch = monthlyUseful.AnnualSum; var annualTotal = eq19To25.AnnualTotalGeneratorUsefulCoolingKilowattHours; var totalNominal = eq19To25.Machines.Sum(x => x.NominalCoolingCapacityKilowatts);
+        var districtTransfer = circuitKind==H5058PumpCircuitKind.Static && eq19To25.Machines is [{SystemKind:H5058CoolingSystemKind.DistrictCooling}] &&
+            ValidPhysicalPump(circuit) && circuit.DistrictTransferDesignCoolingKilowatts is double transferDuty &&
+            double.IsFinite(transferDuty) && transferDuty>0;
         if (annualTotal <= 1e-15)
             diagnostics.Add(new Diagnostic("EAW-H5058-EQ49-50-ZERO", DiagnosticSeverity.Information,
                 $"Zone '{zoneId.Value}', {circuitKind} pump: Eq. (49)/(50) has a zero annual denominator. The deterministic zero-load limit assigns zero nominal circuit capacity; no capacity is inferred from H 5058-2 pump targets.", zoneId.Value));
@@ -1005,7 +1024,11 @@ public sealed partial class H5058CoolingCalculator
         foreach (var machine in eq19To25.Machines)
         {
             var nominalForCircuit = machine.NominalCoolingCapacityKilowatts * branchShare;
-            if (machine.SystemKind == H5058CoolingSystemKind.AbsorptionActivatedSlab)
+            if (districtTransfer)
+            {
+                designCapacity = circuit.DistrictTransferDesignCoolingKilowatts!.Value;
+            }
+            else if (machine.SystemKind == H5058CoolingSystemKind.AbsorptionActivatedSlab)
             {
                 if (!machine.AbsorptionThermalRatio.HasValue) { coefficientClosed = false; continue; }
                 designCapacity += circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq47StaticAbsorptionDesignCapacity(nominalForCircuit, machine.AbsorptionThermalRatio.Value) : H5058EquationKernel.Eq48RltAbsorptionDesignCapacity(nominalForCircuit, machine.AbsorptionThermalRatio.Value);
@@ -1018,9 +1041,11 @@ public sealed partial class H5058CoolingCalculator
         }
         var spread = circuitKind == H5058PumpCircuitKind.Static ? H5058NormativeDefaults.StaticCoolingTemperatureSpreadKelvin(staticSystem) : H5058NormativeDefaults.RltCoolingTemperatureSpreadKelvin(rltMedium);
         if (boundary?.UseSixKelvinActivatedSlabSpread == true && circuitKind == H5058PumpCircuitKind.Static && staticSystem == H5058StaticCoolingSystemKind.ActivatedSlab18_20) spread = 6.0;
-        var consumerDrop = H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.ConsumerHeatExchanger);
-        var generatorDrop = H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.GeneratorHeatExchanger);
-        var valveDrop = H5058NormativeDefaults.PumpControlValvePressureDropKilopascal(circuit.ControlValve, consumerDrop);
+        // A declared total circuit pressure is used directly. Individual Table 14
+        // contributions are not applied, including the unlisted transfer exchanger.
+        var consumerDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.ConsumerHeatExchanger);
+        var generatorDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.GeneratorHeatExchanger);
+        var valveDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpControlValvePressureDropKilopascal(circuit.ControlValve, consumerDrop);
         var pressure = circuit.DeclaredDesignPressurePascal ?? (circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq40StaticDesignPressure(conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop) : H5058EquationKernel.Eq41RltDesignPressure(conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop));
         var flow = circuit.DeclaredDesignVolumeFlowCubicMetresPerSecond ?? (circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq43StaticDesignVolumeFlow(designCapacity, spread) : H5058EquationKernel.Eq44RltDesignVolumeFlow(designCapacity, spread));
         var hydraulicPower = circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq38StaticHydraulicPower(pressure, flow) : H5058EquationKernel.Eq39RltHydraulicPower(pressure, flow);
@@ -1052,7 +1077,7 @@ public sealed partial class H5058CoolingCalculator
         return new H5058PumpCircuitLedger(circuitKind, true, nominalBranch, designCapacity, spread, flow, pressure, conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop, hydraulicPower,
             balancing, pumpEfficiency, circuit.DeclaredNominalElectricalPowerKilowatts.HasValue, circuit.DeclaredNominalElectricalPowerKilowatts, adaptation, buildingFactor, cp1, cp2,
             new MonthlyValues<DurationHours>(hours), monthlyUseful, new MonthlyValues<DimensionlessFraction>(beta), new MonthlyValues<DimensionlessFraction>(effort), new MonthlyValues<EnergyKWh>(hydraulic), new MonthlyValues<EnergyKWh>(electricity), electricity.Sum(), sourceClosed,
-            $"ÖNORM H 5058-1:2025-10 Eq. (32)-(60); {circuit.SourceNote}; zero-load months use the explicit digital limit Qpump=0 because Eq. (55)/(56) is singular at β=0; Eq. (49)/(50) zero-denominator cases use zero nominal branch capacity.");
+            $"ÖNORM H 5058-1:2025-10 Eq. (32)-(60); {circuit.SourceNote}; {(districtTransfer?"declared total design head and building-side capacity; component pressure defaults not applied; ":"")}zero-load months use the explicit digital limit Qpump=0 because Eq. (55)/(56) is singular at β=0; Eq. (49)/(50) zero-denominator cases use zero nominal branch capacity.");
     }
 
     private static H5058CoolingTopology ResolveTopology(H5058CoolingDefinition definition) => definition.CoolingTopology != H5058CoolingTopology.Auto

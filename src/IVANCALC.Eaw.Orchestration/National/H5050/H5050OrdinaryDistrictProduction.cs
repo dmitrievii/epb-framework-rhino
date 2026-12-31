@@ -101,11 +101,15 @@ public static class H5050OrdinaryDistrictProduction
                 c with {GeneratorMachines=[new(owner.Id,c.NominalCoolingCapacityKilowatts,c.SystemKind)]},
                 run.MonthlyDemand!,prepared.Transfer);
             var g=cold.Generation;
-            Need(Math.Abs(g.AnnualGenerationFinalEnergyKilowattHours-1.04*g.AnnualTotalGeneratorUsefulCoolingKilowattHours)<1e-8,
+            Need(Enumerable.Range(0,12).All(m=>Math.Abs(g.MonthlyGenerationFinalEnergy[m]-
+                1.04*g.Machines.Single().MonthlyAllocatedGeneratorUsefulCooling[m])<1e-8),
                 "district cooling Eq25 balance");
             run.DistrictInlet=new(scenario,s,cold);
+            var hold=cold.Auxiliary is {} aux
+                ? FormattableString.Invariant($"Building-side Eq61 static pump={aux.Final.MonthlyStaticPumpElectricity.AnnualSum:R} kWh. Conversion requires independent authority.")
+                : "Cooling calendar, auxiliary settlement and conversion require independent authority.";
             run.Diagnostics.Add(new("DISTRICT-COOLING-UNRATED",DiagnosticSeverity.Warning,FormattableString.Invariant(
-                $"{scenario} shared HEB={s.Months.Sum(m=>m.Heb):R} kWh, separate Eq25 purchases={g.AnnualGenerationFinalEnergyKilowattHours:R} kWh, unallocated={cold.PeriodChecks.Sum(x=>x.UnallocatedKwh):R} kWh. Cooling calendar, auxiliary settlement and conversion require independent authority.")));
+                $"{scenario} shared HEB={s.Months.Sum(m=>m.Heb):R} kWh, separate Eq25 purchases={g.AnnualGenerationFinalEnergyKilowattHours:R} kWh, unallocated={cold.PeriodChecks.Sum(x=>x.UnallocatedKwh):R} kWh. {hold}")));
             return null;
         }
         if(IsDefaultNwgDx(run.Request))return CompleteNwg(run,prepared,profiles,s,scenario,installedVentilation,installedStorage);
