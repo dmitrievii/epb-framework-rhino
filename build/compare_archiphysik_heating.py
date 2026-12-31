@@ -11,16 +11,19 @@ import math
 from pathlib import Path
 
 
-def compare(database, report):
+def compare(database, report, *, extended=False):
     source, = (r for r in database['records']
                if r['qualification'] == 'EXTRACTED_NATIVE_VALIDATION_EXPORT')
-    cases = {c['configuration']: c for c in report['cases'] if c['group'] == 'conventional'}
+    cases = {(c['group'], c['configuration']): c for c in report['cases']}
     comparisons = []
-    for configuration, (variant, equipment) in enumerate(
-        [(1, 1), (1, 2), (1, 3), (1, 4), (2, 1), (2, 2), (2, 3)], 1
-    ):
-        collection = f'ON_H_5056_2_2025_EFH_10var{variant}_aus{equipment}'
-        case = cases[f'{configuration}--base']
+    projects = [('conventional', i, f'10var{variant}_aus{equipment}')
+                for i, (variant, equipment) in enumerate(
+                    [(1, 1), (1, 2), (1, 3), (1, 4), (2, 1), (2, 2), (2, 3)], 1)]
+    if extended:
+        projects.extend([('local', 32, 'WPm'), ('local', 33, 'WPb'), ('local', 34, 'STh')])
+    for group, configuration, suffix in projects:
+        collection = f'ON_H_5056_2_2025_EFH_{suffix}'
+        case = cases[group, f'{configuration}--base']
         if case['FromCalculate'] is not True:
             raise ValueError(f'{configuration}: missing ordinary Calculate evidence')
         for fall, scenario in [(1, 0), (2, 2), (3, 3)]:
@@ -51,9 +54,12 @@ def compare(database, report):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('report', type=Path)
+    parser.add_argument('--extended', action='store_true',
+                        help='Include the H 5056-2 EFH heat-pump and solar thermal fixtures')
     parser.add_argument('--database', type=Path,
                         default=Path('validation/ExternalSoftware/evidence-database.json'))
     args = parser.parse_args()
-    rows = compare(json.loads(args.database.read_bytes()), json.loads(args.report.read_bytes()))
+    rows = compare(json.loads(args.database.read_bytes()), json.loads(args.report.read_bytes()),
+                   extended=args.extended)
     print(json.dumps(dict(compared=len(rows), equivalent=sum(r['equivalentAtTwoDecimals'] for r in rows),
                           comparisons=rows), indent=2, allow_nan=False))
