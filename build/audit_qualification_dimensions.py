@@ -8,7 +8,6 @@ closure.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 from pathlib import Path
 
@@ -42,19 +41,9 @@ def main() -> int:
         scalar = {"status": "PASS", "table": "H 5056-1:2025-10 Table 44",
                   "comparisons": rows, "receipt": str(args.oracle)}
 
-    # Historical receipt equivalence is deliberately independent.  The current
-    # run does not publish the archived comparison table, so it remains unknown
-    # rather than being inferred from monthly parity.
-    receipt_table = args.run / "monthly-comparison" / "44-case-component-chain.csv"
-    receipt = {"status": "NOT_REPORTED", "qualifiedStates": None}
-    if receipt_table.exists():
-        with receipt_table.open(newline="", encoding="utf-8-sig") as stream:
-            rows = list(csv.DictReader(stream))
-        receipt = {
-            "status": "PASS" if rows and all(r.get("status") == "PASS" for r in rows) else "FAIL",
-            "qualifiedModels": sum(r.get("status") == "PASS" for r in rows),
-            "qualifiedStates": sum(int(r.get("states", 0)) for r in rows if r.get("status") == "PASS"),
-        }
+    historical = load(args.run / "monthly-comparison" / "receipt-qualification.json")
+    receipt = {"exactReceipts": historical["exactReceipts"], "exactStatesBothPaths": historical["exactStates"],
+               "evidence": "monthly-comparison/receipt-qualification.json"}
 
     report = {
         "schema": "epb.qualification-dimensions.v1",
@@ -92,6 +81,9 @@ def main() -> int:
                 "openBoundary": boundaries.get(name, "Divergent boundary requires investigation"),
                 "maxMonthlyServiceDeltaKwh": state["MaxMonthlyServiceDeltaKwh"],
                 "monthlyEvidence": state["MonthlyServiceDeltas"], "annualDelta": state["Delta"]})
+    report["heldStates"] = [{"configuration": case["configuration"], "scenario": state["Scenario"],
+                            "blockingEvidence": state["ServiceHolds"]}
+                           for case in national["cases"] for state in case["States"] if not state["Published"]]
     report["historicalAdjudications"] = adjudications
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")

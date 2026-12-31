@@ -18,7 +18,7 @@ class IndependentNormativeOracleTests(unittest.TestCase):
             table44_part_load(1.01, 5889.1716, 92.28619791269617)
 
     def test_annex_b_multiplier(self):
-        self.assertAlmostEqual(absorption_supply(100.0), 107.1, places=12)
+        self.assertAlmostEqual(absorption_supply(100.0, 30.0, 32.1), 107.1, places=12)
 
     def test_recovery_boundaries_are_separate(self):
         self.assertEqual(recovery_boundaries(10.0, 5.0, 2.0), {

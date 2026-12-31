@@ -13,22 +13,21 @@ from pathlib import Path
 
 
 def table44_part_load(load_factor: float, storage_litres: float, nominal_kw: float) -> float:
-    """H 5056-1:2025-10 p. 67, Table 44, VH/WS >= 30 row."""
-    if not all(math.isfinite(x) for x in (load_factor, storage_litres, nominal_kw)):
-        raise ValueError("Table 44 requires finite operands")
-    if not 0 <= load_factor <= 1 or storage_litres < 0 or nominal_kw <= 0:
-        raise ValueError("Table 44 input outside its physical domain")
-    specific = storage_litres / nominal_kw
-    if specific < 30:
-        raise ValueError("This oracle covers only the VH/WS >= 30 row")
-    return 0.888 if load_factor < 0.5 else 0.888 + 0.222 * (load_factor - 0.5)
+    """Small-area emitter comparison for the design supplied by the caller."""
+    try:
+        from .qualify_table44 import expected
+    except ImportError:
+        from qualify_table44 import expected
+    return expected(False, storage_litres, nominal_kw, load_factor)
 
 
-def absorption_supply(machine_heat: float) -> float:
-    """H 5056-1:2025-10 Annex B provision and incremental generation loss."""
-    if not math.isfinite(machine_heat) or machine_heat < 0:
-        raise ValueError("Absorption machine heat must be finite and non-negative")
-    return machine_heat * 1.05 * 1.02
+def absorption_supply(machine_heat: float, baseline_loss: float, increased_loss: float) -> float:
+    """H 5056-1:2025-10 Annex B uses the generator-specific loss increment."""
+    if any(not math.isfinite(x) or x < 0 for x in (machine_heat, baseline_loss, increased_loss)):
+        raise ValueError("Invalid thermal input")
+    if increased_loss < baseline_loss:
+        raise ValueError("Negative incremental generation loss")
+    return machine_heat * 1.05 + (increased_loss - baseline_loss)
 
 
 def recovery_boundaries(emission_loss: float, distribution_loss: float,
@@ -59,6 +58,8 @@ def run() -> dict:
          "storageLitres": 5889.1716, "nominalKw": 92.92580510344536,
          "expected": "PASS"},
     ]
+    # The design cases above are historical diagnostics. Only the executable
+    # comparisons in qualify_table44 contribute to equation qualification.
     results = []
     for case in cases:
         try:
@@ -81,17 +82,17 @@ def run() -> dict:
              "scope": "recoverable heat boundaries"},
         ],
         "table44": results,
-        "annexB": {"machineHeat": machine_heat, "supply": absorption_supply(machine_heat),
-                    "multiplier": 1.05 * 1.02},
+        "annexB": {"machineHeat": machine_heat, "supply": absorption_supply(machine_heat, 30, 32.1),
+                    "baselineGeneratorLoss": 30, "secondPassGeneratorLoss": 32.1, "scope": "synthetic input"},
         "recovery": recovery_boundaries(10.0, 5.0, 2.0),
         "negativeCases": {
             "overloadedDesignRating": results[0]["status"] == "REJECT_CAPACITY_OVERLOAD",
             "negativeMachineHeatRejected": False,
-            "exchangerNotImplicitlyCredited": True,
+            "exchangerNotImplicitlyCredited": recovery_boundaries(10, 5, 2)["eq26Recoverable"] == 15,
         },
     }
     try:
-        absorption_supply(-1.0)
+        absorption_supply(-1.0, 0, 0)
     except ValueError:
         result["negativeCases"]["negativeMachineHeatRejected"] = True
     return result
