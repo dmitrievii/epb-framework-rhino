@@ -27,6 +27,7 @@ def classify(path, old, new):
     bound, _ = tolerance(old, new)
     scale = max(abs(old), abs(new))
     row.update(absolute=absolute, relative=absolute/scale if scale else 0,
+               expectedBinary64=old.hex(), actualBinary64=new.hex(),
                ulps=ulps(old, new), analyticalBound=bound, withinRoundoff=absolute <= bound)
     if (parent in ENERGY and key in MONTHS) or (
             parent in {"Heb", "AuxiliaryHeating"} and key in map(str, range(12))):
@@ -48,7 +49,7 @@ def differences(old, new, path=""):
         yield classify(path, old, new)
     elif isinstance(old, dict):
         for key in sorted(old.keys() | new.keys()):
-            child = path + "/" + key
+            child = path + "/" + key.replace("~", "~0").replace("/", "~1")
             if key not in old or key not in new:
                 yield dict(path=child, kind="MISSING_OR_EXTRA_FIELD", expected=key in old, actual=key in new)
             else:

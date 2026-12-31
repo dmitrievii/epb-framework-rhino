@@ -28,3 +28,14 @@ class ReceiptTests(unittest.TestCase):
         for value in (math.inf, -math.inf, math.nan):
             self.assertEqual(self.kind([value], [value]), "NON_FINITE")
 
+    def test_exact_numeric_representation_and_pointer(self):
+        left, right = 35.54928641470404, 35.549286414704056
+        def receipt(value):
+            return {"plant/~1": {"EnergyKilowattHours": {"January": value}}}
+        row, = differences(receipt(left), receipt(right))
+        self.assertEqual(row["path"], "/plant~1~01/EnergyKilowattHours/January")
+        self.assertEqual(float.fromhex(row["expectedBinary64"]), left)
+        self.assertEqual(float.fromhex(row["actualBinary64"]), right)
+        self.assertEqual(row["ulps"], 2)
+        self.assertEqual(row["kind"], "ENGINEERING_EQUIVALENT")
+

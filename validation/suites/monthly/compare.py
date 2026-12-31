@@ -13,6 +13,7 @@ route_rows=[]; routes=Counter(); closed_states=0
 # in one configuration must not conceal discrepancies in the remaining 43.
 a.output.mkdir(parents=True,exist_ok=True)
 discrepancies=[]
+receipt_leaves=[]
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[3]))
 from build.receipt_qualification import differences
 exact_receipts = set()
@@ -26,6 +27,7 @@ def record_receipt(key, expected, actual):
     sample = []
     for row in differences(expected, actual):
         kinds[row['kind']] += 1
+        receipt_leaves.append({**key, **row})
         if len(sample) < 24:
             sample.append(row)
     if kinds:
@@ -706,6 +708,7 @@ qualification=dict(exactReceipts=len(exact_receipts),exactStates=exact_states,
     annualEquivalent=sum(s.get('EnergyParity') is True for s in national_states),
     sourceClosed=sum(s.get('SourceClosed') is True for s in national_states))
 (a.output/'receipt-qualification.json').write_text(json.dumps(qualification,indent=2,allow_nan=False))
+(a.output/'receipt-leaf-differences.json').write_text(json.dumps(receipt_leaves,indent=2,allow_nan=False)+'\n')
 print(json.dumps(qualification))
 print(json.dumps(result,indent=2))
 if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
