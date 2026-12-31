@@ -5,6 +5,12 @@ project containers and native ArchiPHYSIK database inventories. The original
 vendor databases, installation files and archives remain local-only under the
 repository `evidence` directory and are excluded by `.gitignore`.
 
+The ArchiPHYSIK validation XML export contributes 240 contexts and 572
+monthly or annual records with source locators. Its source-defined units are
+preserved where the export declares them. Records without an explicit unit are
+marked `SOURCE_DEFINED` and remain external evidence until the native report
+documents the unit.
+
 GEQ `.geqx` containers are ZIP files. The extractor records each payload hash,
 readable labels and numeric tokens without executing GEQ binaries. Units,
 periods and normative editions remain unresolved when the native payload does

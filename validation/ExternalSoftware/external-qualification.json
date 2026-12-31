@@ -1,0 +1,64 @@
+{
+  "schema": "epb.external-software-qualification.v1",
+  "sources": {
+    "ArchiPHYSIK": {
+      "status": "EXTRACTED_NATIVE_VALIDATION_EXPORT",
+      "contexts": 240,
+      "numericalRecords": 572,
+      "collections": {
+        "ON_B_8110_6_2_2025_EFH_10var1": 4,
+        "ON_B_8110_6_2_2025_EFH_10var2": 4,
+        "ON_H_5056_2_2025_EFH_10var1_aus1": 3,
+        "ON_H_5056_2_2025_EFH_10var1_aus2": 3,
+        "ON_H_5056_2_2025_EFH_10var1_aus3": 3,
+        "ON_H_5056_2_2025_EFH_10var1_aus4": 3,
+        "ON_H_5056_2_2025_EFH_10var2_aus1": 3,
+        "ON_H_5056_2_2025_EFH_10var2_aus2": 3,
+        "ON_H_5056_2_2025_EFH_10var2_aus3": 3,
+        "ON_H_5056_2_2025_EFH_WPm": 3,
+        "ON_H_5056_2_2025_EFH_WPb": 3,
+        "ON_H_5056_2_2025_EFH_STh": 3,
+        "ON_H_5056_2_2025_EFH_PV": 3,
+        "ON_H_5056_2_2025_EFH_PVSp": 3,
+        "ON_H_5050_2_2025_EFH_EAW_komb01": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb02": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb03": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb04": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb05": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb06": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb07": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb08": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb09": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb10": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb11": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb12": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb13": 14,
+        "ON_H_5050_2_2025_EFH_EAW_komb14": 14
+      },
+      "quantities": {
+        "HWB RK L T real L V real f h": 26,
+        "HWB RK L T real L V ref f h": 26,
+        "HWB RK L T real L V real f H": 26,
+        "HWB SK L T real L V real f H": 26,
+        "Fall 1": 156,
+        "Fall 2": 156,
+        "Fall 3": 156
+      },
+      "normativeEditions": [
+        "B",
+        "H"
+      ],
+      "recordsWithSourceLocator": 572
+    },
+    "GEQ": {
+      "status": "INSUFFICIENT_SOURCE_INPUT",
+      "projectContainers": 13,
+      "numericalRecordsWithUnits": 0
+    }
+  },
+  "epbComparison": {
+    "equivalentPhysicalConfigurations": 0,
+    "qualifiedComparisons": 0,
+    "reason": "ArchiPHYSIK export records lack a shared topology/configuration mapping to EPB states. They are admitted as external numerical evidence with provenance, not as cross-software equivalence."
+  }
+}
