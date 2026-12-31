@@ -31,15 +31,12 @@ def main() -> int:
     published = int(summary["published"])
     parity = int(summary["monthly_service_parity"])
     source_closed = int(summary["source_closed"])
-    oracle = {"status": "NOT_ESTABLISHED", "qualifiedMechanisms": 0}
-    if args.oracle and args.oracle.exists():
-        candidate = load(args.oracle)
-        negative = candidate.get("negativeCases", {})
-        oracle = {
-            "status": "PASS" if all(negative.values()) else "FAIL",
-            "qualifiedMechanisms": 3 if all(negative.values()) else 0,
-            "report": str(args.oracle),
-        }
+    scalar = {"status": "NOT_RUN"}
+    if args.oracle:
+        from qualify_table44 import verify
+        rows = verify(load(args.oracle))
+        scalar = {"status": "PASS", "table": "H 5056-1:2025-10 Table 44",
+                  "comparisons": rows, "receipt": str(args.oracle)}
 
     # Historical receipt equivalence is deliberately independent.  The current
     # run does not publish the archived comparison table, so it remains unknown
@@ -62,13 +59,12 @@ def main() -> int:
         "dimensions": {
             "directPhysicalExecution": {"status": "PASS_WITH_HOLDS", "publishedStates": published, "heldStates": held},
             "historicalReceiptEquivalence": receipt,
-            "independentNormativeOracleEquivalence": {**oracle, "monthlyParityStates": parity},
-            "physicalConservationAndFeasibility": {
-                "status": "PASS_WITH_HOLDS",
-                "publishedStates": published,
-                "energyBalanceEvidence": "Existing national thermal and blind-campaign checks",
-                "feasibilityEvidence": "Independent Table 44 overload negative control",
-            },
+            "historicalNumericalEquivalence": {"monthly": parity, "published": published},
+            "scalarEquationVerification": scalar,
+            "integratedOperatorVerification": {"status": "NOT_ESTABLISHED"},
+            "independentNormativeOracleEquivalence": {"status": "NOT_ESTABLISHED", "qualifiedStates": []},
+            "physicalConservation": {"status": "NOT_ASSESSED_BY_THIS_REPORT"},
+            "operatingFeasibility": {"status": "NOT_ASSESSED_BY_THIS_REPORT"},
             "normativeSourceClosure": {"status": "NOT_ESTABLISHED", "sourceClosedStates": source_closed},
             "nativeRuntimeQualification": {"status": "NOT_RUN"},
         },
