@@ -56,18 +56,26 @@ public static class H5056AnnexBAbsorptionFeedbackCalculator
         double baselineHeatingGenerationLossKilowattHours,
         double secondPassHeatingGenerationLossKilowattHours)
     {
-        if (!double.IsFinite(absorptionMachineHeatKilowattHours) || absorptionMachineHeatKilowattHours < 0.0)
-            throw new ArgumentOutOfRangeException(nameof(absorptionMachineHeatKilowattHours));
+        var provision = ThermalProvision(absorptionMachineHeatKilowattHours);
         if (!double.IsFinite(baselineHeatingGenerationLossKilowattHours) || baselineHeatingGenerationLossKilowattHours < 0.0)
             throw new ArgumentOutOfRangeException(nameof(baselineHeatingGenerationLossKilowattHours));
         if (!double.IsFinite(secondPassHeatingGenerationLossKilowattHours) || secondPassHeatingGenerationLossKilowattHours < 0.0)
             throw new ArgumentOutOfRangeException(nameof(secondPassHeatingGenerationLossKilowattHours));
-        var provision = absorptionMachineHeatKilowattHours * DistributionAndHeatExchangerFactor;
         var delta = secondPassHeatingGenerationLossKilowattHours - baselineHeatingGenerationLossKilowattHours;
         if (delta < -1e-8)
             throw new InvalidOperationException($"EAW-H5056-ANNEXB-002: Annex B second-pass generation loss decreased by {-delta:R} kWh; negative cooling-attributed loss is not accepted.");
         var incremental = Math.Max(0.0, delta);
         return (provision, incremental, provision + incremental);
+    }
+
+    public static double ThermalProvision(double absorptionMachineHeatKilowattHours)
+    {
+        if (!double.IsFinite(absorptionMachineHeatKilowattHours) || absorptionMachineHeatKilowattHours < 0.0)
+            throw new ArgumentOutOfRangeException(nameof(absorptionMachineHeatKilowattHours));
+        double provision = absorptionMachineHeatKilowattHours * DistributionAndHeatExchangerFactor;
+        if (!double.IsFinite(provision))
+            throw new ArgumentOutOfRangeException(nameof(absorptionMachineHeatKilowattHours));
+        return provision;
     }
 
     public static IReadOnlyDictionary<ZoneId, MonthlyValues<EnergyKWh>> BuildAdditionalGenerationHeat(H5058CoolingResult cooling)
@@ -79,8 +87,10 @@ public static class H5056AnnexBAbsorptionFeedbackCalculator
             if (zone.Eq61To64?.InterpretationProfile.Contains(InterpretationProfileId, StringComparison.Ordinal) == true)
                 throw new InvalidOperationException("EAW-H5056-ANNEXB-003: Annex B feedback cannot be applied twice.");
             var absorption = zone.Eq61To64?.MonthlyAbsorptionMachineHeat;
-            if (absorption is null || absorption.AnnualSum <= 1e-12) continue;
-            result[zone.ZoneId] = new MonthlyValues<EnergyKWh>(absorption.ToArray().Select(x => Math.Max(0.0, x) * DistributionAndHeatExchangerFactor));
+            if (absorption is null) continue;
+            var provision = absorption.ToArray().Select(ThermalProvision).ToArray();
+            if (provision.All(x => x == 0)) continue;
+            result[zone.ZoneId] = new MonthlyValues<EnergyKWh>(provision);
         }
         return result;
     }
@@ -274,7 +284,7 @@ public static class H5056AnnexBAbsorptionFeedbackCalculator
             SpecificAnnualCoolingTechnologyEnergyDemandKilowattHoursPerSquareMetre = specific,
             SourceInputsClosed = old.SourceInputsClosed && sourceClosed,
             InterpretationProfile = old.InterpretationProfile + "+" + InterpretationProfileId,
-            SourceNote = old.SourceNote + " H 5056-1 Annex B: absorption heat replaced by 1.05·Q_C,Abs plus incremental H 5056 generation loss from the two-pass comparison."
+            SourceNote = old.SourceNote + " H 5056-1 Annex B: absorption heat replaced by 1.05Â·Q_C,Abs plus incremental H 5056 generation loss from the two-pass comparison."
         };
     }
 

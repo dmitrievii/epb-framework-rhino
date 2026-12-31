@@ -120,6 +120,13 @@ foreach(var p in new[]{1.2,5,20})
 }
 Reject(()=>H5056ChpSourceSemantics.CalculateModulatingCombinedMonthBlocked(),"fuel cell source blocker");
 Near(H5056SolarThermalSourceSemantics.ProportionalHeatingPeriodCapScale(1000,400),.5,"solar cap named reconciliation");
+Reject(()=>H5056AnnexBAbsorptionFeedbackCalculator.ThermalProvision(-1),"negative machine heat");
+Reject(()=>H5056AnnexBAbsorptionFeedbackCalculator.ThermalProvision(double.MaxValue),"provision overflow");
+foreach(var incremental in new[]{0.0,2.1,7.5})
+{
+    var balance=H5056AnnexBAbsorptionFeedbackCalculator.ComputeMonthlyFeedback(100,30,30+incremental);
+    Near(balance.AdjustedAbsorptionHeatKilowattHours,105+incremental,"Annex B purchased heat");
+}
 var file=Environment.GetEnvironmentVariable("E5D4C1_RECEIPTS");
 if(!string.IsNullOrEmpty(file))File.WriteAllText(file,JsonSerializer.Serialize(new{checks=count,failures,receipts},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"E5D4C1 checks={count} passed={count-failures.Count} failed={failures.Count} receipts={receipts.Count}");
