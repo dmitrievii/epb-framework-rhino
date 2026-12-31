@@ -4,7 +4,7 @@
     "ArchiPHYSIK": {
       "status": "EXTRACTED_NATIVE_VALIDATION_EXPORT",
       "contexts": 240,
-      "numericalRecords": 572,
+      "numericalRecords": 838,
       "collections": {
         "ON_B_8110_6_2_2025_EFH_10var1": 4,
         "ON_B_8110_6_2_2025_EFH_10var2": 4,
@@ -42,13 +42,17 @@
         "HWB SK L T real L V real f H": 26,
         "Fall 1": 156,
         "Fall 2": 156,
-        "Fall 3": 156
+        "Fall 3": 156,
+        "SK": 196,
+        "RK": 42,
+        "zulRK": 28
       },
       "normativeEditions": [
-        "B",
-        "H"
+        "OENORM B 8110-6-2:2025",
+        "OENORM H 5050-2:2025",
+        "OENORM H 5056-2:2025"
       ],
-      "recordsWithSourceLocator": 572
+      "recordsWithSourceLocator": 838
     },
     "GEQ": {
       "status": "INSUFFICIENT_SOURCE_INPUT",
@@ -60,5 +64,203 @@
     "equivalentPhysicalConfigurations": 0,
     "qualifiedComparisons": 0,
     "reason": "ArchiPHYSIK export records lack a shared topology/configuration mapping to EPB states. They are admitted as external numerical evidence with provenance, not as cross-software equivalence."
-  }
+  },
+  "projectMappings": [
+    {
+      "externalCollection": "ON_B_8110_6_2_2025_EFH_10var1",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_B_8110_6_2_2025_EFH_10var2",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb01",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb02",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb03",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb04",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb05",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb06",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb07",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb08",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb09",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb10",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb11",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb12",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb13",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5050_2_2025_EFH_EAW_komb14",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var1_aus1",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var1_aus2",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var1_aus3",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var1_aus4",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var2_aus1",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var2_aus2",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_10var2_aus3",
+      "physicalArchetype": "validation collection",
+      "epbConfiguration": null,
+      "status": "UNRESOLVED",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_PV",
+      "physicalArchetype": "photovoltaic",
+      "epbConfiguration": null,
+      "status": "PARTIAL",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_PVSp",
+      "physicalArchetype": "photovoltaic with storage",
+      "epbConfiguration": null,
+      "status": "PARTIAL",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_STh",
+      "physicalArchetype": "solar thermal",
+      "epbConfiguration": null,
+      "status": "PARTIAL",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_WPb",
+      "physicalArchetype": "bivalent heat pump",
+      "epbConfiguration": null,
+      "status": "PARTIAL",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    },
+    {
+      "externalCollection": "ON_H_5056_2_2025_EFH_WPm",
+      "physicalArchetype": "monovalent heat pump",
+      "epbConfiguration": null,
+      "status": "PARTIAL",
+      "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."
+    }
+  ]
 }

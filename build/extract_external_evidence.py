@@ -23,6 +23,13 @@ OUT = ROOT / "validation" / "ExternalSoftware"
 NUMBER = re.compile(rb"(?<![A-Za-z])[-+]?\d+(?:[,.]\d+)?(?:[eE][-+]?\d+)?(?![A-Za-z])")
 
 
+def normative_edition(collection_id: str) -> str:
+    match = re.match(r"^ON_(B|H)_(.+?)_(20\d{2})(?:_|$)", collection_id)
+    if match:
+        return f"OENORM {match.group(1)} {match.group(2).replace('_', '-')}:{match.group(3)}"
+    return "SOURCE_DEFINED"
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -94,13 +101,12 @@ def archiphysik_xml_record(path: Path) -> dict:
             project = context.get("projectName")
             monthly = [node.text for node in context.findall("./monthly/m") if node.text is not None]
             scalar = []
-            unit = None
-            for result in context.findall("ea-result-2018"):
+            results = context.findall("ea-result-2018")
+            unit = next((result.get("val") for result in results if result.get("name") == "unit"), None)
+            for result in results:
                 quantity = result.get("name")
                 value = result.get("val")
-                if quantity == "unit":
-                    unit = value
-                elif value not in (None, ""):
+                if quantity != "unit" and value not in (None, ""):
                     try:
                         scalar.append({"quantity": quantity, "value": float(value.replace(",", ".")), "unit": unit})
                     except ValueError:
@@ -116,6 +122,11 @@ def archiphysik_xml_record(path: Path) -> dict:
                     numerical.append({"quantity": name, "value": float(annual.get("val").replace(",", ".")),
                                       "unit": unit or "SOURCE_DEFINED", "period": "annual",
                                       "sourceLocator": f"{path.relative_to(EVIDENCE).as_posix()}#{collection_id}/{name}/annual"})
+                for item in scalar:
+                    numerical.append({"quantity": item["quantity"], "value": item["value"],
+                                      "unit": item["unit"] or "SOURCE_DEFINED",
+                                      "period": "annual-area-specific" if item["unit"] and "/m2" in item["unit"] else "annual",
+                                      "sourceLocator": f"{path.relative_to(EVIDENCE).as_posix()}#{collection_id}/{name}/scalar/{item['quantity']}"})
                 records.append({
                     "collection": collection_id,
                     "context": name,
@@ -133,7 +144,7 @@ def archiphysik_xml_record(path: Path) -> dict:
         "sourceSha256": sha256(path),
         "records": records,
         "qualification": "EXTRACTED_NATIVE_VALIDATION_EXPORT",
-        "normativeEdition": "AT2025 where identified by collection, otherwise source-defined",
+        "normativeEdition": sorted({normative_edition(c["collection"]) for c in records}),
     }
 
 
@@ -159,6 +170,19 @@ def main() -> int:
         "quantityDictionary": {
             "readableLabel": {"unit": None, "period": "source-defined"},
             "numericToken": {"unit": "UNRESOLVED", "period": "source-defined"},
+            "HWB": {"meaning": "heating energy demand indicator", "unit": "source-defined by export"},
+            "HWBRef": {"meaning": "reference heating energy demand indicator", "unit": "source-defined by export"},
+            "HEB": {"meaning": "heating final energy indicator", "unit": "source-defined by export"},
+            "EEB": {"meaning": "final energy indicator", "unit": "source-defined by export"},
+            "PEB": {"meaning": "primary energy indicator", "unit": "source-defined by export"},
+            "CO2eq": {"meaning": "carbon dioxide equivalent indicator", "unit": "source-defined by export"},
+            "PEN": {"meaning": "non-renewable primary energy indicator", "unit": "source-defined by export"},
+            "RK": {"meaning": "reference climate result", "unit": "source-defined by export"},
+            "SK": {"meaning": "site climate result", "unit": "source-defined by export"},
+            "zulRK": {"meaning": "allowable reference-climate result", "unit": "source-defined by export"},
+            "Fall 1": {"meaning": "validation case 1", "unit": "source-defined by export"},
+            "Fall 2": {"meaning": "validation case 2", "unit": "source-defined by export"},
+            "Fall 3": {"meaning": "validation case 3", "unit": "source-defined by export"},
         },
         "records": records,
         "summary": {

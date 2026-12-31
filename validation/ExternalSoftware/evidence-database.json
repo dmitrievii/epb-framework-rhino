@@ -1,6 +1,6 @@
 {
   "schema": "epb.external-software-evidence.v1",
-  "generatedUtc": "2026-12-31T15:44:29.920614+00:00",
+  "generatedUtc": "2026-12-31T15:56:54.693950+00:00",
   "sourceRoot": "C:\\Users\\vitality\\Documents\\GitHub\\epb-framework-rhino\\evidence",
   "sourcePolicy": "Original proprietary databases and installation payloads are excluded from Git. Derived hashes, labels and numeric tokens are tracked.",
   "quantityDictionary": {
@@ -11,6 +11,58 @@
     "numericToken": {
       "unit": "UNRESOLVED",
       "period": "source-defined"
+    },
+    "HWB": {
+      "meaning": "heating energy demand indicator",
+      "unit": "source-defined by export"
+    },
+    "HWBRef": {
+      "meaning": "reference heating energy demand indicator",
+      "unit": "source-defined by export"
+    },
+    "HEB": {
+      "meaning": "heating final energy indicator",
+      "unit": "source-defined by export"
+    },
+    "EEB": {
+      "meaning": "final energy indicator",
+      "unit": "source-defined by export"
+    },
+    "PEB": {
+      "meaning": "primary energy indicator",
+      "unit": "source-defined by export"
+    },
+    "CO2eq": {
+      "meaning": "carbon dioxide equivalent indicator",
+      "unit": "source-defined by export"
+    },
+    "PEN": {
+      "meaning": "non-renewable primary energy indicator",
+      "unit": "source-defined by export"
+    },
+    "RK": {
+      "meaning": "reference climate result",
+      "unit": "source-defined by export"
+    },
+    "SK": {
+      "meaning": "site climate result",
+      "unit": "source-defined by export"
+    },
+    "zulRK": {
+      "meaning": "allowable reference-climate result",
+      "unit": "source-defined by export"
+    },
+    "Fall 1": {
+      "meaning": "validation case 1",
+      "unit": "source-defined by export"
+    },
+    "Fall 2": {
+      "meaning": "validation case 2",
+      "unit": "source-defined by export"
+    },
+    "Fall 3": {
+      "meaning": "validation case 3",
+      "unit": "source-defined by export"
     }
   },
   "records": [
@@ -5233,7 +5285,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 43.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWBRef"
         },
         {
@@ -5254,7 +5328,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HWB"
         },
         {
@@ -5270,7 +5359,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/WWWB"
         },
         {
@@ -5286,7 +5383,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 223.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HEB"
         },
         {
@@ -5302,7 +5407,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 9.33,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,WW"
         },
         {
@@ -5318,7 +5431,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.09,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,RH"
         },
         {
@@ -5334,7 +5455,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.79,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/eAWZ,H"
         },
         {
@@ -5350,7 +5479,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/HHSB, BSB"
         },
         {
@@ -5376,7 +5513,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 237.29,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 192.96,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 103.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/EEB"
         },
         {
@@ -5392,7 +5551,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 274.95,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEB"
         },
         {
@@ -5408,7 +5575,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 31.22,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEN n.ern"
         },
         {
@@ -5424,7 +5599,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 243.73,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PEN ern"
         },
         {
@@ -5440,7 +5623,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 3.61,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/CO2eq"
         },
         {
@@ -5456,7 +5647,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb01/PVEEXPORT"
         },
         {
@@ -5482,7 +5681,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 43.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWBRef"
         },
         {
@@ -5503,7 +5724,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HWB"
         },
         {
@@ -5519,7 +5755,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/WWWB"
         },
         {
@@ -5535,7 +5779,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 152.41,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HEB"
         },
         {
@@ -5551,7 +5803,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.36,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,WW"
         },
         {
@@ -5567,7 +5827,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.85,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,RH"
         },
         {
@@ -5583,7 +5851,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.9,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/eAWZ,H"
         },
         {
@@ -5599,7 +5875,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/HHSB, BSB"
         },
         {
@@ -5625,7 +5909,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 166.3,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 130.76,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 86.39,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/EEB"
         },
         {
@@ -5641,7 +5947,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 187.87,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEB"
         },
         {
@@ -5657,7 +5971,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 172.91,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEN n.ern"
         },
         {
@@ -5673,7 +5995,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 14.96,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PEN ern"
         },
         {
@@ -5689,7 +6019,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 31.53,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/CO2eq"
         },
         {
@@ -5705,7 +6043,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb02/PVEEXPORT"
         },
         {
@@ -5731,7 +6077,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 43.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWBRef"
         },
         {
@@ -5752,7 +6120,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HWB"
         },
         {
@@ -5768,7 +6151,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/WWWB"
         },
         {
@@ -5784,7 +6175,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 113.14,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HEB"
         },
         {
@@ -5800,7 +6199,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 4.16,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,WW"
         },
         {
@@ -5816,7 +6223,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.12,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,RH"
         },
         {
@@ -5832,7 +6247,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.41,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/eAWZ,H"
         },
         {
@@ -5848,7 +6271,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/HHSB, BSB"
         },
         {
@@ -5874,7 +6305,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 127.03,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 102.17,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 83.96,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/EEB"
         },
         {
@@ -5890,7 +6343,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 154.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEB"
         },
         {
@@ -5906,7 +6367,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 95.88,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEN n.ern"
         },
         {
@@ -5922,7 +6391,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 59.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PEN ern"
         },
         {
@@ -5938,7 +6415,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 14.31,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/CO2eq"
         },
         {
@@ -5954,7 +6439,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb03/PVEEXPORT"
         },
         {
@@ -5980,7 +6473,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 43.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWBRef"
         },
         {
@@ -6001,7 +6516,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 50.71,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HWB"
         },
         {
@@ -6017,7 +6547,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/WWWB"
         },
         {
@@ -6033,7 +6571,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 156.44,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HEB"
         },
         {
@@ -6049,7 +6595,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 3.88,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,WW"
         },
         {
@@ -6065,7 +6619,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.75,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,RH"
         },
         {
@@ -6081,7 +6643,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.95,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/eAWZ,H"
         },
         {
@@ -6097,7 +6667,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/HHSB, BSB"
         },
         {
@@ -6123,7 +6701,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 170.33,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 129.97,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 87.14,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/EEB"
         },
         {
@@ -6139,7 +6739,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 205.55,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEB"
         },
         {
@@ -6155,7 +6763,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 31.42,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEN n.ern"
         },
         {
@@ -6171,7 +6787,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 174.13,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PEN ern"
         },
         {
@@ -6187,7 +6811,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 4.37,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/CO2eq"
         },
         {
@@ -6203,7 +6835,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb04/PVEEXPORT"
         },
         {
@@ -6229,7 +6869,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWBRef"
         },
         {
@@ -6250,7 +6912,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HWB"
         },
         {
@@ -6266,7 +6943,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/WWWB"
         },
         {
@@ -6282,7 +6967,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 155.99,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HEB"
         },
         {
@@ -6298,7 +6991,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 9.56,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,WW"
         },
         {
@@ -6314,7 +7015,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.79,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,RH"
         },
         {
@@ -6330,7 +7039,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 4.18,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/eAWZ,H"
         },
         {
@@ -6346,7 +7063,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/HHSB, BSB"
         },
         {
@@ -6372,7 +7097,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 169.88,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 144.72,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 82.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/EEB"
         },
         {
@@ -6388,7 +7135,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 198.53,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEB"
         },
         {
@@ -6404,7 +7159,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 24.21,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEN n.ern"
         },
         {
@@ -6420,7 +7183,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 174.32,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PEN ern"
         },
         {
@@ -6436,7 +7207,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.95,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/CO2eq"
         },
         {
@@ -6452,7 +7231,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb05/PVEEXPORT"
         },
         {
@@ -6478,7 +7265,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWBRef"
         },
         {
@@ -6499,7 +7308,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HWB"
         },
         {
@@ -6515,7 +7339,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/WWWB"
         },
         {
@@ -6531,7 +7363,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 99.15,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HEB"
         },
         {
@@ -6547,7 +7387,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.66,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,WW"
         },
         {
@@ -6563,7 +7411,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.66,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,RH"
         },
         {
@@ -6579,7 +7435,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.66,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/eAWZ,H"
         },
         {
@@ -6595,7 +7459,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/HHSB, BSB"
         },
         {
@@ -6621,7 +7493,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 113.04,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 90.57,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 68.35,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/EEB"
         },
         {
@@ -6637,7 +7531,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 129.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEB"
         },
         {
@@ -6653,7 +7555,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 113.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEN n.ern"
         },
         {
@@ -6669,7 +7579,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 16.13,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PEN ern"
         },
         {
@@ -6685,7 +7603,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.67,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/CO2eq"
         },
         {
@@ -6701,7 +7627,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb06/PVEEXPORT"
         },
         {
@@ -6727,7 +7661,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWBRef"
         },
         {
@@ -6748,7 +7704,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HWB"
         },
         {
@@ -6764,7 +7735,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/WWWB"
         },
         {
@@ -6780,7 +7759,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 66.91,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HEB"
         },
         {
@@ -6796,7 +7783,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 4.16,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,WW"
         },
         {
@@ -6812,7 +7807,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.18,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,RH"
         },
         {
@@ -6828,7 +7831,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.79,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/eAWZ,H"
         },
         {
@@ -6844,7 +7855,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/HHSB, BSB"
         },
         {
@@ -6870,7 +7889,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 80.8,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 70.69,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 66.63,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/EEB"
         },
         {
@@ -6886,7 +7927,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 100.18,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEB"
         },
         {
@@ -6902,7 +7951,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 58.43,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEN n.ern"
         },
         {
@@ -6918,7 +7975,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 41.76,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PEN ern"
         },
         {
@@ -6934,7 +7999,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 8.8,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/CO2eq"
         },
         {
@@ -6950,7 +8023,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb07/PVEEXPORT"
         },
         {
@@ -6976,7 +8057,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWBRef"
         },
         {
@@ -6997,7 +8100,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HWB"
         },
         {
@@ -7013,7 +8131,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/WWWB"
         },
         {
@@ -7029,7 +8155,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 22.36,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HEB"
         },
         {
@@ -7045,7 +8179,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.85,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,WW"
         },
         {
@@ -7061,7 +8203,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.28,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,RH"
         },
         {
@@ -7077,7 +8227,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.6,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/eAWZ,H"
         },
         {
@@ -7093,7 +8251,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/HHSB, BSB"
         },
         {
@@ -7119,7 +8285,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 36.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 33.35,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/EEB"
         },
         {
@@ -7135,7 +8323,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 51.84,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEB"
         },
         {
@@ -7151,7 +8347,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 15.59,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEN n.ern"
         },
         {
@@ -7167,7 +8371,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 36.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PEN ern"
         },
         {
@@ -7183,7 +8395,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.68,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/CO2eq"
         },
         {
@@ -7199,7 +8419,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb08/PVEEXPORT"
         },
         {
@@ -7225,7 +8453,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWBRef"
         },
         {
@@ -7246,7 +8496,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HWB"
         },
         {
@@ -7262,7 +8527,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/WWWB"
         },
         {
@@ -7278,7 +8551,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 30.51,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HEB"
         },
         {
@@ -7294,7 +8575,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.12,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,WW"
         },
         {
@@ -7310,7 +8599,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.74,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,RH"
         },
         {
@@ -7326,7 +8623,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.82,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/eAWZ,H"
         },
         {
@@ -7342,7 +8647,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/HHSB, BSB"
         },
         {
@@ -7368,7 +8681,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 44.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 33.28,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/EEB"
         },
         {
@@ -7384,7 +8719,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 57.24,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEB"
         },
         {
@@ -7400,7 +8743,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 12.21,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEN n.ern"
         },
         {
@@ -7416,7 +8767,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 45.02,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PEN ern"
         },
         {
@@ -7432,7 +8791,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.93,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/CO2eq"
         },
         {
@@ -7448,7 +8815,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb09/PVEEXPORT"
         },
         {
@@ -7474,7 +8849,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWBRef"
         },
         {
@@ -7495,7 +8892,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HWB"
         },
         {
@@ -7511,7 +8923,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/WWWB"
         },
         {
@@ -7527,7 +8947,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 45.88,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HEB"
         },
         {
@@ -7543,7 +8971,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.97,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,WW"
         },
         {
@@ -7559,7 +8995,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.3,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,RH"
         },
         {
@@ -7575,7 +9019,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.23,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/eAWZ,H"
         },
         {
@@ -7591,7 +9043,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/HHSB, BSB"
         },
         {
@@ -7617,7 +9077,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 59.77,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 48.6,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 82.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/EEB"
         },
         {
@@ -7633,7 +9115,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 72.86,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEB"
         },
         {
@@ -7649,7 +9139,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 11.83,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEN n.ern"
         },
         {
@@ -7665,7 +9163,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 61.03,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PEN ern"
         },
         {
@@ -7681,7 +9187,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.69,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/CO2eq"
         },
         {
@@ -7697,7 +9211,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb10/PVEEXPORT"
         },
         {
@@ -7723,7 +9245,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWBRef"
         },
         {
@@ -7744,7 +9288,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HWB"
         },
         {
@@ -7760,7 +9319,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/WWWB"
         },
         {
@@ -7776,7 +9343,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 32.74,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HEB"
         },
         {
@@ -7792,7 +9367,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.11,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,WW"
         },
         {
@@ -7808,7 +9391,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.56,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,RH"
         },
         {
@@ -7824,7 +9415,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.88,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/eAWZ,H"
         },
         {
@@ -7840,7 +9439,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/HHSB, BSB"
         },
         {
@@ -7866,7 +9473,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 28.07,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 24.3,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/EEB"
         },
         {
@@ -7882,7 +9511,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 40.14,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEB"
         },
         {
@@ -7898,7 +9535,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 12.07,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEN n.ern"
         },
         {
@@ -7914,7 +9559,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 28.07,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PEN ern"
         },
         {
@@ -7930,7 +9583,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.08,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/CO2eq"
         },
         {
@@ -7946,7 +9607,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 4.52,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb11/PVEEXPORT"
         },
         {
@@ -7972,7 +9641,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWBRef"
         },
         {
@@ -7993,7 +9684,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HWB"
         },
         {
@@ -8009,7 +9715,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/WWWB"
         },
         {
@@ -8025,7 +9739,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 32.74,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HEB"
         },
         {
@@ -8041,7 +9763,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.11,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,WW"
         },
         {
@@ -8057,7 +9787,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.56,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,RH"
         },
         {
@@ -8073,7 +9811,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.88,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/eAWZ,H"
         },
         {
@@ -8089,7 +9835,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/HHSB, BSB"
         },
         {
@@ -8115,7 +9869,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 26.46,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 22.77,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/EEB"
         },
         {
@@ -8131,7 +9907,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 37.84,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEB"
         },
         {
@@ -8147,7 +9931,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 11.38,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEN n.ern"
         },
         {
@@ -8163,7 +9955,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 26.46,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PEN ern"
         },
         {
@@ -8179,7 +9979,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.96,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/CO2eq"
         },
         {
@@ -8195,7 +10003,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 3.23,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb12/PVEEXPORT"
         },
         {
@@ -8221,7 +10037,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWBRef"
         },
         {
@@ -8242,7 +10080,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HWB"
         },
         {
@@ -8258,7 +10111,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/WWWB"
         },
         {
@@ -8274,7 +10135,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 32.74,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HEB"
         },
         {
@@ -8290,7 +10159,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.11,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,WW"
         },
         {
@@ -8306,7 +10183,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.56,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,RH"
         },
         {
@@ -8322,7 +10207,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.88,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/eAWZ,H"
         },
         {
@@ -8338,7 +10231,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/HHSB, BSB"
         },
         {
@@ -8364,7 +10265,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 24.76,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 22.77,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/EEB"
         },
         {
@@ -8380,7 +10303,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 35.4,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEB"
         },
         {
@@ -8396,7 +10327,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 10.65,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEN n.ern"
         },
         {
@@ -8412,7 +10351,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 24.76,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PEN ern"
         },
         {
@@ -8428,7 +10375,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 1.83,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/CO2eq"
         },
         {
@@ -8444,7 +10399,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 5.59,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb13/PVEEXPORT"
         },
         {
@@ -8470,7 +10433,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 29.62,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWBRef/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 20.25,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWBRef/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 26.0,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWBRef/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWBRef"
         },
         {
@@ -8491,7 +10476,22 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 20.1,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 13.54,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWB/scalar/RK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HWB"
         },
         {
@@ -8507,7 +10507,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 7.67,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/WWWB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/WWWB"
         },
         {
@@ -8523,7 +10531,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 32.74,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HEB"
         },
         {
@@ -8539,7 +10555,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.11,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,WW/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,WW"
         },
         {
@@ -8555,7 +10579,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.56,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,RH/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,RH"
         },
         {
@@ -8571,7 +10603,15 @@
               "unit": "–"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 0.88,
+              "unit": "–",
+              "period": "annual",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,H/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/eAWZ,H"
         },
         {
@@ -8587,7 +10627,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.89,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HHSB, BSB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/HHSB, BSB"
         },
         {
@@ -8613,7 +10661,29 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 24.76,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/EEB/scalar/SK"
+            },
+            {
+              "quantity": "RK",
+              "value": 22.77,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/EEB/scalar/RK"
+            },
+            {
+              "quantity": "zulRK",
+              "value": 27.34,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/EEB/scalar/zulRK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/EEB"
         },
         {
@@ -8629,7 +10699,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 37.2,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEB/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEB"
         },
         {
@@ -8645,7 +10723,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 13.56,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEN n.ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEN n.ern"
         },
         {
@@ -8661,7 +10747,15 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 23.63,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEN ern/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PEN ern"
         },
         {
@@ -8677,7 +10771,15 @@
               "unit": "kg/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 2.32,
+              "unit": "kg/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/CO2eq/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/CO2eq"
         },
         {
@@ -8693,12 +10795,24 @@
               "unit": "kWh/m2"
             }
           ],
-          "numericalRecords": [],
+          "numericalRecords": [
+            {
+              "quantity": "SK",
+              "value": 5.59,
+              "unit": "kWh/m2",
+              "period": "annual-area-specific",
+              "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PVEEXPORT/scalar/SK"
+            }
+          ],
           "sourceLocator": "ArchiPHYSIK 26.0 aut/Validierung/EAWAT_Validierung.xml#ON_H_5050_2_2025_EFH_EAW_komb14/PVEEXPORT"
         }
       ],
       "qualification": "EXTRACTED_NATIVE_VALIDATION_EXPORT",
-      "normativeEdition": "AT2025 where identified by collection, otherwise source-defined"
+      "normativeEdition": [
+        "OENORM B 8110-6-2:2025",
+        "OENORM H 5050-2:2025",
+        "OENORM H 5056-2:2025"
+      ]
     },
     {
       "source": "GEQ",
@@ -16345,7 +18459,7 @@
     "archiphysikNativeDatabases": 14,
     "geqExtractedContainers": 13,
     "archiphysikExportFiles": 1,
-    "archiphysikExportedNumericalRecords": 572,
+    "archiphysikExportedNumericalRecords": 838,
     "archiphysikAccessibleDatabases": 0
   }
 }

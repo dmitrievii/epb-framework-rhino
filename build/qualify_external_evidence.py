@@ -19,6 +19,20 @@ def main() -> int:
     records = [item for context in contexts for item in context["numericalRecords"]]
     collections = Counter(context["collection"] for context in contexts)
     quantities = Counter(record["quantity"] for record in records)
+    mappings = []
+    for collection in sorted(collections):
+        archetype = {
+            "EFH_WPm": "monovalent heat pump",
+            "EFH_WPb": "bivalent heat pump",
+            "EFH_STh": "solar thermal",
+            "EFH_PV": "photovoltaic",
+            "EFH_PVSp": "photovoltaic with storage",
+        }.get(collection.split("_2025_")[-1], None)
+        mappings.append({"externalCollection": collection,
+                         "physicalArchetype": archetype or "validation collection",
+                         "epbConfiguration": None,
+                         "status": "PARTIAL" if archetype else "UNRESOLVED",
+                         "reason": "Collection identity does not establish EPB configuration, topology and climate-state equivalence."})
     report = {
         "schema": "epb.external-software-qualification.v1",
         "sources": {
@@ -28,8 +42,7 @@ def main() -> int:
                 "numericalRecords": len(records),
                 "collections": dict(collections),
                 "quantities": dict(quantities),
-                "normativeEditions": sorted({c["collection"].split("_")[1] for c in contexts
-                                               if c["collection"].startswith(("ON_B_", "ON_H_"))}),
+                "normativeEditions": xml["normativeEdition"],
                 "recordsWithSourceLocator": sum(bool(r.get("sourceLocator")) for r in records),
             },
             "GEQ": {
@@ -43,6 +56,7 @@ def main() -> int:
             "qualifiedComparisons": 0,
             "reason": "ArchiPHYSIK export records lack a shared topology/configuration mapping to EPB states. They are admitted as external numerical evidence with provenance, not as cross-software equivalence.",
         },
+        "projectMappings": mappings,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
