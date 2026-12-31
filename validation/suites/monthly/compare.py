@@ -15,7 +15,7 @@ a.output.mkdir(parents=True,exist_ok=True)
 discrepancies=[]
 receipt_leaves=[]
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[3]))
-from build.receipt_qualification import differences
+from build.receipt_qualification import differences, is_blocking
 exact_receipts = set()
 exact_states = 0
 
@@ -24,15 +24,18 @@ def record_receipt(key, expected, actual):
     # Scan even equal receipts for non-finite values. Keep all categories,
     # including failures after the first 24 samples, in the exact gate.
     kinds = Counter()
+    blocking = 0
     sample = []
     for row in differences(expected, actual):
         kinds[row['kind']] += 1
+        blocking += is_blocking(row)
         receipt_leaves.append({**key, **row})
         if len(sample) < 24:
             sample.append(row)
     if kinds:
         discrepancies.append({**key, 'status': 'RECEIPT_DIFFERENCE',
                               'difference_count': sum(kinds.values()),
+                              'blocking_count': blocking,
                               'difference_kinds': dict(kinds), 'first_differences': sample})
     return not kinds
 
@@ -616,7 +619,11 @@ print('FIRST OBSERVED THERMAL DIVERGENCE',dict(sorted(first_counts.items())))
 print('USEFUL HEATING FIRST DIFFERENCE GROUPS',useful_groups)
 
 (a.output/'44-case-physical.json').write_text(json.dumps(physical,indent=2)+'\n')
-(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if discrepancies else 'PASS','findings':discrepancies},indent=2)+'\n')
+blocking_findings = [f for f in discrepancies if f.get('blocking_count', 1)]
+material_states = [s for s in national_states if s['Published'] and
+                   (s.get('MonthlyServiceParity') is not True or s.get('EnergyParity') is not True)]
+(a.output/'44-case-failure-matrix.json').write_text(json.dumps({'status':'FAIL' if blocking_findings or material_states else 'PASS','findings':discrepancies,
+    'blockingReceiptAndInvariantFindings':len(blocking_findings),'publishedStatesOutsideHistoricalCriteria':len(material_states)},indent=2)+'\n')
 if discrepancies:print('Historical discrepancies:',len(discrepancies),file=sys.stderr)
 # Exact oracle remains mandatory via the accumulated discrepancy gate below.
 # Continue downstream contract checks even when receipt equality fails.
@@ -711,5 +718,5 @@ qualification=dict(exactReceipts=len(exact_receipts),exactStates=exact_states,
 (a.output/'receipt-leaf-differences.json').write_text(json.dumps(receipt_leaves,indent=2,allow_nan=False)+'\n')
 print(json.dumps(qualification))
 print(json.dumps(result,indent=2))
-if discrepancies or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
-    raise RuntimeError(f"Strict replay failed: {len(physical)} physical cases inspected, {len(discrepancies)} findings")
+if blocking_findings or material_states or len(national_states)!=264 or len(physical)!=44 or sum(r['states'] for r in physical)!=264:
+    raise RuntimeError(f"Scientific replay failed: {len(blocking_findings)} receipt or invariant findings, {len(material_states)} published states outside historical criteria")

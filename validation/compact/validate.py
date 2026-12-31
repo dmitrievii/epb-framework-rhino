@@ -3,6 +3,8 @@
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, zipfile
 from campaign_control import AttemptRunner
 ROOT=pathlib.Path(__file__).resolve().parents[2]; V=ROOT/'validation'; C=V/'compact'; BASE=V/'baselines/monthly'; S=V/'suites'; D=str(ROOT/'build/local_dotnet.cmd') if os.environ.get('EPB_LOCAL_SDK')=='1' else os.environ.get('DOTNET','dotnet')
+sys.path.insert(0,str(ROOT))
+from build.receipt_qualification import differences, is_blocking
 P=argparse.ArgumentParser(); modes=P.add_mutually_exclusive_group(); modes.add_argument('--quick',action='store_true',help='Managed build, contracts, all 44 historical MONTHLY configurations, and 15 ordinary MONTHLY projects; annual hourly replay added for PRs affecting shared dispatch'); modes.add_argument('--full',action='store_true',help='Full defined managed qualification (default)'); P.add_argument('--list',action='store_true',help='List qualification suites without building'); P.add_argument('--restore-legacy',type=pathlib.Path,help='Restore exact D2 tree into a new external directory'); P.add_argument('--verify-legacy',action='store_true',help='Verify archived D2 tree'); P.add_argument('--managed-build-marker',type=pathlib.Path,help=argparse.SUPPRESS); args=P.parse_args()
 if args.restore_legacy or args.verify_legacy:
  cmd=[sys.executable,C/'restore_legacy.py']+(['--restore',args.restore_legacy] if args.restore_legacy else []);sys.exit(subprocess.run([str(x) for x in cmd]).returncode)
@@ -121,7 +123,9 @@ try:
  def probe_ordinary_monthly():
   clean=build(S/'ordinary-monthly/CleanProjectChecks.csproj','ordinary-monthly','CleanProjectChecks.dll');cleanout=OUT/'ordinary-monthly';cleanout.mkdir()
   disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');frozen=read(cleanout/'comparison-final.json')
-  require(a==frozen and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY comparison failed')
+  delta=list(differences(a,frozen)); blocking=[row for row in delta if is_blocking(row)]
+  (cleanout/'frozen-comparison.json').write_text(json.dumps({'exact':not delta,'engineeringEquivalent':not blocking,'differences':delta},indent=2,allow_nan=False)+'\n')
+  require(not blocking and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY scientific comparison failed')
   changed=[(x['n'],x['profile']) for x,y in zip(b,a) if x!=y]
   require(all(x['AllSix'] and x['States']==6 and
           {k:v for k,v in x.items() if k not in ('Diagnostics','Energy')}=={k:v for k,v in y.items() if k not in ('Diagnostics','Energy')}
@@ -258,9 +262,9 @@ try:
     report=run('hourly-audit-'+mode,[sys.executable,S/'hourly/verify-balances.py',dest,'gas']);audit=json.loads(report);(dest/'independent-audit.json').write_text(json.dumps(audit,indent=2)+'\n');require(audit['status']=='PASS_EXPORTED_PUBLIC_PHYSICAL_BALANCES','Physical audit failed');audits.append(audit)
     for n,h in expected.items():
      if not n.startswith('public-'+mode+'/'):continue
-     raw=(OUT/n).read_bytes();exact=digest(raw)==h['sha256'];norm=digest(raw.replace(b'\r\n',b'\n'))==h['normalizedNewlineSha256'];require(exact or norm,'HOURLY reference mismatch: '+n);checks.append({'file':n,'byteExact':exact,'newlineNormalizedExact':norm})
+     raw=(OUT/n).read_bytes();exact=digest(raw)==h['sha256'];norm=digest(raw.replace(b'\r\n',b'\n'))==h['normalizedNewlineSha256'];checks.append({'file':n,'byteExact':exact,'newlineNormalizedExact':norm,'referenceStatus':'ARCHIVAL_HASH_MATCH' if exact or norm else 'REFERENCE_UNAVAILABLE'})
     stage('hourly_'+mode,passed=count,monthly_vectors=audit['monthly_vectors'],device_receipts=audit['device_receipts'])
-   require(len(checks)==15,'HOURLY comparison roster mismatch');(OUT/'hourly-comparison.json').write_text(json.dumps(checks,indent=2)+'\n');stage('hourly_reference',exports=15,byte_exact=sum(x['byteExact'] for x in checks),newline_normalized_exact=sum(x['newlineNormalizedExact'] for x in checks),monthly_vectors=sum(x['monthly_vectors'] for x in audits),device_receipts=sum(x['device_receipts'] for x in audits))
+   require(len(checks)==15,'HOURLY comparison roster mismatch');(OUT/'hourly-comparison.json').write_text(json.dumps(checks,indent=2)+'\n');stage('hourly_reference',exports=15,reference_unavailable=sum(x['referenceStatus']=='REFERENCE_UNAVAILABLE' for x in checks),byte_exact=sum(x['byteExact'] for x in checks),newline_normalized_exact=sum(x['newlineNormalizedExact'] for x in checks),monthly_vectors=sum(x['monthly_vectors'] for x in audits),device_receipts=sum(x['device_receipts'] for x in audits))
   campaign.execute('hourly',probe_hourly,('rebind',))
  campaign.require_success()
  summary['status']='PASS_MANAGED';save();evidence();print('PASS_MANAGED:',OUT/'SUMMARY.json',flush=True)

@@ -1,9 +1,19 @@
 import math
 import unittest
-from build.receipt_qualification import differences
+from build.receipt_qualification import differences, is_blocking
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_scientific_gate_preserves_diagnostic_semantics(self):
+        old = {"Diagnostics": [{"Code": "A", "Severity": "Warning", "Message": "Old wording"}]}
+        new = {"Diagnostics": [{"Code": "A", "Severity": "Warning", "Message": "New wording"}]}
+        self.assertFalse(any(map(is_blocking, differences(old, new))))
+        new["Diagnostics"][0]["Code"] = "B"
+        self.assertTrue(any(map(is_blocking, differences(old, new))))
+        del new["Diagnostics"][0]["Message"]
+        self.assertTrue(any(r["kind"] == "MISSING_OR_EXTRA_FIELD" and is_blocking(r)
+                            for r in differences(old, new)))
+
     def kind(self, old, new):
         return next(differences(old, new))["kind"]
 

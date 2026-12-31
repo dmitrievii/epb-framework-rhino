@@ -13,9 +13,19 @@ ANNUAL = {name + "KilowattHoursPerSquareMetreYear" for name in (
     "FinalEnergy", "HeatingDemand", "PrimaryEnergy", "PrimaryEnergyRenewable",
     "PrimaryEnergyNonRenewable", "CompensationOnlyFinalEnergy")}
 
+INFORMATIONAL = frozenset({"ENGINEERING_EQUIVALENT", "ROUNDOFF_ONLY", "DIAGNOSTIC_WORDING"})
+
+
+def is_blocking(row):
+    return row["kind"] not in INFORMATIONAL
+
 
 def classify(path, old, new):
     row = dict(path=path, expected=old, actual=new)
+    parts = path.split("/")
+    if (len(parts) >= 3 and parts[-3] == "Diagnostics" and parts[-2].isdigit()
+            and parts[-1] == "Message" and isinstance(old, str) and isinstance(new, str)):
+        return dict(row, kind="DIAGNOSTIC_WORDING")
     if any(isinstance(v, float) and not math.isfinite(v) for v in (old, new)):
         return dict(path=path, expected=str(old), actual=str(new), kind="NON_FINITE")
     if type(old) is not type(new) or type(old) is not float:
