@@ -1,5 +1,24 @@
 # External software evidence
 
+## Solar thermal reference conflict
+
+Configuration 34, Actual RK, has three `REFERENCE_SOURCE_CONFLICT` records
+at the monthly HEB boundary. The published ÖNORM H 5056-2:2025-10, Table 50,
+printed page 55, Fall 1, and the ArchiPHYSIK 26.0.043 validation XML both give
+monthly energy to 0.01 kWh. The XML locators below are within
+`EAWAT_Validierung.xml#ON_H_5056_2_2025_EFH_STh/Fall 1/monthly/`.
+
+| Month | XML locator suffix | Published Table 50 (kWh) | XML (kWh) | Ordinary Calculate (kWh) |
+| --- | --- | ---: | ---: | ---: |
+| January | `1` | 1568.37 | 1568.40 | 1568.367200206 |
+| June | `6` | 20.21 | 20.22 | 20.214936788 |
+| December | `12` | 1479.35 | 1479.39 | 1479.353116454 |
+
+Ordinary Calculate matches the published row to its displayed precision.
+The XML lacks intermediate operands for tracing the difference. The external
+comparison continues to report these three mismatches at XML precision.
+This finding applies to the reported HEB values for this worked example.
+
 `evidence-database.json` contains derived evidence extracted from local GEQ
 project containers and native ArchiPHYSIK database inventories. The original
 vendor databases, installation files and archives remain local-only under the
