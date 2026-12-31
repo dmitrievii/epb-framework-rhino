@@ -42,5 +42,40 @@ def verify(receipt):
     return comparisons
 
 
+def joint_energy(receipt):
+    """Two-temperature engineering design using Tables 43/44 and Eq. 128."""
+    pending = {0, 0.25, 0.75, 1}
+    comparisons = []
+    for row in receipt["receipts"]:
+        if row["kind"] != "jointEnergy":
+            continue
+        load = row["load"]
+        pending.remove(load)
+        h, w = 40 * load, 56.184 * load
+        hp, wp = 10, 10 * (1 - 0.00318 * (55 - 35))
+        hours = h / hp + w / wp
+        fc = hours / 10
+        hf, wf = expected(True, 0, 10, fc), expected(False, 150, 10, fc)
+        values = dict(hPower=hp, wPower=wp, TotalRuntimeHours=hours,
+                      CommonLoadFactor=fc, hFactor=hf, wFactor=wf)
+        for service, q, sink, factor in (("heat", h, 35, hf), ("water", w, 55, wf)):
+            cop = 0.42 * (273.15 + sink) / (sink - 7) * factor
+            drive = q / cop
+            for key, value in (("DeliveredHeatKilowattHours", q), ("DriveEnergyKilowattHours", drive),
+                               ("EnvironmentalHeatKilowattHours", q - drive), ("PartLoadCop", cop)):
+                values[service + "." + key] = value
+        for key, value in values.items():
+            obj = row
+            for part in key.split("."):
+                obj = obj[part]
+            if not math.isclose(value, obj, rel_tol=0, abs_tol=1e-12):
+                raise ValueError(f"{key} at {load}: {value} vs {obj}")
+        comparisons.append({"load": load, "expected": values, "production": row})
+    if pending:
+        raise ValueError("Missing joint duty boundary evidence")
+    return comparisons
+
+
 if __name__ == "__main__":
-    print(json.dumps(verify(json.loads(Path(sys.argv[1]).read_bytes())), allow_nan=False))
+    data = json.loads(Path(sys.argv[1]).read_bytes())
+    print(json.dumps({"scalar": verify(data), "joint": joint_energy(data)}, allow_nan=False))
