@@ -493,7 +493,7 @@ public sealed partial class At2025EawCalculationOrchestrator
                         comparison=fixedPlan.Read();
                     }
                     comparison.Diagnostics.Add(new Diagnostic("REF14C9_DX_RK_DESIGN_FIXED",DiagnosticSeverity.Information,
-                        $"Actual RK Annex A installed DX design capacity {kw:R} kW is fixed across comparative states. Zul heating plant independently sized; installed cooling comparator retained, not an independently authorized statutory Zul cooling plant. {fixedCooling.CapacityResolutionSource}"));
+                        FormattableString.Invariant($"Actual RK Annex A installed DX design capacity {kw:R} kW is fixed across comparative states. Zul heating plant independently sized; installed cooling comparator retained, not an independently authorized statutory Zul cooling plant. {fixedCooling.CapacityResolutionSource}")));
                 }
             }
             var plan=H5050ApEquivalentServiceSettlement.PrepareInputs(request,airServiceSource is not null,nwgAllowableBenchmark);

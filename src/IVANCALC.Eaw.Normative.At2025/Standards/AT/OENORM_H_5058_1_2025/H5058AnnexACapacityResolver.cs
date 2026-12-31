@@ -164,7 +164,7 @@ public sealed class H5058AnnexACapacityResolver
                     {
                         NominalCoolingCapacityKilowatts = nominal,
                         GeneratorMachines = machines,
-                        CapacityResolutionSource = $"ONORM_H_5058_1_2025_ANNEX_A:{governing}:SENSIBLE={sensible:0.###}kW:LATENT_FACTOR={LatentCapacityFactor:0.00}",
+                        CapacityResolutionSource = FormattableString.Invariant($"ONORM_H_5058_1_2025_ANNEX_A:{governing}:SENSIBLE={sensible:0.###}kW:LATENT_FACTOR={LatentCapacityFactor:0.00}"),
                     };
                     resolved.Add(updated);
                     diagnostics.Add(Info("EAW-H5058-CAP-100", $"'{definition.SourceId}' nominal cooling capacity resolved by informative H 5058-1 Annex A: July sensible={julySensible:0.###} kW, September sensible={septemberSensible:0.###} kW, governing={governing}, nominal including latent factor {LatentCapacityFactor:0.00}={nominal:0.###} kW.", definition.SourceId));
