@@ -3,9 +3,10 @@
   "purpose": "Links normative authority, validated examples, intermediate quantities and qualification evidence.",
   "rules": ["Use existing examples before synthetic cases.", "Record first canonical divergence.", "Correct mechanisms, never offsets or configuration-specific rules.", "Preserve inputs, intermediates, outputs and frozen baselines."],
   "examples": [
+    {"id": "HF61-JOINT-INTERVAL", "normativeSources": ["H5056-1:2025-10 section 9, Eq.128, Tables 43-44 pp.66-67"], "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf"], "operator": "Nonmodulating two-temperature compressor interval", "inputs": ["tests/IVANCALC.Eaw.H5056.E5D4C1.Tests/Program.cs"], "intermediates": ["build/qualify_table44.py"], "expectedOutputs": ["build/qualify_table44.py"], "evidence": [".github/workflows/qualification.yml"], "status": "Synthetic engineering design with declared duty, independent expected interval energy and physical conservation. Building calendars and reference sizing outside scope."},
     {
       "id": "AT2025-H5056-2-T30-T36-SHARED-TWO-PIPE",
-      "normativeSources": ["H5056-1:2025-10 §7, §8.3, §8.5.7.4, Annex C/D", "H5056-2:2025-10 Table 18, §5.2.11/Table 30, §5.2.17/Table 36", "B8110-6-2:2025-10 §5.1"],
+      "normativeSources": ["H5056-1:2025-10 Â§7, Â§8.3, Â§8.5.7.4, Annex C/D", "H5056-2:2025-10 Table 18, Â§5.2.11/Table 30, Â§5.2.17/Table 36", "B8110-6-2:2025-10 Â§5.1"],
       "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf", "Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf", "Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf"],
       "operator": "Tertiary district exchange, shared mains and risers, heating and DHW service balances, pump heat attribution",
       "caseIds": ["T30-F1-REAL_REFERENCE", "T30-F2-MAX_REFERENCE", "T30-F3-REAL_SITE", "T36-F1-REAL_REFERENCE", "T36-F2-MAX_REFERENCE", "T36-F3-REAL_SITE"],
@@ -17,7 +18,7 @@
     },
     {
       "id": "AT2025-H5056-2-T48-BIVALENT",
-      "normativeSources": ["H5056-1:2025-10 Table 16, Table 33, §9.3–9.4.1", "H5056-2:2025-10 Tables 47–48", "B8110-6-2:2025-10 §4.1"],
+      "normativeSources": ["H5056-1:2025-10 Table 16, Table 33, Â§9.3â€“9.4.1", "H5056-2:2025-10 Tables 47â€“48", "B8110-6-2:2025-10 Â§4.1"],
       "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf", "Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf", "Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf"],
       "operator": "Separate space-heating buffer and indirect DHW store with alternative heat-pump/log-boiler dispatch",
       "caseIds": ["T48-F1-REAL_REFERENCE", "T48-F2-MAX_REFERENCE", "T48-F3-REAL_SITE"],
