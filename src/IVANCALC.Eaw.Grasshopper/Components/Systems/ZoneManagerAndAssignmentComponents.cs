@@ -268,6 +268,32 @@ public sealed class ZoneAssignmentsComponent : GH_Component
 
 public sealed class ZoneManagerComponent : GH_Component
 {
+    // The public surface is intentionally compact, but the serialized parameter
+    // slots remain stable for existing .gh documents.  Advanced inputs are hidden
+    // presentation-only; connected values are never removed or ignored.
+    private bool _showAdvancedInputs = false;
+    private int InputIndex(string name) => Params.Input
+        .Select((p,i)=>(p,i))
+        .FirstOrDefault(x => string.Equals(x.p.Name,name,StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(x.p.NickName,name,StringComparison.OrdinalIgnoreCase)).i;
+    private void ApplyInputVisibility()
+    {
+        UiNormalization.SetInputVisible(this, InputIndex("Model"), true);
+        UiNormalization.SetInputVisible(this, InputIndex("Solar Thermal"), true);
+        UiNormalization.SetInputVisible(this, InputIndex("Photovoltaic"), true);
+        UiNormalization.SetInputVisible(this, InputIndex("Preview View"), true);
+        foreach (var name in new[]{"District Energy Networks","HEB Study","Installed Physical Equipment","Shared Monthly Equipment","Automatic Reference Topology"})
+            UiNormalization.SetInputVisible(this, InputIndex(name), _showAdvancedInputs || Params.Input[InputIndex(name)].Sources.Count > 0);
+    }
+#if !GRASSHOPPER_STUBS
+    protected override void AppendAdditionalComponentMenuItems(ToolStripDropDown menu)
+    {
+        base.AppendAdditionalComponentMenuItems(menu);
+        var item=new ToolStripMenuItem("Show advanced authoring inputs") { Checked=_showAdvancedInputs };
+        item.Click+=(_,_)=>{_showAdvancedInputs=!_showAdvancedInputs;ApplyInputVisibility();ExpireSolution(true);};
+        menu.Items.Add(item);
+    }
+#endif
     // UI-only visibility rule; actual static system authoring and physical ownership are unchanged.
     // WP-23 R6: equipment-first Systems editor. These allow-lists only control visible
     // presentation; they never resolve a numerical default or change a calculation DTO.
@@ -1216,7 +1242,7 @@ public sealed class ZoneManagerComponent : GH_Component
 #endif
             _installedMonthlyEquipmentJson="";RefreshSelection();return;}
         if(_plan is not {IsPlaceholder:false} current)throw new InvalidOperationException("Resolve Zone Manager before saving monthly equipment.");
-        if(Params.Input[6].Sources.Count>0||Params.Input[7].Sources.Count>0)throw new InvalidOperationException("Disconnect the external monthly equipment input before saving locally.");
+        if(Params.Input[InputIndex("Installed Physical Equipment")].Sources.Count>0||Params.Input[InputIndex("Shared Monthly Equipment")].Sources.Count>0)throw new InvalidOperationException("Disconnect the external monthly equipment input before saving locally.");
         if(current.HebStudy is not null||current.InstalledCatalogInputs is not null)throw new InvalidOperationException("Remove the competing monthly calculation owner before saving.");
         // Only replace the currently saved owner, not a stale external contract.
         if(string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson)&&(current.InstalledPhysicalSelection is not null||current.InstalledT59ApSelection is not null||current.SharedMonthlyPlan is not null||current.IndependentMonthlyPlantGroups is not null))throw new InvalidOperationException("Resolve the disconnected external equipment input before saving locally.");
@@ -1254,6 +1280,7 @@ public sealed class ZoneManagerComponent : GH_Component
     {
         base.AddedToDocument(document);
         EawCanvasControlFactory.ScheduleValueList(document,this,3,"Preview View",PreviewViewItems(_previewView));
+        ApplyInputVisibility();
     }
 
     private static readonly string[] PublicPreviewViews={"Functional Set","Use","Heating","Cooling","Ventilation","Lighting","Heating Emission","Heating Circuit","Heating Plant","Heating Generator","Cooling Emission","Cooling Circuit","Cooling Plant","Cooling Generator","Heating capacity [W]","Heating capacity [W/m²]","Heating emitter type","Cooling capacity [W]","Cooling capacity [W/m²]","Cooling terminal type","Storey","Source Group"};
@@ -1287,9 +1314,12 @@ public sealed class ZoneManagerComponent : GH_Component
 
     protected override void SolveInstance(IGH_DataAccess da)
     {
+        ApplyInputVisibility();
         _ref14dSnapshotCurrent=false;
-        _model=ZoneAssignmentComponentHelpers.Unwrap(EawDataAccess.Object(da,0)) as BuildingModelSnapshot??throw new ArgumentException("Building Model is required.");
-        var requestedPreview=EawDataAccess.Text(da,3,_previewView);
+        var modelSlot=InputIndex("Model");
+        var previewSlot=InputIndex("Preview View");
+        _model=ZoneAssignmentComponentHelpers.Unwrap(EawDataAccess.Object(da,modelSlot)) as BuildingModelSnapshot??throw new ArgumentException("Building Model is required.");
+        var requestedPreview=EawDataAccess.Text(da,previewSlot,_previewView);
         if(IsValidPreviewView(requestedPreview))_previewView=requestedPreview;
         var all=_model.Zones.OrderBy(z=>z.LevelIndex).ThenBy(z=>z.ComponentIndex).ThenBy(z=>z.ZoneId,StringComparer.Ordinal).Select(z=>EawZoneReference.From(_model,z)).ToArray();
         var known=all.Select(x=>x.ZoneId).ToHashSet(StringComparer.Ordinal);
@@ -1535,22 +1565,22 @@ public sealed class ZoneManagerComponent : GH_Component
         var unassigned=new EawZoneSet("UNASSIGNED: 0",EawFingerprint.Of(new{_model.ModelId,Ids=Array.Empty<string>()}),false){ModelId=_model.ModelId,Name="UNASSIGNED",ZoneIds=Array.Empty<string>(),Zones=Array.Empty<EawZoneReference>(),Source="ZONE_MANAGER_FUNCTIONAL_DEFAULT"};
         diagnostics.Add(EawDiagnosticsFactory.Info(DiagnosticCodes.ZoneManagerSetsResolved,$"Functional sets={_sets.Count} including mandatory Default; system sets={_systemSets.Count} including mandatory Default; custom use bindings={bindings.Count}; custom system bindings={sysBindings.Count}; plan-ready={resolution.Ready}."));
 
-        var authoredHebStudy=HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.EawHebStudy>(da,5);
-        if(authoredHebStudy is null && Params.Input[5].Sources.Count>0)throw new InvalidOperationException("Connected HEB Study produced no typed data.");
+        var authoredHebStudy=HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.EawHebStudy>(da,InputIndex("HEB Study"));
+        if(authoredHebStudy is null && Params.Input[InputIndex("HEB Study")].Sources.Count>0)throw new InvalidOperationException("Connected HEB Study produced no typed data.");
         _plan=HebAuthoringRuntime.Attach(_plan,authoredHebStudy);
         var equipment=installed as IVANCALC.Eaw.Orchestration.H5056InstalledPhysicalSelection;
         if(installed is not null && equipment is null && cogeneration.Count==0)
             throw new InvalidOperationException("Expected a typed installed physical selection or heat-led CHP.");
-        var shared=Params.Input.Count>7?HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.H5056SharedMonthlyPlan>(da,7):null;
-        bool externalEquipment=Params.Input.Count>6&&Params.Input[6].Sources.Count>0;
-        bool externalShared=Params.Input.Count>7&&Params.Input[7].Sources.Count>0;
+        var shared=Params.Input.Count>InputIndex("Shared Monthly Equipment")?HebStudyAuthoringComponent.Optional<IVANCALC.Eaw.Orchestration.H5056SharedMonthlyPlan>(da,InputIndex("Shared Monthly Equipment")):null;
+        bool externalEquipment=Params.Input.Count>InputIndex("Installed Physical Equipment")&&Params.Input[InputIndex("Installed Physical Equipment")].Sources.Count>0;
+        bool externalShared=Params.Input.Count>InputIndex("Shared Monthly Equipment")&&Params.Input[InputIndex("Shared Monthly Equipment")].Sources.Count>0;
         if(equipment is null&&externalEquipment&&cogeneration.Count==0)throw new InvalidOperationException("Connected Installed Physical Equipment produced no typed data.");
         if(shared is null&&externalShared)throw new InvalidOperationException("Connected Shared Monthly Equipment produced no typed data.");
         bool saved=!string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson);
         if((cogeneration.Count>0&&(saved||shared is not null))||(saved&&(equipment is not null||shared is not null||externalEquipment||externalShared))||(equipment is not null&&shared is not null))throw new InvalidOperationException("Competing monthly equipment owners; clear one explicitly.");
         bool automatic=false;
-        bool hasAutomatic=Params.Input.Count>8&&da.GetData(8,ref automatic);
-        if(!hasAutomatic&&Params.Input.Count>8&&Params.Input[8].Sources.Count>0)throw new InvalidOperationException("Connected Automatic Reference Topology produced no boolean data.");
+        bool hasAutomatic=Params.Input.Count>InputIndex("Automatic Reference Topology")&&da.GetData(InputIndex("Automatic Reference Topology"),ref automatic);
+        if(!hasAutomatic&&Params.Input.Count>InputIndex("Automatic Reference Topology")&&Params.Input[InputIndex("Automatic Reference Topology")].Sources.Count>0)throw new InvalidOperationException("Connected Automatic Reference Topology produced no boolean data.");
         _plan=CanonicalEquipment.AttachLegacy(_plan,saved?_installedMonthlyEquipmentJson:null,equipment,shared,hasAutomatic?automatic:null);
         if(_ref14c4AirAllocations.Length>0)_plan=_plan with{AirTerminalAllocations=_ref14c4AirAllocations,ValueFingerprint=EawFingerprint.Of(new{Base=_plan.ValueFingerprint,TerminalAllocations=_ref14c4AirAllocations})};
         // A shared district connection must have its one physical nameplate and zone allocation
@@ -2433,7 +2463,7 @@ public sealed class ZoneManagerComponent : GH_Component
     }
     internal void RequireLocalAirAuthoring()
     {
-        if(_model is null||EnvironmentZoneChoices().Length==0||Params.Input[5].Sources.Count>0||Params.Input[6].Sources.Count>0||Params.Input[7].Sources.Count>0||_plan?.HebStudy is not null||_plan?.InstalledCatalogInputs is not null)
+        if(_model is null||EnvironmentZoneChoices().Length==0||Params.Input[InputIndex("HEB Study")].Sources.Count>0||Params.Input[InputIndex("Installed Physical Equipment")].Sources.Count>0||Params.Input[InputIndex("Shared Monthly Equipment")].Sources.Count>0||_plan?.HebStudy is not null||_plan?.InstalledCatalogInputs is not null)
             throw new InvalidOperationException("Physical air inventory requires a local building model without competing external equipment or HEB ownership.");
     }
     // Current physical plan candidates only; an unresolved plan falls back to
@@ -2545,7 +2575,7 @@ public sealed class ZoneManagerComponent : GH_Component
     [global::System.Text.Json.Serialization.JsonPropertyName("R7HBuildingOwnership"), global::IVANCALC.Eaw.Core.Serialization.LegacyWireName("R7HBuildingOwnership")] internal EawBuildingOwnershipView? BuildingOwnershipView => _plan?.BuildingOwnershipView;
     internal bool IsActiveSystemEditable => ActiveSystemState() is not null;
     internal bool CanInspectBuildingEquipment => _plan is {IsPlaceholder:false};
-    internal bool CanSaveBuildingEquipment => CanInspectBuildingEquipment && Params.Input[5].Sources.Count==0 && Params.Input[6].Sources.Count==0 && Params.Input[7].Sources.Count==0 && _plan?.HebStudy is null && _plan?.InstalledCatalogInputs is null && (!string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson) || (_plan?.InstalledPhysicalSelection is null && _plan?.SharedMonthlyPlan is null && _plan?.IndependentMonthlyPlantGroups is null && _plan?.InstalledT59ApSelection is null));
+    internal bool CanSaveBuildingEquipment => CanInspectBuildingEquipment && Params.Input[InputIndex("HEB Study")].Sources.Count==0 && Params.Input[InputIndex("Installed Physical Equipment")].Sources.Count==0 && Params.Input[InputIndex("Shared Monthly Equipment")].Sources.Count==0 && _plan?.HebStudy is null && _plan?.InstalledCatalogInputs is null && (!string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson) || (_plan?.InstalledPhysicalSelection is null && _plan?.SharedMonthlyPlan is null && _plan?.IndependentMonthlyPlantGroups is null && _plan?.InstalledT59ApSelection is null));
     private bool EmptyMonthlyEquipmentGraph => _plan?.BuildingOwnershipView is {BuildingEquipment.Count:0,ZoneEmitters.Count:0,Circuits.Count:0,Findings.Count:0};
     // Deliberate, user-confirmed replacement of a simple ordinary residential preset.
     // Never auto-merge competing owners, discard authored overrides, or infer capacities.
