@@ -164,9 +164,10 @@ public sealed partial class H5058CoolingCalculator
             b.Ledger.UnallocatedCorrectedCooling[m]))).ToArray();
         var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,totalCooling[m],
             d.NominalCoolingCapacityKilowatts*24*days[m])).ToArray();
-        // A declared common year-round building pump has a single calendar.
-        // Purchased chilled water never supplies a local compressor or rejection duty.
-        var districtPump = district && d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound &&
+        // H 5058-1:2025-10 Table 15, pp. 30-31. A common seasonal pump
+        // requires one cooling-day calendar shared by every connected branch.
+        var seasonalTransfer = district && d.CoolingOperatingTimeKind == H5058CoolingOperatingTimeKind.SeasonalShutdown;
+        var districtPump = district && (seasonalTransfer || d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound) &&
             d.StaticPumpCircuit is {} pump && ValidPhysicalPump(pump) &&
             pump.DistrictTransferDesignCoolingKilowatts is double design && double.IsFinite(design) && design>0 &&
             ResolveStaticSystem(d,true) is not (H5058StaticCoolingSystemKind.None or H5058StaticCoolingSystemKind.DirectExpansion) &&
@@ -209,7 +210,7 @@ public sealed partial class H5058CoolingCalculator
         }
         string? hold=null;
         // Durations alone cannot establish the union of branch schedules.
-        if(!dxComparison&&d.CoolingOperatingTimeKind!=H5058CoolingOperatingTimeKind.YearRound)
+        if(!dxComparison&&!seasonalTransfer&&d.CoolingOperatingTimeKind!=H5058CoolingOperatingTimeKind.YearRound)
             hold="Common seasonal/demand-controlled operating calendar unresolved; branch hours cannot be summed.";
         else if(commonCoolingFan is null||commonCoolingFan.ToArray().Any(v=>!double.IsFinite(v)||v<0))
             hold="Missing valid common H5057 cooling fan allocation.";
@@ -238,7 +239,9 @@ public sealed partial class H5058CoolingCalculator
                 !u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours) ||
                 !u.Branch.Ledger.CoolingDays.ToArray().SequenceEqual(usage[0].Branch.Ledger.CoolingDays.ToArray())))
                 throw new InvalidOperationException("HF5: noncoincident DX branch calendars need independent common operating authority.");
-            var runtime=dxComparison?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
+            if (seasonalTransfer && usage.Any(u=>!u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours)))
+                throw new InvalidOperationException("District transfer requires one coincident seasonal pump calendar.");
+            var runtime=(dxComparison || seasonalTransfer)?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
             var area=usage.Sum(u=>u.Zone.ConditionedGrossFloorAreaSquareMetres);
             if(!double.IsFinite(area)||area<=0)throw new ArgumentException("HF2B HF1: invalid common conditioned floor area.");
             var aux=BuildEq26To31AuxiliaryLedger(d with{RoomFanKind=H5058RoomFanKind.None},aggregate,generation,
@@ -250,7 +253,7 @@ public sealed partial class H5058CoolingCalculator
             var roomFan=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>fans.Sum(f=>f.Electricity[m])).ToArray());
             aux=aux with{RoomFanKind=d.RoomFanKind,RoomFanSpecificEnergyRatio=ratio,MonthlyRoomFanElectricity=roomFan,
                 AnnualRoomFanElectricityKilowattHours=roomFan.AnnualSum,SourceInputsClosed=false,
-                SourceNote=dxComparison?"REF11F comparative DX: no separate rejection, Eq.31 evaluated per branch (see RoomFans); one coincident operating calendar.":"Common YearRound rejection; Eq.31 evaluated per branch (see RoomFans); shared scalar room runtime and usage days not applicable."};
+                SourceNote=districtPump ? "District transfer with one declared Table 15 pump calendar and no local heat rejection." : dxComparison?"REF11F comparative DX: no separate rejection, Eq.31 evaluated per branch (see RoomFans); one coincident operating calendar.":"Common YearRound rejection; Eq.31 evaluated per branch (see RoomFans); shared scalar room runtime and usage days not applicable."};
             var legacy=new MonthlyValues<EnergyKWh>(aggregate.TotalGeneratorUsefulCooling.ToArray().Select(v=>d.UseNormativeGenerationDefaults?0:v*Math.Max(0,d.AuxiliaryFraction)));
             if(independent is not null)
             {
@@ -262,7 +265,8 @@ public sealed partial class H5058CoolingCalculator
                 var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,ResolveStaticSystem(d,district||dxComparison||d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic),ResolveRltMedium(d,!district&&!dxComparison),diagnostics,zoneIds[0]);
                 if(districtPump && (limits.Any(m=>m.MinimumShortfallKwh>1e-8) ||
                     Enumerable.Range(0,12).Any(m=>staticCooling[m]>
-                        d.StaticPumpCircuit!.DistrictTransferDesignCoolingKilowatts!.Value*runtime.OperatingHours[m]+1e-8) ||
+                        Math.Min(d.NominalCoolingCapacityKilowatts,d.StaticPumpCircuit!.DistrictTransferDesignCoolingKilowatts!.Value)
+                        *runtime.OperatingHours[m]+1e-8) ||
                     pumps.StaticCircuit.MonthlyPumpElectricity.ToArray().Any(v=>!double.IsFinite(v)||v<0) ||
                     diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)))
                     throw new InvalidOperationException("District cooling transfer capacity or building-side pump operating boundary is invalid.");

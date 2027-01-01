@@ -167,6 +167,12 @@ qualification.Check(districtTransfer.Stage=="Calculate" && districtTransfer.Stat
     districtTransfer.Diagnostics.Contains("Building-side Eq61 static pump=",StringComparison.Ordinal) &&
     districtTransfer.Diagnostics.Contains("Conversion requires independent authority",StringComparison.Ordinal),
     "Declared common district transfer pump executes through Calculate while national conversion remains held");
+var seasonalDistrict = Execute(mixedDistrict.Input with {DistrictTransferPump=true, SeasonalPump=true});
+qualification.Check(seasonalDistrict.Stage=="Calculate" && seasonalDistrict.States.Length==6 &&
+    seasonalDistrict.States.All(s=>s.Energy is null && !s.SourceClosed) &&
+    seasonalDistrict.Diagnostics.Contains("Building-side Eq61 static pump=",StringComparison.Ordinal) &&
+    seasonalDistrict.Diagnostics.Contains("Conversion requires independent authority",StringComparison.Ordinal),
+    "Table 15 seasonal district pump reaches Calculate and retains supplier hold");
 // Independent joint-interval rig. Capacities at the water and heating sinks
 // are 8 and 12 kW. The common interval is one hour, with DHW priority.
 foreach(var design in cases.Where(c=>c.Bivalence.HasValue))
@@ -346,7 +352,7 @@ static Observation Execute(BuildingCase input)
                         DeclaredDesignPressurePascal:26000,DeclaredDesignVolumeFlowCubicMetresPerSecond:.002,
                         SourceNote:"Declared engineering building-side transfer duty and pump nameplate")
                         {DistrictTransferDesignCoolingKilowatts=50},
-                    DistrictTransferPumpOperatingTime=H5058CoolingOperatingTimeKind.YearRound};
+                    DistrictTransferPumpOperatingTime=input.SeasonalPump ? H5058CoolingOperatingTimeKind.SeasonalShutdown : H5058CoolingOperatingTimeKind.YearRound};
             Edit("SetCoolingPhysicalEquipment",coolingEquipment);
         }
 
@@ -530,7 +536,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
     double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null,
-    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false, bool DistrictTransferPump=false)
+    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false, bool DistrictTransferPump=false, bool SeasonalPump=false)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {

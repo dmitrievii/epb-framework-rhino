@@ -77,6 +77,20 @@ Check(districtCalculator.CalculateSharedDistrictInlet(project,districtDef with
 Reject(()=>districtCalculator.CalculateSharedDistrictInlet(project,districtDef with
     {StaticPumpCircuit=transferPump with {DistrictTransferDesignCoolingKilowatts=.001}},demand,dhw),
     "district transfer demand above the declared building-side capacity stays held");
+var seasonalDefinition = districtDef with {CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.SeasonalShutdown};
+var seasonalTransfer = districtCalculator.CalculateSharedDistrictInlet(project,seasonalDefinition,demand,dhw);
+var seasonalPump = seasonalTransfer.Auxiliary!.Pumps.StaticCircuit;
+Check(seasonalPump.AnnualPumpElectricityKilowattHours>0 && !seasonalTransfer.SourceInputsClosed,
+    "common seasonal district pump executes without authorizing supplier conversion");
+for (int m=0;m<12;m++)
+{
+    var hours = 24*seasonalTransfer.Branches[0].Ledger.CoolingDays[m];
+    var load = seasonalTransfer.Branches.Sum(b=>b.Ledger.StaticGeneratorUsefulCooling[m]);
+    Check(Near(seasonalPump.MonthlyOperatingHours[m],hours) &&
+        Near(seasonalPump.MonthlyPumpElectricity[m],load==0?0:.2*(.85*load/20+.15*hours)) &&
+        Near(seasonalTransfer.Auxiliary.Final.MonthlyDistrictCoolingEnergy[m],1.04*load),
+        "Table 15 seasonal hours and single district pump, month "+(m+1));
+}
 var shared=H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff,dhw).Single().Value;
 var final=shared.Auxiliary!.Final;
 Check(shared.Branches.Count==4&&shared.Generation.Machines.Count==1&&shared.GeneratorId=="CHILLER","one physical machine for four branches/two AHUs");

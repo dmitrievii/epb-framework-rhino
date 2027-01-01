@@ -79,9 +79,9 @@ public sealed record EawCoolingPhysicalEquipment(
         if(RltPump?.DistrictTransferDesignCoolingKilowatts is not null ||
             RltOnlyBranch?.Pump.DistrictTransferDesignCoolingKilowatts is not null ||
             (DistrictTransferPumpOperatingTime is not null || StaticPump?.DistrictTransferDesignCoolingKilowatts is not null) &&
-            (DistrictTransferPumpOperatingTime!=H5058CoolingOperatingTimeKind.YearRound ||
+            (DistrictTransferPumpOperatingTime is not (H5058CoolingOperatingTimeKind.YearRound or H5058CoolingOperatingTimeKind.SeasonalShutdown) ||
                 StaticPump?.DistrictTransferDesignCoolingKilowatts is null || string.IsNullOrWhiteSpace(StaticPump.SourceNote)))
-            throw new ArgumentException("A district transfer pump requires a source-backed static circuit and explicit common year-round operation.");
+            throw new ArgumentException("A district transfer pump requires a source-backed static circuit and explicit common seasonal or year-round operation.");
         return this;
     }
     public H5058CoolingDefinition Apply(H5058CoolingDefinition core)
