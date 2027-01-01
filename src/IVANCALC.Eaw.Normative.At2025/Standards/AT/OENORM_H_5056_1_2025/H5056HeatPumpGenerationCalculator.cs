@@ -307,8 +307,8 @@ internal static class H5056HeatPumpGenerationCalculator
             }
         }
 
-        var backupReceipts=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.Calculate(backupMonths!,
-            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,physicalFloorArea,indoorTemperatureCelsius,defaults.DhwMeanTemperatureCelsius,
+        var backupReceipts=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.SettleHeatingBackup(backupMonths!,
+            backup.NominalThermalKw,physicalFloorArea,indoorTemperatureCelsius,
             backup.SharedBufferId is null?0:heatingBufferVolumeLitres,physicalServices?.SecondaryBoiler);
         if(backupReceipts is not null) backupReceipts.Select(x=>x.HeatingLoss).ToArray().CopyTo(genH,0);
         return H5056HeatPumpGenerationCalculation.Create(
@@ -1004,9 +1004,8 @@ internal static class H5056HeatPumpGenerationCalculator
                     }
             }
         }
-        var boiler=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.Calculate(secondaryMonths,
-            H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,backup.NominalThermalKw,secondary!.ReferenceArea,
-            secondary.IndoorCelsius,inlets.Single(x=>x.Service==EawTechnicalService.DomesticHotWater).SinkCelsius[0],
+        var boiler=backup is null?null:H5056BivalentBoilerOwnershipDiagnostic.SettleHeatingBackup(secondaryMonths,
+            backup.NominalThermalKw,secondary!.ReferenceArea,secondary.IndoorCelsius,
             backup.SharedBufferId is null?0:bufferLitres,services.SecondaryBoiler);
         if(boiler is not null)
             for(int m=0;m<12;m++)EawGeneratorDispatch.RequireBalance(secondaryMonths[m].BoilerUsefulHeatingHeat+boiler[m].HeatingLoss,0,1e-8,

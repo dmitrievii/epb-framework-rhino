@@ -109,10 +109,8 @@ public static class H5056PhysicalHeatPumpPlant
             storage.Length==plant.StorageUnitIds.Count&&storage.All(x=>x.VolumeLitres is double v&&Positive(v))&&
             paths.All(x=>x.StorageUnitIds.ToHashSet().SetEquals(x.Service==W?water.Select(y=>y.Id):buffer.Select(y=>y.Id))),
             "storage roster must match the connected heating and/or DHW circuits");
-        // The existing secondary boiler standby witness uses a separate DHW
-        // temperature basis. Do not invent it for a heating-only hybrid.
-        Need(backup is null||hasHeating&&hasWater,
-            "secondary boiler requires resolved heating and DHW operating boundary");
+        Need(backup is null || hasHeating,
+            "secondary boiler requires a connected heating service");
         if(secondary is not null)
         {
             Need(secondary.HeatingDays.Count==12&&secondary.MeanCircuitCelsius.Count==12&&Positive(secondary.DailyHeatingHours)&&

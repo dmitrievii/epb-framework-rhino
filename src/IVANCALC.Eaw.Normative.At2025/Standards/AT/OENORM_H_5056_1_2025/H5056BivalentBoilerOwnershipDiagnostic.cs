@@ -30,10 +30,24 @@ public static class H5056BivalentBoilerOwnershipDiagnostic
     public static IReadOnlyList<H5056BivalentBoilerMonthReceipt> Calculate(
         IReadOnlyList<H5056BivalentBoilerMonthInput> months,H5056BivalentBoilerOwnershipHypothesis hypothesis,
         double nominalPower,double floorArea,double roomTemperature,double dhwTemperature,double connectedBufferLitres,H5056PhysicalSecondaryBoiler? secondary=null)
+        => Settle(months,hypothesis,nominalPower,floorArea,roomTemperature,dhwTemperature,connectedBufferLitres,secondary);
+
+    // H 5056-1:2025-10 pp. 51-53, Eqs. 79-93. Only a combined boiler
+    // uses the DHW-weighted temperature of Eq. 114 (p. 57).
+    internal static IReadOnlyList<H5056BivalentBoilerMonthReceipt> SettleHeatingBackup(
+        IReadOnlyList<H5056BivalentBoilerMonthInput> months, double nominalPower, double floorArea,
+        double roomTemperature, double connectedBufferLitres, H5056PhysicalSecondaryBoiler? secondary)
+        => Settle(months, H5056BivalentBoilerOwnershipHypothesis.AlternativeClassOnly,
+            nominalPower, floorArea, roomTemperature, null, connectedBufferLitres, secondary);
+
+    private static IReadOnlyList<H5056BivalentBoilerMonthReceipt> Settle(
+        IReadOnlyList<H5056BivalentBoilerMonthInput> months, H5056BivalentBoilerOwnershipHypothesis hypothesis,
+        double nominalPower, double floorArea, double roomTemperature, double? dhwTemperature,
+        double connectedBufferLitres, H5056PhysicalSecondaryBoiler? secondary)
     {
         if(!Enum.IsDefined(hypothesis)||months.Count!=12||!months.Select(x=>x.Month).SequenceEqual(Enumerable.Range(1,12))||
             !double.IsFinite(nominalPower)||nominalPower<=0||!double.IsFinite(floorArea)||floorArea<=0||
-            !double.IsFinite(roomTemperature)||!double.IsFinite(dhwTemperature)||!double.IsFinite(connectedBufferLitres)||connectedBufferLitres<0)
+            !double.IsFinite(roomTemperature)||(dhwTemperature.HasValue && !double.IsFinite(dhwTemperature.Value))||!double.IsFinite(connectedBufferLitres)||connectedBufferLitres<0)
             throw new ArgumentException("B11H: complete finite boiler equipment and calendar required.");
         foreach(var m in months)
             if(new[]{m.CalendarHours,m.HeatingHours,m.AlternativeClassHours,m.RequiredHeatingHeat,m.RequiredDhwHeat,m.BoilerUsefulHeatingHeat}.Any(x=>!double.IsFinite(x)||x<0)||
@@ -59,8 +73,13 @@ public static class H5056BivalentBoilerOwnershipDiagnostic
             var runtime=H5056NormativeEquationKernel.Eq79Or107GeneratorRuntimeHours(m.BoilerUsefulHeatingHeat,nominalPower);
             if(runtime>available+1e-8) throw new InvalidOperationException("B11H: boiler runtime exceeds declared availability.");
             var hBasis=hypothesis==H5056BivalentBoilerOwnershipHypothesis.CombinedPlantServiceShare?m.RequiredHeatingHeat:m.BoilerUsefulHeatingHeat;
-            var shares=H5056NormativeEquationKernel.Eq9To12DemandShares(hBasis,m.RequiredDhwHeat);
-            var temperature=combined?H5056NormativeEquationKernel.Eq114CombinedBoilerMeanTemperature(m.MeanHeatingCircuitTemperature,dhwTemperature,shares.DhwShare):Math.Max(40,m.MeanHeatingCircuitTemperature);
+            var temperature = Math.Max(40, m.MeanHeatingCircuitTemperature);
+            if (combined)
+            {
+                var shares = H5056NormativeEquationKernel.Eq9To12DemandShares(hBasis, m.RequiredDhwHeat);
+                temperature = H5056NormativeEquationKernel.Eq114CombinedBoilerMeanTemperature(
+                    m.MeanHeatingCircuitTemperature, dhwTemperature ?? throw new InvalidOperationException("Combined boiler requires DHW temperature."), shares.DhwShare);
+            }
             var standby=Math.Max(0,available-runtime);
             var modulating=secondary?.Modulating==true&&available>0;
             var qbb=H5056NormativeEquationKernel.Eq82Or83StandbyLossFraction(typed?.StandbyLossFraction??eff.QbbPb,temperature,roomTemperature);
