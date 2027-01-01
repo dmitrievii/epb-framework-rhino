@@ -1,5 +1,23 @@
 # External software evidence
 
+## Native HF65 candidate extraction
+
+Run the read-only reader on the existing local database and index. It accepts
+the reviewed revision by SHA-256 and emits candidate evidence to stdout.
+
+```powershell
+python build/extract_archiphysik_hf65.py 'evidence/AP_4DD/ArchiPHYSIK 26.4DD' 'evidence/AP_4DD/ArchiPHYSIK 26.4DIndx' --epb-fixture validation/fixtures/monthly/inputs/41--ordinary-editor.json --epb-fixture validation/fixtures/monthly/inputs/42--ordinary-editor.json
+```
+
+The reader reports catalogue index matches, selected scalars, candidate
+project-equipment-zone joins and optional EPB input fingerprints. `AnlageArt`
+is a join discriminator. `Prozent` remains a zone-assignment field of unverified
+physical meaning. Localization markers identify stored metadata. For projects
+2327 and 2328 the 2025 project marker and 2023 RLT marker differ. Active records,
+execution edition, airflow units and EPB physical equivalence remain unresolved.
+Keep raw database material, exploratory decoders and local outputs in `evidence/`.
+Release packaging excludes that directory.
+
 ## Solar thermal reference conflict
 
 Configuration 34, Actual RK, has three `REFERENCE_SOURCE_CONFLICT` records
