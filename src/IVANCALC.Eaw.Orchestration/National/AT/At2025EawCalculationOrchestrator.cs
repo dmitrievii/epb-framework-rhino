@@ -336,7 +336,9 @@ public sealed partial class At2025EawCalculationOrchestrator
             }
             var energies=allDistrictStates.Select(s=>s.Energy).ToList();
             var holds=new List<Diagnostic>();
-            if(districtEvidence.Physical.AutomaticSymmetricDefault)holds.Add(new("REF18D_HF3_SYMMETRIC_DEFAULT",DiagnosticSeverity.Warning,"Comparative symmetric normative equivalent pipe model; conditioned common heat assigned to identical modeled zone shares, not as-built pipe destinations. Existing Eq76 design-equivalent pump sizing is used independently per thermal state. Author physical evidence to replace this default."));
+            if(districtEvidence.Physical.AggregateCircuitOperation)
+                holds.Add(new("REF18D_HF3_SYMMETRIC_DEFAULT",DiagnosticSeverity.Warning,"Comparative aggregate circuit model with BF-based equivalent pipe destinations and Eq76 design-equivalent pump sizing."));
+            else if(districtEvidence.Physical.AutomaticSymmetricDefault)holds.Add(new("REF18D_HF3_SYMMETRIC_DEFAULT",DiagnosticSeverity.Warning,"Comparative symmetric normative equivalent pipe model; conditioned common heat assigned to identical modeled zone shares, not as-built pipe destinations. Existing Eq76 design-equivalent pump sizing is used independently per thermal state. Author physical evidence to replace this default."));
             try {
                 var zul=H5050SharedAllowableDesign.CalculateOrdinaryDistrict(runs.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference&&r.Request.ComparisonReferenceVentilation),runs.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site&&r.Request.ComparisonReferenceVentilation),runs.Single(r=>r.Request.ClimateBasis==ClimateBasis.Reference&&!r.Request.ComparisonReferenceVentilation),runs.Single(r=>r.Request.ClimateBasis==ClimateBasis.Site&&!r.Request.ComparisonReferenceVentilation));
                 selected.OrdinaryDistrictAllowable=zul;

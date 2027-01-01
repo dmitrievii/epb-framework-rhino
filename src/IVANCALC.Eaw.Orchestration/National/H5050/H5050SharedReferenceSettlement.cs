@@ -130,7 +130,10 @@ public static class H5050SharedReferenceSettlement
 
     private sealed record ReferenceUpstream(MonthlyDemandResult Demand,H5056HeatingPeriodResult Period,
         double[] Mean,double[] Flow,ZoneBalance[] Balances,H5056HeatingStorageDiagnostics? Buffer,EawProject? ReferenceProject,
-        H5056DhwPreBalanceResult PreBalance,H5057RltResult? ReferenceAir);
+        H5056DhwPreBalanceResult PreBalance,H5057RltResult? ReferenceAir)
+    {
+        public IReadOnlyList<double>? CommonHeatingDays { get; init; }
+    }
 
     private static ReferenceUpstream PrepareReferenceUpstream(ReferenceGeometry design,EawOrchestrationResult run,
         MonthlyDemandResult building,TransmissionConductanceResult transmission,VentilationConductanceResult ventilation,
@@ -195,9 +198,27 @@ public static class H5050SharedReferenceSettlement
         var preBalance=new H5056DhwPreBalanceResult(pre,Array.Empty<Diagnostic>());
         var period=new H5056HeatingPeriodCalculator().Calculate(project,preBalance,demand,climate);
         Require(period.ExecutableHeatingPeriodClosed,"reference heating period not closed");
-        var hd=period.Zones[0].MonthlyHeatingDays!;
+        var aggregateCircuit=run.Request.OrdinaryDistrictEvidence?.Physical.AggregateCircuitOperation==true;
+        var hd=aggregateCircuit ? Enumerable.Range(0,12).Select(m =>
+        {
+            double conductance=0,capacity=0;
+            foreach(var zone in dz)
+            {
+                var h=transmission.Zones.Single(x=>x.ZoneId==zone.ZoneId).TotalTransmissionConductanceHeatingWattsPerKelvin+
+                    ventilation.Zones.Single(x=>x.ZoneId==zone.ZoneId).TotalConductanceHeating[m];
+                conductance+=h;
+                capacity+=h*zone.TimeConstantHeatingHours[m];
+            }
+            Require(conductance>0,"positive equivalent Allowable circuit conductance required");
+            var useful=H5050EquationKernel.AllowableMonthlyUsefulHeating(dz.Sum(z=>z.HeatTransferHeating[m]),
+                dz.Sum(z=>z.HeatGainsHeating[m]),1+capacity/conductance/15);
+            return useful>0?(double)Days[m]:0;
+        }).ToArray() : period.Zones[0].MonthlyHeatingDays!;
+        if(!aggregateCircuit)
+        {
         Require(dz.All(z=>Enumerable.Range(0,12).All(m=>hd[m]>0||z.HeatingDemand[m]<=1e-12)),"positive reference heat with zero common heating days requires explicit timebase qualification");
         Require(period.Zones.All(z=>Enumerable.Range(0,12).All(m=>Near(z.MonthlyHeatingDays![m],hd[m]))),"different reference zone heating calendars need shared duty qualification");
+        }
         // Retain already tested B9 full active month comparison timebase, not statutory Eq60-63 admission.
         var meanByZone=dz.Select(z=>{
             var pr=pre.Single(x=>x.ZoneId==z.ZoneId);var lt=transmission.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalTransmissionConductanceHeatingWattsPerKelvin;var lv=ventilation.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalConductanceHeating;
@@ -212,7 +233,23 @@ public static class H5050SharedReferenceSettlement
         }).ToArray();
         var mean=meanByZone[0].Select(x=>x.Mean).ToArray();
         var flow=meanByZone[0].Select(x=>x.Flow).ToArray();
-        Require(meanByZone.All(z=>Enumerable.Range(0,12).All(m=>hd[m]==0||Near(z[m].Mean,mean[m])&&Near(z[m].Flow,flow[m]))),"different reference zone circuit temperatures need shared dispatch qualification");
+        if(aggregateCircuit)
+        {
+            for(int m=0;m<12;m++)
+            {
+                var terms=dz.Select(z=>(Zone:z, H:transmission.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalTransmissionConductanceHeatingWattsPerKelvin+
+                    ventilation.Zones.Single(x=>x.ZoneId==z.ZoneId).TotalConductanceHeating[m])).ToArray();
+                var conductance=terms.Sum(x=>x.H);
+                var recovered=pre.Sum(z=>z.RecoverableDhwLossesKilowattHours[m]);
+                var circuit=H5056PhysicalThermalOperation.ResolveSlidingCircuit(room,terms.Sum(x=>x.H*x.Zone.TimeConstantHeatingHours[m])/conductance,
+                    Math.Max(0,dz.Sum(z=>z.HeatGainsHeating[m])-recovered),recovered,conductance,Days[m],weather[m],climate.NormalOutdoorTemperatureCelsius,
+                    H5056HeatingDistributionCatalog.EmitterExponent(c.Equipment.Heating.EmitterType),
+                    c.Equipment.Heating.DesignFlowTemperatureCelsius,c.Equipment.Heating.DesignReturnTemperatureCelsius,room);
+                mean[m]=circuit.Mean;
+                flow[m]=circuit.Flow;
+            }
+        }
+        else Require(meanByZone.All(z=>Enumerable.Range(0,12).All(m=>hd[m]==0||Near(z[m].Mean,mean[m])&&Near(z[m].Flow,flow[m]))),"different reference zone circuit temperatures need shared dispatch qualification");
         var pipes=Enumerable.Range(0,12).Select(m=>E.HeatingLoss(c.Equipment,design.GrossAreaSquareMetres,mean[m],weather[m],room,hd[m],hours)).ToArray();
         var buffer=c.Equipment.HeatingBuffer is {} br?H5056HeatingStorageCalculator.Calculate(br,(design.Generator??throw new InvalidOperationException("Missing reference buffer generator.")).NominalPowerPerSystemKilowatts,mean,hd.ToArray(),weather,room):null;
         Require(buffer is null||buffer.ConditionedMonthlyLosses.AnnualSum==0,"only independent unconditioned reference heating buffer supported");
@@ -233,8 +270,12 @@ public static class H5050SharedReferenceSettlement
         }
         var balances=dz.Select(z=>{
             var pr=pre.Single(x=>x.ZoneId==z.ZoneId);var sh=shares.Single(x=>x.Id==z.ZoneId);
-            var emit=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,hd[m],hours,pr.ReferenceFloorAreaSquareMetres));
-            var rh=V(m=>K.Eq20RecoverableHeatingLosses(emit[m],pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch,0));
+            var zoneDays=aggregateCircuit?period.Zones.Single(p=>p.ZoneId==z.ZoneId).MonthlyHeatingDays!:hd;
+            var zoneIndex=Array.IndexOf(dz,z);
+            var branchLoss=V(m=>sh.HeatingBranch*(aggregateCircuit?
+                E.HeatingLoss(c.Equipment,design.GrossAreaSquareMetres,meanByZone[zoneIndex][m].Mean,weather[m],room,zoneDays[m],hours).Branch:pipes[m].Branch));
+            var emit=V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,zoneDays[m],hours,pr.ReferenceFloorAreaSquareMetres));
+            var rh=V(m=>K.Eq20RecoverableHeatingLosses(emit[m],pipes[m].Riser*sh.HeatingRiser+branchLoss[m],0));
             H5056AirHeatingCalculation? air=null;
             if(referenceAir is not null)
             {
@@ -251,14 +292,14 @@ public static class H5050SharedReferenceSettlement
                 // historical full-active-month comparator for other routes.
                 var pm=zonePeriod.Months[m];
                 var nativePeriod=commonMixed||nativeHeatPump;
-                var f=nativePeriod?(pm.HeatingFraction??throw new InvalidOperationException("Missing calculated reference fH")):(hd[m]>0?1d:0d);
+                var f=nativePeriod?(pm.HeatingFraction??throw new InvalidOperationException("Missing calculated reference fH")):(zoneDays[m]>0?1d:0d);
                 Require(double.IsFinite(f)&&f>=0&&f<=1,"invalid reference heating fraction");
                 var transfer=nativePeriod?K.HeatingPeriodServiceContribution(pm.HeatTransferHeatingKilowattHours,f):z.HeatTransferHeating[m]*f;
                 var baseGain=nativePeriod?K.HeatingPeriodServiceContribution(pm.BaseHeatGainsHeatingKilowattHours,f):(z.HeatGainsHeating[m]-pr.RecoverableDhwLossesKilowattHours[m])*f;
                 Require(transfer>=0&&baseGain>=0,"unsupported signed active reference boundary");
                 var airRecovery=includeAir?(air?.RecoverableLoss[m]??0):0;
                 var airLoss=includeAir?(air?.TotalLoss[m]??0):0;
-                var loss=pipes[m].Main*sh.HeatingMain+pipes[m].Riser*sh.HeatingRiser+pipes[m].Branch*sh.HeatingBranch+(buffer?.TotalMonthlyLosses[m]??0)*sh.HeatingMain;
+                var loss=pipes[m].Main*sh.HeatingMain+pipes[m].Riser*sh.HeatingRiser+branchLoss[m]+(buffer?.TotalMonthlyLosses[m]??0)*sh.HeatingMain;
                 var service=H5056PhysicalThermalOperation.ResolveHeatingService(new(transfer,baseGain,z.NumericalParameterHeating[m],
                     emit[m],loss,0,rh[m],pr.RecoverableDhwLossesKilowattHours[m],AirRecovery:airRecovery,AirLoss:airLoss));
                 var eta=service.Utilization;var q=service.RequiredHeat;
@@ -266,7 +307,7 @@ public static class H5050SharedReferenceSettlement
                 // The native Eq74 kernel uses a nonnegative required heat
                 // boundary. Retain the raw balance (including any surplus)
                 // rather than fabricating a generator input to erase it.
-                Require(Near(q,nativePeriod?Math.Max(0,raw):raw),"reference Eq74 including air loss and recovery");
+                Require(Near(q,nativePeriod||aggregateCircuit?Math.Max(0,raw):raw),"reference Eq74 including air loss and recovery");
                 // The H5050 heated-month decision owns Eq59; fH does not
                 // create additional heating days. In an inactive month the
                 // theoretical Eq74 remainder has no operating calendar.
@@ -279,7 +320,7 @@ public static class H5050SharedReferenceSettlement
                         "inactive reference month has nonzero heating system operation");
                     dispatched=0;
                 }
-                return new ReferenceHeatingMonth(m+1,hd[m],f,transfer,baseGain,emit[m],loss,rh[m],
+                return new ReferenceHeatingMonth(m+1,zoneDays[m],f,transfer,baseGain,emit[m],loss,rh[m],
                     pr.RecoverableDhwLossesKilowattHours[m],airRecovery,airLoss,z.NumericalParameterHeating[m],eta,raw,dispatched);
             }
             var trace=Enumerable.Range(0,12).Select(m=>Month(m,air is not null)).ToArray();
@@ -291,7 +332,8 @@ public static class H5050SharedReferenceSettlement
                     HeatingBalance=commonMixed?Array.AsReadOnly(trace):null};
         }).ToArray();
  
-        return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance,referenceAir);
+        return new(demand,period,mean,flow,balances,buffer,referenceProject,preBalance,referenceAir)
+            {CommonHeatingDays=aggregateCircuit?hd:null};
     }
 
     public sealed record IndependentHeatPumpState(H5050ScenarioResult Scenario,E.HeatPumpEnergy Energy,
@@ -840,7 +882,7 @@ public static class H5050SharedReferenceSettlement
         var profile=project.UseZones.First().ResolveUsageProfile(profiles);
         var room=profile.HeatingSetpointCelsius;var days=profile.MonthlyUsageDays.ToArray();var hours=profile.DailyHeatingHours;
         var weather=climate.MonthlyOutdoorTemperatureCelsius.ToArray();var dd=c.Dhw;var bf=design.ReferenceAreaSquareMetres;
-        var period=upstream.Period;var hd=period.Zones[0].MonthlyHeatingDays!;var mean=upstream.Mean;
+        var period=upstream.Period;var hd=upstream.CommonHeatingDays??period.Zones[0].MonthlyHeatingDays!;var mean=upstream.Mean;
         var balances=upstream.Balances;var buffer=upstream.Buffer;var demand=upstream.Demand;var referenceProject=upstream.ReferenceProject;
         MonthlyValues<EnergyKWh> Light(ZoneId id)=>V(m=>OibRl6_2025Requirements.NonResidentialLightingRequirementFactor*H5059LightingCatalog.BenchmarkBelEb(profile.Id)*project.UseZones.Single(z=>z.Id==id).ConditionedGrossFloorAreaSquareMetres*days[m]/profile.MonthlyUsageDays.AnnualSum);
         var district=design.Generator.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary;

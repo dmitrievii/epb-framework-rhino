@@ -49,7 +49,7 @@ ahu.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.NONE;ahu.H
 Check(AirCount()==1,"UI inactive sections disappear from schematic");
 var fiveZoneDistrict = args.Contains("--five-zone-district", StringComparer.Ordinal);
 foreach(var n in fiveZoneDistrict ? new[]{5} : new[]{1,2,9})
-foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
+foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", StringComparer.Ordinal) ? "WG_1_2" : "UNTOUCHED"} : new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
 {
     var ids=Enumerable.Range(1,n).Select(i=>$"Z{i}").ToArray();
     string Bid(string id)=>profile=="SEPARATE_BUILDINGS"?"B-"+id:"B";
@@ -95,7 +95,8 @@ foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED"
     var data=(calcDa.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
     if (fiveZoneDistrict)
     {
-        Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics));
+        Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics.Where(d=>d.Severity=="Error"||d.Code.EndsWith("ZUL_HOLD",StringComparison.Ordinal))));
+        Console.WriteLine(JsonSerializer.Serialize(data?.SixStateProduction?.States.Select(s=>new{s.Scenario,s.Status,s.MonthlyResultAdmitted})));
         var physical = model!.Value;
         try
         {
@@ -109,6 +110,15 @@ foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED"
         catch (InvalidOperationException failure)
         {
             Console.WriteLine(failure.Message);
+        }
+        foreach (var state in data?.SixStateProduction?.States.Where(s=>s.MonthlyResultAdmitted) ?? [])
+        {
+            var energy = state.PublishedEnergy!;
+            var residual = Enumerable.Range(0,12).Max(m =>
+                Math.Abs(energy.FinalEnergyDemand[m]-energy.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m])));
+            Check(residual<=1e-6, $"Five zones {state.Scenario}: final carrier balance");
+            Console.WriteLine(JsonSerializer.Serialize(new{state.Scenario, HEB=energy.HeatingEnergyDemand.ToArray(),
+                KEB=energy.CoolingEnergyDemand.ToArray(), residual}));
         }
         Check(data?.SixStateProduction?.AllSixPublished == true, "Five unequal default zones must publish six ordinary monthly states");
         return;
@@ -243,7 +253,7 @@ foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED"
         var altered=req.HeatingDhwDefinitions.Select((x,i)=>i==0?x with{HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(DistributionLengthMetres:17,SourceId:"explicit physical override")}:x).ToArray();
         Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,altered) is null,$"{n} zones explicit network overrides not auto-replaced");
         var zones=req.Project.UseZones.Select((x,i)=>i==0?x with{ConditionedGrossVolumeCubicMetres=x.ConditionedGrossVolumeCubicMetres+1}:x).ToArray();
-        Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project with{UseZones=zones},req.HeatingDhwDefinitions) is null,$"{n} zones asymmetric zone model not auto-admitted");
+        Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project with{UseZones=zones},req.HeatingDhwDefinitions) is {AggregateCircuitOperation:true},$"{n} zones asymmetric zone model uses aggregate circuit");
         var reorder=H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,req.HeatingDhwDefinitions.Reverse().ToArray());
         Check(reorder is not null&&reorder.Destinations.SequenceEqual(physical.Destinations),$"{n} zones order-invariant automatic materialization");
         var forged=physical with{Destinations=physical.Destinations.Reverse().ToArray()};

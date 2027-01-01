@@ -232,16 +232,23 @@ public sealed partial class H5058CoolingCalculator
                 var rt=H5058OperatingTimeBoundary.Resolve(d,profile,days,b.Ledger,rlt?.Zones.Single(x=>x.ZoneId==b.ZoneId));
                 return (Branch:b,Zone:z,Profile:profile,Runtime:rt);
             }).ToArray();
-            // Equal equivalent zone calendars only: a common DX operating-time union
-            // is not inferred by adding terminal hours. A noncoincident model remains held.
-            if(dxComparison && usage.Any(u=>u.Runtime.DailyRltHours!=usage[0].Runtime.DailyRltHours ||
+            var differentDxCalendars=dxComparison && usage.Any(u=>u.Runtime.DailyRltHours!=usage[0].Runtime.DailyRltHours ||
                 !u.Runtime.UsageDays.SequenceEqual(usage[0].Runtime.UsageDays) ||
                 !u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours) ||
-                !u.Branch.Ledger.CoolingDays.ToArray().SequenceEqual(usage[0].Branch.Ledger.CoolingDays.ToArray())))
-                throw new InvalidOperationException("HF5: noncoincident DX branch calendars need independent common operating authority.");
+                !u.Branch.Ledger.CoolingDays.ToArray().SequenceEqual(usage[0].Branch.Ledger.CoolingDays.ToArray()));
+            // Eq.19–22 use generator energy and the equipment performance factor.
+            // Only separate pumps or heat rejection consume a common calendar here.
+            // Eq.31 indoor fans consume their own branch schedules below.
+            if(differentDxCalendars && (d.HeatRejectionKind!=H5058HeatRejectionKind.None ||
+                d.StaticPumpCircuit is not null || d.RltPumpCircuit is not null || d.IndependentPumps is not null ||
+                d.StaticCoolingPumpEnergyRatio!=0 || d.RltCoolingPumpEnergyRatio!=0))
+                throw new InvalidOperationException("HF5: common DX auxiliaries require an independently resolved operating calendar.");
             if (seasonalTransfer && usage.Any(u=>!u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours)))
                 throw new InvalidOperationException("District transfer requires one coincident seasonal pump calendar.");
-            var runtime=(dxComparison || seasonalTransfer)?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
+            var runtime=differentDxCalendars
+                ? new H5058OperatingTimeBoundary.Receipt(0,new double[12],new double[12],
+                    "Common auxiliary calendar not applicable: no separate pump or heat rejection; compressor clock runtime unresolved.")
+                : (dxComparison || seasonalTransfer)?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
             var area=usage.Sum(u=>u.Zone.ConditionedGrossFloorAreaSquareMetres);
             if(!double.IsFinite(area)||area<=0)throw new ArgumentException("HF2B HF1: invalid common conditioned floor area.");
             var aux=BuildEq26To31AuxiliaryLedger(d with{RoomFanKind=H5058RoomFanKind.None},aggregate,generation,
@@ -254,6 +261,8 @@ public sealed partial class H5058CoolingCalculator
             aux=aux with{RoomFanKind=d.RoomFanKind,RoomFanSpecificEnergyRatio=ratio,MonthlyRoomFanElectricity=roomFan,
                 AnnualRoomFanElectricityKilowattHours=roomFan.AnnualSum,SourceInputsClosed=false,
                 SourceNote=districtPump ? "District transfer with one declared Table 15 pump calendar and no local heat rejection." : dxComparison?"REF11F comparative DX: no separate rejection, Eq.31 evaluated per branch (see RoomFans); one coincident operating calendar.":"Common YearRound rejection; Eq.31 evaluated per branch (see RoomFans); shared scalar room runtime and usage days not applicable."};
+            if(differentDxCalendars)
+                aux=aux with{SourceNote="Comparative DX: Eq.31 uses each indoor unit's schedule. Common auxiliary hours are inapplicable because there is no separate pump or heat rejection."};
             var legacy=new MonthlyValues<EnergyKWh>(aggregate.TotalGeneratorUsefulCooling.ToArray().Select(v=>d.UseNormativeGenerationDefaults?0:v*Math.Max(0,d.AuxiliaryFraction)));
             if(independent is not null)
             {
