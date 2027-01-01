@@ -100,7 +100,9 @@ public static class H5050OrdinaryDistrictProduction
         r.Project.UseZones.Count>1 && r.Project.UseZones.All(z=>z.UsageProfileId.Value=="HOTEL"&&z.IsHeated&&z.IsCooled) &&
         r.PhotovoltaicDefinitions.Count>0 && r.PhotovoltaicDefinitions.All(p=>p.SourceInputsClosed) &&
         r.HeatingDhwDefinitions.Select(d=>d.DhwTopology?.GeneratorPhysicalId).Distinct(StringComparer.Ordinal).ToArray()
-            is [string owner] && owner.StartsWith("ZONE_MANAGER:DISTRICT:DEFAULT:",StringComparison.Ordinal);
+            is [string owner] && r.HeatingDhwDefinitions.All(d=>
+                d.GeneratorClassification?.GeneratorKind==H5056GeneratorKind.DistrictHeating &&
+                string.Equals(d.DhwTopology?.GeneratorPhysicalId,owner,StringComparison.Ordinal));
 
     internal static bool IsDefaultNwgDx(EawCalculationRequest r)
     {
