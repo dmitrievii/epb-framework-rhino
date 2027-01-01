@@ -96,6 +96,20 @@ foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED"
     if (fiveZoneDistrict)
     {
         Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics));
+        var physical = model!.Value;
+        try
+        {
+            var boundary = H5056OrdinarySharedDistrictBoundary.Resolve(physical.CoreProject!, physical.HeatingDhwDefinitions);
+            Console.WriteLine(JsonSerializer.Serialize(boundary.Zones.Select(zone => new
+            {
+                zone.ZoneId, zone.GrossArea, zone.ReferenceArea,
+                HeatingBranchMetres = zone.HeatingBranch.LengthMetres, zone.DhwBranchMetres,
+            })));
+        }
+        catch (InvalidOperationException failure)
+        {
+            Console.WriteLine(failure.Message);
+        }
         Check(data?.SixStateProduction?.AllSixPublished == true, "Five unequal default zones must publish six ordinary monthly states");
         return;
     }
