@@ -252,6 +252,10 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
         Check(explicitRun.SixStateProduction.States.Where(x=>x.Scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate).All(x=>SameLedger(x.PublishedEnergy!,r.SixStateProduction.States.Single(y=>y.Scenario==x.Scenario).PublishedEnergy!)),$"{n} zones independent Zul ledgers unchanged by installed rating authority");
         var altered=req.HeatingDhwDefinitions.Select((x,i)=>i==0?x with{HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(DistributionLengthMetres:17,SourceId:"explicit physical override")}:x).ToArray();
         Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,altered) is null,$"{n} zones explicit network overrides not auto-replaced");
+        var rejectedDefault=engine.Calculate(req with{HeatingDhwDefinitions=altered});
+        var admission=rejectedDefault.Diagnostics.SingleOrDefault(d=>d.Code=="EAW-H5056-DISTRICT-ADMISSION");
+        Check(admission is not null&&admission.Message.Contains("nondefault distribution/emitters",StringComparison.Ordinal)
+            &&!rejectedDefault.SixStateProduction.AllSixPublished,$"{n} zones rejected shared network reports first boundary predicate and stays held");
         var zones=req.Project.UseZones.Select((x,i)=>i==0?x with{ConditionedGrossVolumeCubicMetres=x.ConditionedGrossVolumeCubicMetres+1}:x).ToArray();
         Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project with{UseZones=zones},req.HeatingDhwDefinitions) is {AggregateCircuitOperation:true},$"{n} zones asymmetric zone model uses aggregate circuit");
         var reorder=H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,req.HeatingDhwDefinitions.Reverse().ToArray());

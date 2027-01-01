@@ -21,19 +21,39 @@ public static class H5056OrdinarySharedDistrictSettlement
         public bool AutomaticSymmetricDefault {get;private init;}
         public bool AggregateCircuitOperation {get;private init;}
         public static PhysicalEvidence? MaterializeSymmetricDefault(EawProject project,IReadOnlyList<H5056HeatingDhwDefinition> definitions)
+            => MaterializeDefault(project,definitions,out _);
+
+        public static PhysicalEvidence? MaterializeDefault(EawProject project,IReadOnlyList<H5056HeatingDhwDefinition> definitions,out string? rejection)
         {
+            rejection=null;
             var preset=project.RegulatoryContext.BuildingCategory switch {
                 BuildingCategory.SingleFamilyHouse=>H5056HeatingDhwPreset.EfhDistrictHeating70_55,
                 BuildingCategory.NonResidentialBuilding=>H5056HeatingDhwPreset.NwgDistrictHeating60_35,
                 _=>(H5056HeatingDhwPreset?)null};
-            if(preset is null||project.RegulatoryContext.AssessmentType!=AssessmentType.NewBuilding||definitions.Count<2||definitions.Any(x=>x.Preset!=preset||x.GeneratorClassification?.NominalPowerKilowatts is not null||x.GeneratorClassification?.DistrictSupplyClass is not (null or H5056DistrictSupplyClass.NonRenewable)))return null;
+            if(preset is null||project.RegulatoryContext.AssessmentType!=AssessmentType.NewBuilding||definitions.Count<2)
+            {
+                rejection=$"Default district scope: category={project.RegulatoryContext.BuildingCategory}, assessment={project.RegulatoryContext.AssessmentType}, definitions={definitions.Count}.";
+                return null;
+            }
+            var incompatible=definitions.FirstOrDefault(x=>x.Preset!=preset||x.GeneratorClassification?.NominalPowerKilowatts is not null||x.GeneratorClassification?.DistrictSupplyClass is not (null or H5056DistrictSupplyClass.NonRenewable));
+            if(incompatible is not null)
+            {
+                rejection=$"Default district equipment: zone={incompatible.ZoneId.Value}, preset={incompatible.Preset}, required preset={preset}, rating={incompatible.GeneratorClassification?.NominalPowerKilowatts}, supply={incompatible.GeneratorClassification?.DistrictSupplyClass}.";
+                return null;
+            }
             B.Boundary b;
-            try{b=B.Resolve(project,definitions);}catch(InvalidOperationException){return null;}catch(ArgumentException){return null;}
+            try{b=B.Resolve(project,definitions);}
+            catch(Exception ex) when(ex is InvalidOperationException or ArgumentException){rejection=ex.Message;return null;}
             // Deliberately limited to identical normative area/branch models: an equal
             // equivalent share is a symmetric default model, not an observed physical destination.
             // Existing Table 26 / DHW default lengths are used, not nine full common networks.
             var first=project.UseZones[0];
-            if(project.UseZones.Any(z=>z.UsageProfileId!=first.UsageProfileId||z.ProfileOverrides is not null))return null;
+            var incompatibleUsage=project.UseZones.FirstOrDefault(z=>z.UsageProfileId!=first.UsageProfileId||z.ProfileOverrides is not null);
+            if(incompatibleUsage is not null)
+            {
+                rejection=$"Common usage authority: zone={incompatibleUsage.Id.Value}, profile={incompatibleUsage.UsageProfileId}, first profile={first.UsageProfileId}, overrides={incompatibleUsage.ProfileOverrides is not null}.";
+                return null;
+            }
             var heterogeneous=b.Zones.Any(z=>!Near(z.ReferenceArea,b.Zones[0].ReferenceArea)||
                 !Near(z.GrossArea,b.Zones[0].GrossArea)||!Near(z.HeatingBranch.LengthMetres,b.Zones[0].HeatingBranch.LengthMetres)||
                 !Near(z.DhwBranchMetres,b.Zones[0].DhwBranchMetres))||

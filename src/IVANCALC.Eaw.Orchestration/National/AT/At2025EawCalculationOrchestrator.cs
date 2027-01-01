@@ -294,7 +294,8 @@ public sealed partial class At2025EawCalculationOrchestrator
         }
         // REF18D HF3: resolve supported automatic defaults in the ordinary MONTHLY
         // transaction before selecting the existing shared equipment owner.
-        if(activateInstalledPlant&&request.OrdinaryDistrictEvidence is null&&H5050OrdinaryDistrictProduction.TryMaterializeDefault(request) is {} automaticDistrict)
+        string? districtRejection=null;
+        if(activateInstalledPlant&&request.OrdinaryDistrictEvidence is null&&H5050OrdinaryDistrictProduction.TryMaterializeDefault(request,out districtRejection) is {} automaticDistrict)
             request=request with{OrdinaryDistrictEvidence=automaticDistrict};
         // REF13A: one explicit installed-plant authority at the outer boundary.
         // Nested physical CHP evidence belongs to T59, not a second request owner.
@@ -397,7 +398,11 @@ public sealed partial class At2025EawCalculationOrchestrator
         {
             var nativeWork=new MonthlyKernelWork(request,MonthlyKernelScope.NativeFull,progress);
             yield return nativeWork;
-            output.Complete(nativeWork.Read());yield break;
+            var nativeResult=nativeWork.Read();
+            if(nativeResult.Diagnostics.Any(d=>d.Code=="EAW-H5056-REF9I-OWNER")&&
+                request.HeatingDhwDefinitions.Any(d=>d.DhwTopology?.GeneratorPhysicalId.StartsWith("ZONE_MANAGER:DISTRICT:DEFAULT:",StringComparison.Ordinal)==true))
+                nativeResult.Diagnostics.Add(H5050OrdinaryDistrictProduction.AdmissionDiagnostic(request,districtRejection));
+            output.Complete(nativeResult);yield break;
         }
         var baseline=request with {CoupledNightCalendar=H5057NightCalendarMode.Disabled};
         var resolution=H5057CoupledNightCalendar.Resolve(request,

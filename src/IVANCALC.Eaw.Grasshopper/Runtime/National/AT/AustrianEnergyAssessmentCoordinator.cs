@@ -1518,6 +1518,18 @@ public static class EnergyAssessmentWorker
         {
             var payload = await active.Task.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
             var data=payload.Data;
+            if(data.Diagnostics.Any(item=>item.Code=="EAW-H5056-REF9I-OWNER"))
+            {
+                var assembly=typeof(AustrianEnergyAssessmentCoordinator).Assembly;
+                var engine=typeof(At2025EawCalculationOrchestrator).Assembly;
+                var provenance=System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    Assembly=assembly.FullName, assembly.Location, ModuleId=assembly.ManifestModule.ModuleVersionId,
+                    EngineAssembly=engine.FullName, EngineLocation=engine.Location, EngineModuleId=engine.ManifestModule.ModuleVersionId,
+                    NativeMonthlyRoute=allowInstalledMigration, HistoricalReplay=historicalReplay, model.ValueFingerprint
+                });
+                data=data with{Diagnostics=data.Diagnostics.Append(EawDiagnosticsFactory.Info("EAW-GH-DISTRICT-ROUTE",provenance)).ToArray()};
+            }
             if (!isolatedValidation && data.Status == "Completed" && data.IsComplete &&
                 data.Diagnostics.All(item => !string.Equals(item.Severity, "Error", StringComparison.OrdinalIgnoreCase)))
                 Cache[cacheKey] = payload;

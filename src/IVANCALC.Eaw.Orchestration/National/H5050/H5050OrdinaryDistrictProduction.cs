@@ -28,14 +28,45 @@ public static class H5050OrdinaryDistrictProduction
     private static void Need(bool ok,string detail){if(!ok)throw new InvalidOperationException("REF18B-HF3-HOLD: "+detail);}
     // Existing ordinary shared dispatcher: no new equipment owner, no persisted evidence,
     // and no new solver. Only an unmodified symmetric EFH default can be materialized.
-    internal static Evidence? TryMaterializeDefault(EawCalculationRequest r)
+    internal static Evidence? TryMaterializeDefault(EawCalculationRequest r,out string? rejection)
     {
-        if(r.OrdinaryDistrictEvidence is not null||r.GroupedNwgNetworkEvidence is not null||r.InstalledAirServiceSelection is not null||r.InstalledPhysicalSelection is not null||r.SharedMonthlyPlan is not null||r.IndependentMonthlyPlantGroups is not null||r.InstalledCatalogInputs is not null||r.InstalledT59ApSelection is not null||r.InstalledChpSelection is not null)return null;
-        var p=H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(r.Project,r.HeatingDhwDefinitions);
+        rejection=null;
+        if(r.OrdinaryDistrictEvidence is not null||r.GroupedNwgNetworkEvidence is not null||r.InstalledAirServiceSelection is not null||r.InstalledPhysicalSelection is not null||r.SharedMonthlyPlan is not null||r.IndependentMonthlyPlantGroups is not null||r.InstalledCatalogInputs is not null||r.InstalledT59ApSelection is not null||r.InstalledChpSelection is not null)
+        {
+            rejection="A separate installed-plant authority is present.";
+            return null;
+        }
+        var p=H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeDefault(r.Project,r.HeatingDhwDefinitions,out rejection);
         if(p is null)return null;
         var e=new Evidence(p,H5050EnergyFlowFactory.MapCarrier(H5056EnergyCarrier.DistrictHeat,H5056HeatingDhwPreset.EfhDistrictHeating70_55));
-        try{Validate(r with{OrdinaryDistrictEvidence=e});}catch(InvalidOperationException){return null;}catch(ArgumentException){return null;}
+        try{Validate(r with{OrdinaryDistrictEvidence=e});}
+        catch(Exception ex) when(ex is InvalidOperationException or ArgumentException){rejection=ex.Message;return null;}
         return e;
+    }
+
+    internal static Diagnostic AdmissionDiagnostic(EawCalculationRequest request,string? rejection)
+    {
+        var receipt=new
+        {
+            Reason=rejection??"Automatic materialization was not attempted on this calculation route.",
+            request.ClimateBasis,
+            Category=request.Project.RegulatoryContext.BuildingCategory,
+            Assessment=request.Project.RegulatoryContext.AssessmentType,
+            Zones=request.Project.UseZones.Select(z=>new
+            {
+                z.Id, z.UsageProfileId, z.IsHeated, z.IsCooled, z.ConditionedGrossFloorAreaSquareMetres,
+                z.ConditionedGrossVolumeCubicMetres, z.ConstructionMassClass, z.ProfileOverrides
+            }),
+            Heating=request.HeatingDhwDefinitions.Select(d=>new
+            {
+                d.ZoneId, d.Preset, d.DhwTopology, d.GeneratorClassification,
+                d.NativeGeneratorIdentity, d.HeatingDistributionAuthoring, d.HeatingEmissionAuthoring
+            }),
+            Cooling=request.CoolingDefinitions.Select(d=>new{d.ZoneIds,d.SystemKind,d.CoolingTopology,d.CapacityResolutionMode}),
+            request.StopAfterBuildingDemandStage
+        };
+        return new("EAW-H5056-DISTRICT-ADMISSION",DiagnosticSeverity.Error,
+            System.Text.Json.JsonSerializer.Serialize(receipt),PropertyPath:"ordinaryDistrictEvidence");
     }
     internal static void Validate(EawCalculationRequest r)
     {
