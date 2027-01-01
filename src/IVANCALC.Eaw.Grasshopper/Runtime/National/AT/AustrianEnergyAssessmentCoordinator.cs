@@ -1490,6 +1490,12 @@ public static class EnergyAssessmentWorker
         // An internal native MONTHLY route must not share a cache entry with an
         // hourly downstream/temporary bridge request using the ordinary legacy worker.
         var cacheKey=allowInstalledMigration?EawFingerprint.Of(new {calculationFingerprint,Route="REF9B native monthly installed"}):calculationFingerprint;
+        cacheKey = EawFingerprint.Of(new
+        {
+            cacheKey,
+            CoordinatorBuild = typeof(AustrianEnergyAssessmentCoordinator).Module.ModuleVersionId,
+            EngineBuild = typeof(At2025EawCalculationOrchestrator).Module.ModuleVersionId,
+        });
         if(historicalReplay)cacheKey+="|explicit-historical-comparison";
         var isolatedValidation=ValidationCacheIsolation.Value>0;
         if(isolatedValidation)cacheKey+="|validation|"+Guid.NewGuid().ToString("N");
@@ -1501,15 +1507,7 @@ public static class EnergyAssessmentWorker
             {
                 EawDiagnosticsFactory.Info("EAW-GH-CACHE-001", "Deterministic model fingerprint cache hit; calculation was not repeated."),
             }));
-            // A Partial result is intentionally cached, and the MISS path exposes it as
-            // Completed-with-diagnostics. Preserve the same status on cache HIT.
-            var cachedStatus = cacheHit.Status switch
-            {
-                "Completed" or "Partial" => Gh.CalculationStatus.Completed,
-                "Cancelled" => Gh.CalculationStatus.Cancelled,
-                _ => Gh.CalculationStatus.Failed,
-            };
-            return Wrap(cacheHit, cachedStatus, diagnostics, true) with {ReferenceCompatible=cached.Physical,HebStudy=cached.Study};
+            return Wrap(cacheHit, Gh.CalculationStatus.Completed, diagnostics, true) with {ReferenceCompatible=cached.Physical,HebStudy=cached.Study};
         }
 
         EpbExecutionProfiler.Count("native.monthly_cache_miss");
@@ -1520,7 +1518,9 @@ public static class EnergyAssessmentWorker
         {
             var payload = await active.Task.Value.WaitAsync(cancellationToken).ConfigureAwait(false);
             var data=payload.Data;
-            if (!isolatedValidation && (data.Status is "Completed" or "Partial")) Cache[cacheKey] = payload;
+            if (!isolatedValidation && data.Status == "Completed" && data.IsComplete &&
+                data.Diagnostics.All(item => !string.Equals(item.Severity, "Error", StringComparison.OrdinalIgnoreCase)))
+                Cache[cacheKey] = payload;
             var diagnostics = EawDiagnosticsFactory.Build("EAW Complete Calculation", data.Diagnostics);
             var status = data.Status switch
             {
