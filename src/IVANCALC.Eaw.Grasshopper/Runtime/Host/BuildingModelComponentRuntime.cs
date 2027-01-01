@@ -1551,8 +1551,11 @@ public static class BuildingModelComponentRuntime
                 solar = null;
             }
         }
-        if(chp is {Technology:"OttoEngine",OperatingMode:"HeatLed",LoadControl:"Fixed",
+        if(chp is {Technology:"OttoEngine",OperatingMode:"HeatLed",
             Fuel:H5056EnergyCarrier.NaturalGas,Plant:{} plant} && definitions.Count==1 &&
+            (plant.UseDeclaredTwoPointControl
+                ? chp.LoadControl=="Modulating" && plant.Unit.Half is not null
+                : chp.LoadControl=="Fixed") &&
             !mixedRegulatoryUse && solarItems.Length+pvItems.Length+batteryItems.Length==0 &&
             definitions[0] is {DhwTopology:{GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
                 LossInput.StorageType:H5056DhwStorageType.IndirectPost1994} waterOwner} local &&

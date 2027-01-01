@@ -147,6 +147,28 @@ foreach (var run in results.Values.Where(r=>r.Input.ChpThermal.HasValue))
         }
     }
 }
+var partLoad = Execute(results["chp-dhw"].Input with {TwoPointChp=true});
+qualification.Check(partLoad.Stage=="Calculate" && partLoad.States.Length==6 &&
+    partLoad.States.All(s=>s.Energy is not null && !s.SourceClosed) &&
+    partLoad.States.Count(s=>s.Energy?.SystemFlowMetrics.ContainsKey("SYS.CHP.GROSS_ELECTRICITY")==true)==4,
+    "physical two-point CHP runs on installed plants only");
+foreach (var state in partLoad.States.Where(s=>s.Energy?.SystemFlowMetrics.ContainsKey("SYS.CHP.FUEL_HHV")==true))
+{
+    var flows = state.Energy!.SystemFlowMetrics;
+    for (var month=0;month<12;month++)
+    {
+        double Read(string key)=>flows["SYS.CHP."+key][month];
+        var heat=Read("SPACE")+Read("DHW");
+        var hours=Read("AUXILIARY")/.12;
+        var fullHeat=2*heat-hours*partLoad.Input.ChpThermal!.Value;
+        var halfHeat=heat-fullHeat;
+        qualification.Check(fullHeat>=-1e-8 && halfHeat>=-1e-8 &&
+            Math.Abs(Read("FUEL_HHV")-1.11*(fullHeat/.60+halfHeat/.55))<1e-8 &&
+            Math.Abs(Read("GROSS_ELECTRICITY")-.45*fullHeat-halfHeat*.23/.55)<1e-8 &&
+            Math.Abs(Read("FUEL_HHV")-heat-Read("LOSS")-Read("GROSS_ELECTRICITY"))<1e-8,
+            $"two-point CHP carrier balance {state.Scenario}/{month+1}");
+    }
+}
 foreach (var result in cases.Where(c=>c.ChpThermal.HasValue).Select(c=>Execute(c with {LateChp=true})))
     qualification.Check(result.Stage == "EPB Model" && result.States.Length == 0
         && result.Diagnostics.Contains("EAW-STATIC-CHP-902", StringComparison.Ordinal),
@@ -387,8 +409,14 @@ static Observation Execute(BuildingCase input)
                 // cold shutdown, 1 h/day available. No half-load point inferred.
                 var unit=new H5056ChpPhysicalDispatch.Equipment(input.Name+":otto","Engineering declaration",thermal,
                     new(.87,.27,.60),null,1.11,0,.12);
+                if (input.TwoPointChp)
+                {
+                    unit=unit with {Half=new(.78,.23,.55)};
+                    chp=chp with {LoadControl="Modulating"};
+                }
                 engine=new(new EawChpSystem("Heat-led Otto",source.StandardId,false)
-                    {Data=chp with {Plant=new(unit,building.Zones[0].ZoneId,input.Cylinder!.Value,1)}});
+                    {Data=chp with {Plant=new(unit,building.Zones[0].ZoneId,input.Cylinder!.Value,input.TwoPointChp?12:1)
+                        {UseDeclaredTwoPointControl=input.TwoPointChp}}});
                 plan=Solve();
             }
         }
@@ -536,7 +564,7 @@ internal sealed record BuildingCase(string Name, string Heating, double Width, d
     double? Quality = null, double? HeatingMain = null, double? DhwMain = null, bool Circulation = false,
     double? Cylinder = null, double? CollectorArea = null, double? Bivalence = null, bool Parallel = false,
     double? ChpThermal = null, bool InvalidCirculation = false, bool MissingBivalence = false, string? SolarZoneOverride = null,
-    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false, bool DistrictTransferPump=false, bool SeasonalPump=false)
+    string? SolarLoop = null, double SolarPumpWatts = 25, bool LateChp=false, bool DistrictTransferPump=false, bool SeasonalPump=false, bool TwoPointChp=false)
 {
     public PhysicalGenerationPlant CreateBivalentPlant(string circuit)
     {

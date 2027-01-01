@@ -17,10 +17,25 @@ public static class H5056ChpPhysicalDispatch
         public bool StatutoryAdmission=>false;
         public double BalanceResidual=>FuelHhvKilowattHours-HeatingKilowattHours-DhwKilowattHours-RejectedHeatKilowattHours-GrossElectricityKilowattHours-ConversionAndStandbyLossKilowattHours;
     }
-    // Fixed-output heat-led controller. The project specifies availability and a
+    // Explicit two-point engineering controller. H 5056-1:2025-10 pp. 92-93,
+    // Eqs. 286-287 give the 50% break. Physical generation is integrated at
+    // declared operating points. The separate Eq. 309 conflict remains open.
+    internal static (double Full, double Half) TwoPointHours(double available, double load)
+    {
+        if (!double.IsFinite(available) || available < 0 || !double.IsFinite(load) || load < 0 || load > 1)
+            throw new ArgumentException("Invalid CHP availability or thermal load factor.");
+        if (load <= .5) return (0, available * (2 * load));
+        var full = available * (2 * load - 1);
+        return (full, available - full);
+    }
+
+    // The project specifies availability and a
     // proportional service split at the combined inlet. Cold off outside operation.
     public sealed record HeatLed(Equipment Unit,string ZoneId,double CylinderLitres,double HoursPerUsageDay)
     {
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public bool UseDeclaredTwoPointControl { get; init; }
+
         public Receipt Dispatch(double heating,double water,double days)
         {
             if(string.IsNullOrWhiteSpace(ZoneId)||!double.IsFinite(CylinderLitres)||CylinderLitres<=0||
@@ -28,9 +43,18 @@ public static class H5056ChpPhysicalDispatch
                new[]{heating,water,days}.Any(x=>!double.IsFinite(x)||x<0)||days>31)
                 throw new ArgumentException("Invalid heat-led schedule or service inlet.");
             var total=heating+water;
-            var heat=Math.Min(total,Unit.NominalThermalKilowatts*days*HoursPerUsageDay);
-            var space=total>0?heat*(heating/total):0;
-            return Calculate(Unit,new(24*days,heat/Unit.NominalThermalKilowatts,0,0,space,heat-space,0));
+            var available = days * HoursPerUsageDay;
+            var potential = Unit.NominalThermalKilowatts * available;
+            if (!double.IsFinite(total) || !double.IsFinite(potential) || Unit.NominalThermalKilowatts <= 0)
+                throw new ArgumentException("Invalid heat-led capacity or total demand.");
+            var heat = Math.Min(total, potential);
+            var space = total > 0 ? heat * (heating / total) : 0;
+            if (UseDeclaredTwoPointControl && Unit.Half is null)
+                throw new InvalidOperationException("Two-point control requires a declared half-load rating.");
+            var (full, half) = UseDeclaredTwoPointControl
+                ? TwoPointHours(available, potential > 0 ? heat / potential : 0)
+                : (heat / Unit.NominalThermalKilowatts, 0d);
+            return Calculate(Unit,new(available,full,half,0,space,heat-space,0));
         }
     }
 

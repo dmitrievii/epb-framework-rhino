@@ -491,6 +491,18 @@ Hold(()=>H5056ChpPhysicalDispatch.DispatchHeatingYear(priorityChp,priorityBackup
         Near(mixedChp.FuelHhvKilowattHours,66.2)&&Near(mixedChp.GrossElectricityKilowattHours,17)&&
         Near(mixedChp.AuxiliaryKilowattHours,.8)&&Near(mixedChp.BalanceResidual,0)&&!mixedChp.StatutoryAdmission,
         "P07 CHP declared full, half and standby operation closes both thermal services and the coproduct");
+    var controller = new H5056ChpPhysicalDispatch.HeatLed(mixedEquipment,"Z1",200,8)
+        {UseDeclaredTwoPointControl=true};
+    foreach(var (load,expectedHours,expectedElectric) in new[]{
+        (0d,0d,0d),(10d,4d,5d),(20d,8d,10d),(30d,8d,17d),(40d,8d,24d),(50d,8d,24d)})
+    {
+        var row = controller.Dispatch(.75*load,.25*load,1);
+        Check(Near(row.OperatingHours,expectedHours) && Near(row.GrossElectricityKilowattHours,expectedElectric) &&
+            Near(row.HeatingKilowattHours,.75*Math.Min(40,load)) && Near(row.DhwKilowattHours,.25*Math.Min(40,load)) &&
+            Near(row.BalanceResidual,0) && Near(row.AuxiliaryKilowattHours,.1*expectedHours),
+            "declared CHP two-point duty and independent carrier balance "+load);
+    }
+    Hold(()=>(controller with {Unit=priorityChp}).Dispatch(20,0,1),"two-point CHP requires half-load data");
     Hold(()=>H5056ChpPhysicalDispatch.Calculate(priorityChp,declaredSchedule),
         "P07 missing half-load characteristics remain blocked");
 }

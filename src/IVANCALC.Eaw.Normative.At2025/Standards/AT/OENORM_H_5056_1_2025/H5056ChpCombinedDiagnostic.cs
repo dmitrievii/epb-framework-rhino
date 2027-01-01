@@ -88,16 +88,17 @@ public static class H5056ChpCombinedDiagnostic
             rawLoss=q*(r.HigherToLowerRatio/full.OverallEfficiency-1)+idle; rawElectric=q*Ratio(full); fullHours=rt;
         } else {
             var half=p.Half!;
+            (fullHours,halfHours)=H5056ChpPhysicalDispatch.TwoPointHours(h,load);
+            rt=fullHours+halfHours;
             if(load<.5) {
-                rt=2*q/p.NominalKW; idle=p.NominalKW*(h-rt)*sb;
+                idle=p.NominalKW*(h-rt)*sb;
                 rawLoss=potential*(load*(r.HigherToLowerRatio/half.OverallEfficiency-1-sb/.5)+sb);
-                rawElectric=q*Ratio(half); halfHours=rt;
+                rawElectric=q*Ratio(half);
             } else {
-                rt=h; double fullShare=2*load-1, halfShare=1-fullShare;
+                double fullShare=2*load-1;
                 rawLoss=potential*(fullShare*(r.HigherToLowerRatio/full.OverallEfficiency-.5*r.HigherToLowerRatio/half.OverallEfficiency-.5)+.5*r.HigherToLowerRatio/half.OverallEfficiency-.5);
                 // Indexed Eq309 has MINUS, not plus. Keep raw value and explicit >=0 convention.
                 rawElectric=potential*(fullShare*Ratio(full)-(1-load)*Ratio(half));
-                fullHours=h*fullShare; halfHours=h*halfShare;
             }
         }
         var physical=H5056ChpPhysicalDispatch.Calculate(new(r.GeneratorId,p.Evidence,p.NominalKW,p.Full,p.Half,r.HigherToLowerRatio,p.NominalKW*sb,r.ExternalAuxiliaryKW),
