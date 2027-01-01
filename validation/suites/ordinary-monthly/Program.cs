@@ -47,8 +47,9 @@ ahu.HourlySections.Enabled=true;ahu.HourlySections.Cooling=AhuPhysicalSectionsDr
 Check(AirCount()==4,"UI enabled wet coil and steam humidifier in schematic");
 ahu.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.NONE;ahu.HourlySections.Cooling=AhuPhysicalSectionsDraft.CoolingKind.None;ahu.HourlySections.Humidification=AhuPhysicalSectionsDraft.HumidifierKind.None;
 Check(AirCount()==1,"UI inactive sections disappear from schematic");
-foreach(var n in new[]{1,2,9})
-foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
+var fiveZoneDistrict = args.Contains("--five-zone-district", StringComparer.Ordinal);
+foreach(var n in fiveZoneDistrict ? new[]{5} : new[]{1,2,9})
+foreach(var profile in fiveZoneDistrict ? new[]{"UNTOUCHED"} : new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
 {
     var ids=Enumerable.Range(1,n).Select(i=>$"Z{i}").ToArray();
     string Bid(string id)=>profile=="SEPARATE_BUILDINGS"?"B-"+id:"B";
@@ -56,7 +57,7 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
     var building=new BuildingModelSnapshot{ModelId=$"CLEAN-{profile}-{n}",GroundElevationM=0,IsValid=true,
       Buildings=ids.GroupBy(Bid).Select(g=>new BuildingRecord{BuildingId=g.Key,GeometryRevision="G-"+g.Key,VolumeM3=g.Count()*300,ZoneIds=g.ToArray()}).ToArray(),
       Storeys=ids.GroupBy(Sid).Select(g=>new StoreyRecord{StoreyId=g.Key,BuildingId=Bid(g.First()),LevelIndex=0,BottomElevationM=0,TopElevationM=3,ZoneIds=g.ToArray()}).ToArray(),
-      Zones=ids.Select((id,i)=>new ZoneRecord{ZoneId=id,BuildingId=Bid(id),StoreyId=Sid(id),GeometryRevision="ZG-"+id,LevelIndex=0,ComponentIndex=i,ExternalKey=id,VolumeM3=300,FloorAreaM2=100}).ToArray(),
+      Zones=ids.Select((id,i)=>new ZoneRecord{ZoneId=id,BuildingId=Bid(id),StoreyId=Sid(id),GeometryRevision="ZG-"+id,LevelIndex=0,ComponentIndex=i,ExternalKey=id,VolumeM3=fiveZoneDistrict ? 240+30*i : 300,FloorAreaM2=fiveZoneDistrict ? 80+10*i : 100}).ToArray(),
       Boundaries=ids.Select(id=>new BoundaryRecord{BoundaryId="EXT-"+id,BuildingId=Bid(id),StoreyId=Sid(id),ZoneId=id,GeometryRevision="EXT-G-"+id,Role=BoundaryRole.Wall,Condition=BoundaryConditionKind.Outdoors,ThermalTreatment=ThermalBoundaryTreatment.External,GrossAreaM2=60,NetOpaqueAreaM2=60,TiltDegrees=90,AzimuthDegrees=180,MinimumElevationM=0,MaximumElevationM=3}).ToArray(),
       SurfaceElements=Array.Empty<SurfaceElementRecord>(),Openings=Array.Empty<OpeningRecord>(),Validation=Array.Empty<ValidationMessage>()};
     var construction=BuildConstruction(building,source);
@@ -92,6 +93,12 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
     var calcDa=new GH_TestDataAccess();
     if(model is not null) {calcDa.WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(calcDa);}
     var data=(calcDa.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+    if (fiveZoneDistrict)
+    {
+        Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics));
+        Check(data?.SixStateProduction?.AllSixPublished == true, "Five unequal default zones must publish six ordinary monthly states");
+        return;
+    }
     // Re-author every baseline through the whole-system preset entry point, then
     // compare the actual ordinary Calculate ledgers, not a copied fixture.
     var bundleManager=new ZoneManagerComponent();
