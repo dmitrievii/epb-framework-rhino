@@ -43,6 +43,8 @@ public sealed record H5056TwoPipeIntermediateLedger(
     string SourceNote)
 {
     public const int StageCount = 13;
+    public IReadOnlyList<double>? FinalHeatingAuxiliaryKWh { get; init; }
+    public IReadOnlyList<double>? FinalDhwAuxiliaryKWh { get; init; }
 }
 
 public sealed record H5056DhwLossDiagnostics(
@@ -445,7 +447,6 @@ public static class H5056DhwLossCalculator
         var recoverable = new double[12];
         var grossDhwBeforeShared = new double[12];
         var auxiliaryCredit = new double[12];
-        var dhwAfterCredit = new double[12];
         var pipeLedger = new List<H5056DhwPipeMonthReceipt>(12);
         var grossReceipts = operatingAuthority.GrossRuntimeDemand ? new List<H5056TwoPipeEquationAuthority.GrossServiceReceipt>(12) : null;
         var baselineBranch = baseline.BranchTemperatureChangeLosses.ToArray();
@@ -517,8 +518,9 @@ public static class H5056DhwLossCalculator
             weightedConditioned[month] = fullConditioned[month] * runtimeFractions[month];
             weightedUnconditioned[month] = fullUnconditioned[month] * runtimeFractions[month];
             distribution[month] = weightedConditioned[month] + weightedUnconditioned[month] + baselineBranch[month];
-            dhwAfterCredit[month] = grossDhwBeforeShared[month] + weightedConditioned[month] + weightedUnconditioned[month]
-                - (operatingAuthority.GrossRuntimeDemand ? 0.0 : auxiliaryCredit[month]);
+            // This local boundary has no generation/yield operands. Complete Eq.38
+            // is attached by the enclosing full-system settlement, independently
+            // of the diagnostic runtime selection.
             recoverable[month] = H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(
                 emission[month], weightedConditioned[month] + baselineBranch[month], conditionedStorage[month], 0.0);
         }
@@ -547,7 +549,7 @@ public static class H5056DhwLossCalculator
             runtimeFractions.Cast<double?>().ToArray(),
             weightedConditioned.Zip(weightedUnconditioned, (c,u) => (double?)(c+u)).ToArray(),
             storage.Cast<double?>().ToArray(), auxiliaryCredit.Cast<double?>().ToArray(),
-            recoverable.Cast<double?>().ToArray(), dhwAfterCredit.Cast<double?>().ToArray(),
+            recoverable.Cast<double?>().ToArray(), Enumerable.Repeat<double?>(null, 12).ToArray(),
             Enumerable.Repeat<double?>(transferPowerPerSystem * units, 12).ToArray(),
             Enumerable.Repeat<double?>(null, 12).ToArray(),
             "Non-posting ordinary-Calculate ledger. Stage 13 requires the enclosing full-system final balance and is null here when this boundary is evaluated.");

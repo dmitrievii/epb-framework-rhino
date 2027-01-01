@@ -4,6 +4,8 @@ using IVANCALC.Eaw.Core.Primitives;
 using Oib = IVANCALC.Eaw.Grasshopper.Runtime.OibReferenceEquipmentCatalog;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 
+if(args.Contains("--hf71d-equations",StringComparer.Ordinal)) { Hf71dEquationProbe.Run(); return 0; }
+
 if(args.Contains("--ref8f2-boundary-tests",StringComparer.Ordinal)) { Ref8f2BoundaryProbe.Run(); return 0; }
 
 var failures = new List<string>();

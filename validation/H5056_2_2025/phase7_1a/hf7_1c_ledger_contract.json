@@ -25,8 +25,8 @@
   "posting": "diagnostic-only; no production energy value is changed",
   "boundary": "H5056DhwLossCalculator.ApplyTwoPipeRuntimeWeighting",
   "stage13": {
-    "value": null,
-    "reason": "The enclosing full-system settlement owns the final HEB and auxiliary aggregation; this boundary deliberately does not fabricate a downstream value."
+    "value": "Actual Eq.14 HEB from enclosing full-system settlement",
+    "reason": "Null at the pipe-only boundary; populated at full-system settlement. Annex D mean-unit scope is retained; external evidence records the explicit building aggregation. Separate final heating and DHW auxiliary vectors are included."
   },
   "phase510Comparison": {
     "cases": 4,

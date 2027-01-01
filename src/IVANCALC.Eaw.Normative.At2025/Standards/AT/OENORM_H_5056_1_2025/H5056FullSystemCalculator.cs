@@ -1920,6 +1920,27 @@ internal sealed class H5056FullSystemCalculator
             ? string.Empty
             : $" Independent production generator={genericGenerator.GeneratorTypeId}/{genericGenerator.GeneratorKind}/{genericGenerator.Fuel}; H5056-2 preset '{definition.Preset}' is used only as the zone-family service topology. AutomaticPower={genericGenerator.AutomaticNominalPower}; DeclaredConstructionYear={genericGenerator.ConstructionYear?.ToString() ?? "UNRESOLVED"}; HPSourceFamily={genericGenerator.HeatPumpSourceSinkFamily?.ToString() ?? "N/A"}.";
 
+        if (dhwDiagnostics?.IntermediateLedger is {} intermediate)
+        {
+            // Eq.38 belongs to the settled service boundary, not the Eq.3 runtime
+            // choice. Qel,TW denotes HP drive electricity, not all purchased electricity.
+            var eq38 = Enumerable.Range(0, 12).Select(i => (double?)Math.Max(0.0,
+                H5056NormativeEquationKernel.Eq38RequiredDhwEnergy(
+                    pre.UsefulDhwHeatDemandKilowattHours[i], twEmit[i], twDist[i], twStore[i],
+                    solarDhw[i], envTw[i],
+                    exactAuxiliary?.Diagnostics.DhwDistributionAuxiliary[i] ?? 0.0,
+                    exactAuxiliary?.Diagnostics.DhwHeatExchangerAuxiliary[i] ?? 0.0)
+                - (heatPumpGeneration?.FinalEnergyElectricityDhw[i] ?? 0.0))).ToArray();
+            dhwDiagnostics = dhwDiagnostics with { IntermediateLedger = intermediate with
+            {
+                Eq38DhwAfterCreditKWh = eq38,
+                HebAndFinalAuxiliaryKWh = qheb.Cast<double?>().ToArray(),
+                FinalHeatingAuxiliaryKWh = auxH.ToArray(),
+                FinalDhwAuxiliaryKWh = auxTw.ToArray(),
+                SourceNote = "Full-system non-posting receipt: Eq.38 residual after solar, environmental heat, HP drive and WV/WT auxiliary credits; Stage 13 is actual Eq.14 HEB including auxiliaries once."
+            }};
+        }
+
         return new H5056FullSystemCalculation(
             qhebVector, hteb, ledger, sourceInputsClosed,
             BuildCoverageNote(metadata, defaults) + " " + distribution.SourceNote + heatPumpSourceNote + genericGeneratorNote + " AirHeating=" + airHeating.Source
