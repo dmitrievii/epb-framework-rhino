@@ -100,6 +100,28 @@ var catalogDef=def with {UseNormativeGenerationDefaults=true,
         CoolingWaterOperation:H5058CoolingWaterOperationKind.ConstantDry,RltHeatRecoveryPresent:true)]};
 var catalog=H5058MonthlyOwnerCooling.Calculate(project,[catalogDef],demand,rlt,handoff,dhw).Single().Value;
 var catMachine=catalog.Generation.Machines.Single();
+// Printed Eq. (5)-(8) has a zero-period winter month and an active summer
+// month. Eq. (9)/(10) must not apply a VAV receipt to an invented winter period.
+var calendarDemand=dz[0] with {HeatTransferCooling=new MonthlyValues<EnergyKWh>(
+    Enumerable.Range(1,12).Select(m=>m is >=5 and <=9 ? 10d : 400d))};
+var vavDemand=demand with {Zones=[calendarDemand],CoolingDemand=calendarDemand.CoolingDemand,
+    AnnualCoolingDemandKilowattHours=calendarDemand.AnnualCoolingDemandKilowattHours};
+var vavProject=project with {UseZones=[zones[0]]};
+var vav=rlt with {Zones=[rlt.Zones[0] with {SystemKind=H5057SystemKind.VariableVolumeProcess,
+    UsefulCoolingConditioning=V<EnergyKWh>(40)}]};
+foreach(var definition in new[]{catalogDef,catalogDef with {CoolingTopology=H5058CoolingTopology.CombinedRltAndStatic,
+    StaticCoolingSystem=H5058StaticCoolingSystemKind.ChilledWater6_12,StaticPumpCircuit=def.RltPumpCircuit}})
+{
+    var tested=definition with {ZoneIds=[ids[0]],CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled};
+    var result=new H5058CoolingCalculator().Calculate(vavProject,[tested],vavDemand,vav,allowConditionalCalendar:true);
+    var allocation=H5058CoolingAllocationReceipt.Create(result.Zones.Single());
+    var inactive=allocation.Months[0];var active=allocation.Months[6];
+    Check(inactive.CoolingDays==0 && inactive.RltRoom==0 && inactive.StaticUseful==0 &&
+        Near(inactive.Unallocated,inactive.CorrectedDemand) && active.CoolingDays>0 && Near(active.RltRoom,40) &&
+        Near(active.CorrectedDemand,active.RltRoom+active.StaticUseful+active.Unallocated) &&
+        result.Diagnostics.Any(d=>d.Code=="EAW-H5058-VAV-CALENDAR-HOLD") && !result.SourceSurfaceClosed,
+        "VAV period cannot be expanded downstream; active-month allocation conserves demand: "+definition.CoolingTopology);
+}
 Check(catMachine.EnergyEfficiencyRatio is 3.0&&Near(catMachine.PartLoadFactor,1.27)&&catMachine.HeatRejectionPartLoadFactor is 0.08,"existing Table 7/9 selectors applied");
 Check(Near(catMachine.AnnualFinalEnergyKilowattHours,6900/(3*1.27))&&!catalog.SourceInputsClosed,"catalog annual generation balance; nonposting");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[catalogDef with {GeneratorMachines=[catalogDef.GeneratorMachines![0] with {CoolingWaterOperation=H5058CoolingWaterOperationKind.Unspecified}]}],demand,rlt,handoff,dhw),"missing normative selector rejected");

@@ -417,6 +417,16 @@ public sealed partial class H5058CoolingCalculator
                 AllocateMonth(m);
                 if(available is null||coolingFractions[m]>1e-12||unallocated[m]<=1e-9||
                    available.OperatingHours[m]<=0)continue;
+                // H 5057-1 p. 20 Eq. (22)/(24): VAV flow and monthly duty depend
+                // on the upstream service calendar. H 5058-1 p. 17 Eq. (9)/(10)
+                // cannot transfer that stale air treatment into an expanded period.
+                if(hasRlt && rltZone is {SystemKind:H5057SystemKind.VariableVolumeProcess})
+                {
+                    diagnostics.Add(new Diagnostic("EAW-H5058-VAV-CALENDAR-HOLD",DiagnosticSeverity.Warning,
+                        $"Month {m+1}: a changed cooling period requires a fresh H 5057 VAV treatment and airflow receipt. Printed cooling period retained.",
+                        building.ZoneId.Value));
+                    continue;
+                }
                 var sourceFraction=coolingFractions[m];
                 var sourceDays=coolingDays[m];
                 var sourceUnallocated=unallocated[m];
