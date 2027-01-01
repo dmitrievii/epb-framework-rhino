@@ -574,7 +574,7 @@ public sealed class H5057RltCalculator
                         qcLe[m] = coolLe;
                     }
                 }
-                var vvs = loadInput is null ? null : H5057VvsMonthlyDiagnostic.Evaluate(loadInput);
+                var vvs = loadInput is null ? null : H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(loadInput);
                 var (fh,fc,receipt,fanClosed) = vvs is null
                     ? MonthlyFanEnergy(d,designFlow,hFlow,cFlow,hHours,cHours,
                         ventilationReferenceVolume*profile.HygienicAirChangePerHour*profile.DailyUsageHours*usageDays,

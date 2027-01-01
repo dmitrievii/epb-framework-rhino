@@ -74,7 +74,7 @@ public static class H5057ApEquivalentVvs
                 // Preserve the validated AP expression whenever it is admissible. For an
                 // undersized authored installation reuse the existing capacity-limited
                 // monthly diagnostic operator, not a fictional larger fan or uncapped Eq.25.
-                var bounded=H5057VvsMonthlyDiagnostic.Evaluate(new H5057VvsMonthInput(days,usage,hd,cd,daily,p.DailyUsageHours,
+                var bounded=H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(new H5057VvsMonthInput(days,usage,hd,cd,daily,p.DailyUsageHours,
                     volume,heating[m],cooling[m],leH[m],leC[m],p.HeatingSetpointCelsius,roomC,
                     d.HeatingSupplyTemperatureLimitCelsius,d.CoolingSupplyTemperatureLimitCelsius,p.HygienicAirChangePerHour,max,
                     nh,volume*night.AirChangesPerHour,Sfp(false),Sfp(true),

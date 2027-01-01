@@ -102,14 +102,19 @@ H5057RltResult Run((EawProject Project,H5057RltDefinition[] Definitions,H5057Ope
 // volume alone exceeds the hygienic floor. Night volume is additional.
 var vvsInput = new H5057VvsMonthInput(30,20,12,8,10,10,1000,1500,0,200,0,
     20,26,35,17,.5,5000,20,1000,1800,900,.2,.8);
-var vvsFlow = H5057VvsMonthlyDiagnostic.Evaluate(vvsInput);
+var vvsFlow = H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput);
 var expectedVolume = 1300*1000/(200*.34*15)*120+20000;
+var branchFlow = H5057VvsMonthlyDiagnostic.Evaluate(vvsInput);
+Check(Near(branchFlow.IntegratedVolume,expectedVolume+500*80) &&
+    Near(branchFlow.CoolingMonthlyAch,vvsFlow.CoolingMonthlyAch) &&
+    Near(branchFlow.HeatingMonthlyAch,vvsFlow.HeatingMonthlyAch),
+    "coupled operating-flow diagnostic includes the inactive process minimum without changing ACH");
 Check(Near(vvsFlow.IntegratedVolume,expectedVolume) &&
     Near(vvsFlow.HeatingFanEnergy+vvsFlow.CoolingFanEnergy,vvsFlow.SupplyEnergy+vvsFlow.ExtractEnergy),
     "Eq66 applies the hygiene floor once across the process periods");
-Check(Near(H5057VvsMonthlyDiagnostic.Evaluate(vvsInput with {HeatingDemand=0}).IntegratedVolume,120000),
+Check(Near(H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput with {HeatingDemand=0}).IntegratedVolume,120000),
     "night flow survives a hygiene-limited month");
-Check(H5057VvsMonthlyDiagnostic.Evaluate(vvsInput with {DesignFlow=1000}).CapacityLimited,
+Check(H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput with {DesignFlow=1000}).CapacityLimited,
     "limited VVS retains the shortfall");
 var vvsFixture = Build(5000,5000);
 var vvsDefinitions = vvsFixture.Definitions.Select(d=>d with {
