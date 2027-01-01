@@ -125,7 +125,9 @@ try:
   disabled=run('ordinary-monthly',[D,clean,cleanout/'clean-final.json',cleanout/'targeted-final.json']);require(disabled.count('D2 RUN_DISABLED PASS ')==15,'Run=false component check count changed');stage('ordinary_run_disabled',projects=15);a=read(BASE/'clean-final.json');b=read(cleanout/'clean-final.json');t=read(cleanout/'targeted-final.json');frozen=read(cleanout/'comparison-final.json')
   delta=list(differences(a,frozen)); blocking=[row for row in delta if is_blocking(row)]
   (cleanout/'frozen-comparison.json').write_text(json.dumps({'exact':not delta,'engineeringEquivalent':not blocking,'differences':delta},indent=2,allow_nan=False)+'\n')
-  require(not blocking and len(b)==len(a)==15 and t['Count']==155,'Frozen MONTHLY scientific comparison failed')
+  require(not blocking and len(b)==len(a)==15 and t['Count']==157,'Frozen MONTHLY scientific comparison failed')
+  require(all(f'{n} zones rejected shared network reports first boundary predicate and stays held' in t['Assertions'] for n in (2,9)),
+          'HF2.4 shared district negative controls missing')
   changed=[(x['n'],x['profile']) for x,y in zip(b,a) if x!=y]
   requiring_ledger=[(x['n'],x['profile']) for x,y in zip(b,a)
                     if any(map(is_blocking,differences(y,x)))]
