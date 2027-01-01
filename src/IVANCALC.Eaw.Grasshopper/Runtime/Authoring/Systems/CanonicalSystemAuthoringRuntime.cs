@@ -144,10 +144,24 @@ public static class CanonicalSystemAuthoringRuntime
         Need(graph.Connections.Count(c=>oldOut.Contains(c.FromPortId))==paths.Length&&!graph.Connections.Any(c=>oldPorts.Contains(c.ToPortId)||oldPorts.Contains(c.FromPortId)&&!oldOut.Contains(c.FromPortId)),"unresolved district generator port connections");
         var template=gen[0];var newGen=template with{Id=id,Ports=template.Ports.Select(p=>p with{Id=id+(p.Direction==EawEnergyPortDirection.Output?".OUT":".IN"),OwnerId=id}).ToArray(),Capabilities=new[]{template.Capabilities[0] with{OutputPortId=id+".OUT",NominalOutputKilowatts=h.Generator.RatedPowerKilowatts}},SourceNote="One default building district source; topology only, not MONTHLY settlement."};
         var circuits=plants.SelectMany(p=>p.CircuitIds).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
-        Need(circuits.Length==paths.Length,"ambiguous local distribution reference");
-        var plant=new EawPlant(id+":PLANT","AT.H5056.PLANT",newGen.Services,new[]{id},Array.Empty<string>(),circuits,id+":DISPATCH",SourceId,"One building source; circuit references do not establish physical common pipe lengths.");
+        Need(circuits.Length>0,"missing district distribution circuit");
+        var oldCircuits=graph.Circuits.Where(c=>circuits.Contains(c.Id,StringComparer.Ordinal)).ToArray();
+        Need(oldCircuits.Length==circuits.Length&&oldCircuits.All(c=>c.Services.HasFlag(EawTechnicalService.SpaceHeating)&&c.Medium==oldCircuits[0].Medium),"incompatible district circuit topology");
+        // The bootstrap graph creates one circuit alias per zone so that every
+        // terminal can be authored independently.  Those aliases are not
+        // independent physical networks.  Collapse them at the building-owned
+        // boundary while retaining every terminal-facing port and connection.
+        var circuitId=id+":CIRCUIT";
+        var canonicalCircuit=oldCircuits[0] with
+        {
+            Id=circuitId,
+            Ports=oldCircuits.SelectMany(c=>c.Ports.Select(p=>p with{OwnerId=circuitId})).ToArray(),
+            ScopeReferenceId=id,
+            SourceNote="One building-owned district circuit; zone terminals remain independent."
+        };
+        var plant=new EawPlant(id+":PLANT","AT.H5056.PLANT",newGen.Services,new[]{id},Array.Empty<string>(),new[]{circuitId},id+":DISPATCH",SourceId,"One building source and one common distribution circuit.");
         var dispatch=new EawDispatchPolicy(id+":DISPATCH",EawDispatchMode.SingleGenerator,Array.Empty<EawDispatchServicePriority>(),new[]{new EawGeneratorDispatchPriority(id,newGen.Services,1)},Array.Empty<EawDispatchConstraint>(),SourceId);
-        var result=graph with{GeneratorUnits=graph.GeneratorUnits.Where(g=>!aliases.Contains(g.Id)).Append(newGen).ToArray(),Plants=graph.Plants.Where(p=>!oldPlants.Contains(p.Id)).Append(plant).ToArray(),DispatchPolicies=graph.DispatchPolicies.Where(p=>!oldDispatch.Contains(p.Id)).Append(dispatch).ToArray(),Connections=graph.Connections.Select(c=>oldOut.Contains(c.FromPortId)?c with{FromPortId=id+".OUT"}:c).ToArray()};
+        var result=graph with{GeneratorUnits=graph.GeneratorUnits.Where(g=>!aliases.Contains(g.Id)).Append(newGen).ToArray(),Plants=graph.Plants.Where(p=>!oldPlants.Contains(p.Id)).Append(plant).ToArray(),Circuits=graph.Circuits.Where(c=>!circuits.Contains(c.Id,StringComparer.Ordinal)).Append(canonicalCircuit).ToArray(),DispatchPolicies=graph.DispatchPolicies.Where(p=>!oldDispatch.Contains(p.Id)).Append(dispatch).ToArray(),Connections=graph.Connections.Select(c=>oldOut.Contains(c.FromPortId)?c with{FromPortId=id+".OUT"}:c).ToArray()};
         var resolved=EawTechnicalSystemTopologyResolver.Resolve(result);
         Need(resolved.Paths.Where(p=>p.Service==EawTechnicalService.SpaceHeating&&h.ZoneIds.Contains(p.ZoneId)).Count(p=>p.IsComplete&&p.GeneratorUnitIds.SequenceEqual(new[]{id}))==paths.Length,"reconciled graph has unresolved paths");
         return result;
