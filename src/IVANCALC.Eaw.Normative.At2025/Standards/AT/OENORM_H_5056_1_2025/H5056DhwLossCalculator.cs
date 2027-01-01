@@ -22,6 +22,29 @@ public sealed record H5056TwoPipeDhwDiagnostics(
     public IReadOnlyList<H5056TwoPipeEquationAuthority.GrossServiceReceipt>? GrossServiceMonths { get; init; }
 }
 
+/// <summary>Non-posting intermediate ledger for the ordinary two-pipe calculation.
+/// Null stages are quantities absent from the source boundary or unavailable at this
+/// calculator boundary. The ledger contains calculated production operands only and
+/// never supplies an expected result or changes admission.</summary>
+public sealed record H5056TwoPipeIntermediateLedger(
+    IReadOnlyList<double?> UsefulHeatingKWh,
+    IReadOnlyList<double?> UsefulDhwKWh,
+    IReadOnlyList<double?> CommonPipeLossKWh,
+    IReadOnlyList<double?> MeanPipeTemperatureCelsius,
+    IReadOnlyList<double?> GrossDhwBeforeSharedLossKWh,
+    IReadOnlyList<double?> Eq3RuntimeFraction,
+    IReadOnlyList<double?> WeightedSharedLossKWh,
+    IReadOnlyList<double?> StorageLossKWh,
+    IReadOnlyList<double?> AuxiliaryCreditKWh,
+    IReadOnlyList<double?> ConditionedRecoveryKWh,
+    IReadOnlyList<double?> Eq38DhwAfterCreditKWh,
+    IReadOnlyList<double?> CombinedTransferPowerKilowatts,
+    IReadOnlyList<double?> HebAndFinalAuxiliaryKWh,
+    string SourceNote)
+{
+    public const int StageCount = 13;
+}
+
 public sealed record H5056DhwLossDiagnostics(
     H5056HeatingDhwPreset Preset,
     int SystemUnitCount,
@@ -59,6 +82,7 @@ public sealed record H5056DhwLossDiagnostics(
 {
     public int StorageUnitCount { get; init; } = SystemUnitCount;
     public IReadOnlyList<H5056DhwPipeMonthReceipt>? PipeLedger { get; init; }
+    public H5056TwoPipeIntermediateLedger? IntermediateLedger { get; init; }
 }
 
 public static class H5056DhwLossCalculator
@@ -419,6 +443,9 @@ public static class H5056DhwLossCalculator
         var meanShared = new double[12];
         var distribution = new double[12];
         var recoverable = new double[12];
+        var grossDhwBeforeShared = new double[12];
+        var auxiliaryCredit = new double[12];
+        var dhwAfterCredit = new double[12];
         var pipeLedger = new List<H5056DhwPipeMonthReceipt>(12);
         var grossReceipts = operatingAuthority.GrossRuntimeDemand ? new List<H5056TwoPipeEquationAuthority.GrossServiceReceipt>(12) : null;
         var baselineBranch = baseline.BranchTemperatureChangeLosses.ToArray();
@@ -459,6 +486,8 @@ public static class H5056DhwLossCalculator
             var qTwWithoutShared = Math.Max(0.0,
                 usefulDhwDemand[month] + emission[month] + baselineBranch[month] + storage[month]
                 - (operatingAuthority.GrossRuntimeDemand?0:0.5 * (Math.Max(0.0, dhwDistributionAuxiliary[month]) + Math.Max(0.0, dhwHeatExchangerAuxiliary[month]))));
+            grossDhwBeforeShared[month] = usefulDhwDemand[month] + emission[month] + baselineBranch[month] + storage[month];
+            auxiliaryCredit[month] = 0.5 * (Math.Max(0.0, dhwDistributionAuxiliary[month]) + Math.Max(0.0, dhwHeatExchangerAuxiliary[month]));
             var monthHours = CalendarDays[month] * 24.0;
             double fraction;
             if (operatingAuthority.ContinuousDesignReturn.HasValue) fraction = 1.0;
@@ -488,6 +517,8 @@ public static class H5056DhwLossCalculator
             weightedConditioned[month] = fullConditioned[month] * runtimeFractions[month];
             weightedUnconditioned[month] = fullUnconditioned[month] * runtimeFractions[month];
             distribution[month] = weightedConditioned[month] + weightedUnconditioned[month] + baselineBranch[month];
+            dhwAfterCredit[month] = grossDhwBeforeShared[month] + weightedConditioned[month] + weightedUnconditioned[month]
+                - (operatingAuthority.GrossRuntimeDemand ? 0.0 : auxiliaryCredit[month]);
             recoverable[month] = H5056NormativeEquationKernel.Eq21RecoverableDhwLosses(
                 emission[month], weightedConditioned[month] + baselineBranch[month], conditionedStorage[month], 0.0);
         }
@@ -509,6 +540,18 @@ public static class H5056DhwLossCalculator
             grossReceipts is not null ? "H 5056-2:2025 section 5.2.17 Eq.(1)-(3), gross runtime; H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT; no Annex C temperature authority, validation only." :
             "H 5056-2:2025 section 5.2.17 Eq.(1)-(3); H 5056-1 Eq.(21),(29)-(34),(38),(43), section 8.5.7 Pkom=PTW,WT, Annex C.") { GrossServiceMonths=grossReceipts?.AsReadOnly() };
 
+        var ledger = new H5056TwoPipeIntermediateLedger(
+            usefulHeatingDemand.Cast<double?>().ToArray(), usefulDhwDemand.Cast<double?>().ToArray(),
+            fullConditioned.Zip(fullUnconditioned, (c,u) => (double?)(c+u)).ToArray(),
+            meanShared.Cast<double?>().ToArray(), grossDhwBeforeShared.Cast<double?>().ToArray(),
+            runtimeFractions.Cast<double?>().ToArray(),
+            weightedConditioned.Zip(weightedUnconditioned, (c,u) => (double?)(c+u)).ToArray(),
+            storage.Cast<double?>().ToArray(), auxiliaryCredit.Cast<double?>().ToArray(),
+            recoverable.Cast<double?>().ToArray(), dhwAfterCredit.Cast<double?>().ToArray(),
+            Enumerable.Repeat<double?>(transferPowerPerSystem * units, 12).ToArray(),
+            Enumerable.Repeat<double?>(null, 12).ToArray(),
+            "Non-posting ordinary-Calculate ledger. Stage 13 requires the enclosing full-system final balance and is null here when this boundary is evaluated.");
+
         return baseline with
         {
             DistributionPipeHeatEmissionWattsPerMetreKelvin = qDistribution,
@@ -525,7 +568,8 @@ public static class H5056DhwLossCalculator
                 + (sharedN != 1 ? "; B12W whole-building shared geometry candidate" : "")
                 + (operatingAuthority.AnnexCReturnTemperature is not null ? "; B12W Annex C weighted return-temperature candidate" : "") + (operatingAuthority.ContinuousDesignReturn.HasValue ? "; REF5T non-admitted continuous design-return network with legacy insulation" : ""),
             TwoPipe = twoPipe,
-            PipeLedger = pipeLedger.AsReadOnly()
+            PipeLedger = pipeLedger.AsReadOnly(),
+            IntermediateLedger = ledger
         };
     }
 
