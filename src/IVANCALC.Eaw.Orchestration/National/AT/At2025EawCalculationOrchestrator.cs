@@ -664,11 +664,7 @@ public sealed partial class At2025EawCalculationOrchestrator
             else if(request.OrdinaryDistrictEvidence is {} evidence)
             {
                 H5050OrdinaryDistrictProduction.Validate(request);
-                var sharedSurfaces=request.Project.TransparentElements.Where(x=>x.BoundaryType==BoundaryType.OutdoorAir)
-                    .Select(x=>new SurfaceOrientation(x.Id,x.AzimuthDegrees,x.TiltDegrees)).ToArray();
-                outcome.Climate=new At2025ClimateService(repository).Resolve(new ClimateServiceRequest(request.ClimateBasis,
-                    request.ClimateBasis==ClimateBasis.Site?request.Project.Location.CadastralCommunityNumber:null,
-                    request.ClimateBasis==ClimateBasis.Site?request.Project.Location.ElevationMetres:null,sharedSurfaces));
+                outcome.Climate=H5050ScenarioMaterializer.ResolveClimate(request,request.Project,request.ClimateBasis,repository);
                 ordinaryDistrict=H5056OrdinarySharedDistrictSettlement.Prepare(request.Project,request.HeatingDhwDefinitions,profiles,outcome.Climate,evidence.Physical);
                 outcome.H5056DhwPreBalance=ordinaryDistrict.Transfer;
                 var postings=outcome.H5056DhwPreBalance.Zones.Select(z=>new ZoneExternalBalanceTransfer(z.ZoneId,z.RecoverableDhwLossesKilowattHours,MonthlyValues<EnergyKWh>.Zero,z.SourceId)).ToArray();

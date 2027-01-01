@@ -2377,7 +2377,7 @@ internal sealed class H5050ScenarioMaterializer
         return result;
     }
 
-    private static H5050EnergyCarrierLedger AppendIndependentPhotovoltaic(
+    internal static H5050EnergyCarrierLedger AppendIndependentPhotovoltaic(
         EawCalculationRequest request,
         ClimateResult climate,
         H5050EnergyCarrierLedger ledger,

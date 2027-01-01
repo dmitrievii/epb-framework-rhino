@@ -135,6 +135,9 @@ try:
           'Ordinary outputs changed without independent monthly ledger verification')
   stage('ordinary_monthly',projects=15,states=sum(x['States'] for x in b),targeted=t['Count'],
         historicalExact=len(frozen),ordinaryDifferences=changed)
+  pv=run('ordinary-monthly-shared-district-pv',[D,clean,'--five-zone-district','--district-pv'])
+  require('HF3 PASS Installed PV posts once per installed-plant state' in pv,'Shared district and PV routing regression failed')
+  stage('ordinary_monthly_shared_district_pv',states=6,monthlyCarrierChecks=72)
  campaign.execute("ordinary-monthly",probe_ordinary_monthly)
  def probe_blind_generalization():
   suite=build(S/'blind-generalization/BlindGeneralization.csproj','blind-generalization','BlindGeneralization.dll')

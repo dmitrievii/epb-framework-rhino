@@ -62,7 +62,16 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
       SurfaceElements=Array.Empty<SurfaceElementRecord>(),Openings=Array.Empty<OpeningRecord>(),Validation=Array.Empty<ValidationMessage>()};
     var construction=BuildConstruction(building,source);
     var manager=new ZoneManagerComponent();
-    EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
+    var districtPv = fiveZoneDistrict && args.Contains("--district-pv",StringComparer.Ordinal);
+    object? pvOutput=null;
+    if(districtPv)
+    {
+        var pvInput=new GH_TestDataAccess().WithInput(1,12d).WithInput(2,"MONOCRYSTALLINE_SILICON")
+            .WithInput(3,"ROOF_MOUNTED").WithInput(4,30d).WithInput(5,180d);
+        new PhotovoltaicComponent().TestSolve(pvInput);
+        pvOutput=pvInput.Data.GetValueOrDefault(0)??throw new InvalidOperationException("PV authoring failed");
+    }
+    EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);if(pvOutput is not null)da.WithInput(2,new[]{pvOutput});manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
     var plan=Solve();
     if(profile!="UNTOUCHED"&&profile!="SEPARATE_BUILDINGS"){
       void Edit(string name,params object[] args)=>typeof(ZoneManagerComponent).GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,args);
@@ -95,6 +104,7 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
     var data=(calcDa.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
     if (fiveZoneDistrict)
     {
+        if(districtPv) Check(model!.Value.PhotovoltaicDefinitions.Count==1,"PV survives Zone Manager and EPB Model before Calculate");
         Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics.Where(d=>d.Severity=="Error"||d.Code.EndsWith("ZUL_HOLD",StringComparison.Ordinal))));
         Console.WriteLine(JsonSerializer.Serialize(data?.SixStateProduction?.States.Select(s=>new{s.Scenario,s.Status,s.MonthlyResultAdmitted})));
         var physical = model!.Value;
@@ -115,12 +125,18 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
         {
             var energy = state.PublishedEnergy!;
             var residual = Enumerable.Range(0,12).Max(m =>
-                Math.Abs(energy.FinalEnergyDemand[m]-energy.Ledger.Flows.Sum(f=>f.EnergyKilowattHours[m])));
+                Math.Abs(energy.FinalEnergyDemand[m]-energy.Ledger.Flows.Where(f=>!f.IsExport).Sum(f=>f.EnergyKilowattHours[m])));
             Check(residual<=1e-6, $"Five zones {state.Scenario}: final carrier balance");
             Console.WriteLine(JsonSerializer.Serialize(new{state.Scenario, HEB=energy.HeatingEnergyDemand.ToArray(),
                 KEB=energy.CoolingEnergyDemand.ToArray(), residual}));
         }
         Check(data?.SixStateProduction?.AllSixPublished == true, "Five unequal default zones must publish six ordinary monthly states");
+        if(districtPv)
+        {
+            var states=data!.SixStateProduction!.States;
+            Check(states.Count(s=>s.PublishedEnergy!.Ledger.Flows.Any(f=>f.Use==H5050EnergyUse.PhotovoltaicTechnicalGeneration&&f.EnergyKilowattHours.AnnualSum>0))==4,
+                "Installed PV posts once per installed-plant state and is excluded from independent Allowable");
+        }
         return;
     }
     // Re-author every baseline through the whole-system preset entry point, then

@@ -95,12 +95,20 @@ public static class H5050OrdinaryDistrictProduction
             CapacityResolutionMode:H5058CoolingCapacityResolutionMode.Declared} cooling] &&
         cooling.ZoneIds.ToHashSet().SetEquals(r.Project.UseZones.Select(z=>z.Id));
 
+    public static bool IsDefaultNwgDistrictPvCandidate(EawCalculationRequest r) =>
+        r.Project.RegulatoryContext is {BuildingCategory:BuildingCategory.NonResidentialBuilding,AssessmentType:AssessmentType.NewBuilding} &&
+        r.Project.UseZones.Count>1 && r.Project.UseZones.All(z=>z.UsageProfileId.Value=="HOTEL"&&z.IsHeated&&z.IsCooled) &&
+        r.PhotovoltaicDefinitions.Count>0 && r.PhotovoltaicDefinitions.All(p=>p.SourceInputsClosed) &&
+        r.HeatingDhwDefinitions.Select(d=>d.DhwTopology?.GeneratorPhysicalId).Distinct(StringComparer.Ordinal).ToArray()
+            is [string owner] && owner.StartsWith("ZONE_MANAGER:DISTRICT:DEFAULT:",StringComparison.Ordinal);
+
     internal static bool IsDefaultNwgDx(EawCalculationRequest r)
     {
         if(r.OrdinaryDistrictEvidence?.Physical.AutomaticSymmetricDefault!=true||
             r.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding||r.Project.UseZones.Count<2||
             r.Project.UseZones.Any(z=>!z.IsHeated||!z.IsCooled||z.UsageProfileId.Value!="HOTEL"||z.ProfileOverrides is not null)||
-            r.Project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural)||r.RltDefinitions.Count!=0||r.PhotovoltaicDefinitions.Count!=0||
+            r.Project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural)||r.RltDefinitions.Count!=0||
+            (r.PhotovoltaicDefinitions.Count!=0&&!IsDefaultNwgDistrictPvCandidate(r))||
             r.CoolingDefinitions.Count!=1||r.LightingDefinitions.Count!=r.Project.UseZones.Count)return false;
         var c=r.CoolingDefinitions.Single();
         var ids=r.Project.UseZones.Select(x=>x.Id).ToHashSet();
@@ -184,12 +192,13 @@ public static class H5050OrdinaryDistrictProduction
             new(H5050EnergyUse.Lighting,H5050EnergyCarrier.Electricity,lighting,"H5059/lighting"),
             new(H5050EnergyUse.OperationalElectricity,H5050EnergyCarrier.Electricity,bsb,"H5050/BSB")}).Freeze();
         const string note="HF5 symmetric NWG equivalent network, existing REF11F/REF12H12 AP comparative positive-demand DX period and loss treatment, one Annex A machine and native H5059/BSB. No statutory claim; independent Zul heating/DHW and comparative cooling settled separately.";
+        ledger=H5050ScenarioMaterializer.AppendIndependentPhotovoltaic(r,run.Climate!,ledger,run.Diagnostics);
         var energy=H5050MonthlyServiceSettlement.Calculate(new H5050ScenarioInput(scenario,ledger,V(m=>m.Heb),f.MonthlyCoolingEnergyDemand,lighting,bsb,prepared.Dhw.Boundary.GrossArea,false,note)) with{ExecutionProfileId="REF18D-HF5-NwgDxComparative-v1",CompletenessNote=note};
         static bool Near(double a,double b)=>double.IsFinite(a)&&double.IsFinite(b)&&Math.Abs(a-b)<1e-6;
         for(int i=0;i<12;i++){
             Need(Near(f.MonthlyCoolingEnergyDemand[i],f.MonthlyCompressionMachineElectricity[i]+f.MonthlyRoomFanElectricity[i])&&Near(f.MonthlyRoomFanElectricity[i],dx.Auxiliary.RoomFans.Sum(x=>x.Electricity[i])),"HF5 DX final energy conservation");
-            Need(Near(s.Months[i].Heb,energy.HeatingEnergyDemand[i])&&Near(energy.FinalEnergyDemand[i],energy.HeatingEnergyDemand[i]+energy.CoolingEnergyDemand[i]+energy.LightingEnergyDemand[i]+energy.HouseholdOrOperationalElectricity[i])&&Near(energy.FinalEnergyDemand[i],ledger.Flows.Sum(x=>x.EnergyKilowattHours[i])),"HF5 complete service/carrier conservation");
-            Need(Near(energy.PrimaryEnergyDemand[i],ledger.Flows.Sum(x=>x.EnergyKilowattHours[i]*H5050ConversionFactorCatalog.Resolve(x.Carrier).PrimaryTotal)),"HF5 primary carrier conversion");
+            Need(Near(s.Months[i].Heb,energy.HeatingEnergyDemand[i])&&Near(energy.FinalEnergyDemand[i],energy.HeatingEnergyDemand[i]+energy.CoolingEnergyDemand[i]+energy.LightingEnergyDemand[i]+energy.HouseholdOrOperationalElectricity[i])&&Near(energy.FinalEnergyDemand[i],ledger.Flows.Where(x=>!x.IsExport).Sum(x=>x.EnergyKilowattHours[i])),"HF5 complete service/carrier conservation");
+            Need(Near(energy.PrimaryEnergyDemand[i],ledger.Flows.Where(x=>!x.IsExport).Sum(x=>x.EnergyKilowattHours[i]*H5050ConversionFactorCatalog.Resolve(x.Carrier).PrimaryTotal)),"HF5 primary carrier conversion");
         }
         return new(scenario,s,energy){SharedCooling=dx};
     }
