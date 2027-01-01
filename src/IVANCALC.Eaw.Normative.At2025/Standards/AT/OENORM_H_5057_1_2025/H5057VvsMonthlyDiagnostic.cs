@@ -67,8 +67,11 @@ public static class H5057VvsMonthlyDiagnostic
         var nightVolume=Math.Min(x.NightFlow,x.DesignFlow)*x.NightHours;
         var hVolume=hFlow*hHours; var cVolume=cFlow*cHours;
         var hygieneVolume=x.HygienicAch*x.ZoneVolume*x.DailyUsageHours*x.UsageDays;
-        // Eq.66 lower bound; no silent admission of an infeasible duty calendar.
-        var volume=Math.Max(hVolume+cVolume,hygieneVolume)+nightVolume;
+        // H 5057-1:2025-10 p. 26 Eq. 66 uses the process rates of Eqs. 23/24
+        // before the monthly hygienic floor. The coil still sees operating flow.
+        var processVolume = Math.Min(x.DesignFlow, hAch*x.ZoneVolume)*hHours
+                          + Math.Min(x.DesignFlow, cAch*x.ZoneVolume)*cHours;
+        var volume = Math.Max(processVolume, hygieneVolume) + nightVolume;
         var mean=volume/(24*x.CalendarDays);
         if(mean>x.DesignFlow || volume>x.DesignFlow*(Math.Max(usageHours,x.DailyUsageHours*x.UsageDays)+x.NightHours)+1e-7)
             capacityLimited=true;
