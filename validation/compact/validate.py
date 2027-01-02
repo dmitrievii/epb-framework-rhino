@@ -145,6 +145,18 @@ try:
    require('HF3 PASS Installed PV posts once per installed-plant state' in result,
            'Shared district profile routing regression failed: '+case)
    stage('ordinary_monthly_shared_district_'+case.replace('-','_'),states=6,monthlyCarrierChecks=72)
+  def actual_ledger(log):
+   return next(json.loads(line) for line in log.splitlines() if line.startswith('{"Scenario":0,"HEB":'))
+  baseline=actual_ledger(pv)
+  for case,service in (('individual-gain','HEB'),('individual-cooling','KEB'),('individual-ventilation','HEB')):
+   result=run('ordinary-monthly-shared-district-'+case,[D,clean,'--five-zone-district','--district-pv','--'+case])
+   require('HF3 PASS Installed PV posts once per installed-plant state' in result and
+           any(abs(x-y)>1e-6 for x,y in zip(actual_ledger(result)[service],baseline[service])),
+           'Individual zone override failed to change its ordinary Calculate ledger: '+case)
+   stage('ordinary_monthly_shared_district_'+case.replace('-','_'),states=6,monthlyCarrierChecks=72)
+  hold=run('ordinary-monthly-shared-district-individual-circuit-hold',[D,clean,'--five-zone-district','--district-pv','--individual-circuit-hold'])
+  require('HF3 PASS Different zone setpoints hold shared district publication' in hold,
+          'Shared district published without common operating authority')
  campaign.execute("ordinary-monthly",probe_ordinary_monthly)
  def probe_blind_generalization():
   suite=build(S/'blind-generalization/BlindGeneralization.csproj','blind-generalization','BlindGeneralization.dll')

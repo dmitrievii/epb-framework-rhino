@@ -165,6 +165,41 @@ var cloneUse=((EawZoneAssignmentPlan)restoredCloneInput.Data[0]!).IndoorConditio
 Check(cloneUse.Profile?.Id.Value=="OFFICE"&&Resolved(cloneUse).MonthlyUsageDays.ToArray().SequenceEqual(days),
     "Cloned profile restores declared calendar and source identity");
 
+object? Edit(string name,params object?[] values)=>methods.GetMethod(name,flags)!.Invoke(manager,values);
+EawZoneAssignmentPlan Plan()=>(EawZoneAssignmentPlan)Solve().Data[0]!;
+var inherited=Plan();
+Edit("EditZoneFunctionalProperty","Z01","InternalGainsH",4.5d);
+var individual=Plan();
+Check(Resolved(individual.IndoorConditionsByZoneId["Z01"]).InternalGainsHeatingWattsPerSquareMetre==4.5&&
+      Resolved(individual.IndoorConditionsByZoneId["Z01"]).MonthlyUsageDays.ToArray().SequenceEqual(days)&&
+      individual.ValueFingerprint!=inherited.ValueFingerprint,
+      "Individual gain override retains independently inherited calendar and invalidates fingerprint");
+Edit("EditZoneUsageCalendar",(object)new[]{"Z01"},Enumerable.Repeat(16d,12).ToArray());
+var changedCalendar=Plan();
+Check(Resolved(changedCalendar.IndoorConditionsByZoneId["Z01"]).MonthlyUsageDays.ToArray().All(d=>d==16),
+    "Individual calendar takes precedence over Functional Set calendar");
+Edit("AddSet","Second use");
+Edit("SetProfile","HOTEL");
+Edit("AssignZoneToSet","Z01","Second use");
+var reassigned=Plan();
+var useAfterMove=Resolved(reassigned.IndoorConditionsByZoneId["Z01"]);
+Check(useAfterMove.Id.Value=="HOTEL"&&useAfterMove.InternalGainsHeatingWattsPerSquareMetre==4.5&&
+      useAfterMove.MonthlyUsageDays.ToArray().All(d=>d==16),
+    "Independent overrides survive a change of Functional Set and normative profile");
+var individualArchive=new GH_Chunk();
+Edit("WriteUsageProfiles",individualArchive);
+var restoredIndividual=new ZoneManagerComponent();
+methods.GetMethod("ReadUsageProfiles",flags)!.Invoke(restoredIndividual,[individualArchive]);
+var individualInput=new GH_TestDataAccess().WithInput(0,model);
+restoredIndividual.TestSolve(individualInput);
+Check(((EawZoneAssignmentPlan)individualInput.Data[0]!).ValueFingerprint==reassigned.ValueFingerprint,
+    "Zone profile archive restores assignment, sparse overrides and fingerprint");
+Edit("EditZoneUsageCalendar",(object)new[]{"Z01"},null);
+Edit("EditZoneFunctionalProperty","Z01","InternalGainsH",null);
+var reset=Plan().IndoorConditionsByZoneId["Z01"];
+Check(reset.ProfileOverrides is not {HasAny:true}&&Resolved(reset).MonthlyUsageDays.ToArray().SequenceEqual(reset.Profile!.MonthlyUsageDays.ToArray()),
+    "Individual reset returns each value to the current inherited profile");
+
 if (failed.Count > 0)
 {
     foreach (var f in failed) Console.Error.WriteLine(f);

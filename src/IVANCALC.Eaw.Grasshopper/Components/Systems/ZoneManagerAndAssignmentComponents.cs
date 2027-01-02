@@ -1479,7 +1479,7 @@ public sealed class ZoneManagerComponent : GH_Component
         try {EnvAuthoring.Validate(defaultSystems.StaticEnvironmentalEquipment,known,defaultSystems.NativeAhus,ActiveMultiEmitterGraph());}
         catch(InvalidOperationException e){diagnostics.Add(EawDiagnosticsFactory.Error("EAW-E5B2-ENVIRONMENT",e.Message));defaultSystems=defaultSystems with {IsPlaceholder=true};}
         _ref14d2BaseSystems=defaultSystems;_ref14d2BaseIndoor=defaultIndoor;
-        var resolution=ZoneAssignmentRuntime.Resolve(_model,defaultIndoor,defaultSystems,null,Array.Empty<EawZoneOverride>(),bindings,sysBindings,_buildingN50Override);
+        var resolution=ZoneAssignmentRuntime.Resolve(_model,defaultIndoor,defaultSystems,null,Array.Empty<EawZoneOverride>(),bindings,sysBindings,_buildingN50Override,_zoneProfileOverrides);
         diagnostics.AddRange(resolution.Diagnostics);
         _plan=resolution.Plan;
         var multi=ActiveMultiEmitterGraph();
@@ -2640,7 +2640,7 @@ public sealed class ZoneManagerComponent : GH_Component
             var original=_ref14d2BaseSystems!;
             var selections=original.TechnicalSystemSelections! with {Heating=DefaultSelection("Heating","NOT_INSTALLED"),Dhw=DefaultDhwSelection("NOT_INSTALLED")};
             var detached=original with {TechnicalSystemSelections=selections,ValueFingerprint=EawFingerprint.Of(new{Base=original.ValueFingerprint,Selections=selections})};
-            var preview=ZoneAssignmentRuntime.Resolve(_model!,_ref14d2BaseIndoor,detached,null,Array.Empty<EawZoneOverride>(),_resolvedBindings,_resolvedSystemBindings,_buildingN50Override);
+            var preview=ZoneAssignmentRuntime.Resolve(_model!,_ref14d2BaseIndoor,detached,null,Array.Empty<EawZoneOverride>(),_resolvedBindings,_resolvedSystemBindings,_buildingN50Override,_zoneProfileOverrides);
             if(!preview.Ready || preview.Plan.IsPlaceholder || preview.Plan.BuildingOwnershipView is not {BuildingEquipment.Count:0,ZoneEmitters.Count:0,Circuits.Count:0,Findings.Count:0})
                 throw new InvalidOperationException("Ordinary plant replacement did not resolve an exclusive empty equipment graph; original model retained.");
             _=CanonicalEquipment.AttachLegacy(preview.Plan,candidate);
@@ -3192,7 +3192,7 @@ public sealed class ZoneManagerComponent : GH_Component
             CoolingPhysical=b.CoolingPhysical?.HasOverrides==true?b.CoolingPhysical:null,
             VentilationPhysical=b.VentilationPhysical?.HasOverrides==true?b.VentilationPhysical:null,
             DhwPhysical=b.DhwPhysical?.HasOverrides==true?b.DhwPhysical:null}).ToArray();
-        var result=ZoneAssignmentRuntime.Resolve(_model,_ref14d2BaseIndoor,_ref14d2BaseSystems,null,Array.Empty<EawZoneOverride>(),_resolvedBindings,bindings,_buildingN50Override);
+        var result=ZoneAssignmentRuntime.Resolve(_model,_ref14d2BaseIndoor,_ref14d2BaseSystems,null,Array.Empty<EawZoneOverride>(),_resolvedBindings,bindings,_buildingN50Override,_zoneProfileOverrides);
         return result.Ready&&!result.Plan.IsPlaceholder?result.Systems:null;
     }
     internal IReadOnlyList<PropertyValue> BuildingEquipmentProperties(string section)
@@ -3370,13 +3370,18 @@ public sealed class ZoneManagerComponent : GH_Component
         if(circuits.Length!=1||circuits[0] is not {} circuit)return null;
         try{circuit.Validate();reason=circuit.Source;return circuit;}catch(InvalidOperationException ex){reason=ex.Message;return null;}
     }
-    private IReadOnlyList<FunctionalProfileParameterRow> FunctionalProfileParametersFor(ManagedFunctionalSetState? state)
+    private IReadOnlyList<FunctionalProfileParameterRow> FunctionalProfileParametersFor(ManagedFunctionalSetState? state,string? zone=null)
     {
         if(state is null)return Array.Empty<FunctionalProfileParameterRow>();
         try
         {
             var source=ResolveFunctionalSource(state,out var authoredOverrides,out var sourceProvider,out var sourceProfile,out var sourceScenario,out _,out _);
             var effective=IndoorConditionsProviders.ApplyOverrides(source,authoredOverrides);
+            if(zone is not null&&_zoneProfileOverrides.TryGetValue(zone,out var individual))
+            {
+                effective=IndoorConditionsProviders.ApplyZoneOverrides(effective,individual);
+                authoredOverrides=effective.ProfileOverrides!;
+            }
             var rows=new List<FunctionalProfileParameterRow>();
 
             if(string.Equals(sourceProvider,"SIA2024",StringComparison.OrdinalIgnoreCase))
@@ -5226,19 +5231,45 @@ public sealed class ZoneManagerComponent : GH_Component
         if(!CanSaveBuildingEquipment||string.IsNullOrWhiteSpace(_installedMonthlyEquipmentJson))throw new InvalidOperationException("External or competing equipment is inspection-only.");
         SaveBuildingEquipment(ZoneServiceAuthoring.SwapConnections(_installedMonthlyEquipmentJson,first,second));
     }
+    private readonly Dictionary<string,UsageProfileOverrides> _zoneProfileOverrides=new(StringComparer.Ordinal);
+
     internal void EditZoneFunctionalProperty(string zone,string key,double? value)
+        => EditZoneFunctionalProperties([zone],key,value);
+
+    internal void EditZoneFunctionalProperties(IReadOnlyList<string> zones,string key,double? value)
+        => UpdateZoneProfiles(zones,(state,current)=>
+        {
+            if(value.HasValue&&FunctionalProfileParametersFor(state).SingleOrDefault(r=>r.Key==key)?.Editable!=true)
+                throw new InvalidOperationException("This Functional Set does not admit the selected parameter override.");
+            return WithFunctionalOverride(current,key,value);
+        });
+
+    internal void EditZoneUsageCalendar(IReadOnlyList<string> zones,IReadOnlyList<double>? days)
+        => UpdateZoneProfiles(zones,(_,current)=>WithFunctionalScheduleOverride(current,"MonthlyUsageDays",days));
+
+    private void UpdateZoneProfiles(IReadOnlyList<string> zones,
+        Func<ManagedFunctionalSetState,UsageProfileOverrides,UsageProfileOverrides> edit)
     {
-        if(key is not ("HeatingSetpoint" or "CoolingSetpoint" or "DhwDemand" or "HygienicAch" or "RltAch" or "MaintainedIlluminance"))throw new ArgumentException("Unsupported functional shortcut.");
-        var state=ZoneFunctionalOwner(zone);var row=FunctionalProfileParametersFor(state).SingleOrDefault(r=>r.Key==key);
-        if(row?.Editable!=true)throw new InvalidOperationException("This functional source does not admit the requested override.");
-        if(value.HasValue){if(!TrySetFunctionalProfileOverrideFor(state,key,value.Value,out var error))throw new ArgumentException(error);}
-        else{SetEffectiveProfileOverrides(state,WithFunctionalOverride(EffectiveProfileOverrides(state),key,null));RefreshSelection();}
+        var edits=new Dictionary<string,UsageProfileOverrides>(StringComparer.Ordinal);
+        foreach(var zone in zones.Distinct(StringComparer.Ordinal))
+        {
+            var state=ZoneFunctionalOwner(zone);
+            var candidate=edit(state,_zoneProfileOverrides.GetValueOrDefault(zone)??new());
+            if(candidate.HasAny)
+                _=IndoorConditionsProviders.ApplyZoneOverrides(ResolveFunctionalState(state,out _,out _),candidate);
+            edits.Add(zone,candidate);
+        }
+        foreach(var (zone,value) in edits)
+        {
+            if(value.HasAny)_zoneProfileOverrides[zone]=value;
+            else _zoneProfileOverrides.Remove(zone);
+        }
+        RefreshSelection();
     }
     private IReadOnlyList<SystemParameterRow> ZoneRows(string workspace)
     {
         var p=BuildingEquipmentPlan();var rows=new List<SystemParameterRow>();
         var graph=PhysicalGraphExecution.Describe(p);
-        var profileRows=new Dictionary<string,IReadOnlyList<FunctionalProfileParameterRow>>(StringComparer.Ordinal);
         string F(double? x,string unit)=>x.HasValue?$"{x.Value:0.###} {unit}":"Not available";
         var service=workspace switch{"Heating"=>"SpaceHeating","Cooling"=>"SpaceCooling","DHW"=>"DomesticHotWater","Ventilation"=>"Ventilation",_=>"Lighting"};
         foreach(var z in p.Rows)
@@ -5287,11 +5318,14 @@ public sealed class ZoneManagerComponent : GH_Component
             var keys=workspace switch{"Heating"=>new[]{"HeatingSetpoint"},"Cooling"=>new[]{"CoolingSetpoint"},"DHW"=>new[]{"DhwDemand"},"Ventilation"=>new[]{"HygienicAch","RltAch"},"Lighting"=>new[]{"MaintainedIlluminance"},_=>Array.Empty<string>()};
             foreach(var key in keys)
             {
-                var owner=FunctionalSetFor(z.ZoneId);
-                if(!profileRows.TryGetValue(owner,out var parameters))profileRows[owner]=parameters=FunctionalProfileParametersFor(ZoneFunctionalOwner(z.ZoneId));
-                var f=parameters.SingleOrDefault(r=>r.Key==key);
+                var owner=ZoneFunctionalOwner(z.ZoneId);
+                var inherited=FunctionalProfileParametersFor(owner).SingleOrDefault(r=>r.Key==key);
+                var f=FunctionalProfileParametersFor(owner,z.ZoneId).SingleOrDefault(r=>r.Key==key);
                 if(f is null)continue;
-                rows.Add(new(K(key),f.Label+" · "+FunctionalSetFor(z.ZoneId),"Functional default: "+F(f.DefaultValue,f.Unit)+"; applies to the whole owning set",F(f.EffectiveValue,f.Unit),f.Editable?"UI_ACTION":"SOURCE",f.Overridden));
+                var individual=_zoneProfileOverrides.TryGetValue(z.ZoneId,out var overrides)&&OverrideIsSet(overrides,key);
+                rows.Add(new(K(key),f.Label+" / "+FunctionalSetFor(z.ZoneId),
+                    "Inherited: "+F(inherited?.EffectiveValue,f.Unit),F(f.EffectiveValue,f.Unit),
+                    f.Editable||individual?"UI_ACTION":"SOURCE",individual));
             }
             if(workspace=="Cooling"||workspace=="Ventilation"||workspace=="Lighting")rows.Add(new(K("Scope"),"Service scope","Existing monthly residential admission unchanged",workspace=="Ventilation"?z.Ventilation:workspace=="Cooling"?z.Cooling:z.Lighting,"SOURCE",false));
         }
@@ -6515,6 +6549,8 @@ public sealed class ZoneManagerComponent : GH_Component
 
     internal void WriteUsageProfiles(GH_IWriter writer)
     {
+        if(_zoneProfileOverrides.Count>0)
+            writer.SetString("StageGIndividualZoneProfileOverrides",JsonSerializer.Serialize(_zoneProfileOverrides));
         writer.SetInt32("StageGManagedSetCount",_sets.Count);
         for(var i=0;i<_sets.Count;i++)
         {
@@ -6556,6 +6592,13 @@ public sealed class ZoneManagerComponent : GH_Component
 
     internal void ReadUsageProfiles(GH_IReader reader)
     {
+        _zoneProfileOverrides.Clear();
+        if(reader.ItemExists("StageGIndividualZoneProfileOverrides"))
+        {
+            var saved=JsonSerializer.Deserialize<Dictionary<string,UsageProfileOverrides>>(
+                reader.GetString("StageGIndividualZoneProfileOverrides"))??throw new InvalidOperationException("Invalid individual zone usage overrides.");
+            foreach(var (zone,entry) in saved)_zoneProfileOverrides.Add(zone,entry);
+        }
         _sets.Clear();var sc=reader.ItemExists("StageGManagedSetCount")?reader.GetInt32("StageGManagedSetCount"):0;
         for(var i=0;i<sc;i++)
         {
@@ -8029,8 +8072,7 @@ public sealed class ZoneManagerComponent : GH_Component
                 }
                 else
                 {
-                    var f=_owner.FunctionalProfileParametersFor(_owner.ZoneFunctionalOwner(zone)).Single(r=>r.Key==property);
-                    ShowMenu(new[]{("Edit override for Functional set "+_owner.FunctionalSetFor(zone),(Action)(()=>Guard(()=>{var raw=Prompt(f.Label,"All zones sharing this Functional set are affected. Unit: "+f.Unit,f.EffectiveValue?.ToString("0.###")??"");if(raw is null)return;if(!double.TryParse(raw,out var v)&&!double.TryParse(raw,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out v))throw new ArgumentException("Enter a numeric value.");_owner.EditZoneFunctionalProperty(zone,property,v);}))), ("Reset Functional set override",(Action)(()=>Guard(()=>_owner.EditZoneFunctionalProperty(zone,property,null))))});
+                    ShowIndividualUsageMenu(zone,property);
                 }
                 return;
             }
@@ -9980,8 +10022,78 @@ public sealed class ZoneManagerComponent : GH_Component
                     items.Add(($"{(selected ? "✓ " : string.Empty)}Assign Functional Set: {name}", () => _owner.AssignZoneToSet(zoneId, name)));
             }
             items.Add(("Inspect zone only (no assignment change)", () => _owner.InspectZone(zoneId)));
+            if(!_owner.SystemMode)
+                items.Add(("Individual usage overrides",()=>ShowIndividualUsageMenu(zoneId)));
             ShowMenu(items);
         }
+
+        private void ShowIndividualUsageMenu(string zone,string? property=null)
+        {
+            static void Guard(Action edit)
+            {
+                try {edit();}
+                catch(Exception ex) when(ex is ArgumentException or InvalidOperationException)
+                {
+                    MessageBox.Show(ex.Message,"Individual usage overrides",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                }
+            }
+            var state=_owner.ZoneFunctionalOwner(zone);
+            var inherited=_owner.FunctionalProfileParametersFor(state);
+            var effective=_owner.FunctionalProfileParametersFor(state,zone);
+            var current=_owner._zoneProfileOverrides.GetValueOrDefault(zone);
+            var picked=_owner._effectiveSelection.OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+            var items=new List<(string Label,Action Action)>();
+            foreach(var row in inherited.Where(r=>r.Editable&&!r.Key.StartsWith("SIA:",StringComparison.Ordinal)
+                &&(property is null||r.Key==property)))
+            {
+                var result=effective.SingleOrDefault(r=>r.Key==row.Key);
+                var label=$"{row.Label} ({row.Unit}) · inherited {row.EffectiveValue:G} · effective {result?.EffectiveValue:G}";
+                void Edit(IReadOnlyList<string> targets)=>Guard(()=>
+                {
+                    var raw=Prompt(row.Label,$"Engineering override for {targets.Count} zone(s) [{row.Unit}]",result?.EffectiveValue?.ToString("G")??"");
+                    if(raw is null)return;
+                    if(!TryParseNumber(raw,out var number))throw new ArgumentException("Enter a finite number.");
+                    _owner.EditZoneFunctionalProperties(targets,row.Key,number);
+                });
+                items.Add((label,()=>Edit([zone])));
+                if(picked.Length>1)items.Add(($"Set {row.Label} for {picked.Length} selected zones",()=>Edit(picked)));
+                if(current is not null&&OverrideIsSet(current,row.Key))
+                    items.Add(($"Reset {row.Label} to inherited",()=>Guard(()=>_owner.EditZoneFunctionalProperty(zone,row.Key,null))));
+            }
+            if(property is null)
+            {
+                var source=_owner.ResolveFunctionalState(state,out _,out _);
+                if(source.Profile is {} profile)
+                {
+                    var inheritedDays=UsageProfileOverrideResolution.Apply(profile,source.ProfileOverrides).MonthlyUsageDays.ToArray();
+                    var days=current?.MonthlyUsageDays??inheritedDays;
+                    void EditCalendar(IReadOnlyList<string> targets)=>Guard(()=>
+                    {
+                        var raw=Prompt("Monthly use days",$"Enter 12 values separated by spaces for {targets.Count} zone(s).",
+                            string.Join(" ",days.Select(v=>v.ToString("R",System.Globalization.CultureInfo.InvariantCulture))));
+                        if(raw is null)return;
+                        var values=raw.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Select(value=>
+                            TryParseNumber(value,out var d)?d:throw new ArgumentException("Enter 12 finite monthly values.")).ToArray();
+                        _owner.EditZoneUsageCalendar(targets,values);
+                    });
+                    items.Add(("Edit monthly use days",()=>EditCalendar([zone])));
+                    if(picked.Length>1)items.Add(($"Set monthly use days for {picked.Length} selected zones",()=>EditCalendar(picked)));
+                    if(current?.MonthlyUsageDays is not null)
+                        items.Add(("Reset monthly use days to inherited",()=>Guard(()=>_owner.EditZoneUsageCalendar([zone],null))));
+                }
+                if(current is not null)items.Add(("Reset all individual usage overrides",()=>
+                {
+                    _owner._zoneProfileOverrides.Remove(zone);
+                    _owner.RefreshSelection();
+                }));
+            }
+            if(items.Count>0)ShowMenu(items);
+        }
+
+        private static bool TryParseNumber(string value,out double result) =>
+            (double.TryParse(value,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.CurrentCulture,out result)
+             ||double.TryParse(value,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out result))
+            &&double.IsFinite(result);
 
         private GH_ObjectResponse? HandleSetMouseDown(GH_Canvas canvas, PointF point)
         {

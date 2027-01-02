@@ -39,7 +39,8 @@ public static class ZoneAssignmentRuntime
         IReadOnlyList<EawZoneOverride> overrides,
         IReadOnlyList<EawZoneUseBinding>? useBindings = null,
         IReadOnlyList<EawZoneSystemBinding>? systemBindings = null,
-        double? buildingN50Override = null)
+        double? buildingN50Override = null,
+        IReadOnlyDictionary<string,UsageProfileOverrides>? zoneProfileOverrides = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(defaultSystems);
@@ -167,6 +168,19 @@ public static class ZoneAssignmentRuntime
             diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.ZoneAssignmentIndoorConditionsMissing, $"{uncovered.Length} zone(s) have no resolved Indoor Conditions after Use Bindings/Zone Overrides and no Default Indoor Conditions is available: [{string.Join(",", uncovered)}]."));
 
         var useMap = use.ToDictionary(x => x.Key, x => x.Value.Value, StringComparer.Ordinal);
+        if(zoneProfileOverrides is not null)
+        {
+            foreach(var (id,values) in zoneProfileOverrides)
+            {
+                if(!useMap.TryGetValue(id,out var inherited))continue;
+                try {useMap[id]=IndoorConditionsProviders.ApplyZoneOverrides(inherited,values);}
+                catch(Exception ex) when(ex is ArgumentException or InvalidOperationException)
+                {
+                    diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.ZoneAssignmentIndoorProfileMissing,
+                        $"Zone '{id}' has incompatible individual usage overrides. {ex.Message}"));
+                }
+            }
+        }
         var explicitUses = zones.Where(z => useMap.ContainsKey(z.ZoneId)).Select(z => new Components.EawZoneIndoorConditionsAssignment(z.ZoneId, useMap[z.ZoneId])).ToArray();
 
         var baseResolved = SystemPresetMaterializer.Resolve(defaultSystems, model, useMap);

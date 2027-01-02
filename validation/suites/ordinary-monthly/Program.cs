@@ -73,6 +73,23 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
     }
     EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);if(pvOutput is not null)da.WithInput(2,new[]{pvOutput});manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
     var plan=Solve();
+    var individualCircuitHold=fiveZoneDistrict&&args.Contains("--individual-circuit-hold");
+    var zoneEdit=args.Contains("--individual-gain")?("InternalGainsH",4.5d):
+        args.Contains("--individual-cooling")?("CoolingSetpoint",25d):
+        args.Contains("--individual-ventilation")?("HygienicAch",0.48d):
+        individualCircuitHold?("HeatingSetpoint",21d):(string.Empty,0d);
+    if(fiveZoneDistrict&&zoneEdit.Item1.Length!=0)
+    {
+        var editor=typeof(ZoneManagerComponent);
+        object? EditZoneProfile(string name,params object?[] values)=>
+            editor.GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,values);
+        var before=plan.ValueFingerprint;
+        EditZoneProfile("EditZoneFunctionalProperty","Z1",zoneEdit.Item1,zoneEdit.Item2);
+        plan=Solve();
+        Check(plan.ValueFingerprint!=before&&plan.IndoorConditionsByZoneId["Z1"].ProfileOverrides is {HasAny:true}&&
+            plan.IndoorConditionsByZoneId["Z2"].ProfileOverrides is not {HasAny:true},
+            "Individual engineering override reaches one zone and changes the assignment fingerprint");
+    }
     if(fiveZoneDistrict && (args.Contains("--office") || args.Contains("--usage-override")))
     {
         var editor=typeof(ZoneManagerComponent);
@@ -127,6 +144,13 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
         if(districtPv) Check(model!.Value.PhotovoltaicDefinitions.Count==1,"PV survives Zone Manager and EPB Model before Calculate");
         Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics.Where(d=>d.Severity=="Error"||d.Code.EndsWith("ZUL_HOLD",StringComparison.Ordinal))));
         Console.WriteLine(JsonSerializer.Serialize(data?.SixStateProduction?.States.Select(s=>new{s.Scenario,s.Status,s.MonthlyResultAdmitted})));
+        if(individualCircuitHold)
+        {
+            Check(data is not null&&data.SixStateProduction?.AllSixPublished!=true&&
+                data.Diagnostics.Any(d=>d.Message.Contains("independently resolved common calendar",StringComparison.Ordinal)),
+                "Different zone setpoints hold shared district publication at the common operating authority boundary");
+            return;
+        }
         var physical = model!.Value;
         try
         {

@@ -140,6 +140,54 @@ public static class IndoorConditionsProviders
         };
     }
 
+    internal static EawUseContextDefinition ApplyZoneOverrides(EawUseContextDefinition inherited,UsageProfileOverrides zone)
+    {
+        if(inherited.Profile is null)
+            throw new InvalidOperationException("Independent zone overrides require an Austrian source usage profile.");
+        var set=inherited.ProfileOverrides??new UsageProfileOverrides();
+        var combined=set with
+        {
+            HeatingSetpointCelsius=zone.HeatingSetpointCelsius??set.HeatingSetpointCelsius,
+            CoolingSetpointCelsius=zone.CoolingSetpointCelsius??set.CoolingSetpointCelsius,
+            HygienicAirChangePerHour=zone.HygienicAirChangePerHour??set.HygienicAirChangePerHour,
+            RltAirChangePerHour=zone.RltAirChangePerHour??set.RltAirChangePerHour,
+            NightAirChangePerHour=zone.NightAirChangePerHour??set.NightAirChangePerHour,
+            InternalGainsHeatingWattsPerSquareMetre=zone.InternalGainsHeatingWattsPerSquareMetre??set.InternalGainsHeatingWattsPerSquareMetre,
+            InternalGainsCoolingWattsPerSquareMetre=zone.InternalGainsCoolingWattsPerSquareMetre??set.InternalGainsCoolingWattsPerSquareMetre,
+            DailyDhwHeatDemandWhPerSquareMetre=zone.DailyDhwHeatDemandWhPerSquareMetre??set.DailyDhwHeatDemandWhPerSquareMetre,
+            DailyUsageHours=zone.DailyUsageHours??set.DailyUsageHours,
+            DailyRltHours=zone.DailyRltHours??set.DailyRltHours,
+            AnnualLightingHoursDay=zone.AnnualLightingHoursDay??set.AnnualLightingHoursDay,
+            AnnualLightingHoursNight=zone.AnnualLightingHoursNight??set.AnnualLightingHoursNight,
+            AnnualRltDays=zone.AnnualRltDays??set.AnnualRltDays,
+            DailyHeatingHours=zone.DailyHeatingHours??set.DailyHeatingHours,
+            AnnualHeatingDays=zone.AnnualHeatingDays??set.AnnualHeatingDays,
+            DailyCoolingHours=zone.DailyCoolingHours??set.DailyCoolingHours,
+            DailyNightVentilationHours=zone.DailyNightVentilationHours??set.DailyNightVentilationHours,
+            AnnualCoolingDays=zone.AnnualCoolingDays??set.AnnualCoolingDays,
+            MaintainedIlluminanceLux=zone.MaintainedIlluminanceLux??set.MaintainedIlluminanceLux,
+            PersonGainFraction=zone.PersonGainFraction??set.PersonGainFraction,
+            EquipmentGainFraction=zone.EquipmentGainFraction??set.EquipmentGainFraction,
+            OccupancyAreaSquareMetresPerPerson=zone.OccupancyAreaSquareMetresPerPerson??set.OccupancyAreaSquareMetresPerPerson,
+            EquipmentPowerWattsPerSquareMetre=zone.EquipmentPowerWattsPerSquareMetre??set.EquipmentPowerWattsPerSquareMetre,
+            ProcessPowerWattsPerSquareMetre=zone.ProcessPowerWattsPerSquareMetre??set.ProcessPowerWattsPerSquareMetre,
+            LightingReferencePowerWattsPerSquareMetre=zone.LightingReferencePowerWattsPerSquareMetre??set.LightingReferencePowerWattsPerSquareMetre,
+            LightingTargetLux=zone.LightingTargetLux??set.LightingTargetLux,
+            MonthlyUsageDays=zone.MonthlyUsageDays??set.MonthlyUsageDays,
+            Occupancy24=zone.Occupancy24??set.Occupancy24,
+            Equipment24=zone.Equipment24??set.Equipment24,
+            Lighting24=zone.Lighting24??set.Lighting24,
+            Ventilation24=zone.Ventilation24??set.Ventilation24,
+            MonthlyScheduleModifiers=zone.MonthlyScheduleModifiers??set.MonthlyScheduleModifiers,
+        };
+        var resolved=ApplyOverrides(inherited,combined);
+        return resolved with
+        {
+            Diagnostics=(resolved.Diagnostics??Array.Empty<string>())
+                .Append($"ZONE_MANAGER_INDIVIDUAL_ZONE_OVERRIDE:{zone.Signature}").ToArray()
+        };
+    }
+
     private static EpbOccupancyOperatingProfile? ApplyOperatingProfileOverrides(EpbOccupancyOperatingProfile? source,UsageProfileOverrides o,double heating,double? cooling)
     {
         if(source is null)return null;
