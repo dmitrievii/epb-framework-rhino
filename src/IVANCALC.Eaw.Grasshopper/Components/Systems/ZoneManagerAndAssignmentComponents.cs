@@ -292,6 +292,9 @@ public sealed class ZoneManagerComponent : GH_Component
         var item=new ToolStripMenuItem("Show advanced authoring inputs") { Checked=_showAdvancedInputs };
         item.Click+=(_,_)=>{_showAdvancedInputs=!_showAdvancedInputs;ApplyInputVisibility();ExpireSolution(true);};
         menu.Items.Add(item);
+        var profiles=new ToolStripMenuItem("Building → Usage Profiles");
+        profiles.Click+=(_,_)=>{SetMode("Functional");SetFunctionalWorkspace("Profiles");};
+        menu.Items.Add(profiles);
     }
 #endif
     // UI-only visibility rule; actual static system authoring and physical ownership are unchanged.
@@ -439,7 +442,9 @@ public sealed class ZoneManagerComponent : GH_Component
         "VENTILATION & IAQ",
         "DHW & WATER",
         "SCHEDULES",
-        "DERIVED REFERENCE ENERGY"
+        "DERIVED REFERENCE ENERGY",
+        "HEATING",
+        "COOLING"
     };
 
     private sealed class ManagedFunctionalSetState
@@ -2980,7 +2985,7 @@ public sealed class ZoneManagerComponent : GH_Component
     internal string ActiveProfileSourceSummary()
     {
         var a=ActiveFunctionalState();if(a is null)return "—";
-        if(a.ProviderId!="PROJECT")return $"{a.ProviderId}/{a.ProfileId}{(string.IsNullOrWhiteSpace(a.ScenarioId)?string.Empty:"/"+a.ScenarioId)} · source: ÖNORM B 8110-5:2025-10 usage-profile dataset";
+        if(a.ProviderId!="PROJECT")return $"{a.ProviderId}/{a.ProfileId}{(string.IsNullOrWhiteSpace(a.ScenarioId)?string.Empty:"/"+a.ScenarioId)}";
         var p=_projectProfiles.FirstOrDefault(x=>x.Name==a.ProfileId);return p is null?"PROJECT / unresolved":$"PROJECT / {p.Name} ← {p.BaseProviderId}/{p.BaseProfileId}{(string.IsNullOrWhiteSpace(p.BaseScenarioId)?string.Empty:"/"+p.BaseScenarioId)}";
     }
     internal void SetProvider(string provider)
@@ -3391,7 +3396,16 @@ public sealed class ZoneManagerComponent : GH_Component
             }
 
             void Add(string section,string key,string label,double? eff,double? src,string unit,bool editable=true,string missing="NOT PROVIDED",string? reason=null,string role="ACTIVE PROFILE")
-                => rows.Add(new(section,key,label,eff,src,unit,editable,OverrideIsSet(authoredOverrides,key),RowStatus(OverrideIsSet(authoredOverrides,key),src.HasValue,editable,missing),reason,null,role));
+            {
+                var group=key switch
+                {
+                    "HeatingSetpoint" or "DailyHeatingHours" or "AnnualHeatingDays"=>"HEATING",
+                    "CoolingSetpoint" or "DailyCoolingHours" or "AnnualCoolingDays"=>"COOLING",
+                    _=>section
+                };
+                var overridden=OverrideIsSet(authoredOverrides,key);
+                rows.Add(new(group,key,label,eff,src,unit,editable,overridden,RowStatus(overridden,src.HasValue,editable,missing),reason,null,role));
+            }
             void Derived(string section,string key,string label,double? value,string unit,string? reason=null,string role="ACTIVE PROFILE")
                 => rows.Add(new(section,key,label,value,value,unit,false,false,"DERIVED",reason,null,role));
             void SystemOwned(string section,string key,string label,string? reason=null)
@@ -3430,7 +3444,11 @@ public sealed class ZoneManagerComponent : GH_Component
                 Add("EQUIPMENT & INTERNAL GAINS","InternalGainsH","Internal gains · heating",e.InternalGainsHeatingWattsPerSquareMetre,p.InternalGainsHeatingWattsPerSquareMetre,"W/m²");
                 Add("EQUIPMENT & INTERNAL GAINS","InternalGainsC","Internal gains · cooling",e.InternalGainsCoolingWattsPerSquareMetre,p.InternalGainsCoolingWattsPerSquareMetre,"W/m²",p.InternalGainsCoolingWattsPerSquareMetre.HasValue,"N/A");
                 Add("EQUIPMENT & INTERNAL GAINS","PersonGainFraction","People share",e.PersonGainFraction,p.PersonGainFraction,"-",true);
-                Derived("EQUIPMENT & INTERNAL GAINS","EquipmentGainFraction","Equipment share",e.EquipmentGainFraction,"-","Calculated as 1 − people share.");
+                rows.Add(new("EQUIPMENT & INTERNAL GAINS","EquipmentGainFraction","Equipment share",
+                    e.EquipmentGainFraction,p.EquipmentGainFraction,"1",false,false,"DERIVED",
+                    "Effective share follows the qualified gain split."));
+                Derived("EQUIPMENT & INTERNAL GAINS","PersonInternalGainC","People gain – cooling",e.PersonInternalGainsCoolingWattsPerSquareMetre,"W/m²");
+                Derived("EQUIPMENT & INTERNAL GAINS","EquipmentInternalGainC","Equipment gain – cooling",e.EquipmentInternalGainsCoolingWattsPerSquareMetre,"W/m²");
                 Derived("EQUIPMENT & INTERNAL GAINS","PersonInternalGainH","People gain · heating",e.PersonInternalGainsHeatingWattsPerSquareMetre,"W/m²");
                 Derived("EQUIPMENT & INTERNAL GAINS","EquipmentInternalGainH","Equipment gain · heating",e.EquipmentInternalGainsHeatingWattsPerSquareMetre,"W/m²");
                 Add("LIGHTING & DAYLIGHT","MaintainedIlluminance","Maintained illuminance",e.MaintainedIlluminanceLux,p.MaintainedIlluminanceLux,"lx",p.MaintainedIlluminanceLux.HasValue,"N/A");
@@ -3465,7 +3483,8 @@ public sealed class ZoneManagerComponent : GH_Component
             if(source.Profile is { } p)
             {
                 var e=UsageProfileOverrideResolution.Apply(p,authoredOverrides);
-                Add("MonthlyUsageDays","Monthly use days",e.MonthlyUsageDays.ToArray(),p.MonthlyUsageDays.ToArray(),12,true,"SOURCE");
+                Add("MonthlyUsageDays","Monthly use days [d/month]",e.MonthlyUsageDays.ToArray(),p.MonthlyUsageDays.ToArray(),12,true,"SOURCE");
+                Add("MonthlyUsageHours","Monthly use hours [h/month]",e.MonthlyUsageHours.ToArray(),p.MonthlyUsageHours.ToArray(),12,false,"DERIVED","Monthly use days × daily use hours.");
                 Add("Occupancy24","Occupancy · 24 h",effective.OperatingProfile?.Weekday.Occupants,source.OperatingProfile?.Weekday.Occupants,24,false,source.OperatingProfile?.Weekday.Occupants is null?"NOT PROVIDED":"DERIVED","AT2025 does not own a normative editable hourly occupancy vector; use its monthly/daily calendar values or a provider with native hourly schedules.");
                 Add("Equipment24","Equipment · 24 h",effective.OperatingProfile?.Weekday.Appliances,source.OperatingProfile?.Weekday.Appliances,24,false,source.OperatingProfile?.Weekday.Appliances is null?"NOT PROVIDED":"DERIVED");
                 Add("Lighting24","Lighting · 24 h",effective.OperatingProfile?.Weekday.Lighting,source.OperatingProfile?.Weekday.Lighting,24,false,source.OperatingProfile?.Weekday.Lighting is null?"NOT PROVIDED":"DERIVED");
@@ -3559,6 +3578,27 @@ public sealed class ZoneManagerComponent : GH_Component
         if(workspace is not("Assignments" or "Profiles" or "Building Mix"))return;
         if(string.Equals(_functionalWorkspace,workspace,StringComparison.Ordinal))return;
         _functionalWorkspace=workspace;RefreshEditorViewOnly();
+    }
+    internal string ActiveProfileParameterSource(string key)
+    {
+        var state=ActiveFunctionalState();
+        if(state is null)return "No active Functional set.";
+        var source=ResolveFunctionalSource(state,out _,out var provider,out var profile,out var scenario,out var provenance,out _);
+        if(provider!="AT2025" || source.Profile is not {} at)
+            return $"{provider}/{profile}/{scenario} · {key} · {provenance}";
+        return $"{AtUsageProfileFields.Source(key)} · {at.DatasetId.Value}/{at.Id.Value}";
+    }
+
+    internal void AssignVisibleZonesToActiveProfile()
+    {
+        var target=ActiveFunctionalState();
+        if(IsSystemMode || target is null)return;
+        var ids=_visible.Select(z=>z.ZoneId).ToArray();
+        foreach(var other in _sets.Where(x=>!x.IsDefault&&!ReferenceEquals(x,target)))
+            other.ZoneIds.ExceptWith(ids);
+        if(!target.IsDefault)target.ZoneIds.UnionWith(ids);
+        _inspectedZoneId=null;
+        RefreshSelection();
     }
     internal IReadOnlyList<EawBuildingUseMixTemplate> BuildingMixTemplates => Sia2024UserCodeProfileLibrary.BuildingTemplates;
     internal string BuildingMixTemplateId => _buildingMixTemplateId;
@@ -6473,20 +6513,8 @@ public sealed class ZoneManagerComponent : GH_Component
 #endif
     }
 
-#if !GRASSHOPPER_STUBS
-    private static EawEn15316Part2EmissionAuthoring ReadEn2(GH_IReader reader,string key)
+    internal void WriteUsageProfiles(GH_IWriter writer)
     {
-        if(!reader.ItemExists(key))return new EawEn15316Part2EmissionAuthoring();
-        try{return JsonSerializer.Deserialize<EawEn15316Part2EmissionAuthoring>(reader.GetString(key))
-            ?? new EawEn15316Part2EmissionAuthoring();}
-        catch(Exception error) {throw new InvalidOperationException("EN15316-2-4A-012: invalid saved EN 15316-2 authoring; refusing silent OFF fallback.",error);}
-    }
-    public override bool Write(GH_IWriter writer)
-    {
-        WriteMonthlyEquipment(writer);
-        WriteOrdinaryDistrictEvidence(writer);
-        WriteZoneCapacityOverrides(writer);
-        WriteTerminalAllocations(writer);
         writer.SetInt32("StageGManagedSetCount",_sets.Count);
         for(var i=0;i<_sets.Count;i++)
         {
@@ -6523,6 +6551,74 @@ public sealed class ZoneManagerComponent : GH_Component
             writer.SetInt32($"StageGSet{i}ZoneCount",s.ZoneIds.Count);var j=0;foreach(var id in s.ZoneIds.OrderBy(x=>x,StringComparer.Ordinal))writer.SetString($"StageGSet{i}Zone{j++}",id);
         }
         writer.SetString("StageGActiveSet",_activeSetName??string.Empty);
+        writer.SetInt32("StageGProjectProfileCount",_projectProfiles.Count);for(var i=0;i<_projectProfiles.Count;i++){var x=_projectProfiles[i];writer.SetString($"StageGProjectProfile{i}Name",x.Name);writer.SetString($"StageGProjectProfile{i}BaseProvider",x.BaseProviderId);writer.SetString($"StageGProjectProfile{i}BaseProfile",x.BaseProfileId);writer.SetString($"StageGProjectProfile{i}BaseScenario",x.BaseScenarioId??string.Empty);writer.SetString($"StageGProjectProfile{i}OverridesJson",JsonSerializer.Serialize(x.Overrides));writer.SetString($"StageGProjectProfile{i}SiaOverridesJson",JsonSerializer.Serialize(x.SiaOverrides));}
+    }
+
+    internal void ReadUsageProfiles(GH_IReader reader)
+    {
+        _sets.Clear();var sc=reader.ItemExists("StageGManagedSetCount")?reader.GetInt32("StageGManagedSetCount"):0;
+        for(var i=0;i<sc;i++)
+        {
+            var state=new ManagedFunctionalSetState{Name=reader.GetString($"StageGSet{i}Name"),ProviderId=reader.GetString($"StageGSet{i}Provider"),ProfileId=reader.GetString($"StageGSet{i}Profile"),ScenarioId=reader.GetString($"StageGSet{i}Scenario")};
+            if(reader.ItemExists($"StageGSet{i}SiaOverridesJson")){try{state.SiaOverrides=JsonSerializer.Deserialize<Sia2024CanonicalOverrides>(reader.GetString($"StageGSet{i}SiaOverridesJson"))??new Sia2024CanonicalOverrides();}catch{state.SiaOverrides=new Sia2024CanonicalOverrides();}}
+            state.ProfileOverrides=new UsageProfileOverrides(
+                reader.ItemExists($"StageGSet{i}OvHeatingSetpoint")?reader.GetDouble($"StageGSet{i}OvHeatingSetpoint"):null,
+                reader.ItemExists($"StageGSet{i}OvCoolingSetpoint")?reader.GetDouble($"StageGSet{i}OvCoolingSetpoint"):null,
+                reader.ItemExists($"StageGSet{i}OvHygienicAch")?reader.GetDouble($"StageGSet{i}OvHygienicAch"):null,
+                reader.ItemExists($"StageGSet{i}OvRltAch")?reader.GetDouble($"StageGSet{i}OvRltAch"):null,
+                reader.ItemExists($"StageGSet{i}OvNightAch")?reader.GetDouble($"StageGSet{i}OvNightAch"):null,
+                reader.ItemExists($"StageGSet{i}OvInternalGainsH")?reader.GetDouble($"StageGSet{i}OvInternalGainsH"):null,
+                reader.ItemExists($"StageGSet{i}OvInternalGainsC")?reader.GetDouble($"StageGSet{i}OvInternalGainsC"):null,
+                reader.ItemExists($"StageGSet{i}OvDhwDemand")?reader.GetDouble($"StageGSet{i}OvDhwDemand"):null)
+            {
+                DailyUsageHours=reader.ItemExists($"StageGSet{i}OvDailyUsageHours")?reader.GetDouble($"StageGSet{i}OvDailyUsageHours"):null,
+                DailyRltHours=reader.ItemExists($"StageGSet{i}OvDailyRltHours")?reader.GetDouble($"StageGSet{i}OvDailyRltHours"):null,
+                AnnualLightingHoursDay=reader.ItemExists($"StageGSet{i}OvAnnualLightingDay")?reader.GetDouble($"StageGSet{i}OvAnnualLightingDay"):null,
+                AnnualLightingHoursNight=reader.ItemExists($"StageGSet{i}OvAnnualLightingNight")?reader.GetDouble($"StageGSet{i}OvAnnualLightingNight"):null,
+                AnnualRltDays=reader.ItemExists($"StageGSet{i}OvAnnualRltDays")?reader.GetDouble($"StageGSet{i}OvAnnualRltDays"):null,
+                DailyHeatingHours=reader.ItemExists($"StageGSet{i}OvDailyHeatingHours")?reader.GetDouble($"StageGSet{i}OvDailyHeatingHours"):null,
+                AnnualHeatingDays=reader.ItemExists($"StageGSet{i}OvAnnualHeatingDays")?reader.GetDouble($"StageGSet{i}OvAnnualHeatingDays"):null,
+                DailyCoolingHours=reader.ItemExists($"StageGSet{i}OvDailyCoolingHours")?reader.GetDouble($"StageGSet{i}OvDailyCoolingHours"):null,
+                DailyNightVentilationHours=reader.ItemExists($"StageGSet{i}OvDailyNightVentHours")?reader.GetDouble($"StageGSet{i}OvDailyNightVentHours"):null,
+                AnnualCoolingDays=reader.ItemExists($"StageGSet{i}OvAnnualCoolingDays")?reader.GetDouble($"StageGSet{i}OvAnnualCoolingDays"):null,
+                MaintainedIlluminanceLux=reader.ItemExists($"StageGSet{i}OvMaintainedIlluminance")?reader.GetDouble($"StageGSet{i}OvMaintainedIlluminance"):null,
+                PersonGainFraction=reader.ItemExists($"StageGSet{i}OvPersonGainFraction")?reader.GetDouble($"StageGSet{i}OvPersonGainFraction"):null,
+                EquipmentGainFraction=reader.ItemExists($"StageGSet{i}OvEquipmentGainFraction")?reader.GetDouble($"StageGSet{i}OvEquipmentGainFraction"):null,
+                OccupancyAreaSquareMetresPerPerson=reader.ItemExists($"StageGSet{i}OvOccupancyArea")?reader.GetDouble($"StageGSet{i}OvOccupancyArea"):null,
+                EquipmentPowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvEquipmentPower")?reader.GetDouble($"StageGSet{i}OvEquipmentPower"):null,
+                ProcessPowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvProcessPower")?reader.GetDouble($"StageGSet{i}OvProcessPower"):null,
+                LightingReferencePowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvLightingReferencePower")?reader.GetDouble($"StageGSet{i}OvLightingReferencePower"):null,
+                LightingTargetLux=reader.ItemExists($"StageGSet{i}OvLightingTargetLux")?reader.GetDouble($"StageGSet{i}OvLightingTargetLux"):null,
+                MonthlyUsageDays=ReadVector(reader,$"StageGSet{i}OvMonthlyUsageDays"),Occupancy24=ReadVector(reader,$"StageGSet{i}OvOccupancy24"),Equipment24=ReadVector(reader,$"StageGSet{i}OvEquipment24"),Lighting24=ReadVector(reader,$"StageGSet{i}OvLighting24"),Ventilation24=ReadVector(reader,$"StageGSet{i}OvVentilation24"),MonthlyScheduleModifiers=ReadVector(reader,$"StageGSet{i}OvMonthlyScheduleModifiers")
+            };
+            var zc=reader.GetInt32($"StageGSet{i}ZoneCount");for(var j=0;j<zc;j++){var id=reader.GetString($"StageGSet{i}Zone{j}");if(!string.IsNullOrWhiteSpace(id))state.ZoneIds.Add(id);}_sets.Add(state);
+        }
+        var active=reader.ItemExists("StageGActiveSet")?reader.GetString("StageGActiveSet"):null;
+        _activeSetName=string.IsNullOrWhiteSpace(active)?null:active;
+        _projectProfiles.Clear();var ppc=reader.ItemExists("StageGProjectProfileCount")?reader.GetInt32("StageGProjectProfileCount"):0;for(var i=0;i<ppc;i++){var json=reader.ItemExists($"StageGProjectProfile{i}OverridesJson")?reader.GetString($"StageGProjectProfile{i}OverridesJson"):string.Empty;UsageProfileOverrides o;try{o=string.IsNullOrWhiteSpace(json)?new UsageProfileOverrides():JsonSerializer.Deserialize<UsageProfileOverrides>(json)??new UsageProfileOverrides();}catch{o=new UsageProfileOverrides();}var sio=new Sia2024CanonicalOverrides();if(reader.ItemExists($"StageGProjectProfile{i}SiaOverridesJson")){try{sio=JsonSerializer.Deserialize<Sia2024CanonicalOverrides>(reader.GetString($"StageGProjectProfile{i}SiaOverridesJson"))??new Sia2024CanonicalOverrides();}catch{sio=new Sia2024CanonicalOverrides();}}_projectProfiles.Add(new ManagedProjectProfileState{Name=reader.GetString($"StageGProjectProfile{i}Name"),BaseProviderId=reader.GetString($"StageGProjectProfile{i}BaseProvider"),BaseProfileId=reader.GetString($"StageGProjectProfile{i}BaseProfile"),BaseScenarioId=reader.GetString($"StageGProjectProfile{i}BaseScenario"),Overrides=o,SiaOverrides=sio});}
+    }
+
+    private static IReadOnlyList<double>? ReadVector(GH_IReader reader,string key)
+    {
+        if(!reader.ItemExists(key))return null;var text=reader.GetString(key);if(string.IsNullOrWhiteSpace(text))return null;
+        return text.Split(',').Select(x=>double.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+    }
+
+#if !GRASSHOPPER_STUBS
+    private static EawEn15316Part2EmissionAuthoring ReadEn2(GH_IReader reader,string key)
+    {
+        if(!reader.ItemExists(key))return new EawEn15316Part2EmissionAuthoring();
+        try{return JsonSerializer.Deserialize<EawEn15316Part2EmissionAuthoring>(reader.GetString(key))
+            ?? new EawEn15316Part2EmissionAuthoring();}
+        catch(Exception error) {throw new InvalidOperationException("EN15316-2-4A-012: invalid saved EN 15316-2 authoring; refusing silent OFF fallback.",error);}
+    }
+    public override bool Write(GH_IWriter writer)
+    {
+        WriteMonthlyEquipment(writer);
+        WriteOrdinaryDistrictEvidence(writer);
+        WriteZoneCapacityOverrides(writer);
+        WriteTerminalAllocations(writer);
+        WriteUsageProfiles(writer);
         writer.SetInt32("StageGSystemSetSchemaVersion",SystemSetIdentityFacade.SerializationVersion);
         writer.SetInt32("StageGSystemSetCount",_systemSets.Count);for(var i=0;i<_systemSets.Count;i++){var s=_systemSets[i];writer.SetString($"StageGSystemSet{i}StableId",s.StableId);writer.SetString($"StageGSystemSet{i}Name",s.Name);writer.SetInt32($"StageGSystemSet{i}Priority",s.Priority);writer.SetString($"StageGSystemSet{i}Heating",s.Heating);writer.SetString($"StageGSystemSet{i}Cooling",s.Cooling);writer.SetString($"StageGSystemSet{i}Ventilation",s.Ventilation);writer.SetString($"StageGSystemSet{i}Dhw",s.Dhw);if(s.PhysicalDeviceInventoryJson is not null)writer.SetString($"StageGSystemSet{i}Stage5EInventory",s.PhysicalDeviceInventoryJson);if(s.PhysicalPumpInventoryJson is not null)writer.SetString($"StageGSystemSet{i}Stage72R6Pumps",s.PhysicalPumpInventoryJson);if(s.HydraulicInventoryJson is not null)writer.SetString($"StageGSystemSet{i}Stage72R8Hydraulics",s.HydraulicInventoryJson);if(s.PumpRoutingInventoryJson is not null)writer.SetString($"StageGSystemSet{i}Stage72R9PumpRouting",s.PumpRoutingInventoryJson);if(s.PhysicalProfileSourcesJson is not null)writer.SetString($"StageGSystemSet{i}R7H6ProfileSources",s.PhysicalProfileSourcesJson);if(s.StaticHydronicEquipmentJson is not null)writer.SetString($"StageGSystemSet{i}R7H6StaticHydronic",s.StaticHydronicEquipmentJson);if(s.StaticEnvironmentalEquipmentJson is not null)writer.SetString($"StageGSystemSet{i}R7H6StaticEnvironment",s.StaticEnvironmentalEquipmentJson);if(s.NativeAhuInventoryJson is not null)writer.SetString($"StageGSystemSet{i}StageHAhuInventory",s.NativeAhuInventoryJson);if(s.NativeCo2ZoneInventoryJson is not null)writer.SetString($"StageGSystemSet{i}StageICo2ZoneInventory",s.NativeCo2ZoneInventoryJson);if(s.NativeAirNetworkInventoryJson is not null)writer.SetString($"StageGSystemSet{i}StageJNetworkInventory",s.NativeAirNetworkInventoryJson);
             writer.SetString($"StageGSystemSet{i}Stage5EHeatBasis",s.PhysicalHeatBasisPolicy);writer.SetString($"StageGSystemSet{i}DhwMode",s.DhwMode);
@@ -6641,7 +6737,6 @@ public sealed class ZoneManagerComponent : GH_Component
         writer.SetString("StageGR7F3AcceptedOnlyFingerprint",_acceptedOnlyFingerprint);
         // Old StageGR7GActualHourly flag is deprecated. No duplicate hourly mode is persisted.
         writer.SetString("StageGActiveSystemSet",_activeSystemSetName??string.Empty);writer.SetString("StageGManagerMode",_managerMode);writer.SetString("StageGFunctionalWorkspace",_functionalWorkspace);writer.SetString("StageGSystemsWorkspace",_systemsWorkspace);if(_buildingN50Override.HasValue)writer.SetDouble("StageGBuildingN50",_buildingN50Override.Value);writer.SetString("StageGView",_view);writer.SetString("StageGPreviewView",_previewView);writer.SetString("StageGFilterMode",_filterMode);writer.SetString("StageGFilterScope",_filterScope);writer.SetBoolean("StageGShowAdvancedInputs",_showAdvancedInputs);
-        writer.SetInt32("StageGProjectProfileCount",_projectProfiles.Count);for(var i=0;i<_projectProfiles.Count;i++){var x=_projectProfiles[i];writer.SetString($"StageGProjectProfile{i}Name",x.Name);writer.SetString($"StageGProjectProfile{i}BaseProvider",x.BaseProviderId);writer.SetString($"StageGProjectProfile{i}BaseProfile",x.BaseProfileId);writer.SetString($"StageGProjectProfile{i}BaseScenario",x.BaseScenarioId??string.Empty);writer.SetString($"StageGProjectProfile{i}OverridesJson",JsonSerializer.Serialize(x.Overrides));writer.SetString($"StageGProjectProfile{i}SiaOverridesJson",JsonSerializer.Serialize(x.SiaOverrides));}
         writer.SetString("StageGBuildingMixTemplateId",_buildingMixTemplateId??string.Empty);writer.SetString("StageGBuildingMixTemplateScenario",_buildingMixTemplateScenario??"Standard");
         writer.SetInt32("StageGBuildingMixCount",_buildingMix.Count);for(var i=0;i<_buildingMix.Count;i++){var x=_buildingMix[i];writer.SetString($"StageGBuildingMix{i}Provider",x.ProviderId);writer.SetString($"StageGBuildingMix{i}Profile",x.ProfileId);writer.SetString($"StageGBuildingMix{i}Scenario",x.ScenarioId??string.Empty);writer.SetDouble($"StageGBuildingMix{i}Percent",x.FloorAreaPercent);}
         return base.Write(writer);
@@ -6653,45 +6748,7 @@ public sealed class ZoneManagerComponent : GH_Component
         ReadOrdinaryDistrictEvidence(reader);
         ReadZoneCapacityOverrides(reader);
         ReadTerminalAllocations(reader);
-        _sets.Clear();var sc=reader.ItemExists("StageGManagedSetCount")?reader.GetInt32("StageGManagedSetCount"):0;
-        for(var i=0;i<sc;i++)
-        {
-            var state=new ManagedFunctionalSetState{Name=reader.GetString($"StageGSet{i}Name"),ProviderId=reader.GetString($"StageGSet{i}Provider"),ProfileId=reader.GetString($"StageGSet{i}Profile"),ScenarioId=reader.GetString($"StageGSet{i}Scenario")};
-            if(reader.ItemExists($"StageGSet{i}SiaOverridesJson")){try{state.SiaOverrides=JsonSerializer.Deserialize<Sia2024CanonicalOverrides>(reader.GetString($"StageGSet{i}SiaOverridesJson"))??new Sia2024CanonicalOverrides();}catch{state.SiaOverrides=new Sia2024CanonicalOverrides();}}
-            state.ProfileOverrides=new UsageProfileOverrides(
-                reader.ItemExists($"StageGSet{i}OvHeatingSetpoint")?reader.GetDouble($"StageGSet{i}OvHeatingSetpoint"):null,
-                reader.ItemExists($"StageGSet{i}OvCoolingSetpoint")?reader.GetDouble($"StageGSet{i}OvCoolingSetpoint"):null,
-                reader.ItemExists($"StageGSet{i}OvHygienicAch")?reader.GetDouble($"StageGSet{i}OvHygienicAch"):null,
-                reader.ItemExists($"StageGSet{i}OvRltAch")?reader.GetDouble($"StageGSet{i}OvRltAch"):null,
-                reader.ItemExists($"StageGSet{i}OvNightAch")?reader.GetDouble($"StageGSet{i}OvNightAch"):null,
-                reader.ItemExists($"StageGSet{i}OvInternalGainsH")?reader.GetDouble($"StageGSet{i}OvInternalGainsH"):null,
-                reader.ItemExists($"StageGSet{i}OvInternalGainsC")?reader.GetDouble($"StageGSet{i}OvInternalGainsC"):null,
-                reader.ItemExists($"StageGSet{i}OvDhwDemand")?reader.GetDouble($"StageGSet{i}OvDhwDemand"):null)
-            {
-                DailyUsageHours=reader.ItemExists($"StageGSet{i}OvDailyUsageHours")?reader.GetDouble($"StageGSet{i}OvDailyUsageHours"):null,
-                DailyRltHours=reader.ItemExists($"StageGSet{i}OvDailyRltHours")?reader.GetDouble($"StageGSet{i}OvDailyRltHours"):null,
-                AnnualLightingHoursDay=reader.ItemExists($"StageGSet{i}OvAnnualLightingDay")?reader.GetDouble($"StageGSet{i}OvAnnualLightingDay"):null,
-                AnnualLightingHoursNight=reader.ItemExists($"StageGSet{i}OvAnnualLightingNight")?reader.GetDouble($"StageGSet{i}OvAnnualLightingNight"):null,
-                AnnualRltDays=reader.ItemExists($"StageGSet{i}OvAnnualRltDays")?reader.GetDouble($"StageGSet{i}OvAnnualRltDays"):null,
-                DailyHeatingHours=reader.ItemExists($"StageGSet{i}OvDailyHeatingHours")?reader.GetDouble($"StageGSet{i}OvDailyHeatingHours"):null,
-                AnnualHeatingDays=reader.ItemExists($"StageGSet{i}OvAnnualHeatingDays")?reader.GetDouble($"StageGSet{i}OvAnnualHeatingDays"):null,
-                DailyCoolingHours=reader.ItemExists($"StageGSet{i}OvDailyCoolingHours")?reader.GetDouble($"StageGSet{i}OvDailyCoolingHours"):null,
-                DailyNightVentilationHours=reader.ItemExists($"StageGSet{i}OvDailyNightVentHours")?reader.GetDouble($"StageGSet{i}OvDailyNightVentHours"):null,
-                AnnualCoolingDays=reader.ItemExists($"StageGSet{i}OvAnnualCoolingDays")?reader.GetDouble($"StageGSet{i}OvAnnualCoolingDays"):null,
-                MaintainedIlluminanceLux=reader.ItemExists($"StageGSet{i}OvMaintainedIlluminance")?reader.GetDouble($"StageGSet{i}OvMaintainedIlluminance"):null,
-                PersonGainFraction=reader.ItemExists($"StageGSet{i}OvPersonGainFraction")?reader.GetDouble($"StageGSet{i}OvPersonGainFraction"):null,
-                EquipmentGainFraction=reader.ItemExists($"StageGSet{i}OvEquipmentGainFraction")?reader.GetDouble($"StageGSet{i}OvEquipmentGainFraction"):null,
-                OccupancyAreaSquareMetresPerPerson=reader.ItemExists($"StageGSet{i}OvOccupancyArea")?reader.GetDouble($"StageGSet{i}OvOccupancyArea"):null,
-                EquipmentPowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvEquipmentPower")?reader.GetDouble($"StageGSet{i}OvEquipmentPower"):null,
-                ProcessPowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvProcessPower")?reader.GetDouble($"StageGSet{i}OvProcessPower"):null,
-                LightingReferencePowerWattsPerSquareMetre=reader.ItemExists($"StageGSet{i}OvLightingReferencePower")?reader.GetDouble($"StageGSet{i}OvLightingReferencePower"):null,
-                LightingTargetLux=reader.ItemExists($"StageGSet{i}OvLightingTargetLux")?reader.GetDouble($"StageGSet{i}OvLightingTargetLux"):null,
-                MonthlyUsageDays=ReadVector(reader,$"StageGSet{i}OvMonthlyUsageDays"),Occupancy24=ReadVector(reader,$"StageGSet{i}OvOccupancy24"),Equipment24=ReadVector(reader,$"StageGSet{i}OvEquipment24"),Lighting24=ReadVector(reader,$"StageGSet{i}OvLighting24"),Ventilation24=ReadVector(reader,$"StageGSet{i}OvVentilation24"),MonthlyScheduleModifiers=ReadVector(reader,$"StageGSet{i}OvMonthlyScheduleModifiers")
-            };
-            var zc=reader.GetInt32($"StageGSet{i}ZoneCount");for(var j=0;j<zc;j++){var id=reader.GetString($"StageGSet{i}Zone{j}");if(!string.IsNullOrWhiteSpace(id))state.ZoneIds.Add(id);}_sets.Add(state);
-        }
-        _activeSetName=reader.ItemExists("StageGActiveSet")?NullIfEmpty(reader.GetString("StageGActiveSet")):null;
-        _projectProfiles.Clear();var ppc=reader.ItemExists("StageGProjectProfileCount")?reader.GetInt32("StageGProjectProfileCount"):0;for(var i=0;i<ppc;i++){var json=reader.ItemExists($"StageGProjectProfile{i}OverridesJson")?reader.GetString($"StageGProjectProfile{i}OverridesJson"):string.Empty;UsageProfileOverrides o;try{o=string.IsNullOrWhiteSpace(json)?new UsageProfileOverrides():JsonSerializer.Deserialize<UsageProfileOverrides>(json)??new UsageProfileOverrides();}catch{o=new UsageProfileOverrides();}var sio=new Sia2024CanonicalOverrides();if(reader.ItemExists($"StageGProjectProfile{i}SiaOverridesJson")){try{sio=JsonSerializer.Deserialize<Sia2024CanonicalOverrides>(reader.GetString($"StageGProjectProfile{i}SiaOverridesJson"))??new Sia2024CanonicalOverrides();}catch{sio=new Sia2024CanonicalOverrides();}}_projectProfiles.Add(new ManagedProjectProfileState{Name=reader.GetString($"StageGProjectProfile{i}Name"),BaseProviderId=reader.GetString($"StageGProjectProfile{i}BaseProvider"),BaseProfileId=reader.GetString($"StageGProjectProfile{i}BaseProfile"),BaseScenarioId=reader.GetString($"StageGProjectProfile{i}BaseScenario"),Overrides=o,SiaOverrides=sio});}
+        ReadUsageProfiles(reader);
         _buildingMixTemplateId=reader.ItemExists("StageGBuildingMixTemplateId")?reader.GetString("StageGBuildingMixTemplateId"):string.Empty;_buildingMixTemplateScenario=reader.ItemExists("StageGBuildingMixTemplateScenario")?reader.GetString("StageGBuildingMixTemplateScenario"):"Standard";
         _buildingMix.Clear();var bmc=reader.ItemExists("StageGBuildingMixCount")?reader.GetInt32("StageGBuildingMixCount"):0;for(var i=0;i<bmc;i++)_buildingMix.Add(new ManagedBuildingMixEntry{ProviderId=reader.GetString($"StageGBuildingMix{i}Provider"),ProfileId=reader.GetString($"StageGBuildingMix{i}Profile"),ScenarioId=reader.GetString($"StageGBuildingMix{i}Scenario"),FloorAreaPercent=reader.GetDouble($"StageGBuildingMix{i}Percent")});
         _systemSets.Clear();var ssc=reader.ItemExists("StageGSystemSetCount")?reader.GetInt32("StageGSystemSetCount"):0;for(var i=0;i<ssc;i++){var state=new ManagedSystemSetState{Name=reader.GetString($"StageGSystemSet{i}Name"),StableId=SystemSetIdentityFacade.FromSerialized(reader.ItemExists($"StageGSystemSet{i}StableId")?reader.GetString($"StageGSystemSet{i}StableId"):null,reader.GetString($"StageGSystemSet{i}Name")),Priority=reader.GetInt32($"StageGSystemSet{i}Priority"),Heating=reader.GetString($"StageGSystemSet{i}Heating"),Cooling=reader.GetString($"StageGSystemSet{i}Cooling"),Ventilation=reader.GetString($"StageGSystemSet{i}Ventilation"),PhysicalDeviceInventoryJson=reader.ItemExists($"StageGSystemSet{i}Stage5EInventory")?reader.GetString($"StageGSystemSet{i}Stage5EInventory"):null,
@@ -6895,11 +6952,6 @@ public sealed class ZoneManagerComponent : GH_Component
         }
         _systemsWorkspace=reader.ItemExists("StageGSystemsWorkspace")?reader.GetString("StageGSystemsWorkspace"):"Assignments";_buildingN50Override=reader.ItemExists("StageGBuildingN50")?reader.GetDouble("StageGBuildingN50"):null;if(_buildingN50Override.HasValue&&(!double.IsFinite(_buildingN50Override.Value)||_buildingN50Override.Value<=0))_buildingN50Override=null;if(!SystemsWorkspaces.Contains(_systemsWorkspace,StringComparer.Ordinal))_systemsWorkspace="Assignments";var savedView=reader.ItemExists("StageGView")?reader.GetString("StageGView"):"Use";_view=IsValidView(savedView)?savedView:"Use";var savedPreview=reader.ItemExists("StageGPreviewView")?reader.GetString("StageGPreviewView"):"None";_previewView=IsValidPreviewView(savedPreview)?savedPreview:"None";_filterMode=reader.ItemExists("StageGFilterMode")?reader.GetString("StageGFilterMode"):"All";_filterScope=reader.ItemExists("StageGFilterScope")?reader.GetString("StageGFilterScope"):"Current View";_showAdvancedInputs=reader.ItemExists("StageGShowAdvancedInputs")&&reader.GetBoolean("StageGShowAdvancedInputs");EnsureDefaults();NormalizeActiveSets();return base.Read(reader);
     }
-    private static IReadOnlyList<double>? ReadVector(GH_IReader reader,string key)
-    {
-        if(!reader.ItemExists(key))return null;var text=reader.GetString(key);if(string.IsNullOrWhiteSpace(text))return null;
-        return text.Split(',').Select(x=>double.Parse(x,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
-    }
     private static string? NullIfEmpty(string? value)=>string.IsNullOrWhiteSpace(value)?null:value;
     public override void DrawViewportMeshes(IGH_PreviewArgs args){base.DrawViewportMeshes(args);if(args?.Display is null)return;foreach(var x in _previewItems)args.Display.DrawBrepShaded(x.Geometry,x.Material);}
     public override void DrawViewportWires(IGH_PreviewArgs args){base.DrawViewportWires(args);if(args?.Display is null)return;foreach(var x in _previewItems)args.Display.DrawBrepWires(x.Geometry,x.Selected?Color.OrangeRed:Color.FromArgb(65,65,65),x.Selected?3:1);DrawViewportLegend(args);}
@@ -7003,6 +7055,7 @@ public sealed class ZoneManagerComponent : GH_Component
         private RectangleF _profileScenario;
         private RectangleF _profileSaveProject;
         private RectangleF _profileResetAll;
+        private RectangleF _profileAssignVisible;
         private RectangleF _profileExpandAll;
         private RectangleF _profileCollapseAll;
         private RectangleF _profileViewport;
@@ -9580,6 +9633,9 @@ public sealed class ZoneManagerComponent : GH_Component
             if(!_profileScenario.IsEmpty)Button(g,font,text,_profileScenario,$"Scenario: {binding!.Value.Scenario}");
             top+=24;
             g.DrawString($"Source: {Trim(_owner.ActiveProfileSourceSummary(),100)}",small,Brushes.Gray,rightX+3,top+2);top+=18;
+            _profileAssignVisible=new RectangleF(rightX,top,205,20);
+            Button(g,font,text,_profileAssignVisible,"Assign visible zones to this set");
+            top+=24;
             var half=Math.Max(150f,(contentWidth-6)/2f);
             _profileSaveProject=new RectangleF(rightX,top,half,20);Button(g,font,text,_profileSaveProject,binding?.Provider=="PROJECT"?"Clone as new Project Profile…":"Save as Project Profile…");
             var hasOverrides=_owner.ActiveFunctionalProfileParameters().Any(x=>x.Overridden)||_owner.ActiveFunctionalProfileSchedules().Any(x=>x.Overridden);
@@ -10075,6 +10131,7 @@ public sealed class ZoneManagerComponent : GH_Component
 
             if (_owner.FunctionalWorkspace=="Profiles")
             {
+                if (_profileAssignVisible.Contains(point)){_owner.AssignVisibleZonesToActiveProfile();return GH_ObjectResponse.Handled;}
                 if (_profileProvider.Contains(point)){_profileScrollOffset=0;ShowProviderMenu();return GH_ObjectResponse.Handled;}
                 if (_profileProfile.Contains(point)){_profileScrollOffset=0;ShowProfileMenu();return GH_ObjectResponse.Handled;}
                 if (!_profileScenario.IsEmpty&&_profileScenario.Contains(point)){_profileScrollOffset=0;ShowScenarioMenu();return GH_ObjectResponse.Handled;}
@@ -10508,7 +10565,10 @@ public sealed class ZoneManagerComponent : GH_Component
             var defaultLabel=!string.IsNullOrWhiteSpace(row.TextValue)?$"Profile value: {row.TextValue}":$"Profile default: {F(row.DefaultValue)}{(string.IsNullOrWhiteSpace(row.Unit)?string.Empty:" "+row.Unit)}";
             var items=new List<(string Label,bool Enabled,string Reason,Action Action)>
             {
-                (defaultLabel,false,"Source-profile value retained for traceability.",(Action)(()=>{}))
+                (defaultLabel,false,"Source-profile value retained for traceability.",(Action)(()=>{})),
+                (_owner.ActiveProfileParameterSource(key),false,"Parameter provenance",(Action)(()=>{})),
+                (AtUsageProfileFields.Admissibility(row.Editable,row.Overridden),false,"Calculation admissibility",(Action)(()=>{})),
+                ($"Effective: {row.TextValue??F(row.EffectiveValue)} {row.Unit}",false,row.Status,(Action)(()=>{}))
             };
             if(_owner.FunctionalProperty(key) is {} projection)
             {
@@ -10555,10 +10615,12 @@ public sealed class ZoneManagerComponent : GH_Component
         {
             var row=_owner.ActiveFunctionalProfileSchedules().FirstOrDefault(x=>x.Key==key);
             if(row is null)return;
-            string Summary(IReadOnlyList<double>? values)=>values is null?"—":string.Join(", ",values.Select(x=>x.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)));
             var items=new List<(string Label,bool Enabled,string Reason,Action Action)>
             {
-                ($"Source: {Summary(row.SourceValues)}",false,$"{row.Label}; expected {row.RequiredCount} values.",(Action)(()=>{}))
+                (_owner.ActiveProfileParameterSource(key),false,"Schedule provenance",(Action)(()=>{})),
+                (AtUsageProfileFields.Admissibility(row.Editable,row.Overridden),false,"Calculation admissibility",(Action)(()=>{})),
+                ("View source and effective schedule",row.SourceValues is not null||row.EffectiveValues is not null,row.Label,
+                    (Action)(()=>MessageBox.Show(FormatScheduleTable(row),row.Label,MessageBoxButtons.OK,MessageBoxIcon.Information)))
             };
             if(row.Editable)
             {
@@ -10567,6 +10629,19 @@ public sealed class ZoneManagerComponent : GH_Component
             }
             else items.Add(("Not editable",false,row.DisabledReason??"The selected provider does not expose this schedule as an editable source property.",(Action)(()=>{})));
             ShowCapabilityMenu(items);
+        }
+
+        private static string FormatScheduleTable(FunctionalProfileScheduleRow row)
+        {
+            var scale=Math.Max(row.SourceValues?.DefaultIfEmpty().Max()??0,row.EffectiveValues?.DefaultIfEmpty().Max()??0);
+            return "Period | Source | Effective | Effective profile\n"+string.Join("\n",
+                Enumerable.Range(0,row.RequiredCount).Select(i=>
+                {
+                    double? baseline=row.SourceValues?.ElementAtOrDefault(i);
+                    double? effective=row.EffectiveValues?.ElementAtOrDefault(i);
+                    var bars=effective.HasValue&&scale>0?new string('█',Math.Clamp((int)Math.Round(effective.Value/scale*20),0,20)):"";
+                    return $"{i+1,2} | {baseline?.ToString("G")??"—"} | {effective?.ToString("G")??"—"} | {bars}";
+                }));
         }
 
         private void EditFunctionalProfileSchedule(FunctionalProfileScheduleRow row)

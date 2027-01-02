@@ -11,6 +11,7 @@ namespace GH_IO.Serialization
     {
         void SetString(string name, string value);
         void SetInt32(string name, int value);
+        void SetDouble(string name, double value);
         void SetBoolean(string name, bool value);
         GH_IWriter CreateChunk(string name);
     }
@@ -19,6 +20,7 @@ namespace GH_IO.Serialization
     {
         string GetString(string name);
         int GetInt32(string name);
+        double GetDouble(string name);
         bool GetBoolean(string name);
         bool ItemExists(string name);
         GH_IReader? FindChunk(string name);
@@ -31,6 +33,7 @@ namespace GH_IO.Serialization
 
         public void SetString(string name, string value) => _items[name] = value;
         public void SetInt32(string name, int value) => _items[name] = value;
+        public void SetDouble(string name, double value) => _items[name] = value;
         public void SetBoolean(string name, bool value) => _items[name] = value;
         public GH_IWriter CreateChunk(string name)
         {
@@ -40,6 +43,7 @@ namespace GH_IO.Serialization
         }
         public string GetString(string name) => _items.TryGetValue(name, out var value) ? (string)value : string.Empty;
         public int GetInt32(string name) => _items.TryGetValue(name, out var value) ? (int)value : 0;
+        public double GetDouble(string name) => _items.TryGetValue(name, out var value) ? (double)value : 0;
         public bool GetBoolean(string name) => _items.TryGetValue(name, out var value) && (bool)value;
         public bool ItemExists(string name) => _items.ContainsKey(name) || _chunks.ContainsKey(name);
         public GH_IReader? FindChunk(string name) => _chunks.TryGetValue(name, out var chunk) ? chunk : null;
