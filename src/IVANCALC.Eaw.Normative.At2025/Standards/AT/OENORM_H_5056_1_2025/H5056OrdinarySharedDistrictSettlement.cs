@@ -48,12 +48,8 @@ public static class H5056OrdinarySharedDistrictSettlement
             // equivalent share is a symmetric default model, not an observed physical destination.
             // Existing Table 26 / DHW default lengths are used, not nine full common networks.
             var first=project.UseZones[0];
-            var incompatibleUsage=project.UseZones.FirstOrDefault(z=>z.UsageProfileId!=first.UsageProfileId||z.ProfileOverrides is not null);
-            if(incompatibleUsage is not null)
-            {
-                rejection=$"Common usage authority: zone={incompatibleUsage.Id.Value}, profile={incompatibleUsage.UsageProfileId}, first profile={first.UsageProfileId}, overrides={incompatibleUsage.ProfileOverrides is not null}.";
-                return null;
-            }
+            // PrepareDhw checks the resolved common calendar and temperatures.
+            // Profile provenance alone cannot establish or invalidate those inputs.
             var heterogeneous=b.Zones.Any(z=>!Near(z.ReferenceArea,b.Zones[0].ReferenceArea)||
                 !Near(z.GrossArea,b.Zones[0].GrossArea)||!Near(z.HeatingBranch.LengthMetres,b.Zones[0].HeatingBranch.LengthMetres)||
                 !Near(z.DhwBranchMetres,b.Zones[0].DhwBranchMetres))||

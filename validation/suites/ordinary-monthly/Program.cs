@@ -73,6 +73,26 @@ foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", 
     }
     EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);if(pvOutput is not null)da.WithInput(2,new[]{pvOutput});manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
     var plan=Solve();
+    if(fiveZoneDistrict && (args.Contains("--office") || args.Contains("--usage-override")))
+    {
+        var editor=typeof(ZoneManagerComponent);
+        object? EditProfile(string name,params object?[] values)=>
+            editor.GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,values);
+        EditProfile("ActivateSet","Default");
+        if(args.Contains("--office")) EditProfile("SetProfile","OFFICE");
+        if(args.Contains("--usage-override"))
+        {
+            object?[] edit=["HeatingSetpoint",21d,null];
+            Check((bool)EditProfile("TrySetFunctionalProfileOverride",edit)!,
+                "Common heating setpoint override authored through Zone Manager");
+        }
+        plan=Solve();
+        if(args.Contains("--office"))
+            Check(plan.Rows.All(z=>z.UseProfileId=="OFFICE"),"Office profile reaches all five zones");
+        if(args.Contains("--usage-override"))
+            Check(plan.IndoorConditionsByZoneId.Values.All(z=>z.ProfileOverrides?.HeatingSetpointCelsius==21),
+                "Setpoint override reaches all five zones");
+    }
     if(profile!="UNTOUCHED"&&profile!="SEPARATE_BUILDINGS"){
       void Edit(string name,params object[] args)=>typeof(ZoneManagerComponent).GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,args);
       Edit("ActivateSet","Default");Edit("SetProfile","WG_1_2");Edit("SetMode","Systems");Edit("ActivateSet","Default");Edit("SetSystemService","Cooling","NOT_INSTALLED");if(profile!="WG_1_2")Edit("SetSystemService","Heating",profile);plan=Solve();

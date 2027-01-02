@@ -75,7 +75,9 @@ public static class H5050OrdinaryDistrictProduction
         // Limit to the carrier convention already supported by the audited final ledger check.
         Need(e.Carrier==H5050EnergyCarrier.DistrictHeatNonRenewable,"other district carrier classes not yet qualified in this lane");
         bool residential=r.Project.RegulatoryContext.BuildingCategory==BuildingCategory.SingleFamilyHouse&&r.Project.UseZones.Count>1&&r.Project.UseZones.All(z=>z.IsHeated&&!z.IsCooled)&&r.Project.VentilationDefinitions.All(x=>x.Mode==VentilationMode.Natural)&&r.LightingDefinitions.Count==0&&r.RltDefinitions.Count==0&&r.CoolingDefinitions.Count==0&&r.PhotovoltaicDefinitions.Count==0;
-        Need(residential||IsDefaultNwgDx(r)||IsSharedDistrictCooling(r),"residential natural ventilation heating/DHW only or scoped symmetric HOTEL DX default");
+        Need(r.Project.VentilationDefinitions.All(x=>x.Mode==VentilationMode.Natural)&&r.RltDefinitions.Count==0,
+            "shared district settlement has no mechanical air-service and fan ledger");
+        Need(residential||IsDefaultNwgDx(r)||IsSharedDistrictCooling(r),"shared district settlement requires a supported heating/DHW and cooling topology");
         Need(r.StopAfterBuildingDemandStage==12&&r.ClimateOverride is null&&r.SiteDesignTemperature is null&&r.MonthlyEnergyNeedOverride is null&&r.SharedMonthlyPlan is null&&r.IndependentMonthlyPlantGroups is null&&r.InstalledCatalogInputs is null&&r.InstalledPhysicalSelection is null&&r.InstalledAirServiceSelection is null&&r.InstalledT59ApSelection is null&&r.InstalledChpSelection is null&&r.ActualReferenceMethod is null&&r.ReferenceComparisonMethod is null&&r.ComparativeAllowablePlant is null&&r.ComparativeReferencePlant is null&&r.SharedHeatingPhysicalSource is null&&r.SharedHeatingInletSource is null&&r.SharedHeatingUpstreamSource is null&&r.GroupedNwgNetworkEvidence is null&&!r.EnableApEquivalentH5050Settlement&&!r.EnableApEquivalentRltCoolingComparison&&r.CoupledNightCalendar==H5057NightCalendarMode.Disabled&&!r.ApNaturalReferenceVentilation&&!r.CatalogActualServicesOnly,"exclusive complete native monthly owner required");
         Need(r.ExternalSystemEnergy==new H5050ExternalSystemEnergy()&&r.ExternalMonthlyConversionFactors.Count==0&&!r.UseOibReferenceBoilerCoefficientsInAllowableScenarios&&r.DistrictCoolingConversionApproval is null&&r.NativeSolarThermalPostingsByClimate.Count==0&&!r.ActivateNativeEn48InNationalCalculate&&r.NativeBoilerCandidates.Count==0&&r.NativeHeatPumpCandidates.Count==0&&r.NativeAcceptedHydronicPumpCandidates.Count==0&&r.NativeAcceptedLuminaireCandidates.Count==0&&r.NativeSharedHeatPumpPlantEvidence.Count==0&&r.NativeEn48HeatingCandidates.Count==0&&r.NativeChpCandidates.Count==0&&r.NativeDistrictEnergyCandidates.Count==0&&r.NativeSharedThermalServicePlansByClimate.Count==0&&r.NativeR13HvacGraph is null&&r.NativeR13HvacSourceYears.Count==0&&r.NativeR14DirectGenerationStatus is null&&r.NativeR15SharedStorageDispatchStatus is null,"competing native or external energy authority");
         Need(r.NativeFrozenPumps.Count==0&&r.NativePumpHourlySources.Count==0&&r.NativeWindElectricalCandidates.Count==0&&r.NativeElectricalBusEvidence.Count==0&&r.NativeHourlyElectricalBusEvidence.Count==0&&r.NativeAhuElectricalPostings.Count==0&&r.NativeHourlyCircuitSourceYears.Count==0&&r.NativeHourlyPumpThermalRoutings.Count==0&&r.NativeHourlyPumpOperatingPoints.Count==0&&r.NativePumpHydraulicControls.Count==0&&r.NativeCircuitHydraulicControls.Count==0&&r.NativePumpH5050Bindings.Count==0&&r.NativeElectricDeviceBindings.Count==0&&r.NativeUnifiedStorageEvidenceByClimate.Count==0&&r.NativeUnifiedStorageAtomicBindingsByClimate.Count==0&&r.NativeUnifiedSharedPlantBindingsByClimate.Count==0&&r.UnifiedVentilationPostings.Count==0,"competing pump, storage or ventilation authorities");
@@ -97,7 +99,7 @@ public static class H5050OrdinaryDistrictProduction
 
     public static bool IsDefaultNwgDistrictPvCandidate(EawCalculationRequest r) =>
         r.Project.RegulatoryContext is {BuildingCategory:BuildingCategory.NonResidentialBuilding,AssessmentType:AssessmentType.NewBuilding} &&
-        r.Project.UseZones.Count>1 && r.Project.UseZones.All(z=>z.UsageProfileId.Value=="HOTEL"&&z.IsHeated&&z.IsCooled) &&
+        r.Project.UseZones.Count>1 && r.Project.UseZones.All(z=>z.IsHeated&&z.IsCooled) &&
         r.PhotovoltaicDefinitions.Count>0 && r.PhotovoltaicDefinitions.All(p=>p.SourceInputsClosed) &&
         r.HeatingDhwDefinitions.Select(d=>d.DhwTopology?.GeneratorPhysicalId).Distinct(StringComparer.Ordinal).ToArray()
             is [string owner] && r.HeatingDhwDefinitions.All(d=>
@@ -108,7 +110,7 @@ public static class H5050OrdinaryDistrictProduction
     {
         if(r.OrdinaryDistrictEvidence?.Physical.AutomaticSymmetricDefault!=true||
             r.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.NonResidentialBuilding||r.Project.UseZones.Count<2||
-            r.Project.UseZones.Any(z=>!z.IsHeated||!z.IsCooled||z.UsageProfileId.Value!="HOTEL"||z.ProfileOverrides is not null)||
+            r.Project.UseZones.Any(z=>!z.IsHeated||!z.IsCooled)||
             r.Project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural)||r.RltDefinitions.Count!=0||
             (r.PhotovoltaicDefinitions.Count!=0&&!IsDefaultNwgDistrictPvCandidate(r))||
             r.CoolingDefinitions.Count!=1||r.LightingDefinitions.Count!=r.Project.UseZones.Count)return false;
@@ -120,7 +122,7 @@ public static class H5050OrdinaryDistrictProduction
             SourceInputsClosed:true,SourceNote:c.SourceNote,UseNormativeGenerationDefaults:true,RoomUnitKind:H5058RoomUnitKind.MultiSplit,
             PartLoadControlKind:H5058PartLoadControlKind.OnOffSingleZoneD,RoomFanKind:H5058RoomFanKind.ChilledWaterFanCoil6C,
             CoolingTopology:H5058CoolingTopology.StaticOrDecentralOnly,StaticCoolingSystem:H5058StaticCoolingSystemKind.DirectExpansion,
-            BuildingUse:H5058BuildingUseKind.Accommodation){CapacityResolutionMode=H5058CoolingCapacityResolutionMode.AnnexAAuto,CapacityResolutionSource=c.CapacityResolutionSource};
+            BuildingUse:c.BuildingUse){CapacityResolutionMode=H5058CoolingCapacityResolutionMode.AnnexAAuto,CapacityResolutionSource=c.CapacityResolutionSource};
         return c==expected;
     }
 
