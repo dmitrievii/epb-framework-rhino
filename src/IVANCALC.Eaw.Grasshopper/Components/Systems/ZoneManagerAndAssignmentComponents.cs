@@ -2980,7 +2980,7 @@ public sealed class ZoneManagerComponent : GH_Component
     internal string ActiveProfileSourceSummary()
     {
         var a=ActiveFunctionalState();if(a is null)return "—";
-        if(a.ProviderId!="PROJECT")return $"{a.ProviderId}/{a.ProfileId}{(string.IsNullOrWhiteSpace(a.ScenarioId)?string.Empty:"/"+a.ScenarioId)}";
+        if(a.ProviderId!="PROJECT")return $"{a.ProviderId}/{a.ProfileId}{(string.IsNullOrWhiteSpace(a.ScenarioId)?string.Empty:"/"+a.ScenarioId)} · source: ÖNORM B 8110-5:2025-10 usage-profile dataset";
         var p=_projectProfiles.FirstOrDefault(x=>x.Name==a.ProfileId);return p is null?"PROJECT / unresolved":$"PROJECT / {p.Name} ← {p.BaseProviderId}/{p.BaseProfileId}{(string.IsNullOrWhiteSpace(p.BaseScenarioId)?string.Empty:"/"+p.BaseScenarioId)}";
     }
     internal void SetProvider(string provider)
