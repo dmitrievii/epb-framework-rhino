@@ -9,6 +9,9 @@ artifacts/*.zip
 /artifacts/
 /dist/
 **/__pycache__/
+# Proprietary external-software evidence is local-only. Derived records under
+# validation/ExternalSoftware are permitted for reproducible qualification.
+/evidence/
 # Local-only secrets and editors (not part of release inputs)
 .env
 .env.local

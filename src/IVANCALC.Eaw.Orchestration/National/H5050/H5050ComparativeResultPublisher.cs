@@ -3,6 +3,11 @@ using IVANCALC.Eaw.Normative.At2025.H5050_1;
 
 namespace IVANCALC.Eaw.Orchestration;
 
+/// <summary>State inputs to a single local monthly settlement. No equipment
+/// operator owns H5050 publication. Empty or partial results remain explicit.</summary>
+internal sealed record MonthlyEnergyBatch(IReadOnlyList<H5050ScenarioResult> States,string Profile,
+    IReadOnlyList<Diagnostic> Holds,H5050MaximumReferenceDiagnostic.Receipt? Reference=null);
+
 /// <summary>One non-statutory publication boundary for independently settled comparisons.
 /// Never re-solves, mixes or substitutes a scenario; missing energy stays missing.</summary>
 internal static class H5050ComparativeResultPublisher

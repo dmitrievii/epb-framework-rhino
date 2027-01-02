@@ -87,6 +87,9 @@ public static class BuildingModelComponentRuntime
             var contextSignature = StaticContextSignature(systems, ventilationDefinitions, zones, mixedRegulatoryUse);
             if (!string.Equals(contextSignature, systems.ZoneManagerFinalDefinitionsSignature, StringComparison.Ordinal))
                 throw new InvalidOperationException("EAW-STATIC-FINAL-901: StageC/Calculate context differs from Zone Manager's immutable static definitions; no late fallback or rematerialization is permitted.");
+            var declaredChp = systems.Chp.Where(x => !x.IsPlaceholder && x.Data is not null).Select(x => x.Data!);
+            if (!declaredChp.SequenceEqual(frozen.Chp))
+                throw new InvalidOperationException("EAW-STATIC-CHP-902: The CHP declaration differs from Zone Manager's frozen monthly service definitions. Bind it to heating/DHW, storage and backup dispatch before assembling EPB Model.");
             return frozen;
         }
         var heatingSystems = systems.Heating.Where(x => !x.IsPlaceholder && x.Data is not null).ToArray();
@@ -1548,8 +1551,69 @@ public static class BuildingModelComponentRuntime
                 solar = null;
             }
         }
+        if(chp is {Technology:"OttoEngine",OperatingMode:"HeatLed",
+            Fuel:H5056EnergyCarrier.NaturalGas,Plant:{} plant} && definitions.Count==1 &&
+            (plant.UseDeclaredTwoPointControl
+                ? chp.LoadControl=="Modulating" && plant.Unit.Half is not null
+                : chp.LoadControl=="Fixed") &&
+            !mixedRegulatoryUse && solarItems.Length+pvItems.Length+batteryItems.Length==0 &&
+            definitions[0] is {DhwTopology:{GeneratorConnection:H5056DhwGeneratorConnection.SharedHeatingGenerator,
+                LossInput.StorageType:H5056DhwStorageType.IndirectPost1994} waterOwner} local &&
+            local.ZoneId.Value==plant.ZoneId && waterOwner.LossInput.StorageVolumeLitres==plant.CylinderLitres &&
+            waterOwner.GeneratorPhysicalId!=plant.Unit.GeneratorId && plant.Unit.NominalThermalKilowatts==chp.ThermalPowerKilowatts &&
+            Math.Abs(plant.Unit.Full.ElectricalEfficiency*chp.ThermalPowerKilowatts-
+                plant.Unit.Full.ThermalEfficiency*chp.ElectricalPowerKilowatts)<1e-9)
+        {
+            definitions[0]=local with {Cogeneration=plant};
+            chp=null;
+        }
+        if (solar is { SourceInputsClosed:true, ServedService:"DHW_ONLY", CollectorTypeId:"HIGH_SELECTIVE",
+                HorizonAngleDegrees:0, CollectorSurfaces.Count:1, DhwChargingLoop: { StorageDesignCoveragePercent: 20 or 30 or 40 or 50 } circuit }
+            && !mixedRegulatoryUse && chpItems.Length==0 && pvItems.Length==0 && batteryItems.Length==0
+            && circuit.ZoneId==solar.ServedZoneId && circuit.RegisterId is not null
+            && circuit.RegisterId==circuit.CollectorReturnRegisterId && circuit.RegisterId!=circuit.CylinderId
+            && solar.PipeLengthMetres==circuit.ConditionedPipeMetres+circuit.UnconditionedPipeMetres)
+        {
+            var index = definitions.FindIndex(d => d.ZoneId.Value==circuit.ZoneId);
+            if (index>=0 && definitions[index] is { DhwTopology: { LossInput.StorageType:H5056DhwStorageType.IndirectPost1994 } water } owner
+                && water.LossInput.StorageVolumeLitres==circuit.CylinderLitres)
+            {
+                var tanks = owner.StorageTopology.Where(t=>t.ServiceRole==H5056StorageServiceRole.DomesticHotWater).ToArray();
+                var id = tanks.SingleOrDefault()?.PhysicalStorageId;
+                if (string.IsNullOrEmpty(id)) id=H5056SolarDhwCircuit.CylinderFor(owner.ZoneId.Value);
+                if (id==circuit.CylinderId && tanks.All(t=>t.VolumeLitres==circuit.CylinderLitres))
+                {
+                    var plane=solar.CollectorSurfaces[0];
+                    definitions[index]=owner with
+                    {
+                        StorageTopology=owner.StorageTopology.Select(t=>t.ServiceRole==H5056StorageServiceRole.DomesticHotWater
+                            ? t with {PhysicalStorageId=id} : t).ToArray(),
+                        DhwTopology=water with { LossInput=water.LossInput with {StorageHasSolarRegister=true} },
+                        SolarDhwCircuit=new(id,circuit.RegisterId,new(new ElementId("solar:"+circuit.ZoneId),
+                            plane.AzimuthDegrees,plane.TiltDegrees),solar.CollectorAreaSquareMetres,circuit.CylinderLitres,
+                            circuit.StorageDesignCoveragePercent.Value,circuit.ConditionedPipeMetres,circuit.UnconditionedPipeMetres,
+                            circuit.PipeHeatLossWattsPerMetreKelvin,circuit.PumpWatts,circuit.ColdShutdownOnFullDisplacement)
+                    };
+                    solar=null;
+                }
+            }
+        }
         if (solar is not null && (!solar.H5056ExecutionRouteSupported || !solar.SourceInputsClosed))
         {
+            if (solar.DhwChargingLoop is { } loop)
+            {
+                var dhw = definitions.SingleOrDefault(d => d.ZoneId.Value == loop.ZoneId &&
+                    d.ZoneId.Value == solar.ServedZoneId)?.DhwTopology;
+                var message = dhw?.LossInput.StorageVolumeLitres == loop.CylinderLitres
+                    ? $"Solar charging loop for cylinder '{loop.CylinderId}' matches volume but lacks a unique compatible cylinder, register, pipe or design binding."
+                    : $"Solar charging loop cylinder '{loop.CylinderId}' does not match the served zone's installed DHW storage volume.";
+                diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold, message));
+            }
+            else if (solar.ServedService == "DHW_ONLY" &&
+                !definitions.Any(x => (string.IsNullOrWhiteSpace(solar.ServedZoneId) || x.ZoneId.Value == solar.ServedZoneId)
+                    && x.DhwTopology?.LossInput is { StorageHasSolarRegister: true }))
+                diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold,
+                    "DHW solar delivery requires a declared solar register on the served cylinder. The zone connection and cylinder volume do not establish that physical connection."));
             diagnostics.Add(EawDiagnosticsFactory.Error(
                 DiagnosticCodes.SolarThermalExecutionHold,
                 $"Solar Thermal collector '{solar.CollectorTypeId}' / service '{solar.ServedService}' is source-backed for authoring but is not supported by the current certified H 5056 execution route. No Table-49 fixture substitution is permitted."));

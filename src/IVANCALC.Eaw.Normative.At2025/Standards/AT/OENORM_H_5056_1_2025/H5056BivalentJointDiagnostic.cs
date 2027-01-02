@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 public sealed record H5056BivalentJointCell(int Month,int DailyClass,int HourlyClass,double CalendarHours,
@@ -26,10 +27,17 @@ public static class H5056BivalentJointDiagnostic
         IReadOnlyDictionary<(int Daily,int Hourly),int> calendar,IReadOnlyDictionary<int,double> heatingDayCounts,
         IReadOnlyDictionary<int,double> hourCounts,double requiredH,double requiredTw,double sinkH,double sinkTw,
         double indoor,double f0,double nominal,double bufferLitres,double bivalence,double heatingDays,double dailyHeatingHours,
-        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass=null)
+        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass=null) =>
+        CalculateClasses(month,calendar,heatingDayCounts,hourCounts,requiredH,requiredTw,sinkH,sinkTw,indoor,f0,nominal,bufferLitres,bivalence,heatingDays,dailyHeatingHours,exactClassOwner,heatingSinkByClass,null);
+
+    internal static IReadOnlyList<H5056BivalentJointCell> CalculateClasses(int month,
+        IReadOnlyDictionary<(int Daily,int Hourly),int> calendar,IReadOnlyDictionary<int,double> heatingDayCounts,
+        IReadOnlyDictionary<int,double> hourCounts,double requiredH,double requiredTw,double sinkH,double sinkTw,
+        double indoor,double f0,double nominal,double bufferLitres,double bivalence,double heatingDays,double dailyHeatingHours,
+        H5056BivalenceClassOwner exactClassOwner,Func<int,double>? heatingSinkByClass,Func<int,bool>? primaryOwns)
     {
         if (!Enum.IsDefined(exactClassOwner)) throw new ArgumentOutOfRangeException(nameof(exactClassOwner));
-        bool IsHeatPumpClass(int temperature) => temperature > bivalence || (temperature == bivalence && exactClassOwner == H5056BivalenceClassOwner.HeatPump);
+        bool IsHeatPumpClass(int temperature) => primaryOwns?.Invoke(temperature) ?? !EawGeneratorDispatch.SecondaryOwnsTemperature(temperature,bivalence,exactClassOwner==H5056BivalenceClassOwner.AdditionalGenerator);
         if (dailyHeatingHours!=24 || (heatingDays!=0 && Math.Abs(heatingDays*24-calendar.Values.Sum())>1e-8) ||
             !double.IsFinite(requiredH)||requiredH<0||!double.IsFinite(requiredTw)||requiredTw<0 || !double.IsFinite(bufferLitres)||bufferLitres<0)
             throw new InvalidOperationException("EAW-H5056-B11G: positive finite loads and complete heating calendar required.");
@@ -44,9 +52,13 @@ public static class H5056BivalentJointDiagnostic
             rows.Any(x=>!heatingDayCounts.TryGetValue(x.Key,out var d)||!double.IsFinite(d)||Math.Abs(d-x.Value*heatingDays/hours)>1e-8)||
             cols.Any(x=>!hourCounts.TryGetValue(x.Key,out var h0)||!double.IsFinite(h0)||Math.Abs(h0-x.Value)>1e-8))
             throw new InvalidOperationException("EAW-H5056-B11G: calendar margin mismatch.");
-        var split=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(heatingDayCounts,indoor,bivalence);
+        var split=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(heatingDayCounts,indoor,bivalence,
+            primaryOwns is null && exactClassOwner==H5056BivalenceClassOwner.HeatPump ? null : IsHeatPumpClass);
         if(requiredH>0 && split.TotalHeatingDegreeDays<=0) throw new InvalidOperationException("EAW-H5056-B11G: missing heating degree days.");
-        var hpShare = exactClassOwner == H5056BivalenceClassOwner.HeatPump ? split.HeatPumpShare : split.TotalHeatingDegreeDays > 0 ? heatingDayCounts.Where(x=>IsHeatPumpClass(x.Key)).Sum(x=>Math.Max(0,indoor-x.Key)*x.Value)/split.TotalHeatingDegreeDays : 0;
+        // The same physical class selector must govern the numerator and the
+        // actual schedule, including graph-owned equality. Retain the original
+        // arithmetic for the legacy inclusive boundary when no override exists.
+        var hpShare = split.HeatPumpShare;
         var totalHours=calendar.Values.Sum();
         double Capacity(double sink,int source)=>H5056HeatPumpTable43.ThermalCapacityKilowatts(H5056HeatPumpSourceSinkFamily.OutdoorAirToWater,nominal,sink,source);
         double Sink(int source)=>heatingSinkByClass?.Invoke(source)??sinkH;
@@ -71,8 +83,8 @@ public static class H5056BivalentJointDiagnostic
             var ew=qw>0?H5056HeatPumpIntervalEquations.CalculateEnergy(qw,f0,sinkTw,c.HourlyClass,pl,mod).DriveEnergyKilowattHours:0;
             result.Add(new(month,c.DailyClass,c.HourlyClass,c.CalendarHours,ph,pw,c.HeatingHours,c.DhwHours,mg,mod,rh,rw,fc,pl,qh,qw,eh,ew));
         }
-        if(Math.Abs(result.Sum(x=>x.HeatingHeat)-requiredH*hpShare)>1e-7 || Math.Abs(result.Sum(x=>x.DhwHeat)-requiredTw)>1e-7)
-            throw new InvalidOperationException("EAW-H5056-B11G: nonconservative service allocation.");
+        EawGeneratorDispatch.RequireBalance(requiredH*hpShare,0,1e-7,result.Select(x=>x.HeatingHeat));
+        EawGeneratorDispatch.RequireBalance(requiredTw,0,1e-7,result.Select(x=>x.DhwHeat));
         return result;
     }
 }

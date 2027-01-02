@@ -1,0 +1,39 @@
+{
+  "schema": "EPB-H5056-TWO-PIPE-INTERMEDIATE-LEDGER-1",
+  "purpose": "Non-posting ordinary-Calculate diagnostic ledger for Table 30/36 two-pipe RK/SK boundaries",
+  "source": {
+    "productionFile": "src/IVANCALC.Eaw.Normative.At2025/Standards/AT/OENORM_H_5056_1_2025/H5056DhwLossCalculator.cs",
+    "normativeAuthority": "ÖNORM H 5056-2:2025 Part 2 §5.2.17 and Eq. 3/Eq. 38; Annex C authority remains unresolved",
+    "historicalReference": "Phase510 recovered diagnostic ledger is comparison evidence only, not a normative oracle"
+  },
+  "stageCount": 13,
+  "stages": [
+    "USEFUL_HEATING_KWH",
+    "USEFUL_DHW_KWH",
+    "COMMON_PIPE_LOSS_KWH",
+    "MEAN_PIPE_TEMPERATURE_C",
+    "GROSS_DHW_BEFORE_SHARED_LOSS_KWH",
+    "EQ3_RUNTIME_FRACTION",
+    "WEIGHTED_SHARED_LOSS_KWH",
+    "STORAGE_LOSS_KWH",
+    "AUXILIARY_CREDIT_KWH",
+    "CONDITIONED_RECOVERY_KWH",
+    "EQ38_DHW_AFTER_CREDIT_KWH",
+    "COMBINED_TRANSFER_POWER_KW",
+    "HEB_AND_FINAL_AUXILIARY_KWH"
+  ],
+  "posting": "diagnostic-only; no production energy value is changed",
+  "boundary": "H5056DhwLossCalculator.ApplyTwoPipeRuntimeWeighting",
+  "stage13": {
+    "value": "Actual Eq.14 HEB from enclosing full-system settlement",
+    "reason": "Null at the pipe-only boundary; populated at full-system settlement. Annex D mean-unit scope is retained; external evidence records the explicit building aggregation. Separate final heating and DHW auxiliary vectors are included."
+  },
+  "phase510Comparison": {
+    "cases": 4,
+    "monthlyStates": 48,
+    "sharedRuntimeFirstDivergence": "zone.recoverableDhwLossesKilowattHours.january",
+    "grossRuntimeFirstDivergence": "zone.recoverableDhwLossesKilowattHours.january",
+    "productionCorrection": false,
+    "status": "SOURCE_AUTHORITY_OPEN"
+  }
+}

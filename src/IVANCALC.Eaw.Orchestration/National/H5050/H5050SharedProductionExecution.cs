@@ -34,25 +34,19 @@ public sealed record H5050SharedProductionExecution(IReadOnlyList<EawOrchestrati
             energies.Add(H5050ScenarioKind.AllowableReferenceClimate,design.ReferenceEnergy!.Scenario);
             energies.Add(H5050ScenarioKind.AllowableSiteClimate,design.SiteEnergy!.Scenario);
         }
-        var states=Enum.GetValues<H5050ScenarioKind>().Select(kind=>
-        {
-            var zul=kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate;
-            var reference=kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate;
-            energies.TryGetValue(kind,out var e);
-            if(e is not null && (e.IsComplete || e.Scenario!=kind))throw new InvalidOperationException("REF13C shared state identity or admission mismatch.");
-            var authority=zul?design?.Source:reference?plan.Source+"; independent reference ventilation; installed shared plant retained":plan.Source;
-            var holds=e is not null?new[]{e.CompletenessNote}:new[]{zul?(hold??"Independent Zul energy unavailable."):"State not requested by the shared calculation."};
-            return new H5050SixStateProductionReceipt.State(kind,e is null?"HOLD":"COMPARATIVE_ENERGY",authority,e,null,null,null,null,Array.AsReadOnly(holds));
-        }).ToArray();
-        var receipt=new H5050SixStateProductionReceipt("SharedMonthly",Array.AsReadOnly(states));
+        var receipt=H5050SixStateProductionReceipt.FromComparativeStates("SharedMonthly",energies,
+            (kind,e)=>kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                ?design?.Source:kind is H5050ScenarioKind.ReferenceVentilationReferenceClimate or H5050ScenarioKind.ReferenceVentilationSiteClimate
+                ?plan.Source+"; independent reference ventilation; installed shared plant retained":plan.Source,
+            (kind,e)=>e?.CompletenessNote??(kind is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate
+                ?hold??"Independent Zul energy unavailable.":"State not requested by the shared calculation."),
+            "REF13C shared state identity or admission mismatch.");
         if(design is not null)
         {
             energies.TryGetValue(H5050ScenarioKind.AllowableReferenceClimate,out var zul);
-            receipt=receipt with { RkRequirement=new H5050ProductionRequirementBinding(
-                request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation?OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding,
-                OibCompliancePath.Path1DesignReferenceDemand,design.Iteration.TargetAnnualHeatingDemand,
-                zul?.FinalEnergyKilowattHoursPerSquareMetreYear,zul?.PrimaryEnergyKilowattHoursPerSquareMetreYear,
-                false,design.Source+"; engineering RK requirement only; "+(hold??"independent shared settlement"))};
+            receipt=receipt with { RkRequirement=H5050SixStateProductionReceipt.ComparativeRkRequirement(
+                request,design.Iteration.TargetAnnualHeatingDemand,zul,
+                design.Source+"; engineering RK requirement only; "+(hold??"independent shared settlement"))};
         }
         return new(runs,design,hold,receipt);
     }

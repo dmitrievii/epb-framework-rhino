@@ -1,3 +1,4 @@
+using Dispatch = IVANCALC.Eaw.Core.TechnicalSystems.EawGeneratorDispatch;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 
@@ -11,10 +12,14 @@ public static class UniversalGenerationRuntime
         ArgumentNullException.ThrowIfNull(source);
         var bivalent = source.Secondary is not null;
         var primary = source.Primary ?? source;
-        var list = new List<EawUniversalGenerator> { Convert("G1", primary) };
-        if (bivalent) list.Add(Convert("G2", source.Secondary!));
+        // Persisted machine identities outrank local compatibility slots.
+        // A plant identifier never substitutes for either unit in a pair.
+        var primaryId=string.IsNullOrWhiteSpace(primary.PhysicalOwnerId)?"G1":primary.PhysicalOwnerId;
+        var secondaryId=string.IsNullOrWhiteSpace(source.Secondary?.PhysicalOwnerId)?"G2":source.Secondary!.PhysicalOwnerId!;
+        var list = new List<EawUniversalGenerator> { Convert(primaryId, primary) };
+        if (bivalent) list.Add(Convert(secondaryId, source.Secondary!));
         var mode = bivalent ? source.OperatingMode ?? "" : "Single";
-        var control = new EawUniversalGenerationControl(mode, "G1", bivalent ? "G2" : null,
+        var control = new EawUniversalGenerationControl(mode, primaryId, bivalent ? secondaryId : null,
             bivalent ? source.BivalencePointCelsius : null,
             bivalent ? source.HeatPumpCutoutTemperatureCelsius : null); // Never infer a cutout from θbiv.
         var plant = new EawUniversalGenerationPlant(Array.AsReadOnly(list.ToArray()), control,
@@ -31,9 +36,10 @@ public static class UniversalGenerationRuntime
         if (plant.Generators.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != plant.Generators.Count)
             throw new InvalidOperationException("REPAIR5-GEN-002: generator IDs must be unique.");
         var c=plant.Control;
-        var names=plant.Generators.Select(x=>x.Id).ToHashSet(StringComparer.Ordinal);
-        if (!names.Contains(c.PrimaryGeneratorId) || (c.SecondaryGeneratorId is not null && !names.Contains(c.SecondaryGeneratorId)))
-            throw new InvalidOperationException("REPAIR5-GEN-003: controller references a missing generator.");
+        Dispatch.RequireMachineRoster(plant.Generators.Select(g=>g.Id),
+            c.SecondaryGeneratorId is {} second ? new[]{c.PrimaryGeneratorId,second} : new[]{c.PrimaryGeneratorId});
+        if((c.Mode=="Single")!=(c.SecondaryGeneratorId is null))
+            throw new InvalidOperationException("REPAIR5-GEN-003: invalid secondary owner for control mode.");
         if (c.Mode is not ("Single" or "Alternative" or "Parallel" or "PartParallel"))
             throw new InvalidOperationException("REPAIR5-GEN-004: unsupported controller mode.");
         if ((c.Mode=="Single") != (plant.Generators.Count==1))
@@ -118,7 +124,7 @@ public static class UniversalGenerationRuntime
         // H5056 secondary/tertiary subsystem, not in a fabricated generic COP.
         if(!hp && source.GeneratorKind==H5056GeneratorKind.DistrictHeating) eta??=1.0;
         return new(id,source.GeneratorKind,source.EnergyCarrier,
-            source.RatedPowerKilowatts,source.MaximumAvailableThermalPowerKilowatts,
+            CanonicalEquipment.GeneratorRating(source),source.MaximumAvailableThermalPowerKilowatts,
             source.AbsoluteThermalPowerLimitKilowatts,source.MinimumContinuousModulationFraction,
             f0,eta,family,source.YearClassId,source.HeatSource,source.HeatSink,
             true,source.CombinedDhw,source.SourceNote)

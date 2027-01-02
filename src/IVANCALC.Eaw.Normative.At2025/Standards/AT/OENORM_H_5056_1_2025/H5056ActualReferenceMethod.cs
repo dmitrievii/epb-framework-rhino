@@ -15,8 +15,13 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
     public static bool IsTertiary(H5056HeatingDhwPreset preset) => H5056HeatingGenerationCatalog.TryResolve(preset,out var row) && row.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary;
     public static bool IsTwoPipe(H5056HeatingDhwPreset preset) => IsTertiary(preset) && H5056HeatingDhwCatalog.Metadata(preset).Features.HasFlag(H5056SystemFeature.TwoPipe);
     public static bool UsesIndependentBaseCalendar(H5056HeatingDhwPreset preset) => IsGasAbsorption(preset) || IsTertiary(preset);
-    public static bool IsElectricalHeatPump(H5056HeatingDhwPreset preset) => preset is H5056HeatingDhwPreset.EfhGroundwaterHeatPump or H5056HeatingDhwPreset.EfhBivalentAlternativeHeatPumpLogBoiler;
-    public static bool IsSolarWoodchip(H5056HeatingDhwPreset preset) => preset==H5056HeatingDhwPreset.EfhSolarThermalWoodChip;
+    public static bool IsElectricalHeatPump(H5056HeatingDhwPreset preset) =>
+        H5056HeatingDhwCatalog.Metadata(preset).GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump;
+    public static bool IsSolarWoodchip(H5056HeatingDhwPreset preset)
+    {
+        var m=H5056HeatingDhwCatalog.Metadata(preset);
+        return m.EnergyCarrier==H5056EnergyCarrier.WoodChips&&m.Features.HasFlag(H5056SystemFeature.SolarThermal);
+    }
     public static bool UsesLocalServiceCalendar(H5056HeatingDhwPreset preset) => IsElectricalHeatPump(preset) || IsSolarWoodchip(preset);
     public static bool Supports(H5056HeatingDhwPreset preset) => IsElectricalHeatPump(preset) || IsSolarWoodchip(preset) || IsRoom(preset) || IsInfrared(preset) || IsGasAbsorption(preset) || IsTertiary(preset) ||
         H5056HeatingGenerationCatalog.TryResolve(preset, out var row) &&
@@ -184,29 +189,31 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
     public static bool IsPhysicalGas(H5056HeatingDhwDefinition d)=>IsPhysicalInstantaneousGas(d)||IsPhysicalStoredGas(d);
     public static bool IsPhysicalBoiler(H5056HeatingDhwDefinition d)=>IsPhysicalInstantaneousGas(d)||IsPhysicalStoredBoiler(d);
     public static bool Supports(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null ? Supports(d.Preset) : IsPhysicalActualPlant(d);
-    // Direct-row actual execution uses declared physical technology. Reference/legacy
-    // definitions have no direct rows and preserve their existing classification.
-    public static bool IsRoom(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove : IsRoom(d.Preset);
+    // Resolve physical characteristics once through the common equipment-row
+    // authority; no separate catalog versus direct numerical classification.
+    public static bool IsRoom(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.TryGeneration(d,out var g)&&g.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove;
     public static bool IsElectricalHeatPump(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null &&
-        (d.DirectEquipmentRows is {} rows ? rows.GeneratorKind is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump : IsElectricalHeatPump(d.Preset));
+        H5056ResolvedHeatingEquipment.GeneratorKind(d) is H5056GeneratorKind.HeatPump or H5056GeneratorKind.BivalentHeatPump;
     public static bool IsInfrared(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null &&
-        (d.DirectEquipmentRows is {} rows ? rows.GeneratorKind==H5056GeneratorKind.DirectElectric : IsInfrared(d.Preset));
-    public static bool IsGasAbsorption(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.GeneratorKind==H5056GeneratorKind.GasHeatPump : IsGasAbsorption(d.Preset);
-    public static bool IsTertiary(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Generation?.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary : IsTertiary(d.Preset);
-    public static bool IsTwoPipe(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? IsTertiary(d) && rows.Services?.HasFlag(H5056SystemFeature.TwoPipe)==true : IsTwoPipe(d.Preset);
-    public static bool IsSolarWoodchip(H5056HeatingDhwDefinition d) => d.DirectEquipmentRows is {} rows
-        ? rows.Carrier==H5056EnergyCarrier.WoodChips && rows.Services?.HasFlag(H5056SystemFeature.SolarThermal)==true : IsSolarWoodchip(d.Preset);
+        H5056ResolvedHeatingEquipment.GeneratorKind(d)==H5056GeneratorKind.DirectElectric;
+    public static bool IsGasAbsorption(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.GeneratorKind(d)==H5056GeneratorKind.GasHeatPump;
+    public static bool IsTertiary(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.TryGeneration(d,out var g)&&
+        g.Route is H5056HeatingGenerationRoute.CombinedDistrictTertiary or H5056HeatingGenerationRoute.SeparateDistrictTertiary;
+    public static bool IsTwoPipe(H5056HeatingDhwDefinition d) =>
+        IsTertiary(d)&&H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.TwoPipe);
+    public static bool IsSolarWoodchip(H5056HeatingDhwDefinition d) =>
+        H5056ResolvedHeatingEquipment.Carrier(d)==H5056EnergyCarrier.WoodChips&&
+        H5056ResolvedHeatingEquipment.Services(d).HasFlag(H5056SystemFeature.SolarThermal);
     public static bool UsesLocalServiceCalendar(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null && (IsElectricalHeatPump(d)||IsSolarWoodchip(d));
     public static bool UsesIndependentBaseCalendar(H5056HeatingDhwDefinition d) => d.GeneratorClassification is null && (IsGasAbsorption(d)||IsTertiary(d));
 
     // REF12H20: installed storage-free secondary-exchanger topology only.
     // Non-independent Zone Manager classification annotates the service template.
     public static bool IsCoupledNwgSecondary(H5056HeatingDhwDefinition d) =>
-        d.Preset == H5056HeatingDhwPreset.NwgDistrictHeating60_35 &&
+        H5056ResolvedHeatingEquipment.IsOfficeSecondaryExchanger(d) &&
         d.DirectEquipmentRows is null && d.AnnexCProjectPlant is null &&
         (d.GeneratorClassification is null || d.GeneratorClassification is
             { GeneratorKind:H5056GeneratorKind.DistrictHeating, Fuel:H5056EnergyCarrier.DistrictHeat,
@@ -281,7 +288,7 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
         if (ClimateClasses is not null && !IsElectricalHeatPump(definition)) throw new InvalidOperationException("Climate class input is inapplicable to this route.");
         if (UsesLocalServiceCalendar(definition))
         {
-            var gw=definition.DirectEquipmentRows is {} rows ? rows.GeneratorKind==H5056GeneratorKind.HeatPump : definition.Preset==H5056HeatingDhwPreset.EfhGroundwaterHeatPump;
+            var gw=H5056ResolvedHeatingEquipment.GeneratorKind(definition)==H5056GeneratorKind.HeatPump;
             var solar=IsSolarWoodchip(definition);
             var localEquipment=LocalHeatPumpEquipment?.Validate(gw);
             if(localEquipment is not null && (definition.Overrides?.NominalHeatingPowerKilowatts!=localEquipment.NominalHeatPumpKilowatts ||
@@ -351,6 +358,35 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
         if(months.Count!=12 || string.IsNullOrWhiteSpace(branch)) throw new ArgumentException("Incomplete heating-period input.");
         return months.Select(m=>m with {HeatingFraction=m.HeatingDays>0?1d:0d,HeatingFractionBranch=branch}).ToArray();
     }
+    internal static H5056HeatingPeriodMonthResult[] ServiceMonths(H5056ZoneHeatingPeriodResult z,
+        bool local,bool independent,string source)
+    {
+        double BaseQh(H5056HeatingPeriodMonthResult m) {
+            var loss=m.HeatTransferHeatingKilowattHours;var gain=m.BaseHeatGainsHeatingKilowattHours;
+            if(loss<=0)return 0;if(gain<=0)return loss;var gamma=gain/loss;
+            return gamma>2?0:Math.Max(0,loss-gain*H5056NormativeEquationKernel.Eq17To18UtilizationFactor(gamma,m.NumericalParameterHeating!.Value));
+        }
+        if(local)
+            return FullActiveMonth(z.Months.Select(m=>m with {
+                HeatingDays=m.HeatTransferHeatingKilowattHours>0 &&
+                    m.BaseHeatGainsHeatingKilowattHours/m.HeatTransferHeatingKilowattHours<=2 ? m.CalendarDays : 0
+            }).ToArray(),source);
+        if(!independent)return FullActiveMonth(z.Months,source);
+        return FullActiveMonth(z.Months.Select(m=>{
+            var heat=BaseQh(m);
+            var active=heat>1e-12;
+            return m with {HeatingDays=active?m.CalendarDays:0,
+                CrossStandardHeatingMonthContradiction=active!=(m.HeatingFraction>1e-12),
+                UsefulHeatingProxyPositive=active,UsefulHeatingDemandForMonthStateKilowattHours=heat,
+                UsefulHeatingDemandBranch="REF7B independent base calendar"};
+        }).ToArray(),source);
+    }
+
+    // Table 38 first band only. No factor is inferred outside the verified domain.
+    public static double? LightInfraredFactor(bool light,double length,double? demand)
+        =>light && double.IsFinite(length) && length>0 && demand is double specificDemand && double.IsFinite(specificDemand) &&
+          specificDemand>=0 && specificDemand<=10*(1+3/length) ? 0.93 : null;
+
     public H5056HeatingPeriodResult ApplyPeriod(H5056HeatingPeriodResult periods,H5056HeatingDhwDefinition definition)
     {
         if (periods.Zones.Count != 1 || !periods.ExecutableHeatingPeriodClosed || periods.Zones.Any(z=>z.Months.Select((m,i)=>
@@ -358,13 +394,8 @@ public sealed record H5056ActualReferenceMethod(string SourceId, double? DesignO
             throw new InvalidOperationException("REF7: binary full-calendar day input required.");
         var independent=UsesIndependentBaseCalendar(definition);
         var local=UsesLocalServiceCalendar(definition);
-        double BaseQh(H5056HeatingPeriodMonthResult m) {
-            var loss=m.HeatTransferHeatingKilowattHours;var gain=m.BaseHeatGainsHeatingKilowattHours;
-            if(loss<=0)return 0;if(gain<=0)return loss;var gamma=gain/loss;
-            return gamma>2?0:Math.Max(0,loss-gain*H5056NormativeEquationKernel.Eq17To18UtilizationFactor(gamma,m.NumericalParameterHeating!.Value));
-        }
         return periods with {Zones=periods.Zones.Select(z=>z with {
-            Months=FullActiveMonth(local?z.Months.Select(m=>m with {HeatingDays=m.HeatTransferHeatingKilowattHours>0 && m.BaseHeatGainsHeatingKilowattHours/m.HeatTransferHeatingKilowattHours<=2?m.CalendarDays:0}).ToArray():independent?z.Months.Select(m=>m with {HeatingDays=BaseQh(m)>1e-12?m.CalendarDays:0, CrossStandardHeatingMonthContradiction=(BaseQh(m)>1e-12)!=(m.HeatingFraction>1e-12),UsefulHeatingProxyPositive=BaseQh(m)>1e-12,UsefulHeatingDemandForMonthStateKilowattHours=BaseQh(m),UsefulHeatingDemandBranch="REF7B independent base calendar"}).ToArray():z.Months,ProfileId), HeatingDaysSourceClosed=!independent && !local, HeatingFractionSourceClosed=false, MappingState=PeriodMapping,
+            Months=ServiceMonths(z,local,independent,ProfileId), HeatingDaysSourceClosed=!independent && !local, HeatingFractionSourceClosed=false, MappingState=PeriodMapping,
             SourceNote="Reference-compatible fH; printed Eq.(62)-(63) not claimed; "+SourceId}).ToArray()};
     }
 }

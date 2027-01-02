@@ -37,7 +37,7 @@ public static class H5050NativePvBatteryDispatch
             var months=Enumerable.Range(0,12).Select(m=>{
                 double d=a.BuildingElectricityDemand[m],p=a.PhotovoltaicGrossGeneration[m];
                 Require(double.IsFinite(d)&&d>=0&&double.IsFinite(p)&&p>=0,"invalid monthly demand/generation");
-                return new H5050UnifiedPhysicalBusMonth(new DateTime(h.CalendarYear,m+1,1).ToString("yyyy-MM",CultureInfo.InvariantCulture),d,0,p,0,p,null,null,null,Math.Min(d,p),0,0);
+                return new H5050UnifiedPhysicalBusMonth(new DateTime(h.CalendarYear,m+1,1).ToString("yyyy-MM",CultureInfo.InvariantCulture),d,0,p,0,p,null,null,null,H5050PhysicalElectricalOperation.Split(d,p).Direct,0,0);
             }).ToArray();
             // Battery invalidates storage-free monthly minimum import/export estimates.
             // Do not publish this internal monthly binding as a physical result.

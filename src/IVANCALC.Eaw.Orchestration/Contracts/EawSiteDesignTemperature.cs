@@ -9,6 +9,34 @@ namespace IVANCALC.Eaw.Orchestration;
 public sealed record EawSiteDesignTemperature(double Celsius, int CadastralCommunityNumber,
     double ElevationMetres, string SourceId)
 {
+    // An equipment declaration supplies the installed circuits only. An
+    // explicit project declaration still applies to every site calculation.
+    internal bool InstalledOnly {get;private init;}
+
+    /// <summary>Import the declared site design point into the common physical
+    /// request. An explicit project declaration may corroborate it, but never
+    /// silently override it. The RK design and monthly weather remain untouched.</summary>
+    public static EawCalculationRequest BindImported(EawCalculationRequest request,double? celsius,string? sourceId)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if(celsius is null)return request;
+        if(request.ClimateOverride is not null)
+            throw new InvalidOperationException("EAW-SITE-NAT: imported site design point requires independent national climate authority.");
+        var location=request.Project.Location;
+        if(location.CadastralCommunityNumber is not int number||string.IsNullOrWhiteSpace(sourceId))
+            throw new InvalidOperationException("EAW-SITE-NAT: imported design point requires project location and provenance.");
+        var imported=new EawSiteDesignTemperature(celsius.Value,number,location.ElevationMetres,sourceId){InstalledOnly=true};
+        imported.ValidateForLocation(location);
+        if(request.SiteDesignTemperature is {} existing)
+        {
+            existing.ValidateForLocation(location);
+            if(existing.Celsius!=imported.Celsius)
+                throw new InvalidOperationException("EAW-SITE-NAT: conflicting site design temperature owners.");
+            return request;
+        }
+        return request with {SiteDesignTemperature=imported};
+    }
+
     public void Validate()
     {
         if (!double.IsFinite(Celsius) || Celsius < -80 || Celsius > 20 ||

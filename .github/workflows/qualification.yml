@@ -54,6 +54,12 @@ jobs:
         run: python build/package.py --refresh
       - name: Qualification campaign controller tests
         run: python validation/compact/test_campaign_control.py
+      - name: Verify Table 44 against independent source values
+        env:
+          E5D4C1_RECEIPTS: ${{ runner.temp }}/table44.json
+        run: |
+          dotnet run --project tests/IVANCALC.Eaw.H5056.E5D4C1.Tests --configuration Release -p:UseGrasshopperStubs=true
+          python build/qualify_table44.py "$E5D4C1_RECEIPTS"
       - name: Managed qualification
         id: managed
         run: python validation/compact/validate.py "--$EPB_SCOPE" --managed-build-marker "${{ runner.temp }}/epb-managed-build.ok"

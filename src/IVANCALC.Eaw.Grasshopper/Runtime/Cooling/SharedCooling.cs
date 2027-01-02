@@ -31,8 +31,8 @@ public static class SharedCooling
         Require(s.Branches is {Count:>=1}&&(s.Branches.Count>1||s.DemandDrivenCapacity==true)&&!string.IsNullOrWhiteSpace(s.DecoupledHeaderEvidence)&&d.HydronicCooling is null&&d.HydronicCompressorEer is null&&d.DxCompressorEer is null&&d.DxIndoorFanWatts is null,"explicit decoupled branch scope required; no competing declaration");
         var bs=s.Branches;var zones=bs.Select(b=>b.ZoneId).ToArray();
         Require(zones.All(z=>!string.IsNullOrWhiteSpace(z))&&zones.Distinct(StringComparer.Ordinal).Count()==zones.Length&&d.ZoneIds.Count==zones.Length&&c.ZoneIds.Count==zones.Length&&zones.ToHashSet(StringComparer.Ordinal).SetEquals(d.ZoneIds.Select(z=>z.Value))&&d.ZoneIds.ToHashSet().SetEquals(c.ZoneIds),"exact unique served zone roster required");
-        var kw=g.RatedCapacityKilowatts;
-        Require(double.IsFinite(kw)&&kw>0&&kw==c.NominalCoolingCapacityKilowatts&&kw==g.Machine.NominalCoolingCapacityKilowatts&&bs.All(b=>double.IsFinite(b.ReservedGeneratorKw)&&b.ReservedGeneratorKw>0)&&bs.Sum(b=>b.ReservedGeneratorKw)<=kw,"branch reservations exceed one generator rating or rating mismatch");
+        var kw=CanonicalEquipment.CoolingNameplate(d);
+        Require(bs.All(b=>double.IsFinite(b.ReservedGeneratorKw)&&b.ReservedGeneratorKw>0)&&bs.Sum(b=>b.ReservedGeneratorKw)<=kw,"branch reservations exceed one generator rating or rating mismatch");
         Require(bs.All(b=>b.Physical is not null&&b.Physical.ReversibleHeatingGeneratorId is null&&b.Physical.RecoveryZoneId is null),"dedicated chiller and external branch distribution required");
         foreach(var b in bs)HydronicCooling.Validate(b.Physical);
         var ids=bs.SelectMany(b=>new[]{b.Physical.CircuitId,b.Physical.TerminalId,b.Physical.Distribution.Supply.Id,b.Physical.Distribution.Return.Id,b.Physical.Distribution.Circulator.Id}).Append(g.Machine.Id).ToArray();
@@ -40,9 +40,8 @@ public static class SharedCooling
         // Each branch uses the existing R7H4 operator as a RESERVED CAPACITY VIEW of the
         // same generator, not a separately installed generator. No branch may use another's budget.
         return bs.Select(b=>{
-            var z=d.ZoneIds.Where(x=>x.Value==b.ZoneId).ToArray();var cap=b.ReservedGeneratorKw;
-            var slice=d with{ZoneIds=z,SharedHydronicCooling=null,HydronicCooling=b.Physical,CoreDefinition=c with{ZoneIds=z,NominalCoolingCapacityKilowatts=cap},Generator=g with{RatedCapacityKilowatts=cap,Machine=g.Machine with{NominalCoolingCapacityKilowatts=cap}}};
-            var binding=HydronicCooling.Bind(slice);
+            var cap=b.ReservedGeneratorKw;
+            var binding=HydronicCooling.BindReservation(d,b);
             return new DirectCooling.Unit(b.ZoneId,g.Machine.Id,cap,g.DeclaredEerOrCop!.Value,binding.Snapshot.Plants.Single().Plant){Hydronic=binding,SharedGeneratorCapacityKw=kw,DemandDrivenCapacity=s.DemandDrivenCapacity==true};
         }).ToArray();
     }

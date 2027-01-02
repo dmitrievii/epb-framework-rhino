@@ -26,6 +26,12 @@ public sealed record H5056CommonMonthlyHeatingSource(string ModelFingerprint,str
 public sealed record EawCalculationRequest
 {
     public EawProject Project { get; init; }
+
+    // Only the graph binder may construct this transient local service input.
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal MonthlyServiceGraph? NationalServices {get;init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal MonthlyServiceGraph? InstalledServices {get;init;}
     /// <summary>Frozen Zone Manager graph transported to the native grouped H5056 evidence gate.
     /// Internal transport only, not a second project equipment input.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -77,6 +83,8 @@ public sealed record EawCalculationRequest
     public H5050InstalledChpSelection? InstalledChpSelection { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public H5050T59ApSelection? InstalledT59ApSelection {get;init;}
+    // Thermal-only loss network. It cannot own a generator or settle energy.
+    internal H5056DhwLossInput? ThermalDhwNetwork {get;init;}
     public bool ComparisonReferenceVentilation { get; internal init; }
     // Internal Eq.9 transform for independently evaluated natural-ventilation NWG air-service Ref.
     internal bool ApNaturalReferenceVentilation { get; init; }

@@ -14,9 +14,35 @@ public sealed record H5050ProductionRequirementBinding(OibBuildingMeasure Measur
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? EngineeringAllowablePeb {get;init;}
 }
+public sealed record MonthlyServiceConvergence(H5050ScenarioKind Scenario,int Passes,
+    double RecoveryResidualKwh,double ServiceResidualKwh,int CarrierRows,
+    IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets Inlets,
+    IReadOnlyList<double> ServiceRecovery,IReadOnlyList<double> CalculatedRecovery,
+    IReadOnlyList<double> BuildingRecovery,bool ExcludedByReferenceView);
+
+/// <summary>Live national result from the same Calculate call. No comparative
+/// receipt or saved document can create a missing national energy state.</summary>
+public sealed record H5050NationalAssessment(H5050SixStateProductionReceipt Receipt,string Stage,
+    string? Failure,IReadOnlyList<string> Errors,bool? SourceSurfaceClosed)
+{
+    public IVANCALC.Eaw.Normative.At2025.H5056_1.H5056DhwPreBalanceResult? WaterPreBalance {get;internal init;}
+    public IReadOnlyList<MonthlyServiceConvergence> ConvergedServices {get;internal init;}
+        =Array.Empty<MonthlyServiceConvergence>();
+}
+
 /// <summary>Unified independent-state view. Never fills missing energy or promotes a candidate.</summary>
 public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H5050SixStateProductionReceipt.State> States)
 {
+    // Runtime evidence only. Historical receipts cannot certify a new execution.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public MonthlyServiceGraph? InstalledServiceGraph {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public H5050NationalAssessment? NationalAssessment {get;internal init;}
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets> ConnectedInlets {get;internal init;}
+        =Array.Empty<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>();
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyDictionary<H5050ScenarioKind,double>? LocalCarrierResiduals {get;internal init;}
     public sealed record State(H5050ScenarioKind Scenario,string Status,string? PlantAuthority,H5050ScenarioResult? PublishedEnergy,IReadOnlyList<double>? HebOnly,H5050ScenarioResult? EquipmentOnly,H5050ScenarioResult? ApReporting,H5050ScenarioResult? PhysicalCandidate,IReadOnlyList<string> Holds)
     {
         public bool SourceClosed=>MonthlyResultAdmitted&&PublishedEnergy?.IsComplete==true;
@@ -165,6 +191,36 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
         return true;
     }
 
+    // The existing receipt is the common publication authority for installed plant
+    // topologies. No new calculation route and no synthesis of missing states.
+    internal static H5050SixStateProductionReceipt FromComparativeStates(
+        string route,IReadOnlyDictionary<H5050ScenarioKind,H5050ScenarioResult> energies,
+        Func<H5050ScenarioKind,H5050ScenarioResult?,string?> authority,
+        Func<H5050ScenarioKind,H5050ScenarioResult?,string> note,string identityError)
+    {
+        foreach(var pair in energies)
+            if(!Enum.IsDefined(pair.Key)||pair.Value is null||pair.Value.Scenario!=pair.Key||pair.Value.IsComplete)
+                throw new InvalidOperationException(identityError);
+        var states=Enum.GetValues<H5050ScenarioKind>().Select(kind=>{
+            energies.TryGetValue(kind,out var e);
+            return new State(kind,e is null?"HOLD":"COMPARATIVE_ENERGY",authority(kind,e),e,
+                null,null,null,null,Array.AsReadOnly(new[]{note(kind,e)}));
+        }).ToArray();
+        return new(route,Array.AsReadOnly(states));
+    }
+
+    internal static H5050ProductionRequirementBinding ComparativeRkRequirement(
+        EawCalculationRequest request,double targetHwb,H5050ScenarioResult? energy,string authority)
+    {
+        if(energy is not null&&(energy.Scenario!=H5050ScenarioKind.AllowableReferenceClimate||energy.IsComplete))
+            throw new InvalidOperationException("Comparative RK requirement must consume its own nonstatutory allowable state.");
+        return new(request.Project.RegulatoryContext.AssessmentType==AssessmentType.MajorRenovation
+            ? OibBuildingMeasure.MajorRenovation:OibBuildingMeasure.NewBuilding,
+            OibCompliancePath.Path1DesignReferenceDemand,targetHwb,
+            energy?.FinalEnergyKilowattHoursPerSquareMetreYear,energy?.PrimaryEnergyKilowattHoursPerSquareMetreYear,
+            false,authority);
+    }
+
     internal static H5050SixStateProductionReceipt From(EawOrchestrationResult run)
     {
         if(run.CommonMonthlyActualPair is {} commonPair)
@@ -287,7 +343,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                     var mixed=mixedRk.MixedServiceComparison!;
                     var overload=mixed.ClimateIntervals.Cells.Where(x=>x.OverCapacity).ToArray();
                     mixedCapacity=new(mixed.DhwBenchmark.CombinedPowerKw,overload.Length,overload.Max(x=>x.FC),mixedRk.ComparisonClimateSourceId);
-                    holds.Add($"Published historical accounting; required runtime exceeds rated interval (max FC={mixedCapacity.MaximumLoadFactor:R}); no physical capacity or statutory claim.");
+                    holds.Add(FormattableString.Invariant($"Published historical accounting; required runtime exceeds rated interval (max FC={mixedCapacity.MaximumLoadFactor:R}); no physical capacity or statutory claim."));
                 }
                 if(energy is null)
                 {
@@ -307,7 +363,7 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                         if(overload.Length>0)
                         {
                             mixedCapacity=new(mixed.DhwBenchmark.CombinedPowerKw,overload.Length,overload.Max(x=>x.FC),mixedReceipt.ComparisonClimateSourceId);
-                            if(rk)holds.Add($"Independent RK mixed reference plant exceeds declared capacity in {overload.Length} intervals (max FC={overload.Max(x=>x.FC):R}); carrier settlement held.");
+                            if(rk)holds.Add(FormattableString.Invariant($"Independent RK mixed reference plant exceeds declared capacity in {overload.Length} intervals (max FC={overload.Max(x=>x.FC):R}); carrier settlement held."));
                             else siteCapacity=new(mixedCapacity.DeclaredRatingKw,null,mixedCapacity.OverCapacityIntervals,mixedCapacity.MaximumLoadFactor,
                                 "Full existing mixed-service climate interval census",
                                 "Fixed independent Zul RK mixed HP rating; separate Zul SK rating authority not established",null);
@@ -370,6 +426,11 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
                 (siteCapacity.LocalSiteDesignCandidateKw is double local && (!double.IsFinite(local)||local<=0))))
                 throw new InvalidOperationException("REF12H41 invalid capacity authority or publication leak");
             foreach(var value in new[]{equipment,ap,candidate}.OfType<H5050ScenarioResult>())if(value.Scenario!=kind||value.IsComplete)throw new InvalidOperationException("Six-state candidate identity/admission mismatch.");
+            if(run.ServiceHolds.TryGetValue(kind,out var serviceHold))
+            {
+                if(energy is not null)throw new InvalidOperationException("Held service state cannot supply energy.");
+                holds.Add(serviceHold);
+            }
             if(energy is null&&holds.Count==0)holds.Add("No independently settled energy ledger for this state.");
             if(energy is {IsComplete:false})holds.Add(energy.CompletenessNote);
             var recoveredSite=allowable&&!rk&&energy is not null?catalog?.SiteReferenceReceipt?.SiteRating:null;
@@ -377,7 +438,21 @@ public sealed record H5050SixStateProductionReceipt(string Route,IReadOnlyList<H
             var status=t59 is not null && energy is not null?"DECLARED_PHYSICAL_ENERGY":recoveredSite is not null?"SITE_REFERENCE_CAPACITY_SIZED":energy is not null && mixedCapacity is not null?"AP_VALIDATED_METHOD_ACCOUNTING":shortfall is not null?"RLT_ENERGY_WITH_UNMET_COOLING":energy is not null?(energy.IsComplete?"SOURCE_CLOSED":"COMPARATIVE_ENERGY"):equipment is not null?"EQUIPMENT_ONLY":candidate is not null?"PHYSICAL_CANDIDATE":ap is not null?"AP_REPORTING_ONLY":heb is not null?"HEB_ONLY":authority is not null&&t59 is not null?"COMPONENTS_ONLY":"HOLD";
             states.Add(new State(kind,status,authority,energy,heb,equipment,ap,candidate,Array.AsReadOnly(holds.Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct().ToArray())) {PublishedSiteRating=recoveredSite,OverCapacityAccountingCandidate=accounting,MixedCapacity=mixedCapacity,ZulSiteCapacityAuthority=siteCapacity,PublishedCoolingShortfall=shortfall});
         }
-        var receipt=new H5050SixStateProductionReceipt(route,states.AsReadOnly());
+        var heatingResult=air?.States.SingleOrDefault(a=>a.Scenario==H5050MonthlyStateSchedule.InstalledIdentity(run.Request.ClimateBasis,false))
+            ?.ComparativeHeating??run.H5056HeatingDhw;
+        var inlets=heatingResult?.Zones.Select(z=>z.RuntimeSourceEvidence?.ConnectedInlets)
+            .OfType<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>().ToArray()
+            ??Array.Empty<IVANCALC.Eaw.Normative.At2025.H5056_1.H5056CoupledPlant.Inlets>();
+        if(run.ConvergedServices.SingleOrDefault(r=>r.Scenario==
+            H5050MonthlyStateSchedule.InstalledIdentity(run.Request.ClimateBasis,false)) is {} solved)
+            inlets=new[]{solved.Inlets};
+        if(t59?.ActualPhysicalGeneration?.SingleOrDefault(c=>c.Basis==run.Request.ClimateBasis)?.ConnectedInlets is {} chpInlets)
+        {
+            if(inlets.Length!=0)throw new InvalidOperationException("Competing heating inlets for the selected climate.");
+            inlets=new[]{chpInlets};
+        }
+        var receipt=new H5050SixStateProductionReceipt(route,states.AsReadOnly()){
+            NationalAssessment=run.NationalAssessment,ConnectedInlets=Array.AsReadOnly(inlets),InstalledServiceGraph=run.InstalledServiceGraph,LocalCarrierResiduals=run.LocalCarrierResiduals};
         // Only a pre-existing, independent RK requirement owner may supply these values.
         var independent=run.H5050FinalEnergy?.Requirements.Where(r=>r.ReferenceRequirementBoundary?.IndependentPlant?.ConditionalHeatingLedger is not null).ToArray();
         if(independent is {Length:1} && published.ContainsKey(H5050ScenarioKind.AllowableReferenceClimate))

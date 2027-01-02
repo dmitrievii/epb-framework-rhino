@@ -39,7 +39,8 @@ public static class ZoneAssignmentRuntime
         IReadOnlyList<EawZoneOverride> overrides,
         IReadOnlyList<EawZoneUseBinding>? useBindings = null,
         IReadOnlyList<EawZoneSystemBinding>? systemBindings = null,
-        double? buildingN50Override = null)
+        double? buildingN50Override = null,
+        IReadOnlyDictionary<string,UsageProfileOverrides>? zoneProfileOverrides = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(defaultSystems);
@@ -167,6 +168,19 @@ public static class ZoneAssignmentRuntime
             diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.ZoneAssignmentIndoorConditionsMissing, $"{uncovered.Length} zone(s) have no resolved Indoor Conditions after Use Bindings/Zone Overrides and no Default Indoor Conditions is available: [{string.Join(",", uncovered)}]."));
 
         var useMap = use.ToDictionary(x => x.Key, x => x.Value.Value, StringComparer.Ordinal);
+        if(zoneProfileOverrides is not null)
+        {
+            foreach(var (id,values) in zoneProfileOverrides)
+            {
+                if(!useMap.TryGetValue(id,out var inherited))continue;
+                try {useMap[id]=IndoorConditionsProviders.ApplyZoneOverrides(inherited,values);}
+                catch(Exception ex) when(ex is ArgumentException or InvalidOperationException)
+                {
+                    diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.ZoneAssignmentIndoorProfileMissing,
+                        $"Zone '{id}' has incompatible individual usage overrides. {ex.Message}"));
+                }
+            }
+        }
         var explicitUses = zones.Where(z => useMap.ContainsKey(z.ZoneId)).Select(z => new Components.EawZoneIndoorConditionsAssignment(z.ZoneId, useMap[z.ZoneId])).ToArray();
 
         var baseResolved = SystemPresetMaterializer.Resolve(defaultSystems, model, useMap);
@@ -258,7 +272,7 @@ public static class ZoneAssignmentRuntime
             {
                 var ownerId="ZONE_MANAGER:DISTRICT:DEFAULT:"+Uri.EscapeDataString(building.Key);
                 var ids=building.Select(z=>z.ZoneId).ToHashSet(StringComparer.Ordinal);
-                var h=districtH with{Generator=districtH.Generator with{PhysicalOwnerId=ownerId},ZoneIds=districtH.ZoneIds.Where(z=>ids.Contains(z.Value)).ToArray(),CoreDefinitions=districtH.CoreDefinitions.Where(z=>ids.Contains(z.ZoneId.Value)).ToArray()};
+                var h=CanonicalEquipment.BindOwner(districtH,ownerId) with{ZoneIds=districtH.ZoneIds.Where(z=>ids.Contains(z.Value)).ToArray(),CoreDefinitions=districtH.CoreDefinitions.Where(z=>ids.Contains(z.ZoneId.Value)).ToArray()};
                 var d=districtD with{Generator=districtD.Generator with{PhysicalOwnerId=ownerId},ZoneIds=districtD.ZoneIds.Where(z=>ids.Contains(z.Value)).ToArray()};
                 hs.Add(heatingSystems[0] with{Data=h,ValueFingerprint=EawFingerprint.Of(h)});
                 ws.Add(dhwSystems[0] with{Data=d,ValueFingerprint=EawFingerprint.Of(d)});
@@ -303,8 +317,7 @@ public static class ZoneAssignmentRuntime
                 foreach(var path in paths.OrderBy(p=>p.ZoneId.Value,StringComparer.Ordinal))
                 {
                     var owner=path.GeneratorUnitIds[0];var z=path.ZoneId;
-                    var g=localH.Generator with{PhysicalOwnerId=owner};
-                    var h=localH with{Generator=g,ZoneIds=new[]{z},CoreDefinitions=localH.CoreDefinitions.Where(d=>d.ZoneId==z).ToArray()};
+                    var h=CanonicalEquipment.BindOwner(localH,owner) with{ZoneIds=new[]{z},CoreDefinitions=localH.CoreDefinitions.Where(d=>d.ZoneId==z).ToArray()};
                     var d=localD with{Generator=localD.Generator with{PhysicalOwnerId=owner},ZoneIds=new[]{z}};
                     hs.Add(heatingSystems[0] with{Data=h,ValueFingerprint=EawFingerprint.Of(h)});
                     ws.Add(dhwSystems[0] with{Data=d,ValueFingerprint=EawFingerprint.Of(d)});
@@ -327,7 +340,7 @@ public static class ZoneAssignmentRuntime
                    d.Generator.En15316Part4BoilerAuthoring is not null||d.Generator.En15316Part42HeatPumpAuthoring is not null||
                    d.CoreDefinitions.Count==0||d.CoreDefinitions.Any(x=>x.GeneratorClassification?.IndependentProductionGenerator!=true))return h;
                 var g=d.Generator with {CombinedDhw=false};
-                var data=d with {Generator=g,ResolvedGenerationPlant=UniversalGenerationRuntime.Resolve(g)};
+                var data=CanonicalEquipment.BindGenerator(d,g);
                 return h with {Data=data,ValueFingerprint=EawFingerprint.Of(data)};
             }).ToArray();
         }
@@ -830,7 +843,7 @@ public static class ZoneAssignmentRuntime
                 if (owners.Length == 1 && built.Count == 1 && built[0].Data is { } data && data.ZoneIds.Count == 1 &&
                     data.CoreDefinitions.Count == 1 && data.CoreDefinitions[0].GeneratorClassification is { IndependentProductionGenerator:true })
                 {
-                    var bound = data with { Generator = data.Generator with { PhysicalOwnerId = "ZONE_MANAGER:HEATING:" + owners[0].SystemSetId } };
+                    var bound = CanonicalEquipment.BindOwner(data,"ZONE_MANAGER:HEATING:" + owners[0].SystemSetId);
                     built = new[] { built[0] with { Data = bound, ValueFingerprint = EawFingerprint.Of(bound) } };
                 }
                 result.AddRange(built);
@@ -983,7 +996,7 @@ public static class ZoneAssignmentRuntime
                             DistributionInsulation:c.HeatingPipeInsulation,RiserInsulation:c.HeatingPipeInsulation,BranchInsulation:c.HeatingBranchInsulation ?? c.HeatingPipeInsulation,DistributionFittingsInsulated:c.HeatingFittingsInsulated,RiserFittingsInsulated:c.HeatingFittingsInsulated,BranchFittingsInsulated:c.HeatingFittingsInsulated,SourceId:$"ZONE_MANAGER:{c.Source}")
                         : d.HeatingDistributionAuthoring,
                 HeatingStorageAuthoring = c.HeatingStorageLitres is { } volume
-                    ? (d.HeatingStorageAuthoring ?? new H5056HeatingStorageAuthoringDefinition()) with
+                    ? (d.HeatingStorageAuthoring ?? (data.CoreDefinitions.Count==1 ? data.Storage?.CoreDefinition : null) ?? new H5056HeatingStorageAuthoringDefinition()) with
                     { ExplicitVolumeLitres=volume,SizingRoute=H5056HeatingStorageSizingRoute.ExplicitVolume,SourceId=$"ZONE_MANAGER:{c.Source}" }
                     : d.HeatingStorageAuthoring,
                 Overrides = c.GeneratorEfficiency.HasValue || c.HeatPumpQualityFactor.HasValue
@@ -999,7 +1012,15 @@ public static class ZoneAssignmentRuntime
                 c.HeatingDistributionLocation.HasValue || c.HeatingRiserLocation.HasValue)
                 defs=defs.Select(d=>d with
                 {
-                    HeatingDistributionAuthoring=(d.HeatingDistributionAuthoring ?? new H5056HeatingDistributionAuthoringDefinition()) with
+                    // Older saved systems may also hold a higher-precedence temperature.
+                // Keep the explicit edit authoritative in both projections.
+                Overrides=d.Overrides is {} old ? old with {
+                    HeatingFlowTemperatureCelsius=old.HeatingFlowTemperatureCelsius.HasValue?
+                        c.HeatingDesignSupplyCelsius??old.HeatingFlowTemperatureCelsius:null,
+                    HeatingReturnTemperatureCelsius=old.HeatingReturnTemperatureCelsius.HasValue?
+                        c.HeatingDesignReturnCelsius??old.HeatingReturnTemperatureCelsius:null
+                }:null,
+                HeatingDistributionAuthoring=(d.HeatingDistributionAuthoring ?? new H5056HeatingDistributionAuthoringDefinition()) with
                     {
                         DistributionLengthMetres=c.HeatingDistributionLengthMetres ?? d.HeatingDistributionAuthoring?.DistributionLengthMetres,
                         RiserLengthMetres=c.HeatingRiserLengthMetres ?? d.HeatingDistributionAuthoring?.RiserLengthMetres,
@@ -1121,13 +1142,11 @@ public static class ZoneAssignmentRuntime
             };
             if(c.NominalGeneratorPowerKilowatts is { } explicitNominal)
                 updatedGenerator=updatedGenerator with {Overrides=updatedGenerator.Overrides with {NominalHeatingPowerKilowatts=explicitNominal}, SourceNote=$"ZONE_MANAGER:{c.Source}: explicit nominal rating {explicitNominal:R} kW; {updatedGenerator.SourceNote}"};
-            var modified = data with
+            var modified = CanonicalEquipment.BindGenerator(data,updatedGenerator) with
             {
                 Emission = emissionData,
                 Distribution = distributionData,
                 CoreDefinitions = defs,
-                Generator = updatedGenerator,
-                ResolvedGenerationPlant = UniversalGenerationRuntime.Resolve(updatedGenerator),
                 SourceNote = data.SourceNote + $" Zone Manager numerical physical override: emission={c.EmissionTypeId ?? "template"}; distribution={c.DistributionTypeId ?? "template"}; control={c.ControlTypeId ?? "template"}."
             };
             var circuit=HourlyHeatingCircuitResolver.Resolve(c,modified,model);
@@ -1148,7 +1167,9 @@ public static class ZoneAssignmentRuntime
                     diagnostics.Add(EawDiagnosticsFactory.Info("EAW-REPAIR8-CIRCUIT-UNRESOLVED",
                         "Hourly heating curve available; external unconditioned pipe UA remains unresolved until outside ambient temperature is declared."));
             }
+            modified=CanonicalEquipment.BindStorage(modified,c);
             modified=modified with { ResolvedHourlyStorage=HourlyStorageResolver.Resolve(c,modified) };
+            CanonicalEquipment.ValidateHeating(modified);
             result.Add(system with
             {
                 Summary = system.Summary + "; physical override",

@@ -45,10 +45,22 @@ public static class H5056SharedMonthlyBuildingBalance
 
     public sealed record Topology(EawBuildingEquipmentView Plant,EawBuildingEquipmentView Generator,
         EawBuildingEquipmentView HeatingCircuit,EawBuildingEquipmentView DhwCircuit,EawBuildingEquipmentView Storage);
+    // Common thermal network identity. The boiler compatibility view and
+    // resolved generator/dispatch graph both supply this same physical boundary.
+    // No energy vectors or assumed ratings enter through it.
+    internal sealed record NetworkIdentity(string PlantId,string GeneratorId,string HeatingCircuitId,
+        string DhwCircuitId,string DhwStorageId,IReadOnlyList<ZoneId> Zones,string? HeatingBufferId=null);
+    internal static NetworkIdentity Identify(Topology t,IReadOnlyList<ZoneId> zones)
+        =>new(t.Plant.Id,t.Generator.Id,t.HeatingCircuit.Id,t.DhwCircuit.Id,t.Storage.Id,
+            Array.AsReadOnly(zones.ToArray()));
+
     // Same ownership guard for pre- and post-balance; no independent zone equipment loop.
     public static Topology ResolveTopology(EawBuildingOwnershipView owner,string buildingId,IReadOnlyList<ZoneId> zoneIds)
     {
-        Require(!owner.HasOwnershipConflicts&&Text(buildingId)&&zoneIds.Count>1,"valid multi-zone building ownership required");
+        // One physical plant can serve any nonempty zone roster. Exact
+        // physical membership and service connections, not zone count,
+        // determine whether the common equipment operator is applicable.
+        Require(!owner.HasOwnershipConflicts&&Text(buildingId)&&zoneIds.Count>0,"valid nonempty plant zone ownership required");
         var equipment=owner.BuildingEquipment.Where(e=>e.BuildingId==buildingId).ToArray();
         var both=EawTechnicalService.SpaceHeating|EawTechnicalService.DomesticHotWater;
         // Narrow topology: entire building served by one common plant, no unaccounted other equipment.
@@ -63,6 +75,7 @@ public static class H5056SharedMonthlyBuildingBalance
         var dc=One("DistributionCircuit",EawTechnicalService.DomesticHotWater);var store=One("Storage",EawTechnicalService.DomesticHotWater);
         var ids=zoneIds.Select(z=>z.Value).ToArray();
         Require(ids.All(Text)&&ids.Distinct(StringComparer.Ordinal).Count()==ids.Length&&equipment.All(e=>e.PlantIds.Count==1&&e.PlantIds[0]==plant.Id&&Same(e.ServedZoneIds,ids)),"building component roster mismatch");
+        Require(owner.ZoneEmitters.Count==2*ids.Length&&owner.ZoneEmitters.Select(e=>e.ZoneId).ToHashSet(StringComparer.Ordinal).SetEquals(ids),"foreign, duplicate or missing zone service paths");
         foreach(var id in ids)
         {
             var paths=owner.ZoneEmitters.Where(e=>e.ZoneId==id).ToArray();
@@ -77,8 +90,19 @@ public static class H5056SharedMonthlyBuildingBalance
     {
         ArgumentNullException.ThrowIfNull(owner);ArgumentNullException.ThrowIfNull(physical);ArgumentNullException.ThrowIfNull(op);ArgumentNullException.ThrowIfNull(local);
         Require(Text(op.Source),"missing operation source");
-        var topology=ResolveTopology(owner,buildingId,local.Select(z=>z.Period.ZoneId).ToArray());
-        var plant=topology.Plant;var gen=topology.Generator;var hc=topology.HeatingCircuit;var dc=topology.DhwCircuit;var store=topology.Storage;
+        var ids=local.Select(z=>z.Period.ZoneId).ToArray();
+        return BindNetwork(buildingId,Identify(ResolveTopology(owner,buildingId,ids),ids),physical,op,local,localDhwOutlets);
+    }
+
+    // One period-to-network materializer for all graph-authenticated generators.
+    // The upstream building/period solver is not repeated by individual plants.
+    internal static Bound BindNetwork(string buildingId,NetworkIdentity topology,CommonPhysical physical,
+        Operation op,IReadOnlyList<ZoneLocal> local,bool localDhwOutlets,J.HeatingBuffer? buffer=null)
+    {
+        Require(Text(buildingId)&&Text(op.Source)&&local.Count>0&&
+            local.Count==topology.Zones.Count&&local.Select(z=>z.Period.ZoneId).Distinct().Count()==local.Count&&
+            local.Select(z=>z.Period.ZoneId).ToHashSet().SetEquals(topology.Zones)&&
+            topology.HeatingBufferId==buffer?.Boundary.Id,"exact physical network period roster and buffer identity required");
         var first=local[0].Period;
         Require(Enum.IsDefined(first.ClimateBasis)&&local.All(z=>z.Period.ClimateBasis==first.ClimateBasis&&z.Period.ExecutableHeatingPeriodClosed&&z.Period.Months.Count==12&&Text(z.Period.SourceNote)&&Text(z.Source)&&P(z.GrossArea)&&P(z.ReferenceArea)&&z.GrossArea>=z.ReferenceArea&&Text(z.Emission.Source)),"missing resolved zone period or local equipment provenance");
         Require(op.UsageDays.Count==12&&op.UsageDays.Select((d,m)=>N(d)&&d<=Days[m]).All(x=>x)&&N(op.DailyDhwWhPerSquareMetre)&&P(op.DailyHeatingHours)&&op.DailyHeatingHours<=24,"invalid common usage schedule");
@@ -94,22 +118,23 @@ public static class H5056SharedMonthlyBuildingBalance
             {
                 var r=p.Months[m];
                 Require(r.MonthNumber==m+1&&r.CalendarDays==Days[m]&&N(d[m])&&d[m]<=Days[m]&&Near(d[m],heatingDays[m])&&N(f[m])&&f[m]<=1&&Near(r.MonthlyMeanOutdoorTemperatureCelsius,outdoor[m])&&double.IsFinite(r.HeatTransferHeatingKilowattHours)&&double.IsFinite(r.BaseHeatGainsHeatingKilowattHours)&&r.NumericalParameterHeating is double a&&P(a),"different or incomplete monthly period / climate; no inferred common runtime");
-                // The old full solver clamps the period-weighted transfer and base gains before utilization.
-                // A signed unweighted month contributes exactly zero when fH is zero.
-                // Preserve the hold for any active signed thermal boundary.
-                Require(f[m]==0||(r.HeatTransferHeatingKilowattHours>=0&&r.BaseHeatGainsHeatingKilowattHours>=0),"signed active monthly thermal boundary unsupported");
+                // Signed B8110 values are legal, including active months.
+                // The common service boundary uses the same nonnegative
+                // period contribution as the qualified local H5056 operator.
+                // Finite inputs, the exact period and the source climate remain required.
             }
             var specific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(z.Emission.RoomControlType, z.Emission.EmitterType, z.Emission.HeatingCostAccountingType);
-            zones.Add(new(p.ZoneId,V(m=>p.Months[m].HeatTransferHeatingKilowattHours*f[m]),V(m=>p.Months[m].BaseHeatGainsHeatingKilowattHours*f[m]),
+            zones.Add(new(p.ZoneId,V(m=>K.HeatingPeriodServiceContribution(p.Months[m].HeatTransferHeatingKilowattHours,f[m])),
+                V(m=>K.HeatingPeriodServiceContribution(p.Months[m].BaseHeatGainsHeatingKilowattHours,f[m])),
                 Freeze(p.Months.Select(m=>m.NumericalParameterHeating!.Value)),V(m=>K.Eq64MonthlyHeatingEmissionLoss(specific,d[m],op.DailyHeatingHours,z.ReferenceArea)),z.HeatingDistribution,z.ConditionedHeatingDistribution,
                 V(m=>K.Eq8MonthlyUsefulDhw(op.DailyDhwWhPerSquareMetre,z.GrossArea,op.UsageDays[m])),z.DhwEmission,z.DhwDistribution,z.RecoverableDhw));
         }
         var bf=local.Sum(z=>z.ReferenceArea);var bgf=local.Sum(z=>z.GrossArea);
         var mean=K.Eq2MeanHeatingCircuitTemperature(physical.HeatingNetwork.DesignFlowTemperatureCelsius,physical.HeatingNetwork.DesignReturnTemperatureCelsius);
         var time=new B.Timebase(Freeze(heatingDays),Freeze(op.UsageDays),op.DailyHeatingHours,Freeze(Enumerable.Repeat(mean,12)),Freeze(outdoor),Freeze(op.DhwPipeMeanCelsius),bf,op.DailyDhwWhPerSquareMetre,op.ConditionedTemperatureCelsius,op.DhwStorageMeanCelsius,physical.DhwNetwork.StorageVolumeLitres!.Value,op.HigherToLowerHeatingValueFactor,op.Source);
-        J.Component BindComponent(EawBuildingEquipmentView e,ComponentBoundary c)=>new(e.Id,Array.AsReadOnly(c.Shares.ToArray()),c.HeatRecipient,c.Source);
-        var input=new J.PhysicalInput(physical.HeatingNetwork,physical.MainLengthMetres,physical.RiserLengthMetres,physical.DhwNetwork,bgf,op.DailyDhwOperatingHours,Freeze(op.HeatingPumpHours),BindComponent(hc,physical.HeatingCircuit),BindComponent(dc,physical.DhwCircuit),BindComponent(store,physical.DhwStorage)){HeatingPumpRating=op.HeatingPumpRating,LocalDhwOutlets=localDhwOutlets};
-        return new(buildingId,plant.Id,gen.Id,first.ClimateBasis,time,input,zones.AsReadOnly());
+        J.Component BindComponent(string id,ComponentBoundary c)=>new(id,Array.AsReadOnly(c.Shares.ToArray()),c.HeatRecipient,c.Source);
+        var input=new J.PhysicalInput(physical.HeatingNetwork,physical.MainLengthMetres,physical.RiserLengthMetres,physical.DhwNetwork,bgf,op.DailyDhwOperatingHours,Freeze(op.HeatingPumpHours),BindComponent(topology.HeatingCircuitId,physical.HeatingCircuit),BindComponent(topology.DhwCircuitId,physical.DhwCircuit),BindComponent(topology.DhwStorageId,physical.DhwStorage)){HeatingPumpRating=op.HeatingPumpRating,LocalDhwOutlets=localDhwOutlets,Buffer=buffer};
+        return new(buildingId,topology.PlantId,topology.GeneratorId,first.ClimateBasis,time,input,zones.AsReadOnly());
     }
 
     public static Result Calculate(EawBuildingOwnershipView ownership,string buildingId,H5056HeatingGenerationInput generator,H5056AuxiliaryEnergyInput auxiliary,CommonPhysical physical,Operation operation,IReadOnlyList<ZoneLocal> local,bool localDhwOutlets=false)

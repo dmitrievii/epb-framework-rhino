@@ -12,6 +12,12 @@ public static class H5058OperatingTimeBoundary
     public static Receipt Resolve(H5058CoolingDefinition definition, ResolvedUsageProfile profile,
         IReadOnlyList<double> calendarDays, H5058Eq1To18MonthlyLedger ledger, H5057ZoneResult? rlt)
     {
+        return Resolve(definition,profile,calendarDays,ledger.CoolingPeriodFraction.ToArray(),rlt);
+    }
+
+    internal static Receipt Resolve(H5058CoolingDefinition definition, ResolvedUsageProfile profile,
+        IReadOnlyList<double> calendarDays, IReadOnlyList<double> fractions,H5057ZoneResult? rlt)
+    {
         var daily = profile.DailyRltHours ?? profile.DailyCoolingHours ?? profile.DailyUsageHours;
         var usage = profile.MonthlyUsageDays.ToArray();
         var source = "B8110 usage profile";
@@ -24,7 +30,7 @@ public static class H5058OperatingTimeBoundary
                 throw new ArgumentException("REF9X: H5057 runtime must be a complete constant daily schedule.");
             daily = hours[0]; usage = rlt.MonthlyUsageDays.ToArray(); source = "H5057 physical runtime";
         }
-        return Calculate(definition, daily, usage, calendarDays, ledger.CoolingPeriodFraction.ToArray(), source);
+        return Calculate(definition, daily, usage, calendarDays, fractions, source);
     }
 
     public static Receipt Calculate(H5058CoolingDefinition definition, double daily, IReadOnlyList<double> usage,

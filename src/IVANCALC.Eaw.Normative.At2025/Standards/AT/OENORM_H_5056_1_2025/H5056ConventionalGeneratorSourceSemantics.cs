@@ -183,7 +183,7 @@ public static class H5056ConventionalGeneratorSourceSemantics
         if (validationOnlyContext) return;
         var blockers = ForPreset(preset).Where(x => !x.ProductionExecutionAllowed).ToArray();
         if (blockers.Length == 0) return;
-        throw new InvalidOperationException(
+        throw new H5056SourceUnavailableException(
             $"EAW-H5056-PH53-BLOCKED: preset '{preset}' is not eligible for generic production while {string.Join(", ", blockers.Select(x => x.FindingId + "/" + x.ErrorCode))} remain unresolved. Use an explicit validation-only context only for forensic replay.");
     }
 

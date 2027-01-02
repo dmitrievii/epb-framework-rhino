@@ -98,6 +98,34 @@ H5057RltResult Run((EawProject Project,H5057RltDefinition[] Definitions,H5057Ope
     return calc.CompletePostBalance(f.Project,f.Definitions,calc.CalculatePreBalance(f.Project,f.Definitions,profiles),
         demand,climate,profiles,f.Schedules);
 }
+// Reuse the B3 monthly rig with one zero process demand. The heating
+// volume alone exceeds the hygienic floor. Night volume is additional.
+var vvsInput = new H5057VvsMonthInput(30,20,12,8,10,10,1000,1500,0,200,0,
+    20,26,35,17,.5,5000,20,1000,1800,900,.2,.8);
+var vvsFlow = H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput);
+var expectedVolume = 1300*1000/(200*.34*15)*120+20000;
+var branchFlow = H5057VvsMonthlyDiagnostic.Evaluate(vvsInput);
+Check(Near(branchFlow.IntegratedVolume,expectedVolume+500*80) &&
+    Near(branchFlow.CoolingMonthlyAch,vvsFlow.CoolingMonthlyAch) &&
+    Near(branchFlow.HeatingMonthlyAch,vvsFlow.HeatingMonthlyAch),
+    "coupled operating-flow diagnostic includes the inactive process minimum without changing ACH");
+Check(Near(vvsFlow.IntegratedVolume,expectedVolume) &&
+    Near(vvsFlow.HeatingFanEnergy+vvsFlow.CoolingFanEnergy,vvsFlow.SupplyEnergy+vvsFlow.ExtractEnergy),
+    "Eq66 applies the hygiene floor once across the process periods");
+Check(Near(H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput with {HeatingDemand=0}).IntegratedVolume,120000),
+    "night flow survives a hygiene-limited month");
+Check(H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(vvsInput with {DesignFlow=1000}).CapacityLimited,
+    "limited VVS retains the shortfall");
+var vvsFixture = Build(5000,5000);
+var vvsDefinitions = vvsFixture.Definitions.Select(d=>d with {
+    SystemKind=H5057SystemKind.VariableVolumeProcess,SharedFanOwner=null,
+    DailyRltHoursOverride=16,SourceInputsClosed=true }).ToArray();
+var vvsResult = Run((vvsFixture.Project,vvsDefinitions,vvsFixture.Schedules),rk);
+var firstVvs = vvsResult.Zones.First();
+Check(firstVvs.UsefulHeatingAirRenewal[0]>0 && !firstVvs.SourceInputsClosed &&
+    Near(firstVvs.MonthlyFanReceipts[0].IntegratedVolume,
+        profile.HygienicAirChangePerHour*firstVvs.EffectiveAirVolumeCubicMetres*profile.DailyUsageHours*usage[0]),
+    "postbalance VVS uses climate-corrected LE and hygienic hours without closing an uncoupled prebalance");
 H5057RltDefinition[] Group(H5057RltDefinition[] definitions,string owner)=>definitions
     .Where(d=>d.SharedFanOwner!.OwnerKey=="RLT:AHU:"+owner).ToArray();
 (H5057CommonFanSettlement.Candidate Fan,H5057CommonAirTreatmentSettlement.Candidate Treatment) Settle(

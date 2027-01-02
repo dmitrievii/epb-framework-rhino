@@ -74,6 +74,21 @@ var joint=H5056HeatPumpRuntimeCalculator.ResolveJoint(40,10,8,20,5,10,policy);
 Near(joint.TotalRuntimeHours,8,"shared compressor runtime");
 Near(joint.CommonLoadFactor,.8,"shared compressor load");
 Reject(()=>H5056HeatPumpRuntimeCalculator.ResolveJoint(70,10,8,20,5,10,policy),"joint compressor overload");
+// Two sinks on one declared outdoor-air compressor. Export the intermediate
+// results for the independent source-equation comparison in CI.
+foreach (double load in new[]{0.0, 0.25, 0.75, 1.0})
+{
+    double hPower = Table43CapacityKilowatts(families[0], 10, 35, 7);
+    double wPower = Table43CapacityKilowatts(families[0], 10, 55, 7);
+    double hHeat = 40 * load, wHeat = 56.184 * load;
+    var duty = H5056HeatPumpRuntimeCalculator.ResolveJoint(hHeat,hPower,10,wHeat,wPower,10,policy);
+    var hFactor = Table44PartLoadFactor(true,duty.CommonLoadFactor,0,10);
+    var wFactor = Table44PartLoadFactor(false,duty.CommonLoadFactor,150,10);
+    var heat = CalculateEnergy(hHeat,.42,35,7,hFactor,1);
+    var water = CalculateEnergy(wHeat,.42,55,7,wFactor,1);
+    receipts.Add(new {kind="jointEnergy",load,hPower,wPower,duty.TotalRuntimeHours,duty.CommonLoadFactor,
+        hFactor,wFactor,heat,water});
+}
 var bins=new Dictionary<int,double>{{-5,2},{-2,1},{0,3},{5,4}};
 var alt=H5056BivalentAlternativeHeatAllocationCalculator.Calculate(bins,20,-2);
 var par=H5056BivalentParallelHeatAllocationCalculator.Calculate(1920,bins,20,-2);
@@ -105,6 +120,13 @@ foreach(var p in new[]{1.2,5,20})
 }
 Reject(()=>H5056ChpSourceSemantics.CalculateModulatingCombinedMonthBlocked(),"fuel cell source blocker");
 Near(H5056SolarThermalSourceSemantics.ProportionalHeatingPeriodCapScale(1000,400),.5,"solar cap named reconciliation");
+Reject(()=>H5056AnnexBAbsorptionFeedbackCalculator.ThermalProvision(-1),"negative machine heat");
+Reject(()=>H5056AnnexBAbsorptionFeedbackCalculator.ThermalProvision(double.MaxValue),"provision overflow");
+foreach(var incremental in new[]{0.0,2.1,7.5})
+{
+    var balance=H5056AnnexBAbsorptionFeedbackCalculator.ComputeMonthlyFeedback(100,30,30+incremental);
+    Near(balance.AdjustedAbsorptionHeatKilowattHours,105+incremental,"Annex B purchased heat");
+}
 var file=Environment.GetEnvironmentVariable("E5D4C1_RECEIPTS");
 if(!string.IsNullOrEmpty(file))File.WriteAllText(file,JsonSerializer.Serialize(new{checks=count,failures,receipts},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"E5D4C1 checks={count} passed={count-failures.Count} failed={failures.Count} receipts={receipts.Count}");

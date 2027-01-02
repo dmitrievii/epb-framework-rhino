@@ -123,6 +123,15 @@ public sealed record H5056DhwPhysicalTopology(
 /// <summary>H 5056-1:2025 Tables 4-17 and H 5056-2 topology rows for the ten Phase-3 reference cases.</summary>
 public static class H5056DhwLossCatalog
 {
+    /// <summary>Table 2 thermal network row independent of the heat generator.
+    /// No storage or circulation. Used only where this recovery convention applies.</summary>
+    public static H5056DhwLossInput InstantaneousResidentialNetwork() => Row(
+                H5056PipeLocation.Unconditioned, H5056PipeInsulationRatio.OneThird, false,
+                H5056PipeLocation.Conditioned, H5056PipeInsulationRatio.OneThird, false,
+                false, H5056DhwBranchMaterial.SteelOrUnknown, H5056DhwStorageType.None,
+                false, false, false, H5056PipeLocation.NotApplicable, 1, null, true,
+                "H 5056-2 Table 2, pp.9-11");
+
     private static readonly IReadOnlyDictionary<H5056HeatingDhwPreset, H5056DhwLossInput> Rows =
         new Dictionary<H5056HeatingDhwPreset, H5056DhwLossInput>
         {
@@ -141,12 +150,7 @@ public static class H5056DhwLossCatalog
                 true, false, false, H5056PipeLocation.Unconditioned, 1, null, true,
                 "H 5056-2 Table 4, pp.13-15"),
 
-            [H5056HeatingDhwPreset.EfhGasCombination70_55] = Row(
-                H5056PipeLocation.Unconditioned, H5056PipeInsulationRatio.OneThird, false,
-                H5056PipeLocation.Conditioned, H5056PipeInsulationRatio.OneThird, false,
-                false, H5056DhwBranchMaterial.SteelOrUnknown, H5056DhwStorageType.None,
-                false, false, false, H5056PipeLocation.NotApplicable, 1, null, true,
-                "H 5056-2 Table 2, pp.9-11"),
+            [H5056HeatingDhwPreset.EfhGasCombination70_55] = InstantaneousResidentialNetwork(),
 
             [H5056HeatingDhwPreset.EfhDistrictHeating70_55] = Row(
                 H5056PipeLocation.Conditioned, H5056PipeInsulationRatio.ThreeThirds, false,

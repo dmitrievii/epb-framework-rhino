@@ -342,7 +342,8 @@ public sealed class SolarThermalComponent : GH_Component
         p.AddNumberParameter("Horizon Angle", "Horizon", "Terrain/horizon angle [°].", GH_ParamAccess.item);
         p.AddNumberParameter("Pipe Length", "Pipe Length", "Optional declared collector-circuit pipe length [m].", GH_ParamAccess.item);
         p.AddTextParameter("Served Zone ID", "Zone ID", "Optional explicit single zone served by this solar-thermal installation. Required when multiple Heating/DHW zone definitions or mixed regulatory use would otherwise make owner ambiguous. Solar thermal remains a standalone GH component; no collector area is duplicated.", GH_ParamAccess.item);
-        for (var i = 0; i < 6; i++) p[i].Optional = true;
+        p.AddGenericParameter("DHW Charging Loop", "DHW Loop", "Optional typed solar DHW circuit and connected cylinder declaration.", GH_ParamAccess.item);
+        for (var i = 0; i < 7; i++) p[i].Optional = true;
     }
 
     protected override void RegisterOutputParams(GH_OutputParamManager p)
@@ -489,6 +490,21 @@ public sealed class SolarThermalComponent : GH_Component
             && surfaces.All(x => Math.Abs(x.TiltDegrees - 45.0) <= 1.0 && AngularDelta(x.AzimuthDegrees, 180.0) <= 5.0)
             && Math.Abs(horizon - 10.0) <= 0.5;
 
+        var loopInput = EawDataAccess.Object(da, 6);
+        var loop = loopInput as EawSolarDhwLoop;
+        if (loopInput is not null && (loop is null || service != "DHW_ONLY" || servedZoneId is null ||
+            loop.ZoneId != servedZoneId || string.IsNullOrWhiteSpace(loop.CylinderId) ||
+            string.IsNullOrWhiteSpace(loop.RegisterId) || loop.RegisterId != loop.CollectorReturnRegisterId ||
+            new[] { loop.CylinderLitres, loop.RegisterConductanceWattsPerKelvin, loop.DesignFlowLitresPerHour,
+                loop.PumpWatts, loop.PumpStartDifferenceKelvin, loop.PipeHeatLossWattsPerMetreKelvin }
+                .Any(x => !double.IsFinite(x) || x <= 0) ||
+            new[] { loop.ConditionedPipeMetres, loop.UnconditionedPipeMetres, loop.PumpStopDifferenceKelvin }
+                .Any(x => !double.IsFinite(x) || x < 0) ||
+            loop.PumpStopDifferenceKelvin >= loop.PumpStartDifferenceKelvin ||
+            pipe != loop.ConditionedPipeMetres + loop.UnconditionedPipeMetres))
+            diagnostics.Add(EawDiagnosticsFactory.Error(DiagnosticCodes.SolarThermalExecutionHold,
+                "Solar DHW loop requires matching zone and register connections, complete positive equipment data and pipe segments matching the declared total length."));
+
         var invalid = diagnostics.Any(IsError) || collector is null || service is null;
         var note = $"Stage D solar thermal; ÖNORM H 5056-1:2025-10 Table 50 collector={collector?.Id ?? collectorToken}, η0,Ap={collector?.Eta0 ?? 0:G17}, a1,Ap={collector?.A1 ?? 0:G17}; service={service ?? serviceToken}. H5056 executable Table-49 validation route supported={executionSupported}.";
         var data = new EawSolarThermalData(
@@ -504,7 +520,7 @@ public sealed class SolarThermalComponent : GH_Component
             collector?.Eta0 ?? 0.0,
             collector?.A1 ?? 0.0,
             executionSupported,
-            servedZoneId);
+            servedZoneId) { DhwChargingLoop = loop };
         var value = new EawSolarThermalSystem(
             $"Solar thermal {collector?.Label ?? collectorToken}; {area:0.###} m²; {service ?? serviceToken}; execution-supported={executionSupported}",
             EawFingerprint.Of(data), invalid) { Data = data };

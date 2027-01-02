@@ -33,7 +33,16 @@ public sealed record H5057VvsReferenceTreatmentReceipt(double SupplyHeatingKwh,d
 public static class H5057VvsMonthlyDiagnostic
 {
     public const double AirVolumetricHeatCapacityWhPerM3K = 0.34;
-    public static H5057VvsMonthReceipt Evaluate(H5057VvsMonthInput x)
+    /// <summary>Coupled B3 diagnostic. Integrate the operating flows transferred to
+    /// the building, including each branch's minimum. No fan energy posting.</summary>
+    public static H5057VvsMonthReceipt Evaluate(H5057VvsMonthInput x) =>
+        EvaluateFlow(x, integrateOperatingFlows: true);
+
+    /// <summary>Fan and treatment boundary with the monthly Eq. 66 minimum.</summary>
+    public static H5057VvsMonthReceipt EvaluateProcessVolume(H5057VvsMonthInput x) =>
+        EvaluateFlow(x, integrateOperatingFlows: false);
+
+    private static H5057VvsMonthReceipt EvaluateFlow(H5057VvsMonthInput x, bool integrateOperatingFlows)
     {
         ArgumentNullException.ThrowIfNull(x);
         var nonnegative = new[] { x.CalendarDays,x.UsageDays,x.HeatingUsageDays,x.CoolingUsageDays,
@@ -67,8 +76,12 @@ public static class H5057VvsMonthlyDiagnostic
         var nightVolume=Math.Min(x.NightFlow,x.DesignFlow)*x.NightHours;
         var hVolume=hFlow*hHours; var cVolume=cFlow*cHours;
         var hygieneVolume=x.HygienicAch*x.ZoneVolume*x.DailyUsageHours*x.UsageDays;
-        // Eq.66 lower bound; no silent admission of an infeasible duty calendar.
-        var volume=Math.Max(hVolume+cVolume,hygieneVolume)+nightVolume;
+        // H 5057-1:2025-10 p. 26 Eq. 66 uses the process rates of Eqs. 23/24
+        // before the monthly hygienic floor. The coil still sees operating flow.
+        var processVolume = Math.Min(x.DesignFlow, hAch*x.ZoneVolume)*hHours
+                          + Math.Min(x.DesignFlow, cAch*x.ZoneVolume)*cHours;
+        var transported = integrateOperatingFlows ? hVolume + cVolume : processVolume;
+        var volume = Math.Max(transported, hygieneVolume) + nightVolume;
         var mean=volume/(24*x.CalendarDays);
         if(mean>x.DesignFlow || volume>x.DesignFlow*(Math.Max(usageHours,x.DailyUsageHours*x.UsageDays)+x.NightHours)+1e-7)
             capacityLimited=true;

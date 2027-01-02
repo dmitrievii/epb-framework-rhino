@@ -320,7 +320,11 @@ public sealed class EpbModelComponent : GH_Component
         if(rawDistrictReceipts.Any(x=>x is not IVANCALC.Eaw.Orchestration.H5050NativeDistrictEnergyCandidate))
             throw new InvalidOperationException("EN45-6E4-RECEIPT_TYPE: only typed District Energy Monthly Receipt candidates are supported");
         var districtReceipts=rawDistrictReceipts.Cast<IVANCALC.Eaw.Orchestration.H5050NativeDistrictEnergyCandidate>().ToArray();
-        var frozenNetworks=resolvedTechnicalSystems?.FrozenDistrictEnergyNetworks ??
+        if(resolvedTechnicalSystems is {} physicalSystems)
+                foreach(var heating in physicalSystems.Heating)
+                    if(!heating.IsPlaceholder&&heating.Data is {} equipment)
+                        CanonicalEquipment.ValidateHeating(equipment);
+            var frozenNetworks=resolvedTechnicalSystems?.FrozenDistrictEnergyNetworks ??
             Array.Empty<IVANCALC.Epb.Core.TechnicalSystems.En15316Part45FrozenDistrictEnergyContract>();
         foreach(var receipt in districtReceipts)
         {
@@ -470,6 +474,7 @@ public sealed class EpbModelComponent : GH_Component
             model=HebAuthoringRuntime.Bind(model,hourlyAssignmentPlan);
             model=CatalogAuthoringRuntime.Bind(model,hourlyAssignmentPlan);
             model=CanonicalEquipment.BindMonthly(model,hourlyAssignmentPlan);
+            model=CanonicalH505xCalculateRuntime.ReleaseImportedHeating(model,buildingModel);
             if(dhwService is not null)model=model with {PhysicalDhwService=dhwService,
                 ValueFingerprint=EawFingerprint.Of(new{model.ValueFingerprint,DhwService=dhwService})};
             diagnostics=EawDiagnosticsFactory.Build("EPB Model · AT_NORMATIVE",model.AuthoringDiagnostics);

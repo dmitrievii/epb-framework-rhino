@@ -5,6 +5,8 @@ using IVANCALC.Eaw.BuildingIntegration;
 using IVANCALC.Eaw.Grasshopper.Components;
 using IVANCALC.Eaw.Grasshopper.Goo;
 using System.Reflection;
+using System.Collections;
+using GH_IO.Serialization;
 
 var failed = new List<string>();
 var checks = 0;
@@ -50,6 +52,25 @@ Check(hotelUse.Profile?.Id.Value == "HOTEL", "Hotel profile selected");
 Check(Math.Abs((hotelUse.Profile?.HygienicAirChangePerHour ?? -1) - 0.65) < 1e-9, "Hotel source hygienic ACH is 0.65 1/h");
 Check(Math.Abs((hotelUse.Profile?.RltAirChangePerHour ?? -1) - 1.0) < 1e-9, "Hotel source RLT ACH is 1.0 1/h");
 var originalFingerprint = hotel.ValueFingerprint;
+
+var methods=typeof(ZoneManagerComponent);
+var parameterRows=((IEnumerable)methods.GetMethod("ActiveFunctionalProfileParameters",flags)!
+    .Invoke(manager,null)!).Cast<object>().ToDictionary(row=>(string)row.GetType().GetProperty("Key")!.GetValue(row)!);
+string[] expectedFields=["HeatingSetpoint","CoolingSetpoint","DailyUsageHours","DailyHeatingHours",
+    "AnnualHeatingDays","DailyCoolingHours","HumidityClass","MoistureExcess","HumidityRequirement",
+    "HygienicAch","RltAch","DailyRltHours","AnnualRltDays","NightAch","DailyNightVentHours","AnnualCoolingDays",
+    "InternalGainsH","InternalGainsC","PersonGainFraction","EquipmentGainFraction","MaintainedIlluminance",
+    "AnnualLightingDay","AnnualLightingNight","DhwDemand"];
+foreach(var key in expectedFields)
+{
+    Check(parameterRows.ContainsKey(key),$"AT dataset field {key} has a workspace row");
+    var provenance=(string)methods.GetMethod("ActiveProfileParameterSource",flags)!.Invoke(manager,[key])!;
+    Check(provenance.Contains("B 8110-5:2025-10")&&provenance.Contains("/HOTEL"),$"{key} resolves provenance");
+}
+var schedules=((IEnumerable)methods.GetMethod("ActiveFunctionalProfileSchedules",flags)!
+    .Invoke(manager,null)!).Cast<object>().ToDictionary(row=>(string)row.GetType().GetProperty("Key")!.GetValue(row)!);
+Check(schedules.ContainsKey("MonthlyUsageDays")&&schedules.ContainsKey("MonthlyUsageHours"),
+    "Workspace exposes both the source calendar and its derived monthly hours");
 
 var trySet = typeof(ZoneManagerComponent).GetMethod("TrySetFunctionalProfileOverride", flags)!;
 var invokeArgs = new object?[] { "HygienicAch", 0.38, null };
@@ -104,6 +125,16 @@ Check(Math.Abs((setpointUse.CoolingSetpointCelsius ?? -1) - 25.0) < 1e-9 && setp
 Check(Math.Abs((Resolved(setpointUse).CoolingSetpointCelsius ?? -1) - 25.0) < 1e-9
     && Math.Abs((setpointUse.Profile?.CoolingSetpointCelsius ?? -1) - 26.0) < 1e-9,
     "AT source profile stays immutable while transient resolved profile carries cooling setpoint override");
+var archive=new GH_Chunk();
+methods.GetMethod("WriteUsageProfiles",flags)!.Invoke(manager,[archive]);
+var reopened=new ZoneManagerComponent();
+methods.GetMethod("ReadUsageProfiles",flags)!.Invoke(reopened,[archive]);
+var reopenedInput=new GH_TestDataAccess().WithInput(0,model);
+reopened.TestSolve(reopenedInput);
+var restored=(EawZoneAssignmentPlan)reopenedInput.Data[0]!;
+Check(restored.ValueFingerprint==setpoint.ValueFingerprint&&
+      Resolved(restored.IndoorConditionsByZoneId["Z01"]).CoolingSetpointCelsius==25,
+    "Reopened input retains the effective override and calculation identity");
 
 // Changing source profile clears project overrides, preventing accidental carry-over.
 typeof(ZoneManagerComponent).GetMethod("SetProfile", flags)!.Invoke(manager, new object[] { "OFFICE" });
@@ -111,6 +142,63 @@ var office = (EawZoneAssignmentPlan)Solve().Data[0]!;
 Check(office.IndoorConditionsByZoneId["Z01"].Profile?.Id.Value == "OFFICE", "profile change succeeds");
 Check(office.IndoorConditionsByZoneId["Z01"].CoolingSetpointCelsius != 25.0,
     "profile change clears stale project overrides");
+
+foreach(var id in new[]{"WG_1_2","WG_10_PLUS","OFFICE"})
+{
+    methods.GetMethod("SetProfile",flags)!.Invoke(manager,[id]);
+    var assigned=(EawZoneAssignmentPlan)Solve().Data[0]!;
+    Check(assigned.IndoorConditionsByZoneId["Z01"].Profile?.Id.Value==id,
+        $"Historical corpus profile {id} reaches the calculation-ready assignment");
+}
+methods.GetMethod("CloneActiveAsProjectProfile",flags)!.Invoke(manager,["Office schedule"]);
+var days=Enumerable.Repeat(18d,12).ToArray();
+var scheduleArgs=new object?[]{"MonthlyUsageDays",days,null};
+Check((bool)methods.GetMethod("TrySetFunctionalProfileSchedule",flags)!.Invoke(manager,scheduleArgs)!,
+    "Cloned profile accepts a declared monthly calendar",scheduleArgs[2]?.ToString()??"");
+var scheduleArchive=new GH_Chunk();
+methods.GetMethod("WriteUsageProfiles",flags)!.Invoke(manager,[scheduleArchive]);
+var restoredClone=new ZoneManagerComponent();
+methods.GetMethod("ReadUsageProfiles",flags)!.Invoke(restoredClone,[scheduleArchive]);
+var restoredCloneInput=new GH_TestDataAccess().WithInput(0,model);
+restoredClone.TestSolve(restoredCloneInput);
+var cloneUse=((EawZoneAssignmentPlan)restoredCloneInput.Data[0]!).IndoorConditionsByZoneId["Z01"];
+Check(cloneUse.Profile?.Id.Value=="OFFICE"&&Resolved(cloneUse).MonthlyUsageDays.ToArray().SequenceEqual(days),
+    "Cloned profile restores declared calendar and source identity");
+
+object? Edit(string name,params object?[] values)=>methods.GetMethod(name,flags)!.Invoke(manager,values);
+EawZoneAssignmentPlan Plan()=>(EawZoneAssignmentPlan)Solve().Data[0]!;
+var inherited=Plan();
+Edit("EditZoneFunctionalProperty","Z01","InternalGainsH",4.5d);
+var individual=Plan();
+Check(Resolved(individual.IndoorConditionsByZoneId["Z01"]).InternalGainsHeatingWattsPerSquareMetre==4.5&&
+      Resolved(individual.IndoorConditionsByZoneId["Z01"]).MonthlyUsageDays.ToArray().SequenceEqual(days)&&
+      individual.ValueFingerprint!=inherited.ValueFingerprint,
+      "Individual gain override retains independently inherited calendar and invalidates fingerprint");
+Edit("EditZoneUsageCalendar",(object)new[]{"Z01"},Enumerable.Repeat(16d,12).ToArray());
+var changedCalendar=Plan();
+Check(Resolved(changedCalendar.IndoorConditionsByZoneId["Z01"]).MonthlyUsageDays.ToArray().All(d=>d==16),
+    "Individual calendar takes precedence over Functional Set calendar");
+Edit("AddSet","Second use");
+Edit("SetProfile","HOTEL");
+Edit("AssignZoneToSet","Z01","Second use");
+var reassigned=Plan();
+var useAfterMove=Resolved(reassigned.IndoorConditionsByZoneId["Z01"]);
+Check(useAfterMove.Id.Value=="HOTEL"&&useAfterMove.InternalGainsHeatingWattsPerSquareMetre==4.5&&
+      useAfterMove.MonthlyUsageDays.ToArray().All(d=>d==16),
+    "Independent overrides survive a change of Functional Set and normative profile");
+var individualArchive=new GH_Chunk();
+Edit("WriteUsageProfiles",individualArchive);
+var restoredIndividual=new ZoneManagerComponent();
+methods.GetMethod("ReadUsageProfiles",flags)!.Invoke(restoredIndividual,[individualArchive]);
+var individualInput=new GH_TestDataAccess().WithInput(0,model);
+restoredIndividual.TestSolve(individualInput);
+Check(((EawZoneAssignmentPlan)individualInput.Data[0]!).ValueFingerprint==reassigned.ValueFingerprint,
+    "Zone profile archive restores assignment, sparse overrides and fingerprint");
+Edit("EditZoneUsageCalendar",(object)new[]{"Z01"},null);
+Edit("EditZoneFunctionalProperty","Z01","InternalGainsH",null);
+var reset=Plan().IndoorConditionsByZoneId["Z01"];
+Check(reset.ProfileOverrides is not {HasAny:true}&&Resolved(reset).MonthlyUsageDays.ToArray().SequenceEqual(reset.Profile!.MonthlyUsageDays.ToArray()),
+    "Individual reset returns each value to the current inherited profile");
 
 if (failed.Count > 0)
 {

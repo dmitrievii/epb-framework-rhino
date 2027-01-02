@@ -1,6 +1,7 @@
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
 using IVANCALC.Eaw.Core.Diagnostics;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using B=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056OrdinarySharedDistrictBoundary;
 using K=IVANCALC.Eaw.Normative.At2025.H5056_1.H5056NormativeEquationKernel;
 
@@ -18,21 +19,49 @@ public static class H5056OrdinarySharedDistrictSettlement
         // Ephemeral comparative default, never a user-declared physical nameplate or as-built pipe path.
         [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         public bool AutomaticSymmetricDefault {get;private init;}
+        public bool AggregateCircuitOperation {get;private init;}
         public static PhysicalEvidence? MaterializeSymmetricDefault(EawProject project,IReadOnlyList<H5056HeatingDhwDefinition> definitions)
+            => MaterializeDefault(project,definitions,out _);
+
+        public static PhysicalEvidence? MaterializeDefault(EawProject project,IReadOnlyList<H5056HeatingDhwDefinition> definitions,out string? rejection)
         {
+            rejection=null;
             var preset=project.RegulatoryContext.BuildingCategory switch {
                 BuildingCategory.SingleFamilyHouse=>H5056HeatingDhwPreset.EfhDistrictHeating70_55,
                 BuildingCategory.NonResidentialBuilding=>H5056HeatingDhwPreset.NwgDistrictHeating60_35,
                 _=>(H5056HeatingDhwPreset?)null};
-            if(preset is null||project.RegulatoryContext.AssessmentType!=AssessmentType.NewBuilding||definitions.Count<2||definitions.Any(x=>x.Preset!=preset||x.GeneratorClassification?.NominalPowerKilowatts is not null||x.GeneratorClassification?.DistrictSupplyClass is not (null or H5056DistrictSupplyClass.NonRenewable)))return null;
+            if(preset is null||project.RegulatoryContext.AssessmentType!=AssessmentType.NewBuilding||definitions.Count<2)
+            {
+                rejection=$"Default district scope: category={project.RegulatoryContext.BuildingCategory}, assessment={project.RegulatoryContext.AssessmentType}, definitions={definitions.Count}.";
+                return null;
+            }
+            var incompatible=definitions.FirstOrDefault(x=>x.Preset!=preset||x.GeneratorClassification?.NominalPowerKilowatts is not null||x.GeneratorClassification?.DistrictSupplyClass is not (null or H5056DistrictSupplyClass.NonRenewable));
+            if(incompatible is not null)
+            {
+                rejection=$"Default district equipment: zone={incompatible.ZoneId.Value}, preset={incompatible.Preset}, required preset={preset}, rating={incompatible.GeneratorClassification?.NominalPowerKilowatts}, supply={incompatible.GeneratorClassification?.DistrictSupplyClass}.";
+                return null;
+            }
             B.Boundary b;
-            try{b=B.Resolve(project,definitions);}catch(InvalidOperationException){return null;}catch(ArgumentException){return null;}
+            try{b=B.Resolve(project,definitions);}
+            catch(Exception ex) when(ex is InvalidOperationException or ArgumentException){rejection=ex.Message;return null;}
             // Deliberately limited to identical normative area/branch models: an equal
             // equivalent share is a symmetric default model, not an observed physical destination.
             // Existing Table 26 / DHW default lengths are used, not nine full common networks.
-            if(b.Zones.Any(z=>!Near(z.GrossArea,b.Zones[0].GrossArea)||!Near(z.ReferenceArea,b.Zones[0].ReferenceArea)||!Near(z.HeatingBranch.LengthMetres,b.Zones[0].HeatingBranch.LengthMetres)||!Near(z.DhwBranchMetres,b.Zones[0].DhwBranchMetres)))return null;
             var first=project.UseZones[0];
-            if(project.UseZones.Any(z=>z.UsageProfileId!=first.UsageProfileId||z.ProfileOverrides is not null||!Near(z.ConditionedGrossVolumeCubicMetres,first.ConditionedGrossVolumeCubicMetres)||z.ConstructionMassClass!=first.ConstructionMassClass||z.EffectiveHeatCapacityKiloJoulesPerKelvin!=first.EffectiveHeatCapacityKiloJoulesPerKelvin))return null;
+            // PrepareDhw checks the resolved common calendar and temperatures.
+            // Profile provenance alone cannot establish or invalidate those inputs.
+            var heterogeneous=b.Zones.Any(z=>!Near(z.ReferenceArea,b.Zones[0].ReferenceArea)||
+                !Near(z.GrossArea,b.Zones[0].GrossArea)||!Near(z.HeatingBranch.LengthMetres,b.Zones[0].HeatingBranch.LengthMetres)||
+                !Near(z.DhwBranchMetres,b.Zones[0].DhwBranchMetres))||
+                project.UseZones.Any(z=>!Near(z.ConditionedGrossVolumeCubicMetres,first.ConditionedGrossVolumeCubicMetres)||
+                    z.ConstructionMassClass!=first.ConstructionMassClass||z.EffectiveHeatCapacityKiloJoulesPerKelvin!=first.EffectiveHeatCapacityKiloJoulesPerKelvin);
+            if(heterogeneous)
+            {
+                var equivalent=b.Zones.Select(z=>z.ReferenceArea/b.ReferenceArea)
+                    .Zip(b.Zones,(share,z)=>new HeatDestination(z.ZoneId,share,share,share)).ToArray();
+                return new(b.GeneratorId,"P05 comparative BF equivalent-length allocation; aggregate common circuit",Array.AsReadOnly(equivalent),0)
+                    {AutomaticSymmetricDefault=true,AggregateCircuitOperation=true};
+            }
             var shares=b.Zones.Select(z=>new HeatDestination(z.ZoneId,1.0/b.Zones.Count,1.0/b.Zones.Count,1.0/b.Zones.Count)).ToArray();
             return new(b.GeneratorId,"REF18D HF3: symmetric normative equivalent pipe model; no as-built destinations; Eq76 inherited design-equivalent pump sizing; comparative only",Array.AsReadOnly(shares),0){AutomaticSymmetricDefault=true};
         }
@@ -57,7 +86,8 @@ public static class H5056OrdinarySharedDistrictSettlement
         if(evidence.AutomaticSymmetricDefault)
         {
             var resolved=PhysicalEvidence.MaterializeSymmetricDefault(project,definitions);
-            Need(resolved is not null&&resolved.GeneratorId==evidence.GeneratorId&&resolved.SourceId==evidence.SourceId&&evidence.HeatingExchangerRatingKw==0&&resolved.Destinations.SequenceEqual(d),"stale or invalid symmetric normative default model");
+            Need(resolved is not null&&resolved.GeneratorId==evidence.GeneratorId&&resolved.SourceId==evidence.SourceId&&
+                resolved.AggregateCircuitOperation==evidence.AggregateCircuitOperation&&evidence.HeatingExchangerRatingKw==0&&resolved.Destinations.SequenceEqual(d),"stale or invalid equivalent network model");
         }
         else Need(evidence.GeneratorId==b.GeneratorId&&!string.IsNullOrWhiteSpace(evidence.SourceId)&&P(evidence.HeatingExchangerRatingKw),"common physical owner, independently declared heating exchanger rating and destination evidence required");
         Need(d.Length==b.Zones.Count&&d.Select(x=>x.ZoneId).Distinct().Count()==d.Length&&d.Select(x=>x.ZoneId).ToHashSet().SetEquals(b.Zones.Select(z=>z.ZoneId))&&d.All(x=>N(x.DhwFraction)&&N(x.HeatingMainFraction)&&N(x.HeatingRiserFraction))&&Near(d.Sum(x=>x.DhwFraction),1)&&Near(d.Sum(x=>x.HeatingMainFraction),1)&&Near(d.Sum(x=>x.HeatingRiserFraction),1),"conservative physical destination roster required");
@@ -89,31 +119,62 @@ public static class H5056OrdinarySharedDistrictSettlement
         for(int m=0;m<12;m++)
         {
             double? commonDays=null,commonMean=null;
+            var localOperation=new Dictionary<ZoneId,(double Days,double Mean)>();
+            double conductance=0,capacityWhPerKelvin=0,gains=0,dhwRecovery=0,transfer=0;
+            double CircuitMean(double tau,double baseGains,double recovery,double lossCoefficient)
+            {
+                var limit=K.Eq6HeatingLimitTemperature(p.RoomCelsius,tau,Math.Max(0,baseGains),recovery,lossCoefficient,Days[m]);
+                var load=K.Eq5HeatingCircuitLoad(limit,p.Outdoor[m],p.NormalOutdoor);
+                return K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,exponent,dist.DesignFlowTemperatureCelsius,p.RoomCelsius,p.RoomCelsius),K.Eq3Or4SlidingCircuitTemperature(load,exponent,dist.DesignReturnTemperatureCelsius,p.RoomCelsius,p.RoomCelsius));
+            }
             foreach(var z in b.Zones)
             {
                 var zp=period.Zones.Single(x=>x.ZoneId==z.ZoneId);var t=zp.Months[m];var th=thermal.Single(x=>x.ZoneId==z.ZoneId);var pre=p.Transfer.Zones.Single(x=>x.ZoneId==z.ZoneId);
                 Need(zp.ClimateBasis==p.ClimateBasis&&t.MonthNumber==m+1&&t.CalendarDays==Days[m]&&Near(t.MonthlyMeanOutdoorTemperatureCelsius,p.Outdoor[m])&&t.HeatingDays is double&&t.HeatingFraction is double&&N(t.HeatingDays!.Value)&&t.HeatingDays!.Value<=Days[m]&&N(t.HeatingFraction!.Value)&&t.HeatingFraction!.Value<=1&&P(t.NumericalParameterHeating??0)&&Near(t.RecoverableDhwLossesKilowattHours,pre.RecoverableDhwLossesKilowattHours[m]),"period did not consume this climate and DHW transfer");
-                var limit=K.Eq6HeatingLimitTemperature(p.RoomCelsius,t.TimeConstantHeatingHours,Math.Max(0,t.BaseHeatGainsHeatingKilowattHours),t.RecoverableDhwLossesKilowattHours,th.TransmissionWattsPerKelvin+th.Ventilation[m],Days[m]);
-                var load=K.Eq5HeatingCircuitLoad(limit,p.Outdoor[m],p.NormalOutdoor);
-                var tm=K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,exponent,dist.DesignFlowTemperatureCelsius,p.RoomCelsius,p.RoomCelsius),K.Eq3Or4SlidingCircuitTemperature(load,exponent,dist.DesignReturnTemperatureCelsius,p.RoomCelsius,p.RoomCelsius));
+                var coefficient=th.TransmissionWattsPerKelvin+th.Ventilation[m];
+                var tm=CircuitMean(t.TimeConstantHeatingHours,t.BaseHeatGainsHeatingKilowattHours,t.RecoverableDhwLossesKilowattHours,coefficient);
+                localOperation.Add(z.ZoneId,(t.HeatingDays!.Value,tm));
+                if(p.Evidence.AggregateCircuitOperation)
+                {
+                    conductance+=coefficient;
+                    capacityWhPerKelvin+=coefficient*t.TimeConstantHeatingHours;
+                    gains+=t.BaseHeatGainsHeatingKilowattHours;
+                    dhwRecovery+=t.RecoverableDhwLossesKilowattHours;
+                    transfer+=t.HeatTransferHeatingKilowattHours;
+                    continue;
+                }
                 Need(!commonDays.HasValue||Near(commonDays.Value,t.HeatingDays!.Value),"different zone operating calendars need a common circuit operation authority");
                 Need(!commonMean.HasValue||Near(commonMean.Value,tm),"different sliding temperatures need a common circuit control authority");
                 commonDays=t.HeatingDays!.Value;commonMean=tm;
             }
+            if(p.Evidence.AggregateCircuitOperation)
+            {
+                Need(P(conductance),"positive equivalent circuit conductance required");
+                var tau=capacityWhPerKelvin/conductance;
+                commonMean=CircuitMean(tau,gains,dhwRecovery,conductance);
+                // Eq.59 full-month convention uses the equivalent circuit's own
+                // useful-heating month test. Its inputs are extensive physical sums.
+                var gamma=transfer>0?(gains+dhwRecovery)/transfer:0;
+                var useful=gamma>2||transfer<=0?0:transfer-
+                    K.Eq17To18UtilizationFactor(Math.Max(0,gamma),1+tau/15)*(gains+dhwRecovery);
+                commonDays=useful>0?Days[m]:0;
+            }
             days[m]=commonDays!.Value;mean[m]=commonMean!.Value;
             var delta=K.Eq69HeatingTemperatureDifferenceConditioned(mean[m],p.RoomCelsius);
-            double Loss(H5056ResolvedHeatingEquipment.Pipe pipe)=>K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(delta,pipe.LengthMetres,pipe.LinearConductanceWattsPerMetreKelvin,pipe.EquivalentLengthFactor,0,0,0,0,0,0),0,days[m],p.DailyHours);
+            double Loss(H5056ResolvedHeatingEquipment.Pipe pipe,double temperatureDifference,double operatingDays)=>K.Eq66MonthlyHeatingDistributionLoss(K.Eq67ConditionedHeatingPipeEquivalentPower(temperatureDifference,pipe.LengthMetres,pipe.LinearConductanceWattsPerMetreKelvin,pipe.EquivalentLengthFactor,0,0,0,0,0,0),0,operatingDays,p.DailyHours);
             // Existing Eq.68/70 for the NWG unconditioned main. Eq.20 excludes
             // this loss from thermal recovery; the equivalent allocation is energy only.
             var mainConditioned=b.HeatingMain.Location==H5056PipeLocation.Conditioned;
-            main[m]=mainConditioned?Loss(b.HeatingMain):K.Eq66MonthlyHeatingDistributionLoss(0,
+            main[m]=mainConditioned?Loss(b.HeatingMain,delta,days[m]):K.Eq66MonthlyHeatingDistributionLoss(0,
                 K.Eq68UnconditionedHeatingPipeEquivalentPower(K.Eq70HeatingTemperatureDifferenceUnconditioned(mean[m],K.Eq1UnconditionedRoomTemperature(p.Outdoor[m],p.RoomCelsius)),b.HeatingMain.LengthMetres,b.HeatingMain.LinearConductanceWattsPerMetreKelvin,b.HeatingMain.EquivalentLengthFactor,0,0,0),days[m],p.DailyHours);
-            riser[m]=Loss(b.HeatingRiser);
+            riser[m]=Loss(b.HeatingRiser,delta,days[m]);
             foreach(var z in b.Zones)
             {
                 var t=period.Zones.Single(x=>x.ZoneId==z.ZoneId).Months[m];var sh=p.Evidence.Destinations.Single(x=>x.ZoneId==z.ZoneId);
-                var local=Loss(z.HeatingBranch);branches[m]+=local;var common=main[m]*sh.HeatingMainFraction+riser[m]*sh.HeatingRiserFraction;
-                var e=K.Eq64MonthlyHeatingEmissionLoss(specific,days[m],p.DailyHours,z.ReferenceArea);
+                var operation=localOperation[z.ZoneId];
+                var local=Loss(z.HeatingBranch,K.Eq69HeatingTemperatureDifferenceConditioned(operation.Mean,p.RoomCelsius),operation.Days);
+                branches[m]+=local;var common=main[m]*sh.HeatingMainFraction+riser[m]*sh.HeatingRiserFraction;
+                var e=K.Eq64MonthlyHeatingEmissionLoss(specific,operation.Days,p.DailyHours,z.ReferenceArea);
                 var rec=K.Eq20RecoverableHeatingLosses(e,local+(mainConditioned?common:riser[m]*sh.HeatingRiserFraction),0);var dhw=t.RecoverableDhwLossesKilowattHours;
                 var ql=Math.Max(0,t.HeatTransferHeatingKilowattHours*t.HeatingFraction!.Value);var qg=Math.Max(0,t.BaseHeatGainsHeatingKilowattHours*t.HeatingFraction!.Value);
                 var eta=K.EvaluateSystemGainUtilization(ql,qg,rec,dhw,0,0,t.NumericalParameterHeating!.Value).Eta;
@@ -122,8 +183,13 @@ public static class H5056OrdinarySharedDistrictSettlement
             }
             Need(Near(rows.Where(x=>x.Month==m+1).Sum(x=>x.CommonDistribution),main[m]+riser[m]),"common heating loss posting not conserved");
         }
-        var heat=V(m=>rows.Where(x=>x.Month==m+1).Sum(x=>x.RequiredHeating));
-        var water=V(m=>K.Eq38RequiredDhwEnergy(dw.Local.Sum(z=>z.Useful[m]),dw.Common.EmissionLosses[m],dw.Common.DistributionLosses[m],dw.Common.StorageLosses[m],0,0,dw.CirculationElectricity[m],dw.ExchangerElectricity[m]));
+        var waterRequired=V(m=>K.Eq38RequiredDhwEnergy(dw.Local.Sum(z=>z.Useful[m]),dw.Common.EmissionLosses[m],dw.Common.DistributionLosses[m],dw.Common.StorageLosses[m],0,0,dw.CirculationElectricity[m],dw.ExchangerElectricity[m]));
+        var contributions=b.Zones.Select(z=>new EawMonthlyGeneratorInlets.Contribution(b.GeneratorId,EawTechnicalService.SpaceHeating,
+            "zone:"+Uri.EscapeDataString(z.ZoneId.Value)+":Eq74",V(m=>rows.Single(x=>x.ZoneId==z.ZoneId&&x.Month==m+1).RequiredHeating)))
+            .Append(new(b.GeneratorId,EawTechnicalService.DomesticHotWater,"building:Eq38",waterRequired));
+        var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{b.GeneratorId},contributions).Single();
+        var heat=inlet.For(EawTechnicalService.SpaceHeating);
+        var water=inlet.For(EawTechnicalService.DomesticHotWater);
         var gen=H5056HeatingGenerationCalculator.Calculate(b.Generation,heat.ToArray(),water.ToArray(),heat.ToArray(),days,p.UsageDays,p.DailyHours,mean,p.Outdoor,b.ReferenceArea,p.DailyDhwWh,p.RoomCelsius,dw.Common.StorageMeanTemperatureCelsius,dw.Common.MeanPipeTemperatureCelsius.ToArray(),1,resolvedDhwStorageVolumePerSystemLitres:0);
         var pumpPower=K.Table56HydronicPumpPowerKilowatts(b.ReferenceArea,dist.DesignFlowTemperatureCelsius,dist.DesignReturnTemperatureCelsius,dist.EmitterType,null);
         // Match the existing H5056AuxiliaryEnergyCalculator fallback when no exchanger
@@ -142,8 +208,17 @@ public static class H5056OrdinarySharedDistrictSettlement
             var transfer=localRows.Sum(z=>z.TransferTimesFraction);
             var losses=localRows.Sum(z=>z.Emission+z.LocalDistribution)+main[m]+riser[m];
             var utilized=localRows.Sum(z=>z.Utilization*(z.BaseGainsTimesFraction+z.HeatingRecovery+z.DhwRecovery));
-            Need(Near(transfer+losses-utilized,heat[m]),"clipped heating inlet cannot establish Eq15 equivalence");
             var h=K.Eq15MonthlyHeatingEnergyDemand(transfer,losses+gh,0,0,0,1,utilized,0,0,0,0);
+            var unclipped = transfer + losses - utilized;
+            // H 5056-1:2025-10 p. 32 Eq. (15) floors the final service at zero.
+            // A zero-duty month is equivalent only if every zone independently
+            // has zero inlet and a nonpositive net balance, without heat or
+            // generation losses carried over from another zone or service.
+            bool zeroDuty = heat[m] == 0 && gh == 0 && h == 0 && localRows.All(z =>
+                z.RequiredHeating == 0 && z.TransferTimesFraction + z.Emission + z.LocalDistribution + z.CommonDistribution
+                    <= z.Utilization * (z.BaseGainsTimesFraction + z.HeatingRecovery + z.DhwRecovery));
+            Need(Near(unclipped,heat[m]) || zeroDuty,
+                $"clipped heating inlet cannot establish Eq15 equivalence (month={m+1}, unclipped={unclipped:R}, inlet={heat[m]:R}, generation loss={gh:R})");
             var useful=dw.Local.Sum(z=>z.Useful[m]);var wLoss=dw.Common.EmissionLosses[m]+dw.Common.DistributionLosses[m]+dw.Common.StorageLosses[m];
             Need(Near(useful+wLoss-.5*(dw.CirculationElectricity[m]+wa),water[m]),"clipped DHW inlet cannot establish Eq16 equivalence");
             var w=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,wLoss+gw,0,0,dw.CirculationElectricity[m],wa);

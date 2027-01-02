@@ -370,7 +370,8 @@ if(args.Contains("--matrix"))
             var orchestrator=new IVANCALC.Eaw.Orchestration.At2025EawCalculationOrchestrator();
             var hf12Run=orchestrator.CalculateMonthlyBasis(req with{ClimateBasis=ClimateBasis.Reference,ClimateOverride=null,MonthlyEnergyNeedOverride=null});
             var options=new JsonSerializerOptions{WriteIndented=true,Converters={new JsonStringEnumConverter()}};
-            File.WriteAllText(Path.Combine(args[1],"native-reference-mixed.json"),JsonSerializer.Serialize(new{hf12Run.GroupedRltDiagnostic,hf12Run.Diagnostics,Exception=hf12Run.Exception?.Message,Final=hf12Run.H5050FinalEnergy,HasGenerator=hf12Run.GroupedNwgSettlement is not null},options));
+            // The frozen receipt uses LF bytes on every platform.
+            File.WriteAllText(Path.Combine(args[1],"native-reference-mixed.json"),JsonSerializer.Serialize(new{hf12Run.GroupedRltDiagnostic,hf12Run.Diagnostics,Exception=hf12Run.Exception?.Message,Final=hf12Run.H5050FinalEnergy,HasGenerator=hf12Run.GroupedNwgSettlement is not null},options).ReplaceLineEndings("\n"));
             var startOwnerChecks=checks;
             var handoff=hf12Run.AhuMonthlyHandoff??throw new InvalidOperationException("Missing owner handoff: "+hf12Run.Exception?.Message+"; "+string.Join(";",hf12Run.Diagnostics.Select(d=>d.Message)));
             var rlt=hf12Run.H5057Rlt!;
@@ -647,7 +648,7 @@ if(args.Contains("--matrix"))
                             File.WriteAllText(Path.Combine(args[1],"mixed-rlt-receipt.json"),JsonSerializer.Serialize(mixedReceipt,monthJson));
                             // Run the same authored equipment through an independent native reference climate/demand test.
                             var nativeReference=orchestrator.CalculateMonthlyBasis(req with{ClimateBasis=ClimateBasis.Reference,ClimateOverride=null,MonthlyEnergyNeedOverride=null});
-                            File.WriteAllText(Path.Combine(args[1],"native-reference-mixed.json"),JsonSerializer.Serialize(new{nativeReference.GroupedRltDiagnostic,nativeReference.Diagnostics,Exception=nativeReference.Exception?.Message,Final=nativeReference.H5050FinalEnergy,HasGenerator=nativeReference.GroupedNwgSettlement is not null},monthJson));
+                            File.WriteAllText(Path.Combine(args[1],"native-reference-mixed.json"),JsonSerializer.Serialize(new{nativeReference.GroupedRltDiagnostic,nativeReference.Diagnostics,Exception=nativeReference.Exception?.Message,Final=nativeReference.H5050FinalEnergy,HasGenerator=nativeReference.GroupedNwgSettlement is not null},monthJson).ReplaceLineEndings("\n"));
                             Check(nativeReference.GroupedRltDiagnostic is {ClimateOverride:false,DemandOverride:false,StatutoryAdmission:false}&&nativeReference.H5050FinalEnergy is null&&nativeReference.GroupedNwgSettlement is null,"native reference-climate mixed diagnostic retained independently of bridge");
                         }else Check(run.H5056DhwPreBalance is {IsCalculated:false}&&run.Diagnostics.Any(d=>d.Code=="EAW-H5056-REF9I-OWNER"),"original monthly solver holds before duplicate purchases");
                         if(withDhw)Check(req.HeatingDhwDefinitions.All(d=>d.DhwTopology is {} w&&w.GeneratorPhysicalId==physicalGenerator.Id&&w.GeneratorConnection==H5056DhwGeneratorConnection.SharedHeatingGenerator&&w.LossInput.StorageType==H5056DhwStorageType.None),"DHW uses the same canonical generator identity, no fictitious storage");

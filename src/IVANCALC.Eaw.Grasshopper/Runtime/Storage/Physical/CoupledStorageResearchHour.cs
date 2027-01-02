@@ -1,4 +1,5 @@
 using IVANCALC.Eaw.Grasshopper.Runtime.Generation.Physical;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 
 namespace IVANCALC.Eaw.Grasshopper.Runtime.Storage.Physical;
 
@@ -117,13 +118,17 @@ public static class CoupledStorageResearchHour
         foreach(var s in new[]{StorageService.Heating,StorageService.Cooling,StorageService.Dhw})
         {
             var candidates=generated.Units.ToDictionary(u=>u.Id,u=>UnitServiceEnergy(u,s),StringComparer.Ordinal);
-            var left=directNeeded[s];
-            foreach(var unit in generated.Units)
+            // The common interval priority operator consumes each produced
+            // device's resolved heat once. Remaining energy is available for
+            // connected storage, never an additional end-use delivery.
+            var allocation=EawGeneratorDispatch.AllocatePriority(directNeeded[s],
+                generated.Units.Select(unit=>new EawGeneratorDispatch.Capacity(unit.Id,candidates[unit.Id])));
+            foreach(var delivery in allocation.Deliveries)
             {
-                var use=Math.Min(left,candidates[unit.Id]);
-                candidates[unit.Id]-=use;left-=use;allocatedDirect+=use;
+                candidates[delivery.GeneratorId]-=delivery.Energy;
+                allocatedDirect+=delivery.Energy;
             }
-            directDelivered[s]=directNeeded[s]-left;
+            directDelivered[s]=directNeeded[s]-allocation.UnservedEnergy;
             perServiceRemaining[s]=candidates;
         }
         var allResult=new Dictionary<string,StorageResearchHour.Result>(StringComparer.Ordinal);
@@ -153,7 +158,7 @@ public static class CoupledStorageResearchHour
         var dhw=directDelivered[StorageService.Dhw]+StoredDelivery(StorageService.Dhw);
         var totalProduction=generated.HeatingDeliveredKwh+generated.CoolingDeliveredKwh+generated.DhwDeliveredKwh;
         var allocationResidual=totalProduction-allocatedDirect-chargedTotal;
-        if(Math.Abs(allocationResidual)>1e-8)
+        if(!EawThermalServiceBalance.PartitionCloses(totalProduction,new[]{allocatedDirect,chargedTotal},1e-8))
             throw new InvalidOperationException("R7E-COUPLED-011: generator thermal allocations not conserved");
         return new(generated,allResult,heating,cooling,dhw,
             Math.Max(0,Demand(serviceDemand,StorageService.Heating)-heating),

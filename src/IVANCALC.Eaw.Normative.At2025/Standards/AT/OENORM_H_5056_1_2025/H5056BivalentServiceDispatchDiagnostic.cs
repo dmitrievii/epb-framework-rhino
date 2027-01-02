@@ -1,3 +1,4 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
 public enum H5056DispatchTemperatureBasis { Daily, Hourly }
@@ -35,7 +36,7 @@ public static class H5056BivalentServiceDispatchDiagnostic
             throw new ArgumentException("B11I: invalid input");
         var total=calendar.Values.Sum();
         if((heatingDays!=0 && Math.Abs(heatingDays*24-total)>1e-8)||(heatingDays==0&&requiredH>0))throw new ArgumentException("B11I: full month heating calendar required");
-        bool Hp(int t)=>t>e.BivalenceCelsius || t==e.BivalenceCelsius&&exactOwner==H5056BivalenceClassOwner.HeatPump;
+        bool Hp(int t)=>!EawGeneratorDispatch.SecondaryOwnsTemperature(t,e.BivalenceCelsius,exactOwner==H5056BivalenceClassOwner.AdditionalGenerator);
         int Ht((int Daily,int Hourly) k)=>heatingBasis==H5056DispatchTemperatureBasis.Daily?k.Daily:k.Hourly;
         bool Wp((int Daily,int Hourly) k)=>dhwPolicy==H5056DhwDispatchPolicy.HeatPumpOnly||Hp(dhwPolicy==H5056DhwDispatchPolicy.AlternativeDaily?k.Daily:k.Hourly);
         var degree=calendar.Sum(x=>Math.Max(0,e.IndoorCelsius-Ht(x.Key))*x.Value);
@@ -58,20 +59,20 @@ public static class H5056BivalentServiceDispatchDiagnostic
             var wh=0d;var tw=0d;
             if(Wp(x.Key)&&x.Whp>0){var g=wgroups[x.Key.Hourly];if(g.Free<=0)throw new InvalidOperationException("B11I: no DHW calendar");wh=g.Heat*(x.Hours-x.Th)/g.Free;tw=wh/x.Pw;}
             var full=x.Th+tw;
-            if(full>x.Hours+1e-10)throw new InvalidOperationException("B11I: shared compressor overloaded");
+            EawGeneratorDispatch.RequireCalendar(x.Hours,1e-10,x.Th,tw);
             var mg=full>0?Math.Max(.5,full/x.Hours):1;
             var rh=x.Th/mg;var rw=tw/mg;
             var pl=H5056HeatPumpIntervalEquations.Table44PartLoadFactor(false,Math.Min(1,(rh+rw)/x.Hours),e.HeatingBufferLitres,e.HeatPumpKilowatts);
             var eh=x.Hhp>0?H5056HeatPumpIntervalEquations.CalculateEnergy(x.Hhp,f0,heatingSink,Ht(x.Key),pl,1+.2*(1-mg)).DriveEnergyKilowattHours:0;
             var ew=wh>0?H5056HeatPumpIntervalEquations.CalculateEnergy(wh,f0,e.DhwSinkCelsius,x.Key.Hourly,pl,1+.2*(1-mg)).DriveEnergyKilowattHours:0;
             var bh=x.H-x.Hhp;var bw=x.W-x.Whp;var br=(bh+bw)/e.BoilerCombinedKilowatts;
-            if(br>x.Hours+1e-10)throw new InvalidOperationException("B11I: boiler capacity exceeded");
+            EawGeneratorDispatch.RequireCalendar(x.Hours,1e-10,br);
             // DHW is redistributed only among eligible cells; per-cell requested DHW reflects this scheduling redistribution.
             cells.Add(new(x.Key.Daily,x.Key.Hourly,x.Hours,x.H,wh+bw,x.Hhp,wh,bh,bw,x.Ph,x.Pw,rh,rw,br,mg,pl,eh,ew,
                 (heatingDays>0&&!Hp(Ht(x.Key)))||!Wp(x.Key)));
         }
-        if(Math.Abs(cells.Sum(x=>x.HpHeating+x.BoilerHeating)-requiredH)>1e-7||Math.Abs(cells.Sum(x=>x.HpDhw+x.BoilerDhw)-requiredW)>1e-7)
-            throw new InvalidOperationException("B11I: service heat lost");
+        EawGeneratorDispatch.RequireBalance(requiredH,0,1e-7,cells.Select(x=>x.HpHeating+x.BoilerHeating));
+        EawGeneratorDispatch.RequireBalance(requiredW,0,1e-7,cells.Select(x=>x.HpDhw+x.BoilerDhw));
         foreach(var g in cells.GroupBy(x=>x.Hourly))
         {
             var margin=requiredW*g.Sum(x=>x.Hours)/total;

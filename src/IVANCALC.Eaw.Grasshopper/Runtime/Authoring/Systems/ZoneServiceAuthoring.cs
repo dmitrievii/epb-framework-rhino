@@ -9,10 +9,13 @@ namespace IVANCALC.Eaw.Grasshopper.Runtime;
 public static class ZoneServiceAuthoring
 {
     public static bool HasPlant(EawZoneAssignmentPlan? p)=>p is not null&&(p.SharedMonthlyPlan is not null||p.IndependentMonthlyPlantGroups is not null||p.InstalledPhysicalSelection is not null||p.InstalledT59ApSelection is not null);
+    private static IEnumerable<H5056SharedMonthlyPlan.ZoneEmission> IndependentEmissions(H5056IndependentMonthlyPlantGroups p)=>
+        p.Groups.SelectMany(g=>g.Emissions).Concat((p.HeatPumps??Array.Empty<H5056IndependentMonthlyPlantGroups.HeatPumpGroup>()).SelectMany(h=>h.Emissions));
     public static H5056HeatingEmissionInput? Emission(EawZoneAssignmentPlan p,string zone)
     {
         if(p.InstalledPhysicalSelection is {} local && local.ZoneId.Value==zone && local.Equipment.Services.HasFlag(H5056SystemFeature.SpaceHeating))return local.Equipment.Emission;
-        return (p.IndependentMonthlyPlantGroups?.Groups??(p.SharedMonthlyPlan is {} s?new[]{s}:Array.Empty<H5056SharedMonthlyPlan>())).SelectMany(g=>g.Emissions).SingleOrDefault(e=>e.Id.Value==zone)?.Emission;
+        if(p.IndependentMonthlyPlantGroups is {} independent)return IndependentEmissions(independent).SingleOrDefault(e=>e.Id.Value==zone)?.Emission;
+        return p.SharedMonthlyPlan?.Emissions.SingleOrDefault(e=>e.Id.Value==zone)?.Emission;
     }
     public static IReadOnlyList<PhysicalGraphExecution.ServiceLink> Connections(EawZoneAssignmentPlan p,string zone,string service)=>PhysicalGraphExecution.Describe(p).Links.Where(l=>l.ZoneId==zone&&l.Service==service).ToArray();
     public static string Edit(string text,string zone,string property,string value)
@@ -26,11 +29,12 @@ public static class ZoneServiceAuthoring
                 _=>throw new ArgumentException("Unsupported zone emission property or value.")};
             return next==e?e:next with{SourceTranscribed=false,Source="REF14C project-declared zone emission"};
         }
-        H5056SharedMonthlyPlan Group(H5056SharedMonthlyPlan g)=>g with{Emissions=g.Emissions.Select(e=>e.Id.Value==zone?e with{Emission=Change(e.Emission)}:e).ToArray()};
+        IReadOnlyList<H5056SharedMonthlyPlan.ZoneEmission> UpdateEmissions(IReadOnlyList<H5056SharedMonthlyPlan.ZoneEmission> emissions)=>emissions.Select(e=>e.Id.Value==zone?e with{Emission=Change(e.Emission)}:e).ToArray();
+        H5056SharedMonthlyPlan Group(H5056SharedMonthlyPlan g)=>g with{Emissions=UpdateEmissions(g.Emissions)};
         if(IndependentPlantAuthoring.IsContract(text))
         {
-            var p=IndependentPlantAuthoring.Parse(text);if(p.Groups.SelectMany(g=>g.Emissions).Count(e=>e.Id.Value==zone)!=1)throw new ArgumentException("Zone must have exactly one installed heating emitter.");
-            return IndependentPlantAuthoring.Serialize(p with{Groups=p.Groups.Select(Group).ToArray()});
+            var p=IndependentPlantAuthoring.Parse(text);if(IndependentEmissions(p).Count(e=>e.Id.Value==zone)!=1)throw new ArgumentException("Zone must have exactly one installed heating emitter.");
+            return IndependentPlantAuthoring.Serialize(p with{Groups=p.Groups.Select(Group).ToArray(),HeatPumps=p.HeatPumps?.Select(h=>h with{Emissions=UpdateEmissions(h.Emissions)}).ToArray()});
         }
         if(MonthlyEquipmentAuthoring.IsShared(text))
         {
@@ -49,7 +53,7 @@ public static class ZoneServiceAuthoring
     {
         if(!Enum.IsDefined(control)||!Enum.IsDefined(accounting))throw new ArgumentException("Unknown local emission input.");
         H5056HeatingEmissionInput current;
-        if(IndependentPlantAuthoring.IsContract(text))current=IndependentPlantAuthoring.Parse(text).Groups.SelectMany(g=>g.Emissions).Single(e=>e.Id.Value==zone).Emission;
+        if(IndependentPlantAuthoring.IsContract(text))current=IndependentEmissions(IndependentPlantAuthoring.Parse(text)).Single(e=>e.Id.Value==zone).Emission;
         else if(MonthlyEquipmentAuthoring.IsShared(text))current=MonthlyEquipmentAuthoring.ParseShared(text).Emissions.Single(e=>e.Id.Value==zone).Emission;
         else {
             if(T59AuthoringRuntime.IsContract(text))throw new InvalidOperationException("Compatibility equipment is inspection-only.");
@@ -158,7 +162,7 @@ public static class ZoneServiceAuthoring
             BuildingEquipmentAuthoring.ValidateShared(updated);return updated;
         }
         var next=p with{Groups=p.Groups.Select(g=>ReferenceEquals(g,a)?Reconnect(a,b,first,second):ReferenceEquals(g,b)?Reconnect(b,a,second,first):g).ToArray()};
-        next.ValidateTopology(p.Groups.SelectMany(g=>g.Emissions.Select(e=>e.Id)));return IndependentPlantAuthoring.Serialize(next);
+        next.ValidateTopology(p.ServedZones());return IndependentPlantAuthoring.Serialize(next);
     }
     public static IReadOnlySet<string> SwapChoices(EawZoneAssignmentPlan plan,string zone)
     {

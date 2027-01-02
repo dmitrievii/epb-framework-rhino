@@ -16,6 +16,7 @@ def paths():
  for p in ROOT.rglob('*'):
   if not p.is_file():continue
   q=p.relative_to(ROOT); n=q.as_posix()
+  if q.parts[0].casefold()=='evidence':continue  # local-only vendor/source material
   if q.parts[0] in ('runs','artifacts','dist') or any(x in EXCLUDE_DIRS for x in q.parts) or p.suffix.lower() in ('.user','.suo','.pyc','.pfx','.p12','.key') or p.name in ('.env','.env.local','.DS_Store','Thumbs.db'):continue
   need(not p.is_symlink(),'Symlink in release: '+n);out.append(n)
  need(len(out)==len({n.casefold() for n in out}),'Windows path collision');return sorted(out)

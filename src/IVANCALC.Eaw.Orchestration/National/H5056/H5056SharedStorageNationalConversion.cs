@@ -23,39 +23,38 @@ public static class H5056SharedStorageNationalConversion
         EawUnifiedStoragePhysicalEvidence physical, ClimateBasis expectedClimate,
         H5056SharedStorageGeneratorConversion.BoilerInput input)
     {
-        ArgumentNullException.ThrowIfNull(physical);
-        ArgumentNullException.ThrowIfNull(input);
-        physical.RequireNationalPostingBoundary(expectedClimate);
-        if(physical.PhysicalStorageId!=input.StorageId || physical.Year!=input.Year || input.Months is not {Count:12})
-            throw new InvalidOperationException("EN15316-5-REF7S-BOILER-IDENTITY: storage/calendar differ from committed trajectory");
-        for(int i=0;i<12;i++){
-            var m=physical.Months[i];
-            if(!m.SourceAcceptedHeatByDeviceKwh.TryGetValue(input.GeneratorId,out var accepted)||m.SolarAcceptedHeatByDeviceKwh.ContainsKey(input.GeneratorId))
-                throw new InvalidOperationException("EN15316-5-REF7S-BOILER-SOURCE: boiler is not the committed non-solar source");
-            var duty=input.Months[i];
-            if(duty is null||!double.IsFinite(duty.AcceptedHeatKwh)||Math.Abs(accepted-duty.AcceptedHeatKwh)>1e-8*Math.Max(1,accepted))
-                throw new InvalidOperationException("EN15316-5-REF7S-BOILER-HEAT: declared charging duties differ from committed source heat");
-        }
+        RequireChargingSource(physical,expectedClimate,input.StorageId,input.Year,input.GeneratorId,
+            input.Months?.Select(m=>m?.AcceptedHeatKwh).ToArray(),"REF7S-BOILER","boiler");
         return H5056SharedStorageGeneratorConversion.ConvertCombinedBoiler(input);
     }
     public static IReadOnlyList<H5056SharedStorageGeneratorConversion.HeatPumpReceipt> PrepareHeatPump(
         EawUnifiedStoragePhysicalEvidence physical, ClimateBasis expectedClimate,
         H5056SharedStorageGeneratorConversion.HeatPumpInput input)
     {
-        ArgumentNullException.ThrowIfNull(physical);
-        ArgumentNullException.ThrowIfNull(input);
-        physical.RequireNationalPostingBoundary(expectedClimate);
-        if(physical.PhysicalStorageId!=input.StorageId||physical.Year!=input.Year||input.Months is not {Count:12})
-            throw new InvalidOperationException("EN15316-5-REF7T-HP-IDENTITY: storage/calendar differ from committed trajectory");
-        for(int i=0;i<12;i++){
-            var m=physical.Months[i];
-            if(!m.SourceAcceptedHeatByDeviceKwh.TryGetValue(input.GeneratorId,out var accepted)||m.SolarAcceptedHeatByDeviceKwh.ContainsKey(input.GeneratorId))
-                throw new InvalidOperationException("EN15316-5-REF7T-HP-SOURCE: heat pump is not the committed non-solar source");
-            var duty=input.Months[i];
-            if(duty is null||!double.IsFinite(duty.AcceptedHeatKwh)||Math.Abs(accepted-duty.AcceptedHeatKwh)>1e-8*Math.Max(1,accepted))
-                throw new InvalidOperationException("EN15316-5-REF7T-HP-HEAT: charging duties differ from committed source heat");
-        }
+        RequireChargingSource(physical,expectedClimate,input.StorageId,input.Year,input.GeneratorId,
+            input.Months?.Select(m=>m?.AcceptedHeatKwh).ToArray(),"REF7T-HP","heat pump");
         return H5056SharedStorageGeneratorConversion.ConvertHeatPump(input);
+    }
+
+    // The physical tank, not the generator family, owns the accepted heat.
+    // Reconcile exactly once through the same source/climate/calendar boundary
+    // for any separately declared charging conversion. Solar heat cannot be
+    // relabelled as backup-generator heat.
+    private static void RequireChargingSource(EawUnifiedStoragePhysicalEvidence physical,ClimateBasis climate,
+        string storageId,int year,string generatorId,IReadOnlyList<double?>? acceptedHeat,string diagnostic,string technology)
+    {
+        ArgumentNullException.ThrowIfNull(physical);
+        physical.RequireNationalPostingBoundary(climate);
+        if(physical.PhysicalStorageId!=storageId||physical.Year!=year||acceptedHeat is not {Count:12})
+            throw new InvalidOperationException($"EN15316-5-{diagnostic}-IDENTITY: storage/calendar differ from committed trajectory");
+        for(int i=0;i<12;i++)
+        {
+            var m=physical.Months[i];
+            if(!m.SourceAcceptedHeatByDeviceKwh.TryGetValue(generatorId,out var accepted)||m.SolarAcceptedHeatByDeviceKwh.ContainsKey(generatorId))
+                throw new InvalidOperationException($"EN15316-5-{diagnostic}-SOURCE: {technology} is not the committed non-solar source");
+            if(acceptedHeat[i] is not double duty||!double.IsFinite(duty)||Math.Abs(accepted-duty)>1e-8*Math.Max(1,accepted))
+                throw new InvalidOperationException($"EN15316-5-{diagnostic}-HEAT: charging duties differ from committed source heat");
+        }
     }
 
     /// <summary>Technical atomic posting only. Existing carrier receipts must already agree with

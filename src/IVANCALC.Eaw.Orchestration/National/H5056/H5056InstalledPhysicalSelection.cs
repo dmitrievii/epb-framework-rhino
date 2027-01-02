@@ -54,14 +54,68 @@ public sealed record H5056InstalledPhysicalSelection(
     {
         var frozen=Freeze();
         var preset=H5056PhysicalOperatorResolution.ResolveDirect(frozen.Equipment);
+        return frozen.Definition(preset,H5056PhysicalOperatorResolution.BindRows(preset,frozen.Equipment));
+    }
+
+    // Finalized models already own the numerical rows. Verify their source,
+    // topology and every authored overlay without re-materializing equipment.
+    public void RequireBoundDefinition(H5056HeatingDhwDefinition definition)
+    {
+        var frozen=Freeze();
+        var equipment=H5056PhysicalOperatorResolution.ReadBoundEquipment(definition);
+        if(equipment!=frozen.Equipment ||
+           System.Text.Json.JsonSerializer.Serialize(definition)!=System.Text.Json.JsonSerializer.Serialize(
+               frozen.Definition(definition.Preset,definition.DirectEquipmentRows!)))
+            throw new InvalidOperationException("REF12E: conflicting installed equipment definitions.");
+    }
+
+    /// <summary>Carry the existing qualified operating-input convention into
+    /// either numerical execution architecture. This does not select a provider,
+    /// change equipment, or confer source/statutory admission.</summary>
+    public EawCalculationRequest BindValidatedOperatingInputs(EawCalculationRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var frozen=Freeze();
+        var definition=H505xPhysicalInputBinding.RequireLocalHeating(request,frozen.ZoneId);
+        if(request.Project.UseZones.Single().UsageProfileId.Value!=frozen.Equipment.UsageProfileId||
+           H505xPhysicalInputBinding.ResolveAssessmentBenchmark(request.Project)!=frozen.ClimateAndAssessment.DesignBenchmark)
+            throw new InvalidOperationException("Validated operating inputs require matching physical usage and assessment.");
+        frozen.RequireBoundDefinition(definition);
+        var qualified=H5050BatchValidatedProductionAdmission.IsCandidate(frozen,definition)||
+            H5050BatchValidatedProductionAdmission.IsActualPairCandidate(frozen,request,definition)||
+            H5050BatchValidatedProductionAdmission.IsCapacityHeldActualCandidate(frozen,request,definition)||
+            H5050BatchValidatedProductionAdmission.IsApEquivalentLocalCandidate(frozen,request,definition);
+        return qualified?request with {Policies=request.Policies with {
+            InternalGainTimeBasis=IVANCALC.Eaw.Core.Calculation.MonthlyTimeBasisPolicy.CalendarMonthHours}}:request;
+    }
+
+    public EawCalculationRequest BindNationalOperatingInputs(EawCalculationRequest request)
+    {
+        var bound=BindValidatedOperatingInputs(request);
+        var original=bound.HeatingDhwDefinitions.Single();
+        if(!H5050BatchValidatedProductionAdmission.IsCandidate(Freeze(),original))return bound;
+        var installed=H5056PhysicalPipeLengths.LocalBranches.Bind(original);
+        var candidate=H5056CombinedBoilerOperation.Bind(installed);
+        if(candidate.BoilerOperation is not null)
+        {
+            var zone=bound.Project.UseZones.Single();
+            var units=H5056AnnexD.ResolveInstalledUnits(installed,bound.Project.Building,zone.ConditionedGrossFloorAreaSquareMetres);
+            if(units.UnitCount==units.EquipmentMultiplicity)installed=candidate;
+        }
+        return ReferenceEquals(installed,original)?bound:bound with {
+            HeatingDhwDefinitions=Array.AsReadOnly(new[]{installed})};
+    }
+
+    private H5056HeatingDhwDefinition Definition(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
+    {
         return new H5056HeatingDhwDefinition(ZoneId,preset,SourceId,Overrides) {
-            DirectEquipmentRows=H5056PhysicalOperatorResolution.BindRows(preset,frozen.Equipment),
+            DirectEquipmentRows=rows,
             DwellingUnitContext=DwellingUnitContext,DhwTopology=DhwTopology,
             HeatingDistributionAuthoring=HeatingDistribution,HeatingStorageAuthoring=HeatingStorage,
             PhotovoltaicPeakPowerPartition=PvPartition,
             // This existing local service reconciliation is part of the selected operator,
             // not a user-supplied diagnostic switch.
-            ReconcilePositiveH5050DemandWithZeroHeatingFraction=frozen.Equipment.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove
+            ReconcilePositiveH5050DemandWithZeroHeatingFraction=Equipment.Generation?.Route==H5056HeatingGenerationRoute.RoomHeaterOrStove
         };
     }
 }
@@ -177,7 +231,12 @@ public static class H5056PhysicalOperatorResolution
     public static H5056DirectEquipmentRows BindRows(H5056HeatingDhwPreset family,H5056PhysicalEquipmentCharacteristics input)
     {
         if(ResolveDirect(input)!=family)throw new InvalidOperationException("REF9E: equipment family mismatch.");
-        var e=input.Normalize();var legacy=DescribeLegacyOperator(family);var b=legacy.Normalize();
+        var e=input.Normalize();
+        var released=H5056DirectEquipmentRows.FromReleasedCatalog(family);
+        var legacy=DescribeReleasedRows(family,released);var b=legacy.Normalize();
+        // Exact input materialization must preserve the released receipt itself.
+        // Authored variations keep their existing separate admission/provenance rules.
+        if(e==b)return released;
         const string edited="; REF9G project-declared physical variation (not fixture-qualified)";
         return new(family,e.ThermalAndRenewableParameters with {SourceNote=legacy.ThermalAndRenewableParameters.SourceNote,SourceInputsClosed=legacy.ThermalAndRenewableParameters.SourceInputsClosed},
             e.Generation is null?null:e.Generation with {Source=legacy.Generation!.Source+(e.Generation==b.Generation?"":edited)},
@@ -190,7 +249,12 @@ public static class H5056PhysicalOperatorResolution
 
     public static void ValidateBoundRows(H5056HeatingDhwDefinition definition)
     {
-        if(definition.DirectEquipmentRows is not {} rows)return;
+        if(definition.DirectEquipmentRows is not null)_=ReadBoundEquipment(definition);
+    }
+
+    internal static H5056PhysicalEquipmentCharacteristics ReadBoundEquipment(H5056HeatingDhwDefinition definition)
+    {
+        var rows=definition.DirectEquipmentRows??throw new InvalidOperationException("Final physical equipment rows required.");
         rows.RequireFamily(definition);
         var baseEquipment=DescribeLegacyOperator(definition.Preset);
         var baseline=baseEquipment.Normalize();
@@ -216,20 +280,19 @@ public static class H5056PhysicalOperatorResolution
             Distribution=rows.Distribution,Dhw=rows.Dhw,Auxiliaries=rows.Auxiliaries,HeatingStorage=rows.HeatingStorage};
         if(BindRows(definition.Preset,candidate)!=rows)
             throw new InvalidOperationException("REF9E: direct rows do not match the admitted physical contract and source receipts.");
+        return candidate.Normalize();
     }
 
     /// <summary>Compatibility/import helper only; not a production authoring selector.
     /// Exports the typed base physical characteristics of an existing source row.</summary>
     public static H5056PhysicalEquipmentCharacteristics DescribeLegacyOperator(H5056HeatingDhwPreset preset)
+        => DescribeReleasedRows(preset,H5056DirectEquipmentRows.FromReleasedCatalog(preset));
+
+    private static H5056PhysicalEquipmentCharacteristics DescribeReleasedRows(H5056HeatingDhwPreset preset,H5056DirectEquipmentRows rows)
     {
         var m=H5056HeatingDhwCatalog.Metadata(preset);
-        H5056HeatingGenerationCatalog.TryResolve(preset,out var g);
-        H5056HeatingDistributionCatalog.TryResolve(preset,out var d);
-        H5056DhwLossCatalog.TryResolve(preset,out var w);
-        H5056AuxiliaryEnergyCatalog.TryResolve(preset,out var a);
-        H5056HeatingStorageCatalog.TryResolve(preset,null,out var s);
-        return new(m.IntendedUsageProfileId.Value,m.GeneratorKind,m.EnergyCarrier,m.Features,H5056NormativeDefaults.Resolve(m),g,
-            H5056HeatingEmissionCatalog.Resolve(preset),d,w,a,s,
+        return new(m.IntendedUsageProfileId.Value,rows.GeneratorKind!.Value,rows.Carrier!.Value,rows.Services!.Value,
+            rows.Defaults,rows.Generation,rows.Emission,rows.Distribution,rows.Dhw,rows.Auxiliaries,rows.HeatingStorage,
             preset is H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandate or H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion,
             preset==H5056HeatingDhwPreset.EfhPvDirectElectricBatterySolarMandateMonthlyConversion);
     }

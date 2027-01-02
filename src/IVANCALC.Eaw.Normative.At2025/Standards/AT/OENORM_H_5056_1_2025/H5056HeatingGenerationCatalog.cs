@@ -105,6 +105,22 @@ public static class H5056HeatingGenerationCatalog
     public static H5056HeatingGenerationInput Resolve(H5056HeatingDhwPreset preset) =>
         TryResolve(preset, out var row) ? row : throw new KeyNotFoundException($"No source-transcribed QH,WB row is registered for {preset}.");
 
+    /// <summary>Physical heating carrier of a released local conversion row.
+    /// The published wood-stove rows identify biogenic fuel, not a particular
+    /// wood product or appliance rating. H5050 groups wood fuels as SolidBiogenic.
+    /// A generic solid-fuel row without that evidence is not a biomass declaration.
+    /// This is a source-data mapping, never a calculation-route selection.</summary>
+    public static H5056EnergyCarrier? ReleasedLocalHeatingCarrier(H5056HeatingGenerationInput row)
+    {
+        if(row.Route!=H5056HeatingGenerationRoute.RoomHeaterOrStove)return null;
+        if(row.Fuel==H5056BoilerFuel.Gas)return H5056EnergyCarrier.NaturalGas;
+        if(row.Fuel==H5056BoilerFuel.Solid &&
+           (row==Rows[H5056HeatingDhwPreset.EfhWorstCase] ||
+            row==Rows[H5056HeatingDhwPreset.MfhOldIndividualStoveWithElectricBoiler]))
+            return H5056EnergyCarrier.Biomass;
+        return null;
+    }
+
     /// <summary>OIB RL6:2025 section 8 coefficient overlay for source-identified conventional fixtures.
     /// No fabricated construction year or actual-generator replacement. Unsupported families remain outside this route.</summary>
     public static bool SupportsOibReferenceCoefficients(H5056HeatingDhwPreset preset) => preset is

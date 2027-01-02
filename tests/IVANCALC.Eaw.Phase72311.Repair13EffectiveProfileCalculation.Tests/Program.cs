@@ -6,6 +6,7 @@ using IVANCALC.Eaw.Core.Validation;
 using IVANCALC.Eaw.Normative.At2025.B8110_6_1.InternalGains;
 using IVANCALC.Eaw.Normative.At2025.Climate;
 using IVANCALC.Eaw.Normative.At2025.UsageProfiles;
+using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Serialization;
 
 var failed = new List<string>();
@@ -49,6 +50,25 @@ var overrides = new UsageProfileOverrides(
     DailyDhwHeatDemandWhPerSquareMetre: 18.0);
 var overriddenZone = baseZone with { ProfileOverrides = overrides };
 var overriddenProject = project with { UseZones = new[] { overriddenZone } };
+
+var secondZone=baseZone with { Id=new ZoneId("SECOND") };
+var fixedCalendarProject=project with { UseZones=new[] { baseZone,secondZone } };
+var roster=new[] { baseZone.Id.Value,secondZone.Id.Value };
+var calendar=H5057SynchronizedNormativeCav.BuildDeclaredSynchronizedCalendar(
+    fixedCalendarProject,service,roster,"Declared synchronized operation",0);
+Check(calendar is not null,"Source-only H5057 calendar admits the declared schedule");
+var withEngineeringOverride=fixedCalendarProject with { UseZones=new[] { overriddenZone,secondZone } };
+var blocked=false;
+try
+{
+    H5057SynchronizedNormativeCav.BuildDeclaredSynchronizedCalendar(
+        withEngineeringOverride,service,roster,"Declared synchronized operation",0);
+}
+catch(InvalidOperationException ex) when(ex.Message.Contains("profile override requires separate calendar authority"))
+{
+    blocked=true;
+}
+Check(blocked,"Engineering overrides cannot enter the fixed-authority H5057 calendar");
 
 var transient = overriddenZone.ResolveUsageProfile(service);
 Check(transient.Id.Value == "HOTEL", "zone resolver preserves source HOTEL identity");

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_IDENTIFIED_NUMERICAL_DECODING_OPEN",
+  "source_archive": "AP_4DD.zip",
+  "files": [
+    {
+      "name": "ArchiPHYSIK 26.4DD",
+      "bytes": 895025664,
+      "sha256": "2daba2abf201a886283c733e5285d208f5509b7e4bc4074531fc72caba9ec01d"
+    },
+    {
+      "name": "ArchiPHYSIK 26.4DIndx",
+      "bytes": 82510336,
+      "sha256": "4df516932964e77b9e41f673a8340318c4c506212369073528b89545697eb550"
+    }
+  ],
+  "shared_header_hex": "e7f12f5416dc8641bbf23ec1e1c56113",
+  "utf16le_markers": [
+    {
+      "text": "ON H 5056-1:2025-10-15",
+      "count": 2,
+      "offsets": [
+        296492095,
+        296502141
+      ]
+    },
+    {
+      "text": "Validierung",
+      "count": 19
+    },
+    {
+      "text": "Heizwärmebedarf",
+      "count": 80
+    }
+  ],
+  "admitted_numeric_records": 0,
+  "case_mapping": "UNVERIFIED",
+  "production_authority": false
+}

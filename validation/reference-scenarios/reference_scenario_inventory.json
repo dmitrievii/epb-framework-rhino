@@ -1,0 +1,443 @@
+{
+  "schema": "epb.reference-scenario-inventory.v1",
+  "source": "validation/fixtures/monthly/inputs",
+  "scenarioCount": 48,
+  "historicalStateCount": 288,
+  "blindConfigurationCount": 32,
+  "blindStateCount": 192,
+  "coverageMeaning": "fixture/input inventory; authoring status is conservative",
+  "scenarios": [
+    {
+      "scenarioId": "1::base",
+      "case": "1",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/1--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "10::base",
+      "case": "10",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/10--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 282,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "11::base",
+      "case": "11",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/11--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1840,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "12::base",
+      "case": "12",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/12--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1855,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "13::base",
+      "case": "13",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/13--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 284,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "14::base",
+      "case": "14",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/14--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "15::base",
+      "case": "15",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/15--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "16::base",
+      "case": "16",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/16--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 282,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "17::base",
+      "case": "17",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/17--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 237,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "18::base",
+      "case": "18",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/18--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 237,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "19::base",
+      "case": "19",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/19--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "2::ap2266",
+      "case": "2",
+      "variant": "ap2266",
+      "fixture": "validation/fixtures/monthly/inputs/2--ap2266.json",
+      "stateCount": 6,
+      "inputLeafCount": 288,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "2::base",
+      "case": "2",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/2--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "20::base",
+      "case": "20",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/20--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 279,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "21::base",
+      "case": "21",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/21--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "22::base",
+      "case": "22",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/22--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 321,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "23::base",
+      "case": "23",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/23--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 276,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "24::base",
+      "case": "24",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/24--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 276,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "25::base",
+      "case": "25",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/25--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "26::base",
+      "case": "26",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/26--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 318,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "27::base",
+      "case": "27",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/27--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "28::base",
+      "case": "28",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/28--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 321,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "29::base",
+      "case": "29",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/29--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "3::base",
+      "case": "3",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/3--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 282,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "30::base",
+      "case": "30",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/30--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 301,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "31::base",
+      "case": "31",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/31--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 301,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "32::base",
+      "case": "32",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/32--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1870,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "33::base",
+      "case": "33",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/33--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1894,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "34::base",
+      "case": "34",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/34--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 306,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-monthly-conversion-factors::ap-monthly",
+      "case": "35-monthly-conversion-factors",
+      "variant": "ap-monthly",
+      "fixture": "validation/fixtures/monthly/inputs/35-monthly-conversion-factors--ap-monthly.json",
+      "stateCount": 6,
+      "inputLeafCount": 1912,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-monthly-conversion-factors::ap-pv",
+      "case": "35-monthly-conversion-factors",
+      "variant": "ap-pv",
+      "fixture": "validation/fixtures/monthly/inputs/35-monthly-conversion-factors--ap-pv.json",
+      "stateCount": 6,
+      "inputLeafCount": 1850,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-monthly-conversion-factors::base",
+      "case": "35-monthly-conversion-factors",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/35-monthly-conversion-factors--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1843,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-with-storage::base",
+      "case": "35-with-storage",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/35-with-storage--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1843,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-with-storage-and-solar-mandate::ap-pv",
+      "case": "35-with-storage-and-solar-mandate",
+      "variant": "ap-pv",
+      "fixture": "validation/fixtures/monthly/inputs/35-with-storage-and-solar-mandate--ap-pv.json",
+      "stateCount": 6,
+      "inputLeafCount": 1850,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-with-storage-and-solar-mandate::base",
+      "case": "35-with-storage-and-solar-mandate",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/35-with-storage-and-solar-mandate--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1843,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "35-without-storage::base",
+      "case": "35-without-storage",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/35-without-storage--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1843,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "36::ordinary-editor",
+      "case": "36",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/36--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 262,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "37::ordinary-editor",
+      "case": "37",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/37--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 269,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "4::base",
+      "case": "4",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/4--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 1806,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "40::ordinary-editor",
+      "case": "40",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/40--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 264,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "41::ordinary-editor",
+      "case": "41",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/41--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 329,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "42::ordinary-editor",
+      "case": "42",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/42--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 341,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "43::ordinary-editor",
+      "case": "43",
+      "variant": "ordinary-editor",
+      "fixture": "validation/fixtures/monthly/inputs/43--ordinary-editor.json",
+      "stateCount": 6,
+      "inputLeafCount": 276,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "5::base",
+      "case": "5",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/5--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "6::base",
+      "case": "6",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/6--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 274,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "7::base",
+      "case": "7",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/7--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 321,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "9::base",
+      "case": "9",
+      "variant": "base",
+      "fixture": "validation/fixtures/monthly/inputs/9--base.json",
+      "stateCount": 6,
+      "inputLeafCount": 235,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    },
+    {
+      "scenarioId": "fuel-cell::ap-and-physical-candidates",
+      "case": "fuel-cell",
+      "variant": "ap-and-physical-candidates",
+      "fixture": "validation/fixtures/monthly/inputs/fuel-cell--ap-and-physical-candidates.json",
+      "stateCount": 6,
+      "inputLeafCount": 3483,
+      "qualification": "existing fixture; see ordinary-monthly reports"
+    }
+  ]
+}

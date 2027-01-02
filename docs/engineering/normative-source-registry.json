@@ -1,0 +1,42 @@
+{
+  "schema": "epb.normative-source-registry.v1",
+  "library": {
+    "rootEnvironmentVariable": "EPB_NORMATIVE_LIBRARY",
+    "defaultHomeRelativePath": "Documents/EPB_Normative_Library",
+    "manifest": "manifest.csv",
+    "policy": "External read-only PDFs; never copy or commit licensed standards."
+  },
+  "authoritativeContracts": {
+    "profile": "AT2025",
+    "austrian": {
+      "H5050-1": "Austrian_Standards/OENORM_H_5050-1_2025_10_15_de.pdf",
+      "H5050-2": "Austrian_Standards/OENORM_H_5050-2_2025_10_15_de.pdf",
+      "H5056-1": "Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf",
+      "H5056-2": "Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf",
+      "H5057-1": "Austrian_Standards/OENORM_H_5057-1_2025_10_15_de.pdf",
+      "H5057-2": "Austrian_Standards/OENORM_H_5057-2_2025_10_15_de.pdf",
+      "H5058-1": "Austrian_Standards/OENORM_H_5058-1_2025_10_15_de.pdf",
+      "H5058-2": "Austrian_Standards/OENORM_H_5058-2_2025_10_15_de.pdf",
+      "H5059-1": "Austrian_Standards/OENORM_H_5059-1_2025_10_15_de.pdf",
+      "H5059-2": "Austrian_Standards/OENORM_H_5059-2_2025_10_15_de.pdf",
+      "B8110-5": "Austrian_Standards/OENORM_B_8110-5_2025_10_15_de.pdf",
+      "B8110-6-1": "Austrian_Standards/OENORM_B_8110-6-1_2025_10_15_de.pdf",
+      "B8110-6-2": "Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf",
+      "OIB-RL-6": "Regulations/oib-rl_6_september_2025.pdf"
+    },
+    "international": {
+      "ISO-52016-1": "ISO_Standards/OENORM_EN_ISO_52016-1_2018_02_01_de.pdf",
+      "ISO-52016-3": "ISO_Standards/OENORM_EN_ISO_52016-3_2024_05_15_en.pdf",
+      "EN-12831-3": "European_Standards/OENORM_EN_12831-3_2018_01_15_de.pdf",
+      "EN-15193-1": "European_Standards/OENORM_EN_15193-1_2021_11_01_de.pdf",
+      "EN-15459-1": "European_Standards/OENORM_EN_15459-1_2017_12_01_de.pdf",
+      "EN-15316-4-3": "European_Standards/BS EN 15316-4-3-2017.pdf",
+      "EN-16798-1": "European_Standards/OENORM_EN_16798-1_2024_03_01_en.pdf",
+      "EN-16798-3": "European_Standards/OENORM_EN_16798-3_2025_10_15_en.pdf"
+    }
+  },
+  "informativeReferences": {
+    "CEN/TR 15316-6-6:2017": "European_Standards/Technical_Reports/PD CEN TR 15316-6-6-2017.pdf"
+  },
+  "verification": "python build/verify_normative_library.py"
+}

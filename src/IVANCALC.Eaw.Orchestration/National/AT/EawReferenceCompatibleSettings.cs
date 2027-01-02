@@ -24,23 +24,29 @@ public sealed record EawReferenceCompatibleSettings(
         var r=request.ReferenceComparisonMethod!;
         return new(EawReferenceCompatibleState.Allowable,request.ClimateBasis,r.SourceId,r.Benchmark,null,r.ClimateClasses){RetainPrintedReferenceHeatingFraction=r.RetainPrintedReferenceHeatingFraction,HeatPumpRatingPolicy=r.HeatPumpRatingPolicy,DeclaredReferenceHeatPumpRating=r.DeclaredReferenceHeatPumpRating};
     }
+    internal static EawCalculationPolicies ResolveOperatingPolicies(EawCalculationRequest request,H5056HeatingDhwDefinition installed)
+    {
+        // NWG secondary district comparison uses calendar-hour internal gains in both states.
+        var policies=request.Policies;
+        if(request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
+           H5056ResolvedHeatingEquipment.TryGeneration(installed,out var row) && row.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary)
+            policies=policies with {InternalGainTimeBasis=MonthlyTimeBasisPolicy.CalendarMonthHours};
+        return policies;
+    }
+
     public EawCalculationRequest ApplyTo(EawCalculationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (State is not (EawReferenceCompatibleState.Actual or EawReferenceCompatibleState.ReferenceVentilation or EawReferenceCompatibleState.Allowable) || ClimateBasis is null || !Enum.IsDefined(ClimateBasis.Value) ||
             string.IsNullOrWhiteSpace(MethodSourceId) || request.ActualReferenceMethod is not null || request.ReferenceComparisonMethod is not null ||
-            request.Project.UseZones.Count!=1 || request.HeatingDhwDefinitions.Count!=1 ||
-            request.HeatingDhwDefinitions[0].ZoneId!=request.Project.UseZones[0].Id || request.ClimateOverride is not null ||
+            request.ClimateOverride is not null ||
             request.UseOibReferenceBoilerCoefficientsInAllowableScenarios)
             throw new InvalidOperationException("REF7E: explicit state, climate, method source and one matching authored zone/plant are required; no competing method or climate override.");
+        var installed=H505xPhysicalInputBinding.RequireLocalHeating(request);
         var classes=ClimateClasses;
         if(classes is not null){classes.RequireBasis(ClimateBasis.Value);classes=classes with {Hours=classes.CopyHours()};}
-        var preset=request.HeatingDhwDefinitions[0].Preset;
-        // NWG secondary district comparison uses calendar-hour internal gains in both states.
-        var policies=request.Policies;
-        if(request.Project.RegulatoryContext.BuildingCategory==BuildingCategory.NonResidentialBuilding &&
-           H5056HeatingGenerationCatalog.TryResolve(preset,out var row) && row.Route==H5056HeatingGenerationRoute.CombinedDistrictSecondary)
-            policies=policies with {InternalGainTimeBasis=MonthlyTimeBasisPolicy.CalendarMonthHours};
+        // Numerical and graph materialization consume the same bound equipment rows.
+        var policies=ResolveOperatingPolicies(request,installed);
         if(State is EawReferenceCompatibleState.Actual or EawReferenceCompatibleState.ReferenceVentilation)
         {
             if(HeatPumpRatingPolicy!=H5050HeatPumpRatingPolicy.ComparativeBuildingSizing || RetainPrintedReferenceHeatingFraction || DeclaredReferenceHeatPumpRating is not null || Benchmark is not null || H5056ActualReferenceMethod.IsElectricalHeatPump(request.HeatingDhwDefinitions.Single())!=(LocalHeatPumpEquipment is not null))

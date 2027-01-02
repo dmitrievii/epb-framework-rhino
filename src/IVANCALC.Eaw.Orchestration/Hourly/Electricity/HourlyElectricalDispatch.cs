@@ -151,6 +151,9 @@ public static class HourlyElectricalDispatch
         var groups = new Dictionary<string, List<ElectricalBusHour>>(StringComparer.Ordinal);
         var hours = new List<ElectricalBusHour>(yearHours);
         var soc = battery?.InitialStoredKilowattHours ?? 0;
+        var physicalStorage=battery is null?null:new H5050PhysicalElectricalOperation.Storage(battery.CapacityKilowattHours,
+            battery.MaximumChargeKilowattHoursPerHour,battery.MaximumDischargeKilowattHoursPerHour,
+            battery.ChargingEfficiency,battery.DischargingEfficiency);
         double sumGeneration = 0, sumDemand = 0, sumImport = 0, sumExport = 0, sumLoss = 0;
         DateTime utc = new(input.CalendarYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         for(int i=0;i<yearHours;i++)
@@ -160,19 +163,10 @@ public static class HourlyElectricalDispatch
             var generation = wind + pv + chp;
             Check(double.IsFinite(generation), "GENERATION_OVERFLOW");
             var demand = input.DemandKilowattHours[i];
-            var direct = Math.Min(generation, demand);
-            var excess = generation-direct; var deficit = demand-direct;
-            var charge = battery is null ? 0 : Math.Min(Math.Min(excess,battery.MaximumChargeKilowattHoursPerHour),Math.Max(0,(battery.CapacityKilowattHours-soc)/battery.ChargingEfficiency));
-            var loss = battery is null ? 0 : charge*(1-battery.ChargingEfficiency);
-            soc += battery is null ? 0 : charge*battery.ChargingEfficiency;
-            var discharge = battery is null ? 0 : Math.Min(Math.Min(deficit,battery.MaximumDischargeKilowattHoursPerHour),soc*battery.DischargingEfficiency);
-            if(battery is not null) { soc -= discharge/battery.DischargingEfficiency; loss += discharge*(1/battery.DischargingEfficiency-1); }
-            if(Math.Abs(soc) < 1e-10) soc = 0;
-            Check(soc >= -Tolerance && (battery is null || soc <= battery.CapacityKilowattHours+Tolerance), "SOC_CONSERVATION");
-            var gridImport = Math.Max(0,deficit-discharge);
-            var gridExport = Math.Max(0,excess-charge);
-            Check(!(charge>1e-9 && discharge>1e-9) && Near(generation+gridImport+ (battery is null ? 0 : discharge), demand+gridExport+charge), "HOURLY_AC_CLOSURE");
-            var h=new ElectricalBusHour(utc, demand,wind,pv,chp,direct,charge,discharge,loss,soc,gridImport,gridExport);
+            var step=H5050PhysicalElectricalOperation.Dispatch(demand,generation,soc,physicalStorage);
+            soc=step.ClosingSoc;
+            var gridImport=step.Import;var gridExport=step.Export;var loss=step.Loss;
+            var h=new ElectricalBusHour(utc,demand,wind,pv,chp,step.Direct,step.Charge,step.Discharge,loss,soc,gridImport,gridExport);
             hours.Add(h);
             var month = utc.ToString("yyyy-MM",System.Globalization.CultureInfo.InvariantCulture);
             if(!groups.TryGetValue(month,out var list)){list = new(); groups.Add(month,list);}

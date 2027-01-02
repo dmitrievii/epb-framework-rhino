@@ -37,44 +37,38 @@ public static class HourlyHeatingCircuitResolver
         if(!double.IsFinite(totalBgf) || totalBgf<=0)
             throw new InvalidOperationException("REPAIR8-CIRCUIT-003: project BGF must be finite and positive.");
         var defs=system.CoreDefinitions.ToArray();
-        if(defs.Select(d=>d.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()!=zones.Length ||
+        if(system.ZoneIds.Count!=zones.Length || defs.Length!=zones.Length ||
+            defs.Select(d=>d.ZoneId.Value).Distinct(StringComparer.Ordinal).Count()!=zones.Length ||
            defs.Any(d=>!zones.Contains(d.ZoneId.Value,StringComparer.Ordinal)))
             throw new InvalidOperationException("REPAIR8-CIRCUIT-004: H5056 definitions and system ZoneIds do not match.");
         // H5056 monthly calculates each zone on its own BGF/BF and system-unit basis.
         // The same per-zone rows must be used when deriving hourly UA; plant-wide
         // pipe length assumptions would diverge from the normative ledger.
         double ua=0;
-        H5056HeatingDistributionInput? circuitReference=null;
-        H5056EmitterType? emitterReference=null;
+        H5056ResolvedHeatingEquipment.Circuit? reference=null;
         foreach(var def in defs)
         {
             var b=zoneMap[def.ZoneId.Value].FloorAreaM2;
             if(!double.IsFinite(b)||b<=0)
                 throw new InvalidOperationException("REPAIR8-CIRCUIT-003: invalid source-owned zone BGF.");
             var bfZone=B8110ReferenceGeometryConventions.ReferenceFloorAreaFromGrossFloorArea(b);
-            var r=H5056ResolvedHeatingEquipment.Distribution(def);
-            var emitterClass=r.EmitterType;
-            if(circuitReference is not null &&
+            var network=H5056ResolvedHeatingEquipment.ResolveCircuit(def,bfZone,b);
+            var r=network.Design;
+            if(reference?.Design is {} circuitReference &&
                (Math.Abs(r.DesignFlowTemperatureCelsius-circuitReference.DesignFlowTemperatureCelsius)>1e-8 ||
                 Math.Abs(r.DesignReturnTemperatureCelsius-circuitReference.DesignReturnTemperatureCelsius)>1e-8 ||
-                emitterReference!=emitterClass))
+                circuitReference.EmitterType!=r.EmitterType))
                 throw new InvalidOperationException("REPAIR8-CIRCUIT-005: heterogeneous emitter/design temperatures require separate heating circuits.");
-            circuitReference??=r;
-            emitterReference??=emitterClass;
+            reference??=network;
             if(r.SystemUnitCount<=0)
                 throw new InvalidOperationException("REPAIR8-CIRCUIT-006: invalid H5056 system-unit count.");
-            foreach(var section in new[]{H5056PipeSection.Distribution,H5056PipeSection.Riser})
-            {
-                var pipe=H5056ResolvedHeatingEquipment.ResolvePipe(def,r,bfZone,b,r.SystemUnitCount,section);
-                if(pipe.Location==H5056PipeLocation.Unconditioned) ua+=pipe.UaWattsPerKelvin;
-            }
+            ua+=network.ExternalUaWattsPerKelvin;
             // Branch location cannot be separately declared in the H5056 input row.
             // Do not invent an externally exposed branch-pipe length or temperature.
         }
         if(!double.IsFinite(ua)||ua<0)
             throw new InvalidOperationException("REPAIR8-CIRCUIT-007: derived H5056 pipe UA is invalid.");
-        var distribution=circuitReference!;
-        var emitter=emitterReference!.Value;
+        var distribution=reference!.Design;
         // Positive UA without source-declared outside ambient must remain unresolved.
         // Zero UA is *known* when the resolved row has no unconditioned branches.
         double? knownUa=ua>0 && customization.HourlyExternalPipeAmbientCelsius is null ? null : ua;
@@ -82,7 +76,7 @@ public static class HourlyHeatingCircuitResolver
             customization.HourlyExternalPipeAmbientCelsius ?? indoor;
         var flow=distribution.DesignFlowTemperatureCelsius;
         var ret=distribution.DesignReturnTemperatureCelsius;
-        var exponent=H5056HeatingDistributionCatalog.EmitterExponent(emitter);
+        var exponent=reference.EmitterExponent;
         var result=new EawResolvedHourlyHeatingCircuit(indoor.Value,outdoor.Value,limit.Value,
             flow,ret,exponent,knownUa,environment,
             $"ZONE_MANAGER:{customization.Source}; H5056 Tables 2,3,25–28; BGF={totalBgf:0.###} m2; per-zone H5056 BF; " +

@@ -38,9 +38,12 @@ public sealed class H5050ScenarioCalculator
         else if (input.DistrictCoolingConversionApproval is not null)
             throw new InvalidOperationException("EN45-6E5R1-COOLING_AUTHORITY: no physical imported chilled-energy carrier to authorize");
         var providedResolver = factorResolver;
+        var independentElectricity=referenceBoundary?.IndependentPlant is
+            {IndependentHeatingPosted:true,InstalledRenewablesExcluded:true,InstalledElectricityFactorsExcluded:true};
         factorResolver = carrier => carrier == H5050EnergyCarrier.DistrictCoolingUnrated
             ? authorizedCold ?? throw new InvalidOperationException("EN45-6E5R1-COOLING_AUTHORITY: no approved factor")
-            : providedResolver?.Invoke(carrier) ?? H5050ConversionFactorProfile.Constant(
+            : (independentElectricity && carrier==H5050EnergyCarrier.Electricity
+                ? null : providedResolver?.Invoke(carrier)) ?? H5050ConversionFactorProfile.Constant(
                 carrier,H5050ConversionFactorCatalog.Resolve(carrier));
 
         if (!double.IsFinite(input.GrossFloorAreaSquareMetres) || input.GrossFloorAreaSquareMetres <= 0.0)
@@ -114,12 +117,7 @@ public sealed class H5050ScenarioCalculator
             // H 5050-1 Eq.(78)/(81)/(83): humidification is excluded from EEB but remains in PEB/CO2.
             // H 5056-1 Eq.(205)/(206) and Eq.(207)/(208) cap PV against the monthly energy demand
             // before PV; Eq.(217)/(218) requires proportional allocation to the EEB components.
-            var eebBeforeByCarrier = Enum.GetValues<H5050EnergyCarrier>()
-                .ToDictionary(
-                    c => c,
-                    c => input.Ledger.Flows
-                        .Where(x => !x.IsExport && x.Carrier == c && x.Use != H5050EnergyUse.Humidification && !x.ResidentialCoolingFanOutsideNormativeScope && !x.UncooledNwgFanOutsideCertificateScope)
-                        .Sum(x => Math.Max(0.0, x.EnergyKilowattHours[month])));
+            var eebBeforeByCarrier = FinalEnergyImports(input.Ledger,month);
             var allBeforeByCarrier = Enum.GetValues<H5050EnergyCarrier>()
                 .ToDictionary(
                     c => c,
@@ -134,9 +132,7 @@ public sealed class H5050ScenarioCalculator
             netPvKomp[month] = Math.Min(grossKomp[month], coverable[month]);        // Eq.(209)/(210)
             export[month] = 0.80 * Math.Max(0.0, grossTotal[month] - netPvTotal[month]); // Eq.(221)/(222)
 
-            var chpGeneration = input.Ledger.Flows
-                .Where(x => x.IsExport && x.Carrier == H5050EnergyCarrier.Electricity && x.Use == H5050EnergyUse.OnSiteGeneration)
-                .Sum(x => Math.Max(0.0, x.EnergyKilowattHours[month]));
+            var chpGeneration = OnSiteGeneration(input.Ledger,month);
 
             // H 5056-1 §16 Eq.(311)-(316): one physical building-generation balance over CHP + PV.
             // This is separate from the OIB/H5050 legal PV-credit/export route above.
@@ -287,6 +283,41 @@ public sealed class H5050ScenarioCalculator
         };
     }
 
+    private static Dictionary<H5050EnergyCarrier,double> FinalEnergyImports(H5050EnergyCarrierLedger ledger,int month) =>
+        Enum.GetValues<H5050EnergyCarrier>()
+                .ToDictionary(
+                    c => c,
+                    c => ledger.Flows
+                        .Where(x => !x.IsExport && x.Carrier == c && x.Use != H5050EnergyUse.Humidification && !x.ResidentialCoolingFanOutsideNormativeScope && !x.UncooledNwgFanOutsideCertificateScope)
+                        .Sum(x => Math.Max(0.0, x.EnergyKilowattHours[month])));
+
+    private static double OnSiteGeneration(H5050EnergyCarrierLedger ledger,int month) =>
+        ledger.Flows
+                .Where(x => x.IsExport && x.Carrier == H5050EnergyCarrier.Electricity && x.Use == H5050EnergyUse.OnSiteGeneration)
+                .Sum(x => Math.Max(0.0, x.EnergyKilowattHours[month]));
+
+    /// <summary>Reconcile a settled state with the original scoped imports and the
+    /// credited PV and CHP. Technical exports do not constitute a second credit.</summary>
+    public static double VerifyMonthlyCarrierBalance(H5050ScenarioResult state)
+    {
+        double largest=0;
+        for(int month=0;month<12;month++)
+        {
+            var imports=FinalEnergyImports(state.Ledger,month);
+            var credited=state.PhotovoltaicAllocation?.NetPhotovoltaicTotal[month]??0;
+            if(!double.IsFinite(credited)||credited<0||credited>imports.Values.Sum()+1e-8)
+                throw new InvalidOperationException("Invalid PV credit for "+state.Scenario);
+            var net=AllocatePvProportionally(imports,credited);
+            ApplyElectricGenerationCredit(net,OnSiteGeneration(state.Ledger,month));
+            var expected=net.Values.Sum();
+            var error=Math.Abs(expected-state.FinalEnergyDemand[month]);
+            if(!double.IsFinite(error)||error>1e-8+1e-10*Math.Abs(expected))
+                throw new InvalidOperationException($"Carrier balance mismatch for {state.Scenario}, month {month+1}.");
+            largest=Math.Max(largest,error);
+        }
+        return largest;
+    }
+
     private static double SumExport(H5050ScenarioInput input, H5050EnergyUse use, int month) =>
         input.Ledger.Flows
             .Where(x => x.IsExport && x.Carrier == H5050EnergyCarrier.Electricity && x.Use == use)
@@ -325,9 +356,12 @@ public sealed class H5050ScenarioCalculator
         double generation)
     {
         if (generation <= 0.0) return;
-        var eebUse = Math.Min(eeb[H5050EnergyCarrier.Electricity], generation);
-        eeb[H5050EnergyCarrier.Electricity] -= eebUse;
-        var allUse = Math.Min(all[H5050EnergyCarrier.Electricity], generation);
-        all[H5050EnergyCarrier.Electricity] -= allUse;
+        ApplyElectricGenerationCredit(eeb,generation);
+        ApplyElectricGenerationCredit(all,generation);
+    }
+
+    private static void ApplyElectricGenerationCredit(IDictionary<H5050EnergyCarrier,double> demand,double generation)
+    {
+        if(generation>0)demand[H5050EnergyCarrier.Electricity]-=Math.Min(demand[H5050EnergyCarrier.Electricity],generation);
     }
 }

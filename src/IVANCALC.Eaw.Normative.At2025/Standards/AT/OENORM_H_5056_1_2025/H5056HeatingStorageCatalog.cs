@@ -24,6 +24,7 @@ public enum H5056HeatingStorageTemperatureRoute
     HeatingBoiler,
     SolarWithoutDhw,
     CombinedDhwHeatingHigherTemperatureUnresolved,
+    SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
 }
 
 /// <summary>Physical authoring overrides. Null fields mean: retain the source-registered preset row.</summary>
@@ -116,6 +117,19 @@ public static class H5056HeatingStorageCatalog
         + (input.HasElectricImmersionHeater ? ElectricImmersionConnectionLossWattsPerKelvin(input.ElectricImmersionConnectionsInsulated) : 0.0)
         + (input.HasSolarRegister ? SolarRegisterConnectionLossWattsPerKelvin(input.SolarRegisterConnectionsInsulated) : 0.0);
 
+    /// <summary>Bind only after equipment admission. A compressor shared by
+    /// two independent vessels does not imply a combined storage tank.</summary>
+    public static H5056HeatingStorageInput BindHeatPumpStores(H5056HeatingStorageInput row,
+        string bufferId,string cylinderId)
+    {
+        if(string.IsNullOrWhiteSpace(bufferId)||string.IsNullOrWhiteSpace(cylinderId)||bufferId==cylinderId)
+            throw new InvalidOperationException("Two distinct physical storage identities required.");
+        if(row.TemperatureRoute==H5056HeatingStorageTemperatureRoute.CombinedDhwHeatingHigherTemperatureUnresolved)
+            return row with {TemperatureRoute=H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved,
+                SourceTranscribed=false,Source="Separate heating buffer and DHW cylinder on one compressor, Table 33 operating temperature unresolved."};
+        return row.TemperatureRoute==H5056HeatingStorageTemperatureRoute.Explicit ? row with {SourceTranscribed=false} : row;
+    }
+
     public static double OperatingTemperatureCelsius(H5056HeatingStorageInput input, double meanHeatingCircuitTemperatureCelsius)
     {
         if (!double.IsFinite(meanHeatingCircuitTemperatureCelsius)) throw new ArgumentOutOfRangeException(nameof(meanHeatingCircuitTemperatureCelsius));
@@ -127,6 +141,8 @@ public static class H5056HeatingStorageCatalog
             H5056HeatingStorageTemperatureRoute.HeatPumpWithoutDhw => 14.0 + 0.4 * meanHeatingCircuitTemperatureCelsius,
             H5056HeatingStorageTemperatureRoute.HeatingBoiler => 38.0,
             H5056HeatingStorageTemperatureRoute.SolarWithoutDhw => 55.0,
+            H5056HeatingStorageTemperatureRoute.SeparateHeatingBufferOnCombinedHeatPumpUnresolved =>
+                throw new InvalidOperationException("EAW-H5056-WS-033: separate heating buffer on a compressor serving DHW. Table 33 gives no explicit row for this duty."),
             H5056HeatingStorageTemperatureRoute.CombinedDhwHeatingHigherTemperatureUnresolved => throw new InvalidOperationException("EAW-H5056-WS-033: Table 33 requires the higher DHW/heating storage temperature for a combined storage, but the source-registered bivalent Table-47 topology does not resolve that monthly state. No numerical guess is permitted."),
             _ => throw new ArgumentOutOfRangeException(nameof(input.TemperatureRoute), input.TemperatureRoute, null),
         };
@@ -229,9 +245,9 @@ public static class H5056HeatingStorageCalculator
                 H5056PipeLocation.Unconditioned => H5056NormativeEquationKernel.Eq1UnconditionedRoomTemperature(monthlyOutdoorTemperatureCelsius[i], conditionedHeatingSetpointCelsius),
                 _ => throw new InvalidOperationException("EAW-H5056-WS-032: heating-storage location must be conditioned or unconditioned."),
             };
-            var delta = H5056NormativeEquationKernel.Eq72HeatingStorageTemperatureDifference(storageT, roomT);
-            total[i] = H5056NormativeEquationKernel.Eq71MonthlyHeatingStorageLoss(qb, qAt, delta, heatingDays[i]);
-            if (input.Location == H5056PipeLocation.Conditioned) conditioned[i] = total[i]; else unconditioned[i] = total[i];
+            var loss=H5056PhysicalStorageOperation.Calculate(H5056PhysicalStorageOperation.Service.Heating,
+                qb,qAt,storageT,roomT,heatingDays[i],input.Location==H5056PipeLocation.Conditioned);
+            total[i]=loss.Total;conditioned[i]=loss.Conditioned;unconditioned[i]=loss.Unconditioned;
         }
         return new(volume, qb, qAt, new MonthlyValues<EnergyKWh>(total), new MonthlyValues<EnergyKWh>(conditioned), new MonthlyValues<EnergyKWh>(unconditioned), input.SourceTranscribed, input.Source);
     }

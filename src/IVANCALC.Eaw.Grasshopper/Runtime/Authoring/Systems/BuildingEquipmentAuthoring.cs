@@ -49,8 +49,8 @@ public static class BuildingEquipmentAuthoring
         H5056HeatingDistributionInput heating,H5056DhwLossInput dhw,double main,double riser,double heatingServiceKw,
         IReadOnlyList<H5056SharedMonthlyPlan.ZoneEmission> emissions,B.ComponentBoundary heatBoundary,B.ComponentBoundary waterBoundary,B.ComponentBoundary storageBoundary,string source)
     {
-        if(plan.IsPlaceholder||plan.Rows.Count<2||plan.Rows.Select(r=>r.BuildingId).Distinct(StringComparer.Ordinal).Count()!=1||plan.Rows.Select(r=>r.UseProfileId).Distinct().Count()!=1||plan.Rows.Any(r=>r.UseProfileId!="WG_1_2"))
-            throw new InvalidOperationException("Shared creation currently requires one residential building with several WG_1_2 zones.");
+        if(plan.IsPlaceholder||plan.Rows.Count==0||plan.Rows.Select(r=>r.BuildingId).Distinct(StringComparer.Ordinal).Count()!=1||plan.Rows.Select(r=>r.UseProfileId).Distinct().Count()!=1||plan.Rows.Any(r=>r.UseProfileId!="WG_1_2"))
+            throw new InvalidOperationException("Plant creation requires one residential building and a nonempty WG_1_2 zone roster.");
         if(string.IsNullOrWhiteSpace(source))throw new ArgumentException("Declare equipment provenance.");
         var building=plan.Rows[0].BuildingId;var ids=plan.Rows.Select(r=>r.ZoneId).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
         if(ids.Distinct().Count()!=ids.Length||emissions.Count!=ids.Length||!emissions.Select(e=>e.Id.Value).ToHashSet().SetEquals(ids))throw new ArgumentException("Every served zone requires one heating emitter.");

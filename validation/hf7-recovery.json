@@ -1,0 +1,858 @@
+{
+  "baseline": "6ea5872",
+  "productionRevision": "a2cd60b",
+  "edition": "AT2025",
+  "mechanisms": {
+    "compressor": {
+      "commits": [
+        "96723fa",
+        "a1b3486",
+        "6c928d1"
+      ],
+      "operator": "H5056HeatPumpGenerationCalculator",
+      "authority": "H5056-1 §§9.2–9.4, Tables 43–44",
+      "remainingDependency": "Allowable RK DHW final energy. Need independent authority for shared reference capacity and simultaneous inlet duties. At −11 °C the replay rating overbooks the 14 h interval.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/master"
+      ]
+    },
+    "mains": {
+      "commits": [
+        "970dc0f",
+        "2bd4b5e"
+      ],
+      "operator": "H5056TwoPipeEquationAuthority / H5056DhwLossCalculator",
+      "authority": "H5056-1 Annex C(c), Eqs 16,22–24,225 and H5056-2 §5.2.17, Tables 30/36",
+      "remainingDependency": "Mains and risers require a consistent temperature and runtime prescription and one pump recovery destination. The two source boundaries cannot be added.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/master"
+      ]
+    },
+    "storage": {
+      "commits": [
+        "ef8a2a1",
+        "3f13946",
+        "7980baa"
+      ],
+      "operator": "H5056PhysicalHeatPumpPlant",
+      "authority": "H5056-1 Table 33, Eq 145 and H5056-2 Tables 47–48",
+      "remainingDependency": "Separate 200 L buffer operating temperature alongside 384 L DHW storage, shared bin duty and charging allocation unresolved. Heating-only dispatch does not cover this plant.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/master"
+      ]
+    },
+    "fuelCell": {
+      "commits": [
+        "ebc776e",
+        "761bcbb",
+        "a2cd60b"
+      ],
+      "operator": "H5056ChpPhysicalDispatch",
+      "authority": "H5056-1 Table 68, Eqs 286–287,309–310 and H5056-2 Table 58",
+      "remainingDependency": "Missing individual modulation authority and fuel-cell half-load thermal/electric efficiencies. Cannot use gas engine points.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/master",
+        "blind-generalization"
+      ]
+    },
+    "night": {
+      "commits": [
+        "ebc776e",
+        "1a0b7bf",
+        "7bd1467"
+      ],
+      "operator": "H5057CoupledNightCalendar / H5057RltCalculator",
+      "authority": "H5057-1 Eq 5, §§7.1,8.3",
+      "remainingDependency": "Uncooled mechanical night operation needs coupled building transfer, monthly use days and fan capacity evidence.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/ventilation"
+      ]
+    },
+    "vvs": {
+      "commits": [
+        "ebc776e",
+        "6ea5872",
+        "7bd1467"
+      ],
+      "operator": "H5057RltCalculator / H5057VvsMonthlyDiagnostic / H5058CoolingCalculator",
+      "authority": "H5057-1 Eqs 23–24,66,74–75, §8.3.2 and H5058-1 Table 15",
+      "remainingDependency": "Unequal 73/50 percent recovery needs monthly process characteristics, climate transformations, synchronized night transfer, load and fan evidence. Preserve 40000 m³/h, 200 kW and VAV only.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/ventilation",
+        "monthly-integration/cooling"
+      ]
+    },
+    "airRecovery": {
+      "commits": [
+        "670b7f5",
+        "0a2025e"
+      ],
+      "operator": "H5056AirHeatingCalculator",
+      "authority": "H5056-1 Eqs 26,74,184",
+      "remainingDependency": "Need independent exchanger transfer loss destination and utilized gains before generator inlet, plus RLT/static split. No duplicate recovery.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/master"
+      ]
+    },
+    "absorption": {
+      "commits": [
+        "24e2fa2",
+        "2ff061f"
+      ],
+      "operator": "H5056AnnexBAbsorptionFeedbackCalculator",
+      "authority": "H5058-1 Tables 8–9 and H5056-1 Annex B",
+      "remainingDependency": "Separate machine heat, incremental generation loss, purchased district heat and auxiliary postings require a paired monthly supply and electric ledger.",
+      "verification": [
+        "ordinary-monthly",
+        "monthly-integration/cooling"
+      ]
+    },
+    "hybrid": {
+      "commits": [
+        "ef8a2a1",
+        "6c928d1",
+        "3f13946",
+        "7980baa"
+      ],
+      "operator": "BuildingModelComponentRuntime / H5056PhysicalHeatPumpPlant",
+      "authority": "H5056-1 §§9.3–9.4, Eqs 79–93,114,145",
+      "remainingDependency": "Draft generators lack accepted circuit binding. Need source family, quality authority, auxiliary boundary and bivalence equality ownership. Constant COP cannot replace thermodynamic quality.",
+      "verification": [
+        "blind-generalization",
+        "monthly-integration/master"
+      ]
+    },
+    "district": {
+      "commits": [
+        "5a6e4b9",
+        "18287e0",
+        "4f2c413"
+      ],
+      "operator": "H5058CoolingCalculator / H5050DistrictCoolingConversionApproval",
+      "authority": "H5058-1 Table 15, Eqs 25,61 and H5050 supplier conversion",
+      "remainingDependency": "Need explicit coincident pump data and reviewed network conversion authority. Allowable reference plant projection also unresolved.",
+      "verification": [
+        "blind-generalization",
+        "monthly-integration/cooling"
+      ]
+    }
+  },
+  "states": [
+    {
+      "corpus": "historical",
+      "project": "11--base",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "compressor",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": true,
+      "maxMonthlyDeviationKwh": 2.0668870064746443
+    },
+    {
+      "corpus": "historical",
+      "project": "12--base",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "compressor",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": true,
+      "maxMonthlyDeviationKwh": 2.0668870064746443
+    },
+    {
+      "corpus": "historical",
+      "project": "18--base",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "18--base",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "18--base",
+      "scenario": "RealSiteClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "18--base",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "24--base",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "24--base",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "24--base",
+      "scenario": "RealSiteClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "24--base",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "mains",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH53-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "33--base",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "storage",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH54-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "33--base",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "storage",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH54-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "33--base",
+      "scenario": "RealSiteClimate",
+      "mechanism": "storage",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH54-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "33--base",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "storage",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-PH54-BLOCKED"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "RealSiteClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "fuel-cell--full-physical",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "fuelCell",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5056-CHP-044"
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "RealSiteClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "37--ordinary-editor",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "night",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "RealSiteClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "SITE_CLIMATE_DEGREE_HOUR_TRANSFORM",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "SITE_CLIMATE_DEGREE_HOUR_TRANSFORM",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "41--ordinary-editor",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "vvs",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "sourceClosed": false,
+      "guard": "EAW-H5057-XSTD-015",
+      "unmet": [
+        "MONTHLY_PROCESS_CHARACTERISTICS",
+        "SITE_CLIMATE_DEGREE_HOUR_TRANSFORM",
+        "NIGHT_VENTILATION_BUILDING_TRANSFER",
+        "VVS_LOAD_DEPENDENT_FLOW_EQ23_24",
+        "FAN_SOURCE_OR_CAPACITY",
+        "NIGHT_VENTILATION_MONTHLY_USE_DAYS"
+      ]
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 1722.200326896189
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 786.0190283543052
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 488.21642400148994
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "RealSiteClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 1937.359718451673
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 996.7553678820932
+    },
+    {
+      "corpus": "historical",
+      "project": "42--ordinary-editor",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "airRecovery",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 776.4098464276685
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 7080.90225097198
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 7465.134820638996
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 9332.628288632579
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "RealSiteClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 3945.3247481291473
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 4330.241175815987
+    },
+    {
+      "corpus": "historical",
+      "project": "43--ordinary-editor",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "absorption",
+      "stage": "Calculate",
+      "result": "MONTHLY_DIVERGENCE",
+      "sourceClosed": false,
+      "annualEquivalent": false,
+      "maxMonthlyDeviationKwh": 7365.572392775852
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "RealSiteClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "mixed-district-cooling",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "district",
+      "stage": "Calculate",
+      "result": "HOLD",
+      "guard": "No independently settled energy ledger for this state.",
+      "sourceClosed": false
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "RealSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-alternative",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "RealReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "ReferenceVentilationReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "AllowableReferenceClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "RealSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "ReferenceVentilationSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    },
+    {
+      "corpus": "blind",
+      "project": "bivalent-parallel",
+      "scenario": "AllowableSiteClimate",
+      "mechanism": "hybrid",
+      "stage": "EPB Model",
+      "result": "MODEL_REJECTED",
+      "guard": "EAW-R7F3-ADMISSION",
+      "sourceClosed": null
+    }
+  ]
+}

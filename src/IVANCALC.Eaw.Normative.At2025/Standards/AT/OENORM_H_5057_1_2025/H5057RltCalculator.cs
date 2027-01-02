@@ -18,6 +18,35 @@ public sealed class H5057RltCalculator
 {
     private static readonly double[] CalendarDays = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
+    // H 5057-1, text preceding Eq.104: HWB contains only hygienic renewal.
+    // The full process rate stays on the equipment pre-balance for fan, coil
+    // and excess-air correction. Do not change the cooling/night calendar.
+    public static IReadOnlyList<NonResidentialRltAirChangeTransfer> BuildingHeatingTransfers(
+        EawProject project, IReadOnlyList<H5057RltDefinition> definitions,
+        IUsageProfileService profiles, H5057RltResult pre)
+    {
+        var process=definitions.Where(d=>d.SystemKind is H5057SystemKind.ConstantVolumeProcess or
+            H5057SystemKind.VariableVolumeProcess).Where(d=>d.Conditioning!=H5057ConditioningKind.None)
+            .Select(d=>d.VentilationId).ToHashSet();
+        return pre.AirChangeTransfers.Select(t=>
+        {
+            if(!process.Contains(t.VentilationId))return t;
+            var branch=project.VentilationDefinitions.Single(v=>v.Id==t.VentilationId);
+            var zones=branch.ZoneIds.Select(id=>project.UseZones.Single(z=>z.Id==id))
+                .Select(z=>(Volume:B8110ReferenceGeometryConventions.ResolveZoneVentilationReferenceVolumeCubicMetres(project,z),
+                            Profile:z.ResolveUsageProfile(profiles))).ToArray();
+            var volume=zones.Sum(x=>x.Volume);
+            if(!double.IsFinite(volume)||volume<=0)
+                throw new InvalidOperationException("Process ventilation has no positive building volume.");
+            var renewal=Enumerable.Range(0,12).Select(m=>zones.Sum(x=>x.Volume*
+                H5057EquationKernel.Eq10AirRenewalMonthlyAirChange(x.Profile.HygienicAirChangePerHour,
+                    x.Profile.DailyUsageHours,x.Profile.MonthlyUsageDays[m],CalendarDays[m]))/volume).ToArray();
+            return new NonResidentialRltAirChangeTransfer(t.VentilationId,
+                new MonthlyValues<AirChangeRatePerHour>(renewal),t.CoolingAirChangeRates,
+                "H 5057-1 Eq.10/104 hygienic HWB transfer; process flow retained by RLT.");
+        }).ToArray();
+    }
+
     public H5057RltResult CalculatePreBalance(
         EawProject project,
         IReadOnlyList<H5057RltDefinition>? definitions,
@@ -413,6 +442,15 @@ public sealed class H5057RltCalculator
             // Existing explicit catalog-conversion route now resolves KVS supply temperatures from demand.
             // RK is a climate state as well, not the Klagenfurt/Wien worst-case catalog.
             bool useLoadResolvedKvs=d is {SystemKind:H5057SystemKind.ConstantVolumeProcess,UseCatalogSiteClimateConversion:true,UseLoadResolvedKvsCharacteristics:true};
+            // A central indirect heating coil needs its load-dependent Eq.31
+            // outlet even when the cooling controller uses its declared setpoint.
+            // Neither Eq.32 nor a cooling gradient is inferred from heating.
+            bool resolveHeating=!useLoadResolvedKvs&&!apEquivalentKvsComparison&&
+                !ventilation.NightVentilationAvailable&&d is
+                {SystemKind:H5057SystemKind.ConstantVolumeProcess,UseCatalogSiteClimateConversion:true,
+                 Conditioning:H5057ConditioningKind.HeatingHumidificationCooling,
+                 MonthlyProcessCharacteristics:null,SharedFanOwner:null,SourceInputsClosed:true,
+                 AirHeating:{Topology:H5057AirHeatingTopology.CentralOutdoorAirIndirect,SourceInputsClosed:true}};
             bool useSiteConversion=(climate.Basis==ClimateBasis.Site || useLoadResolvedKvs) && d?.UseCatalogSiteClimateConversion==true;
             bool signedScope=!apEquivalentKvsComparison&&H5057SignedCoolingClimate.Supports(d)&&!ventilation.NightVentilationAvailable;
             var signedPeriod=signedScope?signedPeriods?.Zones.SingleOrDefault(x=>x.ZoneId==pre.ZoneId):null;
@@ -456,7 +494,8 @@ public sealed class H5057RltCalculator
                 if(!periodResult.SourceInputsClosed || schedule.HeatingDays is null)
                     throw new InvalidOperationException("REF9V: night transfer requires resolved heating calendar.");
                 var available=CalendarDays.Zip(schedule.HeatingDays,(days,h)=>days-h).ToArray();
-                H5057NightCalendarBoundary.ValidateDeclared(nightSchedule!,available,CalendarDays);
+                _=H5057NightCalendarBoundary.ResolveDeclaredOperation(nightSchedule!,available,CalendarDays,
+                    nightHoursResolved,nightAchResolved);
                 var calendar=H5057NightCalendarBoundary.Resolve(building.CoolingDemand.ToArray(),available,CalendarDays);
                 declaredNightCalendarSourceClosed=!d!.IsComparativeNightCalendar && calendar.State=="CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE" &&
                     calendar.CandidateDays!.Zip(nightSchedule!, (a,b)=>Math.Abs(a-b)).All(x=>x<=1e-8);
@@ -468,8 +507,9 @@ public sealed class H5057RltCalculator
             for (var m=0;m<12;m++)
             {
                 var usageDays=profile.MonthlyUsageDays[m];
-                var dailyRlt=d?.DailyRltHoursOverride ?? profile.DailyRltHours ?? profile.DailyUsageHours;
                 var isAirRenewal=d?.SystemKind==H5057SystemKind.AirRenewal;
+                var authority = VentilationOperatingAuthority.Resolve(d, profile);
+                var dailyRlt = isAirRenewal ? authority.ResidentialHeatingFanDailyHours : authority.ProcessDailyHours;
                 // Eq. (10) monthly LE ACH is an averaged building-balance quantity based on usage time.
                 // Fan/process allocation follows H 5057-1 section 5.2 equations (1)-(4): dH,RLT=dHeiz,
                 // dC,RLT=d-dHeiz, dNutz,h=dNutz*dHeiz/d and dNutz,c=dNutz*(d-dHeiz)/d.
@@ -505,9 +545,50 @@ public sealed class H5057RltCalculator
                         $"Zone '{pre.ZoneId.Value}': night airflow exceeds the declared fan design capacity."));
                 }
                 var designFlow = d?.MaximumVolumeFlowCubicMetresPerHour is null ? Math.Max(fullFlow,nightFlowForFan) : fullFlow;
-                var (fh,fc,receipt,fanClosed) = MonthlyFanEnergy(d,designFlow,hFlow,cFlow,hHours,cHours,
-                    ventilationReferenceVolume*profile.HygienicAirChangePerHour*profile.DailyUsageHours*usageDays,
-                    Math.Min(designFlow,nightFlowForFan),nightHours,CalendarDays[m],nightClosed,periodResult.SourceInputsClosed);
+                // H 5057-1:2025-10 pp. 20, 26, 28-29. Use the actual zone load and
+                // climate for Eqs. 23/24. This does not certify the B 8110 prebalance.
+                H5057VvsMonthInput? loadInput = null;
+                if (d is { SystemKind: H5057SystemKind.VariableVolumeProcess, SharedFanOwner: null,
+                           Conditioning: H5057ConditioningKind.HeatingHumidificationCooling,
+                           MaximumVolumeFlowCubicMetresPerHour: > 0 } &&
+                    ventilation.ZoneIds.Count == 1 && periodResult.SourceInputsClosed && nightClosed &&
+                    profile.CoolingSetpointCelsius is double roomCooling && usageDays > 0 && dailyRlt > 0 &&
+                    ResolveFanSfp(d,false) is double supply && ResolveFanSfp(d,true) is double extract)
+                {
+                    var leSchedule = H5057NormativeDefaults.ResolveNearestDailySchedule(authority.HygienicDailyHours);
+                    var scale = profile.HygienicAirChangePerHour*ventilationReferenceVolume*usageDays/CalendarDays[m]/1000;
+                    var le = H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,
+                        climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],
+                        H5057NormativeDefaults.AirRenewalHeatingWhPerCubicMetrePerHour(m,leSchedule)*(1-phiH)*(1-ewtH)*scale,
+                        H5057NormativeDefaults.AirRenewalCoolingWhPerCubicMetrePerHour(m,leSchedule)*(1-phiC)*(1-ewtC)*scale,0);
+                    if (le.SiteHeatingEnergy is double heatLe && le.SiteCoolingEnergy is double coolLe)
+                    {
+                        loadInput = new(CalendarDays[m],usageDays,heatingUsageDays,coolingUsageDays,dailyRlt,
+                            authority.HygienicDailyHours,ventilationReferenceVolume,building.HeatingDemand[m],
+                            building.CoolingDemand[m],heatLe,coolLe,profile.HeatingSetpointCelsius,roomCooling,
+                            d.HeatingSupplyTemperatureLimitCelsius,d.CoolingSupplyTemperatureLimitCelsius,
+                            profile.HygienicAirChangePerHour,designFlow,nightHours,nightFlowForFan,supply,extract,
+                            d.ConstantPressureFractionSupply ?? H5057NormativeDefaults.DefaultVvsConstantPressureFraction,
+                            d.ConstantPressureFractionExtract ?? H5057NormativeDefaults.DefaultVvsConstantPressureFraction);
+                        qhLe[m] = heatLe;
+                        qcLe[m] = coolLe;
+                    }
+                }
+                var vvs = loadInput is null ? null : H5057VvsMonthlyDiagnostic.EvaluateProcessVolume(loadInput);
+                var (fh,fc,receipt,fanClosed) = vvs is null
+                    ? MonthlyFanEnergy(d,designFlow,hFlow,cFlow,hHours,cHours,
+                        ventilationReferenceVolume*profile.HygienicAirChangePerHour*profile.DailyUsageHours*usageDays,
+                        Math.Min(designFlow,nightFlowForFan),nightHours,CalendarDays[m],nightClosed,periodResult.SourceInputsClosed)
+                    : (vvs.HeatingFanEnergy,vvs.CoolingFanEnergy,
+                        new H5057MonthlyFanReceipt(designFlow,vvs.IntegratedVolume,vvs.CubicMoment,vvs.SupplyEnergy,
+                            vvs.ExtractEnergy,nightHours,vvs.NightVolume,heatingUsageDays/usageDays,nightClosed)
+                        {SupplyHeatingEnergy=vvs.HeatingSupplyFanEnergy,SupplyCoolingEnergy=vvs.CoolingSupplyFanEnergy},
+                        !vvs.CapacityLimited);
+                if (vvs is not null)
+                {
+                    hOperatingFlow[m] = hFlow = hHours > 0 ? vvs.OperatingHeatingFlow : 0;
+                    cFlow = cHours > 0 ? vvs.OperatingCoolingFlow : 0;
+                }
                 fanH[m]=fh; fanC[m]=fc; fanReceipts.Add(receipt); fanRouteClosed &= fanClosed;
 
                 if (d is not null && d.SystemKind==H5057SystemKind.AirRenewal)
@@ -518,11 +599,20 @@ public sealed class H5057RltCalculator
                     qhLe[m]=qhSpec*profile.HygienicAirChangePerHour*ventilationReferenceVolume*(usageDays/CalendarDays[m])/1000.0;
                     qcLe[m]=qcSpec*profile.HygienicAirChangePerHour*ventilationReferenceVolume*(usageDays/CalendarDays[m])/1000.0;
                 }
+                else if (vvs is not null && d is not null && processRows is {Count:12})
+                {
+                    var treatment = H5057VvsMonthlyDiagnostic.EvaluateConditioning(loadInput!,vvs,processRows[m],
+                        d.HumidityRequirement,d.HumidifierKind == H5057HumidifierKind.Steam);
+                    qh[m] = treatment.HeatingEnergy;
+                    qc[m] = treatment.CoolingEnergy;
+                    qst[m] = treatment.SteamEnergy;
+                    coolingCharacteristics[m] = treatment.CoolingCharacteristic;
+                }
                 else if (d is not null && processRows is { Count: 12 } rows)
                 {
                     var row=rows[m];
                     var th=d.HeatingSupplyTemperatureLimitCelsius; var tc=d.CoolingSupplyTemperatureLimitCelsius;
-                    if(useLoadResolvedKvs)
+                    if(useLoadResolvedKvs || (resolveHeating && heatingUsageDays>0))
                     {
                         // §8.2 Eq.70–75: hygienic-air conditioning, before Eq.31/32.
                         var sched=H5057NormativeDefaults.ResolveNearestDailySchedule(profile.DailyUsageHours);
@@ -547,13 +637,13 @@ public sealed class H5057RltCalculator
                         var ordinary=commonSteam?(receipt.IntegratedVolume-receipt.NightVolume)/(24*CalendarDays[m]):
                             fullFlow*dailyRlt*usageDays/(24*CalendarDays[m]);
                         var total=ordinary+receipt.NightVolume/(24*CalendarDays[m]);
-                        bool needsC=d.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && coolingUsageDays>0;
+                        bool needsC=useLoadResolvedKvs&&d.Conditioning==H5057ConditioningKind.HeatingHumidificationCooling && coolingUsageDays>0;
                         if(ordinary>0 && le.SiteHeatingEnergy.HasValue && (!needsC || le.SiteCoolingEnergy.HasValue) && profile.CoolingSetpointCelsius.HasValue)
                         {
                             var tr=H5057ProcessBoundaryDiagnostic.KvsTemperature(building.HeatingDemand[m],building.CoolingDemand[m],le.SiteHeatingEnergy.Value,le.SiteCoolingEnergy??0,ordinary,total,CalendarDays[m],profile.HeatingSetpointCelsius,profile.CoolingSetpointCelsius.Value,th,tc,receipt.SupplyHeatingEnergy,receipt.SupplyCoolingEnergy);
                             kvsTemperatures[m]=tr;
                             if((heatingUsageDays>0 && (tr.HeatingAhuOutlet<=10 || tr.HeatingAhuOutlet>50)) || (needsC && (tr.CoolingAhuOutlet<=10 || tr.CoolingAhuOutlet>28))) kvsTemperatureClosed=false;
-                            else { th=tr.HeatingAhuOutlet; tc=tr.CoolingAhuOutlet; }
+                            else { th=tr.HeatingAhuOutlet; if(useLoadResolvedKvs) tc=tr.CoolingAhuOutlet; }
                         }
                         else if(heatingUsageDays>0 || needsC) kvsTemperatureClosed=false;
                     }
@@ -568,6 +658,19 @@ public sealed class H5057RltCalculator
                         ? H5057EquationKernel.DenormalizeCharacteristicKilowattHours(ck,ach,ventilationReferenceVolume) : 0.0;
                     qst[m]=d.HumidifierKind == H5057HumidifierKind.Steam
                         ? H5057EquationKernel.DenormalizeCharacteristicKilowattHours(sk,ach,ventilationReferenceVolume) : 0.0;
+                    if(resolveHeating)
+                    {
+                        qh[m]=hk*hFlow/1000;
+                        // Site execution transforms the whole annual series below.
+                        // For reference weather only the heating coil changes basis.
+                        if(!useSiteConversion && qh[m]>0)
+                        {
+                            var coil=H5057EquationKernel.SiteCharacteristicCandidate(m,profile.HeatingSetpointCelsius,
+                                climate.MonthlyOutdoorTemperatureCelsius[m],CalendarDays[m],qh[m],0,0);
+                            if(coil.SiteHeatingEnergy is double converted) qh[m]=converted;
+                            else kvsTemperatureClosed=false;
+                        }
+                    }
                     if(useLoadResolvedKvs)
                     {
                         qh[m]=hk*hFlow/1000;
@@ -624,9 +727,27 @@ public sealed class H5057RltCalculator
                         }
                         nightDays = d.MonthlyNightVentilationDays[m];
                     }
-                    corr[m] = H5057EquationKernel.Eq104AirHeatingDemandCorrection(
-                        hFlow, hygienicFlow, nightFlow, nightDays, CalendarDays[m], dailyRlt, heatingUsageDays,
-                        profile.HeatingSetpointCelsius, climate.MonthlyOutdoorTemperatureCelsius[m], phiH);
+                    if(resolveHeating)
+                    {
+                        // H 5057-1 §6.1 Eqs.8,10,12,14,15 and §8.4 Eq.104.
+                        // Both v_RLT,ges and v_RLT,LE are monthly means.
+                        // dNutz counts use days. The heating calendar gates
+                        // active months above, not the two mean flow rates.
+                        var totalMean=receipt.IntegratedVolume/(24*CalendarDays[m]);
+                        var hygienicMean=ventilationReferenceVolume*H5057EquationKernel.Eq10AirRenewalMonthlyAirChange(
+                            profile.HygienicAirChangePerHour,profile.DailyUsageHours,usageDays,CalendarDays[m]);
+                        if(receipt.NightVolume!=0||nightDays!=0)
+                            throw new InvalidOperationException("Ordinary CAV flow has a competing night calendar.");
+                        corr[m]=H5057EquationKernel.Eq104AirHeatingDemandCorrection(
+                            totalMean,hygienicMean,0,0,CalendarDays[m],dailyRlt,usageDays,
+                            profile.HeatingSetpointCelsius,climate.MonthlyOutdoorTemperatureCelsius[m],phiH);
+                    }
+                    else
+                    {
+                        corr[m] = H5057EquationKernel.Eq104AirHeatingDemandCorrection(
+                            hFlow, hygienicFlow, nightFlow, nightDays, CalendarDays[m], dailyRlt, heatingUsageDays,
+                            profile.HeatingSetpointCelsius, climate.MonthlyOutdoorTemperatureCelsius[m], phiH);
+                    }
                 }
                 // Evaluate signed conversion only after the actual Eq.104 transfer is known.
                 if(characteristicCandidate&&signedScope)
@@ -645,6 +766,7 @@ public sealed class H5057RltCalculator
             bool fanOnlyLe=d is {SystemKind:H5057SystemKind.AirRenewal,Conditioning:H5057ConditioningKind.None,
                 HumidifierKind:H5057HumidifierKind.None,AirHeating:null,FrostProtection:null};
             var climateRouteClosed=climate.Basis==ClimateBasis.Reference || fanOnlyLe;
+            if(resolveHeating&&!kvsTemperatureClosed) climateRouteClosed=false;
             if(useSiteConversion)
             {
                 // Commit the entire annual site transformation atomically. Steam is invariant per Eq.(101).
@@ -802,6 +924,24 @@ public sealed class H5057RltCalculator
         }
         return new H5057ZoneOperatingPeriodResult(schedule.ZoneId, months, schedule.SourceInputsClosed,
             schedule.SourceInputsClosed ? "H5056_DHEIZ_TYPED" : "DHEIZ_SOURCE_OPEN", schedule.SourceNote);
+    }
+
+    /// <summary>For a national climate pair, Table 4 process characteristics
+    /// need the site transformation of §8.3.4. Explicit site rows already
+    /// describe that climate. This never enables comparison temperatures
+    /// or supplies a missing fan, flow, humidity or operating calendar.</summary>
+    public static H5057RltDefinition BindNationalClimate(H5057RltDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if(definition.UseCatalogSiteClimateConversion||definition.UseAnnualProcessCharacteristic||
+           definition.MonthlyProcessCharacteristics is not null||definition.SharedFanOwner is not null||
+           definition.SystemKind is not (H5057SystemKind.ConstantVolumeProcess or H5057SystemKind.VariableVolumeProcess)||
+           definition.Conditioning==H5057ConditioningKind.None||!definition.SourceInputsClosed||
+           definition.IsComparativeNightCalendar||ResolveProcessCharacteristics(definition) is not {Count:12})
+            return definition;
+        // A site conversion does not establish a valid load-resolved
+        // supply temperature or an admissible cooling characteristic.
+        return definition with {UseCatalogSiteClimateConversion=true};
     }
 
     internal static IReadOnlyList<H5057CharacteristicValues>? ResolveProcessCharacteristics(H5057RltDefinition? definition)

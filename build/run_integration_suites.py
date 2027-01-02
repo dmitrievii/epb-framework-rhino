@@ -6,7 +6,7 @@ Executable suites must assert real outputs and return nonzero on any failure.
 import concurrent.futures, datetime, json, os, pathlib, re, shutil, subprocess, sys, time, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SUITES=ROOT/'validation/suites/monthly-integration'; OWNERS={'ventilation','heating','cooling','model','master'}
-REFS=ROOT/'src/IVANCALC.Eaw.Grasshopper/bin/amd64/Release/net8.0'; D=os.environ.get('DOTNET','dotnet')
+REFS=ROOT/'src/IVANCALC.Eaw.Grasshopper/bin/amd64/Release/net8.0'; D=str(ROOT/'build/local_dotnet.cmd') if os.environ.get('EPB_LOCAL_SDK')=='1' else os.environ.get('DOTNET','dotnet')
 OUT=ROOT/'runs/integration'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ');OUT.mkdir(parents=True,exist_ok=False)
 result={'status':'NO_NEW_SUITES_IMPLEMENTED','nativeRhino':'NOT_RUN','newStatutoryMultiAhuAdmission':'NOT_ESTABLISHED_BY_RUNNER','suites':{}}
 def need(c,m):

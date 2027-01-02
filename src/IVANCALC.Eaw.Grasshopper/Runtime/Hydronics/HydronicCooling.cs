@@ -33,17 +33,35 @@ public static class HydronicCooling
     public sealed record Binding(Declaration Physical,EquipmentAdmission.Snapshot Snapshot);
     public static Binding Bind(EawCoolingSystemData d)
     {
-        var p=d.HydronicCooling??throw new InvalidOperationException("HF1A missing declaration");Validate(p);var g=d.Generator;var c=d.CoreDefinition;
-        Require(d.ZoneIds.Count==1&&d.ZoneIds.ToHashSet().SetEquals(c.ZoneIds)&&d.SourceInputsClosed&&g.SourceInputsClosed&&c.SourceInputsClosed&&d.DxCompressorEer is null&&d.DxIndoorFanWatts is null&&d.Storage is null&&d.RltLink is null&&d.Distribution is null&&d.FrozenEn15316Part2Emission is null&&
+        var p=d.HydronicCooling??throw new InvalidOperationException("HF1A missing declaration");
+        Require(d.ZoneIds.Count==1&&d.SharedHydronicCooling is null,"one dedicated circuit required");
+        return BindNetwork(d,p,d.ZoneIds[0].Value,CanonicalEquipment.CoolingNameplate(d));
+    }
+
+    // A branch reserves a power budget. The installed machine and national
+    // definition are never cloned or resized to the reserved power.
+    internal static Binding BindReservation(EawCoolingSystemData d,SharedCooling.Branch branch)
+    {
+        var installed=CanonicalEquipment.CoolingNameplate(d);
+        Require(d.SharedHydronicCooling is {} shared&&shared.Branches.Count(b=>ReferenceEquals(b,branch))==1&&
+            d.ZoneIds.Any(z=>z.Value==branch.ZoneId)&&branch.ReservedGeneratorKw>0&&branch.ReservedGeneratorKw<=installed&&
+            d.HydronicCooling is null,"unbound or invalid cooling reservation");
+        return BindNetwork(d,branch.Physical,branch.ZoneId,branch.ReservedGeneratorKw);
+    }
+
+    private static Binding BindNetwork(EawCoolingSystemData d,Declaration p,string zoneId,double capacity)
+    {
+        Validate(p);var g=d.Generator;var c=d.CoreDefinition;
+        Require(d.SourceInputsClosed&&g.SourceInputsClosed&&c.SourceInputsClosed&&d.DxCompressorEer is null&&d.DxIndoorFanWatts is null&&d.Storage is null&&d.RltLink is null&&d.Distribution is null&&d.FrozenEn15316Part2Emission is null&&
             c.SystemKind==H5058CoolingSystemKind.WaterCooledCentralCompression&&g.SystemKind==c.SystemKind&&g.Machine.SystemKind==g.SystemKind&&(c.StaticCoolingSystem is H5058StaticCoolingSystemKind.CoolingCeiling16_18 or H5058StaticCoolingSystemKind.ActivatedSlab18_20)&&c.CoolingTopology==H5058CoolingTopology.StaticOrDecentralOnly&&
             c.FinalEnergyCarrier==H5050EnergyCarrier.Electricity&&g.FinalEnergyCarrier==c.FinalEnergyCarrier&&c.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&!c.UseNormativeGenerationDefaults&&!g.Machine.UseNormativeDefaults&&c.GeneratorMachines is not {Count:>0}&&c.AnnexBSharedHeatGeneratorId is null&&
             c.StaticPumpCircuit is null&&c.RltPumpCircuit is null&&c.StaticCoolingPumpEnergyRatio==0&&c.RltCoolingPumpEnergyRatio==0&&c.RltCoolingMedium==H5058RltCoolingMediumKind.None&&c.HeatRejectionKind==H5058HeatRejectionKind.None&&g.RejectionSystemId is null&&c.RoomFanKind==H5058RoomFanKind.None&&c.DistributionEfficiency==1&&c.EmissionEfficiency==1&&c.AuxiliaryFraction==0&&c.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled,"competing or unsupported installed topology");
-        Require(double.IsFinite(g.RatedCapacityKilowatts)&&g.RatedCapacityKilowatts>0&&g.RatedCapacityKilowatts==c.NominalCoolingCapacityKilowatts&&g.RatedCapacityKilowatts==g.Machine.NominalCoolingCapacityKilowatts&&g.DeclaredEerOrCop is double e&&double.IsFinite(e)&&e>0&&e==c.GenerationEnergyEfficiencyRatio&&e==g.Machine.DeclaredEnergyEfficiencyRatio,"missing or inconsistent chiller rating");
-        Require(p.RecoveryZoneId is null||p.RecoveryZoneId==d.ZoneIds[0].Value&&p.ReversibleHeatingGeneratorId is null,"recovery requires the served zone and a dedicated chiller");
+        Require(g.DeclaredEerOrCop is double e&&double.IsFinite(e)&&e>0&&e==c.GenerationEnergyEfficiencyRatio&&e==g.Machine.DeclaredEnergyEfficiencyRatio,"missing or inconsistent chiller rating");
+        Require(p.RecoveryZoneId is null||p.RecoveryZoneId==zoneId&&p.ReversibleHeatingGeneratorId is null,"recovery requires the served zone and a dedicated chiller");
         var id=g.Machine.Id;var ids=new[]{id,p.CircuitId,p.TerminalId,p.Distribution.Supply.Id,p.Distribution.Return.Id,p.Distribution.Circulator.Id};Require(ids.All(x=>!string.IsNullOrWhiteSpace(x))&&ids.Distinct(StringComparer.Ordinal).Count()==ids.Length,"conflicting device identity");
-        var plant=new PhysicalGenerationPlant([new PhysicalGenerator(id,GeneratorTechnology.Chiller,GeneratorService.Cooling,null,new(GeneratorPerformanceMethod.Constant,g.RatedCapacityKilowatts,g.DeclaredEerOrCop,null,GeneratorEnergyBoundary.CompressorOnly,"MODEL:REF15B4HF1A:DECLARED_CHILLER")){CoolingCircuitIds=[p.CircuitId]}],GeneratorArrangement.Independent,GeneratorDispatchStrategy.CapacityBased,"MODEL:REF15B4HF1A");
+        var plant=new PhysicalGenerationPlant([new PhysicalGenerator(id,GeneratorTechnology.Chiller,GeneratorService.Cooling,null,new(GeneratorPerformanceMethod.Constant,capacity,g.DeclaredEerOrCop,null,GeneratorEnergyBoundary.CompressorOnly,"MODEL:REF15B4HF1A:DECLARED_CHILLER")){CoolingCircuitIds=[p.CircuitId]}],GeneratorArrangement.Independent,GeneratorDispatchStrategy.CapacityBased,"MODEL:REF15B4HF1A");
         var graph=new MultiEmitterAuthoring.Graph([new(p.CircuitId,p.CircuitId,"Cooling",p.SupplyCelsius,p.SupplyCelsius+p.RatedWaterDeltaKelvin)],[]);
-        var snapshot=EquipmentAdmission.Inspect(graph,new([],[]),[new EquipmentAdmission.SetPlant("HF1A:"+d.ZoneIds[0].Value,plant)],null,[],[],"REF15B4HF1A");
+        var snapshot=EquipmentAdmission.Inspect(graph,new([],[]),[new EquipmentAdmission.SetPlant("HF1A:"+zoneId,plant)],null,[],[],"REF15B4HF1A");
         Require(snapshot.Issues.Length==0,"invalid existing R7H4 plant graph: "+string.Join(";",snapshot.Issues));return new(p,snapshot);
     }
     public static void Validate(Declaration p)

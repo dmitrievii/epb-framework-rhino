@@ -1,0 +1,35 @@
+{
+  "schema": "epb.worked-example-registry.v1",
+  "purpose": "Links normative authority, validated examples, intermediate quantities and qualification evidence.",
+  "rules": ["Use existing examples before synthetic cases.", "Record first canonical divergence.", "Correct mechanisms, never offsets or configuration-specific rules.", "Preserve inputs, intermediates, outputs and frozen baselines."],
+  "examples": [
+    {"id": "HF61-JOINT-INTERVAL", "normativeSources": ["H5056-1:2025-10 section 9, Eq.128, Tables 43-44 pp.66-67"], "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf"], "operator": "Nonmodulating two-temperature compressor interval", "inputs": ["tests/IVANCALC.Eaw.H5056.E5D4C1.Tests/Program.cs"], "intermediates": ["build/qualify_table44.py"], "expectedOutputs": ["build/qualify_table44.py"], "evidence": [".github/workflows/qualification.yml"], "status": "Synthetic engineering design with declared duty, independent expected interval energy and physical conservation. Building calendars and reference sizing outside scope."},
+    {
+      "id": "AT2025-H5056-2-T30-T36-SHARED-TWO-PIPE",
+      "normativeSources": ["H5056-1:2025-10 Â§7, Â§8.3, Â§8.5.7.4, Annex C/D", "H5056-2:2025-10 Table 18, Â§5.2.11/Table 30, Â§5.2.17/Table 36", "B8110-6-2:2025-10 Â§5.1"],
+      "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf", "Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf", "Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf"],
+      "operator": "Tertiary district exchange, shared mains and risers, heating and DHW service balances, pump heat attribution",
+      "caseIds": ["T30-F1-REAL_REFERENCE", "T30-F2-MAX_REFERENCE", "T30-F3-REAL_SITE", "T36-F1-REAL_REFERENCE", "T36-F2-MAX_REFERENCE", "T36-F3-REAL_SITE"],
+      "inputs": ["validation/H5056_2_2025/phase5_10/h5056-2-final-recertification-cases.json", "validation/B8110_6_2_2025/execution/projects/B8110_6_2_MFH_V2_1", "validation/B8110_6_2_2025/execution/projects/B8110_6_2_MFH_V2_2"],
+      "intermediates": ["docs/engineering/H5056_TWO_PIPE_BIVALENT_QUALIFICATION.md"],
+      "expectedOutputs": ["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle.json", "validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle-cells.csv"],
+      "evidence": ["tools/IVANCALC.Eaw.H5056.Phase510FinalRecertification/Program.cs", "scripts/RUN_WP23_R7H6_E5D5B12W_HEADLESS.sh"],
+      "status": "Published validation outputs preserved. Intermediate links are forensic calculations. Canonical Actual/Reference held pending temperature, runtime and pump authority."
+    },
+    {
+      "id": "AT2025-H5056-2-T48-BIVALENT",
+      "normativeSources": ["H5056-1:2025-10 Table 16, Table 33, Â§9.3â€“9.4.1", "H5056-2:2025-10 Tables 47â€“48", "B8110-6-2:2025-10 Â§4.1"],
+      "pdfs": ["Austrian_Standards/OENORM_H_5056-1_2025_10_15_de.pdf", "Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf", "Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf"],
+      "operator": "Separate space-heating buffer and indirect DHW store with alternative heat-pump/log-boiler dispatch",
+      "caseIds": ["T48-F1-REAL_REFERENCE", "T48-F2-MAX_REFERENCE", "T48-F3-REAL_SITE"],
+      "inputs": ["validation/H5056_2_2025/phase5_10/h5056-2-final-recertification-cases.json", "validation/B8110_6_2_2025/execution/projects/B8110_6_2_EFH_V2"],
+      "intermediates": ["docs/engineering/H5056_TWO_PIPE_BIVALENT_QUALIFICATION.md"],
+      "expectedOutputs": ["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle.json", "validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle-cells.csv"],
+      "evidence": ["tools/IVANCALC.Eaw.H5056.Phase510FinalRecertification/Program.cs", "scripts/RUN_WP23_R7H6_E5D5B11J_HEADLESS.sh"],
+      "status": "Published validation outputs preserved. Intermediate links are forensic calculations. Canonical Actual/Reference held pending buffer and shared-interval authority."
+    },
+    {"id":"AT2025-H5056-2-IMMUTABLE-ORACLE","normativeSources":["H5056-2:2025-10","B8110-6-2:2025-10"],"pdfs":["Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf","Austrian_Standards/OENORM_B_8110-6-2_2025_10_15_de.pdf"],"operator":"AT2025 monthly heating/DHW demand and distribution","inputs":["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle.json","validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle-cells.csv"],"intermediates":["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/source-tables.json","validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/annual-aggregation-checks.json"],"expectedOutputs":["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/oracle.json"],"evidence":["validation/H5056_2_2025/full/h5056-2-numerical-closure-corpus.json","validation/H5056_2_2025/phase5_10/h5056-2-final-recertification-cases.json"],"status":"validated-reference-preserved"},
+    {"id":"AT2025-H5056-2-TABLE50-SOLAR","normativeSources":["H5056-2:2025-10"],"pdfs":["Austrian_Standards/OENORM_H_5056-2_2025_10_15_de.pdf"],"operator":"solar heat gain / Table 50 transfer","inputs":["validation/H5056_2_2025/phase5_5/h5056-2-table50-solar-validation.json"],"intermediates":["validation/AT2025_IMMUTABLE_ORACLE/H5056_2_2025/source-tables.json"],"expectedOutputs":["validation/H5056_2_2025/phase5_5/h5056-2-table50-solar-validation.json"],"evidence":["validation/H5056_2_2025/README.md"],"status":"validated-reference-preserved"},
+    {"id":"EN15316-4-3-2017-WORKED-EXAMPLES","normativeSources":["CEN/TR 15316-6-6:2017 informative reference","EN 15316-4-3:2017"],"pdfs":["European_Standards/BS EN 15316-4-3-2017.pdf","European_Standards/Technical_Reports/PD CEN TR 15316-6-6-2017.pdf"],"operator":"heating generation worked-example kernels","inputs":["validation/en15316_4_3_2017_v08_reference/"],"intermediates":["validation/en15316_4_3_2017_v08_reference/reports/final_audit_report.json"],"expectedOutputs":["validation/en15316_4_3_2017_v08_reference/tests/"],"evidence":["validation/en15316_4_3_2017_v08_reference/reports/build_and_test_evidence.json"],"status":"reference-replay; no normative tolerance published"}
+  ]
+}

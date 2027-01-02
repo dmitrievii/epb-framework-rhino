@@ -1,3 +1,5 @@
+using IVANCALC.Eaw.Core.TechnicalSystems;
+using Graph=IVANCALC.Eaw.Normative.At2025.H505xTechnicalSystemBootstrap;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
 using IVANCALC.Eaw.Core.Primitives;
@@ -72,32 +74,69 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         public bool WholeBuildingSettlement=>false;
         public bool CompleteSixStateSettlement=>false;
     }
-    // Declare thermal inputs and validate ownership without invoking any solver.
-    internal sealed record ThermalInputs(H5050T59ApSelection Owner,EawCalculationRequest Original,
-        IReadOnlyList<H5050T59ReferencePlantCandidate> Candidates,IReadOnlyList<EawCalculationRequest> Requests);
-    internal ThermalInputs PrepareThermalInputs(EawCalculationRequest request)
+    /// <summary>One declaration authority for the authoring editor, persistence,
+    /// graph binding and calculation. Project-specific applicability is checked
+    /// separately during thermal input materialization.</summary>
+    private const double InstalledSupply=70,InstalledReturn=55;
+
+    private Graph.LocalPlant Plant(H5056ChpPhysicalDispatch.Equipment chp,H5050T59ReferenceGeneration.BackupEquipment? backup,
+        H5056EnergyCarrier fuel,string distribution,string water,double volume,double supply,double ret,string controller,double? waterHp=null)
+    {
+        var machines=new List<Graph.HeatSource>{new(chp.GeneratorId,"CHP",fuel,chp.NominalThermalKilowatts,chp.SourceId)};
+        if(backup is {} boiler)
+            machines.Add(new(boiler.OwnerId,"BOILER",H5056EnergyCarrier.NaturalGas,boiler.ThermalRatingKw,boiler.SourceId));
+        return new(ZoneId,distribution,supply,ret,machines.AsReadOnly(),water,volume,controller,waterHp);
+    }
+
+    public Graph.LocalPlant? InstalledPlant()
+    {
+        ValidateDeclaration();
+        return ActualPhysicalGeneration is {} actual
+            ?Plant(actual.Chp,actual.Backup,H5056EnergyCarrier.Hydrogen,actual.DistributionOwnerId,actual.DhwOwnerId,
+                Equipment.DhwStorageLitres,InstalledSupply,InstalledReturn,actual.ControllerSourceId)
+                with {ElectricCylinder=MaterializeCylinder(Equipment,actual.SourceId)}:null;
+    }
+
+    // Only the installed branch, immersion heater and insulated store are
+    // declared. No imported calendar, target energy or reference water row.
+    private static H5056DhwLossInput MaterializeCylinder(EquipmentInput equipment,string source)
+    {
+        var row=new H5056DhwLossInput(H5056DhwFittingType.TwoHandle,H5056DhwAccountingType.Individual,
+            H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,false,
+            H5056PipeLocation.NotApplicable,H5056PipeInsulationRatio.None,false,false,
+            H5056DhwBranchMaterial.SteelOrUnknown,H5056DhwUsageCategory.ResidentialHospitalityHospitalCare,
+            H5056DhwStorageType.DirectElectricPost1994,true,false,true,H5056PipeLocation.Conditioned,
+            1,null,true,false,source,DistributionAndRiserApplicable:false)
+            {StorageVolumeLitres=equipment.DhwStorageLitres,BranchLengthMetres=equipment.DhwBranchMetres};
+        if(H5056DhwLossCatalog.StorageMeanTemperatureCelsius(row)!=equipment.DhwStorageTemperatureCelsius)
+            throw new InvalidOperationException("Electric cylinder temperature differs from the declared storage class.");
+        return row;
+    }
+
+    private static EawCanonicalGeneratorDispatch.Binding BindPlant(EawCalculationRequest source,Graph.LocalPlant plant,MonthlyServiceGraph? network=null)
+    {
+        if(network is null)
+            _=MonthlyServiceGraph.Bind(source,out network,plant);
+        var projection=network.Projection;
+        var heat=network.Dispatch.Single(b=>b.Path.Service==EawTechnicalService.SpaceHeating);
+        var water=network.Dispatch.Single(b=>b.Path.Service==EawTechnicalService.DomesticHotWater);
+        if(!projection.IsValid||heat.Path.CircuitIds.Single()!=plant.CircuitId||water.RequireSingleGenerator()!=plant.DhwGeneratorId||
+            water.Candidates.Single().NominalKw!=plant.DhwHeatPumpKw||
+            projection.Model.StorageUnits.Single(s=>s.Id==water.Path.StorageUnitIds.Single()).VolumeLitres!=plant.CylinderLitres)
+            throw new InvalidOperationException("Physical heating network or DHW ownership mismatch.");
+        return heat;
+    }
+
+    public void ValidateDeclaration()=>_=RequireDeclaration();
+
+    private H5050T59ReferencePlantCandidate[] RequireDeclaration()
     {
         var e=Equipment;
-        if(e is null||string.IsNullOrWhiteSpace(SourceId)||!double.IsFinite(SiteDesignTemperatureCelsius)||SiteDesignTemperatureCelsius>=20||
-            request.StopAfterBuildingDemandStage!=12||request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||
-            request.Project.UseZones.Count!=1||request.Project.UseZones.Single().Id!=ZoneId||request.Project.UseZones.Single().IsCooled||!request.Project.UseZones.Single().IsHeated||request.Project.UseZones.Single().UsageProfileId.Value!="WG_1_2"||
-            request.HeatingDhwDefinitions.Count!=1||request.HeatingDhwDefinitions.Single().ZoneId!=ZoneId||
-            request.HeatingDhwDefinitions.Single().Preset!=H5056HeatingDhwPreset.EfhHydrogenFuelCell||
-            request.InstalledChpSelection is not null||request.InstalledPhysicalSelection is not null||request.InstalledCatalogInputs is not null||request.InstalledAirServiceSelection is not null||
-            request.ActualReferenceMethod is not null||request.ReferenceComparisonMethod is not null||request.ComparisonReferenceVentilation||request.CatalogActualServicesOnly||
-            request.ComparativeReferencePlant is not null||request.ComparativeAllowablePlant is not null||request.EnableApEquivalentRltCoolingComparison||request.EnableApEquivalentH5050Settlement||
-            request.CoupledNightCalendar!=H5057NightCalendarMode.Disabled||request.SharedMonthlyPlan is not null||request.ClimateOverride is not null||request.MonthlyEnergyNeedOverride is not null||
-            request.SiteDesignTemperature is not null||request.ActivateNativeEn48InNationalCalculate||request.NativeChpCandidates.Count!=0||request.NativeBoilerCandidates.Count!=0||request.NativeHeatPumpCandidates.Count!=0||request.NativeEn48HeatingCandidates.Count!=0||request.NativeDistrictEnergyCandidates.Count!=0||request.NativeSolarThermalPostingsByClimate.Count!=0||request.NativeSharedThermalServicePlansByClimate.Count!=0||request.NativeUnifiedStorageEvidenceByClimate.Count!=0||request.NativeUnifiedStorageAtomicBindingsByClimate.Count!=0||request.NativeUnifiedSharedPlantBindingsByClimate.Count!=0||
-            request.ExternalSystemEnergy!=new H5050ExternalSystemEnergy()||request.RltDefinitions.Count!=0||request.CoolingDefinitions.Count!=0||request.PhotovoltaicDefinitions.Count!=0||request.LightingDefinitions.Count!=0||
-            request.NativeWindElectricalCandidates.Count!=0||request.NativeElectricalBusEvidence.Count!=0||request.NativeHourlyElectricalBusEvidence.Count!=0||request.NativeAhuElectricalPostings.Count!=0||request.UnifiedVentilationPostings.Count!=0||
-            request.PreBalanceTransfers.LightingInputs.Count!=0||request.PreBalanceTransfers.RltAirChangeTransfers.Count!=0||
-            request.Project.ExternalBalanceTransfers.ZoneTransfers.Concat(request.PreBalanceTransfers.ExternalBalanceTransfers.ZoneTransfers).Any(t=>t.ZoneId!=ZoneId||t.LightingHeatGains.ToArray().Any(v=>v!=0))||
-            request.HeatingDhwDefinitions.Single()!=new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhHydrogenFuelCell,request.HeatingDhwDefinitions.Single().SourceId)||
-            request.NativeAcceptedHydronicPumpCandidates.Count!=0||request.NativeAcceptedLuminaireCandidates.Count!=0||request.NativeSharedHeatPumpPlantEvidence.Count!=0||request.NativeR13HvacGraph is not null||request.NativeFrozenPumps.Count!=0||request.NativePumpHourlySources.Count!=0||request.NativePumpHydraulicControls.Count!=0||request.NativeCircuitHydraulicControls.Count!=0||request.NativeR13HvacSourceYears.Count!=0||request.NativeHourlyCircuitSourceYears.Count!=0||request.NativeHourlyPumpThermalRoutings.Count!=0||request.NativeHourlyPumpOperatingPoints.Count!=0||request.NativePumpH5050Bindings.Count!=0||request.NativeElectricDeviceBindings.Count!=0||request.ExternalMonthlyConversionFactors.Count!=0||request.UseOibReferenceBoilerCoefficientsInAllowableScenarios)
-            throw new InvalidOperationException("REF12H2: exclusive declared local AP fuel-cell compatibility topology required.");
+        if(e is null||string.IsNullOrWhiteSpace(SourceId)||string.IsNullOrWhiteSpace(ZoneId.Value)||
+            !double.IsFinite(SiteDesignTemperatureCelsius)||SiteDesignTemperatureCelsius>=20)
+            throw new InvalidOperationException("REF12H2: declared local fuel-cell equipment, zone and site design authority required.");
         var positive=new[]{e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,e.ChpBasePowerKilowatts,e.ChpShare,e.ChpHigherLowerRatio,e.BackupPowerKilowatts,e.BackupHigherLowerRatio,e.HeatingBranchMetres,e.HeatingBranchDiameterMillimetres,e.DhwBranchMetres,e.DhwStorageLitres,e.DhwStorageTemperatureCelsius};
         if(positive.Any(x=>!double.IsFinite(x)||x<=0)||e.ChpShare>1||e.ChpHigherLowerRatio<1||e.BackupHigherLowerRatio<1||e.DhwStorageTemperatureCelsius!=65||e.BackupPumpAreaSquareMetres!=0||
-            Math.Abs(e.GrossFloorAreaSquareMetres-request.Project.UseZones.Single().ConditionedGrossFloorAreaSquareMetres)>1e-8||
             Math.Abs(e.NetFloorAreaSquareMetres-.8*e.GrossFloorAreaSquareMetres)>1e-8||
             (e.ApWitnessAuxiliaryPowerKilowatts is double w&&(!double.IsFinite(w)||w<0||string.IsNullOrWhiteSpace(e.ApWitnessSource)))||
             (e.ApWitnessAuxiliaryPowerKilowatts is null&&!string.IsNullOrWhiteSpace(e.ApWitnessSource)))
@@ -115,17 +154,55 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         if(candidates.Where(c=>c.MonthlyCarrierSelection is not null).Select(c=>c.MonthlyCarrierSelection!.SourceId).Any(s=>new[]{SourceId,ApReportedGasAccountingSource,e.ApWitnessSource}.Contains(s)))
             throw new InvalidOperationException("REF12H39: AP reporting is not independent reference carrier authority.");
         ActualPhysicalGeneration?.Validate(this,ownerIds);
-        // Preserve the frozen pre-balance convention. These requests provide only building and
-        // heating-period data. The canonical orchestrator must not run the seed gas generator.
-        var requests=H5050MonthlyStateSchedule.Climates().Select(basis=>request with {
-            InstalledT59ApSelection=null,ClimateBasis=basis,
-            HeatingDhwDefinitions=new[]{new H5056HeatingDhwDefinition(ZoneId,H5056HeatingDhwPreset.EfhGasCombination70_55,"REF12H2 thermal scaffold only")}}).ToArray();
+        return candidates;
+    }
+
+    // Declare thermal inputs and validate ownership without invoking any solver.
+    internal sealed record ThermalInputs(H5050T59ApSelection Owner,EawCalculationRequest Original,
+        IReadOnlyList<H5050T59ReferencePlantCandidate> Candidates,IReadOnlyList<EawCalculationRequest> Requests);
+    internal ThermalInputs PrepareThermalInputs(EawCalculationRequest request)
+    {
+        var e=Equipment;
+        if(e is null||string.IsNullOrWhiteSpace(SourceId)||!double.IsFinite(SiteDesignTemperatureCelsius)||SiteDesignTemperatureCelsius>=20||
+            request.StopAfterBuildingDemandStage!=12||request.Project.RegulatoryContext.BuildingCategory!=BuildingCategory.SingleFamilyHouse||
+            request.Project.UseZones.Count!=1||request.Project.UseZones.Single().Id!=ZoneId||request.Project.UseZones.Single().IsCooled||!request.Project.UseZones.Single().IsHeated||request.Project.UseZones.Single().UsageProfileId.Value!="WG_1_2"||
+            request.HeatingDhwDefinitions.Count!=1||request.HeatingDhwDefinitions.Single().ZoneId!=ZoneId||
+            !H5056ResolvedHeatingEquipment.IsHydrogenFuelCell(request.HeatingDhwDefinitions.Single())||
+            request.InstalledChpSelection is not null||request.InstalledPhysicalSelection is not null||request.InstalledCatalogInputs is not null||request.InstalledAirServiceSelection is not null||
+            request.ActualReferenceMethod is not null||request.ReferenceComparisonMethod is not null||request.ComparisonReferenceVentilation||request.CatalogActualServicesOnly||
+            request.ComparativeReferencePlant is not null||request.ComparativeAllowablePlant is not null||request.EnableApEquivalentRltCoolingComparison||request.EnableApEquivalentH5050Settlement||
+            request.CoupledNightCalendar!=H5057NightCalendarMode.Disabled||request.SharedMonthlyPlan is not null||request.ClimateOverride is not null||request.MonthlyEnergyNeedOverride is not null||
+            request.SiteDesignTemperature is not null||request.ActivateNativeEn48InNationalCalculate||request.NativeChpCandidates.Count!=0||request.NativeBoilerCandidates.Count!=0||request.NativeHeatPumpCandidates.Count!=0||request.NativeEn48HeatingCandidates.Count!=0||request.NativeDistrictEnergyCandidates.Count!=0||request.NativeSolarThermalPostingsByClimate.Count!=0||request.NativeSharedThermalServicePlansByClimate.Count!=0||request.NativeUnifiedStorageEvidenceByClimate.Count!=0||request.NativeUnifiedStorageAtomicBindingsByClimate.Count!=0||request.NativeUnifiedSharedPlantBindingsByClimate.Count!=0||
+            request.ExternalSystemEnergy!=new H5050ExternalSystemEnergy()||request.RltDefinitions.Count!=0||request.CoolingDefinitions.Count!=0||request.PhotovoltaicDefinitions.Count!=0||request.LightingDefinitions.Count!=0||
+            request.NativeWindElectricalCandidates.Count!=0||request.NativeElectricalBusEvidence.Count!=0||request.NativeHourlyElectricalBusEvidence.Count!=0||request.NativeAhuElectricalPostings.Count!=0||request.UnifiedVentilationPostings.Count!=0||
+            request.PreBalanceTransfers.LightingInputs.Count!=0||request.PreBalanceTransfers.RltAirChangeTransfers.Count!=0||
+            request.Project.ExternalBalanceTransfers.ZoneTransfers.Concat(request.PreBalanceTransfers.ExternalBalanceTransfers.ZoneTransfers).Any(t=>t.ZoneId!=ZoneId||t.LightingHeatGains.ToArray().Any(v=>v!=0))||
+            request.HeatingDhwDefinitions.Single()!=new H5056HeatingDhwDefinition(ZoneId,request.HeatingDhwDefinitions.Single().Preset,request.HeatingDhwDefinitions.Single().SourceId)||
+            request.NativeAcceptedHydronicPumpCandidates.Count!=0||request.NativeAcceptedLuminaireCandidates.Count!=0||request.NativeSharedHeatPumpPlantEvidence.Count!=0||request.NativeR13HvacGraph is not null||request.NativeFrozenPumps.Count!=0||request.NativePumpHourlySources.Count!=0||request.NativePumpHydraulicControls.Count!=0||request.NativeCircuitHydraulicControls.Count!=0||request.NativeR13HvacSourceYears.Count!=0||request.NativeHourlyCircuitSourceYears.Count!=0||request.NativeHourlyPumpThermalRoutings.Count!=0||request.NativeHourlyPumpOperatingPoints.Count!=0||request.NativePumpH5050Bindings.Count!=0||request.NativeElectricDeviceBindings.Count!=0||request.ExternalMonthlyConversionFactors.Count!=0||request.UseOibReferenceBoilerCoefficientsInAllowableScenarios)
+            throw new InvalidOperationException("REF12H2: exclusive declared local AP fuel-cell compatibility topology required.");
+        _=H505xPhysicalInputBinding.RequireLocalHeating(request,ZoneId);
+        if(Math.Abs(e.GrossFloorAreaSquareMetres-request.Project.UseZones.Single().ConditionedGrossFloorAreaSquareMetres)>1e-8)
+            throw new InvalidOperationException("REF12H2: declared equipment area differs from the physical project.");
+        var candidates=RequireDeclaration();
+        // Keep the installed generator in the building model. The recovered
+        // comparison convention depends only on the instantaneous DHW network.
+        var heating=request.HeatingDhwDefinitions.Single();
+        var network=H5056DhwLossCatalog.InstantaneousResidentialNetwork();
+        if(ActualPhysicalGeneration is {} actual)
+            heating=heating with {DhwTopology=new H5056DhwPhysicalTopology(network,
+                H5056DhwGeneratorConnection.IndependentDirectElectric,actual.DhwOwnerId,network.Source).Validate()};
+        // Without a declared DHW owner only the thermal network is known.
+        // Leave the actual fuel cell in place and withhold energy settlement.
+        var requests=H5050MonthlyStateSchedule.InstalledStates(false).Select(state=>
+            H5050MonthlyStateSchedule.MaterializeInstalled(request with {
+                InstalledT59ApSelection=null,HeatingDhwDefinitions=new[]{heating},
+                ThermalDhwNetwork=ActualPhysicalGeneration is null?network:null},state.Scenario)).ToArray();
         return new ThermalInputs(this,request,Array.AsReadOnly(candidates),Array.AsReadOnly(requests));
     }
 
     // Equipment calculations consume the two independently prepared states. They cannot
     // invoke Calculate, select a second plant, or publish a seed generator ledger.
-    internal Receipt Complete(ThermalInputs inputs,IReadOnlyList<EawOrchestrationResult> states,CancellationToken token)
+    internal Receipt Complete(ThermalInputs inputs,IReadOnlyList<EawOrchestrationResult> states,CancellationToken token,MonthlyServiceGraph? installedNetwork=null)
     {
         if(!ReferenceEquals(inputs.Owner,this) || states.Count!=inputs.Requests.Count || states.Count!=2)
             throw new InvalidOperationException("REF16A HF3: T59 thermal-state ownership or coverage mismatch.");
@@ -139,6 +216,18 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
         var request=inputs.Original;
         var e=Equipment;
         var candidates=inputs.Candidates.ToArray();
+        var actualPlant=InstalledPlant();
+        if(actualPlant is not null&&installedNetwork is null)
+            _=MonthlyServiceGraph.Bind(request,out installedNetwork,actualPlant);
+        var actualDispatch=actualPlant is null?null:BindPlant(request,actualPlant,installedNetwork);
+        var referenceDispatch=candidates.Select(candidate=>{
+            if(candidate.PhysicalGeneration is not {} generation||candidate.MonthlyCarrierSelection is not {} carrier)
+                return null;
+            var fuel=generation.ChpCarrier==H5050EnergyCarrier.Hydrogen?H5056EnergyCarrier.Hydrogen:H5056EnergyCarrier.NaturalGas;
+            return BindPlant(request,Plant(generation.Chp,generation.Backup,fuel,carrier.DistributionOwnerId,candidate.DhwOwnerId,
+                candidate.DhwLossInput.StorageVolumeLitres!.Value,candidate.HeatingFlowCelsius,candidate.HeatingReturnCelsius,
+                generation.ControllerSourceId,candidate.DhwHeatPumpRatingKw));
+        }).ToArray();
         var actualPhysical=new List<H5050T59ActualPhysicalGeneration.ClimateReceipt>(2);
         var componentResults=candidates.Select(_=>new List<H5050T59ReferencePlantCandidate.ClimateReceipt>()).ToArray();
         var allowableLt=new double?[candidates.Length];
@@ -164,7 +253,7 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
                         allowableLt[i]=allowableRkBenchmark.Iteration.TransmissionConductanceWattsPerKelvin;
                     }
                     var heating=H5050T59ReferenceHeating.Calculate(c,run,water.Months,allowableLt[i],e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,design,token);
-                    water=water with {Heating=heating,Generation=c.PhysicalGeneration?.Calculate(c,heating,token)};
+                    water=water with {Heating=heating,Generation=c.PhysicalGeneration?.Calculate(c,heating,token,referenceDispatch[i])};
                     if(c.MonthlyCarrierSelection is {} settlement)
                         water=water with {MonthlyCarrierSettlement=H5050T59MonthlyCarrierSettlement.CalculateReference(request.Project,c,water,e.GrossFloorAreaSquareMetres,settlement)};
                 }
@@ -177,18 +266,30 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
                     componentResults[i].Add(batch.Evaluate(H5050MonthlyStateSchedule.Identity(state,basis),token,EvaluateCandidate,r=>H5050MonthlyStateSchedule.Identity(state,r.Basis)));
                 }
             }
-            var actual=new ClimateReceipt(basis,Evaluate(e,periods.Months,design,token));
+            var thermal=ResolvePhysicalService(e,periods.Months,design,token);
             if(ActualPhysicalGeneration is {} generation)
             {
                 actualPhysical.Add(batch.Evaluate(H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,basis),token,()=>
                 {
-                    var physical=generation.Calculate(actual,periods.Months,token);
+                    var plant=installedNetwork?.Plant??throw new InvalidOperationException("Missing connected CHP and DHW network.");
+                    var inlets=plant.Resolve(request.HeatingDhwDefinitions.Single(),
+                        new MonthlyValues<EnergyKWh>(thermal.Select(m=>m.Load.RequiredHeating)),
+                        new MonthlyValues<EnergyKWh>(thermal.Select(m=>m.DhwInlet)),1);
+                    var loads=thermal.Select((m,i)=>{
+                        var q=inlets.Dhw[i];
+                        if(Math.Abs(q+K.Eq54DirectElectricDhwGenerationLoss(q)-m.Load.DirectElectricDhw)>1e-8)
+                            throw new InvalidOperationException("Water heater conversion differs from the connected inlet.");
+                        return m.Load with {RequiredHeating=inlets.Heating[i]};
+                    }).ToArray();
+                    var physical=generation.Calculate(basis,loads,token,actualDispatch??throw new InvalidOperationException("Missing CHP binding."))
+                        with {ConnectedInlets=inlets};
                     if(generation.MonthlyCarrierSettlementSource is {} settlementSource)
                         physical=physical with {MonthlyCarrierSettlement=H5050T59MonthlyCarrierSettlement.Calculate(request.Project,physical,e.GrossFloorAreaSquareMetres,settlementSource)};
                     return physical;
                 },r=>H5050MonthlyStateSchedule.Identity(EawReferenceCompatibleState.Actual,r.Basis)));
             }
-            return actual;
+            // Retain the independent historical witness, but never feed it into physical dispatch.
+            return new ClimateReceipt(basis,DescribeHistoricalAccounting(e,thermal,token));
         }
         var receipt=new Receipt(SourceId,ZoneId.Value,e,SiteDesignTemperatureCelsius,H5050MonthlyStateSchedule.EvaluatePair(ClimateBasis.Reference,token,Run),
             "Historical split slot and witness auxiliary power do not establish physical hydrogen consumption or electricity generation; no H5050 posting.",
@@ -206,44 +307,52 @@ public sealed record H5050T59ApSelection(ZoneId ZoneId,string SourceId,H5050T59A
             receipt=receipt with {ApReportedAccounting=H5050T59ApReportedAccounting.Settle(request.Project,receipt,ApReportedGasAccountingSource)};
         return receipt;
     }
-    private static IReadOnlyList<MonthReceipt> Evaluate(EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
+    private static IReadOnlyList<H5056PhysicalThermalOperation.LocalHydronicMonth> ResolvePhysicalService(
+        EquipmentInput e,IReadOnlyList<H5056HeatingPeriodMonthResult> months,double design,CancellationToken token)
     {
         var first=months[0];
         double L=first.HeatTransferHeatingKilowattHours*1000/(first.CalendarDays*24*(20-first.MonthlyMeanOutdoorTemperatureCelsius));
         if(!double.IsFinite(L)||L<=0||!double.IsFinite(design)||design>=20)throw new InvalidOperationException("REF12H2 invalid thermal boundary");
-        var rows=new List<MonthReceipt>(12);
+        // Preserve the explicitly recovered legacy equipment convention at
+        // materialization only. The physical operator is independent of T59.
+        var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
+        var equipment=new H5056PhysicalThermalOperation.LocalHydronicDhwEquipment(
+            e.GrossFloorAreaSquareMetres,e.NetFloorAreaSquareMetres,21,24,20,
+            H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType,em.EmitterType,em.HeatingCostAccountingType),
+            e.HeatingBranchMetres,H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres),
+            H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,H5056PipeInsulationRatio.None,false),
+            1.3,InstalledSupply,InstalledReturn,H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(H5056DhwFittingType.TwoHandle),0,
+            e.DhwBranchMetres,H5056DhwLossCatalog.BranchTemperatureChangeLossWattsPerMetre(H5056DhwBranchMaterial.SteelOrUnknown),
+            H5056DhwLossCatalog.StorageDailyStandbyLossKilowattHours(H5056DhwStorageType.DirectElectricPost1994,e.DhwStorageLitres,e.NetFloorAreaSquareMetres),
+            .48+.06,e.DhwStorageTemperatureCelsius);
+        var rows=new List<H5056PhysicalThermalOperation.LocalHydronicMonth>(12);
+        foreach(var p in months)
+        {
+            token.ThrowIfCancellationRequested();
+            rows.Add(H5056PhysicalThermalOperation.ResolveLocalHydronicDhwMonth(equipment,p.MonthNumber,p.CalendarDays,
+                p.HeatTransferHeatingKilowattHours,p.BaseHeatGainsHeatingKilowattHours,
+                p.NumericalParameterHeating??throw new InvalidOperationException("Missing numerical thermal parameter"),
+                p.TimeConstantHeatingHours,p.MonthlyMeanOutdoorTemperatureCelsius,design,L));
+        }
+        return rows.AsReadOnly();
+    }
+
+ // Nonposting compatibility accounting. This projection has no numerical authority
+ // over CHP dispatch, independent DHW delivery or the H5050 physical carrier ledger.
+ private static IReadOnlyList<MonthReceipt> DescribeHistoricalAccounting(EquipmentInput e,IReadOnlyList<H5056PhysicalThermalOperation.LocalHydronicMonth> thermal,CancellationToken token)
+ {
+ var rows=new List<MonthReceipt>(12);
  var full=S.Table68FuelCellFullLoad(e.ChpBasePowerKilowatts*e.ChpShare);
  var boiler=K.Eq325To327BoilerDefaults(e.BackupPowerKilowatts,89,1,84,1,1.8,0);
  var mainPump=K.Table56HydronicPumpPowerKilowatts(e.NetFloorAreaSquareMetres,70,55,false);
  var backupPump=K.Table56HydronicPumpPowerKilowatts(e.BackupPumpAreaSquareMetres,70,55,false);
  var backupFan=K.Table57HeatingBurnerFanPowerKilowatts(e.BackupPowerKilowatts,false,false,true);
- var em=H5056HeatingEmissionCatalog.Resolve(H5056HeatingDhwPreset.EfhHydrogenFuelCell);
- double emitSpecific=H5056HeatingEmissionCatalog.SpecificLossWattsPerSquareMetre(em.RoomControlType, em.EmitterType, em.HeatingCostAccountingType);
- double qro=H5056HeatingDistributionCatalog.PipeHeatEmissionWattsPerMetreKelvin(H5056PipeInsulationRatio.None,e.HeatingBranchDiameterMillimetres);
- double fero=H5056HeatingDistributionCatalog.EquivalentLengthFactor(H5056PipeSection.Branch,H5056PipeInsulationRatio.None,false);
- foreach(var p in months) {
+ foreach(var m in thermal)
+ {
   token.ThrowIfCancellationRequested();
-  int month=p.MonthNumber; double days=p.CalendarDays, ql=p.HeatTransferHeatingKilowattHours, qg=p.BaseHeatGainsHeatingKilowattHours, aa=p.NumericalParameterHeating??throw new InvalidOperationException("Missing numerical thermal parameter"), tau=p.TimeConstantHeatingHours, outdoor=p.MonthlyMeanOutdoorTemperatureCelsius, nat=design;
-  double useful=K.Eq8MonthlyUsefulDhw(21,e.GrossFloorAreaSquareMetres,days);
-  double emTW=K.Eq28MonthlyDhwEmissionLoss(H5056DhwLossCatalog.FittingLossWattsPerSquareMetre(H5056DhwFittingType.TwoHandle),0,e.NetFloorAreaSquareMetres,days,24);
-  double distTW=K.Eq34MonthlyDhwBranchTemperatureChangeLoss(e.DhwBranchMetres,H5056DhwLossCatalog.BranchTemperatureChangeLossWattsPerMetre(H5056DhwBranchMaterial.SteelOrUnknown),days,24);
-  double storeTW=K.Eq35MonthlyDhwStorageLoss(H5056DhwLossCatalog.StorageDailyStandbyLossKilowattHours(H5056DhwStorageType.DirectElectricPost1994,e.DhwStorageLitres,e.NetFloorAreaSquareMetres),.48+.06,K.Eq36DhwStorageTemperatureDifference(e.DhwStorageTemperatureCelsius,20),days);
-  double recTW=K.Eq21RecoverableDhwLosses(emTW,distTW,storeTW,0);
-  double dhw=K.Eq38RequiredDhwEnergy(useful,emTW,distTW,storeTW,0,0);
-  double dhwFinal=K.Eq16MonthlyDhwHeatingEnergyDemand(useful,emTW+distTW+storeTW+K.Eq54DirectElectricDhwGenerationLoss(dhw),0,0,0,0);
-  double hwb=ql>0 ? Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(ql,qg+recTW,(qg+recTW)/ql,aa).NeedKilowattHours):0;
-  // AP candidate binary calendar for heating thermal operator; independent equipment-free building calendar used separately as auxiliary hypothesis.
-  double baseHwb=ql>0 ? Math.Max(0,Iso52016MonthlyBalanceKernel.CalculateHeating(ql,qg,qg/ql,aa).NeedKilowattHours):0;
-  double activeDays=hwb>0?days:0, hours=activeDays*24, baseCalendarHours=baseHwb>0?days*24:0;
-  double limit=K.Eq6HeatingLimitTemperature(20,tau,qg,recTW,L,days);
-  double load=K.Eq5HeatingCircuitLoad(limit,outdoor,nat);
-  double mean=K.Eq2MeanHeatingCircuitTemperature(K.Eq3Or4SlidingCircuitTemperature(load,1.3,70,20,20),K.Eq3Or4SlidingCircuitTemperature(load,1.3,55,20,20));
-  double emH=K.Eq64MonthlyHeatingEmissionLoss(emitSpecific,activeDays,24,e.NetFloorAreaSquareMetres);
-  double pipe=K.Eq67ConditionedHeatingPipeEquivalentPower(K.Eq69HeatingTemperatureDifferenceConditioned(mean,20),0,0,0,0,0,0,e.HeatingBranchMetres,qro,fero);
-  double distH=K.Eq66MonthlyHeatingDistributionLoss(pipe,0,activeDays,24);
-  double recH=K.Eq20RecoverableHeatingLosses(emH,distH,0);
-  double eta=hours>0?K.Eq17To18UtilizationFactor(K.Eq19HeatingGainLossRatio(ql,qg,recH,recTW,0,0),aa):0;
-  double heat=hours>0?K.Eq74RequiredHeatingEnergy(ql,emH,distH,0,0,0,eta,qg,recH,recTW):0;
+  int month=m.Load.MonthNumber;
+  double hwb=m.BuildingHeatingNeed,emH=m.Emission,distH=m.Distribution,mean=m.Load.MeanCircuitCelsius,
+      heat=m.Load.RequiredHeating,hours=m.Load.HeatingHours,dhwFinal=m.Load.DirectElectricDhw,baseCalendarHours=m.EquipmentFreeHeatingHours;
   // AP historical slot hypothesis: NOT a physically admitted CHP heat allocation.
   double slot=Math.Min(heat,S.Eq285CombinedLossNonModulating(e.ChpBasePowerKilowatts*e.ChpShare,hours,hours,e.ChpHigherLowerRatio,full.OverallEfficiency,0));
   double back=heat-slot, rt=K.Eq79HeatingBoilerRuntimeHours(back,e.BackupPowerKilowatts);

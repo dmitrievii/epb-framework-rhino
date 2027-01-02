@@ -28,7 +28,7 @@ var source=new EpbSourceReference("REF18D_HF4_CLEAN", "1", EvidenceStatus:EpbSou
 var climateDa=new GH_TestDataAccess().WithInput(0,"AT_NORMATIVE").WithInput(2,67612).WithInput(3,750.0);
 new ClimateComponent().TestSolve(climateDa);
 var climate=climateDa.Data[0]!;
-var receipts=new List<object>();var targeted=new List<string>();var nwg=new List<object>();
+var historical=new List<object>();var receipts=new List<object>();var targeted=new List<string>();var nwg=new List<object>();
 void Check(bool ok,string label){if(!ok)throw new Exception(label);targeted.Add(label);Console.WriteLine("HF3 PASS "+label);}
 bool Near(double x,double y)=>Math.Abs(x-y)<1e-7;
 bool SameLedger(H5050ScenarioResult a,H5050ScenarioResult b)=>JsonSerializer.Serialize(a.Ledger.Flows)==JsonSerializer.Serialize(b.Ledger.Flows)&&a.HeatingEnergyDemand.ToArray().SequenceEqual(b.HeatingEnergyDemand.ToArray())&&a.FinalEnergyDemand.ToArray().SequenceEqual(b.FinalEnergyDemand.ToArray())&&a.PrimaryEnergyDemand.ToArray().SequenceEqual(b.PrimaryEnergyDemand.ToArray());
@@ -47,8 +47,9 @@ ahu.HourlySections.Enabled=true;ahu.HourlySections.Cooling=AhuPhysicalSectionsDr
 Check(AirCount()==4,"UI enabled wet coil and steam humidifier in schematic");
 ahu.HeatRecoveryMode=NormativeVentilationDraft.HeatRecoveryModeChoice.NONE;ahu.HourlySections.Cooling=AhuPhysicalSectionsDraft.CoolingKind.None;ahu.HourlySections.Humidification=AhuPhysicalSectionsDraft.HumidifierKind.None;
 Check(AirCount()==1,"UI inactive sections disappear from schematic");
-foreach(var n in new[]{1,2,9})
-foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
+var fiveZoneDistrict = args.Contains("--five-zone-district", StringComparer.Ordinal);
+foreach(var n in fiveZoneDistrict ? new[]{5} : new[]{1,2,9})
+foreach(var profile in fiveZoneDistrict ? new[]{args.Contains("--heating-only", StringComparer.Ordinal) ? "WG_1_2" : "UNTOUCHED"} : new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_CONDENSING_BOILER","DIRECT_ELECTRIC"})
 {
     var ids=Enumerable.Range(1,n).Select(i=>$"Z{i}").ToArray();
     string Bid(string id)=>profile=="SEPARATE_BUILDINGS"?"B-"+id:"B";
@@ -56,13 +57,59 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
     var building=new BuildingModelSnapshot{ModelId=$"CLEAN-{profile}-{n}",GroundElevationM=0,IsValid=true,
       Buildings=ids.GroupBy(Bid).Select(g=>new BuildingRecord{BuildingId=g.Key,GeometryRevision="G-"+g.Key,VolumeM3=g.Count()*300,ZoneIds=g.ToArray()}).ToArray(),
       Storeys=ids.GroupBy(Sid).Select(g=>new StoreyRecord{StoreyId=g.Key,BuildingId=Bid(g.First()),LevelIndex=0,BottomElevationM=0,TopElevationM=3,ZoneIds=g.ToArray()}).ToArray(),
-      Zones=ids.Select((id,i)=>new ZoneRecord{ZoneId=id,BuildingId=Bid(id),StoreyId=Sid(id),GeometryRevision="ZG-"+id,LevelIndex=0,ComponentIndex=i,ExternalKey=id,VolumeM3=300,FloorAreaM2=100}).ToArray(),
+      Zones=ids.Select((id,i)=>new ZoneRecord{ZoneId=id,BuildingId=Bid(id),StoreyId=Sid(id),GeometryRevision="ZG-"+id,LevelIndex=0,ComponentIndex=i,ExternalKey=id,VolumeM3=fiveZoneDistrict ? 240+30*i : 300,FloorAreaM2=fiveZoneDistrict ? 80+10*i : 100}).ToArray(),
       Boundaries=ids.Select(id=>new BoundaryRecord{BoundaryId="EXT-"+id,BuildingId=Bid(id),StoreyId=Sid(id),ZoneId=id,GeometryRevision="EXT-G-"+id,Role=BoundaryRole.Wall,Condition=BoundaryConditionKind.Outdoors,ThermalTreatment=ThermalBoundaryTreatment.External,GrossAreaM2=60,NetOpaqueAreaM2=60,TiltDegrees=90,AzimuthDegrees=180,MinimumElevationM=0,MaximumElevationM=3}).ToArray(),
       SurfaceElements=Array.Empty<SurfaceElementRecord>(),Openings=Array.Empty<OpeningRecord>(),Validation=Array.Empty<ValidationMessage>()};
     var construction=BuildConstruction(building,source);
     var manager=new ZoneManagerComponent();
-    EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
+    var districtPv = fiveZoneDistrict && args.Contains("--district-pv",StringComparer.Ordinal);
+    object? pvOutput=null;
+    if(districtPv)
+    {
+        var pvInput=new GH_TestDataAccess().WithInput(1,12d).WithInput(2,"MONOCRYSTALLINE_SILICON")
+            .WithInput(3,"ROOF_MOUNTED").WithInput(4,30d).WithInput(5,180d);
+        new PhotovoltaicComponent().TestSolve(pvInput);
+        pvOutput=pvInput.Data.GetValueOrDefault(0)??throw new InvalidOperationException("PV authoring failed");
+    }
+    EawZoneAssignmentPlan Solve(){var da=new GH_TestDataAccess().WithInput(0,building);if(pvOutput is not null)da.WithInput(2,new[]{pvOutput});manager.TestSolve(da);return (EawZoneAssignmentPlan)da.Data[0]!;}
     var plan=Solve();
+    var individualCircuitHold=fiveZoneDistrict&&args.Contains("--individual-circuit-hold");
+    var zoneEdit=args.Contains("--individual-gain")?("InternalGainsH",4.5d):
+        args.Contains("--individual-cooling")?("CoolingSetpoint",25d):
+        args.Contains("--individual-ventilation")?("HygienicAch",0.48d):
+        individualCircuitHold?("HeatingSetpoint",21d):(string.Empty,0d);
+    if(fiveZoneDistrict&&zoneEdit.Item1.Length!=0)
+    {
+        var editor=typeof(ZoneManagerComponent);
+        object? EditZoneProfile(string name,params object?[] values)=>
+            editor.GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,values);
+        var before=plan.ValueFingerprint;
+        EditZoneProfile("EditZoneFunctionalProperty","Z1",zoneEdit.Item1,zoneEdit.Item2);
+        plan=Solve();
+        Check(plan.ValueFingerprint!=before&&plan.IndoorConditionsByZoneId["Z1"].ProfileOverrides is {HasAny:true}&&
+            plan.IndoorConditionsByZoneId["Z2"].ProfileOverrides is not {HasAny:true},
+            "Individual engineering override reaches one zone and changes the assignment fingerprint");
+    }
+    if(fiveZoneDistrict && (args.Contains("--office") || args.Contains("--usage-override")))
+    {
+        var editor=typeof(ZoneManagerComponent);
+        object? EditProfile(string name,params object?[] values)=>
+            editor.GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,values);
+        EditProfile("ActivateSet","Default");
+        if(args.Contains("--office")) EditProfile("SetProfile","OFFICE");
+        if(args.Contains("--usage-override"))
+        {
+            object?[] edit=["HeatingSetpoint",21d,null];
+            Check((bool)EditProfile("TrySetFunctionalProfileOverride",edit)!,
+                "Common heating setpoint override authored through Zone Manager");
+        }
+        plan=Solve();
+        if(args.Contains("--office"))
+            Check(plan.Rows.All(z=>z.UseProfileId=="OFFICE"),"Office profile reaches all five zones");
+        if(args.Contains("--usage-override"))
+            Check(plan.IndoorConditionsByZoneId.Values.All(z=>z.ProfileOverrides?.HeatingSetpointCelsius==21),
+                "Setpoint override reaches all five zones");
+    }
     if(profile!="UNTOUCHED"&&profile!="SEPARATE_BUILDINGS"){
       void Edit(string name,params object[] args)=>typeof(ZoneManagerComponent).GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(manager,args);
       Edit("ActivateSet","Default");Edit("SetProfile","WG_1_2");Edit("SetMode","Systems");Edit("ActivateSet","Default");Edit("SetSystemService","Cooling","NOT_INSTALLED");if(profile!="WG_1_2")Edit("SetSystemService","Heating",profile);plan=Solve();
@@ -92,6 +139,50 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
     var calcDa=new GH_TestDataAccess();
     if(model is not null) {calcDa.WithInput(0,model).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(calcDa);}
     var data=(calcDa.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
+    if (fiveZoneDistrict)
+    {
+        if(districtPv) Check(model!.Value.PhotovoltaicDefinitions.Count==1,"PV survives Zone Manager and EPB Model before Calculate");
+        Console.WriteLine(JsonSerializer.Serialize(data?.Diagnostics.Where(d=>d.Severity=="Error"||d.Code.EndsWith("ZUL_HOLD",StringComparison.Ordinal))));
+        Console.WriteLine(JsonSerializer.Serialize(data?.SixStateProduction?.States.Select(s=>new{s.Scenario,s.Status,s.MonthlyResultAdmitted})));
+        if(individualCircuitHold)
+        {
+            Check(data is not null&&data.SixStateProduction?.AllSixPublished!=true&&
+                data.Diagnostics.Any(d=>d.Message.Contains("independently resolved common calendar",StringComparison.Ordinal)),
+                "Different zone setpoints hold shared district publication at the common operating authority boundary");
+            return;
+        }
+        var physical = model!.Value;
+        try
+        {
+            var boundary = H5056OrdinarySharedDistrictBoundary.Resolve(physical.CoreProject!, physical.HeatingDhwDefinitions);
+            Console.WriteLine(JsonSerializer.Serialize(boundary.Zones.Select(zone => new
+            {
+                zone.ZoneId, zone.GrossArea, zone.ReferenceArea,
+                HeatingBranchMetres = zone.HeatingBranch.LengthMetres, zone.DhwBranchMetres,
+            })));
+        }
+        catch (InvalidOperationException failure)
+        {
+            Console.WriteLine(failure.Message);
+        }
+        foreach (var state in data?.SixStateProduction?.States.Where(s=>s.MonthlyResultAdmitted) ?? [])
+        {
+            var energy = state.PublishedEnergy!;
+            var residual = Enumerable.Range(0,12).Max(m =>
+                Math.Abs(energy.FinalEnergyDemand[m]-energy.Ledger.Flows.Where(f=>!f.IsExport).Sum(f=>f.EnergyKilowattHours[m])));
+            Check(residual<=1e-6, $"Five zones {state.Scenario}: final carrier balance");
+            Console.WriteLine(JsonSerializer.Serialize(new{state.Scenario, HEB=energy.HeatingEnergyDemand.ToArray(),
+                KEB=energy.CoolingEnergyDemand.ToArray(), residual}));
+        }
+        Check(data?.SixStateProduction?.AllSixPublished == true, "Five unequal default zones must publish six ordinary monthly states");
+        if(districtPv)
+        {
+            var states=data!.SixStateProduction!.States;
+            Check(states.Count(s=>s.PublishedEnergy!.Ledger.Flows.Any(f=>f.Use==H5050EnergyUse.PhotovoltaicTechnicalGeneration&&f.EnergyKilowattHours.AnnualSum>0))==4,
+                "Installed PV posts once per installed-plant state and is excluded from independent Allowable");
+        }
+        return;
+    }
     // Re-author every baseline through the whole-system preset entry point, then
     // compare the actual ordinary Calculate ledgers, not a copied fixture.
     var bundleManager=new ZoneManagerComponent();
@@ -117,8 +208,29 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
       Check(blocked&&JsonSerializer.Serialize(BundleSolve(bundleManager))==beforeEdit,"Whole preset protects manual DHW length override");
     }
 
-    var receipt=new {n,profile,plan.IsPlaceholder,Profiles=plan.Rows.Select(x=>x.UseProfileId).Distinct(),Heating=plan.Systems?.Heating.Select(h=>new{h.Data!.Generator.PhysicalOwnerId,h.Data.Generator.CombinedDhw,h.Data.Generator.RatedPowerKilowatts,Presets=h.Data.CoreDefinitions.Select(d=>d.Preset.ToString()).Distinct(),Storage=h.Data.CoreDefinitions.Select(d=>d.StorageTopology.Count).Distinct(),h.Data.Generator.GeneratorKind}),Cooling=plan.Systems?.Cooling.Count,Dhw=plan.Systems?.Dhw.Count,ExplicitEvidence=plan.OrdinaryDistrictEvidence is not null,Model=model is not null,ModelDiagnostics=modelDiag,Definitions=model?.Value.HeatingDhwDefinitions.Select(d=>new{Zone=d.ZoneId.Value,Owner=d.DhwTopology?.GeneratorPhysicalId,NativeOwner=d.NativeGeneratorIdentity?.GeneratorId,Preset=d.Preset.ToString()}),CalculationStatus=data?.Status.ToString(),Complete=data?.IsComplete,States=data?.SixStateProduction?.States.Count,AllSix=data?.SixStateProduction?.AllSixPublished,Diagnostics=data?.Diagnostics,Energy=data?.SixStateProduction?.States.Select(x=>new{x.Scenario,x.PlantAuthority,x.Status,x.MonthlyResultAdmitted,x.SourceClosed,HEB=x.PublishedEnergy?.HeatingEnergyDemand.AnnualSum,EEB=x.PublishedEnergy?.FinalEnergyDemand.AnnualSum,PEB=x.PublishedEnergy?.PrimaryEnergyDemand.AnnualSum,Ledger=x.PublishedEnergy?.Ledger.Flows})};
+    object Capture(EawResultGoo value) {var observed=value.Value.Data;return new {n,profile,plan.IsPlaceholder,Profiles=plan.Rows.Select(x=>x.UseProfileId).Distinct(),Heating=plan.Systems?.Heating.Select(h=>new{h.Data!.Generator.PhysicalOwnerId,h.Data.Generator.CombinedDhw,h.Data.Generator.RatedPowerKilowatts,Presets=h.Data.CoreDefinitions.Select(d=>d.Preset.ToString()).Distinct(),Storage=h.Data.CoreDefinitions.Select(d=>d.StorageTopology.Count).Distinct(),h.Data.Generator.GeneratorKind}),Cooling=plan.Systems?.Cooling.Count,Dhw=plan.Systems?.Dhw.Count,ExplicitEvidence=plan.OrdinaryDistrictEvidence is not null,Model=model is not null,ModelDiagnostics=modelDiag,Definitions=model?.Value.HeatingDhwDefinitions.Select(d=>new{Zone=d.ZoneId.Value,Owner=d.DhwTopology?.GeneratorPhysicalId,NativeOwner=d.NativeGeneratorIdentity?.GeneratorId,Preset=d.Preset.ToString()}),CalculationStatus=observed?.Status.ToString(),Complete=observed?.IsComplete,States=observed?.SixStateProduction?.States.Count,AllSix=observed?.SixStateProduction?.AllSixPublished,Diagnostics=observed?.Diagnostics,Energy=observed?.SixStateProduction?.States.Select(x=>new{x.Scenario,x.PlantAuthority,x.Status,x.MonthlyResultAdmitted,x.SourceClosed,HEB=x.PublishedEnergy?.HeatingEnergyDemand.AnnualSum,EEB=x.PublishedEnergy?.FinalEnergyDemand.AnnualSum,PEB=x.PublishedEnergy?.PrimaryEnergyDemand.AnnualSum,Ledger=x.PublishedEnergy?.Ledger.Flows})}; }
+    var receipt=Capture((EawResultGoo)calcDa.Data[0]!);
     receipts.Add(receipt);Console.WriteLine(JsonSerializer.Serialize(receipt));
+    if(data?.SixStateProduction is not {AllSixPublished:true} current)
+        throw new Exception("Missing ordinary ledger");
+    if(current.NationalAssessment is not null)
+    {
+        if(current.Route!="Native")throw new Exception("Historical provider owns ordinary Calculate");
+        var independentRun=EnergyAssessmentWorker.CalculateNationalMonthly(model!.Value);
+        var independentStates=independentRun.SixStateProduction;
+        if(!independentStates.AllSixPublished||independentStates.Route!="Native"||
+           current.States.Any(s=>!SameLedger(s.PublishedEnergy!,independentStates.States.Single(y=>y.Scenario==s.Scenario).PublishedEnergy!)))
+            throw new Exception("Component output differs from direct national execution");
+        var comparisonResult=EnergyAssessmentWorker.ReplayHistoricalComparison(model.Value).Result;
+        var oracle=comparisonResult.Data;
+        if(oracle?.SixStateProduction is not {AllSixPublished:true,NationalAssessment:null} replay||
+           replay.Route is not ("InstalledCatalog" or "AirServices" or "T59"))
+            throw new Exception("Missing independent frozen comparison");
+        var snapshot=Capture(new EawResultGoo(comparisonResult));
+        historical.Add(snapshot);
+        Console.WriteLine($"INDEPENDENT_REPLAY {n} {profile} {replay.Route} -> {current.Route}");
+    }
+    else historical.Add(receipt);
     if(profile=="UNTOUCHED"&&n>1)
     {
       var m=model!.Value;
@@ -200,8 +312,12 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
         Check(explicitRun.SixStateProduction.States.Where(x=>x.Scenario is H5050ScenarioKind.AllowableReferenceClimate or H5050ScenarioKind.AllowableSiteClimate).All(x=>SameLedger(x.PublishedEnergy!,r.SixStateProduction.States.Single(y=>y.Scenario==x.Scenario).PublishedEnergy!)),$"{n} zones independent Zul ledgers unchanged by installed rating authority");
         var altered=req.HeatingDhwDefinitions.Select((x,i)=>i==0?x with{HeatingDistributionAuthoring=new H5056HeatingDistributionAuthoringDefinition(DistributionLengthMetres:17,SourceId:"explicit physical override")}:x).ToArray();
         Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,altered) is null,$"{n} zones explicit network overrides not auto-replaced");
+        var rejectedDefault=engine.Calculate(req with{HeatingDhwDefinitions=altered});
+        var admission=rejectedDefault.Diagnostics.SingleOrDefault(d=>d.Code=="EAW-H5056-DISTRICT-ADMISSION");
+        Check(admission is not null&&admission.Message.Contains("nondefault distribution/emitters",StringComparison.Ordinal)
+            &&!rejectedDefault.SixStateProduction.AllSixPublished,$"{n} zones rejected shared network reports first boundary predicate and stays held");
         var zones=req.Project.UseZones.Select((x,i)=>i==0?x with{ConditionedGrossVolumeCubicMetres=x.ConditionedGrossVolumeCubicMetres+1}:x).ToArray();
-        Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project with{UseZones=zones},req.HeatingDhwDefinitions) is null,$"{n} zones asymmetric zone model not auto-admitted");
+        Check(H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project with{UseZones=zones},req.HeatingDhwDefinitions) is {AggregateCircuitOperation:true},$"{n} zones asymmetric zone model uses aggregate circuit");
         var reorder=H5056OrdinarySharedDistrictSettlement.PhysicalEvidence.MaterializeSymmetricDefault(req.Project,req.HeatingDhwDefinitions.Reverse().ToArray());
         Check(reorder is not null&&reorder.Destinations.SequenceEqual(physical.Destinations),$"{n} zones order-invariant automatic materialization");
         var forged=physical with{Destinations=physical.Destinations.Reverse().ToArray()};
@@ -213,6 +329,7 @@ foreach(var profile in new[]{"UNTOUCHED","WG_1_2","SEPARATE_BUILDINGS","GAS_COND
 
 }
 File.WriteAllText(Path.Combine(Path.GetDirectoryName(args[0])!, "nwg-component.json"),JsonSerializer.Serialize(nwg,new JsonSerializerOptions{WriteIndented=true}));
+File.WriteAllText(Path.Combine(Path.GetDirectoryName(args[0])!,"comparison-final.json"),JsonSerializer.Serialize(historical,new JsonSerializerOptions{WriteIndented=true}));
 File.WriteAllText(args[0],JsonSerializer.Serialize(receipts,new JsonSerializerOptions{WriteIndented=true}));
 File.WriteAllText(args[1],JsonSerializer.Serialize(new{Count=targeted.Count,Assertions=targeted},new JsonSerializerOptions{WriteIndented=true}));
 static EawConstructionAssignment BuildConstruction(BuildingModelSnapshot model, EpbSourceReference source)

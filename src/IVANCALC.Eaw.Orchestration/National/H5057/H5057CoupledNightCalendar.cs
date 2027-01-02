@@ -66,7 +66,7 @@ public static class H5057CoupledNightCalendar
             var candidate=comparative?H5057NightCalendarBoundary.Compare(q,available,schedule.CalendarDays).BoundedProseDays:
                 strict.State=="CALENDAR_ADMISSIBLE_REQUIRES_COUPLED_PREBALANCE"?strict.CandidateDays:null;
             if(candidate is null)return Hold(strict.State);
-            var residual=days.Zip(candidate,(a,b)=>Math.Abs(a-b)).Max();
+            var residual=MonthlyHeatRecovery.MaximumChange(days,candidate.ToArray());
             trace.Add(new(i,days.ToArray(),available,q,candidate.ToArray(),residual,strict.State));
             if(residual<=toleranceDays)
             {

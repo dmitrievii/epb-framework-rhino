@@ -309,9 +309,14 @@ public static class EawTechnicalSystemTopologyResolver
                 return;
             }
 
-            foreach (var edge in incoming)
+            var serviceEdges=incoming.Where(edge=>ServiceMatches(edge.Services,service)).ToArray();
+            if(serviceEdges.Length==0)
             {
-                if (!ServiceMatches(edge.Services, service)) continue;
+                acc.UnfedPortIds.Add(targetPortId);
+                return;
+            }
+            foreach (var edge in serviceEdges)
+            {
                 if (!ports.TryGetValue(edge.FromPortId, out var sourcePort))
                 {
                     acc.InvalidTopology = true;

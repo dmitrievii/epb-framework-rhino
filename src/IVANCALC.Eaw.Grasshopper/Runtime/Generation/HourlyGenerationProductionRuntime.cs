@@ -134,12 +134,7 @@ public static class HourlyGenerationProductionRuntime
             }
             try
             {
-                if(data.ResolvedHourlyHeatingCircuit is { } circuit && data.Emission is { } emission &&
-                   (emission.DesignSupplyTemperatureCelsius is { } configuredFlow &&
-                      Math.Abs(configuredFlow-circuit.DesignSupplyTemperatureCelsius)>1e-8 ||
-                    emission.DesignReturnTemperatureCelsius is { } configuredReturn &&
-                      Math.Abs(configuredReturn-circuit.DesignReturnTemperatureCelsius)>1e-8))
-                    throw new InvalidOperationException("REPAIR7-CURVE-010: emitter design temperatures conflict with frozen hourly circuit.");
+                CanonicalEquipment.ValidateHeating(data);
                 var sink=data.ResolvedHourlyHeatingCircuit?.DesignSupplyTemperatureCelsius
                     ?? data.Emission!.DesignSupplyTemperatureCelsius!.Value;
                 var frozenC4=data.Emission?.FrozenEn15316C4Emission;

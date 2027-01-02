@@ -63,7 +63,7 @@ internal static class H5056H5057PeriodCoupling
         return schedules;
     }
 
-    private static double EquipmentIndependentHeatingDays(H5056HeatingPeriodMonthResult m)
+    internal static double EquipmentIndependentHeatingDays(H5056HeatingPeriodMonthResult m)
     {
         double loss=m.HeatTransferHeatingKilowattHours, gain=m.BaseHeatGainsHeatingKilowattHours;
         double a=m.NumericalParameterHeating ?? double.NaN;

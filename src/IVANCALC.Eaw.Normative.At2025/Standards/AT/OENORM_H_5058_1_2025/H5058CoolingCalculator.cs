@@ -3,6 +3,7 @@ using IVANCALC.Eaw.Normative.At2025.B8110_6_1.Geometry;
 using IVANCALC.Eaw.Core.Diagnostics;
 using IVANCALC.Eaw.Core.Model;
 using IVANCALC.Eaw.Core.Primitives;
+using IVANCALC.Eaw.Core.TechnicalSystems;
 using IVANCALC.Eaw.Normative.At2025.H5050_1;
 using IVANCALC.Eaw.Normative.At2025.H5056_1;
 using IVANCALC.Eaw.Normative.At2025.H5057_1;
@@ -32,8 +33,9 @@ public sealed partial class H5058CoolingCalculator
         H5057RltResult? rlt,
         H5056HeatingDhwResult? heatingDhw = null,
         H5058ExecutionProfileKind executionProfile = H5058ExecutionProfileKind.ReconciledProduction,
-        bool validationOnlyContext = false)
-        => CalculateCore(project, definitions, monthlyDemand, rlt, heatingDhw, executionProfile, validationOnlyContext, null);
+        bool validationOnlyContext = false, bool allowConditionalCalendar=false)
+        => CalculateCore(project, definitions, monthlyDemand, rlt, heatingDhw, executionProfile, validationOnlyContext, null,
+            allowConditionalCalendar:allowConditionalCalendar);
 
     /// <summary>Non-posting national diagnostic: use the independently calculated DHW pre-balance
     /// instead of requiring successful downstream heating generation. No target data, no source admission.</summary>
@@ -85,14 +87,8 @@ public sealed partial class H5058CoolingCalculator
         return CalculateSharedCore(project,definition,demand,rlt,null,commonCoolingFan);
     }
 
-    /// <summary>Comparative common DX compressor: existing REF11F/REF12H12 positive-demand
-    /// calendar and DX loss treatment. No statutory admission. The caller must supply
-    /// the one resolved machine with its canonical owner ID and Annex-A/design rating.</summary>
-    public H5058SharedCoolingReceipt CalculateSharedDxComparison(EawProject project,
-        H5058CoolingDefinition definition, MonthlyDemandResult demand, H5056DhwPreBalanceResult dhw)
-    {
-        ArgumentNullException.ThrowIfNull(dhw);
-        if(definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
+    private static bool IsDirectRoomDx(EawProject project,H5058CoolingDefinition definition)
+        => !(definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
             definition.StaticCoolingSystem!=H5058StaticCoolingSystemKind.DirectExpansion ||
             definition.SystemKind!=H5058CoolingSystemKind.AirCooledRoomCompression ||
             definition.RltCoolingMedium!=H5058RltCoolingMediumKind.None ||
@@ -101,21 +97,40 @@ public sealed partial class H5058CoolingCalculator
             definition.StaticCoolingPumpEnergyRatio!=0 || definition.RltCoolingPumpEnergyRatio!=0 ||
             definition.FinalEnergyCarrier!=H5050EnergyCarrier.Electricity || !definition.UseNormativeGenerationDefaults ||
             definition.AnnexBSharedHeatGeneratorId is not null || definition.DeclaredMonthlyRatedEer is not null ||
-            project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural))
+            project.VentilationDefinitions.Any(x=>x.Mode!=VentilationMode.Natural));
+
+    /// <summary>Comparative common DX compressor: existing REF11F/REF12H12 positive-demand
+    /// calendar and DX loss treatment. No statutory admission. The caller must supply
+    /// the one resolved machine with its canonical owner ID and Annex-A/design rating.</summary>
+    public H5058SharedCoolingReceipt CalculateSharedDxComparison(EawProject project,
+        H5058CoolingDefinition definition, MonthlyDemandResult demand, H5056DhwPreBalanceResult dhw)
+    {
+        ArgumentNullException.ThrowIfNull(dhw);
+        if(!IsDirectRoomDx(project,definition))
             throw new ArgumentException("HF5: comparative shared DX requires a single direct-expansion electric source and no competing RLT, heat rejection or hydronic equipment.");
         return CalculateSharedCore(project,definition,demand,null,dhw,MonthlyValues<EnergyKWh>.Zero,dxComparison:true);
     }
 
+    public H5058SharedCoolingReceipt CalculateSharedDistrictInlet(EawProject project,H5058CoolingDefinition definition,
+        MonthlyDemandResult demand,H5056DhwPreBalanceResult dhw)
+    {
+        if(definition.SystemKind!=H5058CoolingSystemKind.DistrictCooling ||
+           definition.CoolingTopology!=H5058CoolingTopology.StaticOrDecentralOnly ||
+           definition.RltCoolingMedium!=H5058RltCoolingMediumKind.None)
+            throw new ArgumentException("Expected static district cooling without air cooling.");
+        return CalculateSharedCore(project,definition,demand,null,dhw,null,district:true);
+    }
+
     private H5058SharedCoolingReceipt CalculateSharedCore(EawProject project,
         H5058CoolingDefinition definition, MonthlyDemandResult demand, H5057RltResult? rlt,
-        H5056DhwPreBalanceResult? dhw, MonthlyValues<EnergyKWh>? commonCoolingFan, bool dxComparison=false)
+        H5056DhwPreBalanceResult? dhw, MonthlyValues<EnergyKWh>? commonCoolingFan, bool dxComparison=false,bool district=false)
     {
         var zoneIds=demand.Zones.Select(z=>z.ZoneId).ToArray();
-        if(zoneIds.Length<2||zoneIds.Distinct().Count()!=zoneIds.Length||
+        if(zoneIds.Length==0||zoneIds.Distinct().Count()!=zoneIds.Length||
             definition.ZoneIds.Count!=zoneIds.Length||!definition.ZoneIds.ToHashSet().SetEquals(zoneIds)||
-            (!dxComparison&&(rlt is null||rlt.Zones.Count!=zoneIds.Length||!rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
+            (!district&&!dxComparison&&(rlt is null||rlt.Zones.Count!=zoneIds.Length||!rlt.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
             (dhw is not null&&(!dhw.IsCalculated||dhw.Zones.Count!=zoneIds.Length||!dhw.Zones.Select(z=>z.ZoneId).ToHashSet().SetEquals(zoneIds)))||
-            (!dxComparison&&(definition.CoolingTopology is not (H5058CoolingTopology.CombinedRltAndStatic or H5058CoolingTopology.RltOnly)||
+            (!district&&!dxComparison&&(definition.CoolingTopology is not (H5058CoolingTopology.CombinedRltAndStatic or H5058CoolingTopology.RltOnly)||
             definition.RltCoolingMedium is H5058RltCoolingMediumKind.None or H5058RltCoolingMediumKind.DirectExpansion or H5058RltCoolingMediumKind.FreeCoolingTower||
             definition.SystemKind is not (H5058CoolingSystemKind.WaterCooledCentralCompression or H5058CoolingSystemKind.RltPlusFanCoilCompression)))||
             definition.CapacityResolutionMode!=H5058CoolingCapacityResolutionMode.Declared||
@@ -131,18 +146,38 @@ public sealed partial class H5058CoolingCalculator
         var partial=CalculateCore(project,new[]{d},demand,rlt,null,H5058ExecutionProfileKind.ReconciledProduction,true,dhw,boundary:dxComparison?new H5058DiagnosticBoundary(H5058DiagnosticCoolingPeriod.PositiveDemandCalendar,true,true,true):null,sharedAllocation:rows);
         if(rows.Count!=zoneIds.Length||partial.Diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error))
             throw new InvalidOperationException("HF2B: incomplete shared cooling allocations.");
-        MonthlyValues<EnergyKWh> Sum(Func<H5058Eq1To18MonthlyLedger,MonthlyValues<EnergyKWh>> selector)=>
-            new(Enumerable.Range(0,12).Select(m=>rows.Sum(r=>selector(r.Ledger)[m])).ToArray());
+        var generatorId=machines[0].Id;
+        var inlet=EawMonthlyGeneratorInlets.Aggregate(new[]{generatorId},rows.SelectMany(r=>new[]{
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.AirCooling,"zone:"+Uri.EscapeDataString(r.ZoneId.Value)+":air",r.Ledger.RltGeneratorUsefulCooling),
+            new EawMonthlyGeneratorInlets.Contribution(generatorId,EawTechnicalService.SpaceCooling,"zone:"+Uri.EscapeDataString(r.ZoneId.Value)+":static",r.Ledger.StaticGeneratorUsefulCooling)})).Single();
+        var airCooling=inlet.For(EawTechnicalService.AirCooling);
+        var staticCooling=inlet.For(EawTechnicalService.SpaceCooling);
+        var totalCooling=EawMonthlyGeneratorInlets.VerifyCombined(new MonthlyValues<EnergyKWh>(
+            Enumerable.Range(0,12).Select(m=>rows.Sum(r=>r.Ledger.TotalGeneratorUsefulCooling[m]))),airCooling,staticCooling);
         var diagnostics=partial.Diagnostics.ToList();
-        var generation=BuildEq19To25GenerationLedger(d,Sum(l=>l.RltGeneratorUsefulCooling),Sum(l=>l.StaticGeneratorUsefulCooling),Sum(l=>l.TotalGeneratorUsefulCooling),false,diagnostics,zoneIds[0]);
+        var generation=BuildEq19To25GenerationLedger(d,airCooling,staticCooling,totalCooling,false,diagnostics,zoneIds[0]);
         if(diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)||generation.Machines.Count!=1)
             throw new InvalidOperationException("HF2B: common generation calculation failed: "+string.Join(";",diagnostics.Select(x=>x.Code)));
         var days=new double[]{31,28,31,30,31,30,31,31,30,31,30,31};
         var periods=rows.SelectMany(b=>Enumerable.Range(0,12).Select(m=>new H5058SharedPeriodCheck(
             b.ZoneId,m,b.Ledger.CoolingDays[m],b.Ledger.CorrectedCoolingDemand[m],b.Ledger.RltCoolingAtSite[m],
             b.Ledger.UnallocatedCorrectedCooling[m]))).ToArray();
-        var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,Sum(l=>l.TotalGeneratorUsefulCooling)[m],
+        var limits=Enumerable.Range(0,12).Select(m=>new H5058SharedCapacityCheck(m,totalCooling[m],
             d.NominalCoolingCapacityKilowatts*24*days[m])).ToArray();
+        // H 5058-1:2025-10 Table 15, pp. 30-31. A common seasonal pump
+        // requires one cooling-day calendar shared by every connected branch.
+        var seasonalTransfer = district && d.CoolingOperatingTimeKind == H5058CoolingOperatingTimeKind.SeasonalShutdown;
+        var districtPump = district && (seasonalTransfer || d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound) &&
+            d.StaticPumpCircuit is {} pump && ValidPhysicalPump(pump) &&
+            pump.DistrictTransferDesignCoolingKilowatts is double design && double.IsFinite(design) && design>0 &&
+            ResolveStaticSystem(d,true) is not (H5058StaticCoolingSystemKind.None or H5058StaticCoolingSystemKind.DirectExpansion) &&
+            d.IndependentPumps is null && d.RltPumpCircuit is null && d.HeatRejectionKind==H5058HeatRejectionKind.None &&
+            d.UseNormativeGenerationDefaults && d.StaticCoolingPumpEnergyRatio==0 && d.RltCoolingPumpEnergyRatio==0;
+        if(district&&!districtPump)
+            return new(generatorId,rows.ToArray(),generation,diagnostics.ToArray())
+                {PeriodChecks=periods,CapacityChecks=limits,AuxiliaryHold="District cooling distribution and conversion remain independent."};
+        if(districtPump)
+            commonCoolingFan=MonthlyValues<EnergyKWh>.Zero;
         H5058SharedAuxiliaryReceipt? auxiliary=null;
         H5058IndependentPumpReceipt? independent=null;
         H5058Eq61To64FinalLedger? independentFinal=null;
@@ -159,7 +194,7 @@ public sealed partial class H5058CoolingCalculator
             if(d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.YearRound)
             {
                 var runtime=H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit YearRound candidate for independent circuits");
-                var agg=rows[0].Ledger with{RltGeneratorUsefulCooling=Sum(l=>l.RltGeneratorUsefulCooling),StaticGeneratorUsefulCooling=Sum(l=>l.StaticGeneratorUsefulCooling),TotalGeneratorUsefulCooling=Sum(l=>l.TotalGeneratorUsefulCooling),SourceInputsClosed=false};
+                var agg=rows[0].Ledger with{RltGeneratorUsefulCooling=airCooling,StaticGeneratorUsefulCooling=staticCooling,TotalGeneratorUsefulCooling=totalCooling,SourceInputsClosed=false};
                 var ledgers=sources.OrderBy(s=>s.Id,StringComparer.Ordinal).Select(s=>{
                     var zone=s.ZoneId??zoneIds[0];
                     var area=s.ZoneId.HasValue?project.UseZones.Single(z=>z.Id==zone).ConditionedGrossFloorAreaSquareMetres:project.UseZones.Where(z=>zoneIds.Contains(z.Id)).Sum(z=>z.ConditionedGrossFloorAreaSquareMetres);
@@ -175,11 +210,11 @@ public sealed partial class H5058CoolingCalculator
         }
         string? hold=null;
         // Durations alone cannot establish the union of branch schedules.
-        if(!dxComparison&&d.CoolingOperatingTimeKind!=H5058CoolingOperatingTimeKind.YearRound)
+        if(!dxComparison&&!seasonalTransfer&&d.CoolingOperatingTimeKind!=H5058CoolingOperatingTimeKind.YearRound)
             hold="Common seasonal/demand-controlled operating calendar unresolved; branch hours cannot be summed.";
         else if(commonCoolingFan is null||commonCoolingFan.ToArray().Any(v=>!double.IsFinite(v)||v<0))
             hold="Missing valid common H5057 cooling fan allocation.";
-        else if(!dxComparison&&(d.HeatRejectionKind==H5058HeatRejectionKind.None||(independent is null&&(d.RltPumpCircuit is null||
+        else if(!district&&!dxComparison&&(d.HeatRejectionKind==H5058HeatRejectionKind.None||(independent is null&&(d.RltPumpCircuit is null||
             (d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic&&d.StaticPumpCircuit is null)))))
             hold="Explicit heat rejection and required pump circuits missing.";
         else if(d.CoolingTopology==H5058CoolingTopology.RltOnly&&d.RoomFanKind!=H5058RoomFanKind.None)
@@ -188,8 +223,8 @@ public sealed partial class H5058CoolingCalculator
         {
             // Private carrier for the three aggregate useful-energy vectors consumed by the
             // existing auxiliary methods, not a normative zone or aggregate period receipt.
-            var aggregate=rows[0].Ledger with{RltGeneratorUsefulCooling=Sum(l=>l.RltGeneratorUsefulCooling),
-                StaticGeneratorUsefulCooling=Sum(l=>l.StaticGeneratorUsefulCooling),TotalGeneratorUsefulCooling=Sum(l=>l.TotalGeneratorUsefulCooling),SourceInputsClosed=false};
+            var aggregate=rows[0].Ledger with{RltGeneratorUsefulCooling=airCooling,
+                StaticGeneratorUsefulCooling=staticCooling,TotalGeneratorUsefulCooling=totalCooling,SourceInputsClosed=false};
             var profiles=new At2025UsageProfileService(new At2025ClimateDataRepository());
             var usage=rows.Select(b=>{
                 var z=project.UseZones.Single(x=>x.Id==b.ZoneId);
@@ -197,14 +232,23 @@ public sealed partial class H5058CoolingCalculator
                 var rt=H5058OperatingTimeBoundary.Resolve(d,profile,days,b.Ledger,rlt?.Zones.Single(x=>x.ZoneId==b.ZoneId));
                 return (Branch:b,Zone:z,Profile:profile,Runtime:rt);
             }).ToArray();
-            // Equal equivalent zone calendars only: a common DX operating-time union
-            // is not inferred by adding terminal hours. A noncoincident model remains held.
-            if(dxComparison && usage.Any(u=>u.Runtime.DailyRltHours!=usage[0].Runtime.DailyRltHours ||
+            var differentDxCalendars=dxComparison && usage.Any(u=>u.Runtime.DailyRltHours!=usage[0].Runtime.DailyRltHours ||
                 !u.Runtime.UsageDays.SequenceEqual(usage[0].Runtime.UsageDays) ||
                 !u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours) ||
-                !u.Branch.Ledger.CoolingDays.ToArray().SequenceEqual(usage[0].Branch.Ledger.CoolingDays.ToArray())))
-                throw new InvalidOperationException("HF5: noncoincident DX branch calendars need independent common operating authority.");
-            var runtime=dxComparison?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
+                !u.Branch.Ledger.CoolingDays.ToArray().SequenceEqual(usage[0].Branch.Ledger.CoolingDays.ToArray()));
+            // Eq.19–22 use generator energy and the equipment performance factor.
+            // Only separate pumps or heat rejection consume a common calendar here.
+            // Eq.31 indoor fans consume their own branch schedules below.
+            if(differentDxCalendars && (d.HeatRejectionKind!=H5058HeatRejectionKind.None ||
+                d.StaticPumpCircuit is not null || d.RltPumpCircuit is not null || d.IndependentPumps is not null ||
+                d.StaticCoolingPumpEnergyRatio!=0 || d.RltCoolingPumpEnergyRatio!=0))
+                throw new InvalidOperationException("HF5: common DX auxiliaries require an independently resolved operating calendar.");
+            if (seasonalTransfer && usage.Any(u=>!u.Runtime.OperatingHours.SequenceEqual(usage[0].Runtime.OperatingHours)))
+                throw new InvalidOperationException("District transfer requires one coincident seasonal pump calendar.");
+            var runtime=differentDxCalendars
+                ? new H5058OperatingTimeBoundary.Receipt(0,new double[12],new double[12],
+                    "Common auxiliary calendar not applicable: no separate pump or heat rejection; compressor clock runtime unresolved.")
+                : (dxComparison || seasonalTransfer)?usage[0].Runtime:H5058OperatingTimeBoundary.Calculate(d,0,new double[12],days,new double[12],"Explicit common YearRound Table 15 (not a substituted cooling period)");
             var area=usage.Sum(u=>u.Zone.ConditionedGrossFloorAreaSquareMetres);
             if(!double.IsFinite(area)||area<=0)throw new ArgumentException("HF2B HF1: invalid common conditioned floor area.");
             var aux=BuildEq26To31AuxiliaryLedger(d with{RoomFanKind=H5058RoomFanKind.None},aggregate,generation,
@@ -216,7 +260,9 @@ public sealed partial class H5058CoolingCalculator
             var roomFan=new MonthlyValues<EnergyKWh>(Enumerable.Range(0,12).Select(m=>fans.Sum(f=>f.Electricity[m])).ToArray());
             aux=aux with{RoomFanKind=d.RoomFanKind,RoomFanSpecificEnergyRatio=ratio,MonthlyRoomFanElectricity=roomFan,
                 AnnualRoomFanElectricityKilowattHours=roomFan.AnnualSum,SourceInputsClosed=false,
-                SourceNote=dxComparison?"REF11F comparative DX: no separate rejection, Eq.31 evaluated per branch (see RoomFans); one coincident operating calendar.":"Common YearRound rejection; Eq.31 evaluated per branch (see RoomFans); shared scalar room runtime and usage days not applicable."};
+                SourceNote=districtPump ? "District transfer with one declared Table 15 pump calendar and no local heat rejection." : dxComparison?"REF11F comparative DX: no separate rejection, Eq.31 evaluated per branch (see RoomFans); one coincident operating calendar.":"Common YearRound rejection; Eq.31 evaluated per branch (see RoomFans); shared scalar room runtime and usage days not applicable."};
+            if(differentDxCalendars)
+                aux=aux with{SourceNote="Comparative DX: Eq.31 uses each indoor unit's schedule. Common auxiliary hours are inapplicable because there is no separate pump or heat rejection."};
             var legacy=new MonthlyValues<EnergyKWh>(aggregate.TotalGeneratorUsefulCooling.ToArray().Select(v=>d.UseNormativeGenerationDefaults?0:v*Math.Max(0,d.AuxiliaryFraction)));
             if(independent is not null)
             {
@@ -225,7 +271,14 @@ public sealed partial class H5058CoolingCalculator
             }
             else
             {
-                var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,ResolveStaticSystem(d,dxComparison||d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic),ResolveRltMedium(d,!dxComparison),diagnostics,zoneIds[0]);
+                var pumps=BuildEq32To60PumpLedger(d,aggregate,generation,runtime,area,ResolveStaticSystem(d,district||dxComparison||d.CoolingTopology==H5058CoolingTopology.CombinedRltAndStatic),ResolveRltMedium(d,!district&&!dxComparison),diagnostics,zoneIds[0]);
+                if(districtPump && (limits.Any(m=>m.MinimumShortfallKwh>1e-8) ||
+                    Enumerable.Range(0,12).Any(m=>staticCooling[m]>
+                        Math.Min(d.NominalCoolingCapacityKilowatts,d.StaticPumpCircuit!.DistrictTransferDesignCoolingKilowatts!.Value)
+                        *runtime.OperatingHours[m]+1e-8) ||
+                    pumps.StaticCircuit.MonthlyPumpElectricity.ToArray().Any(v=>!double.IsFinite(v)||v<0) ||
+                    diagnostics.Any(x=>x.Severity==DiagnosticSeverity.Error)))
+                    throw new InvalidOperationException("District cooling transfer capacity or building-side pump operating boundary is invalid.");
                 var final=BuildEq61To64FinalLedger(d,generation,aux,pumps,commonCoolingFan,legacy,area,diagnostics,zoneIds[0]);
                 auxiliary=new H5058SharedAuxiliaryReceipt(aux,pumps,final,fans);
             }
@@ -244,13 +297,17 @@ public sealed partial class H5058CoolingCalculator
 
     private H5058CoolingResult CalculateCore(EawProject project, IReadOnlyList<H5058CoolingDefinition>? definitions,
         MonthlyDemandResult monthlyDemand, H5057RltResult? rlt, H5056HeatingDhwResult? heatingDhw,
-        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null, bool verifiedReferenceRecovery=false)
+        H5058ExecutionProfileKind executionProfile, bool validationOnlyContext, H5056DhwPreBalanceResult? diagnosticDhwPreBalance, H5058DiagnosticBoundary? boundary = null, List<H5058SharedCoolingBranch>? sharedAllocation = null, bool verifiedReferenceRecovery=false,
+        bool allowConditionalCalendar=false)
     {
         ArgumentNullException.ThrowIfNull(project); ArgumentNullException.ThrowIfNull(monthlyDemand);
         H5058ExecutionProfiles.EnsurePermitted(executionProfile, validationOnlyContext);
         if(verifiedReferenceRecovery&&(diagnosticDhwPreBalance is null||heatingDhw is not null||sharedAllocation is null||
             boundary is not null||validationOnlyContext||executionProfile!=H5058ExecutionProfileKind.ReconciledProduction))
             throw new InvalidOperationException("Verified reference DHW recovery belongs only to the common inherited equipment calculation.");
+        if(allowConditionalCalendar&&(validationOnlyContext||boundary is not null||diagnosticDhwPreBalance is not null||sharedAllocation is not null||
+            executionProfile!=H5058ExecutionProfileKind.ReconciledProduction))
+            throw new InvalidOperationException("Conditional physical calendar requires exclusive ordinary cooling execution.");
         var profileId = diagnosticDhwPreBalance is null ? H5058ExecutionProfiles.Resolve(executionProfile).ProfileId : "AT2025-H5058-E5D5B-NONPOSTING";
         var diagnostics = new List<Diagnostic>(); var defs = definitions ?? Array.Empty<H5058CoolingDefinition>();
         if(sharedAllocation is null && defs.Any(d=>d.IndependentPumps is not null)) throw new InvalidOperationException("HF2B HF3: independent common circuits require the nonposting shared route.");
@@ -326,7 +383,21 @@ public sealed partial class H5058CoolingCalculator
             var generation = new double[12]; var legacyAux = new double[12]; var rejection = new double[12];
             var staticPump = new double[12]; var rltPump = new double[12]; var roomFan = new double[12]; var final = new double[12];
 
-            for (var m = 0; m < 12; m++)
+            // A zero printed period can coexist with positive calculated
+            // demand. Only explicitly automatic, individually rated cooling
+            // equipment can supply a conditional full-availability estimate.
+            // Keep the literal Eq5–8 value and never claim source closure.
+            var conditionalMonths=new List<H5058ConditionalCoolingMonth>();
+            var nominalCapacity=d.GeneratorMachines is {Count:>0} machines
+                ?machines.Sum(machine=>machine.NominalCoolingCapacityKilowatts):d.NominalCoolingCapacityKilowatts;
+            var available=allowConditionalCalendar&&d.ZoneIds.Count==1&&d.UseNormativeGenerationDefaults&&
+                d.CapacityResolutionMode==H5058CoolingCapacityResolutionMode.Declared&&
+                d.CoolingOperatingTimeKind==H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled&&
+                (hasStatic||hasRlt&&rltZone is not null)&&double.IsFinite(nominalCapacity)&&nominalCapacity>0
+                ?H5058OperatingTimeBoundary.Resolve(d,usageProfile,calendarDays,Enumerable.Repeat(1d,12).ToArray(),rltZone)
+                :null;
+
+            void AllocateMonth(int m)
             {
                 corrected[m] = H5058EquationKernel.Eq1CorrectedCoolingDemand(Math.Max(0.0, rawCooling[m]), d.RegulationFactor);
                 var allocation=H5058CoolingAllocationReceipt.Allocate(m+1,corrected[m],Math.Max(0.0,rltAtSite[m]),coolingDays[m],hasRlt,hasStatic);
@@ -354,7 +425,79 @@ public sealed partial class H5058CoolingCalculator
                     legacyAux[m] = generatorUseful[m] * Math.Max(0.0, d.AuxiliaryFraction);
             }
 
-            var eq1To18InputsClosed = d.SourceInputsClosed &&
+            for(int m=0;m<12;m++)
+            {
+                AllocateMonth(m);
+                if(available is null||coolingFractions[m]>1e-12||unallocated[m]<=1e-9||
+                   available.OperatingHours[m]<=0)continue;
+                // H 5057-1 p. 20 Eq. (22)/(24): VAV flow and monthly duty depend
+                // on the upstream service calendar. H 5058-1 p. 17 Eq. (9)/(10)
+                // cannot transfer that stale air treatment into an expanded period.
+                if(hasRlt && rltZone is {SystemKind:H5057SystemKind.VariableVolumeProcess})
+                {
+                    diagnostics.Add(new Diagnostic("EAW-H5058-VAV-CALENDAR-HOLD",DiagnosticSeverity.Warning,
+                        $"Month {m+1}: a changed cooling period requires a fresh H 5057 VAV treatment and airflow receipt. Printed cooling period retained.",
+                        building.ZoneId.Value));
+                    continue;
+                }
+                var sourceFraction=coolingFractions[m];
+                var sourceDays=coolingDays[m];
+                var sourceUnallocated=unallocated[m];
+                coolingFractions[m]=1;
+                coolingDays[m]=calendarDays[m];
+                AllocateMonth(m);
+                var candidate=H5058ConditionalCoolingMonth.TryCreate(m+1,sourceFraction,generatorUseful[m],
+                    available.OperatingHours[m],nominalCapacity);
+                if(candidate is not null&&unallocated[m]<sourceUnallocated)
+                    conditionalMonths.Add(candidate);
+                else
+                {
+                    coolingFractions[m]=sourceFraction;
+                    coolingDays[m]=sourceDays;
+                    AllocateMonth(m);
+                }
+            }
+            if(conditionalMonths.Count>0)
+                diagnostics.Add(new Diagnostic("EAW-H5058-CONDITIONAL-CALENDAR",DiagnosticSeverity.Warning,
+                    "Printed Eq5–8 has zero cooling duration with positive demand. Explicit automatic equipment and available usage hours support only a conditional full-availability estimate; no source closure. Months="+
+                    string.Join(",",conditionalMonths.Select(x=>x.Month)),building.ZoneId.Value));
+            // The conditional availability test above always uses the complete
+            // Table 4 load. Only after admission may a source-open comparison
+            // use the same room delivery boundary as the shared DX operator.
+            // Never omit a hydronic or air distribution stage on a mixed path.
+            var roomDxComparison=conditionalMonths.Count>0 && available is not null &&
+                rltZone is null && IsDirectRoomDx(project,d) &&
+                unallocated.All(q=>q<=1e-9);
+            if(roomDxComparison && available is not null)
+            {
+                staticEfficiencies=(1.0,1.0,1.0);
+                for(int m=0;m<12;m++)AllocateMonth(m);
+                // Equipment topology determines the required generator load.
+                // A shortfall in a printed operating month cannot add a pipe
+                // network. Report it separately and keep the result source-open.
+                // Zero-duration substitutions still require both capacity tests.
+                for(int m=0;m<12;m++)
+                {
+                    var capacity=nominalCapacity*available.OperatingHours[m];
+                    if(!double.IsFinite(capacity)||capacity<0)
+                        throw new InvalidOperationException("Invalid room DX monthly capacity.");
+                    if(generatorUseful[m]>capacity+1e-8)
+                        diagnostics.Add(new Diagnostic("EAW-H5058-ROOM-DX-CAPACITY",DiagnosticSeverity.Warning,
+                            $"Month {m+1}: required room cooling {generatorUseful[m]:R} kWh exceeds {capacity:R} kWh available. Demand comparison only, capacity unverified.",
+                            building.ZoneId.Value));
+                }
+                for(int i=0;i<conditionalMonths.Count;i++)
+                {
+                    var prior=conditionalMonths[i];
+                    conditionalMonths[i]=H5058ConditionalCoolingMonth.TryCreate(prior.Month,prior.SourceFraction,
+                        generatorUseful[prior.Month-1],prior.AvailableHours,prior.NominalCapacityKw)
+                        ??throw new InvalidOperationException("Conditional room DX lost its capacity receipt.");
+                }
+                diagnostics.Add(new Diagnostic("EAW-H5058-CONDITIONAL-ROOM-DX",DiagnosticSeverity.Warning,
+                    "REF11F direct room delivery without additional emission/distribution losses. Table 4 interpretation open. Comparative only.",
+                    building.ZoneId.Value));
+            }
+            var eq1To18InputsClosed = conditionalMonths.Count==0 && d.SourceInputsClosed &&
                 (!hasRlt || (rltZone is not null && rltMedium != H5058RltCoolingMediumKind.None)) &&
                 // A materialized RLT vector is not proof of source closure, including
                 // cooling fan electricity for static cooling with mechanical ventilation.
@@ -395,8 +538,9 @@ public sealed partial class H5058CoolingCalculator
                 new MonthlyValues<DimensionlessFraction>(coolingFractions),
                 new MonthlyValues<DaysPerMonth>(coolingDays),
                 eq1To18InputsClosed,
-                Eq1To18InterpretationProfile,
-                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.");
+                roomDxComparison?H5058ConditionalCoolingMonth.ProfileId+"-REF11F-DX":conditionalMonths.Count>0?H5058ConditionalCoolingMonth.ProfileId:Eq1To18InterpretationProfile,
+                $"ÖNORM H 5058-1:2025-10 Eq. (1)-(18); topology={topology}; RLT={rltMedium}/{d.RltHumidityRequirement}/{d.RltDistributionLocation}; static={staticSystem}; DHW Eq.(8) source={(verifiedReferenceRecovery ? "independently reconciled reference DHW Eq21" : diagnosticDhwPreBalance is not null ? "non-posting independently calculated DHW pre-balance" : h5056Zone is null ? "not available, zero used under 'sofern möglich'" : h5056Zone.ExecutionProfileId)}.")
+                {ConditionalCalendar=conditionalMonths.Count>0?conditionalMonths.AsReadOnly():null};
 
             if(sharedAllocation is not null)
             {
@@ -408,7 +552,11 @@ public sealed partial class H5058CoolingCalculator
             var runtime = H5058OperatingTimeBoundary.Resolve(d, usageProfile, calendarDays, ledger, rltZone);
             var auxiliaryLedger = BuildEq26To31AuxiliaryLedger(d, ledger, generationLedger, usageProfile, runtime, diagnostics, building.ZoneId);
             var pumpLedger = BuildEq32To60PumpLedger(d, ledger, generationLedger, runtime,
-                boundary?.UseReferenceFloorArea == true ? B8110ReferenceGeometryConventions.ResolveZoneReferenceFloorAreaSquareMetres(project,projectZone) : projectZone.ConditionedGrossFloorAreaSquareMetres, staticSystem, rltMedium, diagnostics, building.ZoneId, boundary);
+                // H 5058-1 Eq.40/41 use BF in both pressure drops. Gross area
+                // remains the denominator for specific final energy below.
+                boundary is {UseReferenceFloorArea:false} ? projectZone.ConditionedGrossFloorAreaSquareMetres
+                    : B8110ReferenceGeometryConventions.ResolveZoneReferenceFloorAreaSquareMetres(project,projectZone),
+                staticSystem, rltMedium, diagnostics, building.ZoneId, boundary);
             var finalLedger = BuildEq61To64FinalLedger(d, generationLedger, auxiliaryLedger, pumpLedger, fanC,
                 new MonthlyValues<EnergyKWh>(legacyAux), projectZone.ConditionedGrossFloorAreaSquareMetres, diagnostics, building.ZoneId);
             rejection = auxiliaryLedger.MonthlyHeatRejectionElectricity.ToArray();
@@ -598,6 +746,12 @@ public sealed partial class H5058CoolingCalculator
             fractions = Enumerable.Repeat(1.0 / machineDefinitions.Count, machineDefinitions.Count).ToArray();
         }
 
+        // The normative Eq20 fractions are retained, including the existing
+        // diagnostic fallback when capacity inputs are invalid. This is
+        // proportional energy accounting, NOT a chronological capacity dispatch.
+        var shareRoster=machineDefinitions.Select((machine,i)=>new EawGeneratorDispatch.Share(machine.Id,fractions[i])).ToArray();
+        var annualAllocation=EawGeneratorDispatch.AllocateProportional(annualTotal,shareRoster);
+        var monthlyAllocations=Enumerable.Range(0,12).Select(m=>EawGeneratorDispatch.AllocateProportional(totalUseful[m],shareRoster)).ToArray();
         var machineResults = new List<H5058GeneratorMachineResult>(machineDefinitions.Count);
         var monthlyGeneration = new double[12];
         var selectorsClosed = definition.UseNormativeGenerationDefaults;
@@ -720,12 +874,12 @@ public sealed partial class H5058CoolingCalculator
                 throw new InvalidOperationException(
                     "EN45-6E5R1-H5058_EQ25: district-cooling normative supply factor 1.04 cannot be disabled");
             var fraction = fractions[i];
-            var annualAllocated = H5058EquationKernel.Eq20AllocatedGeneratorUsefulCooling(annualTotal, fraction);
+            var annualAllocated = annualAllocation.DeliveredTo(machine.Id);
             var monthlyAllocated = new double[12];
             var monthlyFinal = new double[12];
             for (var m = 0; m < 12; m++)
             {
-                monthlyAllocated[m] = H5058EquationKernel.Eq20AllocatedGeneratorUsefulCooling(totalUseful[m], fraction);
+                monthlyAllocated[m] = monthlyAllocations[m].DeliveredTo(machine.Id);
                 monthlyFinal[m] = systemKind switch
                 {
                     H5058CoolingSystemKind.AbsorptionActivatedSlab => H5058EquationKernel.Eq23AbsorptionAnnualFinalHeat(monthlyAllocated[m], thermalRatio!.Value, plv),
@@ -882,6 +1036,9 @@ public sealed partial class H5058CoolingCalculator
         }
         var monthlyUseful = circuitKind == H5058PumpCircuitKind.Static ? eq1To18.StaticGeneratorUsefulCooling : eq1To18.RltGeneratorUsefulCooling;
         var annualBranch = monthlyUseful.AnnualSum; var annualTotal = eq19To25.AnnualTotalGeneratorUsefulCoolingKilowattHours; var totalNominal = eq19To25.Machines.Sum(x => x.NominalCoolingCapacityKilowatts);
+        var districtTransfer = circuitKind==H5058PumpCircuitKind.Static && eq19To25.Machines is [{SystemKind:H5058CoolingSystemKind.DistrictCooling}] &&
+            ValidPhysicalPump(circuit) && circuit.DistrictTransferDesignCoolingKilowatts is double transferDuty &&
+            double.IsFinite(transferDuty) && transferDuty>0;
         if (annualTotal <= 1e-15)
             diagnostics.Add(new Diagnostic("EAW-H5058-EQ49-50-ZERO", DiagnosticSeverity.Information,
                 $"Zone '{zoneId.Value}', {circuitKind} pump: Eq. (49)/(50) has a zero annual denominator. The deterministic zero-load limit assigns zero nominal circuit capacity; no capacity is inferred from H 5058-2 pump targets.", zoneId.Value));
@@ -890,7 +1047,11 @@ public sealed partial class H5058CoolingCalculator
         foreach (var machine in eq19To25.Machines)
         {
             var nominalForCircuit = machine.NominalCoolingCapacityKilowatts * branchShare;
-            if (machine.SystemKind == H5058CoolingSystemKind.AbsorptionActivatedSlab)
+            if (districtTransfer)
+            {
+                designCapacity = circuit.DistrictTransferDesignCoolingKilowatts!.Value;
+            }
+            else if (machine.SystemKind == H5058CoolingSystemKind.AbsorptionActivatedSlab)
             {
                 if (!machine.AbsorptionThermalRatio.HasValue) { coefficientClosed = false; continue; }
                 designCapacity += circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq47StaticAbsorptionDesignCapacity(nominalForCircuit, machine.AbsorptionThermalRatio.Value) : H5058EquationKernel.Eq48RltAbsorptionDesignCapacity(nominalForCircuit, machine.AbsorptionThermalRatio.Value);
@@ -903,9 +1064,11 @@ public sealed partial class H5058CoolingCalculator
         }
         var spread = circuitKind == H5058PumpCircuitKind.Static ? H5058NormativeDefaults.StaticCoolingTemperatureSpreadKelvin(staticSystem) : H5058NormativeDefaults.RltCoolingTemperatureSpreadKelvin(rltMedium);
         if (boundary?.UseSixKelvinActivatedSlabSpread == true && circuitKind == H5058PumpCircuitKind.Static && staticSystem == H5058StaticCoolingSystemKind.ActivatedSlab18_20) spread = 6.0;
-        var consumerDrop = H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.ConsumerHeatExchanger);
-        var generatorDrop = H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.GeneratorHeatExchanger);
-        var valveDrop = H5058NormativeDefaults.PumpControlValvePressureDropKilopascal(circuit.ControlValve, consumerDrop);
+        // A declared total circuit pressure is used directly. Individual Table 14
+        // contributions are not applied, including the unlisted transfer exchanger.
+        var consumerDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.ConsumerHeatExchanger);
+        var generatorDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpComponentPressureDropKilopascal(circuit.GeneratorHeatExchanger);
+        var valveDrop = districtTransfer ? 0 : H5058NormativeDefaults.PumpControlValvePressureDropKilopascal(circuit.ControlValve, consumerDrop);
         var pressure = circuit.DeclaredDesignPressurePascal ?? (circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq40StaticDesignPressure(conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop) : H5058EquationKernel.Eq41RltDesignPressure(conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop));
         var flow = circuit.DeclaredDesignVolumeFlowCubicMetresPerSecond ?? (circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq43StaticDesignVolumeFlow(designCapacity, spread) : H5058EquationKernel.Eq44RltDesignVolumeFlow(designCapacity, spread));
         var hydraulicPower = circuitKind == H5058PumpCircuitKind.Static ? H5058EquationKernel.Eq38StaticHydraulicPower(pressure, flow) : H5058EquationKernel.Eq39RltHydraulicPower(pressure, flow);
@@ -937,7 +1100,7 @@ public sealed partial class H5058CoolingCalculator
         return new H5058PumpCircuitLedger(circuitKind, true, nominalBranch, designCapacity, spread, flow, pressure, conditionedFloorAreaSquareMetres, generatorDrop, valveDrop, consumerDrop, hydraulicPower,
             balancing, pumpEfficiency, circuit.DeclaredNominalElectricalPowerKilowatts.HasValue, circuit.DeclaredNominalElectricalPowerKilowatts, adaptation, buildingFactor, cp1, cp2,
             new MonthlyValues<DurationHours>(hours), monthlyUseful, new MonthlyValues<DimensionlessFraction>(beta), new MonthlyValues<DimensionlessFraction>(effort), new MonthlyValues<EnergyKWh>(hydraulic), new MonthlyValues<EnergyKWh>(electricity), electricity.Sum(), sourceClosed,
-            $"ÖNORM H 5058-1:2025-10 Eq. (32)-(60); {circuit.SourceNote}; zero-load months use the explicit digital limit Qpump=0 because Eq. (55)/(56) is singular at β=0; Eq. (49)/(50) zero-denominator cases use zero nominal branch capacity.");
+            $"ÖNORM H 5058-1:2025-10 Eq. (32)-(60); {circuit.SourceNote}; {(districtTransfer?"declared total design head and building-side capacity; component pressure defaults not applied; ":"")}zero-load months use the explicit digital limit Qpump=0 because Eq. (55)/(56) is singular at β=0; Eq. (49)/(50) zero-denominator cases use zero nominal branch capacity.");
     }
 
     private static H5058CoolingTopology ResolveTopology(H5058CoolingDefinition definition) => definition.CoolingTopology != H5058CoolingTopology.Auto

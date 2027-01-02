@@ -24,7 +24,7 @@ public static class H5056ChpSourceSemantics
     public static void RequireProductionExecutionAllowed(H5056HeatingDhwPreset preset)
     {
         if (!ProductionExecutionAllowedForPreset(preset))
-            throw new InvalidOperationException(
+            throw new H5056SourceUnavailableException(
                 $"{Table58BlockerCode}: H 5056-2 Table 58 marks the combined system as modulating; individual CHP control is unresolved, " +
                 "but H 5056-1 Table 68 supplies no fuel-cell C/D values for the 50 %-load efficiencies required " +
                 "by Eq.(286)/(287) and Eq.(309)/(310). The former heuristic/target-derived route is prohibited.");

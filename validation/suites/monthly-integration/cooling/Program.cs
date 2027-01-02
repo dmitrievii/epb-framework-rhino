@@ -41,6 +41,56 @@ var checks=0;
 void Check(bool ok,string s){if(!ok)throw new Exception(s);Console.WriteLine("PASS "+s);checks++;}
 bool Near(double a,double b)=>Math.Abs(a-b)<=1e-8+1e-10*Math.Abs(b);
 void Reject(Action a,string label){try{a();}catch(InvalidOperationException){Check(true,label);return;}throw new Exception("Expected rejection: "+label);}
+// Declared building transfer duty of 20 kW and pump input of 0.2 kW.
+// Eq. (34), (36), (51), (55), (57) and Table 16 reduce independently to
+// 0.2 * (0.85 * duty/20 + 0.15 * hours) for a balanced regulated circuit.
+var transferPump=new H5058PumpCircuitDefinition(H5058PumpComponent.WaterWaterHeatExchanger,
+    H5058PumpValveKind.ContinuousThrottleAuthority04,H5058PumpComponent.CoolingCeilingOrConvector,
+    DeclaredNominalElectricalPowerKilowatts:.2,DeclaredDesignPressurePascal:20000,
+    DeclaredDesignVolumeFlowCubicMetresPerSecond:.001,SourceNote:"Declared engineering transfer duty and pump nameplate")
+    {DistrictTransferDesignCoolingKilowatts=20};
+var districtDef=new H5058CoolingDefinition(ids,H5058CoolingSystemKind.DistrictCooling,note,
+    FinalEnergyCarrier:H5050EnergyCarrier.DistrictCoolingUnrated,UseNormativeGenerationDefaults:true,
+    CoolingTopology:H5058CoolingTopology.StaticOrDecentralOnly,StaticCoolingSystem:H5058StaticCoolingSystemKind.CoolingCeiling16_18,
+    NominalCoolingCapacityKilowatts:20,GeneratorMachines:[new("TRANSFER",20,H5058CoolingSystemKind.DistrictCooling)],
+    CoolingOperatingTimeKind:H5058CoolingOperatingTimeKind.YearRound,StaticPumpCircuit:transferPump)
+    {CapacityResolutionMode=H5058CoolingCapacityResolutionMode.Declared};
+var districtCalculator=new H5058CoolingCalculator();
+var districtTransfer=districtCalculator.CalculateSharedDistrictInlet(project,districtDef,demand,dhw);
+var districtFinal=districtTransfer.Auxiliary!.Final;
+Check(districtTransfer.Generation.Machines.Single().EnergyEfficiencyRatio is null &&
+    districtFinal.MonthlyStaticPumpElectricity.AnnualSum>0 && !districtTransfer.SourceInputsClosed,
+    "district transfer uses declared building duty without a local machine EER or national carrier admission");
+for(int m=0;m<12;m++)
+{
+    var days=new[]{31,28,31,30,31,30,31,31,30,31,30,31}[m];
+    var load=districtTransfer.Branches.Sum(b=>b.Ledger.StaticGeneratorUsefulCooling[m]);
+    var pump=load==0?0:.2*(.85*load/20+.15*days*24);
+    Check(Near(districtFinal.MonthlyDistrictCoolingEnergy[m],1.04*load) &&
+        Near(districtFinal.MonthlyStaticPumpElectricity[m],pump) &&
+        Near(districtFinal.MonthlyCoolingEnergyDemand[m],1.04*load+pump),
+        "district Eq25 purchase and one building-side Eq61 pump in month "+(m+1));
+}
+Check(districtCalculator.CalculateSharedDistrictInlet(project,districtDef with
+    {StaticPumpCircuit=transferPump with {DistrictTransferDesignCoolingKilowatts=null}},demand,dhw).Auxiliary is null,
+    "district transfer without the independent design duty stays held");
+Reject(()=>districtCalculator.CalculateSharedDistrictInlet(project,districtDef with
+    {StaticPumpCircuit=transferPump with {DistrictTransferDesignCoolingKilowatts=.001}},demand,dhw),
+    "district transfer demand above the declared building-side capacity stays held");
+var seasonalDefinition = districtDef with {CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.SeasonalShutdown};
+var seasonalTransfer = districtCalculator.CalculateSharedDistrictInlet(project,seasonalDefinition,demand,dhw);
+var seasonalPump = seasonalTransfer.Auxiliary!.Pumps.StaticCircuit;
+Check(seasonalPump.AnnualPumpElectricityKilowattHours>0 && !seasonalTransfer.SourceInputsClosed,
+    "common seasonal district pump executes without authorizing supplier conversion");
+for (int m=0;m<12;m++)
+{
+    var hours = 24*seasonalTransfer.Branches[0].Ledger.CoolingDays[m];
+    var load = seasonalTransfer.Branches.Sum(b=>b.Ledger.StaticGeneratorUsefulCooling[m]);
+    Check(Near(seasonalPump.MonthlyOperatingHours[m],hours) &&
+        Near(seasonalPump.MonthlyPumpElectricity[m],load==0?0:.2*(.85*load/20+.15*hours)) &&
+        Near(seasonalTransfer.Auxiliary.Final.MonthlyDistrictCoolingEnergy[m],1.04*load),
+        "Table 15 seasonal hours and single district pump, month "+(m+1));
+}
 var shared=H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff,dhw).Single().Value;
 var final=shared.Auxiliary!.Final;
 Check(shared.Branches.Count==4&&shared.Generation.Machines.Count==1&&shared.GeneratorId=="CHILLER","one physical machine for four branches/two AHUs");
@@ -64,6 +114,28 @@ var catalogDef=def with {UseNormativeGenerationDefaults=true,
         CoolingWaterOperation:H5058CoolingWaterOperationKind.ConstantDry,RltHeatRecoveryPresent:true)]};
 var catalog=H5058MonthlyOwnerCooling.Calculate(project,[catalogDef],demand,rlt,handoff,dhw).Single().Value;
 var catMachine=catalog.Generation.Machines.Single();
+// Printed Eq. (5)-(8) has a zero-period winter month and an active summer
+// month. Eq. (9)/(10) must not apply a VAV receipt to an invented winter period.
+var calendarDemand=dz[0] with {HeatTransferCooling=new MonthlyValues<EnergyKWh>(
+    Enumerable.Range(1,12).Select(m=>m is >=5 and <=9 ? 10d : 400d))};
+var vavDemand=demand with {Zones=[calendarDemand],CoolingDemand=calendarDemand.CoolingDemand,
+    AnnualCoolingDemandKilowattHours=calendarDemand.AnnualCoolingDemandKilowattHours};
+var vavProject=project with {UseZones=[zones[0]]};
+var vav=rlt with {Zones=[rlt.Zones[0] with {SystemKind=H5057SystemKind.VariableVolumeProcess,
+    UsefulCoolingConditioning=V<EnergyKWh>(40)}]};
+foreach(var definition in new[]{catalogDef,catalogDef with {CoolingTopology=H5058CoolingTopology.CombinedRltAndStatic,
+    StaticCoolingSystem=H5058StaticCoolingSystemKind.ChilledWater6_12,StaticPumpCircuit=def.RltPumpCircuit}})
+{
+    var tested=definition with {ZoneIds=[ids[0]],CoolingOperatingTimeKind=H5058CoolingOperatingTimeKind.FullyAutomaticDemandControlled};
+    var result=new H5058CoolingCalculator().Calculate(vavProject,[tested],vavDemand,vav,allowConditionalCalendar:true);
+    var allocation=H5058CoolingAllocationReceipt.Create(result.Zones.Single());
+    var inactive=allocation.Months[0];var active=allocation.Months[6];
+    Check(inactive.CoolingDays==0 && inactive.RltRoom==0 && inactive.StaticUseful==0 &&
+        Near(inactive.Unallocated,inactive.CorrectedDemand) && active.CoolingDays>0 && Near(active.RltRoom,40) &&
+        Near(active.CorrectedDemand,active.RltRoom+active.StaticUseful+active.Unallocated) &&
+        result.Diagnostics.Any(d=>d.Code=="EAW-H5058-VAV-CALENDAR-HOLD") && !result.SourceSurfaceClosed,
+        "VAV period cannot be expanded downstream; active-month allocation conserves demand: "+definition.CoolingTopology);
+}
 Check(catMachine.EnergyEfficiencyRatio is 3.0&&Near(catMachine.PartLoadFactor,1.27)&&catMachine.HeatRejectionPartLoadFactor is 0.08,"existing Table 7/9 selectors applied");
 Check(Near(catMachine.AnnualFinalEnergyKilowattHours,6900/(3*1.27))&&!catalog.SourceInputsClosed,"catalog annual generation balance; nonposting");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[catalogDef with {GeneratorMachines=[catalogDef.GeneratorMachines![0] with {CoolingWaterOperation=H5058CoolingWaterOperationKind.Unspecified}]}],demand,rlt,handoff,dhw),"missing normative selector rejected");
@@ -79,6 +151,35 @@ Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff w
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def],demand,rlt,handoff with {Owners=[owners[0] with {Branches=[owners[0].Branches[0] with {UsefulCooling=null},owners[0].Branches[1]]},owners[1]]},dhw),"missing cooling vector rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[Definition("CHILLER",ids,3,0.01)],demand,rlt,handoff,dhw),"capacity shortfall rejected");
 Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[def with {StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14}],demand,rlt,handoff,dhw),"invented static system rejected");
+// One generator owner may serve one or several branches in the same model.
+var unequalOwners=handoff with {Owners=[owners[0] with {CoolingGeneratorId="ONE",Branches=[owners[0].Branches[0]]},
+    owners[1] with {CoolingGeneratorId="THREE",Branches=[owners[0].Branches[1],..owners[1].Branches]}]};
+var unequal=H5058MonthlyOwnerCooling.Calculate(project,[Definition("ONE",ids[..1]),Definition("THREE",ids[1..])],demand,rlt,unequalOwners,dhw);
+Check(unequal.Count==2&&unequal["ONE"].Branches.Count==1&&unequal["THREE"].Branches.Count==3&&
+    Near(unequal.Values.Sum(x=>x.Generation.MonthlyGenerationFinalEnergy.AnnualSum),shared.Generation.MonthlyGenerationFinalEnergy.AnnualSum),
+    "same owner execution supports one and three branches without artificial minimum zone count");
+Check(Near(unequal["ONE"].Auxiliary!.Final.MonthlyAirTransportCoolingElectricity[0],4)&&
+    Near(unequal["THREE"].Auxiliary!.Final.MonthlyAirTransportCoolingElectricity[0],12),
+    "unequal owner fan allocation remains physical");
+// Combined hydronic RLT/static demand: preserve both inlets and execute one compressor.
+var mixedOwners=handoff with {Owners=owners.Select(owner=>owner with {Branches=owner.Branches.Select(branch=>
+    branch with{UsefulCooling=V<EnergyKWh>(40)}).ToArray()}).ToArray()};
+var mixedDef=def with {CoolingTopology=H5058CoolingTopology.CombinedRltAndStatic,
+    StaticCoolingSystem=H5058StaticCoolingSystemKind.FanCoil8_14,
+    StaticPumpCircuit=new(H5058PumpComponent.PlateEvaporator,H5058PumpValveKind.ContinuousThrottleAuthority04,
+        H5058PumpComponent.CoolingCeilingOrConvector,DeclaredNominalElectricalPowerKilowatts:.2,
+        DeclaredDesignPressurePascal:20000,DeclaredDesignVolumeFlowCubicMetresPerSecond:.001)};
+var mixedCooling=H5058MonthlyOwnerCooling.Calculate(project,[mixedDef],demand,rlt,mixedOwners,dhw).Single().Value;
+Check(mixedCooling.Generation.Machines.Count==1&&mixedCooling.Branches.All(x=>x.Ledger.StaticGeneratorUsefulCooling.AnnualSum>0&&x.Ledger.RltGeneratorUsefulCooling.AnnualSum>0),
+    "combined air and static cooling use one physical generator owner");
+for(int m=0;m<12;m++){
+    var load=mixedCooling.Branches.Sum(x=>x.Ledger.TotalGeneratorUsefulCooling[m]);
+    Check(Near(mixedCooling.Auxiliary!.Final.MonthlyCompressionMachineElectricity[m],load/3)&&
+        Near(mixedCooling.Auxiliary.Final.MonthlyAirTransportCoolingElectricity[m],16),
+        "combined hydronic service machine and fan balance month "+(m+1));
+}
+Reject(()=>H5058MonthlyOwnerCooling.Calculate(project,[mixedDef with {StaticPumpCircuit=null}],demand,rlt,mixedOwners,dhw),
+    "combined hydronic network requires actual static pump ownership");
 // Explicit Eq61 service ownership is arithmetic, never promotion of a diagnostic receipt.
 var catalogFinal=catalog.Auxiliary!.Final;
 var serviceSplit=H5058CoolingCalculator.SplitRltOnly(catalogFinal);

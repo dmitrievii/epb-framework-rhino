@@ -1,0 +1,28 @@
+{
+  "schema": "epb.external-software-cross-qualification.v1",
+  "sources": [
+    {
+      "source": "GEQ",
+      "extractedContainers": 13,
+      "numericalRecordsWithUnits": 0,
+      "qualification": "INSUFFICIENT_SOURCE_INPUT",
+      "blocker": "The .geqxu payloads expose serialized labels and numeric tokens, but the inspected native records do not provide a stable quantity, unit, period, configuration identity and source locator together. No numerical record is admitted.",
+      "nativeExportRequired": "GEQ report or CSV export containing quantity names, units, periods and project identity"
+    },
+    {
+      "source": "ArchiPHYSIK",
+      "nativeDatabasesInventoried": 13,
+      "numericalRecordsWithUnits": 0,
+      "qualification": "INACCESSIBLE_NATIVE_DATABASE",
+      "blocker": "The sources are 4D .4DD/.4DZ databases. No ArchiPHYSIK report export or licensed 4D extraction path is present in the evidence directory.",
+      "nativeExportRequired": "ArchiPHYSIK monthly and annual report export with project identity and normative edition"
+    }
+  ],
+  "epbComparison": {
+    "equivalentPhysicalConfigurations": 0,
+    "qualifiedComparisons": 0,
+    "firstMaterialDivergence": null,
+    "reason": "Neither external source currently supplies an admitted quantity record with units, period and topology provenance. Existing EPB results were not used as external inputs."
+  },
+  "admissionPolicy": "External evidence remains non-qualifying until a native export supplies traceable physical quantities and provenance. Binary hashes and inventories do not admit numerical equivalence."
+}

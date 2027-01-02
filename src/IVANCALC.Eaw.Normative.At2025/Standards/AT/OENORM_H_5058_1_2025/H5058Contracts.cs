@@ -63,7 +63,14 @@ public sealed record H5058PumpCircuitDefinition(
     double? DeclaredDesignVolumeFlowCubicMetresPerSecond = null,
     double? OverflowLoadFactor = null,
     double? MinimumFlowCubicMetresPerSecond = null,
-    string SourceNote = "Project-specific H 5058 pump circuit");
+    string SourceNote = "Project-specific H 5058 pump circuit")
+{
+    /// <summary>Building-side design cooling duty for a purchased-chilled-water static circuit.
+    /// H 5058-1:2025-10 p. 31 Eq. (51) needs this duty. The machine formulas on p. 30
+    /// Eq. (45)-(48) do not size the building-side district transfer circuit.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? DistrictTransferDesignCoolingKilowatts { get; init; }
+}
 
 /// <summary>Annual operating-hour distribution in ten 10 %-load bins for normative PLVav.</summary>
 public sealed record H5058PartLoadHistogram(IReadOnlyList<double> OperatingHoursByTenPercentBin);
@@ -317,7 +324,30 @@ public sealed record H5058Eq1To18MonthlyLedger(
     MonthlyValues<DaysPerMonth> CoolingDays,
     bool SourceInputsClosed,
     string InterpretationProfile,
-    string SourceNote);
+    string SourceNote)
+{
+    // Null on the unchanged normative and historical routes. These receipts
+    // preserve the printed calendar alongside a conditional engineering estimate.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<H5058ConditionalCoolingMonth>? ConditionalCalendar {get;init;}
+}
+
+public sealed record H5058ConditionalCoolingMonth(int Month,double SourceFraction,double CandidateFraction,
+    double GeneratorUsefulKwh,double AvailableHours,double NominalCapacityKw)
+{
+    public const string ProfileId="AT2025-H5058-CONDITIONAL-AUTOMATIC-AVAILABILITY-v1";
+    public static H5058ConditionalCoolingMonth? TryCreate(int month,double sourceFraction,double generatorUsefulKwh,
+        double availableHours,double nominalCapacityKw)
+    {
+        if(month is <1 or >12||!double.IsFinite(sourceFraction)||sourceFraction<0||sourceFraction>1||
+           !double.IsFinite(generatorUsefulKwh)||generatorUsefulKwh<0||!double.IsFinite(availableHours)||availableHours<0||
+           !double.IsFinite(nominalCapacityKw)||nominalCapacityKw<=0)
+            throw new ArgumentException("Invalid conditional cooling calendar boundary.");
+        var capacity=availableHours*nominalCapacityKw;
+        return sourceFraction<=1e-12&&generatorUsefulKwh>1e-9&&availableHours>0&&double.IsFinite(capacity)&&
+            generatorUsefulKwh<=capacity+1e-8?new(month,sourceFraction,1,generatorUsefulKwh,availableHours,nominalCapacityKw):null;
+    }
+}
 
 public sealed record H5058ZoneResult(
     ZoneId ZoneId,

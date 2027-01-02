@@ -3,6 +3,28 @@ using IVANCALC.Eaw.Core.Primitives;
 
 namespace IVANCALC.Eaw.Normative.At2025.H5056_1;
 
+public sealed record H5056SolarDhwCircuit(string CylinderId, string RegisterId, SurfaceOrientation Plane,
+    double Aperture, double Litres, int Coverage, double Inside, double Outside, double LinearLoss, double PumpWatts, bool ColdShutdownOnFullDisplacement)
+{
+    public static string CylinderFor(string zone) => zone + ":solar-dhw-cylinder";
+
+    public H5056RenewableAllocationDiagnostic.SolarYear Resolve(ClimateResult climate, Func<int,double> inlet)
+    {
+        var horizontal = climate.MonthlyHorizontalGlobalIrradiationKWhPerSquareMetre;
+        if (!(horizontal.AnnualSum > 0)) throw new InvalidOperationException("Solar pump calendar requires annual irradiation.");
+        var plane = climate.GetSurface(Plane.SurfaceId).MonthlyIrradiationKWhPerSquareMetre;
+        // H 5056-1 Tables 46, 50, 51, 60. DHW only has no heating-period allocation.
+        return H5056RenewableAllocationDiagnostic.Solar(new(Plane.SurfaceId.Value,CylinderId,RegisterId,
+            H5056RenewableAllocationDiagnostic.Collector.Selective,Aperture,Litres,
+            H5056RenewableAllocationDiagnostic.SolarService.DhwOnly,
+            H5056RenewableAllocationDiagnostic.SolarBuilding.SmallOrDecentralizedRow,
+            H5056RenewableAllocationDiagnostic.SolarTank.Mixed,null,null,Coverage),
+            Enumerable.Range(0,12).Select(i => new H5056RenewableAllocationDiagnostic.SolarMonth(
+                i+1,false,plane[i],1,H5056RenewableAllocationDiagnostic.IrradiationBasis.UnshadedPlane,
+                0,inlet(i),LinearLoss*(30*Inside+37*Outside)*horizontal[i]/horizontal.AnnualSum)).ToArray());
+    }
+}
+
 /// <summary>
 /// Source-transcribed constants and deterministic calculation helpers for the H 5056-2:2025
 /// special renewable/fuel-cell validation equipment. No H 5056-2 output target is consumed here.
@@ -43,6 +65,9 @@ public static class H5056RenewableSpecialRoutes
         ArgumentNullException.ThrowIfNull(existing);
         ArgumentNullException.ThrowIfNull(definitions);
         var result = existing.ToList();
+        foreach (var d in definitions)
+            if (d.SolarDhwCircuit is { } circuit && result.All(x => x.SurfaceId != circuit.Plane.SurfaceId))
+                result.Add(circuit.Plane);
         if (definitions.Any(x => RequiresSouth45Surface(x.Preset)) &&
             result.All(x => x.SurfaceId != South45SurfaceId))
             result.Add(South45Surface);
@@ -116,6 +141,40 @@ public static class H5056RenewableSpecialRoutes
         var heatedLength = 10.0 + 0.05 * referenceFloorAreaSquareMetres;
         var heatedEquivalentPower = 30.0 * heatedLength * pipeHeatEmissionWattsPerMetreKelvin;
         return heatedEquivalentPower * monthlyRuntime / 1000.0;
+    }
+
+    // Previously validated REF5W collector-loop convention. Recoverable
+    // pipe heat and the net yield share the same operating hours and geometry.
+    // The collector-plane timebase and outdoor pipe temperature remain
+    // conditional source choices, separate from the printed horizontal route.
+    public readonly record struct CollectorLoopMonth(double RuntimeHours,double GrossKwh,double PipeLossKwh,double ConditionedPipeLossKwh)
+    {
+        public double AvailableKwh=>Math.Max(0,.95*GrossKwh-PipeLossKwh);
+    }
+    public static CollectorLoopMonth ComparisonCollectorLoop(ClimateResult climate,int month,
+        double referenceArea,double grossKwh)
+    {
+        var annual=Enumerable.Range(0,12).Sum(i=>South45Irradiation(climate,i));
+        var irradiation=South45Irradiation(climate,month);
+        if(!double.IsFinite(referenceArea)||referenceArea<=0||!double.IsFinite(grossKwh)||grossKwh<0||
+           !double.IsFinite(annual)||annual<=0||!double.IsFinite(irradiation)||irradiation<0)
+            throw new InvalidOperationException("Incomplete solar collector loop operating inputs.");
+        var hours=1500*irradiation/annual;
+        var conditioned=30*(10+.05*referenceArea)*.24*hours/1000;
+        var outside=(50-(20+climate.MonthlyOutdoorTemperatureCelsius[month])/2)*(2+.018*referenceArea)*.24*hours/1000;
+        if(!double.IsFinite(outside)||outside<0)throw new InvalidOperationException("Invalid collector pipe temperature boundary.");
+        return new(hours,grossKwh,conditioned+outside,conditioned);
+    }
+
+    public sealed record CollectorAuxiliaryMonth(int Month,double TotalKwh,double HeatingKwh,double WaterKwh)
+    {
+        public double ResidualKwh=>TotalKwh-HeatingKwh-WaterKwh;
+    }
+    public sealed record CollectorServiceMonth(int Month,double RuntimeHours,double GrossKwh,double PipeLossKwh,
+        double RecoverablePipeKwh,double AvailableKwh,double HeatingNeedKwh,double WaterNeedKwh,
+        double HeatingKwh,double WaterKwh,double UnusedKwh)
+    {
+        public double ResidualKwh=>AvailableKwh-HeatingKwh-WaterKwh-UnusedKwh;
     }
 
     /// <summary>H 5056-1 Eq. (160), fixed solar-control efficiency eta_R=0.95.</summary>

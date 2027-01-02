@@ -42,6 +42,22 @@ public static class H5057NightCalendarBoundary
         if(declared.Count!=12||declared.Where((x,i)=>!double.IsFinite(x)||x<0||x>available[i]+1e-9).Any())
             throw new InvalidOperationException("REF9T: declared night operation exceeds available non-heating days or is invalid.");
     }
+    /// <summary>Bind the fan's declared night-day calendar to the physical
+    /// flow and duty parameters. Missing parameters are not zero operation
+    /// when a positive night-day schedule exists. No Eq.5 authority is inferred.</summary>
+    public static (double DailyHours,double AirChangesPerHour) ResolveDeclaredOperation(
+        IReadOnlyList<double>? declared,IReadOnlyList<double> available,IReadOnlyList<double> calendar,
+        double? dailyHours,double? airChanges)
+    {
+        if(declared is null) return (0,0);
+        ValidateDeclared(declared,available,calendar);
+        if(!declared.Any(x=>x>0)) return (0,0);
+        if(dailyHours is not double h||!double.IsFinite(h)||h<0||h>24||
+           airChanges is not double ach||!double.IsFinite(ach)||ach<0)
+            throw new InvalidOperationException("REF9T: positive night calendar requires declared finite duration and airflow.");
+        return (h,ach);
+    }
+
     private static void ValidateCalendar(IReadOnlyList<double> available,IReadOnlyList<double> calendar)
     {
         if(available.Count!=12||calendar.Count!=12||calendar.Any(x=>!double.IsFinite(x)||x<=0)||available.Where((x,i)=>!double.IsFinite(x)||x<0||x>calendar[i]+1e-9).Any())

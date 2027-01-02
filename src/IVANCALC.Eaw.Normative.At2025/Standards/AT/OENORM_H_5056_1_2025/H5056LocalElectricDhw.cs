@@ -105,11 +105,12 @@ public static class H5056LocalElectricDhw
             var aux=H5056AuxiliaryEnergyCalculator.CalculatePreGenerationDhw(auxRow,row,pre,profile,days);
             var electricityAux=V(m=>aux.DhwDistributionAuxiliary[m]+aux.DhwStorageAuxiliary[m]+aux.DhwHeatExchangerAuxiliary[m]);
             Need(electricityAux.AnnualSum==0,"unexpected DHW pump energy");
-            var inlet=V(m=>K.Eq38RequiredDhwEnergy(pre.UsefulDhwHeatDemandKilowattHours[m],loss.EmissionLosses[m],loss.DistributionLosses[m],
-                loss.StorageLosses[m],0,0,aux.DhwDistributionAuxiliary[m],aux.DhwHeatExchangerAuxiliary[m]));
-            var generation=V(m=>K.Eq54DirectElectricDhwGenerationLoss(inlet[m]));
-            var purchase=V(m=>K.Eq16MonthlyDhwHeatingEnergyDemand(pre.UsefulDhwHeatDemandKilowattHours[m],
-                loss.EmissionLosses[m]+loss.DistributionLosses[m]+loss.StorageLosses[m]+generation[m],0,0,0,0));
+            var service=Enumerable.Range(0,12).Select(m=>H5056PhysicalThermalOperation.ResolveDirectElectricDhw(
+                pre.UsefulDhwHeatDemandKilowattHours[m],loss.EmissionLosses[m],loss.DistributionLosses[m],loss.StorageLosses[m],
+                aux.DhwDistributionAuxiliary[m],aux.DhwHeatExchangerAuxiliary[m])).ToArray();
+            var inlet=V(m=>service[m].Inlet);
+            var generation=V(m=>service[m].GenerationLoss);
+            var purchase=V(m=>service[m].Electricity);
             Need(Enumerable.Range(0,12).All(m=>N(purchase[m])&&Near(purchase[m],inlet[m]+generation[m])),"electric DHW carrier balance");
             var required=K.Eq44DhwNominalPowerWithoutStorage(i.ReferenceArea,profile.DailyDhwHeatDemandWhPerSquareMetre);
             var runtime=Enumerable.Range(0,12).Select(m=>inlet[m]/rating).ToArray();

@@ -55,7 +55,7 @@ foreach(var id in new[]{1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,19,21,22,23,2
  var reconstructed=EnvelopeIntegration.WithResolvedEnvelope(p,resolved);
  var model=PhysicalAuthoringRuntime.Bind(new EawModel("REF14F2 resolved envelope, frozen non-envelope context",plan.ValueFingerprint,false){CoreProject=reconstructed,ClimateBasis=Get<ClimateBasis>(input,"ClimateBasis"),AuthoringRoute="AT_NORMATIVE",ThermalBridgeMethod=Get<ThermalBridgeCalculationMethod>(input.GetProperty("Policies"),"ThermalBridgeMethod"),RltDefinitions=Get<H5057RltDefinition[]>(input,"RltDefinitions"),CoolingDefinitions=Get<H5058CoolingDefinition[]>(input,"CoolingDefinitions"),LightingDefinitions=Get<EawLightingSystemDefinition[]>(input,"LightingDefinitions")},plan);
  if(id==31)EnvelopeIntegration.AuditInputs(id.ToString(),resolved,model,output);
- var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");new EawCalculateCompleteComponent().TestSolve(da);
+ var da=new GH_TestDataAccess().WithInput(0,new EawModelGoo(model)).WithInput(1,true).WithInput(2,"MONTHLY");ReportCheck.Replay(model,da);
  var data=(da.Data.GetValueOrDefault(0) as EawResultGoo)?.Value.Data;
  if(data?.SixStateProduction is not {} receipt)throw new Exception("Calculate no six-state receipt: "+data?.Status+" "+string.Join(";",data?.Diagnostics.Select(x=>x.Message)??Array.Empty<string>()));
  File.WriteAllText(Path.Combine(output,"receipts",id+"--base.receipt.json"),JsonSerializer.Serialize(new{Case=id,Receipt=receipt,Status=data.Status},outopts));
